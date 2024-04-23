@@ -90,10 +90,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
         return this.settings.hardcore();
     }
 
-    /**
-     * @return {@code true} if cheats are enabled for this world
-     */
-    public boolean hasCheats() {
+    public boolean hasCommands() {
         return this.settings.allowCommands();
     }
 
@@ -162,8 +159,8 @@ public class LevelSummary implements Comparable<LevelSummary> {
         MutableComponent mutableComponent = this.isHardcore()
             ? Component.empty().append(Component.translatable("gameMode.hardcore").withColor(-65536))
             : Component.translatable("gameMode." + this.getGameMode().getName());
-        if (this.hasCheats()) {
-            mutableComponent.append(", ").append(Component.translatable("selectWorld.cheats"));
+        if (this.hasCommands()) {
+            mutableComponent.append(", ").append(Component.translatable("selectWorld.commands"));
         }
 
         if (this.isExperimental()) {
@@ -190,6 +187,10 @@ public class LevelSummary implements Comparable<LevelSummary> {
         return !this.isDisabled();
     }
 
+    public boolean canUpload() {
+        return !this.requiresManualConversion() && !this.isLocked();
+    }
+
     public boolean canEdit() {
         return !this.isDisabled();
     }
@@ -211,7 +212,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
         private final boolean severe;
         private final String translationKey;
 
-        BackupStatus(boolean shouldBackup, boolean severe, String translationKey) {
+        BackupStatus(final boolean shouldBackup, final boolean severe, final String translationKey) {
             this.shouldBackup = shouldBackup;
             this.severe = severe;
             this.translationKey = translationKey;
@@ -274,6 +275,11 @@ public class LevelSummary implements Comparable<LevelSummary> {
         }
 
         @Override
+        public boolean canUpload() {
+            return false;
+        }
+
+        @Override
         public boolean canEdit() {
             return false;
         }
@@ -323,6 +329,11 @@ public class LevelSummary implements Comparable<LevelSummary> {
         @Override
         public boolean primaryActionActive() {
             return true;
+        }
+
+        @Override
+        public boolean canUpload() {
+            return false;
         }
 
         @Override

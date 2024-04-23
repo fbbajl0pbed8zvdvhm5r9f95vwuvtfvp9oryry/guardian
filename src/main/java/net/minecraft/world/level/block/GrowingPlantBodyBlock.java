@@ -36,7 +36,7 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (facing == this.growthDirection.getOpposite() && !state.canSurvive(level, currentPos)) {
             level.scheduleTick(currentPos, this, 1);
         }
@@ -83,7 +83,7 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
     }
 
     @Override
-    public boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
         boolean bl = super.canBeReplaced(state, useContext);
         return bl && useContext.getItemInHand().is(this.getHeadBlock().asItem()) ? false : bl;
     }

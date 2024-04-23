@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
@@ -10,13 +9,11 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -80,15 +77,10 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     /**
@@ -159,20 +151,6 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         }
 
         return vec3s;
-    }
-
-    /**
-     * Returns whether this Entity is on the same team as the given Entity.
-     */
-    @Override
-    public boolean isAlliedTo(Entity entity) {
-        if (super.isAlliedTo(entity)) {
-            return true;
-        } else {
-            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() == MobType.ILLAGER
-                ? this.getTeam() == null && entity.getTeam() == null
-                : false;
-        }
     }
 
     @Override

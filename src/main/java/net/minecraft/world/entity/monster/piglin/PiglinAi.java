@@ -303,7 +303,7 @@ public class PiglinAi {
         );
         Activity activity2 = brain.getActiveNonCoreActivity().orElse(null);
         if (activity != activity2) {
-            getSoundForCurrentActivity(piglin).ifPresent(piglin::playSoundEvent);
+            getSoundForCurrentActivity(piglin).ifPresent(piglin::makeSound);
         }
 
         piglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
@@ -441,7 +441,7 @@ public class PiglinAi {
     }
 
     private static List<ItemStack> getBarterResponseItems(Piglin piglin) {
-        LootTable lootTable = piglin.level().getServer().getLootData().getLootTable(BuiltInLootTables.PIGLIN_BARTERING);
+        LootTable lootTable = piglin.level().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.PIGLIN_BARTERING);
         return lootTable.getRandomItems(
             new LootParams.Builder((ServerLevel)piglin.level()).withParameter(LootContextParams.THIS_ENTITY, piglin).create(LootContextParamSets.PIGLIN_BARTER)
         );
@@ -636,9 +636,9 @@ public class PiglinAi {
     }
 
     public static boolean isWearingGold(LivingEntity livingEntity) {
-        for (ItemStack itemStack : livingEntity.getArmorSlots()) {
+        for (ItemStack itemStack : livingEntity.getArmorAndBodyArmorSlots()) {
             Item item = itemStack.getItem();
-            if (item instanceof ArmorItem && ((ArmorItem)item).getMaterial() == ArmorMaterials.GOLD) {
+            if (item instanceof ArmorItem && ((ArmorItem)item).getMaterial().is(ArmorMaterials.GOLD)) {
                 return true;
             }
         }

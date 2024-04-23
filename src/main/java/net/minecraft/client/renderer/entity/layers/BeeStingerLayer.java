@@ -14,8 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> extends StuckInBodyLayer<T, M> {
@@ -51,22 +49,20 @@ public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> e
         for (int n = 0; n < 4; n++) {
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
             PoseStack.Pose pose = poseStack.last();
-            Matrix4f matrix4f = pose.pose();
-            Matrix3f matrix3f = pose.normal();
-            vertex(vertexConsumer, matrix4f, matrix3f, -4.5F, -1, 0.0F, 0.0F, packedLight);
-            vertex(vertexConsumer, matrix4f, matrix3f, 4.5F, -1, 0.125F, 0.0F, packedLight);
-            vertex(vertexConsumer, matrix4f, matrix3f, 4.5F, 1, 0.125F, 0.0625F, packedLight);
-            vertex(vertexConsumer, matrix4f, matrix3f, -4.5F, 1, 0.0F, 0.0625F, packedLight);
+            vertex(vertexConsumer, pose, -4.5F, -1, 0.0F, 0.0F, packedLight);
+            vertex(vertexConsumer, pose, 4.5F, -1, 0.125F, 0.0F, packedLight);
+            vertex(vertexConsumer, pose, 4.5F, 1, 0.125F, 0.0625F, packedLight);
+            vertex(vertexConsumer, pose, -4.5F, 1, 0.0F, 0.0625F, packedLight);
         }
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, float x, int y, float u, float v, int lightmapUV) {
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, int y, float u, float v, int packedLight) {
         consumer.vertex(pose, x, y, 0.0F)
             .color(255, 255, 255, 255)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(lightmapUV)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
+            .uv2(packedLight)
+            .normal(pose, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 }

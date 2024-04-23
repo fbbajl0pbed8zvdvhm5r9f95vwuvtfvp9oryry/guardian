@@ -12,11 +12,11 @@ public class UpdateOneTwentyOnePools {
         return ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(location));
     }
 
-    public static void register(BootstapContext<StructureTemplatePool> context, String name, StructureTemplatePool value) {
-        Pools.register(context, name, value);
+    public static void register(BootstrapContext<StructureTemplatePool> context, String name, StructureTemplatePool pool) {
+        Pools.register(context, name, pool);
     }
 
-    public static void bootstrap(BootstapContext<StructureTemplatePool> context) {
+    public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
         TrialChambersStructurePools.bootstrap(context);
     }
 }

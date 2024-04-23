@@ -151,7 +151,7 @@ public class PoweredRailBlock extends BaseRailBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rot) {
+    protected BlockState rotate(BlockState state, Rotation rot) {
         switch (rot) {
             case CLOCKWISE_180:
                 switch ((RailShape)state.getValue(SHAPE)) {
@@ -228,7 +228,7 @@ public class PoweredRailBlock extends BaseRailBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState mirror(BlockState state, Mirror mirror) {
+    protected BlockState mirror(BlockState state, Mirror mirror) {
         RailShape railShape = state.getValue(SHAPE);
         switch (mirror) {
             case LEFT_RIGHT:

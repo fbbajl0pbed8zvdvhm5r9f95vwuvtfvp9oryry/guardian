@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.random.SimpleWeightedRandomList;
@@ -39,7 +39,7 @@ public class PlacementUtils {
         VerticalAnchor.bottom(), VerticalAnchor.absolute(256)
     );
 
-    public static void bootstrap(BootstapContext<PlacedFeature> context) {
+    public static void bootstrap(BootstrapContext<PlacedFeature> context) {
         AquaticPlacements.bootstrap(context);
         CavePlacements.bootstrap(context);
         EndPlacements.bootstrap(context);
@@ -56,7 +56,7 @@ public class PlacementUtils {
     }
 
     public static void register(
-        BootstapContext<PlacedFeature> context,
+        BootstrapContext<PlacedFeature> context,
         ResourceKey<PlacedFeature> key,
         Holder<ConfiguredFeature<?, ?>> configuredFeature,
         List<PlacementModifier> placements
@@ -65,12 +65,12 @@ public class PlacementUtils {
     }
 
     public static void register(
-        BootstapContext<PlacedFeature> context,
+        BootstrapContext<PlacedFeature> context,
         ResourceKey<PlacedFeature> key,
-        Holder<ConfiguredFeature<?, ?>> configuredFeatures,
+        Holder<ConfiguredFeature<?, ?>> configuredFeature,
         PlacementModifier... placements
     ) {
-        register(context, key, configuredFeatures, List.of(placements));
+        register(context, key, configuredFeature, List.of(placements));
     }
 
     public static PlacementModifier countExtra(int i, float f, int j) {

@@ -10,17 +10,19 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.storage.loot.LootDataResolver;
 
 public record Advancement(
     Optional<ResourceLocation> parent,
@@ -31,28 +33,24 @@ public record Advancement(
     boolean sendsTelemetryEvent,
     Optional<Component> name
 ) {
-    private static final Codec<Map<String, Criterion<?>>> CRITERIA_CODEC = ExtraCodecs.validate(
-        Codec.unboundedMap(Codec.STRING, Criterion.CODEC),
-        criteria -> criteria.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(criteria)
-    );
-    public static final Codec<Advancement> CODEC = ExtraCodecs.validate(
-        RecordCodecBuilder.create(
+    private static final Codec<Map<String, Criterion<?>>> CRITERIA_CODEC = Codec.unboundedMap(Codec.STRING, Criterion.CODEC)
+        .validate(criteria -> criteria.isEmpty() ? DataResult.error(() -> "Advancement criteria cannot be empty") : DataResult.success(criteria));
+    public static final Codec<Advancement> CODEC = RecordCodecBuilder.<Advancement>create(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(ResourceLocation.CODEC, "parent").forGetter(Advancement::parent),
-                    ExtraCodecs.strictOptionalField(DisplayInfo.CODEC, "display").forGetter(Advancement::display),
-                    ExtraCodecs.strictOptionalField(AdvancementRewards.CODEC, "rewards", AdvancementRewards.EMPTY).forGetter(Advancement::rewards),
+                    ResourceLocation.CODEC.optionalFieldOf("parent").forGetter(Advancement::parent),
+                    DisplayInfo.CODEC.optionalFieldOf("display").forGetter(Advancement::display),
+                    AdvancementRewards.CODEC.optionalFieldOf("rewards", AdvancementRewards.EMPTY).forGetter(Advancement::rewards),
                     CRITERIA_CODEC.fieldOf("criteria").forGetter(Advancement::criteria),
-                    ExtraCodecs.strictOptionalField(AdvancementRequirements.CODEC, "requirements")
-                        .forGetter(advancement -> Optional.of(advancement.requirements())),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "sends_telemetry_event", false).forGetter(Advancement::sendsTelemetryEvent)
+                    AdvancementRequirements.CODEC.optionalFieldOf("requirements").forGetter(advancement -> Optional.of(advancement.requirements())),
+                    Codec.BOOL.optionalFieldOf("sends_telemetry_event", false).forGetter(Advancement::sendsTelemetryEvent)
                 )
                 .apply(instance, (parent, displayInfo, rewards, criteria, requirements, sendsTelemetryEvent) -> {
                     AdvancementRequirements advancementRequirements = requirements.orElseGet(() -> AdvancementRequirements.allOf(criteria.keySet()));
                     return new Advancement(parent, displayInfo, rewards, criteria, advancementRequirements, sendsTelemetryEvent);
                 })
-        ),
-        Advancement::validate
-    );
+        )
+        .validate(Advancement::validate);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Advancement> STREAM_CODEC = StreamCodec.ofMember(Advancement::write, Advancement::read);
 
     public Advancement(
         Optional<ResourceLocation> parent,
@@ -83,17 +81,17 @@ public record Advancement(
         return advancement.value().name().orElseGet(() -> Component.literal(advancement.id().toString()));
     }
 
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeOptional(this.parent, FriendlyByteBuf::writeResourceLocation);
-        buffer.writeOptional(this.display, (bufferx, display) -> display.serializeToNetwork(bufferx));
+        DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).encode(buffer, this.display);
         this.requirements.write(buffer);
         buffer.writeBoolean(this.sendsTelemetryEvent);
     }
 
-    public static Advancement read(FriendlyByteBuf buffer) {
+    private static Advancement read(RegistryFriendlyByteBuf buffer) {
         return new Advancement(
             buffer.readOptional(FriendlyByteBuf::readResourceLocation),
-            buffer.readOptional(DisplayInfo::fromNetwork),
+            (Optional<DisplayInfo>)DisplayInfo.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(buffer),
             AdvancementRewards.EMPTY,
             Map.of(),
             new AdvancementRequirements(buffer),
@@ -105,9 +103,9 @@ public record Advancement(
         return this.parent.isEmpty();
     }
 
-    public void validate(ProblemReporter problemReporter, LootDataResolver lootDataResolver) {
-        this.criteria.forEach((criteriaName, criterion) -> {
-            CriterionValidator criterionValidator = new CriterionValidator(problemReporter.forChild(criteriaName), lootDataResolver);
+    public void validate(ProblemReporter reporter, HolderGetter.Provider lootData) {
+        this.criteria.forEach((string, criterion) -> {
+            CriterionValidator criterionValidator = new CriterionValidator(reporter.forChild(string), lootData);
             criterion.triggerInstance().validate(criterionValidator);
         });
     }

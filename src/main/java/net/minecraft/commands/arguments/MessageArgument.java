@@ -4,12 +4,12 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -24,6 +24,9 @@ import net.minecraft.server.network.FilteredText;
 
 public class MessageArgument implements SignedArgument<MessageArgument.Message> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Hello world!", "foo", "@e", "Hello @p :)");
+    static final Dynamic2CommandExceptionType TOO_LONG = new Dynamic2CommandExceptionType(
+        (object, object2) -> Component.translatableEscape("argument.message.too_long", object, object2)
+    );
 
     public static MessageArgument message() {
         return new MessageArgument();
@@ -79,23 +82,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
         return EXAMPLES;
     }
 
-    public static class Message {
-        final String text;
-        private final MessageArgument.Part[] parts;
-
-        public Message(String text, MessageArgument.Part[] parts) {
-            this.text = text;
-            this.parts = parts;
-        }
-
-        public String getText() {
-            return this.text;
-        }
-
-        public MessageArgument.Part[] getParts() {
-            return this.parts;
-        }
-
+    public record Message(String text, MessageArgument.Part[] parts) {
         Component resolveComponent(CommandSourceStack source) throws CommandSyntaxException {
             return this.toComponent(source, source.hasPermission(2));
         }
@@ -105,20 +92,17 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
          */
         public Component toComponent(CommandSourceStack source, boolean allowSelectors) throws CommandSyntaxException {
             if (this.parts.length != 0 && allowSelectors) {
-                MutableComponent mutableComponent = Component.literal(this.text.substring(0, this.parts[0].getStart()));
-                int i = this.parts[0].getStart();
+                MutableComponent mutableComponent = Component.literal(this.text.substring(0, this.parts[0].start()));
+                int i = this.parts[0].start();
 
                 for (MessageArgument.Part part : this.parts) {
                     Component component = part.toComponent(source);
-                    if (i < part.getStart()) {
-                        mutableComponent.append(this.text.substring(i, part.getStart()));
+                    if (i < part.start()) {
+                        mutableComponent.append(this.text.substring(i, part.start()));
                     }
 
-                    if (component != null) {
-                        mutableComponent.append(component);
-                    }
-
-                    i = part.getEnd();
+                    mutableComponent.append(component);
+                    i = part.end();
                 }
 
                 if (i < this.text.length()) {
@@ -135,7 +119,11 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
          * Parses a message. The algorithm for this is simply to run through and look for selectors, ignoring any invalid selectors in the text (since players may type e.g. "[@]").
          */
         public static MessageArgument.Message parseText(StringReader reader, boolean allowSelectors) throws CommandSyntaxException {
-            String string = reader.getString().substring(reader.getCursor(), reader.getTotalLength());
+            if (reader.getRemainingLength() > 256) {
+                throw MessageArgument.TOO_LONG.create(reader.getRemainingLength(), 256);
+            }
+
+            String string = reader.getRemaining();
             if (!allowSelectors) {
                 reader.setCursor(reader.getTotalLength());
                 return new MessageArgument.Message(string, new MessageArgument.Part[0]);
@@ -177,33 +165,10 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
         }
     }
 
-    public static class Part {
-        private final int start;
-        private final int end;
-        private final EntitySelector selector;
-
-        public Part(int start, int end, EntitySelector selector) {
-            this.start = start;
-            this.end = end;
-            this.selector = selector;
-        }
-
-        public int getStart() {
-            return this.start;
-        }
-
-        public int getEnd() {
-            return this.end;
-        }
-
-        public EntitySelector getSelector() {
-            return this.selector;
-        }
-
+    public record Part(int start, int end, EntitySelector selector) {
         /**
          * Runs the selector and returns the component produced by it. This method does not actually appear to ever return null.
          */
-        @Nullable
         public Component toComponent(CommandSourceStack source) throws CommandSyntaxException {
             return EntitySelector.joinNames(this.selector.findEntities(source));
         }

@@ -25,7 +25,12 @@ public enum AdvancementWidgetType {
     private final ResourceLocation challengeFrameSprite;
     private final ResourceLocation goalFrameSprite;
 
-    AdvancementWidgetType(ResourceLocation boxSprite, ResourceLocation taskFrameSprite, ResourceLocation challengeFrameSprite, ResourceLocation goalFrameSprite) {
+    AdvancementWidgetType(
+        final ResourceLocation boxSprite,
+        final ResourceLocation taskFrameSprite,
+        final ResourceLocation challengeFrameSprite,
+        final ResourceLocation goalFrameSprite
+    ) {
         this.boxSprite = boxSprite;
         this.taskFrameSprite = taskFrameSprite;
         this.challengeFrameSprite = challengeFrameSprite;

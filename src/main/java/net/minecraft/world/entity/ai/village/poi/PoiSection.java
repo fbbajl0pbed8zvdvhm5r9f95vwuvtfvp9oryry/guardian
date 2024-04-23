@@ -34,7 +34,7 @@ public class PoiSection {
         return RecordCodecBuilder.<PoiSection>create(
                 instance -> instance.group(
                         RecordCodecBuilder.point(executable),
-                        Codec.BOOL.optionalFieldOf("Valid", false).forGetter(getter -> getter.isValid),
+                        Codec.BOOL.lenientOptionalFieldOf("Valid", false).forGetter(getter -> getter.isValid),
                         PoiRecord.codec(executable).listOf().fieldOf("Records").forGetter(getter -> ImmutableList.copyOf(getter.records.values()))
                     )
                     .apply(instance, PoiSection::new)
@@ -63,7 +63,7 @@ public class PoiSection {
 
     public void add(BlockPos pos, Holder<PoiType> type) {
         if (this.add(new PoiRecord(pos, type, this.setDirty))) {
-            LOGGER.debug("Added POI of type {} @ {}", type.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("[unregistered]"), pos);
+            LOGGER.debug("Added POI of type {} @ {}", type.getRegisteredName(), pos);
             this.setDirty.run();
         }
     }

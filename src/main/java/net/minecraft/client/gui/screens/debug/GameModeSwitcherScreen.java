@@ -175,7 +175,7 @@ public class GameModeSwitcherScreen extends Screen {
         final String command;
         final ItemStack renderStack;
 
-        GameModeIcon(Component name, String command, ItemStack renderStack) {
+        GameModeIcon(final Component name, final String command, final ItemStack renderStack) {
             this.name = name;
             this.command = command;
             this.renderStack = renderStack;
@@ -217,7 +217,7 @@ public class GameModeSwitcherScreen extends Screen {
         final GameModeSwitcherScreen.GameModeIcon icon;
         private boolean isSelected;
 
-        public GameModeSlot(GameModeSwitcherScreen.GameModeIcon icon, int x, int y) {
+        public GameModeSlot(final GameModeSwitcherScreen.GameModeIcon icon, final int x, final int y) {
             super(x, y, 26, 26, icon.getName());
             this.icon = icon;
         }

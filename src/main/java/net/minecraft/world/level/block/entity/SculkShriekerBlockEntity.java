@@ -8,6 +8,8 @@ import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +41,7 @@ import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public class SculkShriekerBlockEntity extends BlockEntity implements GameEventListener.Holder<VibrationSystem.Listener>, VibrationSystem {
+public class SculkShriekerBlockEntity extends BlockEntity implements GameEventListener.Provider<VibrationSystem.Listener>, VibrationSystem {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int WARNING_SOUND_RADIUS = 10;
     private static final int WARDEN_SPAWN_ATTEMPTS = 20;
@@ -73,8 +75,8 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if (tag.contains("warning_level", 99)) {
             this.warningLevel = tag.getInt("warning_level");
         }
@@ -83,13 +85,13 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
             VibrationSystem.Data.CODEC
                 .parse(new Dynamic<>(NbtOps.INSTANCE, tag.getCompound("listener")))
                 .resultOrPartial(LOGGER::error)
-                .ifPresent(vibrationData -> this.vibrationData = vibrationData);
+                .ifPresent(data -> this.vibrationData = data);
         }
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt("warning_level", this.warningLevel);
         VibrationSystem.Data.CODEC
             .encodeStart(NbtOps.INSTANCE, this.vibrationData)
@@ -198,14 +200,14 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         }
 
         @Override
-        public boolean canReceiveVibration(ServerLevel level, BlockPos pos, GameEvent gameEvent, GameEvent.Context context) {
+        public boolean canReceiveVibration(ServerLevel level, BlockPos pos, Holder<GameEvent> gameEvent, GameEvent.Context context) {
             return !SculkShriekerBlockEntity.this.getBlockState().getValue(SculkShriekerBlock.SHRIEKING)
                 && SculkShriekerBlockEntity.tryGetPlayer(context.sourceEntity()) != null;
         }
 
         @Override
         public void onReceiveVibration(
-            ServerLevel level, BlockPos pos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity playerEntity, float distance
+            ServerLevel level, BlockPos pos, Holder<GameEvent> gameEvent, @Nullable Entity entity, @Nullable Entity playerEntity, float distance
         ) {
             SculkShriekerBlockEntity.this.tryShriek(level, SculkShriekerBlockEntity.tryGetPlayer(playerEntity != null ? playerEntity : entity));
         }

@@ -43,11 +43,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public abstract class AbstractMinecart extends VehicleEntity {
-    private static final float LOWERED_PASSENGER_ATTACHMENT_Y = 0.0F;
-    private static final float PASSENGER_ATTACHMENT_Y = 0.1875F;
+    private static final Vec3 LOWERED_PASSENGER_ATTACHMENT = new Vec3(0.0, 0.0, 0.0);
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_BLOCK = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_OFFSET = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ID_CUSTOM_DISPLAY = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.BOOLEAN);
@@ -120,11 +118,11 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
-        this.entityData.define(DATA_ID_DISPLAY_OFFSET, 6);
-        this.entityData.define(DATA_ID_CUSTOM_DISPLAY, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
+        builder.define(DATA_ID_DISPLAY_OFFSET, 6);
+        builder.define(DATA_ID_CUSTOM_DISPLAY, false);
     }
 
     @Override
@@ -146,9 +144,9 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
         boolean bl = entity instanceof Villager || entity instanceof WanderingTrader;
-        return new Vector3f(0.0F, bl ? 0.0F : 0.1875F, 0.0F);
+        return bl ? LOWERED_PASSENGER_ATTACHMENT : super.getPassengerAttachmentPoint(entity, dimensions, partialTick);
     }
 
     @Override
@@ -165,7 +163,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
 
         for (Pose pose : immutableList) {
             EntityDimensions entityDimensions = livingEntity.getDimensions(pose);
-            float f = Math.min(entityDimensions.width, 1.0F) / 2.0F;
+            float f = Math.min(entityDimensions.width(), 1.0F) / 2.0F;
 
             for (int i : POSE_DISMOUNT_HEIGHTS.get(pose)) {
                 for (int[] js : is) {
@@ -176,7 +174,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
                             () -> DismountHelper.nonClimbableShape(this.level(), mutableBlockPos.below())
                         );
                     if (DismountHelper.isBlockFloorValid(d)) {
-                        AABB aABB = new AABB(-f, 0.0, -f, f, entityDimensions.height, f);
+                        AABB aABB = new AABB(-f, 0.0, -f, f, entityDimensions.height(), f);
                         Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
                         if (DismountHelper.canDismountTo(this.level(), livingEntity, aABB.move(vec3))) {
                             livingEntity.setPose(pose);
@@ -191,7 +189,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
         mutableBlockPos.set(blockPos.getX(), e, blockPos.getZ());
 
         for (Pose pose2 : immutableList) {
-            double g = livingEntity.getDimensions(pose2).height;
+            double g = livingEntity.getDimensions(pose2).height();
             int j = Mth.ceil(e - mutableBlockPos.getY() + g);
             double h = DismountHelper.findCeilingFrom(mutableBlockPos, j, pos -> this.level().getBlockState(pos).getCollisionShape(this.level(), pos));
             if (e + g <= h) {
@@ -236,6 +234,11 @@ public abstract class AbstractMinecart extends VehicleEntity {
         return this.flipped ? this.getDirection().getOpposite().getClockWise() : this.getDirection().getClockWise();
     }
 
+    @Override
+    protected double getDefaultGravity() {
+        return this.isInWater() ? 0.005 : 0.04;
+    }
+
     /**
      * Called to update the entity's position/logic.
      */
@@ -260,11 +263,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
                 this.setRot(this.getYRot(), this.getXRot());
             }
         } else {
-            if (!this.isNoGravity()) {
-                double d = this.isInWater() ? -0.005 : -0.04;
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
-            }
-
+            this.applyGravity();
             int i = Mth.floor(this.getX());
             int j = Mth.floor(this.getY());
             int k = Mth.floor(this.getZ());
@@ -286,17 +285,17 @@ public abstract class AbstractMinecart extends VehicleEntity {
 
             this.checkInsideBlocks();
             this.setXRot(0.0F);
-            double e = this.xo - this.getX();
-            double f = this.zo - this.getZ();
-            if (e * e + f * f > 0.001) {
-                this.setYRot((float)(Mth.atan2(f, e) * 180.0 / Math.PI));
+            double d = this.xo - this.getX();
+            double e = this.zo - this.getZ();
+            if (d * d + e * e > 0.001) {
+                this.setYRot((float)(Mth.atan2(e, d) * 180.0 / Math.PI));
                 if (this.flipped) {
                     this.setYRot(this.getYRot() + 180.0F);
                 }
             }
 
-            double g = Mth.wrapDegrees(this.getYRot() - this.yRotO);
-            if (g < -170.0 || g >= 170.0) {
+            double f = Mth.wrapDegrees(this.getYRot() - this.yRotO);
+            if (f < -170.0 || f >= 170.0) {
                 this.setYRot(this.getYRot() + 180.0F);
                 this.flipped = !this.flipped;
             }

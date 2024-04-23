@@ -188,7 +188,7 @@ public class GridLayout extends AbstractLayout {
         private final int columns;
         private int index;
 
-        RowHelper(int columns) {
+        RowHelper(final int columns) {
             this.columns = columns;
         }
 

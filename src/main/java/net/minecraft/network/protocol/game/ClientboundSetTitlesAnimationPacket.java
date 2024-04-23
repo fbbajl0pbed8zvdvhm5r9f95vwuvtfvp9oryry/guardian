@@ -1,9 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundSetTitlesAnimationPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetTitlesAnimationPacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetTitlesAnimationPacket::write, ClientboundSetTitlesAnimationPacket::new
+    );
     private final int fadeIn;
     private final int stay;
     private final int fadeOut;
@@ -14,20 +19,21 @@ public class ClientboundSetTitlesAnimationPacket implements Packet<ClientGamePac
         this.fadeOut = fadeOut;
     }
 
-    public ClientboundSetTitlesAnimationPacket(FriendlyByteBuf buffer) {
+    private ClientboundSetTitlesAnimationPacket(FriendlyByteBuf buffer) {
         this.fadeIn = buffer.readInt();
         this.stay = buffer.readInt();
         this.fadeOut = buffer.readInt();
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.fadeIn);
         buffer.writeInt(this.stay);
         buffer.writeInt(this.fadeOut);
+    }
+
+    @Override
+    public PacketType<ClientboundSetTitlesAnimationPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_TITLES_ANIMATION;
     }
 
     /**

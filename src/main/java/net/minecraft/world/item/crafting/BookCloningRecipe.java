@@ -1,12 +1,13 @@
 package net.minecraft.world.item.crafting;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.WrittenBookItem;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
 
 public class BookCloningRecipe extends CustomRecipe {
@@ -40,15 +41,15 @@ public class BookCloningRecipe extends CustomRecipe {
             }
         }
 
-        return !itemStack.isEmpty() && itemStack.hasTag() && i > 0;
+        return !itemStack.isEmpty() && i > 0;
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < container.getContainerSize(); j++) {
-            ItemStack itemStack2 = container.getItem(j);
+        for (int j = 0; j < craftingContainer.getContainerSize(); j++) {
+            ItemStack itemStack2 = craftingContainer.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(Items.WRITTEN_BOOK)) {
                     if (!itemStack.isEmpty()) {
@@ -66,11 +67,15 @@ public class BookCloningRecipe extends CustomRecipe {
             }
         }
 
-        if (!itemStack.isEmpty() && itemStack.hasTag() && i >= 1 && WrittenBookItem.getGeneration(itemStack) < 2) {
-            ItemStack itemStack3 = new ItemStack(Items.WRITTEN_BOOK, i);
-            CompoundTag compoundTag = itemStack.getTag().copy();
-            compoundTag.putInt("generation", WrittenBookItem.getGeneration(itemStack) + 1);
-            itemStack3.setTag(compoundTag);
+        WrittenBookContent writtenBookContent = itemStack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        if (!itemStack.isEmpty() && i >= 1 && writtenBookContent != null) {
+            WrittenBookContent writtenBookContent2 = writtenBookContent.tryCraftCopy();
+            if (writtenBookContent2 == null) {
+                return ItemStack.EMPTY;
+            }
+
+            ItemStack itemStack3 = itemStack.copyWithCount(i);
+            itemStack3.set(DataComponents.WRITTEN_BOOK_CONTENT, writtenBookContent2);
             return itemStack3;
         } else {
             return ItemStack.EMPTY;

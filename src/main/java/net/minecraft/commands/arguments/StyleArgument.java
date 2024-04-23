@@ -7,8 +7,10 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.ParserUtils;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
@@ -17,21 +19,23 @@ public class StyleArgument implements ArgumentType<Style> {
     public static final DynamicCommandExceptionType ERROR_INVALID_JSON = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.style.invalid", object)
     );
+    private final HolderLookup.Provider registries;
 
-    private StyleArgument() {
+    private StyleArgument(HolderLookup.Provider registries) {
+        this.registries = registries;
     }
 
     public static Style getStyle(CommandContext<CommandSourceStack> context, String name) {
         return context.getArgument(name, Style.class);
     }
 
-    public static StyleArgument style() {
-        return new StyleArgument();
+    public static StyleArgument style(CommandBuildContext context) {
+        return new StyleArgument(context);
     }
 
     public Style parse(StringReader reader) throws CommandSyntaxException {
         try {
-            return ParserUtils.parseJson(reader, Style.Serializer.CODEC);
+            return ParserUtils.parseJson(this.registries, reader, Style.Serializer.CODEC);
         } catch (Exception exception) {
             String string = exception.getCause() != null ? exception.getCause().getMessage() : exception.getMessage();
             throw ERROR_INVALID_JSON.createWithContext(reader, string);

@@ -12,6 +12,8 @@ import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.security.PublicKey;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -33,6 +35,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.BrandPayload;
+import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
+import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
+import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.network.protocol.login.ClientLoginPacketListener;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
@@ -43,6 +48,7 @@ import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Crypt;
 import net.minecraft.world.flag.FeatureFlags;
 import org.slf4j.Logger;
@@ -62,6 +68,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final Duration worldLoadDuration;
     @Nullable
     private String minigameName;
+    private final Map<ResourceLocation, byte[]> cookies;
+    private final boolean wasTransferredTo;
     private final AtomicReference<ClientHandshakePacketListenerImpl.State> state = new AtomicReference<>(ClientHandshakePacketListenerImpl.State.CONNECTING);
 
     public ClientHandshakePacketListenerImpl(
@@ -71,7 +79,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         @Nullable Screen parent,
         boolean newWorld,
         @Nullable Duration worldLoadDuration,
-        Consumer<Component> updateStatus
+        Consumer<Component> updateStatus,
+        @Nullable TransferState cookies
     ) {
         this.connection = connection;
         this.minecraft = minecraft;
@@ -80,6 +89,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.updateStatus = updateStatus;
         this.newWorld = newWorld;
         this.worldLoadDuration = worldLoadDuration;
+        this.cookies = cookies != null ? new HashMap<>(cookies.cookies()) : new HashMap<>();
+        this.wasTransferredTo = cookies != null;
     }
 
     private void switchState(ClientHandshakePacketListenerImpl.State state) {
@@ -113,20 +124,28 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             throw new IllegalStateException("Protocol error", exception);
         }
 
-        Util.ioPool().submit(() -> {
-            Component component = this.authenticateServer(string);
-            if (component != null) {
-                if (this.serverData == null || !this.serverData.isLan()) {
-                    this.connection.disconnect(component);
-                    return;
+        if (packet.shouldAuthenticate()) {
+            Util.ioPool().submit(() -> {
+                Component component = this.authenticateServer(string);
+                if (component != null) {
+                    if (this.serverData == null || !this.serverData.isLan()) {
+                        this.connection.disconnect(component);
+                        return;
+                    }
+
+                    LOGGER.warn(component.getString());
                 }
 
-                LOGGER.warn(component.getString());
-            }
+                this.setEncryption(serverboundKeyPacket, cipher, cipher2);
+            });
+        } else {
+            this.setEncryption(serverboundKeyPacket, cipher, cipher2);
+        }
+    }
 
-            this.switchState(ClientHandshakePacketListenerImpl.State.ENCRYPTING);
-            this.connection.send(serverboundKeyPacket, PacketSendListener.thenRun(() -> this.connection.setEncryptionKey(cipher, cipher2)));
-        });
+    private void setEncryption(ServerboundKeyPacket keyPacket, Cipher decryptingCypher, Cipher encryptingCypher) {
+        this.switchState(ClientHandshakePacketListenerImpl.State.ENCRYPTING);
+        this.connection.send(keyPacket, PacketSendListener.thenRun(() -> this.connection.setEncryptionKey(decryptingCypher, encryptingCypher)));
     }
 
     @Nullable
@@ -154,10 +173,10 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     @Override
     public void handleGameProfile(ClientboundGameProfilePacket packet) {
         this.switchState(ClientHandshakePacketListenerImpl.State.JOINING);
-        GameProfile gameProfile = packet.getGameProfile();
-        this.connection.send(new ServerboundLoginAcknowledgedPacket());
+        GameProfile gameProfile = packet.gameProfile();
         this.connection
-            .setListener(
+            .setupInboundProtocol(
+                ConfigurationProtocols.CLIENTBOUND,
                 new ClientConfigurationPacketListenerImpl(
                     this.minecraft,
                     this.connection,
@@ -168,10 +187,15 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                         FeatureFlags.DEFAULT_FLAGS,
                         null,
                         this.serverData,
-                        this.parent
+                        this.parent,
+                        this.cookies,
+                        null,
+                        packet.strictErrorHandling()
                     )
                 )
             );
+        this.connection.send(ServerboundLoginAcknowledgedPacket.INSTANCE);
+        this.connection.setupOutboundProtocol(ConfigurationProtocols.SERVERBOUND);
         this.connection.send(new ServerboundCustomPayloadPacket(new BrandPayload(ClientBrandRetriever.getClientModName())));
         this.connection.send(new ServerboundClientInformationPacket(this.minecraft.options.buildPlayerInformation()));
     }
@@ -181,10 +205,11 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
      */
     @Override
     public void onDisconnect(Component reason) {
+        Component component = this.wasTransferredTo ? CommonComponents.TRANSFER_CONNECT_FAILED : CommonComponents.CONNECT_FAILED;
         if (this.serverData != null && this.serverData.isRealm()) {
-            this.minecraft.setScreen(new DisconnectedRealmsScreen(this.parent, CommonComponents.CONNECT_FAILED, reason));
+            this.minecraft.setScreen(new DisconnectedRealmsScreen(this.parent, component, reason));
         } else {
-            this.minecraft.setScreen(new DisconnectedScreen(this.parent, CommonComponents.CONNECT_FAILED, reason));
+            this.minecraft.setScreen(new DisconnectedScreen(this.parent, component, reason));
         }
     }
 
@@ -211,8 +236,13 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.connection.send(new ServerboundCustomQueryAnswerPacket(packet.transactionId(), null));
     }
 
-    public void setMinigameName(String minigameName) {
+    public void setMinigameName(@Nullable String minigameName) {
         this.minigameName = minigameName;
+    }
+
+    @Override
+    public void handleRequestCookie(ClientboundCookieRequestPacket packet) {
+        this.connection.send(new ServerboundCookieResponsePacket(packet.key(), this.cookies.get(packet.key())));
     }
 
     @Override
@@ -231,7 +261,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         final Component message;
         final Set<ClientHandshakePacketListenerImpl.State> fromStates;
 
-        State(Component message, Set<ClientHandshakePacketListenerImpl.State> fromStates) {
+        State(final Component message, final Set<ClientHandshakePacketListenerImpl.State> fromStates) {
             this.message = message;
             this.fromStates = fromStates;
         }

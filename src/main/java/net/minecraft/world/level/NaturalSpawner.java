@@ -18,7 +18,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
@@ -43,7 +42,6 @@ import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.structures.NetherFortressStructure;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -182,7 +180,7 @@ public final class NaturalSpawner {
                                 mob.moveTo(d, i, e, level.random.nextFloat() * 360.0F, 0.0F);
                                 if (isValidPositionForMob(level, mob, f)) {
                                     spawnGroupData = mob.finalizeSpawn(
-                                        level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, spawnGroupData, null
+                                        level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, spawnGroupData
                                     );
                                     j++;
                                     p++;
@@ -226,23 +224,17 @@ public final class NaturalSpawner {
         EntityType<?> entityType = data.type;
         if (entityType.getCategory() == MobCategory.MISC) {
             return false;
-        }
-
-        if (!entityType.canSpawnFarFromPlayer() && distance > entityType.getCategory().getDespawnDistance() * entityType.getCategory().getDespawnDistance()) {
+        } else if (!entityType.canSpawnFarFromPlayer()
+            && distance > entityType.getCategory().getDespawnDistance() * entityType.getCategory().getDespawnDistance()) {
             return false;
-        }
-
-        if (entityType.canSummon() && canSpawnMobAt(level, structureManager, generator, category, data, pos)) {
-            SpawnPlacements.Type type = SpawnPlacements.getPlacementType(entityType);
-            if (!isSpawnPositionOk(type, level, pos, entityType)) {
-                return false;
-            } else {
-                return !SpawnPlacements.checkSpawnRules(entityType, level, MobSpawnType.NATURAL, pos, level.random)
-                    ? false
-                    : level.noCollision(entityType.getAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
-            }
+        } else if (!entityType.canSummon() || !canSpawnMobAt(level, structureManager, generator, category, data, pos)) {
+            return false;
+        } else if (!SpawnPlacements.isSpawnPositionOk(entityType, level, pos)) {
+            return false;
         } else {
-            return false;
+            return !SpawnPlacements.checkSpawnRules(entityType, level, MobSpawnType.NATURAL, pos, level.random)
+                ? false
+                : level.noCollision(entityType.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
         }
     }
 
@@ -321,34 +313,6 @@ public final class NaturalSpawner {
         }
     }
 
-    public static boolean isSpawnPositionOk(SpawnPlacements.Type placeType, LevelReader level, BlockPos pos, @Nullable EntityType<?> entityType) {
-        if (placeType == SpawnPlacements.Type.NO_RESTRICTIONS) {
-            return true;
-        }
-
-        if (entityType != null && level.getWorldBorder().isWithinBounds(pos)) {
-            BlockState blockState = level.getBlockState(pos);
-            FluidState fluidState = level.getFluidState(pos);
-            BlockPos blockPos = pos.above();
-            BlockPos blockPos2 = pos.below();
-            switch (placeType) {
-                case IN_WATER:
-                    return fluidState.is(FluidTags.WATER) && !level.getBlockState(blockPos).isRedstoneConductor(level, blockPos);
-                case IN_LAVA:
-                    return fluidState.is(FluidTags.LAVA);
-                case ON_GROUND:
-                default:
-                    BlockState blockState2 = level.getBlockState(blockPos2);
-                    return !blockState2.isValidSpawn(level, blockPos2, entityType)
-                        ? false
-                        : isValidEmptySpawnBlock(level, pos, blockState, fluidState, entityType)
-                            && isValidEmptySpawnBlock(level, blockPos, level.getBlockState(blockPos), level.getFluidState(blockPos), entityType);
-            }
-        } else {
-            return false;
-        }
-    }
-
     public static void spawnMobsForChunkGeneration(ServerLevelAccessor levelAccessor, Holder<Biome> biome, ChunkPos chunkPos, RandomSource random) {
         MobSpawnSettings mobSpawnSettings = biome.value().getMobSettings();
         WeightedRandomList<MobSpawnSettings.SpawnerData> weightedRandomList = mobSpawnSettings.getMobs(MobCategory.CREATURE);
@@ -372,12 +336,11 @@ public final class NaturalSpawner {
 
                         for (int q = 0; !bl && q < 4; q++) {
                             BlockPos blockPos = getTopNonCollidingPos(levelAccessor, spawnerData.type, l, m);
-                            if (spawnerData.type.canSummon()
-                                && isSpawnPositionOk(SpawnPlacements.getPlacementType(spawnerData.type), levelAccessor, blockPos, spawnerData.type)) {
+                            if (spawnerData.type.canSummon() && SpawnPlacements.isSpawnPositionOk(spawnerData.type, levelAccessor, blockPos)) {
                                 float f = spawnerData.type.getWidth();
                                 double d = Mth.clamp(l, (double)i + f, i + 16.0 - f);
                                 double e = Mth.clamp(m, (double)j + f, j + 16.0 - f);
-                                if (!levelAccessor.noCollision(spawnerData.type.getAABB(d, blockPos.getY(), e))
+                                if (!levelAccessor.noCollision(spawnerData.type.getSpawnAABB(d, blockPos.getY(), e))
                                     || !SpawnPlacements.checkSpawnRules(
                                         spawnerData.type,
                                         levelAccessor,
@@ -405,11 +368,7 @@ public final class NaturalSpawner {
                                     && mob.checkSpawnRules(levelAccessor, MobSpawnType.CHUNK_GENERATION)
                                     && mob.checkSpawnObstruction(levelAccessor)) {
                                     spawnGroupData = mob.finalizeSpawn(
-                                        levelAccessor,
-                                        levelAccessor.getCurrentDifficultyAt(mob.blockPosition()),
-                                        MobSpawnType.CHUNK_GENERATION,
-                                        spawnGroupData,
-                                        null
+                                        levelAccessor, levelAccessor.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.CHUNK_GENERATION, spawnGroupData
                                     );
                                     levelAccessor.addFreshEntityWithPassengers(mob);
                                     bl = true;
@@ -444,14 +403,7 @@ public final class NaturalSpawner {
             } while (level.getBlockState(mutableBlockPos).isAir() && mutableBlockPos.getY() > level.getMinBuildHeight());
         }
 
-        if (SpawnPlacements.getPlacementType(entityType) == SpawnPlacements.Type.ON_GROUND) {
-            BlockPos blockPos = mutableBlockPos.below();
-            if (level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.LAND)) {
-                return blockPos;
-            }
-        }
-
-        return mutableBlockPos.immutable();
+        return SpawnPlacements.getPlacementType(entityType).adjustSpawnPosition(level, mutableBlockPos.immutable());
     }
 
     @FunctionalInterface

@@ -1,6 +1,7 @@
 package net.minecraft.client.multiplayer.chat;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,14 +19,14 @@ public interface LoggedChatEvent {
         SYSTEM("system", () -> LoggedChatMessage.System.CODEC);
 
         private final String serializedName;
-        private final Supplier<Codec<? extends LoggedChatEvent>> codec;
+        private final Supplier<MapCodec<? extends LoggedChatEvent>> codec;
 
-        Type(String serializedName, Supplier<Codec<? extends LoggedChatEvent>> codec) {
+        Type(final String serializedName, final Supplier<MapCodec<? extends LoggedChatEvent>> codec) {
             this.serializedName = serializedName;
             this.codec = codec;
         }
 
-        private Codec<? extends LoggedChatEvent> codec() {
+        private MapCodec<? extends LoggedChatEvent> codec() {
             return this.codec.get();
         }
 

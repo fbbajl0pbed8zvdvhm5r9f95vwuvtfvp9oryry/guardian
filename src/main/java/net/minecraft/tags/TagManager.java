@@ -68,7 +68,7 @@ public class TagManager implements PreparableReloadListener {
     ) {
         ResourceKey<? extends Registry<T>> resourceKey = entry.key();
         Registry<T> registry = entry.value();
-        TagLoader<Holder<T>> tagLoader = new TagLoader<>(path -> registry.getHolder(ResourceKey.create(resourceKey, path)), getTagDir(resourceKey));
+        TagLoader<Holder<T>> tagLoader = new TagLoader<>(registry::getHolder, getTagDir(resourceKey));
         return CompletableFuture.supplyAsync(() -> new TagManager.LoadResult<>(resourceKey, tagLoader.loadAndBuild(resourceManager)), backgroundExecutor);
     }
 

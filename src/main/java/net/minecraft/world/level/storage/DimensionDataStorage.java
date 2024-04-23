@@ -7,15 +7,18 @@ import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PushbackInputStream;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.FastBufferedInputStream;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.slf4j.Logger;
@@ -24,11 +27,13 @@ public class DimensionDataStorage {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<String, SavedData> cache = Maps.newHashMap();
     private final DataFixer fixerUpper;
+    private final HolderLookup.Provider registries;
     private final File dataFolder;
 
-    public DimensionDataStorage(File dataFolder, DataFixer fixerUpper) {
+    public DimensionDataStorage(File dataFolder, DataFixer fixerUpper, HolderLookup.Provider registries) {
         this.fixerUpper = fixerUpper;
         this.dataFolder = dataFolder;
+        this.registries = registries;
     }
 
     private File getDataFile(String name) {
@@ -58,15 +63,15 @@ public class DimensionDataStorage {
     }
 
     @Nullable
-    private <T extends SavedData> T readSavedData(Function<CompoundTag, T> deserializer, DataFixTypes dataFixType, String name) {
+    private <T extends SavedData> T readSavedData(BiFunction<CompoundTag, HolderLookup.Provider, T> reader, DataFixTypes dataFixType, String filename) {
         try {
-            File file = this.getDataFile(name);
+            File file = this.getDataFile(filename);
             if (file.exists()) {
-                CompoundTag compoundTag = this.readTagFromDisk(name, dataFixType, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
-                return deserializer.apply(compoundTag.getCompound("data"));
+                CompoundTag compoundTag = this.readTagFromDisk(filename, dataFixType, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+                return reader.apply(compoundTag.getCompound("data"), this.registries);
             }
         } catch (Exception exception) {
-            LOGGER.error("Error loading saved data: {}", name, exception);
+            LOGGER.error("Error loading saved data: {}", filename, exception);
         }
 
         return null;
@@ -80,8 +85,8 @@ public class DimensionDataStorage {
         File file = this.getDataFile(filename);
 
         try (
-            FileInputStream fileInputStream = new FileInputStream(file);
-            PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
+            InputStream inputStream = new FileInputStream(file);
+            PushbackInputStream pushbackInputStream = new PushbackInputStream(new FastBufferedInputStream(inputStream), 2);
         ) {
             CompoundTag compoundTag;
             if (this.isGzip(pushbackInputStream)) {
@@ -118,7 +123,7 @@ public class DimensionDataStorage {
     public void save() {
         this.cache.forEach((name, savedData) -> {
             if (savedData != null) {
-                savedData.save(this.getDataFile(name));
+                savedData.save(this.getDataFile(name), this.registries);
             }
         });
     }

@@ -66,7 +66,7 @@ public final class OreVeinifier {
         protected final int minY;
         protected final int maxY;
 
-        VeinType(BlockState ore, BlockState rawOreBlock, BlockState filler, int minY, int maxY) {
+        VeinType(final BlockState ore, final BlockState rawOreBlock, final BlockState filler, final int minY, final int maxY) {
             this.ore = ore;
             this.rawOreBlock = rawOreBlock;
             this.filler = filler;

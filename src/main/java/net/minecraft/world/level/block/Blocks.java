@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -765,6 +766,7 @@ public class Blocks {
         new WebBlock(
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOL)
+                .sound(SoundType.COBWEB)
                 .forceSolidOn()
                 .noCollission()
                 .requiresCorrectToolForDrops()
@@ -1034,7 +1036,7 @@ public class Blocks {
         "dandelion",
         new FlowerBlock(
             MobEffects.SATURATION,
-            7,
+            0.35F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1048,7 +1050,7 @@ public class Blocks {
         "torchflower",
         new FlowerBlock(
             MobEffects.NIGHT_VISION,
-            5,
+            5.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1062,7 +1064,7 @@ public class Blocks {
         "poppy",
         new FlowerBlock(
             MobEffects.NIGHT_VISION,
-            5,
+            5.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1076,7 +1078,7 @@ public class Blocks {
         "blue_orchid",
         new FlowerBlock(
             MobEffects.SATURATION,
-            7,
+            0.35F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1090,7 +1092,7 @@ public class Blocks {
         "allium",
         new FlowerBlock(
             MobEffects.FIRE_RESISTANCE,
-            4,
+            4.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1104,7 +1106,7 @@ public class Blocks {
         "azure_bluet",
         new FlowerBlock(
             MobEffects.BLINDNESS,
-            8,
+            8.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1118,7 +1120,7 @@ public class Blocks {
         "red_tulip",
         new FlowerBlock(
             MobEffects.WEAKNESS,
-            9,
+            9.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1132,7 +1134,7 @@ public class Blocks {
         "orange_tulip",
         new FlowerBlock(
             MobEffects.WEAKNESS,
-            9,
+            9.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1146,7 +1148,7 @@ public class Blocks {
         "white_tulip",
         new FlowerBlock(
             MobEffects.WEAKNESS,
-            9,
+            9.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1160,7 +1162,7 @@ public class Blocks {
         "pink_tulip",
         new FlowerBlock(
             MobEffects.WEAKNESS,
-            9,
+            9.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1174,7 +1176,7 @@ public class Blocks {
         "oxeye_daisy",
         new FlowerBlock(
             MobEffects.REGENERATION,
-            8,
+            8.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1188,7 +1190,7 @@ public class Blocks {
         "cornflower",
         new FlowerBlock(
             MobEffects.JUMP,
-            6,
+            6.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1202,7 +1204,7 @@ public class Blocks {
         "wither_rose",
         new WitherRoseBlock(
             MobEffects.WITHER,
-            8,
+            8.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1216,7 +1218,7 @@ public class Blocks {
         "lily_of_the_valley",
         new FlowerBlock(
             MobEffects.POISON,
-            12,
+            12.0F,
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.PLANT)
                 .noCollission()
@@ -1367,7 +1369,7 @@ public class Blocks {
                 .replaceable()
                 .noCollission()
                 .instabreak()
-                .lightLevel(state -> 10)
+                .lightLevel(blockStatex -> 10)
                 .sound(SoundType.WOOL)
                 .pushReaction(PushReaction.DESTROY)
         )
@@ -2378,7 +2380,7 @@ public class Blocks {
                 .mapColor(MapColor.COLOR_ORANGE)
                 .strength(1.0F)
                 .sound(SoundType.WOOD)
-                .lightLevel(state -> 15)
+                .lightLevel(blockStatex -> 15)
                 .isValidSpawn(Blocks::always)
                 .pushReaction(PushReaction.DESTROY)
         )
@@ -2760,7 +2762,7 @@ public class Blocks {
     );
     public static final Block ENCHANTING_TABLE = register(
         "enchanting_table",
-        new EnchantmentTableBlock(
+        new EnchantingTableBlock(
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_RED)
                 .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2794,7 +2796,7 @@ public class Blocks {
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_BLACK)
                 .noCollission()
-                .lightLevel(blockStatex -> 15)
+                .lightLevel(state -> 15)
                 .strength(-1.0F, 3600000.0F)
                 .noLootTable()
                 .pushReaction(PushReaction.BLOCK)
@@ -3446,6 +3448,7 @@ public class Blocks {
         new BarrierBlock(
             BlockBehaviour.Properties.of()
                 .strength(-1.0F, 3600000.8F)
+                .mapColor(waterloggedMapColor(MapColor.NONE))
                 .noLootTable()
                 .noOcclusion()
                 .isValidSpawn(Blocks::never)
@@ -3456,7 +3459,13 @@ public class Blocks {
     public static final Block LIGHT = register(
         "light",
         new LightBlock(
-            BlockBehaviour.Properties.of().replaceable().strength(-1.0F, 3600000.8F).noLootTable().noOcclusion().lightLevel(LightBlock.LIGHT_EMISSION)
+            BlockBehaviour.Properties.of()
+                .replaceable()
+                .strength(-1.0F, 3600000.8F)
+                .mapColor(waterloggedMapColor(MapColor.NONE))
+                .noLootTable()
+                .noOcclusion()
+                .lightLevel(LightBlock.LIGHT_EMISSION)
         )
     );
     public static final Block IRON_TRAPDOOR = register(
@@ -4892,7 +4901,7 @@ public class Blocks {
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_BLACK)
                 .noCollission()
-                .lightLevel(state -> 15)
+                .lightLevel(blockStatex -> 15)
                 .strength(-1.0F, 3600000.0F)
                 .noLootTable()
                 .pushReaction(PushReaction.BLOCK)
@@ -4931,7 +4940,7 @@ public class Blocks {
                 .mapColor(MapColor.NETHER)
                 .instrument(NoteBlockInstrument.BASEDRUM)
                 .requiresCorrectToolForDrops()
-                .lightLevel(state -> 3)
+                .lightLevel(blockStatex -> 3)
                 .strength(0.5F)
                 .isValidSpawn((blockStatex, blockGetter, blockPos, entityType) -> entityType.fireImmune())
                 .hasPostProcess(Blocks::always)
@@ -5878,7 +5887,7 @@ public class Blocks {
         new SeaPickleBlock(
             BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_GREEN)
-                .lightLevel(state -> SeaPickleBlock.isDead(state) ? 0 : 3 + 3 * state.getValue(SeaPickleBlock.PICKLES))
+                .lightLevel(blockStatex -> SeaPickleBlock.isDead(blockStatex) ? 0 : 3 + 3 * blockStatex.getValue(SeaPickleBlock.PICKLES))
                 .sound(SoundType.SLIME_BLOCK)
                 .noOcclusion()
                 .pushReaction(PushReaction.DESTROY)
@@ -5895,7 +5904,7 @@ public class Blocks {
                 .forceSolidOn()
                 .instrument(NoteBlockInstrument.HAT)
                 .strength(3.0F)
-                .lightLevel(blockStatex -> 15)
+                .lightLevel(state -> 15)
                 .noOcclusion()
         )
     );
@@ -6120,7 +6129,7 @@ public class Blocks {
                 .requiresCorrectToolForDrops()
                 .strength(3.5F)
                 .sound(SoundType.LANTERN)
-                .lightLevel(state -> 15)
+                .lightLevel(blockStatex -> 15)
                 .noOcclusion()
                 .pushReaction(PushReaction.DESTROY)
         )
@@ -6134,7 +6143,7 @@ public class Blocks {
                 .requiresCorrectToolForDrops()
                 .strength(3.5F)
                 .sound(SoundType.LANTERN)
-                .lightLevel(blockStatex -> 10)
+                .lightLevel(state -> 10)
                 .noOcclusion()
                 .pushReaction(PushReaction.DESTROY)
         )
@@ -6928,7 +6937,7 @@ public class Blocks {
                 .mapColor(MapColor.COLOR_CYAN)
                 .strength(1.5F)
                 .sound(SoundType.SCULK_SENSOR)
-                .lightLevel(state -> 1)
+                .lightLevel(blockStatex -> 1)
                 .emissiveRendering((blockStatex, blockGetter, blockPos) -> SculkSensorBlock.getPhase(blockStatex) == SculkSensorPhase.ACTIVE)
         )
     );
@@ -7568,13 +7577,13 @@ public class Blocks {
     );
     public static final Block VERDANT_FROGLIGHT = register(
         "verdant_froglight",
-        new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.GLOW_LICHEN).strength(0.3F).lightLevel(state -> 15).sound(SoundType.FROGLIGHT))
+        new RotatedPillarBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.GLOW_LICHEN).strength(0.3F).lightLevel(blockStatex -> 15).sound(SoundType.FROGLIGHT)
+        )
     );
     public static final Block PEARLESCENT_FROGLIGHT = register(
         "pearlescent_froglight",
-        new RotatedPillarBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.3F).lightLevel(blockStatex -> 15).sound(SoundType.FROGLIGHT)
-        )
+        new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).strength(0.3F).lightLevel(state -> 15).sound(SoundType.FROGLIGHT))
     );
     public static final Block FROGSPAWN = register(
         "frogspawn",
@@ -7614,7 +7623,7 @@ public class Blocks {
                 .mapColor(MapColor.STONE)
                 .instrument(NoteBlockInstrument.BASEDRUM)
                 .requiresCorrectToolForDrops()
-                .lightLevel(state -> state.getValue(TrialSpawnerBlock.STATE).lightLevel())
+                .lightLevel(blockStatex -> blockStatex.getValue(TrialSpawnerBlock.STATE).lightLevel())
                 .strength(50.0F)
                 .sound(SoundType.TRIAL_SPAWNER)
                 .isViewBlocking(Blocks::never)
@@ -7622,9 +7631,41 @@ public class Blocks {
                 .requiredFeatures(FeatureFlags.UPDATE_1_21)
         )
     );
+    public static final Block VAULT = register(
+        "vault",
+        new VaultBlock(
+            BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE)
+                .instrument(NoteBlockInstrument.BASEDRUM)
+                .noOcclusion()
+                .requiresCorrectToolForDrops()
+                .sound(SoundType.VAULT)
+                .lightLevel(blockStatex -> blockStatex.getValue(VaultBlock.STATE).lightLevel())
+                .strength(50.0F)
+                .isViewBlocking(Blocks::never)
+                .requiredFeatures(FeatureFlags.UPDATE_1_21)
+        )
+    );
+    public static final Block HEAVY_CORE = register(
+        "heavy_core",
+        new HeavyCoreBlock(
+            BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .instrument(NoteBlockInstrument.SNARE)
+                .sound(SoundType.HEAVY_CORE)
+                .strength(10.0F)
+                .pushReaction(PushReaction.NORMAL)
+                .explosionResistance(1200.0F)
+                .requiredFeatures(FeatureFlags.UPDATE_1_21)
+        )
+    );
 
     private static ToIntFunction<BlockState> litBlockEmission(int lightValue) {
         return blockState -> blockState.getValue(BlockStateProperties.LIT) ? lightValue : 0;
+    }
+
+    private static Function<BlockState, MapColor> waterloggedMapColor(MapColor unwaterloggedMapColor) {
+        return blockState -> blockState.getValue(BlockStateProperties.WATERLOGGED) ? MapColor.WATER : unwaterloggedMapColor;
     }
 
     private static Boolean never(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
@@ -7655,7 +7696,7 @@ public class Blocks {
     private static Block log(MapColor topMapColor, MapColor sideMapColor) {
         return new RotatedPillarBlock(
             BlockBehaviour.Properties.of()
-                .mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? topMapColor : sideMapColor)
+                .mapColor(blockState -> blockState.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? topMapColor : sideMapColor)
                 .instrument(NoteBlockInstrument.BASS)
                 .strength(2.0F)
                 .sound(SoundType.WOOD)
@@ -7737,7 +7778,7 @@ public class Blocks {
     }
 
     private static Block pistonBase(boolean isSticky) {
-        BlockBehaviour.StatePredicate statePredicate = (state, level, pos) -> !state.getValue(PistonBaseBlock.EXTENDED);
+        BlockBehaviour.StatePredicate statePredicate = (blockState, blockGetter, blockPos) -> !blockState.getValue(PistonBaseBlock.EXTENDED);
         return new PistonBaseBlock(
             isSticky,
             BlockBehaviour.Properties.of()

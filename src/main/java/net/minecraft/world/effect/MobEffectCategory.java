@@ -9,7 +9,7 @@ public enum MobEffectCategory {
 
     private final ChatFormatting tooltipFormatting;
 
-    MobEffectCategory(ChatFormatting tooltipFormatting) {
+    MobEffectCategory(final ChatFormatting tooltipFormatting) {
         this.tooltipFormatting = tooltipFormatting;
     }
 

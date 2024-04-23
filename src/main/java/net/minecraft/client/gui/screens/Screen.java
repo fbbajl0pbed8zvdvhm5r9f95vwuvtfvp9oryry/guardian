@@ -4,32 +4,29 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.TabOrderedElement;
 import net.minecraft.client.gui.components.Tooltip;
@@ -44,12 +41,16 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.renderer.CubeMap;
+import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.StringUtil;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.slf4j.Logger;
@@ -59,7 +60,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
     private static final Component USAGE_NARRATION = Component.translatable("narrator.screen.usage");
-    public static final ResourceLocation BACKGROUND_LOCATION = new ResourceLocation("textures/gui/options_background.png");
+    protected static final CubeMap CUBE_MAP = new CubeMap(new ResourceLocation("textures/gui/title/background/panorama"));
+    protected static final PanoramaRenderer PANORAMA = new PanoramaRenderer(CUBE_MAP);
+    public static final ResourceLocation MENU_BACKGROUND = new ResourceLocation("textures/gui/menu_background.png");
+    public static final ResourceLocation HEADER_SEPARATOR = new ResourceLocation("textures/gui/header_separator.png");
+    public static final ResourceLocation FOOTER_SEPARATOR = new ResourceLocation("textures/gui/footer_separator.png");
+    private static final ResourceLocation INWORLD_MENU_BACKGROUND = new ResourceLocation("textures/gui/inworld_menu_background.png");
+    public static final ResourceLocation INWORLD_HEADER_SEPARATOR = new ResourceLocation("textures/gui/inworld_header_separator.png");
+    public static final ResourceLocation INWORLD_FOOTER_SEPARATOR = new ResourceLocation("textures/gui/inworld_footer_separator.png");
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
@@ -69,6 +77,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     public int width;
     public int height;
     private final List<Renderable> renderables = Lists.newArrayList();
+    private long lastPanoramaRenderTime = Util.getMillis();
     protected Font font;
     @Nullable
     private URI clickedLink;
@@ -179,6 +188,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return new FocusNavigationEvent.ArrowNavigation(direction);
     }
 
+    protected void setInitialFocus() {
+        if (this.minecraft.getLastInputType().isKeyboard()) {
+            FocusNavigationEvent.TabNavigation tabNavigation = new FocusNavigationEvent.TabNavigation(true);
+            ComponentPath componentPath = super.nextFocusPath(tabNavigation);
+            if (componentPath != null) {
+                this.changeFocus(componentPath);
+            }
+        }
+    }
+
     protected void setInitialFocus(GuiEventListener listener) {
         ComponentPath componentPath = ComponentPath.path(this, listener.nextFocusPath(new FocusNavigationEvent.InitialFocus()));
         if (componentPath != null) {
@@ -242,7 +261,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public static List<Component> getTooltipFromItem(Minecraft minecraft, ItemStack item) {
-        return item.getTooltipLines(minecraft.player, minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);
+        return item.getTooltipLines(
+            Item.TooltipContext.of(minecraft.level),
+            minecraft.player,
+            minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
+        );
     }
 
     protected void insertText(String text, boolean overwrite) {
@@ -288,9 +311,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 URI uRI2 = new File(clickEvent.getValue()).toURI();
                 this.openLink(uRI2);
             } else if (clickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
-                this.insertText(SharedConstants.filterText(clickEvent.getValue()), true);
+                this.insertText(StringUtil.filterText(clickEvent.getValue()), true);
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                String string2 = SharedConstants.filterText(clickEvent.getValue());
+                String string2 = StringUtil.filterText(clickEvent.getValue());
                 if (string2.startsWith("/")) {
                     if (!this.minecraft.player.connection.sendUnsignedCommand(string2.substring(1))) {
                         LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
@@ -317,6 +340,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.height = height;
         if (!this.initialized) {
             this.init();
+            this.setInitialFocus();
         } else {
             this.repositionElements();
         }
@@ -330,6 +354,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.clearWidgets();
         this.clearFocus();
         this.init();
+        this.setInitialFocus();
     }
 
     /**
@@ -353,22 +378,50 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (this.minecraft.level != null) {
-            this.renderTransparentBackground(guiGraphics);
-        } else {
-            this.renderDirtBackground(guiGraphics);
+        if (this.minecraft.level == null) {
+            this.renderPanorama(guiGraphics, partialTick);
         }
+
+        this.renderBlurredBackground(partialTick);
+        this.renderMenuBackground(guiGraphics);
+    }
+
+    protected void renderBlurredBackground(float partialTick) {
+        this.minecraft.gameRenderer.processBlurEffect(partialTick);
+        this.minecraft.getMainRenderTarget().bindWrite(false);
+    }
+
+    protected float advancePanoramaTime() {
+        long l = Util.getMillis();
+        long m = 50L;
+        float f = (float)(l - this.lastPanoramaRenderTime) / 50.0F;
+        this.lastPanoramaRenderTime = l;
+        return f > 7.0F ? 0.5F : f;
+    }
+
+    protected void renderPanorama(GuiGraphics guiGraphics, float partialTick) {
+        PANORAMA.render(guiGraphics, this.width, this.height, 1.0F, this.advancePanoramaTime());
+    }
+
+    protected void renderMenuBackground(GuiGraphics partialTick) {
+        this.renderMenuBackground(partialTick, 0, 0, this.width, this.height);
+    }
+
+    protected void renderMenuBackground(GuiGraphics guiGraphics, int x, int y, int width, int height) {
+        renderMenuBackgroundTexture(guiGraphics, this.minecraft.level == null ? MENU_BACKGROUND : INWORLD_MENU_BACKGROUND, x, y, 0.0F, 0.0F, width, height);
+    }
+
+    public static void renderMenuBackgroundTexture(
+        GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float uOffset, float vOffset, int width, int height
+    ) {
+        int i = 32;
+        RenderSystem.enableBlend();
+        guiGraphics.blit(texture, x, y, 0, uOffset, vOffset, width, height, 32, 32);
+        RenderSystem.disableBlend();
     }
 
     public void renderTransparentBackground(GuiGraphics guiGraphics) {
         guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
-    }
-
-    public void renderDirtBackground(GuiGraphics guiGraphics) {
-        guiGraphics.setColor(0.25F, 0.25F, 0.25F, 1.0F);
-        int i = 32;
-        guiGraphics.blit(BACKGROUND_LOCATION, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, 32, 32);
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public boolean isPauseScreen() {
@@ -536,8 +589,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
-        List<NarratableEntry> list = this.narratables.stream().filter(NarratableEntry::isActive).collect(Collectors.toList());
-        Collections.sort(list, Comparator.comparingInt(TabOrderedElement::getTabOrderGroup));
+        List<NarratableEntry> list = this.narratables
+            .stream()
+            .filter(NarratableEntry::isActive)
+            .sorted(Comparator.comparingInt(TabOrderedElement::getTabOrderGroup))
+            .toList();
         Screen.NarratableSearchResult narratableSearchResult = findNarratableWidget(list, this.lastNarratable);
         if (narratableSearchResult != null) {
             if (narratableSearchResult.priority.isTerminal()) {
@@ -589,6 +645,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.scheduleNarration(NARRATE_DELAY_NARRATOR_ENABLED, false);
     }
 
+    protected void clearTooltipForNextRenderPass() {
+        this.deferredTooltipRendering = null;
+    }
+
     public void setTooltipForNextRenderPass(List<FormattedCharSequence> tooltip) {
         this.setTooltipForNextRenderPass(tooltip, DefaultTooltipPositioner.INSTANCE, true);
     }
@@ -599,18 +659,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    protected void setTooltipForNextRenderPass(Component tooltip) {
+    public void setTooltipForNextRenderPass(Component tooltip) {
         this.setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, tooltip));
     }
 
     public void setTooltipForNextRenderPass(Tooltip tooltip, ClientTooltipPositioner positioner, boolean override) {
         this.setTooltipForNextRenderPass(tooltip.toCharSequence(this.minecraft), positioner, override);
-    }
-
-    protected static void hideWidgets(AbstractWidget... widgets) {
-        for (AbstractWidget abstractWidget : widgets) {
-            abstractWidget.visible = false;
-        }
     }
 
     /**

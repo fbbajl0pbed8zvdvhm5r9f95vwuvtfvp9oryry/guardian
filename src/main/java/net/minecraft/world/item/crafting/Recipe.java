@@ -1,9 +1,13 @@
 package net.minecraft.world.item.crafting;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -12,20 +16,22 @@ import net.minecraft.world.level.block.Blocks;
 
 public interface Recipe<C extends Container> {
     Codec<Recipe<?>> CODEC = BuiltInRegistries.RECIPE_SERIALIZER.byNameCodec().dispatch(Recipe::getSerializer, RecipeSerializer::codec);
+    StreamCodec<RegistryFriendlyByteBuf, Recipe<?>> STREAM_CODEC = ByteBufCodecs.registry(Registries.RECIPE_SERIALIZER)
+        .dispatch(Recipe::getSerializer, RecipeSerializer::streamCodec);
 
     /**
      * Used to check if a recipe matches current crafting inventory
      */
     boolean matches(C container, Level level);
 
-    ItemStack assemble(C container, RegistryAccess registryAccess);
+    ItemStack assemble(C craftingContainer, HolderLookup.Provider registries);
 
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
     boolean canCraftInDimensions(int width, int height);
 
-    ItemStack getResultItem(RegistryAccess registryAccess);
+    ItemStack getResultItem(HolderLookup.Provider registries);
 
     default NonNullList<ItemStack> getRemainingItems(C container) {
         NonNullList<ItemStack> nonNullList = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);

@@ -17,8 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class TradeWithVillager extends Behavior<Villager> {
-    private static final int INTERACT_DIST_SQR = 5;
-    private static final float SPEED_MODIFIER = 0.5F;
     private Set<Item> trades = ImmutableSet.of();
 
     public TradeWithVillager() {
@@ -39,21 +37,21 @@ public class TradeWithVillager extends Behavior<Villager> {
 
     protected void start(ServerLevel level, Villager entity, long gameTime) {
         Villager villager = (Villager)entity.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
-        BehaviorUtils.lockGazeAndWalkToEachOther(entity, villager, 0.5F);
+        BehaviorUtils.lockGazeAndWalkToEachOther(entity, villager, 0.5F, 2);
         this.trades = figureOutWhatIAmWillingToTrade(entity, villager);
     }
 
     protected void tick(ServerLevel level, Villager owner, long gameTime) {
         Villager villager = (Villager)owner.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
         if (!(owner.distanceToSqr(villager) > 5.0)) {
-            BehaviorUtils.lockGazeAndWalkToEachOther(owner, villager, 0.5F);
+            BehaviorUtils.lockGazeAndWalkToEachOther(owner, villager, 0.5F, 2);
             owner.gossip(level, villager, gameTime);
             if (owner.hasExcessFood() && (owner.getVillagerData().getProfession() == VillagerProfession.FARMER || villager.wantsMoreFood())) {
                 throwHalfStack(owner, Villager.FOOD_POINTS.keySet(), villager);
             }
 
             if (villager.getVillagerData().getProfession() == VillagerProfession.FARMER
-                && owner.getInventory().countItem(Items.WHEAT) > Items.WHEAT.getMaxStackSize() / 2) {
+                && owner.getInventory().countItem(Items.WHEAT) > Items.WHEAT.getDefaultMaxStackSize() / 2) {
                 throwHalfStack(owner, ImmutableSet.of(Items.WHEAT), villager);
             }
 

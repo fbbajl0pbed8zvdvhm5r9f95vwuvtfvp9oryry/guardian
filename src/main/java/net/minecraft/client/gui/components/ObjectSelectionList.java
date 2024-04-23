@@ -63,6 +63,11 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
         public abstract Component getNarration();
 
         @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            return true;
+        }
+
+        @Override
         public void updateNarration(NarrationElementOutput narrationElementOutput) {
             narrationElementOutput.add(NarratedElementType.TITLE, this.getNarration());
         }

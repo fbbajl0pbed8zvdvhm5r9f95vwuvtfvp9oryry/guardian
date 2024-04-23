@@ -1,21 +1,23 @@
 package net.minecraft.world;
 
-import javax.annotation.concurrent.Immutable;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-@Immutable
-public class LockCode {
+public record LockCode(String key) {
     public static final LockCode NO_LOCK = new LockCode("");
+    public static final Codec<LockCode> CODEC = Codec.STRING.xmap(LockCode::new, LockCode::key);
     public static final String TAG_LOCK = "Lock";
-    private final String key;
-
-    public LockCode(String key) {
-        this.key = key;
-    }
 
     public boolean unlocksWith(ItemStack stack) {
-        return this.key.isEmpty() || !stack.isEmpty() && stack.hasCustomHoverName() && this.key.equals(stack.getHoverName().getString());
+        if (this.key.isEmpty()) {
+            return true;
+        }
+
+        Component component = stack.get(DataComponents.CUSTOM_NAME);
+        return component != null && this.key.equals(component.getString());
     }
 
     public void addToTag(CompoundTag nbt) {

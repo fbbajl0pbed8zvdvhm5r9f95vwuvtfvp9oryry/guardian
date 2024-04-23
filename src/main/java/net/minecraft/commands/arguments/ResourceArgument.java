@@ -50,7 +50,7 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
 
     public ResourceArgument(CommandBuildContext context, ResourceKey<? extends Registry<T>> registryKey) {
         this.registryKey = registryKey;
-        this.registryLookup = context.holderLookup(registryKey);
+        this.registryLookup = context.lookupOrThrow(registryKey);
     }
 
     public static <T> ResourceArgument<T> resource(CommandBuildContext context, ResourceKey<? extends Registry<T>> registryKey) {
@@ -103,7 +103,9 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     public Holder.Reference<T> parse(StringReader builder) throws CommandSyntaxException {
         ResourceLocation resourceLocation = ResourceLocation.read(builder);
         ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, resourceLocation);
-        return this.registryLookup.get(resourceKey).orElseThrow(() -> ERROR_UNKNOWN_RESOURCE.create(resourceLocation, this.registryKey.location()));
+        return this.registryLookup
+            .get(resourceKey)
+            .orElseThrow(() -> ERROR_UNKNOWN_RESOURCE.createWithContext(builder, resourceLocation, this.registryKey.location()));
     }
 
     @Override
@@ -136,7 +138,7 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
         public final class Template implements ArgumentTypeInfo.Template<ResourceArgument<T>> {
             final ResourceKey<? extends Registry<T>> registryKey;
 
-            Template(ResourceKey<? extends Registry<T>> registryKey) {
+            Template(final ResourceKey<? extends Registry<T>> registryKey) {
                 this.registryKey = registryKey;
             }
 

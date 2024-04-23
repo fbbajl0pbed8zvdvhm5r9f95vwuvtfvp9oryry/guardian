@@ -195,15 +195,6 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     /**
-     * Alternative setFocused that is magical and hacky
-     * 
-     * @param eventListener the focused GUI element
-     */
-    default void magicalSpecialHackyFocus(@Nullable GuiEventListener eventListener) {
-        this.setFocused(eventListener);
-    }
-
-    /**
      * Retrieves the next focus path based on the given focus navigation event.
      * <p>
      * @return The next focus path as a ComponentPath, or {@code null} if there is no next focus path.

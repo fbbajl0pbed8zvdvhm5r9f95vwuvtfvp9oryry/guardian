@@ -18,6 +18,7 @@ import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -36,7 +37,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     private final UniformInt timeBetweenLongJumps;
     protected final int maxLongJumpHeight;
     protected final int maxLongJumpWidth;
-    protected final float maxJumpVelocity;
+    protected final float maxJumpVelocityMultiplier;
     protected List<LongJumpToRandomPos.PossibleJump> jumpCandidates = Lists.newArrayList();
     protected Optional<Vec3> initialPosition = Optional.empty();
     @Nullable
@@ -55,8 +56,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     public static <E extends Mob> boolean defaultAcceptableLandingSpot(E mob, BlockPos pos) {
         Level level = mob.level();
         BlockPos blockPos = pos.below();
-        return level.getBlockState(blockPos).isSolidRender(level, blockPos)
-            && mob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(level, pos.mutable())) == 0.0F;
+        return level.getBlockState(blockPos).isSolidRender(level, blockPos) && mob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(mob, pos)) == 0.0F;
     }
 
     public LongJumpToRandomPos(
@@ -81,7 +81,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         this.timeBetweenLongJumps = timeBetweenLongJumps;
         this.maxLongJumpHeight = maxLongJumpHeight;
         this.maxLongJumpWidth = maxLongJumpWidth;
-        this.maxJumpVelocity = maxJumpVelocity;
+        this.maxJumpVelocityMultiplier = maxJumpVelocity;
         this.getJumpSound = getJumpSound;
         this.acceptableLandingSpot = acceptableLandingSpot;
     }
@@ -188,9 +188,10 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     protected Vec3 calculateOptimalJumpVector(Mob mob, Vec3 target) {
         List<Integer> list = Lists.newArrayList(ALLOWED_ANGLES);
         Collections.shuffle(list);
+        float f = (float)(mob.getAttributeValue(Attributes.JUMP_STRENGTH) * this.maxJumpVelocityMultiplier);
 
         for (int i : list) {
-            Optional<Vec3> optional = LongJumpUtil.calculateJumpVectorForAngle(mob, target, this.maxJumpVelocity, i, true);
+            Optional<Vec3> optional = LongJumpUtil.calculateJumpVectorForAngle(mob, target, f, i, true);
             if (optional.isPresent()) {
                 return optional.get();
             }

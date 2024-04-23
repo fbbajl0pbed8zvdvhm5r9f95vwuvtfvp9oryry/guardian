@@ -26,7 +26,7 @@ public class InfestedRotatedPillarBlock extends InfestedBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState state, Rotation rotation) {
+    protected BlockState rotate(BlockState state, Rotation rotation) {
         return RotatedPillarBlock.rotatePillar(state, rotation);
     }
 

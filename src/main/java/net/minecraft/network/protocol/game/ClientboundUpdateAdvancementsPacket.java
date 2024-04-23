@@ -8,10 +8,16 @@ import java.util.Set;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
 
 public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundUpdateAdvancementsPacket> STREAM_CODEC = Packet.codec(
+        ClientboundUpdateAdvancementsPacket::write, ClientboundUpdateAdvancementsPacket::new
+    );
     private final boolean reset;
     private final List<AdvancementHolder> added;
     private final Set<ResourceLocation> removed;
@@ -26,26 +32,27 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
         this.progress = Map.copyOf(progress);
     }
 
-    public ClientboundUpdateAdvancementsPacket(FriendlyByteBuf buffer) {
+    private ClientboundUpdateAdvancementsPacket(RegistryFriendlyByteBuf buffer) {
         this.reset = buffer.readBoolean();
-        this.added = buffer.readList(AdvancementHolder::read);
+        this.added = AdvancementHolder.LIST_STREAM_CODEC.decode(buffer);
         this.removed = buffer.readCollection(Sets::newLinkedHashSetWithExpectedSize, FriendlyByteBuf::readResourceLocation);
         this.progress = buffer.readMap(FriendlyByteBuf::readResourceLocation, AdvancementProgress::fromNetwork);
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeBoolean(this.reset);
-        buffer.writeCollection(this.added, (friendlyByteBuf, advancementHolder) -> advancementHolder.write(friendlyByteBuf));
+        AdvancementHolder.LIST_STREAM_CODEC.encode(buffer, this.added);
         buffer.writeCollection(this.removed, FriendlyByteBuf::writeResourceLocation);
         buffer.writeMap(
             this.progress,
             FriendlyByteBuf::writeResourceLocation,
             (friendlyByteBuf, advancementProgress) -> advancementProgress.serializeToNetwork(friendlyByteBuf)
         );
+    }
+
+    @Override
+    public PacketType<ClientboundUpdateAdvancementsPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_UPDATE_ADVANCEMENTS;
     }
 
     /**

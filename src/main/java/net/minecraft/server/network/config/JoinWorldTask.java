@@ -10,7 +10,7 @@ public class JoinWorldTask implements ConfigurationTask {
 
     @Override
     public void start(Consumer<Packet<?>> task) {
-        task.accept(new ClientboundFinishConfigurationPacket());
+        task.accept(ClientboundFinishConfigurationPacket.INSTANCE);
     }
 
     @Override

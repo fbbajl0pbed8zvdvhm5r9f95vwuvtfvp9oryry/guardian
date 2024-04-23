@@ -32,6 +32,8 @@ import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.debugchart.LocalSampleLogger;
+import net.minecraft.util.debugchart.SampleLogger;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.DataPackConfig;
@@ -39,7 +41,6 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -53,11 +54,15 @@ public class GameTestServer extends MinecraftServer {
     private static final int PROGRESS_REPORT_INTERVAL = 20;
     private static final int TEST_POSITION_RANGE = 14999992;
     private static final Services NO_SERVICES = new Services(null, ServicesKeySet.EMPTY, null, null);
-    private final List<GameTestBatch> testBatches;
+    private final LocalSampleLogger sampleLogger = new LocalSampleLogger(4);
+    private List<GameTestBatch> testBatches = new ArrayList<>();
+    private final List<TestFunction> testFunctions;
     private final BlockPos spawnPos;
+    private final Stopwatch stopwatch = Stopwatch.createUnstarted();
     private static final GameRules TEST_GAME_RULES = Util.make(new GameRules(), gameRules -> {
         gameRules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
         gameRules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        gameRules.getRule(GameRules.RULE_RANDOMTICKING).set(0, null);
     });
     private static final WorldOptions WORLD_OPTIONS = new WorldOptions(0L, false, false);
     @Nullable
@@ -67,11 +72,11 @@ public class GameTestServer extends MinecraftServer {
         Thread serverThread,
         LevelStorageSource.LevelStorageAccess storageSource,
         PackRepository packRepository,
-        Collection<GameTestBatch> testBatches,
+        Collection<TestFunction> testBatches,
         BlockPos spawnPos
     ) {
         if (testBatches.isEmpty()) {
-            throw new IllegalArgumentException("No test batches were given!");
+            throw new IllegalArgumentException("No test functions were given!");
         }
 
         packRepository.reload();
@@ -124,11 +129,20 @@ public class GameTestServer extends MinecraftServer {
         LevelStorageSource.LevelStorageAccess storageSource,
         PackRepository packRepository,
         WorldStem worldStem,
-        Collection<GameTestBatch> testBatches,
+        Collection<TestFunction> testBatches,
         BlockPos spawnPos
     ) {
-        super(serverThread, storageSource, packRepository, worldStem, Proxy.NO_PROXY, DataFixers.getDataFixer(), NO_SERVICES, LoggerChunkProgressListener::new);
-        this.testBatches = Lists.newArrayList(testBatches);
+        super(
+            serverThread,
+            storageSource,
+            packRepository,
+            worldStem,
+            Proxy.NO_PROXY,
+            DataFixers.getDataFixer(),
+            NO_SERVICES,
+            LoggerChunkProgressListener::createFromGameruleRadius
+        );
+        this.testFunctions = Lists.newArrayList(testBatches);
         this.spawnPos = spawnPos;
     }
 
@@ -140,6 +154,7 @@ public class GameTestServer extends MinecraftServer {
         this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, 1) {});
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();
+        this.testBatches = Lists.newArrayList(GameTestBatchFactory.fromTestFunction(this.testFunctions, serverLevel));
         serverLevel.setDefaultSpawnPos(this.spawnPos, 0.0F);
         int i = 20000000;
         serverLevel.setWeatherParameters(20000000, 20000000, false, false);
@@ -166,7 +181,7 @@ public class GameTestServer extends MinecraftServer {
             this.halt(false);
             LOGGER.info(this.testTracker.getProgressBar());
             GlobalTestReporter.finish();
-            LOGGER.info("========= {} GAME TESTS COMPLETE ======================", this.testTracker.getTotalCount());
+            LOGGER.info("========= {} GAME TESTS COMPLETE IN {} ======================", this.testTracker.getTotalCount(), this.stopwatch.stop());
             if (this.testTracker.hasFailedRequired()) {
                 LOGGER.info("{} required tests failed :(", this.testTracker.getFailedRequiredCount());
                 this.testTracker.getFailedRequired().forEach(gameTestInfo -> LOGGER.info("   - {}", gameTestInfo.getTestName()));
@@ -181,6 +196,16 @@ public class GameTestServer extends MinecraftServer {
 
             LOGGER.info("====================================================");
         }
+    }
+
+    @Override
+    public SampleLogger getTickTimeLogger() {
+        return this.sampleLogger;
+    }
+
+    @Override
+    public boolean isTickTimeLoggingEnabled() {
+        return false;
     }
 
     /**
@@ -221,9 +246,15 @@ public class GameTestServer extends MinecraftServer {
         BlockPos blockPos = new BlockPos(
             serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992), -59, serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992)
         );
-        Collection<GameTestInfo> collection = GameTestRunner.runTestBatches(this.testBatches, blockPos, Rotation.NONE, serverLevel, GameTestTicker.SINGLETON, 8);
+        GameTestRunner gameTestRunner = GameTestRunner.Builder.fromBatches(this.testBatches, serverLevel)
+            .newStructureSpawner(new StructureGridSpawner(blockPos, 8))
+            .build();
+        Collection<GameTestInfo> collection = gameTestRunner.getTestInfos();
         this.testTracker = new MultipleTestTracker(collection);
         LOGGER.info("{} tests are now running at position {}!", this.testTracker.getTotalCount(), blockPos.toShortString());
+        this.stopwatch.reset();
+        this.stopwatch.start();
+        gameTestRunner.start();
     }
 
     private boolean haveTestsStarted() {

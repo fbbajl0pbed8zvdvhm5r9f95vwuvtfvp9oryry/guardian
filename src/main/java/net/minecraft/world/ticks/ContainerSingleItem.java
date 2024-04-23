@@ -8,11 +8,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public interface ContainerSingleItem extends Container {
     ItemStack getTheItem();
 
-    ItemStack splitTheItem(int amount);
+    default ItemStack splitTheItem(int amount) {
+        return this.getTheItem().split(amount);
+    }
 
     void setTheItem(ItemStack item);
-
-    BlockEntity getContainerBlockEntity();
 
     default ItemStack removeTheItem() {
         return this.splitTheItem(this.getMaxStackSize());
@@ -70,12 +70,13 @@ public interface ContainerSingleItem extends Container {
         }
     }
 
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
-    @Override
-    default boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this.getContainerBlockEntity(), player);
+    interface BlockContainerSingleItem extends ContainerSingleItem {
+        BlockEntity getContainerBlockEntity();
+
+        @Override
+        default boolean stillValid(Player player) {
+            return Container.stillValidBlockEntity(this.getContainerBlockEntity(), player);
+        }
     }
 }
 

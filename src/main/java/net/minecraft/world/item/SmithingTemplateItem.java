@@ -1,15 +1,14 @@
 package net.minecraft.world.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.flag.FeatureFlag;
 import net.minecraft.world.item.armortrim.TrimPattern;
-import net.minecraft.world.level.Level;
 
 public class SmithingTemplateItem extends Item {
     private static final ChatFormatting TITLE_FORMAT = ChatFormatting.GRAY;
@@ -79,35 +78,37 @@ public class SmithingTemplateItem extends Item {
     public SmithingTemplateItem(
         Component appliesTo,
         Component ingredients,
-        Component updradeDescription,
-        Component baseSlotDescription,
+        Component upgradeDescription,
+        Component baseSlorDescription,
         Component additionsSlotDescription,
         List<ResourceLocation> baseSlotEmptyIcons,
-        List<ResourceLocation> additonalSlotEmptyIcons
+        List<ResourceLocation> additionalSlotEmptyIcons,
+        FeatureFlag... requiredFeatures
     ) {
-        super(new Item.Properties());
+        super(new Item.Properties().requiredFeatures(requiredFeatures));
         this.appliesTo = appliesTo;
         this.ingredients = ingredients;
-        this.upgradeDescription = updradeDescription;
-        this.baseSlotDescription = baseSlotDescription;
+        this.upgradeDescription = upgradeDescription;
+        this.baseSlotDescription = baseSlorDescription;
         this.additionsSlotDescription = additionsSlotDescription;
         this.baseSlotEmptyIcons = baseSlotEmptyIcons;
-        this.additionalSlotEmptyIcons = additonalSlotEmptyIcons;
+        this.additionalSlotEmptyIcons = additionalSlotEmptyIcons;
     }
 
-    public static SmithingTemplateItem createArmorTrimTemplate(ResourceKey<TrimPattern> patternKey) {
-        return createArmorTrimTemplate(patternKey.location());
+    public static SmithingTemplateItem createArmorTrimTemplate(ResourceKey<TrimPattern> key, FeatureFlag... requiredFeatures) {
+        return createArmorTrimTemplate(key.location(), requiredFeatures);
     }
 
-    public static SmithingTemplateItem createArmorTrimTemplate(ResourceLocation location) {
+    public static SmithingTemplateItem createArmorTrimTemplate(ResourceLocation name, FeatureFlag... requiredFeatures) {
         return new SmithingTemplateItem(
             ARMOR_TRIM_APPLIES_TO,
             ARMOR_TRIM_INGREDIENTS,
-            Component.translatable(Util.makeDescriptionId("trim_pattern", location)).withStyle(TITLE_FORMAT),
+            Component.translatable(Util.makeDescriptionId("trim_pattern", name)).withStyle(TITLE_FORMAT),
             ARMOR_TRIM_BASE_SLOT_DESCRIPTION,
             ARMOR_TRIM_ADDITIONS_SLOT_DESCRIPTION,
             createTrimmableArmorIconList(),
-            createTrimmableMaterialIconList()
+            createTrimmableMaterialIconList(),
+            requiredFeatures
         );
     }
 
@@ -157,12 +158,9 @@ public class SmithingTemplateItem extends Item {
         return List.of(EMPTY_SLOT_INGOT);
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
         tooltipComponents.add(this.upgradeDescription);
         tooltipComponents.add(CommonComponents.EMPTY);
         tooltipComponents.add(APPLIES_TO_TITLE);

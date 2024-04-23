@@ -25,13 +25,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -80,11 +78,11 @@ public class Dolphin extends WaterAnimal {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setAirSupply(this.getMaxAirSupply());
         this.setXRot(0.0F);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
@@ -116,11 +114,11 @@ public class Dolphin extends WaterAnimal {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(TREASURE_POS, BlockPos.ZERO);
-        this.entityData.define(GOT_FISH, false);
-        this.entityData.define(MOISTNESS_LEVEL, 2400);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TREASURE_POS, BlockPos.ZERO);
+        builder.define(GOT_FISH, false);
+        builder.define(MOISTNESS_LEVEL, 2400);
     }
 
     @Override
@@ -192,11 +190,6 @@ public class Dolphin extends WaterAnimal {
     @Override
     protected int increaseAirSupply(int currentAir) {
         return this.getMaxAirSupply();
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return 0.3F;
     }
 
     /**
@@ -313,10 +306,7 @@ public class Dolphin extends WaterAnimal {
             }
 
             this.setGotFish(true);
-            if (!player.getAbilities().instabuild) {
-                itemStack.shrink(1);
-            }
-
+            itemStack.consume(1, player);
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         } else {
             return super.mobInteract(player, hand);
@@ -453,8 +443,7 @@ public class Dolphin extends WaterAnimal {
 
                 if (vec32 != null) {
                     BlockPos blockPos = BlockPos.containing(vec32);
-                    if (!level.getFluidState(blockPos).is(FluidTags.WATER)
-                        || !level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.WATER)) {
+                    if (!level.getFluidState(blockPos).is(FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(PathComputationType.WATER)) {
                         vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 5, vec3, (float) (Math.PI / 2));
                     }
                 }

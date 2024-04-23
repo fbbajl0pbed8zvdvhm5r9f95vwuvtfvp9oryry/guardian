@@ -28,13 +28,12 @@ public class ServerData {
     public long ping;
     public int protocol = SharedConstants.getCurrentVersion().getProtocolVersion();
     public Component version = Component.literal(SharedConstants.getCurrentVersion().getName());
-    public boolean pinged;
     public List<Component> playerList = Collections.emptyList();
     private ServerData.ServerPackStatus packStatus = ServerData.ServerPackStatus.PROMPT;
     @Nullable
     private byte[] iconBytes;
     private ServerData.Type type;
-    private boolean enforcesSecureChat;
+    private ServerData.State state = ServerData.State.INITIAL;
 
     public ServerData(String name, String ip, ServerData.Type type) {
         this.name = name;
@@ -121,14 +120,6 @@ public class ServerData {
         return this.type;
     }
 
-    public void setEnforcesSecureChat(boolean enforcesSecureChat) {
-        this.enforcesSecureChat = enforcesSecureChat;
-    }
-
-    public boolean enforcesSecureChat() {
-        return this.enforcesSecureChat;
-    }
-
     public void copyNameIconFrom(ServerData other) {
         this.ip = other.ip;
         this.name = other.name;
@@ -139,7 +130,14 @@ public class ServerData {
         this.copyNameIconFrom(serverData);
         this.setResourcePackStatus(serverData.getResourcePackStatus());
         this.type = serverData.type;
-        this.enforcesSecureChat = serverData.enforcesSecureChat;
+    }
+
+    public ServerData.State state() {
+        return this.state;
+    }
+
+    public void setState(ServerData.State state) {
+        this.state = state;
     }
 
     @Nullable
@@ -166,13 +164,22 @@ public class ServerData {
 
         private final Component name;
 
-        ServerPackStatus(String name) {
+        ServerPackStatus(final String name) {
             this.name = Component.translatable("addServer.resourcePack." + name);
         }
 
         public Component getName() {
             return this.name;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum State {
+        INITIAL,
+        PINGING,
+        UNREACHABLE,
+        INCOMPATIBLE,
+        SUCCESSFUL;
     }
 
     @Environment(EnvType.CLIENT)

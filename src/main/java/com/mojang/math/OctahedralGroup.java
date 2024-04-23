@@ -102,7 +102,7 @@ public enum OctahedralGroup implements StringRepresentable {
         .map(octahedralGroup -> Arrays.stream(values()).filter(octahedralGroup2 -> octahedralGroup.compose(octahedralGroup2) == IDENTITY).findAny().get())
         .toArray(OctahedralGroup[]::new);
 
-    OctahedralGroup(String name, SymmetricGroup3 permutation, boolean invertX, boolean invertY, boolean invertZ) {
+    OctahedralGroup(final String name, final SymmetricGroup3 permutation, final boolean invertX, final boolean invertY, final boolean invertZ) {
         this.name = name;
         this.invertX = invertX;
         this.invertY = invertY;

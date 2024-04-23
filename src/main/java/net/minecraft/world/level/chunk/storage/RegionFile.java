@@ -17,6 +17,8 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.world.level.ChunkPos;
 import org.slf4j.Logger;
 
@@ -35,6 +37,8 @@ public class RegionFile implements AutoCloseable {
     private static final int EXTERNAL_STREAM_FLAG = 128;
     private static final int EXTERNAL_CHUNK_THRESHOLD = 256;
     private static final int CHUNK_NOT_PRESENT = 0;
+    final RegionStorageInfo info;
+    private final Path path;
     private final FileChannel file;
     private final Path externalFileDir;
     final RegionFileVersion version;
@@ -44,25 +48,27 @@ public class RegionFile implements AutoCloseable {
     @VisibleForTesting
     protected final RegionBitmap usedSectors = new RegionBitmap();
 
-    public RegionFile(Path regionFile, Path containingFolder, boolean sync) throws IOException {
-        this(regionFile, containingFolder, RegionFileVersion.VERSION_DEFLATE, sync);
+    public RegionFile(RegionStorageInfo info, Path path, Path externalFileDir, boolean sync) throws IOException {
+        this(info, path, externalFileDir, RegionFileVersion.getSelected(), sync);
     }
 
-    public RegionFile(Path regionFile, Path containingFolder, RegionFileVersion version, boolean sync) throws IOException {
+    public RegionFile(RegionStorageInfo info, Path path, Path externalFileDir, RegionFileVersion version, boolean sync) throws IOException {
+        this.info = info;
+        this.path = path;
         this.version = version;
-        if (!Files.isDirectory(containingFolder)) {
-            throw new IllegalArgumentException("Expected directory, got " + containingFolder.toAbsolutePath());
+        if (!Files.isDirectory(externalFileDir)) {
+            throw new IllegalArgumentException("Expected directory, got " + externalFileDir.toAbsolutePath());
         }
 
-        this.externalFileDir = containingFolder;
+        this.externalFileDir = externalFileDir;
         this.offsets = this.header.asIntBuffer();
         this.offsets.limit(1024);
         this.header.position(4096);
         this.timestamps = this.header.asIntBuffer();
         if (sync) {
-            this.file = FileChannel.open(regionFile, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.DSYNC);
+            this.file = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.DSYNC);
         } else {
-            this.file = FileChannel.open(regionFile, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
+            this.file = FileChannel.open(path, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE);
         }
 
         this.usedSectors.force(0, 2);
@@ -70,10 +76,10 @@ public class RegionFile implements AutoCloseable {
         int i = this.file.read(this.header, 0L);
         if (i != -1) {
             if (i != 8192) {
-                LOGGER.warn("Region file {} has truncated header: {}", regionFile, i);
+                LOGGER.warn("Region file {} has truncated header: {}", path, i);
             }
 
-            long l = Files.size(regionFile);
+            long l = Files.size(path);
 
             for (int j = 0; j < 1024; j++) {
                 int k = this.offsets.get(j);
@@ -81,13 +87,13 @@ public class RegionFile implements AutoCloseable {
                     int m = getSectorNumber(k);
                     int n = getNumSectors(k);
                     if (m < 2) {
-                        LOGGER.warn("Region file {} has invalid sector at index: {}; sector {} overlaps with header", regionFile, j, m);
+                        LOGGER.warn("Region file {} has invalid sector at index: {}; sector {} overlaps with header", path, j, m);
                         this.offsets.put(j, 0);
                     } else if (n == 0) {
-                        LOGGER.warn("Region file {} has an invalid sector at index: {}; size has to be > 0", regionFile, j);
+                        LOGGER.warn("Region file {} has an invalid sector at index: {}; size has to be > 0", path, j);
                         this.offsets.put(j, 0);
                     } else if (m * 4096L > l) {
-                        LOGGER.warn("Region file {} has an invalid sector at index: {}; sector {} is out of bounds", regionFile, j, m);
+                        LOGGER.warn("Region file {} has an invalid sector at index: {}; sector {} is out of bounds", path, j, m);
                         this.offsets.put(j, 0);
                     } else {
                         this.usedSectors.force(m, n);
@@ -95,6 +101,10 @@ public class RegionFile implements AutoCloseable {
                 }
             }
         }
+    }
+
+    public Path getPath() {
+        return this.path;
     }
 
     /**
@@ -144,6 +154,7 @@ public class RegionFile implements AutoCloseable {
             LOGGER.error("Declared size {} of chunk {} is negative", m, chunkPos);
             return null;
         } else {
+            JvmProfiler.INSTANCE.onRegionFileRead(this.info, chunkPos, this.version, n);
             return this.createChunkInputStream(chunkPos, b, createStream(byteBuffer, n));
         }
     }
@@ -166,7 +177,17 @@ public class RegionFile implements AutoCloseable {
     @Nullable
     private DataInputStream createChunkInputStream(ChunkPos chunkPos, byte versionByte, InputStream inputStream) throws IOException {
         RegionFileVersion regionFileVersion = RegionFileVersion.fromId(versionByte);
-        if (regionFileVersion == null) {
+        if (regionFileVersion == RegionFileVersion.VERSION_CUSTOM) {
+            String string = new DataInputStream(inputStream).readUTF();
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
+            if (resourceLocation != null) {
+                LOGGER.error("Unrecognized custom compression {}", resourceLocation);
+                return null;
+            } else {
+                LOGGER.error("Invalid custom compression id {}", string);
+                return null;
+            }
+        } else if (regionFileVersion == null) {
             LOGGER.error("Chunk {} has invalid chunk stream version {}", chunkPos, versionByte);
             return null;
         } else {
@@ -388,7 +409,7 @@ public class RegionFile implements AutoCloseable {
     class ChunkBuffer extends ByteArrayOutputStream {
         private final ChunkPos pos;
 
-        public ChunkBuffer(ChunkPos pos) {
+        public ChunkBuffer(final ChunkPos pos) {
             super(8096);
             super.write(0);
             super.write(0);
@@ -401,7 +422,9 @@ public class RegionFile implements AutoCloseable {
         @Override
         public void close() throws IOException {
             ByteBuffer byteBuffer = ByteBuffer.wrap(this.buf, 0, this.count);
-            byteBuffer.putInt(0, this.count - 5 + 1);
+            int i = this.count - 5 + 1;
+            JvmProfiler.INSTANCE.onRegionFileWrite(RegionFile.this.info, this.pos, RegionFile.this.version, i);
+            byteBuffer.putInt(0, i);
             RegionFile.this.write(this.pos, byteBuffer);
         }
     }

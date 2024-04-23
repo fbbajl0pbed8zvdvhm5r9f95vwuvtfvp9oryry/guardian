@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 
 public class JigsawReplacementProcessor extends StructureProcessor {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Codec<JigsawReplacementProcessor> CODEC = Codec.unit(() -> JigsawReplacementProcessor.INSTANCE);
+    public static final MapCodec<JigsawReplacementProcessor> CODEC = MapCodec.unit(() -> JigsawReplacementProcessor.INSTANCE);
     public static final JigsawReplacementProcessor INSTANCE = new JigsawReplacementProcessor();
 
     private JigsawReplacementProcessor() {
@@ -44,7 +44,8 @@ public class JigsawReplacementProcessor extends StructureProcessor {
                 BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), string, true);
                 blockState2 = blockResult.blockState();
             } catch (CommandSyntaxException commandSyntaxException) {
-                throw new RuntimeException(commandSyntaxException);
+                LOGGER.error("Failed to parse jigsaw replacement state '{}' at {}: {}", string, offset, commandSyntaxException.getMessage());
+                return null;
             }
 
             return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos(), blockState2, null);

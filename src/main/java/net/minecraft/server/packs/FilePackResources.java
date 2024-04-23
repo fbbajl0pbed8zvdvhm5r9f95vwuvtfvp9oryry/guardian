@@ -26,8 +26,8 @@ public class FilePackResources extends AbstractPackResources {
     private final FilePackResources.SharedZipFileAccess zipFileAccess;
     private final String prefix;
 
-    FilePackResources(String name, FilePackResources.SharedZipFileAccess zipFileAccess, boolean isBuiltin, String prefix) {
-        super(name, isBuiltin);
+    FilePackResources(PackLocationInfo location, FilePackResources.SharedZipFileAccess zipFileAccess, String prefix) {
+        super(location);
         this.zipFileAccess = zipFileAccess;
         this.prefix = prefix;
     }
@@ -133,28 +133,26 @@ public class FilePackResources extends AbstractPackResources {
 
     public static class FileResourcesSupplier implements Pack.ResourcesSupplier {
         private final File content;
-        private final boolean isBuiltin;
 
-        public FileResourcesSupplier(Path content, boolean isBuiltin) {
-            this(content.toFile(), isBuiltin);
+        public FileResourcesSupplier(Path content) {
+            this(content.toFile());
         }
 
-        public FileResourcesSupplier(File content, boolean isBuiltin) {
-            this.isBuiltin = isBuiltin;
+        public FileResourcesSupplier(File content) {
             this.content = content;
         }
 
         @Override
-        public PackResources openPrimary(String id) {
+        public PackResources openPrimary(PackLocationInfo location) {
             FilePackResources.SharedZipFileAccess sharedZipFileAccess = new FilePackResources.SharedZipFileAccess(this.content);
-            return new FilePackResources(id, sharedZipFileAccess, this.isBuiltin, "");
+            return new FilePackResources(location, sharedZipFileAccess, "");
         }
 
         @Override
-        public PackResources openFull(String id, Pack.Info info) {
+        public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
             FilePackResources.SharedZipFileAccess sharedZipFileAccess = new FilePackResources.SharedZipFileAccess(this.content);
-            PackResources packResources = new FilePackResources(id, sharedZipFileAccess, this.isBuiltin, "");
-            List<String> list = info.overlays();
+            PackResources packResources = new FilePackResources(location, sharedZipFileAccess, "");
+            List<String> list = metadata.overlays();
             if (list.isEmpty()) {
                 return packResources;
             }
@@ -162,7 +160,7 @@ public class FilePackResources extends AbstractPackResources {
             List<PackResources> list2 = new ArrayList<>(list.size());
 
             for (String string : list) {
-                list2.add(new FilePackResources(id, sharedZipFileAccess, this.isBuiltin, string));
+                list2.add(new FilePackResources(location, sharedZipFileAccess, string));
             }
 
             return new CompositePackResources(packResources, list2);

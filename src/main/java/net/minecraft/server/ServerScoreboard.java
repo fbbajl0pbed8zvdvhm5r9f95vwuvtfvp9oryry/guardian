@@ -3,8 +3,10 @@ package net.minecraft.server;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundResetScorePacket;
@@ -40,7 +42,13 @@ public class ServerScoreboard extends Scoreboard {
             this.server
                 .getPlayerList()
                 .broadcastAll(
-                    new ClientboundSetScorePacket(scoreHolder.getScoreboardName(), objective.getName(), score.value(), score.display(), score.numberFormat())
+                    new ClientboundSetScorePacket(
+                        scoreHolder.getScoreboardName(),
+                        objective.getName(),
+                        score.value(),
+                        Optional.ofNullable(score.display()),
+                        Optional.ofNullable(score.numberFormat())
+                    )
                 );
         }
 
@@ -191,8 +199,8 @@ public class ServerScoreboard extends Scoreboard {
                     playerScoreEntry.owner(),
                     objective.getName(),
                     playerScoreEntry.value(),
-                    playerScoreEntry.display(),
-                    playerScoreEntry.numberFormatOverride()
+                    Optional.ofNullable(playerScoreEntry.display()),
+                    Optional.ofNullable(playerScoreEntry.numberFormatOverride())
                 )
             );
         }
@@ -259,8 +267,8 @@ public class ServerScoreboard extends Scoreboard {
         return scoreboardSaveData;
     }
 
-    private ScoreboardSaveData createData(CompoundTag tag) {
-        return this.createData().load(tag);
+    private ScoreboardSaveData createData(CompoundTag tag, HolderLookup.Provider registries) {
+        return this.createData().load(tag, registries);
     }
 
     public enum Method {

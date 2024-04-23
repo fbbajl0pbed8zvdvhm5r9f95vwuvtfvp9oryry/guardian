@@ -180,7 +180,7 @@ public abstract class Settings<T extends Settings<T>> {
         private final V value;
         private final Function<V, String> serializer;
 
-        MutableValue(String key, V value, Function<V, String> serializer) {
+        MutableValue(final String key, final V value, final Function<V, String> serializer) {
             this.key = key;
             this.value = value;
             this.serializer = serializer;

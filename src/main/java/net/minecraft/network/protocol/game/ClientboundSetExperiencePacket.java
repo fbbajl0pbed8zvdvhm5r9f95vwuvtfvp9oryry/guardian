@@ -1,9 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetExperiencePacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetExperiencePacket::write, ClientboundSetExperiencePacket::new
+    );
     private final float experienceProgress;
     private final int totalExperience;
     private final int experienceLevel;
@@ -14,7 +19,7 @@ public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketLi
         this.experienceLevel = experienceLevel;
     }
 
-    public ClientboundSetExperiencePacket(FriendlyByteBuf buffer) {
+    private ClientboundSetExperiencePacket(FriendlyByteBuf buffer) {
         this.experienceProgress = buffer.readFloat();
         this.experienceLevel = buffer.readVarInt();
         this.totalExperience = buffer.readVarInt();
@@ -23,11 +28,15 @@ public class ClientboundSetExperiencePacket implements Packet<ClientGamePacketLi
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeFloat(this.experienceProgress);
         buffer.writeVarInt(this.experienceLevel);
         buffer.writeVarInt(this.totalExperience);
+    }
+
+    @Override
+    public PacketType<ClientboundSetExperiencePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_EXPERIENCE;
     }
 
     /**

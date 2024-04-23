@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 public interface CommandFunction<T> {
     ResourceLocation id();
 
-    InstantiatedFunction<T> instantiate(@Nullable CompoundTag arguments, CommandDispatcher<T> dispatcher, T source) throws FunctionInstantiationException;
+    InstantiatedFunction<T> instantiate(@Nullable CompoundTag arguments, CommandDispatcher<T> dispatcher) throws FunctionInstantiationException;
 
     private static boolean shouldConcatenateNextLine(CharSequence line) {
         int i = line.length();
@@ -46,6 +46,7 @@ public interface CommandFunction<T> {
                     stringBuilder.deleteCharAt(stringBuilder.length() - 1);
                     String string2 = lines.get(i).trim();
                     stringBuilder.append(string2);
+                    checkCommandLineLength(stringBuilder);
                 } while (shouldConcatenateNextLine(stringBuilder));
 
                 string3 = stringBuilder.toString();
@@ -53,6 +54,7 @@ public interface CommandFunction<T> {
                 string3 = string;
             }
 
+            checkCommandLineLength(string3);
             StringReader stringReader = new StringReader(string3);
             if (stringReader.canRead() && stringReader.peek() != '#') {
                 if (stringReader.peek() == '/') {
@@ -76,7 +78,7 @@ public interface CommandFunction<T> {
                 }
 
                 if (stringReader.peek() == '$') {
-                    functionBuilder.addMacro(string3.substring(1), j);
+                    functionBuilder.addMacro(string3.substring(1), j, source);
                 } else {
                     try {
                         functionBuilder.addCommand(parseCommand(dispatcher, source, stringReader));
@@ -88,6 +90,13 @@ public interface CommandFunction<T> {
         }
 
         return functionBuilder.build(id);
+    }
+
+    static void checkCommandLineLength(CharSequence command) {
+        if (command.length() > 2000000) {
+            CharSequence charSequence = command.subSequence(0, Math.min(512, 2000000));
+            throw new IllegalStateException("Command too long: " + command.length() + " characters, contents: " + charSequence + "...");
+        }
     }
 
     static <T extends ExecutionCommandSource<T>> UnboundEntryAction<T> parseCommand(CommandDispatcher<T> dispatcher, T source, StringReader command) throws CommandSyntaxException {

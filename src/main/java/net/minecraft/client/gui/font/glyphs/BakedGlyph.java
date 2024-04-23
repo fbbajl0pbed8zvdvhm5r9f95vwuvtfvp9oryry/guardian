@@ -35,19 +35,16 @@ public class BakedGlyph {
     public void render(
         boolean italic, float x, float y, Matrix4f matrix, VertexConsumer buffer, float red, float green, float blue, float alpha, int packedLight
     ) {
-        int i = 3;
         float f = x + this.left;
         float g = x + this.right;
-        float h = this.up - 3.0F;
-        float j = this.down - 3.0F;
-        float k = y + h;
-        float l = y + j;
-        float m = italic ? 1.0F - 0.25F * h : 0.0F;
-        float n = italic ? 1.0F - 0.25F * j : 0.0F;
-        buffer.vertex(matrix, f + m, k, 0.0F).color(red, green, blue, alpha).uv(this.u0, this.v0).uv2(packedLight).endVertex();
-        buffer.vertex(matrix, f + n, l, 0.0F).color(red, green, blue, alpha).uv(this.u0, this.v1).uv2(packedLight).endVertex();
-        buffer.vertex(matrix, g + n, l, 0.0F).color(red, green, blue, alpha).uv(this.u1, this.v1).uv2(packedLight).endVertex();
-        buffer.vertex(matrix, g + m, k, 0.0F).color(red, green, blue, alpha).uv(this.u1, this.v0).uv2(packedLight).endVertex();
+        float h = y + this.up;
+        float i = y + this.down;
+        float j = italic ? 1.0F - 0.25F * this.up : 0.0F;
+        float k = italic ? 1.0F - 0.25F * this.down : 0.0F;
+        buffer.vertex(matrix, f + j, h, 0.0F).color(red, green, blue, alpha).uv(this.u0, this.v0).uv2(packedLight).endVertex();
+        buffer.vertex(matrix, f + k, i, 0.0F).color(red, green, blue, alpha).uv(this.u0, this.v1).uv2(packedLight).endVertex();
+        buffer.vertex(matrix, g + k, i, 0.0F).color(red, green, blue, alpha).uv(this.u1, this.v1).uv2(packedLight).endVertex();
+        buffer.vertex(matrix, g + j, h, 0.0F).color(red, green, blue, alpha).uv(this.u1, this.v0).uv2(packedLight).endVertex();
     }
 
     public void renderEffect(BakedGlyph.Effect effect, Matrix4f matrix, VertexConsumer buffer, int packedLight) {

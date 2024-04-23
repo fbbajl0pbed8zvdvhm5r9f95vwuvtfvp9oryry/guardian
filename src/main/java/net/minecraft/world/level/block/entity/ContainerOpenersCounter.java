@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -12,6 +12,7 @@ import net.minecraft.world.phys.AABB;
 public abstract class ContainerOpenersCounter {
     private static final int CHECK_TICK_DELAY = 5;
     private int openCount;
+    private double maxInteractionRange;
 
     protected abstract void onOpen(Level level, BlockPos pos, BlockState state);
 
@@ -30,6 +31,7 @@ public abstract class ContainerOpenersCounter {
         }
 
         this.openerCountChanged(level, pos, state, i, this.openCount);
+        this.maxInteractionRange = Math.max(player.blockInteractionRange(), this.maxInteractionRange);
     }
 
     public void decrementOpeners(Player player, Level level, BlockPos pos, BlockState state) {
@@ -37,32 +39,37 @@ public abstract class ContainerOpenersCounter {
         if (this.openCount == 0) {
             this.onClose(level, pos, state);
             level.gameEvent(player, GameEvent.CONTAINER_CLOSE, pos);
+            this.maxInteractionRange = 0.0;
         }
 
         this.openerCountChanged(level, pos, state, i, this.openCount);
     }
 
-    private int getOpenCount(Level level, BlockPos pos) {
-        int i = pos.getX();
-        int j = pos.getY();
-        int k = pos.getZ();
-        float f = 5.0F;
-        AABB aABB = new AABB(i - 5.0F, j - 5.0F, k - 5.0F, i + 1 + 5.0F, j + 1 + 5.0F, k + 1 + 5.0F);
-        return level.getEntities(EntityTypeTest.forClass(Player.class), aABB, this::isOwnContainer).size();
+    private List<Player> getPlayersWithContainerOpen(Level level, BlockPos pos) {
+        double d = this.maxInteractionRange + 4.0;
+        AABB aABB = new AABB(pos).inflate(d);
+        return level.getEntities(EntityTypeTest.forClass(Player.class), aABB, this::isOwnContainer);
     }
 
     public void recheckOpeners(Level level, BlockPos pos, BlockState state) {
-        int i = this.getOpenCount(level, pos);
+        List<Player> list = this.getPlayersWithContainerOpen(level, pos);
+        this.maxInteractionRange = 0.0;
+
+        for (Player player : list) {
+            this.maxInteractionRange = Math.max(player.blockInteractionRange(), this.maxInteractionRange);
+        }
+
+        int i = list.size();
         int j = this.openCount;
         if (j != i) {
             boolean bl = i != 0;
             boolean bl2 = j != 0;
             if (bl && !bl2) {
                 this.onOpen(level, pos, state);
-                level.gameEvent((Entity)null, GameEvent.CONTAINER_OPEN, pos);
+                level.gameEvent(null, GameEvent.CONTAINER_OPEN, pos);
             } else if (!bl) {
                 this.onClose(level, pos, state);
-                level.gameEvent((Entity)null, GameEvent.CONTAINER_CLOSE, pos);
+                level.gameEvent(null, GameEvent.CONTAINER_CLOSE, pos);
             }
 
             this.openCount = i;

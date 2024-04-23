@@ -3,6 +3,7 @@ package net.minecraft.world.level.saveddata.maps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -19,37 +20,32 @@ public class MapIndex extends SavedData {
         this.usedAuxIds.defaultReturnValue(-1);
     }
 
-    public static MapIndex load(CompoundTag compoundTag) {
+    public static MapIndex load(CompoundTag tag, HolderLookup.Provider registries) {
         MapIndex mapIndex = new MapIndex();
 
-        for (String string : compoundTag.getAllKeys()) {
-            if (compoundTag.contains(string, 99)) {
-                mapIndex.usedAuxIds.put(string, compoundTag.getInt(string));
+        for (String string : tag.getAllKeys()) {
+            if (tag.contains(string, 99)) {
+                mapIndex.usedAuxIds.put(string, tag.getInt(string));
             }
         }
 
         return mapIndex;
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
-    public CompoundTag save(CompoundTag compound) {
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         for (Entry<String> entry : this.usedAuxIds.object2IntEntrySet()) {
-            compound.putInt(entry.getKey(), entry.getIntValue());
+            tag.putInt(entry.getKey(), entry.getIntValue());
         }
 
-        return compound;
+        return tag;
     }
 
-    public int getFreeAuxValueForMap() {
+    public MapId getFreeAuxValueForMap() {
         int i = this.usedAuxIds.getInt("map") + 1;
         this.usedAuxIds.put("map", i);
         this.setDirty();
-        return i;
+        return new MapId(i);
     }
 }
 

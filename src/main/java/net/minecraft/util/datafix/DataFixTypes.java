@@ -37,7 +37,7 @@ public enum DataFixTypes {
     public static final Set<TypeReference> TYPES_FOR_LEVEL_LIST;
     private final TypeReference type;
 
-    DataFixTypes(TypeReference type) {
+    DataFixTypes(final TypeReference type) {
         this.type = type;
     }
 

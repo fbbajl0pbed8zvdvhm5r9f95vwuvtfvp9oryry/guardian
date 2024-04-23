@@ -1,10 +1,13 @@
 package net.minecraft.network.chat;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Encoder;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -12,25 +15,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class HoverEvent {
-    public static final Codec<HoverEvent> CODEC = Codec.either(HoverEvent.TypedHoverEvent.CODEC.codec(), HoverEvent.TypedHoverEvent.LEGACY_CODEC.codec())
-        .xmap(
-            either -> new HoverEvent(either.map(hoverEventCodec -> hoverEventCodec, legacyHoverEventCodec -> legacyHoverEventCodec)),
-            either -> Either.left(either.event)
-        );
+    public static final Codec<HoverEvent> CODEC = Codec.withAlternative(
+            HoverEvent.TypedHoverEvent.CODEC.codec(), HoverEvent.TypedHoverEvent.LEGACY_CODEC.codec()
+        )
+        .xmap(HoverEvent::new, hoverEvent -> hoverEvent.event);
     private final HoverEvent.TypedHoverEvent<?> event;
 
     public <T> HoverEvent(HoverEvent.Action<T> action, T value) {
@@ -74,7 +79,7 @@ public class HoverEvent {
 
     public static class Action<T> implements StringRepresentable {
         public static final HoverEvent.Action<Component> SHOW_TEXT = new HoverEvent.Action<>(
-            "show_text", true, ComponentSerialization.CODEC, DataResult::success
+            "show_text", true, ComponentSerialization.CODEC, (component, registryOps) -> DataResult.success(component)
         );
         public static final HoverEvent.Action<HoverEvent.ItemStackInfo> SHOW_ITEM = new HoverEvent.Action<>(
             "show_item", true, HoverEvent.ItemStackInfo.CODEC, HoverEvent.ItemStackInfo::legacyCreate
@@ -85,22 +90,35 @@ public class HoverEvent {
         public static final Codec<HoverEvent.Action<?>> UNSAFE_CODEC = StringRepresentable.fromValues(
             () -> new HoverEvent.Action[]{SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY}
         );
-        public static final Codec<HoverEvent.Action<?>> CODEC = ExtraCodecs.validate(UNSAFE_CODEC, HoverEvent.Action::filterForSerialization);
+        public static final Codec<HoverEvent.Action<?>> CODEC = UNSAFE_CODEC.validate(HoverEvent.Action::filterForSerialization);
         private final String name;
         private final boolean allowFromServer;
-        final Codec<HoverEvent.TypedHoverEvent<T>> codec;
-        final Codec<HoverEvent.TypedHoverEvent<T>> legacyCodec;
+        final MapCodec<HoverEvent.TypedHoverEvent<T>> codec;
+        final MapCodec<HoverEvent.TypedHoverEvent<T>> legacyCodec;
 
-        public Action(String name, boolean allowFromServer, Codec<T> codec, Function<Component, DataResult<T>> dataResultGetter) {
+        public Action(String name, boolean allowFromServer, Codec<T> codec, final HoverEvent.LegacyConverter<T> legacyConverter) {
             this.name = name;
             this.allowFromServer = allowFromServer;
-            this.codec = codec.xmap(component -> new HoverEvent.TypedHoverEvent<>(this, (T)component), component -> component.value)
-                .fieldOf("contents")
-                .codec();
-            this.legacyCodec = Codec.of(
-                Encoder.error("Can't encode in legacy format"),
-                ComponentSerialization.CODEC.flatMap(dataResultGetter).map(component -> new HoverEvent.TypedHoverEvent<>(this, (T)component))
-            );
+            this.codec = codec.xmap(object -> new HoverEvent.TypedHoverEvent<>(this, (T)object), typedHoverEvent -> typedHoverEvent.value).fieldOf("contents");
+            this.legacyCodec = (new Codec<HoverEvent.TypedHoverEvent<T>>() {
+                @Override
+                public <D> DataResult<Pair<HoverEvent.TypedHoverEvent<T>, D>> decode(DynamicOps<D> dynamicOps, D object) {
+                    return ComponentSerialization.CODEC.decode(dynamicOps, object).flatMap(pair -> {
+                        DataResult<T> dataResult;
+                        if (dynamicOps instanceof RegistryOps<D> registryOps) {
+                            dataResult = legacyConverter.parse(pair.getFirst(), registryOps);
+                        } else {
+                            dataResult = legacyConverter.parse(pair.getFirst(), null);
+                        }
+
+                        return dataResult.map(objectx -> Pair.of(new HoverEvent.TypedHoverEvent<>(Action.this, (T)objectx), (D)pair.getSecond()));
+                    });
+                }
+
+                public <D> DataResult<D> encode(HoverEvent.TypedHoverEvent<T> typedHoverEvent, DynamicOps<D> dynamicOps, D object) {
+                    return DataResult.error(() -> "Can't encode in legacy format");
+                }
+            }).fieldOf("value");
         }
 
         /**
@@ -138,7 +156,7 @@ public class HoverEvent {
             instance -> instance.group(
                     BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(info -> info.type),
                     UUIDUtil.LENIENT_CODEC.fieldOf("id").forGetter(info -> info.id),
-                    ExtraCodecs.strictOptionalField(ComponentSerialization.CODEC, "name").forGetter(info -> info.name)
+                    ComponentSerialization.CODEC.lenientOptionalFieldOf("name").forGetter(info -> info.name)
                 )
                 .apply(instance, HoverEvent.EntityTooltipInfo::new)
         );
@@ -158,13 +176,14 @@ public class HoverEvent {
             this.name = name;
         }
 
-        public static DataResult<HoverEvent.EntityTooltipInfo> legacyCreate(Component component) {
+        public static DataResult<HoverEvent.EntityTooltipInfo> legacyCreate(Component name, @Nullable RegistryOps<?> ops) {
             try {
-                CompoundTag compoundTag = TagParser.parseTag(component.getString());
-                Component component2 = Component.Serializer.fromJson(compoundTag.getString("name"));
+                CompoundTag compoundTag = TagParser.parseTag(name.getString());
+                DynamicOps<JsonElement> dynamicOps = ops != null ? ops.withParent(JsonOps.INSTANCE) : JsonOps.INSTANCE;
+                DataResult<Component> dataResult = ComponentSerialization.CODEC.parse(dynamicOps, JsonParser.parseString(compoundTag.getString("name")));
                 EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(compoundTag.getString("type")));
                 UUID uUID = UUID.fromString(compoundTag.getString("id"));
-                return DataResult.success(new HoverEvent.EntityTooltipInfo(entityType, uUID, component2));
+                return dataResult.map(component -> new HoverEvent.EntityTooltipInfo(entityType, uUID, component));
             } catch (Exception exception) {
                 return DataResult.error(() -> "Failed to parse tooltip: " + exception.getMessage());
             }
@@ -202,34 +221,25 @@ public class HoverEvent {
     }
 
     public static class ItemStackInfo {
-        public static final Codec<HoverEvent.ItemStackInfo> FULL_CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(stackInfo -> stackInfo.item),
-                    ExtraCodecs.strictOptionalField(Codec.INT, "count", 1).forGetter(stackInfo -> stackInfo.count),
-                    ExtraCodecs.strictOptionalField(TagParser.AS_CODEC, "tag").forGetter(stackInfo -> stackInfo.tag)
-                )
-                .apply(instance, HoverEvent.ItemStackInfo::new)
-        );
-        public static final Codec<HoverEvent.ItemStackInfo> CODEC = Codec.either(BuiltInRegistries.ITEM.byNameCodec(), FULL_CODEC)
-            .xmap(either -> either.map(eitherx -> new HoverEvent.ItemStackInfo(eitherx, 1, Optional.empty()), eitherx -> eitherx), Either::right);
-        private final Item item;
+        public static final Codec<HoverEvent.ItemStackInfo> FULL_CODEC = ItemStack.CODEC
+            .xmap(HoverEvent.ItemStackInfo::new, HoverEvent.ItemStackInfo::getItemStack);
+        private static final Codec<HoverEvent.ItemStackInfo> SIMPLE_CODEC = ItemStack.SIMPLE_ITEM_CODEC
+            .xmap(HoverEvent.ItemStackInfo::new, HoverEvent.ItemStackInfo::getItemStack);
+        public static final Codec<HoverEvent.ItemStackInfo> CODEC = Codec.withAlternative(FULL_CODEC, SIMPLE_CODEC);
+        private final Holder<Item> item;
         private final int count;
-        private final Optional<CompoundTag> tag;
+        private final DataComponentPatch components;
         @Nullable
         private ItemStack itemStack;
 
-        ItemStackInfo(Item item, int count, @Nullable CompoundTag tag) {
-            this(item, count, Optional.ofNullable(tag));
-        }
-
-        ItemStackInfo(Item item, int count, Optional<CompoundTag> tag) {
+        ItemStackInfo(Holder<Item> item, int count, DataComponentPatch components) {
             this.item = item;
             this.count = count;
-            this.tag = tag;
+            this.components = components;
         }
 
         public ItemStackInfo(ItemStack stack) {
-            this(stack.getItem(), stack.getCount(), stack.getTag() != null ? Optional.of(stack.getTag().copy()) : Optional.empty());
+            this(stack.getItemHolder(), stack.getCount(), stack.getComponentsPatch());
         }
 
         @Override
@@ -238,7 +248,7 @@ public class HoverEvent {
                 return true;
             } else if (other != null && this.getClass() == other.getClass()) {
                 HoverEvent.ItemStackInfo itemStackInfo = (HoverEvent.ItemStackInfo)other;
-                return this.count == itemStackInfo.count && this.item.equals(itemStackInfo.item) && this.tag.equals(itemStackInfo.tag);
+                return this.count == itemStackInfo.count && this.item.equals(itemStackInfo.item) && this.components.equals(itemStackInfo.components);
             } else {
                 return false;
             }
@@ -248,33 +258,37 @@ public class HoverEvent {
         public int hashCode() {
             int i = this.item.hashCode();
             i = 31 * i + this.count;
-            return 31 * i + this.tag.hashCode();
+            return 31 * i + this.components.hashCode();
         }
 
         public ItemStack getItemStack() {
             if (this.itemStack == null) {
-                this.itemStack = new ItemStack(this.item, this.count);
-                this.tag.ifPresent(this.itemStack::setTag);
+                this.itemStack = new ItemStack(this.item, this.count, this.components);
             }
 
             return this.itemStack;
         }
 
-        private static DataResult<HoverEvent.ItemStackInfo> legacyCreate(Component component) {
+        private static DataResult<HoverEvent.ItemStackInfo> legacyCreate(Component name, @Nullable RegistryOps<?> ops) {
             try {
-                CompoundTag compoundTag = TagParser.parseTag(component.getString());
-                return DataResult.success(new HoverEvent.ItemStackInfo(ItemStack.of(compoundTag)));
+                CompoundTag compoundTag = TagParser.parseTag(name.getString());
+                DynamicOps<Tag> dynamicOps = ops != null ? ops.withParent(NbtOps.INSTANCE) : NbtOps.INSTANCE;
+                return ItemStack.CODEC.parse(dynamicOps, compoundTag).map(HoverEvent.ItemStackInfo::new);
             } catch (CommandSyntaxException commandSyntaxException) {
                 return DataResult.error(() -> "Failed to parse item tag: " + commandSyntaxException.getMessage());
             }
         }
     }
 
+    public interface LegacyConverter<T> {
+        DataResult<T> parse(Component name, @Nullable RegistryOps<?> ops);
+    }
+
     record TypedHoverEvent<T>(HoverEvent.Action<T> action, T value) {
         public static final MapCodec<HoverEvent.TypedHoverEvent<?>> CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, hoverEvent -> hoverEvent.codec);
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.codec);
         public static final MapCodec<HoverEvent.TypedHoverEvent<?>> LEGACY_CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, hoverEvent -> hoverEvent.legacyCodec);
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.legacyCodec);
     }
 }
 

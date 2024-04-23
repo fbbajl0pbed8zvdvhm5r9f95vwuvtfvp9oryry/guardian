@@ -1,25 +1,34 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ServerboundPickItemPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundPickItemPacket> STREAM_CODEC = Packet.codec(
+        ServerboundPickItemPacket::write, ServerboundPickItemPacket::new
+    );
     private final int slot;
 
     public ServerboundPickItemPacket(int slot) {
         this.slot = slot;
     }
 
-    public ServerboundPickItemPacket(FriendlyByteBuf buffer) {
+    private ServerboundPickItemPacket(FriendlyByteBuf buffer) {
         this.slot = buffer.readVarInt();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.slot);
+    }
+
+    @Override
+    public PacketType<ServerboundPickItemPacket> type() {
+        return GamePacketTypes.SERVERBOUND_PICK_ITEM;
     }
 
     /**

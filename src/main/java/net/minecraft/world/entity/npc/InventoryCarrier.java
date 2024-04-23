@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.npc;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Mob;
@@ -32,14 +33,14 @@ public interface InventoryCarrier {
         }
     }
 
-    default void readInventoryFromTag(CompoundTag tag) {
+    default void readInventoryFromTag(CompoundTag tag, HolderLookup.Provider levelRegistry) {
         if (tag.contains("Inventory", 9)) {
-            this.getInventory().fromTag(tag.getList("Inventory", 10));
+            this.getInventory().fromTag(tag.getList("Inventory", 10), levelRegistry);
         }
     }
 
-    default void writeInventoryToTag(CompoundTag tag) {
-        tag.put("Inventory", this.getInventory().createTag());
+    default void writeInventoryToTag(CompoundTag tag, HolderLookup.Provider levelRegistry) {
+        tag.put("Inventory", this.getInventory().createTag(levelRegistry));
     }
 }
 

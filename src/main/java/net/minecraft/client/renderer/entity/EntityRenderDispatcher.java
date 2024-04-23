@@ -37,7 +37,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
@@ -49,8 +48,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -156,11 +153,14 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             }
 
             poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
-            if (this.options.entityShadows().get() && this.shouldRenderShadow && entityRenderer.shadowRadius > 0.0F && !entity.isInvisible()) {
-                double g = this.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
-                float h = (float)((1.0 - g / 256.0) * entityRenderer.shadowStrength);
-                if (h > 0.0F) {
-                    renderShadow(poseStack, buffer, entity, h, partialTicks, this.level, Math.min(entityRenderer.shadowRadius, 32.0F));
+            if (this.options.entityShadows().get() && this.shouldRenderShadow && !entity.isInvisible()) {
+                float g = entityRenderer.getShadowRadius(entity);
+                if (g > 0.0F) {
+                    double h = this.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
+                    float i = (float)((1.0 - h / 256.0) * entityRenderer.shadowStrength);
+                    if (i > 0.0F) {
+                        renderShadow(poseStack, buffer, entity, i, partialTicks, this.level, Math.min(g, 32.0F));
+                    }
                 }
             }
 
@@ -236,15 +236,11 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         }
 
         Vec3 vec32 = entity.getViewVector(partialTicks);
-        Matrix4f matrix4f = poseStack.last().pose();
-        Matrix3f matrix3f = poseStack.last().normal();
-        buffer.vertex(matrix4f, 0.0F, entity.getEyeHeight(), 0.0F)
+        PoseStack.Pose pose = poseStack.last();
+        buffer.vertex(pose, 0.0F, entity.getEyeHeight(), 0.0F).color(0, 0, 255, 255).normal(pose, (float)vec32.x, (float)vec32.y, (float)vec32.z).endVertex();
+        buffer.vertex(pose, (float)(vec32.x * 2.0), (float)(entity.getEyeHeight() + vec32.y * 2.0), (float)(vec32.z * 2.0))
             .color(0, 0, 255, 255)
-            .normal(matrix3f, (float)vec32.x, (float)vec32.y, (float)vec32.z)
-            .endVertex();
-        buffer.vertex(matrix4f, (float)(vec32.x * 2.0), (float)(entity.getEyeHeight() + vec32.y * 2.0), (float)(vec32.z * 2.0))
-            .color(0, 0, 255, 255)
-            .normal(matrix3f, (float)vec32.x, (float)vec32.y, (float)vec32.z)
+            .normal(pose, (float)vec32.x, (float)vec32.y, (float)vec32.z)
             .endVertex();
     }
 
@@ -292,33 +288,28 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     private static void fireVertex(PoseStack.Pose matrixEntry, VertexConsumer buffer, float x, float y, float z, float texU, float texV) {
-        buffer.vertex(matrixEntry.pose(), x, y, z)
+        buffer.vertex(matrixEntry, x, y, z)
             .color(255, 255, 255, 255)
             .uv(texU, texV)
             .overlayCoords(0, 10)
             .uv2(240)
-            .normal(matrixEntry.normal(), 0.0F, 1.0F, 0.0F)
+            .normal(matrixEntry, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 
     private static void renderShadow(
         PoseStack poseStack, MultiBufferSource buffer, Entity entity, float weight, float partialTicks, LevelReader level, float size
     ) {
-        float f = size;
-        if (entity instanceof Mob mob && mob.isBaby()) {
-            f *= 0.5F;
-        }
-
         double d = Mth.lerp(partialTicks, entity.xOld, entity.getX());
         double e = Mth.lerp(partialTicks, entity.yOld, entity.getY());
-        double g = Mth.lerp(partialTicks, entity.zOld, entity.getZ());
-        float h = Math.min(weight / 0.5F, f);
-        int i = Mth.floor(d - f);
-        int j = Mth.floor(d + f);
-        int k = Mth.floor(e - h);
+        double f = Mth.lerp(partialTicks, entity.zOld, entity.getZ());
+        float g = Math.min(weight / 0.5F, size);
+        int i = Mth.floor(d - size);
+        int j = Mth.floor(d + size);
+        int k = Mth.floor(e - g);
         int l = Mth.floor(e);
-        int m = Mth.floor(g - f);
-        int n = Mth.floor(g + f);
+        int m = Mth.floor(f - size);
+        int n = Mth.floor(f + size);
         PoseStack.Pose pose = poseStack.last();
         VertexConsumer vertexConsumer = buffer.getBuffer(SHADOW_RENDER_TYPE);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -330,8 +321,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
                 for (int q = k; q <= l; q++) {
                     mutableBlockPos.setY(q);
-                    float r = weight - (float)(e - mutableBlockPos.getY()) * 0.5F;
-                    renderBlockShadow(pose, vertexConsumer, chunkAccess, level, mutableBlockPos, d, e, g, f, r);
+                    float h = weight - (float)(e - mutableBlockPos.getY()) * 0.5F;
+                    renderBlockShadow(pose, vertexConsumer, chunkAccess, level, mutableBlockPos, d, e, f, size, h);
                 }
             }
         }

@@ -1,14 +1,14 @@
 package net.minecraft.world.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 
 public class LingeringPotionItem extends ThrowablePotionItem {
@@ -16,12 +16,10 @@ public class LingeringPotionItem extends ThrowablePotionItem {
         super(properties);
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        PotionUtils.addPotionTooltip(stack, tooltip, 0.25F, level == null ? 20.0F : level.tickRateManager().tickrate());
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        PotionContents potionContents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        potionContents.addPotionTooltip(tooltipComponents::add, 0.25F, context.tickRate());
     }
 
     /**

@@ -135,11 +135,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return true;
     }
 
-    /**
-     * Similar to setArrowHeading, it's point the throwable entity to a x, y, z direction.
-     */
-    public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
-        Vec3 vec3 = new Vec3(x, y, z)
+    public Vec3 getMovementToShoot(double x, double y, double z, float velocity, float inaccuracy) {
+        return new Vec3(x, y, z)
             .normalize()
             .add(
                 this.random.triangle(0.0, 0.0172275 * inaccuracy),
@@ -147,6 +144,13 @@ public abstract class Projectile extends Entity implements TraceableEntity {
                 this.random.triangle(0.0, 0.0172275 * inaccuracy)
             )
             .scale(velocity);
+    }
+
+    /**
+     * Similar to setArrowHeading, it's point the throwable entity to a x, y, z direction.
+     */
+    public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
+        Vec3 vec3 = this.getMovementToShoot(x, y, z, velocity, inaccuracy);
         this.setDeltaMovement(vec3);
         double d = vec3.horizontalDistance();
         this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
@@ -164,13 +168,44 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, shooter.onGround() ? 0.0 : vec3.y, vec3.z));
     }
 
+    protected ProjectileDeflection hitTargetOrDeflectSelf(HitResult hitResult) {
+        if (hitResult.getType() == HitResult.Type.ENTITY) {
+            EntityHitResult entityHitResult = (EntityHitResult)hitResult;
+            ProjectileDeflection projectileDeflection = entityHitResult.getEntity().deflection(this);
+            if (projectileDeflection != ProjectileDeflection.NONE) {
+                this.deflect(projectileDeflection, entityHitResult.getEntity(), this.getOwner(), false);
+                return projectileDeflection;
+            }
+        }
+
+        this.onHit(hitResult);
+        return ProjectileDeflection.NONE;
+    }
+
+    public void deflect(ProjectileDeflection deflection, @Nullable Entity entity, @Nullable Entity owner, boolean bl) {
+        if (!this.level().isClientSide) {
+            deflection.deflect(this, entity, this.random);
+            this.setOwner(owner);
+            this.onDeflection(entity, bl);
+        }
+    }
+
+    protected void onDeflection(@Nullable Entity entity, boolean bl) {
+    }
+
     /**
      * Called when this EntityFireball hits a block or entity.
      */
     protected void onHit(HitResult result) {
         HitResult.Type type = result.getType();
         if (type == HitResult.Type.ENTITY) {
-            this.onHitEntity((EntityHitResult)result);
+            EntityHitResult entityHitResult = (EntityHitResult)result;
+            Entity entity = entityHitResult.getEntity();
+            if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
+                projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this.getOwner(), this.getOwner(), true);
+            }
+
+            this.onHitEntity(entityHitResult);
             this.level().gameEvent(GameEvent.PROJECTILE_LAND, result.getLocation(), GameEvent.Context.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)result;
@@ -258,6 +293,19 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
     public boolean mayBreak(Level level) {
         return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().getBoolean(GameRules.RULE_PROJECTILESCANBREAKBLOCKS);
+    }
+
+    /**
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
+     */
+    @Override
+    public boolean isPickable() {
+        return this.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE);
+    }
+
+    @Override
+    public float getPickRadius() {
+        return this.isPickable() ? 1.0F : 0.0F;
     }
 }
 

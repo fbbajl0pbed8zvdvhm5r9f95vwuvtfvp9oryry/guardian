@@ -25,6 +25,7 @@ import net.minecraft.client.gui.screens.SimpleOptionsSubScreen;
 import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,6 +39,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -266,7 +268,8 @@ public class KeyboardHandler {
             switch (hitResult.getType()) {
                 case BLOCK:
                     BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-                    BlockState blockState = this.minecraft.player.level().getBlockState(blockPos);
+                    Level level = this.minecraft.player.level();
+                    BlockState blockState = level.getBlockState(blockPos);
                     if (privileged) {
                         if (askServer) {
                             this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, tag -> {
@@ -274,8 +277,8 @@ public class KeyboardHandler {
                                 this.debugFeedbackTranslated("debug.inspect.server.block");
                             });
                         } else {
-                            BlockEntity blockEntity = this.minecraft.player.level().getBlockEntity(blockPos);
-                            CompoundTag compoundTag = blockEntity != null ? blockEntity.saveWithoutMetadata() : null;
+                            BlockEntity blockEntity = level.getBlockEntity(blockPos);
+                            CompoundTag compoundTag = blockEntity != null ? blockEntity.saveWithoutMetadata(level.registryAccess()) : null;
                             this.copyCreateBlockCommand(blockState, blockPos, compoundTag);
                             this.debugFeedbackTranslated("debug.inspect.client.block");
                         }
@@ -383,19 +386,23 @@ public class KeyboardHandler {
                 }
             }
 
-            if (this.minecraft.getNarrator().isActive() && this.minecraft.options.narratorHotkey().get()) {
-                boolean bl2 = screen == null || !(screen.getFocused() instanceof EditBox editBox && editBox.canConsumeInput());
-                if (action != 0 && key == 66 && Screen.hasControlDown() && bl2) {
-                    boolean bl3 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
-                    this.minecraft.options.narrator().set(NarratorStatus.byId(this.minecraft.options.narrator().get().getId() + 1));
-                    this.minecraft.options.save();
-                    if (screen instanceof SimpleOptionsSubScreen) {
-                        ((SimpleOptionsSubScreen)screen).updateNarratorButton();
+            if (action != 0) {
+                boolean bl2 = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
+                if (bl2) {
+                    if (Screen.hasControlDown() && key == 66 && this.minecraft.getNarrator().isActive() && this.minecraft.options.narratorHotkey().get()) {
+                        boolean bl3 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
+                        this.minecraft.options.narrator().set(NarratorStatus.byId(this.minecraft.options.narrator().get().getId() + 1));
+                        this.minecraft.options.save();
+                        if (screen instanceof SimpleOptionsSubScreen) {
+                            ((SimpleOptionsSubScreen)screen).updateNarratorButton();
+                        }
+
+                        if (bl3 && screen != null) {
+                            screen.narrationEnabled();
+                        }
                     }
 
-                    if (bl3 && screen != null) {
-                        screen.narrationEnabled();
-                    }
+                    LocalPlayer var16 = this.minecraft.player;
                 }
             }
 

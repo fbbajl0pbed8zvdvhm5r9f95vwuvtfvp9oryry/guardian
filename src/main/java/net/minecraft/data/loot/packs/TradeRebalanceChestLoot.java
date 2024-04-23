@@ -1,8 +1,9 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.LootTableSubProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.InstrumentTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
@@ -24,8 +25,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class TradeRebalanceChestLoot implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
-        output.accept(
+    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
+        generator.accept(
             BuiltInLootTables.ABANDONED_MINESHAFT,
             LootTable.lootTable()
                 .withPool(
@@ -89,14 +90,14 @@ public class TradeRebalanceChestLoot implements LootTableSubProvider {
                         .add(
                             LootItem.lootTableItem(Items.BOOK)
                                 .setWeight(1)
-                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(Enchantments.BLOCK_EFFICIENCY))
+                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(Enchantments.EFFICIENCY))
                         )
                 )
         );
-        output.accept(BuiltInLootTables.ANCIENT_CITY, ancientCityLootTable());
-        output.accept(BuiltInLootTables.DESERT_PYRAMID, desertPyramidLootTable());
-        output.accept(BuiltInLootTables.JUNGLE_TEMPLE, jungleTempleLootTable());
-        output.accept(BuiltInLootTables.PILLAGER_OUTPOST, pillagerOutpostLootTable());
+        generator.accept(BuiltInLootTables.ANCIENT_CITY, ancientCityLootTable());
+        generator.accept(BuiltInLootTables.DESERT_PYRAMID, desertPyramidLootTable());
+        generator.accept(BuiltInLootTables.JUNGLE_TEMPLE, jungleTempleLootTable());
+        generator.accept(BuiltInLootTables.PILLAGER_OUTPOST, pillagerOutpostLootTable());
     }
 
     public static LootTable.Builder pillagerOutpostLootTable() {

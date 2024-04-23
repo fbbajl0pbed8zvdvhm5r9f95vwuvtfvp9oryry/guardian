@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -16,8 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -26,14 +24,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BannerItem;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import net.minecraft.world.level.block.entity.BannerPatterns;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
@@ -57,7 +51,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final int PATTERNS_Y = 13;
     private ModelPart flag;
     @Nullable
-    private List<Pair<Holder<BannerPattern>, DyeColor>> resultBannerPatterns;
+    private BannerPatternLayers resultBannerPatterns;
     private ItemStack bannerStack = ItemStack.EMPTY;
     private ItemStack dyeStack = ItemStack.EMPTY;
     private ItemStack patternStack = ItemStack.EMPTY;
@@ -125,12 +119,13 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(i + 139, j + 52, 0.0F);
-            guiGraphics.pose().scale(24.0F, -24.0F, 1.0F);
-            guiGraphics.pose().translate(0.5F, 0.5F, 0.5F);
+            guiGraphics.pose().scale(24.0F, 24.0F, 1.0F);
+            guiGraphics.pose().translate(0.5F, -0.5F, 0.5F);
             float f = 0.6666667F;
-            guiGraphics.pose().scale(0.6666667F, -0.6666667F, -0.6666667F);
+            guiGraphics.pose().scale(0.6666667F, 0.6666667F, -0.6666667F);
             this.flag.xRot = 0.0F;
             this.flag.y = -32.0F;
+            DyeColor dyeColor = ((BannerItem)slot4.getItem().getItem()).getColor();
             BannerRenderer.renderPatterns(
                 guiGraphics.pose(),
                 guiGraphics.bufferSource(),
@@ -139,6 +134,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                 this.flag,
                 ModelBakery.BANNER_BASE,
                 true,
+                dyeColor,
                 this.resultBannerPatterns
             );
             guiGraphics.pose().popPose();
@@ -183,11 +179,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     private void renderPattern(GuiGraphics guiGraphics, Holder<BannerPattern> patern, int x, int y) {
-        CompoundTag compoundTag = new CompoundTag();
-        ListTag listTag = new BannerPattern.Builder().addPattern(BannerPatterns.BASE, DyeColor.GRAY).addPattern(patern, DyeColor.WHITE).toListTag();
-        compoundTag.put("Patterns", listTag);
-        ItemStack itemStack = new ItemStack(Items.GRAY_BANNER);
-        BlockItem.setBlockEntityData(itemStack, BlockEntityType.BANNER, compoundTag);
         PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
         poseStack.translate(x + 0.5F, y + 16, 0.0F);
@@ -198,9 +189,17 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         this.flag.xRot = 0.0F;
         this.flag.y = -32.0F;
-        List<Pair<Holder<BannerPattern>, DyeColor>> list = BannerBlockEntity.createPatterns(DyeColor.GRAY, BannerBlockEntity.getItemPatterns(itemStack));
+        BannerPatternLayers bannerPatternLayers = new BannerPatternLayers.Builder().add(patern, DyeColor.WHITE).build();
         BannerRenderer.renderPatterns(
-            poseStack, guiGraphics.bufferSource(), 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, list
+            poseStack,
+            guiGraphics.bufferSource(),
+            15728880,
+            OverlayTexture.NO_OVERLAY,
+            this.flag,
+            ModelBakery.BANNER_BASE,
+            true,
+            DyeColor.GRAY,
+            bannerPatternLayers
         );
         poseStack.popPose();
         guiGraphics.flush();
@@ -294,19 +293,14 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         if (itemStack.isEmpty()) {
             this.resultBannerPatterns = null;
         } else {
-            this.resultBannerPatterns = BannerBlockEntity.createPatterns(
-                ((BannerItem)itemStack.getItem()).getColor(), BannerBlockEntity.getItemPatterns(itemStack)
-            );
+            this.resultBannerPatterns = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
         }
 
         ItemStack itemStack2 = this.menu.getBannerSlot().getItem();
         ItemStack itemStack3 = this.menu.getDyeSlot().getItem();
         ItemStack itemStack4 = this.menu.getPatternSlot().getItem();
-        CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack2);
-        this.hasMaxPatterns = compoundTag != null
-            && compoundTag.contains("Patterns", 9)
-            && !itemStack2.isEmpty()
-            && compoundTag.getList("Patterns", 10).size() >= 6;
+        BannerPatternLayers bannerPatternLayers = itemStack2.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+        this.hasMaxPatterns = bannerPatternLayers.layers().size() >= 6;
         if (this.hasMaxPatterns) {
             this.resultBannerPatterns = null;
         }

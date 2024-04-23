@@ -13,18 +13,18 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementTree;
 import net.minecraft.advancements.TreeNodePosition;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.level.storage.loot.LootDataManager;
 import org.slf4j.Logger;
 
 public class ServerAdvancementManager extends SimpleJsonResourceReloadListener {
@@ -32,22 +32,23 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().create();
     private Map<ResourceLocation, AdvancementHolder> advancements = Map.of();
     private AdvancementTree tree = new AdvancementTree();
-    private final LootDataManager lootData;
+    private final HolderLookup.Provider registries;
 
-    public ServerAdvancementManager(LootDataManager lootData) {
+    public ServerAdvancementManager(HolderLookup.Provider registries) {
         super(GSON, "advancements");
-        this.lootData = lootData;
+        this.registries = registries;
     }
 
     protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        RegistryOps<JsonElement> registryOps = this.registries.createSerializationContext(JsonOps.INSTANCE);
         Builder<ResourceLocation, AdvancementHolder> builder = ImmutableMap.builder();
-        object.forEach((path, json) -> {
+        object.forEach((resourceLocation, jsonElement) -> {
             try {
-                Advancement advancement = Util.getOrThrow(Advancement.CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new);
-                this.validate(path, advancement);
-                builder.put(path, new AdvancementHolder(path, advancement));
+                Advancement advancement = Advancement.CODEC.parse(registryOps, jsonElement).getOrThrow(JsonParseException::new);
+                this.validate(resourceLocation, advancement);
+                builder.put(resourceLocation, new AdvancementHolder(resourceLocation, advancement));
             } catch (Exception exception) {
-                LOGGER.error("Parsing error loading custom advancement {}: {}", path, exception.getMessage());
+                LOGGER.error("Parsing error loading custom advancement {}: {}", resourceLocation, exception.getMessage());
             }
         });
         this.advancements = builder.buildOrThrow();
@@ -65,7 +66,7 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener {
 
     private void validate(ResourceLocation location, Advancement advancement) {
         ProblemReporter.Collector collector = new ProblemReporter.Collector();
-        advancement.validate(collector, this.lootData);
+        advancement.validate(collector, this.registries.asGetterLookup());
         Multimap<String, String> multimap = collector.get();
         if (!multimap.isEmpty()) {
             String string = multimap.asMap()

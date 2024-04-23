@@ -2,11 +2,10 @@ package net.minecraft.world.level.block.state;
 
 import com.google.common.collect.ArrayTable;
 import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -36,11 +35,11 @@ public abstract class StateHolder<O, S> {
         }
     };
     protected final O owner;
-    private final ImmutableMap<Property<?>, Comparable<?>> values;
+    private final Reference2ObjectArrayMap<Property<?>, Comparable<?>> values;
     private Table<Property<?>, Comparable<?>, S> neighbours;
     protected final MapCodec<S> propertiesCodec;
 
-    protected StateHolder(O owner, ImmutableMap<Property<?>, Comparable<?>> values, MapCodec<S> propertiesCodec) {
+    protected StateHolder(O owner, Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, MapCodec<S> propertiesCodec) {
         this.owner = owner;
         this.values = values;
         this.propertiesCodec = propertiesCodec;
@@ -158,12 +157,12 @@ public abstract class StateHolder<O, S> {
     }
 
     private Map<Property<?>, Comparable<?>> makeNeighbourValues(Property<?> property, Comparable<?> value) {
-        Map<Property<?>, Comparable<?>> map = Maps.newHashMap(this.values);
+        Map<Property<?>, Comparable<?>> map = new Reference2ObjectArrayMap<>(this.values);
         map.put(property, value);
         return map;
     }
 
-    public ImmutableMap<Property<?>, Comparable<?>> getValues() {
+    public Map<Property<?>, Comparable<?>> getValues() {
         return this.values;
     }
 
@@ -171,11 +170,11 @@ public abstract class StateHolder<O, S> {
         return propertyMap.dispatch(
             "Name",
             type -> type.owner,
-            property -> {
-                S stateHolder = holderFunction.apply((O)property);
+            object -> {
+                S stateHolder = holderFunction.apply((O)object);
                 return stateHolder.getValues().isEmpty()
-                    ? Codec.unit(stateHolder)
-                    : stateHolder.propertiesCodec.codec().optionalFieldOf("Properties").xmap(result -> result.orElse(stateHolder), Optional::of).codec();
+                    ? MapCodec.unit(stateHolder)
+                    : stateHolder.propertiesCodec.codec().lenientOptionalFieldOf("Properties").xmap(result -> result.orElse(stateHolder), Optional::of);
             }
         );
     }

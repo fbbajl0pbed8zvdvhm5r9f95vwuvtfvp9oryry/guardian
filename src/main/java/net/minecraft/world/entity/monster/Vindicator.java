@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.monster;
 
-import com.google.common.collect.Maps;
 import java.util.EnumSet;
-import java.util.Map;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -14,13 +12,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -41,8 +37,6 @@ import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -128,34 +122,20 @@ public class Vindicator extends AbstractIllager {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        SpawnGroupData spawnGroupData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        SpawnGroupData spawnGroupData2 = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
         this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
-        return spawnGroupData;
+        return spawnGroupData2;
     }
 
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         if (this.getCurrentRaid() == null) {
             this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
-        }
-    }
-
-    /**
-     * Returns whether this Entity is on the same team as the given Entity.
-     */
-    @Override
-    public boolean isAlliedTo(Entity entity) {
-        if (super.isAlliedTo(entity)) {
-            return true;
-        } else {
-            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() == MobType.ILLAGER
-                ? this.getTeam() == null && entity.getTeam() == null
-                : false;
         }
     }
 
@@ -193,9 +173,7 @@ public class Vindicator extends AbstractIllager {
 
         boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
         if (bl) {
-            Map<Enchantment, Integer> map = Maps.newHashMap();
-            map.put(Enchantments.SHARPNESS, i);
-            EnchantmentHelper.setEnchantments(map, itemStack);
+            itemStack.enchant(Enchantments.SHARPNESS, i);
         }
 
         this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);

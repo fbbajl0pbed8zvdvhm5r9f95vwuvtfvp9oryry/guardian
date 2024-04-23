@@ -47,7 +47,9 @@ import net.minecraft.server.ServerTickRateManager;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.util.SampleLogger;
+import net.minecraft.util.debugchart.LocalSampleLogger;
+import net.minecraft.util.debugchart.RemoteDebugSampleType;
+import net.minecraft.util.debugchart.TpsDebugDimensions;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
@@ -62,8 +64,8 @@ import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
@@ -99,10 +101,11 @@ public class DebugScreenOverlay {
     private boolean renderProfilerChart;
     private boolean renderFpsCharts;
     private boolean renderNetworkCharts;
-    private final SampleLogger frameTimeLogger = new SampleLogger();
-    private final SampleLogger tickTimeLogger = new SampleLogger();
-    private final SampleLogger pingLogger = new SampleLogger();
-    private final SampleLogger bandwidthLogger = new SampleLogger();
+    private final LocalSampleLogger frameTimeLogger = new LocalSampleLogger(1);
+    private final LocalSampleLogger tickTimeLogger = new LocalSampleLogger(TpsDebugDimensions.values().length);
+    private final LocalSampleLogger pingLogger = new LocalSampleLogger(1);
+    private final LocalSampleLogger bandwidthLogger = new LocalSampleLogger(1);
+    private final Map<RemoteDebugSampleType, LocalSampleLogger> remoteSupportingLoggers = Map.of(RemoteDebugSampleType.TICK_TIME, this.tickTimeLogger);
     private final FpsDebugChart fpsChart;
     private final TpsDebugChart tpsChart;
     private final PingDebugChart pingChart;
@@ -135,7 +138,7 @@ public class DebugScreenOverlay {
                 int i = guiGraphics.guiWidth();
                 int j = i / 2;
                 this.fpsChart.drawChart(guiGraphics, 0, this.fpsChart.getWidth(j));
-                if (this.minecraft.getSingleplayerServer() != null) {
+                if (this.tickTimeLogger.size() > 0) {
                     int k = this.tpsChart.getWidth(j);
                     this.tpsChart.drawChart(guiGraphics, i - k, k);
                 }
@@ -468,7 +471,7 @@ public class DebugScreenOverlay {
 
             this.serverChunk = serverLevel.getChunkSource()
                 .getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false)
-                .thenApply(either -> either.map(chunkAccess -> (LevelChunk)chunkAccess, chunkLoadingFailure -> null));
+                .thenApply(chunkResult -> (LevelChunk)chunkResult.orElse(null));
         }
 
         return this.serverChunk.getNow(null);
@@ -488,10 +491,10 @@ public class DebugScreenOverlay {
         long n = Runtime.getRuntime().freeMemory();
         long o = m - n;
         List<String> list = Lists.newArrayList(
-            String.format(Locale.ROOT, "Java: %s %dbit", System.getProperty("java.version"), this.minecraft.is64Bit() ? 64 : 32),
-            String.format(Locale.ROOT, "Mem: % 2d%% %03d/%03dMB", o * 100L / l, bytesToMegabytes(o), bytesToMegabytes(l)),
-            String.format(Locale.ROOT, "Allocation rate: %03dMB /s", bytesToMegabytes(this.allocationRateCalculator.bytesAllocatedPerSecond(o))),
-            String.format(Locale.ROOT, "Allocated: % 2d%% %03dMB", m * 100L / l, bytesToMegabytes(m)),
+            String.format(Locale.ROOT, "Java: %s", System.getProperty("java.version")),
+            String.format(Locale.ROOT, "Mem: %2d%% %03d/%03dMB", o * 100L / l, bytesToMegabytes(o), bytesToMegabytes(l)),
+            String.format(Locale.ROOT, "Allocation rate: %03dMB/s", bytesToMegabytes(this.allocationRateCalculator.bytesAllocatedPerSecond(o))),
+            String.format(Locale.ROOT, "Allocated: %2d%% %03dMB", m * 100L / l, bytesToMegabytes(m)),
             "",
             String.format(Locale.ROOT, "CPU: %s", GlUtil.getCpuInfo()),
             "",
@@ -576,6 +579,10 @@ public class DebugScreenOverlay {
         return this.showDebugScreen() && this.renderNetworkCharts;
     }
 
+    public boolean showFpsCharts() {
+        return this.showDebugScreen() && this.renderFpsCharts;
+    }
+
     public void toggleOverlay() {
         this.renderDebug = !this.renderDebug;
     }
@@ -607,16 +614,23 @@ public class DebugScreenOverlay {
         this.frameTimeLogger.logSample(frameDuration);
     }
 
-    public void logTickDuration(long tickDuration) {
-        this.tickTimeLogger.logSample(tickDuration);
+    public LocalSampleLogger getTickTimeLogger() {
+        return this.tickTimeLogger;
     }
 
-    public SampleLogger getPingLogger() {
+    public LocalSampleLogger getPingLogger() {
         return this.pingLogger;
     }
 
-    public SampleLogger getBandwidthLogger() {
+    public LocalSampleLogger getBandwidthLogger() {
         return this.bandwidthLogger;
+    }
+
+    public void logRemoteSample(long[] sample, RemoteDebugSampleType sampleType) {
+        LocalSampleLogger localSampleLogger = this.remoteSupportingLoggers.get(sampleType);
+        if (localSampleLogger != null) {
+            localSampleLogger.logFullSample(sample);
+        }
     }
 
     public void reset() {

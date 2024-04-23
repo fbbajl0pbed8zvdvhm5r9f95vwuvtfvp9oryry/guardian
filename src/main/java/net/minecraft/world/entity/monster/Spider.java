@@ -2,7 +2,7 @@ package net.minecraft.world.entity.monster;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,15 +16,13 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -36,13 +34,13 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class Spider extends Monster {
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Spider.class, EntityDataSerializers.BYTE);
@@ -55,6 +53,7 @@ public class Spider extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Armadillo.class, 6.0F, 1.0, 1.2, livingEntity -> !((Armadillo)livingEntity).isScared()));
         this.goalSelector.addGoal(3, new LeapAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(4, new Spider.SpiderAttackGoal(this));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -66,19 +65,14 @@ public class Spider extends Monster {
     }
 
     @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-        return new Vector3f(0.0F, dimensions.height * 0.85F, 0.0F);
-    }
-
-    @Override
     protected PathNavigation createNavigation(Level level) {
         return new WallClimberNavigation(this, level);
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FLAGS_ID, (byte)0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FLAGS_ID, (byte)0);
     }
 
     /**
@@ -132,13 +126,8 @@ public class Spider extends Monster {
     }
 
     @Override
-    public MobType getMobType() {
-        return MobType.ARTHROPOD;
-    }
-
-    @Override
     public boolean canBeAffected(MobEffectInstance potioneffect) {
-        return potioneffect.getEffect() == MobEffects.POISON ? false : super.canBeAffected(potioneffect);
+        return potioneffect.is(MobEffects.POISON) ? false : super.canBeAffected(potioneffect);
     }
 
     /**
@@ -165,44 +154,39 @@ public class Spider extends Monster {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         RandomSource randomSource = level.getRandom();
         if (randomSource.nextInt(100) == 0) {
             Skeleton skeleton = EntityType.SKELETON.create(this.level());
             if (skeleton != null) {
                 skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                skeleton.finalizeSpawn(level, difficulty, reason, null, null);
+                skeleton.finalizeSpawn(level, difficulty, spawnType, null);
                 skeleton.startRiding(this);
             }
         }
 
-        if (spawnData == null) {
-            spawnData = new Spider.SpiderEffectsGroupData();
+        if (spawnGroupData == null) {
+            spawnGroupData = new Spider.SpiderEffectsGroupData();
             if (level.getDifficulty() == Difficulty.HARD && randomSource.nextFloat() < 0.1F * difficulty.getSpecialMultiplier()) {
-                ((Spider.SpiderEffectsGroupData)spawnData).setRandomEffect(randomSource);
+                ((Spider.SpiderEffectsGroupData)spawnGroupData).setRandomEffect(randomSource);
             }
         }
 
-        if (spawnData instanceof Spider.SpiderEffectsGroupData spiderEffectsGroupData) {
-            MobEffect mobEffect = spiderEffectsGroupData.effect;
-            if (mobEffect != null) {
-                this.addEffect(new MobEffectInstance(mobEffect, -1));
+        if (spawnGroupData instanceof Spider.SpiderEffectsGroupData spiderEffectsGroupData) {
+            Holder<MobEffect> holder = spiderEffectsGroupData.effect;
+            if (holder != null) {
+                this.addEffect(new MobEffectInstance(holder, -1));
             }
         }
 
-        return spawnData;
+        return spawnGroupData;
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return 0.65F;
-    }
-
-    @Override
-    protected float ridingOffset(Entity entity) {
-        return entity.getBbWidth() <= this.getBbWidth() ? -0.3125F : 0.0F;
+    public Vec3 getVehicleAttachmentPoint(Entity entity) {
+        return entity.getBbWidth() <= this.getBbWidth() ? new Vec3(0.0, 0.3125 * this.getScale(), 0.0) : super.getVehicleAttachmentPoint(entity);
     }
 
     static class SpiderAttackGoal extends MeleeAttackGoal {
@@ -235,7 +219,7 @@ public class Spider extends Monster {
 
     public static class SpiderEffectsGroupData implements SpawnGroupData {
         @Nullable
-        public MobEffect effect;
+        public Holder<MobEffect> effect;
 
         public void setRandomEffect(RandomSource random) {
             int i = random.nextInt(5);

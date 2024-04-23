@@ -7,7 +7,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.net.UnknownHostException;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -64,7 +63,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             .setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER))
             .build()
     );
-    private static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
     static final Component SCANNING_LABEL = Component.translatable("lanServer.scanning");
     static final Component CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withColor(-65536);
     static final Component CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withColor(-65536);
@@ -141,13 +139,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     }
 
     @Override
-    protected int getScrollbarPosition() {
-        return super.getScrollbarPosition() + 30;
-    }
-
-    @Override
     public int getRowWidth() {
-        return super.getRowWidth() + 85;
+        return 305;
     }
 
     public void removed() {
@@ -233,7 +226,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             this.lastClickTime = Util.getMillis();
-            return false;
+            return super.mouseClicked(mouseX, mouseY, button);
         }
 
         public LanServer getServerData() {
@@ -254,7 +247,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     public class OnlineServerEntry extends ServerSelectionList.Entry {
         private static final int ICON_WIDTH = 32;
         private static final int ICON_HEIGHT = 32;
-        private static final int ICON_OVERLAY_X_MOVE_LEFT = 32;
+        private static final int SPACING = 5;
+        private static final int STATUS_ICON_WIDTH = 10;
+        private static final int STATUS_ICON_HEIGHT = 8;
         private final JoinMultiplayerScreen screen;
         private final Minecraft minecraft;
         private final ServerData serverData;
@@ -262,37 +257,61 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         @Nullable
         private byte[] lastIconBytes;
         private long lastClickTime;
+        @Nullable
+        private List<Component> onlinePlayersTooltip;
+        @Nullable
+        private ResourceLocation statusIcon;
+        @Nullable
+        private Component statusIconTooltip;
 
-        protected OnlineServerEntry(JoinMultiplayerScreen screen, ServerData serverData) {
+        protected OnlineServerEntry(final JoinMultiplayerScreen screen, final ServerData serverData) {
             this.screen = screen;
             this.serverData = serverData;
             this.minecraft = Minecraft.getInstance();
             this.icon = FaviconTexture.forServer(this.minecraft.getTextureManager(), serverData.ip);
+            this.refreshStatus();
         }
 
         @Override
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            if (!this.serverData.pinged) {
-                this.serverData.pinged = true;
-                this.serverData.ping = -2L;
+            if (this.serverData.state() == ServerData.State.INITIAL) {
+                this.serverData.setState(ServerData.State.PINGING);
                 this.serverData.motd = CommonComponents.EMPTY;
                 this.serverData.status = CommonComponents.EMPTY;
-                ServerSelectionList.THREAD_POOL.submit(() -> {
-                    try {
-                        this.screen.getPinger().pingServer(this.serverData, () -> this.minecraft.execute(this::updateServerList));
-                    } catch (UnknownHostException unknownHostException) {
-                        this.serverData.ping = -1L;
-                        this.serverData.motd = ServerSelectionList.CANT_RESOLVE_TEXT;
-                    } catch (Exception exception) {
-                        this.serverData.ping = -1L;
-                        this.serverData.motd = ServerSelectionList.CANT_CONNECT_TEXT;
-                    }
-                });
+                ServerSelectionList.THREAD_POOL
+                    .submit(
+                        () -> {
+                            try {
+                                this.screen
+                                    .getPinger()
+                                    .pingServer(
+                                        this.serverData,
+                                        () -> this.minecraft.execute(this::updateServerList),
+                                        () -> {
+                                            this.serverData
+                                                .setState(
+                                                    this.serverData.protocol == SharedConstants.getCurrentVersion().getProtocolVersion()
+                                                        ? ServerData.State.SUCCESSFUL
+                                                        : ServerData.State.INCOMPATIBLE
+                                                );
+                                            this.minecraft.execute(this::refreshStatus);
+                                        }
+                                    );
+                            } catch (UnknownHostException unknownHostException) {
+                                this.serverData.setState(ServerData.State.UNREACHABLE);
+                                this.serverData.motd = ServerSelectionList.CANT_RESOLVE_TEXT;
+                                this.minecraft.execute(this::refreshStatus);
+                            } catch (Exception exception) {
+                                this.serverData.setState(ServerData.State.UNREACHABLE);
+                                this.serverData.motd = ServerSelectionList.CANT_CONNECT_TEXT;
+                                this.minecraft.execute(this::refreshStatus);
+                            }
+                        }
+                    );
             }
 
-            boolean bl = !this.isCompatible();
             guiGraphics.drawString(this.minecraft.font, this.serverData.name, left + 32 + 3, top + 1, 16777215, false);
             List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, width - 32 - 2);
 
@@ -300,55 +319,26 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 guiGraphics.drawString(this.minecraft.font, list.get(i), left + 32 + 3, top + 12 + 9 * i, -8355712, false);
             }
 
-            Component component = bl ? this.serverData.version.copy().withStyle(ChatFormatting.RED) : this.serverData.status;
-            int j = this.minecraft.font.width(component);
-            guiGraphics.drawString(this.minecraft.font, component, left + width - j - 15 - 2, top + 1, -8355712, false);
-            ResourceLocation resourceLocation;
-            List<Component> list2;
-            Component component2;
-            if (bl) {
-                resourceLocation = ServerSelectionList.INCOMPATIBLE_SPRITE;
-                component2 = ServerSelectionList.INCOMPATIBLE_STATUS;
-                list2 = this.serverData.playerList;
-            } else if (this.pingCompleted()) {
-                if (this.serverData.ping < 0L) {
-                    resourceLocation = ServerSelectionList.UNREACHABLE_SPRITE;
-                } else if (this.serverData.ping < 150L) {
-                    resourceLocation = ServerSelectionList.PING_5_SPRITE;
-                } else if (this.serverData.ping < 300L) {
-                    resourceLocation = ServerSelectionList.PING_4_SPRITE;
-                } else if (this.serverData.ping < 600L) {
-                    resourceLocation = ServerSelectionList.PING_3_SPRITE;
-                } else if (this.serverData.ping < 1000L) {
-                    resourceLocation = ServerSelectionList.PING_2_SPRITE;
-                } else {
-                    resourceLocation = ServerSelectionList.PING_1_SPRITE;
+            this.drawIcon(guiGraphics, left, top, this.icon.textureLocation());
+            if (this.serverData.state() == ServerData.State.PINGING) {
+                int j = (int)(Util.getMillis() / 100L + index * 2 & 7L);
+                if (j > 4) {
+                    j = 8 - j;
                 }
-
-                if (this.serverData.ping < 0L) {
-                    component2 = ServerSelectionList.NO_CONNECTION_STATUS;
-                    list2 = Collections.emptyList();
-                } else {
-                    component2 = Component.translatable("multiplayer.status.ping", this.serverData.ping);
-                    list2 = this.serverData.playerList;
-                }
-            } else {
-                int k = (int)(Util.getMillis() / 100L + index * 2 & 7L);
-                if (k > 4) {
-                    k = 8 - k;
-                }
-                resourceLocation = switch (k) {
+                this.statusIcon = switch (j) {
                     case 1 -> ServerSelectionList.PINGING_2_SPRITE;
                     case 2 -> ServerSelectionList.PINGING_3_SPRITE;
                     case 3 -> ServerSelectionList.PINGING_4_SPRITE;
                     case 4 -> ServerSelectionList.PINGING_5_SPRITE;
                     default -> ServerSelectionList.PINGING_1_SPRITE;
                 };
-                component2 = ServerSelectionList.PINGING_STATUS;
-                list2 = Collections.emptyList();
             }
 
-            guiGraphics.blitSprite(resourceLocation, left + width - 15, top, 10, 8);
+            int k = left + width - 10 - 5;
+            if (this.statusIcon != null) {
+                guiGraphics.blitSprite(this.statusIcon, k, top, 10, 8);
+            }
+
             byte[] bs = this.serverData.getIconBytes();
             if (!Arrays.equals(bs, this.lastIconBytes)) {
                 if (this.uploadServerIcon(bs)) {
@@ -359,13 +349,16 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 }
             }
 
-            this.drawIcon(guiGraphics, left, top, this.icon.textureLocation());
-            int l = mouseX - left;
-            int m = mouseY - top;
-            if (l >= width - 15 && l <= width - 5 && m >= 0 && m <= 8) {
-                this.screen.setToolTip(Collections.singletonList(component2));
-            } else if (l >= width - j - 15 - 2 && l <= width - 15 - 2 && m >= 0 && m <= 8) {
-                this.screen.setToolTip(list2);
+            Component component = this.serverData.state() == ServerData.State.INCOMPATIBLE
+                ? this.serverData.version.copy().withStyle(ChatFormatting.RED)
+                : this.serverData.status;
+            int l = this.minecraft.font.width(component);
+            int m = k - l - 5;
+            guiGraphics.drawString(this.minecraft.font, component, m, top + 1, -8355712, false);
+            if (this.statusIconTooltip != null && mouseX >= k && mouseX <= k + 10 && mouseY >= top && mouseY <= top + 8) {
+                this.screen.setTooltipForNextRenderPass(this.statusIconTooltip);
+            } else if (this.onlinePlayersTooltip != null && mouseX >= m && mouseX <= m + l && mouseY >= top && mouseY <= top - 1 + 9) {
+                this.screen.setTooltipForNextRenderPass(Lists.transform(this.onlinePlayersTooltip, Component::getVisualOrderText));
             }
 
             if (this.minecraft.options.touchscreen().get() || hovering) {
@@ -398,12 +391,39 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
         }
 
-        private boolean pingCompleted() {
-            return this.serverData.pinged && this.serverData.ping != -2L;
-        }
+        private void refreshStatus() {
+            this.onlinePlayersTooltip = null;
+            switch (this.serverData.state()) {
+                case INITIAL:
+                case PINGING:
+                    this.statusIcon = ServerSelectionList.PING_1_SPRITE;
+                    this.statusIconTooltip = ServerSelectionList.PINGING_STATUS;
+                    break;
+                case INCOMPATIBLE:
+                    this.statusIcon = ServerSelectionList.INCOMPATIBLE_SPRITE;
+                    this.statusIconTooltip = ServerSelectionList.INCOMPATIBLE_STATUS;
+                    this.onlinePlayersTooltip = this.serverData.playerList;
+                    break;
+                case UNREACHABLE:
+                    this.statusIcon = ServerSelectionList.UNREACHABLE_SPRITE;
+                    this.statusIconTooltip = ServerSelectionList.NO_CONNECTION_STATUS;
+                    break;
+                case SUCCESSFUL:
+                    if (this.serverData.ping < 150L) {
+                        this.statusIcon = ServerSelectionList.PING_5_SPRITE;
+                    } else if (this.serverData.ping < 300L) {
+                        this.statusIcon = ServerSelectionList.PING_4_SPRITE;
+                    } else if (this.serverData.ping < 600L) {
+                        this.statusIcon = ServerSelectionList.PING_3_SPRITE;
+                    } else if (this.serverData.ping < 1000L) {
+                        this.statusIcon = ServerSelectionList.PING_2_SPRITE;
+                    } else {
+                        this.statusIcon = ServerSelectionList.PING_1_SPRITE;
+                    }
 
-        private boolean isCompatible() {
-            return this.serverData.protocol == SharedConstants.getCurrentVersion().getProtocolVersion();
+                    this.statusIconTooltip = Component.translatable("multiplayer.status.ping", this.serverData.ping);
+                    this.onlinePlayersTooltip = this.serverData.playerList;
+            }
         }
 
         public void updateServerList() {
@@ -508,7 +528,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             this.lastClickTime = Util.getMillis();
-            return true;
+            return super.mouseClicked(mouseX, mouseY, button);
         }
 
         public ServerData getServerData() {
@@ -520,30 +540,34 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             MutableComponent mutableComponent = Component.empty();
             mutableComponent.append(Component.translatable("narrator.select", this.serverData.name));
             mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
-            if (!this.isCompatible()) {
-                mutableComponent.append(ServerSelectionList.INCOMPATIBLE_STATUS);
-                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
-                mutableComponent.append(Component.translatable("multiplayer.status.version.narration", this.serverData.version));
-                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
-                mutableComponent.append(Component.translatable("multiplayer.status.motd.narration", this.serverData.motd));
-            } else if (this.serverData.ping < 0L) {
-                mutableComponent.append(ServerSelectionList.NO_CONNECTION_STATUS);
-            } else if (!this.pingCompleted()) {
-                mutableComponent.append(ServerSelectionList.PINGING_STATUS);
-            } else {
-                mutableComponent.append(ServerSelectionList.ONLINE_STATUS);
-                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
-                mutableComponent.append(Component.translatable("multiplayer.status.ping.narration", this.serverData.ping));
-                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
-                mutableComponent.append(Component.translatable("multiplayer.status.motd.narration", this.serverData.motd));
-                if (this.serverData.players != null) {
+            switch (this.serverData.state()) {
+                case PINGING:
+                    mutableComponent.append(ServerSelectionList.PINGING_STATUS);
+                    break;
+                case INCOMPATIBLE:
+                    mutableComponent.append(ServerSelectionList.INCOMPATIBLE_STATUS);
                     mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
-                    mutableComponent.append(
-                        Component.translatable("multiplayer.status.player_count.narration", this.serverData.players.online(), this.serverData.players.max())
-                    );
+                    mutableComponent.append(Component.translatable("multiplayer.status.version.narration", this.serverData.version));
                     mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
-                    mutableComponent.append(ComponentUtils.formatList(this.serverData.playerList, Component.literal(", ")));
-                }
+                    mutableComponent.append(Component.translatable("multiplayer.status.motd.narration", this.serverData.motd));
+                    break;
+                case UNREACHABLE:
+                    mutableComponent.append(ServerSelectionList.NO_CONNECTION_STATUS);
+                    break;
+                default:
+                    mutableComponent.append(ServerSelectionList.ONLINE_STATUS);
+                    mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                    mutableComponent.append(Component.translatable("multiplayer.status.ping.narration", this.serverData.ping));
+                    mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                    mutableComponent.append(Component.translatable("multiplayer.status.motd.narration", this.serverData.motd));
+                    if (this.serverData.players != null) {
+                        mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                        mutableComponent.append(
+                            Component.translatable("multiplayer.status.player_count.narration", this.serverData.players.online(), this.serverData.players.max())
+                        );
+                        mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                        mutableComponent.append(ComponentUtils.formatList(this.serverData.playerList, Component.literal(", ")));
+                    }
             }
 
             return mutableComponent;

@@ -4,10 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -15,8 +17,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 public record LocationPredicate(
     Optional<LocationPredicate.PositionPredicate> position,
-    Optional<ResourceKey<Biome>> biome,
-    Optional<ResourceKey<Structure>> structure,
+    Optional<HolderSet<Biome>> biomes,
+    Optional<HolderSet<Structure>> structures,
     Optional<ResourceKey<Level>> dimension,
     Optional<Boolean> smokey,
     Optional<LightPredicate> light,
@@ -25,39 +27,17 @@ public record LocationPredicate(
 ) {
     public static final Codec<LocationPredicate> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ExtraCodecs.strictOptionalField(LocationPredicate.PositionPredicate.CODEC, "position").forGetter(LocationPredicate::position),
-                ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.BIOME), "biome").forGetter(LocationPredicate::biome),
-                ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.STRUCTURE), "structure").forGetter(LocationPredicate::structure),
-                ExtraCodecs.strictOptionalField(ResourceKey.codec(Registries.DIMENSION), "dimension").forGetter(LocationPredicate::dimension),
-                ExtraCodecs.strictOptionalField(Codec.BOOL, "smokey").forGetter(LocationPredicate::smokey),
-                ExtraCodecs.strictOptionalField(LightPredicate.CODEC, "light").forGetter(LocationPredicate::light),
-                ExtraCodecs.strictOptionalField(BlockPredicate.CODEC, "block").forGetter(LocationPredicate::block),
-                ExtraCodecs.strictOptionalField(FluidPredicate.CODEC, "fluid").forGetter(LocationPredicate::fluid)
+                LocationPredicate.PositionPredicate.CODEC.optionalFieldOf("position").forGetter(LocationPredicate::position),
+                RegistryCodecs.homogeneousList(Registries.BIOME).optionalFieldOf("biomes").forGetter(LocationPredicate::biomes),
+                RegistryCodecs.homogeneousList(Registries.STRUCTURE).optionalFieldOf("structures").forGetter(LocationPredicate::structures),
+                ResourceKey.codec(Registries.DIMENSION).optionalFieldOf("dimension").forGetter(LocationPredicate::dimension),
+                Codec.BOOL.optionalFieldOf("smokey").forGetter(LocationPredicate::smokey),
+                LightPredicate.CODEC.optionalFieldOf("light").forGetter(LocationPredicate::light),
+                BlockPredicate.CODEC.optionalFieldOf("block").forGetter(LocationPredicate::block),
+                FluidPredicate.CODEC.optionalFieldOf("fluid").forGetter(LocationPredicate::fluid)
             )
             .apply(instance, LocationPredicate::new)
     );
-
-    private static Optional<LocationPredicate> of(
-        Optional<LocationPredicate.PositionPredicate> postition,
-        Optional<ResourceKey<Biome>> biome,
-        Optional<ResourceKey<Structure>> structure,
-        Optional<ResourceKey<Level>> dimension,
-        Optional<Boolean> smokey,
-        Optional<LightPredicate> light,
-        Optional<BlockPredicate> block,
-        Optional<FluidPredicate> fluid
-    ) {
-        return postition.isEmpty()
-                && biome.isEmpty()
-                && structure.isEmpty()
-                && dimension.isEmpty()
-                && smokey.isEmpty()
-                && light.isEmpty()
-                && block.isEmpty()
-                && fluid.isEmpty()
-            ? Optional.empty()
-            : Optional.of(new LocationPredicate(postition, biome, structure, dimension, smokey, light, block, fluid));
-    }
 
     public boolean matches(ServerLevel level, double x, double y, double z) {
         if (this.position.isPresent() && !this.position.get().matches(x, y, z)) {
@@ -70,8 +50,8 @@ public record LocationPredicate(
 
         BlockPos blockPos = BlockPos.containing(x, y, z);
         boolean bl = level.isLoaded(blockPos);
-        if (!this.biome.isPresent() || bl && level.getBiome(blockPos).is(this.biome.get())) {
-            if (!this.structure.isPresent() || bl && level.structureManager().getStructureWithPieceAt(blockPos, this.structure.get()).isValid()) {
+        if (!this.biomes.isPresent() || bl && this.biomes.get().contains(level.getBiome(blockPos))) {
+            if (!this.structures.isPresent() || bl && level.structureManager().getStructureWithPieceAt(blockPos, this.structures.get()).isValid()) {
                 if (!this.smokey.isPresent() || bl && this.smokey.get() == CampfireBlock.isSmokeyPos(level, blockPos)) {
                     if (this.light.isPresent() && !this.light.get().matches(level, blockPos)) {
                         return false;
@@ -95,8 +75,8 @@ public record LocationPredicate(
         private MinMaxBounds.Doubles x = MinMaxBounds.Doubles.ANY;
         private MinMaxBounds.Doubles y = MinMaxBounds.Doubles.ANY;
         private MinMaxBounds.Doubles z = MinMaxBounds.Doubles.ANY;
-        private Optional<ResourceKey<Biome>> biome = Optional.empty();
-        private Optional<ResourceKey<Structure>> structure = Optional.empty();
+        private Optional<HolderSet<Biome>> biomes = Optional.empty();
+        private Optional<HolderSet<Structure>> structures = Optional.empty();
         private Optional<ResourceKey<Level>> dimension = Optional.empty();
         private Optional<Boolean> smokey = Optional.empty();
         private Optional<LightPredicate> light = Optional.empty();
@@ -107,16 +87,16 @@ public record LocationPredicate(
             return new LocationPredicate.Builder();
         }
 
-        public static LocationPredicate.Builder inBiome(ResourceKey<Biome> biome) {
-            return location().setBiome(biome);
+        public static LocationPredicate.Builder inBiome(Holder<Biome> biome) {
+            return location().setBiomes(HolderSet.direct(biome));
         }
 
         public static LocationPredicate.Builder inDimension(ResourceKey<Level> dimension) {
             return location().setDimension(dimension);
         }
 
-        public static LocationPredicate.Builder inStructure(ResourceKey<Structure> stucture) {
-            return location().setStructure(stucture);
+        public static LocationPredicate.Builder inStructure(Holder<Structure> structure) {
+            return location().setStructures(HolderSet.direct(structure));
         }
 
         public static LocationPredicate.Builder atYLocation(MinMaxBounds.Doubles y) {
@@ -138,13 +118,13 @@ public record LocationPredicate(
             return this;
         }
 
-        public LocationPredicate.Builder setBiome(ResourceKey<Biome> biome) {
-            this.biome = Optional.of(biome);
+        public LocationPredicate.Builder setBiomes(HolderSet<Biome> biomes) {
+            this.biomes = Optional.of(biomes);
             return this;
         }
 
-        public LocationPredicate.Builder setStructure(ResourceKey<Structure> structure) {
-            this.structure = Optional.of(structure);
+        public LocationPredicate.Builder setStructures(HolderSet<Structure> structures) {
+            this.structures = Optional.of(structures);
             return this;
         }
 
@@ -175,19 +155,16 @@ public record LocationPredicate(
 
         public LocationPredicate build() {
             Optional<LocationPredicate.PositionPredicate> optional = LocationPredicate.PositionPredicate.of(this.x, this.y, this.z);
-            return new LocationPredicate(optional, this.biome, this.structure, this.dimension, this.smokey, this.light, this.block, this.fluid);
+            return new LocationPredicate(optional, this.biomes, this.structures, this.dimension, this.smokey, this.light, this.block, this.fluid);
         }
     }
 
     record PositionPredicate(MinMaxBounds.Doubles x, MinMaxBounds.Doubles y, MinMaxBounds.Doubles z) {
         public static final Codec<LocationPredicate.PositionPredicate> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(MinMaxBounds.Doubles.CODEC, "x", MinMaxBounds.Doubles.ANY)
-                        .forGetter(LocationPredicate.PositionPredicate::x),
-                    ExtraCodecs.strictOptionalField(MinMaxBounds.Doubles.CODEC, "y", MinMaxBounds.Doubles.ANY)
-                        .forGetter(LocationPredicate.PositionPredicate::y),
-                    ExtraCodecs.strictOptionalField(MinMaxBounds.Doubles.CODEC, "z", MinMaxBounds.Doubles.ANY)
-                        .forGetter(LocationPredicate.PositionPredicate::z)
+                    MinMaxBounds.Doubles.CODEC.optionalFieldOf("x", MinMaxBounds.Doubles.ANY).forGetter(LocationPredicate.PositionPredicate::x),
+                    MinMaxBounds.Doubles.CODEC.optionalFieldOf("y", MinMaxBounds.Doubles.ANY).forGetter(LocationPredicate.PositionPredicate::y),
+                    MinMaxBounds.Doubles.CODEC.optionalFieldOf("z", MinMaxBounds.Doubles.ANY).forGetter(LocationPredicate.PositionPredicate::z)
                 )
                 .apply(instance, LocationPredicate.PositionPredicate::new)
         );

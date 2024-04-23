@@ -67,12 +67,9 @@ public class RecordItem extends Item {
         return this.analogOutput;
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(this.getDisplayName().withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.add(this.getDisplayName().withStyle(ChatFormatting.GRAY));
     }
 
     public MutableComponent getDisplayName() {

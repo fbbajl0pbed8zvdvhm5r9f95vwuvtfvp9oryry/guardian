@@ -105,7 +105,7 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E> 
 
         private final Consumer<ShufflingList<?>> consumer;
 
-        OrderPolicy(Consumer<ShufflingList<?>> consumer) {
+        OrderPolicy(final Consumer<ShufflingList<?>> consumer) {
             this.consumer = consumer;
         }
 

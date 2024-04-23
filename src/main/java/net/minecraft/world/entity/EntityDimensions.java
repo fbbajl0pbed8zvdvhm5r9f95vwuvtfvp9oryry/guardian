@@ -3,15 +3,13 @@ package net.minecraft.world.entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class EntityDimensions {
-    public final float width;
-    public final float height;
-    public final boolean fixed;
+public record EntityDimensions(float width, float height, float eyeHeight, EntityAttachments attachments, boolean fixed) {
+    private EntityDimensions(float width, float height, boolean fixed) {
+        this(width, height, defaultEyeHeight(height), EntityAttachments.createDefault(width, height), fixed);
+    }
 
-    public EntityDimensions(float width, float height, boolean fixed) {
-        this.width = width;
-        this.height = height;
-        this.fixed = fixed;
+    private static float defaultEyeHeight(float height) {
+        return height * 0.85F;
     }
 
     public AABB makeBoundingBox(Vec3 pos) {
@@ -29,7 +27,15 @@ public class EntityDimensions {
     }
 
     public EntityDimensions scale(float widthFactor, float heightFactor) {
-        return !this.fixed && (widthFactor != 1.0F || heightFactor != 1.0F) ? scalable(this.width * widthFactor, this.height * heightFactor) : this;
+        return !this.fixed && (widthFactor != 1.0F || heightFactor != 1.0F)
+            ? new EntityDimensions(
+                this.width * widthFactor,
+                this.height * heightFactor,
+                this.eyeHeight * heightFactor,
+                this.attachments.scale(widthFactor, heightFactor, widthFactor),
+                false
+            )
+            : this;
     }
 
     public static EntityDimensions scalable(float width, float height) {
@@ -40,9 +46,12 @@ public class EntityDimensions {
         return new EntityDimensions(width, height, true);
     }
 
-    @Override
-    public String toString() {
-        return "EntityDimensions w=" + this.width + ", h=" + this.height + ", fixed=" + this.fixed;
+    public EntityDimensions withEyeHeight(float eyeHeight) {
+        return new EntityDimensions(this.width, this.height, eyeHeight, this.attachments, this.fixed);
+    }
+
+    public EntityDimensions withAttachments(EntityAttachments.Builder attachments) {
+        return new EntityDimensions(this.width, this.height, this.eyeHeight, attachments.build(this.width, this.height), this.fixed);
     }
 }
 

@@ -18,8 +18,8 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
     }
 
     @Override
-    public Holder.Reference<T> registerMapping(int id, ResourceKey<T> key, T value, Lifecycle lifecycle) {
-        Holder.Reference<T> reference = super.registerMapping(id, key, value, lifecycle);
+    public Holder.Reference<T> register(ResourceKey<T> key, T value, RegistrationInfo registrationInfo) {
+        Holder.Reference<T> reference = super.register(key, value, registrationInfo);
         if (this.defaultKey.equals(key.location())) {
             this.defaultValue = reference;
         }

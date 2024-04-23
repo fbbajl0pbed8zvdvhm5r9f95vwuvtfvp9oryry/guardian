@@ -1,22 +1,22 @@
 package net.minecraft.world.level.levelgen.feature.rootplacers;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public class RootPlacerType<P extends RootPlacer> {
     public static final RootPlacerType<MangroveRootPlacer> MANGROVE_ROOT_PLACER = register("mangrove_root_placer", MangroveRootPlacer.CODEC);
-    private final Codec<P> codec;
+    private final MapCodec<P> codec;
 
-    private static <P extends RootPlacer> RootPlacerType<P> register(String name, Codec<P> codec) {
+    private static <P extends RootPlacer> RootPlacerType<P> register(String name, MapCodec<P> codec) {
         return Registry.register(BuiltInRegistries.ROOT_PLACER_TYPE, name, new RootPlacerType<>(codec));
     }
 
-    private RootPlacerType(Codec<P> codec) {
+    private RootPlacerType(MapCodec<P> codec) {
         this.codec = codec;
     }
 
-    public Codec<P> codec() {
+    public MapCodec<P> codec() {
         return this.codec;
     }
 }

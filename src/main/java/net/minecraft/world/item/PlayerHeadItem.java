@@ -1,44 +1,32 @@
 package net.minecraft.world.item;
 
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 
 public class PlayerHeadItem extends StandingAndWallBlockItem {
-    public static final String TAG_SKULL_OWNER = "SkullOwner";
-
     public PlayerHeadItem(Block block, Block wallBlock, Item.Properties properties) {
         super(block, wallBlock, properties, Direction.DOWN);
     }
 
     @Override
     public Component getName(ItemStack stack) {
-        if (stack.is(Items.PLAYER_HEAD) && stack.hasTag()) {
-            String string = null;
-            CompoundTag compoundTag = stack.getTag();
-            if (compoundTag.contains("SkullOwner", 8)) {
-                string = compoundTag.getString("SkullOwner");
-            } else if (compoundTag.contains("SkullOwner", 10)) {
-                CompoundTag compoundTag2 = compoundTag.getCompound("SkullOwner");
-                if (compoundTag2.contains("Name", 8)) {
-                    string = compoundTag2.getString("Name");
-                }
-            }
-
-            if (string != null) {
-                return Component.translatable(this.getDescriptionId() + ".named", string);
-            }
-        }
-
-        return super.getName(stack);
+        ResolvableProfile resolvableProfile = stack.get(DataComponents.PROFILE);
+        return resolvableProfile != null && resolvableProfile.name().isPresent()
+            ? Component.translatable(this.getDescriptionId() + ".named", resolvableProfile.name().get())
+            : super.getName(stack);
     }
 
     @Override
-    public void verifyTagAfterLoad(CompoundTag tag) {
-        super.verifyTagAfterLoad(tag);
-        SkullBlockEntity.resolveGameProfile(tag);
+    public void verifyComponentsAfterLoad(ItemStack stack) {
+        ResolvableProfile resolvableProfile = stack.get(DataComponents.PROFILE);
+        if (resolvableProfile != null && !resolvableProfile.isResolved()) {
+            resolvableProfile.resolve()
+                .thenAcceptAsync(resolvableProfilex -> stack.set(DataComponents.PROFILE, resolvableProfilex), SkullBlockEntity.CHECKED_MAIN_THREAD_EXECUTOR);
+        }
     }
 }
 

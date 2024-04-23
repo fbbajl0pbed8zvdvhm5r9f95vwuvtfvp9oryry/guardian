@@ -74,6 +74,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -103,6 +104,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raids;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
@@ -126,6 +128,8 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.storage.EntityStorage;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
@@ -145,7 +149,9 @@ import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.pathfinder.PathTypeCache;
 import net.minecraft.world.level.portal.PortalForcer;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapIndex;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -172,6 +178,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final ServerChunkCache chunkSource;
     private final MinecraftServer server;
     private final ServerLevelData serverLevelData;
+    private int lastSpawnChunkRadius;
     final EntityTickList entityTickList = new EntityTickList();
     private final PersistentEntitySectionManager<Entity> entityManager;
     private final GameEventDispatcher gameEventDispatcher;
@@ -181,6 +188,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final PortalForcer portalForcer;
     private final LevelTicks<Block> blockTicks = new LevelTicks<>(this::isPositionTickingWithEntitiesLoaded, this.getProfilerSupplier());
     private final LevelTicks<Fluid> fluidTicks = new LevelTicks<>(this::isPositionTickingWithEntitiesLoaded, this.getProfilerSupplier());
+    private final PathTypeCache pathTypesByPosCache = new PathTypeCache();
     final Set<Mob> navigatingMobs = new ObjectOpenHashSet<>();
     volatile boolean isUpdatingNavigations;
     protected final Raids raids;
@@ -229,7 +237,15 @@ public class ServerLevel extends Level implements WorldGenLevel {
         boolean bl = server.forceSynchronousWrites();
         DataFixer dataFixer = server.getFixerUpper();
         EntityPersistentStorage<Entity> entityPersistentStorage = new EntityStorage(
-            this, levelStorageAccess.getDimensionPath(dimension).resolve("entities"), dataFixer, bl, server
+            new SimpleRegionStorage(
+                new RegionStorageInfo(levelStorageAccess.getLevelId(), dimension, "entities"),
+                levelStorageAccess.getDimensionPath(dimension).resolve("entities"),
+                dataFixer,
+                bl,
+                DataFixTypes.ENTITY_CHUNK
+            ),
+            this,
+            server
         );
         this.entityManager = new PersistentEntitySectionManager<>(Entity.class, new ServerLevel.EntityCallbacks(), entityPersistentStorage);
         this.chunkSource = new ServerChunkCache(
@@ -999,8 +1015,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Override
-    public void gameEvent(GameEvent event, Vec3 position, GameEvent.Context context) {
-        this.gameEventDispatcher.post(event, position, context);
+    public void gameEvent(Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context) {
+        this.gameEventDispatcher.post(gameEvent, pos, context);
     }
 
     /**
@@ -1014,6 +1030,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         this.getChunkSource().blockChanged(pos);
+        this.pathTypesByPosCache.invalidate(pos);
         VoxelShape voxelShape = oldState.getCollisionShape(this, pos);
         VoxelShape voxelShape2 = newState.getCollisionShape(this, pos);
         if (Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.NOT_SAME)) {
@@ -1091,7 +1108,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         Level.ExplosionInteraction explosionInteraction,
         ParticleOptions smallExplosionParticles,
         ParticleOptions largeExplosionParticles,
-        SoundEvent explosionSound
+        Holder<SoundEvent> explosionSound
     ) {
         Explosion explosion = this.explode(
             source,
@@ -1312,26 +1329,38 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Nullable
     @Override
-    public MapItemSavedData getMapData(String mapName) {
-        return this.getServer().overworld().getDataStorage().get(MapItemSavedData.factory(), mapName);
+    public MapItemSavedData getMapData(MapId mapId) {
+        return this.getServer().overworld().getDataStorage().get(MapItemSavedData.factory(), mapId.key());
     }
 
     @Override
-    public void setMapData(String mapName, MapItemSavedData data) {
-        this.getServer().overworld().getDataStorage().set(mapName, data);
+    public void setMapData(MapId mapId, MapItemSavedData mapData) {
+        this.getServer().overworld().getDataStorage().set(mapId.key(), mapData);
     }
 
     @Override
-    public int getFreeMapId() {
+    public MapId getFreeMapId() {
         return this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex.factory(), "idcounts").getFreeAuxValueForMap();
     }
 
     public void setDefaultSpawnPos(BlockPos pos, float angle) {
-        ChunkPos chunkPos = new ChunkPos(new BlockPos(this.levelData.getXSpawn(), 0, this.levelData.getZSpawn()));
-        this.levelData.setSpawn(pos, angle);
-        this.getChunkSource().removeRegionTicket(TicketType.START, chunkPos, 11, Unit.INSTANCE);
-        this.getChunkSource().addRegionTicket(TicketType.START, new ChunkPos(pos), 11, Unit.INSTANCE);
-        this.getServer().getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(pos, angle));
+        BlockPos blockPos = this.levelData.getSpawnPos();
+        float f = this.levelData.getSpawnAngle();
+        if (!blockPos.equals(pos) || f != angle) {
+            this.levelData.setSpawn(pos, angle);
+            this.getServer().getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(pos, angle));
+        }
+
+        if (this.lastSpawnChunkRadius > 1) {
+            this.getChunkSource().removeRegionTicket(TicketType.START, new ChunkPos(blockPos), this.lastSpawnChunkRadius, Unit.INSTANCE);
+        }
+
+        int i = this.getGameRules().getInt(GameRules.RULE_SPAWN_CHUNK_RADIUS) + 1;
+        if (i > 1) {
+            this.getChunkSource().addRegionTicket(TicketType.START, new ChunkPos(pos), i, Unit.INSTANCE);
+        }
+
+        this.lastSpawnChunkRadius = i;
     }
 
     public LongSet getForcedChunks() {
@@ -1628,6 +1657,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.server.execute(() -> this.structureCheck.onStructureLoad(chunk.getPos(), chunk.getAllStarts()));
     }
 
+    public PathTypeCache getPathTypeCache() {
+        return this.pathTypesByPosCache;
+    }
+
     @Override
     public void close() throws IOException {
         super.close();
@@ -1665,6 +1698,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Override
     public FeatureFlagSet enabledFeatures() {
         return this.server.getWorldData().enabledFeatures();
+    }
+
+    @Override
+    public PotionBrewing potionBrewing() {
+        return this.server.potionBrewing();
     }
 
     public RandomSource getRandomSequence(ResourceLocation location) {

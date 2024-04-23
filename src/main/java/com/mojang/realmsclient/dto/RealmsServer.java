@@ -46,10 +46,11 @@ public class RealmsServer extends ValueObject {
     public int daysLeft;
     public RealmsServer.WorldType worldType;
     public int activeSlot;
+    @Nullable
     public String minigameName;
     public int minigameId;
     public String minigameImage;
-    public long parentWorldId = -1L;
+    public long parentRealmId = -1L;
     @Nullable
     public String parentWorldName;
     public String activeVersion = "";
@@ -64,6 +65,7 @@ public class RealmsServer extends ValueObject {
         return this.name;
     }
 
+    @Nullable
     public String getMinigameName() {
         return this.minigameName;
     }
@@ -132,7 +134,7 @@ public class RealmsServer extends ValueObject {
             realmsServer.activeSlot = JsonUtils.getIntOr("activeSlot", json, -1);
             realmsServer.minigameId = JsonUtils.getIntOr("minigameId", json, -1);
             realmsServer.minigameImage = JsonUtils.getStringOr("minigameImage", json, null);
-            realmsServer.parentWorldId = JsonUtils.getLongOr("parentWorldId", json, -1L);
+            realmsServer.parentRealmId = JsonUtils.getLongOr("parentWorldId", json, -1L);
             realmsServer.parentWorldName = JsonUtils.getStringOr("parentWorldName", json, null);
             realmsServer.activeVersion = JsonUtils.getStringOr("activeVersion", json, "");
             realmsServer.compatibility = getCompatibility(JsonUtils.getStringOr("compatibility", json, RealmsServer.Compatibility.UNVERIFIABLE.name()));
@@ -310,7 +312,7 @@ public class RealmsServer extends ValueObject {
         realmsServer.minigameId = this.minigameId;
         realmsServer.minigameImage = this.minigameImage;
         realmsServer.parentWorldName = this.parentWorldName;
-        realmsServer.parentWorldId = this.parentWorldId;
+        realmsServer.parentRealmId = this.parentRealmId;
         realmsServer.activeVersion = this.activeVersion;
         realmsServer.compatibility = this.compatibility;
         return realmsServer;
@@ -327,7 +329,7 @@ public class RealmsServer extends ValueObject {
     }
 
     public boolean isSnapshotRealm() {
-        return this.parentWorldId != -1L;
+        return this.parentRealmId != -1L;
     }
 
     public String getWorldName(int slot) {

@@ -30,7 +30,7 @@ import org.slf4j.Logger;
 public final class DensityFunctions {
     private static final Codec<DensityFunction> CODEC = BuiltInRegistries.DENSITY_FUNCTION_TYPE
         .byNameCodec()
-        .dispatch(type -> type.codec().codec(), Function.identity());
+        .dispatch(densityFunction -> densityFunction.codec().codec(), Function.identity());
     protected static final double MAX_REASONABLE_NOISE_VALUE = 1000000.0;
     static final Codec<Double> NOISE_VALUE_CODEC = Codec.doubleRange(-1000000.0, 1000000.0);
     public static final Codec<DensityFunction> DIRECT_CODEC = Codec.either(NOISE_VALUE_CODEC, CODEC)
@@ -39,7 +39,7 @@ public final class DensityFunctions {
             densityFunction -> densityFunction instanceof DensityFunctions.Constant constant ? Either.left(constant.value()) : Either.right(densityFunction)
         );
 
-    public static Codec<? extends DensityFunction> bootstrap(Registry<Codec<? extends DensityFunction>> registry) {
+    public static MapCodec<? extends DensityFunction> bootstrap(Registry<MapCodec<? extends DensityFunction>> registry) {
         register(registry, "blend_alpha", DensityFunctions.BlendAlpha.CODEC);
         register(registry, "blend_offset", DensityFunctions.BlendOffset.CODEC);
         register(registry, "beardifier", DensityFunctions.BeardifierMarker.CODEC);
@@ -73,8 +73,8 @@ public final class DensityFunctions {
         return register(registry, "y_clamped_gradient", DensityFunctions.YClampedGradient.CODEC);
     }
 
-    private static Codec<? extends DensityFunction> register(
-        Registry<Codec<? extends DensityFunction>> registry, String name, KeyDispatchDataCodec<? extends DensityFunction> codec
+    private static MapCodec<? extends DensityFunction> register(
+        Registry<MapCodec<? extends DensityFunction>> registry, String name, KeyDispatchDataCodec<? extends DensityFunction> codec
     ) {
         return Registry.register(registry, name, codec.codec());
     }
@@ -262,9 +262,9 @@ public final class DensityFunctions {
 
             return switch (this.type) {
                 case ADD -> d + this.argument2.compute(context);
-                case MAX -> d > this.argument2.maxValue() ? d : Math.max(d, this.argument2.compute(context));
-                case MIN -> d < this.argument2.minValue() ? d : Math.min(d, this.argument2.compute(context));
                 case MUL -> d == 0.0 ? 0.0 : d * this.argument2.compute(context);
+                case MIN -> d < this.argument2.minValue() ? d : Math.min(d, this.argument2.compute(context));
+                case MAX -> d > this.argument2.maxValue() ? d : Math.max(d, this.argument2.compute(context));
             };
         }
 
@@ -280,12 +280,10 @@ public final class DensityFunctions {
                         array[i] += ds[i];
                     }
                     break;
-                case MAX:
-                    double g = this.argument2.maxValue();
-
-                    for (int l = 0; l < array.length; l++) {
-                        double h = array[l];
-                        array[l] = h > g ? h : Math.max(h, this.argument2.compute(contextProvider.forIndex(l)));
+                case MUL:
+                    for (int j = 0; j < array.length; j++) {
+                        double d = array[j];
+                        array[j] = d == 0.0 ? 0.0 : d * this.argument2.compute(contextProvider.forIndex(j));
                     }
                     break;
                 case MIN:
@@ -296,10 +294,12 @@ public final class DensityFunctions {
                         array[k] = f < e ? f : Math.min(f, this.argument2.compute(contextProvider.forIndex(k)));
                     }
                     break;
-                case MUL:
-                    for (int j = 0; j < array.length; j++) {
-                        double d = array[j];
-                        array[j] = d == 0.0 ? 0.0 : d * this.argument2.compute(contextProvider.forIndex(j));
+                case MAX:
+                    double g = this.argument2.maxValue();
+
+                    for (int l = 0; l < array.length; l++) {
+                        double h = array[l];
+                        array[l] = h > g ? h : Math.max(h, this.argument2.compute(contextProvider.forIndex(l)));
                     }
             }
         }
@@ -640,7 +640,7 @@ public final class DensityFunctions {
                 input -> DensityFunctions.Mapped.create(this, input), DensityFunctions.Mapped::input
             );
 
-            Type(String name) {
+            Type(final String name) {
                 this.name = name;
             }
 
@@ -684,7 +684,7 @@ public final class DensityFunctions {
                 function -> new DensityFunctions.Marker(this, function), DensityFunctions.MarkerOrMarked::wrapped
             );
 
-            Type(String name) {
+            Type(final String name) {
                 this.name = name;
             }
 
@@ -1161,16 +1161,16 @@ public final class DensityFunctions {
             }
             double h = switch (type) {
                 case ADD -> d + e;
-                case MAX -> Math.max(d, e);
-                case MIN -> Math.min(d, e);
                 case MUL -> d > 0.0 && e > 0.0 ? d * e : (f < 0.0 && g < 0.0 ? f * g : Math.min(d * g, f * e));
+                case MIN -> Math.min(d, e);
+                case MAX -> Math.max(d, e);
             };
 
             double i = switch (type) {
                 case ADD -> f + g;
-                case MAX -> Math.max(f, g);
-                case MIN -> Math.min(f, g);
                 case MUL -> d > 0.0 && e > 0.0 ? f * g : (f < 0.0 && g < 0.0 ? d * e : Math.max(d * e, f * g));
+                case MIN -> Math.min(f, g);
+                case MAX -> Math.max(f, g);
             };
             if (type == DensityFunctions.TwoArgumentSimpleFunction.Type.MUL || type == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD) {
                 if (argument1 instanceof DensityFunctions.Constant constant) {
@@ -1221,7 +1221,7 @@ public final class DensityFunctions {
             );
             private final String name;
 
-            Type(String name) {
+            Type(final String name) {
                 this.name = name;
             }
 
@@ -1284,7 +1284,7 @@ public final class DensityFunctions {
             final Double2DoubleFunction mapper;
             final double maxRarity;
 
-            RarityValueMapper(String name, Double2DoubleFunction mapper, double maxRarity) {
+            RarityValueMapper(final String name, final Double2DoubleFunction mapper, final double maxRarity) {
                 this.name = name;
                 this.mapper = mapper;
                 this.maxRarity = maxRarity;

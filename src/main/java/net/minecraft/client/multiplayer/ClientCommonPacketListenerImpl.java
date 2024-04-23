@@ -7,7 +7,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -22,15 +21,14 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ServerboundPacketListener;
 import net.minecraft.network.chat.CommonComponents;
@@ -44,17 +42,18 @@ import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
-import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
+import net.minecraft.network.protocol.common.ClientboundStoreCookiePacket;
+import net.minecraft.network.protocol.common.ClientboundTransferPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.common.custom.BrandPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.DiscardedPayload;
+import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
+import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.TagKey;
-import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -70,7 +69,11 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     protected final WorldSessionTelemetryManager telemetryManager;
     @Nullable
     protected final Screen postDisconnectScreen;
+    protected boolean isTransferring;
+    @Deprecated(forRemoval = true)
+    protected final boolean strictErrorHandling;
     private final List<ClientCommonPacketListenerImpl.DeferredPacket> deferredPackets = new ArrayList<>();
+    protected final Map<ResourceLocation, byte[]> serverCookies;
 
     protected ClientCommonPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         this.minecraft = minecraft;
@@ -79,6 +82,23 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.serverBrand = commonListenerCookie.serverBrand();
         this.telemetryManager = commonListenerCookie.telemetryManager();
         this.postDisconnectScreen = commonListenerCookie.postDisconnectScreen();
+        this.serverCookies = commonListenerCookie.serverCookies();
+        this.strictErrorHandling = commonListenerCookie.strictErrorHandling();
+    }
+
+    @Override
+    public void onPacketError(Packet packet, Exception exception) {
+        LOGGER.error("Failed to handle packet {}", packet, exception);
+        if (this.strictErrorHandling) {
+            this.connection.disconnect(Component.translatable("disconnect.packetError"));
+        }
+    }
+
+    @Override
+    public boolean shouldHandleMessage(Packet<?> packet) {
+        return ClientCommonPacketListener.super.shouldHandleMessage(packet)
+            ? true
+            : this.isTransferring && (packet instanceof ClientboundStoreCookiePacket || packet instanceof ClientboundTransferPacket);
     }
 
     @Override
@@ -108,8 +128,6 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     protected abstract void handleCustomPayload(CustomPacketPayload payload);
 
-    protected abstract RegistryAccess.Frozen registryAccess();
-
     @Override
     public void handleResourcePackPush(ClientboundResourcePackPushPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
@@ -126,7 +144,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             if (serverPackStatus != ServerData.ServerPackStatus.PROMPT && (!bl || serverPackStatus != ServerData.ServerPackStatus.DISABLED)) {
                 this.minecraft.getDownloadedPackSource().pushPack(uUID, uRL, string);
             } else {
-                this.minecraft.setScreen(this.addOrUpdatePackPrompt(uUID, uRL, string, bl, packet.prompt()));
+                this.minecraft.setScreen(this.addOrUpdatePackPrompt(uUID, uRL, string, bl, packet.prompt().orElse(null)));
             }
         }
     }
@@ -153,24 +171,42 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     @Override
-    public void handleUpdateTags(ClientboundUpdateTagsPacket packet) {
+    public void handleRequestCookie(ClientboundCookieRequestPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        packet.getTags().forEach(this::updateTagsForRegistry);
+        this.connection.send(new ServerboundCookieResponsePacket(packet.key(), this.serverCookies.get(packet.key())));
     }
 
-    private <T> void updateTagsForRegistry(ResourceKey<? extends Registry<? extends T>> registryKey, TagNetworkSerialization.NetworkPayload networkPayload) {
-        if (!networkPayload.isEmpty()) {
-            Registry<T> registry = this.registryAccess().registry(registryKey).orElseThrow(() -> new IllegalStateException("Unknown registry " + registryKey));
-            ResourceKey<? extends Registry<T>> resourceKey = (ResourceKey<? extends Registry<T>>)registryKey;
-            Map<TagKey<T>, List<Holder<T>>> map = new HashMap<>();
-            TagNetworkSerialization.deserializeTagsFromNetwork(resourceKey, registry, networkPayload, map::put);
-            registry.bindTags(map);
+    @Override
+    public void handleStoreCookie(ClientboundStoreCookiePacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.serverCookies.put(packet.key(), packet.payload());
+    }
+
+    @Override
+    public void handleTransfer(ClientboundTransferPacket packet) {
+        this.isTransferring = true;
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        if (this.serverData == null) {
+            throw new IllegalStateException("Cannot transfer to server from singleplayer");
         }
+
+        this.connection.disconnect(Component.translatable("disconnect.transfer"));
+        this.connection.setReadOnly();
+        this.connection.handleDisconnection();
+        ServerAddress serverAddress = new ServerAddress(packet.host(), packet.port());
+        ConnectScreen.startConnecting(
+            Objects.requireNonNullElseGet(this.postDisconnectScreen, TitleScreen::new),
+            this.minecraft,
+            serverAddress,
+            this.serverData,
+            false,
+            new TransferState(this.serverCookies)
+        );
     }
 
     @Override
     public void handleDisconnect(ClientboundDisconnectPacket packet) {
-        this.connection.disconnect(packet.getReason());
+        this.connection.disconnect(packet.reason());
     }
 
     protected void sendDeferredPackets() {
@@ -197,7 +233,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void onDisconnect(Component reason) {
         this.telemetryManager.onDisconnect();
-        this.minecraft.disconnect(this.createDisconnectScreen(reason));
+        this.minecraft.disconnect(this.createDisconnectScreen(reason), this.isTransferring);
         LOGGER.warn("Client disconnected with reason: {}", reason.getString());
     }
 
@@ -247,11 +283,11 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         private final Screen parentScreen;
 
         PackConfirmScreen(
-            Minecraft minecraft,
-            @Nullable Screen parentScreen,
-            List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests,
-            boolean required,
-            @Nullable Component prompt
+            final Minecraft minecraft,
+            @Nullable final Screen parentScreen,
+            final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests,
+            final boolean required,
+            @Nullable final Component prompt
         ) {
             super(
                 bl2 -> {

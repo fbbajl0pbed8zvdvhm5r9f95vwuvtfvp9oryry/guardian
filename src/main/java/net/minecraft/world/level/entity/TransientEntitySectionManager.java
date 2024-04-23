@@ -87,7 +87,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
         private long currentSectionKey;
         private EntitySection<T> currentSection;
 
-        Callback(T entity, long section, EntitySection<T> currentSection) {
+        Callback(final T entity, final long section, final EntitySection<T> currentSection) {
             this.entity = entity;
             this.currentSectionKey = section;
             this.currentSection = currentSection;

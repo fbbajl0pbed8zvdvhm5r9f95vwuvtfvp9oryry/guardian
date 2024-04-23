@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.MobEffectTextureManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -106,8 +107,8 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         int i = this.topPos;
 
         for (MobEffectInstance mobEffectInstance : effects) {
-            MobEffect mobEffect = mobEffectInstance.getEffect();
-            TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
+            Holder<MobEffect> holder = mobEffectInstance.getEffect();
+            TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(holder);
             guiGraphics.blit(renderX + (isSmall ? 6 : 7), i + 7, 0, 18, 18, textureAtlasSprite);
             i += yOffset;
         }
@@ -126,7 +127,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
     }
 
     private Component getEffectName(MobEffectInstance effect) {
-        MutableComponent mutableComponent = effect.getEffect().getDisplayName().copy();
+        MutableComponent mutableComponent = effect.getEffect().value().getDisplayName().copy();
         if (effect.getAmplifier() >= 1 && effect.getAmplifier() <= 9) {
             mutableComponent.append(CommonComponents.SPACE).append(Component.translatable("enchantment.level." + (effect.getAmplifier() + 1)));
         }

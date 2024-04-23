@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.joml.Matrix4f;
 
@@ -146,7 +148,7 @@ public class ItemInHandRenderer {
         return -Mth.cos(f * (float) Math.PI) * 0.5F + 0.5F;
     }
 
-    private void renderMapHand(PoseStack poseStack, MultiBufferSource buffer, int combinedLight, HumanoidArm side) {
+    private void renderMapHand(PoseStack poseStack, MultiBufferSource buffer, int packedLight, HumanoidArm side) {
         PlayerRenderer playerRenderer = (PlayerRenderer)this.entityRenderDispatcher.<AbstractClientPlayer>getRenderer(this.minecraft.player);
         poseStack.pushPose();
         float f = side == HumanoidArm.RIGHT ? 1.0F : -1.0F;
@@ -155,23 +157,23 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.ZP.rotationDegrees(f * -41.0F));
         poseStack.translate(f * 0.3F, -1.1F, 0.45F);
         if (side == HumanoidArm.RIGHT) {
-            playerRenderer.renderRightHand(poseStack, buffer, combinedLight, this.minecraft.player);
+            playerRenderer.renderRightHand(poseStack, buffer, packedLight, this.minecraft.player);
         } else {
-            playerRenderer.renderLeftHand(poseStack, buffer, combinedLight, this.minecraft.player);
+            playerRenderer.renderLeftHand(poseStack, buffer, packedLight, this.minecraft.player);
         }
 
         poseStack.popPose();
     }
 
     private void renderOneHandedMap(
-        PoseStack poseStack, MultiBufferSource buffer, int combinedLight, float equippedProgress, HumanoidArm hand, float swingProgress, ItemStack stack
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, float equippedProgress, HumanoidArm hand, float swingProgress, ItemStack stack
     ) {
         float f = hand == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         poseStack.translate(f * 0.125F, -0.125F, 0.0F);
         if (!this.minecraft.player.isInvisible()) {
             poseStack.pushPose();
             poseStack.mulPose(Axis.ZP.rotationDegrees(f * 10.0F));
-            this.renderPlayerArm(poseStack, buffer, combinedLight, equippedProgress, swingProgress, hand);
+            this.renderPlayerArm(poseStack, buffer, packedLight, equippedProgress, swingProgress, hand);
             poseStack.popPose();
         }
 
@@ -185,11 +187,11 @@ public class ItemInHandRenderer {
         poseStack.translate(f * i, j - 0.3F * h, k);
         poseStack.mulPose(Axis.XP.rotationDegrees(h * -45.0F));
         poseStack.mulPose(Axis.YP.rotationDegrees(f * h * -30.0F));
-        this.renderMap(poseStack, buffer, combinedLight, stack);
+        this.renderMap(poseStack, buffer, packedLight, stack);
         poseStack.popPose();
     }
 
-    private void renderTwoHandedMap(PoseStack poseStack, MultiBufferSource buffer, int combinedLight, float pitch, float equippedProgress, float swingProgress) {
+    private void renderTwoHandedMap(PoseStack poseStack, MultiBufferSource buffer, int packedLight, float pitch, float equippedProgress, float swingProgress) {
         float f = Mth.sqrt(swingProgress);
         float g = -0.2F * Mth.sin(swingProgress * (float) Math.PI);
         float h = -0.4F * Mth.sin(f * (float) Math.PI);
@@ -200,39 +202,37 @@ public class ItemInHandRenderer {
         if (!this.minecraft.player.isInvisible()) {
             poseStack.pushPose();
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            this.renderMapHand(poseStack, buffer, combinedLight, HumanoidArm.RIGHT);
-            this.renderMapHand(poseStack, buffer, combinedLight, HumanoidArm.LEFT);
+            this.renderMapHand(poseStack, buffer, packedLight, HumanoidArm.RIGHT);
+            this.renderMapHand(poseStack, buffer, packedLight, HumanoidArm.LEFT);
             poseStack.popPose();
         }
 
         float j = Mth.sin(f * (float) Math.PI);
         poseStack.mulPose(Axis.XP.rotationDegrees(j * 20.0F));
         poseStack.scale(2.0F, 2.0F, 2.0F);
-        this.renderMap(poseStack, buffer, combinedLight, this.mainHandItem);
+        this.renderMap(poseStack, buffer, packedLight, this.mainHandItem);
     }
 
-    private void renderMap(PoseStack poseStack, MultiBufferSource buffer, int combinedLight, ItemStack stack) {
+    private void renderMap(PoseStack poseStack, MultiBufferSource buffer, int packedLight, ItemStack stack) {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         poseStack.scale(0.38F, 0.38F, 0.38F);
         poseStack.translate(-0.5F, -0.5F, 0.0F);
         poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
-        Integer integer = MapItem.getMapId(stack);
-        MapItemSavedData mapItemSavedData = MapItem.getSavedData(integer, this.minecraft.level);
+        MapId mapId = stack.get(DataComponents.MAP_ID);
+        MapItemSavedData mapItemSavedData = MapItem.getSavedData(mapId, this.minecraft.level);
         VertexConsumer vertexConsumer = buffer.getBuffer(mapItemSavedData == null ? MAP_BACKGROUND : MAP_BACKGROUND_CHECKERBOARD);
         Matrix4f matrix4f = poseStack.last().pose();
-        vertexConsumer.vertex(matrix4f, -7.0F, 135.0F, 0.0F).color(255, 255, 255, 255).uv(0.0F, 1.0F).uv2(combinedLight).endVertex();
-        vertexConsumer.vertex(matrix4f, 135.0F, 135.0F, 0.0F).color(255, 255, 255, 255).uv(1.0F, 1.0F).uv2(combinedLight).endVertex();
-        vertexConsumer.vertex(matrix4f, 135.0F, -7.0F, 0.0F).color(255, 255, 255, 255).uv(1.0F, 0.0F).uv2(combinedLight).endVertex();
-        vertexConsumer.vertex(matrix4f, -7.0F, -7.0F, 0.0F).color(255, 255, 255, 255).uv(0.0F, 0.0F).uv2(combinedLight).endVertex();
+        vertexConsumer.vertex(matrix4f, -7.0F, 135.0F, 0.0F).color(255, 255, 255, 255).uv(0.0F, 1.0F).uv2(packedLight).endVertex();
+        vertexConsumer.vertex(matrix4f, 135.0F, 135.0F, 0.0F).color(255, 255, 255, 255).uv(1.0F, 1.0F).uv2(packedLight).endVertex();
+        vertexConsumer.vertex(matrix4f, 135.0F, -7.0F, 0.0F).color(255, 255, 255, 255).uv(1.0F, 0.0F).uv2(packedLight).endVertex();
+        vertexConsumer.vertex(matrix4f, -7.0F, -7.0F, 0.0F).color(255, 255, 255, 255).uv(0.0F, 0.0F).uv2(packedLight).endVertex();
         if (mapItemSavedData != null) {
-            this.minecraft.gameRenderer.getMapRenderer().render(poseStack, buffer, integer, mapItemSavedData, false, combinedLight);
+            this.minecraft.gameRenderer.getMapRenderer().render(poseStack, buffer, mapId, mapItemSavedData, false, packedLight);
         }
     }
 
-    private void renderPlayerArm(
-        PoseStack poseStack, MultiBufferSource buffer, int combinedLight, float equippedProgress, float swingProgress, HumanoidArm side
-    ) {
+    private void renderPlayerArm(PoseStack poseStack, MultiBufferSource buffer, int packedLight, float equippedProgress, float swingProgress, HumanoidArm side) {
         boolean bl = side != HumanoidArm.LEFT;
         float f = bl ? 1.0F : -1.0F;
         float g = Mth.sqrt(swingProgress);
@@ -253,9 +253,9 @@ public class ItemInHandRenderer {
         poseStack.translate(f * 5.6F, 0.0F, 0.0F);
         PlayerRenderer playerRenderer = (PlayerRenderer)this.entityRenderDispatcher.<AbstractClientPlayer>getRenderer(abstractClientPlayer);
         if (bl) {
-            playerRenderer.renderRightHand(poseStack, buffer, combinedLight, abstractClientPlayer);
+            playerRenderer.renderRightHand(poseStack, buffer, packedLight, abstractClientPlayer);
         } else {
-            playerRenderer.renderLeftHand(poseStack, buffer, combinedLight, abstractClientPlayer);
+            playerRenderer.renderLeftHand(poseStack, buffer, packedLight, abstractClientPlayer);
         }
     }
 
@@ -596,7 +596,7 @@ public class ItemInHandRenderer {
         final boolean renderMainHand;
         final boolean renderOffHand;
 
-        HandRenderSelection(boolean renderMainHand, boolean renderOffHand) {
+        HandRenderSelection(final boolean renderMainHand, final boolean renderOffHand) {
             this.renderMainHand = renderMainHand;
             this.renderOffHand = renderOffHand;
         }

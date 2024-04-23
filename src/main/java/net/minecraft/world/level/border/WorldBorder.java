@@ -273,7 +273,7 @@ public class WorldBorder {
         private final long lerpBegin;
         private final double lerpDuration;
 
-        MovingBorderExtent(double from, double to, long lerpDuration) {
+        MovingBorderExtent(final double from, final double to, final long lerpDuration) {
             this.from = from;
             this.to = to;
             this.lerpDuration = lerpDuration;
@@ -472,7 +472,7 @@ public class WorldBorder {
         private double maxZ;
         private VoxelShape shape;
 
-        public StaticBorderExtent(double size) {
+        public StaticBorderExtent(final double size) {
             this.size = size;
             this.updateBox();
         }

@@ -3,13 +3,18 @@ package net.minecraft.network.protocol.game;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public class ServerboundInteractPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundInteractPacket> STREAM_CODEC = Packet.codec(
+        ServerboundInteractPacket::write, ServerboundInteractPacket::new
+    );
     private final int entityId;
     private final ServerboundInteractPacket.Action action;
     private final boolean usingSecondaryAction;
@@ -49,7 +54,7 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         );
     }
 
-    public ServerboundInteractPacket(FriendlyByteBuf buffer) {
+    private ServerboundInteractPacket(FriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
         ServerboundInteractPacket.ActionType actionType = buffer.readEnum(ServerboundInteractPacket.ActionType.class);
         this.action = actionType.reader.apply(buffer);
@@ -59,12 +64,16 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
         buffer.writeEnum(this.action.getType());
         this.action.write(buffer);
         buffer.writeBoolean(this.usingSecondaryAction);
+    }
+
+    @Override
+    public PacketType<ServerboundInteractPacket> type() {
+        return GamePacketTypes.SERVERBOUND_INTERACT;
     }
 
     /**
@@ -102,7 +111,7 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
 
         final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader;
 
-        ActionType(Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader) {
+        ActionType(final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader) {
             this.reader = reader;
         }
     }

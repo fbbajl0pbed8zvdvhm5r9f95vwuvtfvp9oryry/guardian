@@ -48,8 +48,6 @@ public class ItemSpawnEggFix extends DataFix {
         array[46] = "MinecartHopper";
         array[47] = "MinecartSpawner";
         array[40] = "MinecartCommandBlock";
-        array[48] = "Mob";
-        array[49] = "Monster";
         array[50] = "Creeper";
         array[51] = "Skeleton";
         array[52] = "Spider";

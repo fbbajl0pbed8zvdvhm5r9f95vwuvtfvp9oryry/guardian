@@ -30,7 +30,7 @@ import net.minecraft.world.entity.Entity;
 
 public class TranslatableContents implements ComponentContents {
     public static final Object[] NO_ARGS = new Object[0];
-    private static final Codec<Object> PRIMITIVE_ARG_CODEC = ExtraCodecs.validate(ExtraCodecs.JAVA, TranslatableContents::filterAllowedArguments);
+    private static final Codec<Object> PRIMITIVE_ARG_CODEC = ExtraCodecs.JAVA.validate(TranslatableContents::filterAllowedArguments);
     private static final Codec<Object> ARG_CODEC = Codec.either(PRIMITIVE_ARG_CODEC, ComponentSerialization.CODEC)
         .xmap(
             arg -> arg.map(argx -> argx, text -> Objects.requireNonNullElse(text.tryCollapseToString(), text)),
@@ -39,8 +39,8 @@ public class TranslatableContents implements ComponentContents {
     public static final MapCodec<TranslatableContents> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.STRING.fieldOf("translate").forGetter(contents -> contents.key),
-                Codec.STRING.optionalFieldOf("fallback").forGetter(contents -> Optional.ofNullable(contents.fallback)),
-                ExtraCodecs.strictOptionalField(ARG_CODEC.listOf(), "with").forGetter(contents -> adjustArgs(contents.args))
+                Codec.STRING.lenientOptionalFieldOf("fallback").forGetter(contents -> Optional.ofNullable(contents.fallback)),
+                ARG_CODEC.listOf().optionalFieldOf("with").forGetter(contents -> adjustArgs(contents.args))
             )
             .apply(instance, TranslatableContents::create)
     );

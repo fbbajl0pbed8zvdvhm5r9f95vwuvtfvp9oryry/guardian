@@ -1,17 +1,34 @@
 package net.minecraft.world.level.block.entity.trialspawner;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.OminousItemSpawner;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 public enum TrialSpawnerState implements StringRepresentable {
     INACTIVE("inactive", 0, TrialSpawnerState.ParticleEmission.NONE, -1.0, false),
@@ -29,7 +46,13 @@ public enum TrialSpawnerState implements StringRepresentable {
     private final TrialSpawnerState.ParticleEmission particleEmission;
     private final boolean isCapableOfSpawning;
 
-    TrialSpawnerState(String name, int lightLevel, TrialSpawnerState.ParticleEmission particleEmission, double spinningMobSpeed, boolean isCapableOfSpawning) {
+    TrialSpawnerState(
+        final String name,
+        final int lightLevel,
+        final TrialSpawnerState.ParticleEmission particleEmission,
+        final double spinningMobSpeed,
+        final boolean isCapableOfSpawning
+    ) {
         this.name = name;
         this.lightLevel = lightLevel;
         this.particleEmission = particleEmission;
@@ -40,27 +63,30 @@ public enum TrialSpawnerState implements StringRepresentable {
     TrialSpawnerState tickAndGetNext(BlockPos pos, TrialSpawner spawner, ServerLevel level) {
         TrialSpawnerData trialSpawnerData = spawner.getData();
         TrialSpawnerConfig trialSpawnerConfig = spawner.getConfig();
-        PlayerDetector playerDetector = spawner.getPlayerDetector();
 
         return switch (this) {
             case INACTIVE -> trialSpawnerData.getOrCreateDisplayEntity(spawner, level, WAITING_FOR_PLAYERS) == null ? this : WAITING_FOR_PLAYERS;
             case WAITING_FOR_PLAYERS -> {
-                if (!trialSpawnerData.hasMobToSpawn()) {
+                if (!trialSpawnerData.hasMobToSpawn(spawner, level.random)) {
                     yield INACTIVE;
                 } else {
-                    trialSpawnerData.tryDetectPlayers(level, pos, playerDetector, trialSpawnerConfig.requiredPlayerRange());
+                    trialSpawnerData.tryDetectPlayers(level, pos, spawner);
                     yield trialSpawnerData.detectedPlayers.isEmpty() ? this : ACTIVE;
                 }
             }
             case ACTIVE -> {
-                if (!trialSpawnerData.hasMobToSpawn()) {
+                if (!trialSpawnerData.hasMobToSpawn(spawner, level.random)) {
                     yield INACTIVE;
                 } else {
                     int i = trialSpawnerData.countAdditionalPlayers(pos);
-                    trialSpawnerData.tryDetectPlayers(level, pos, playerDetector, trialSpawnerConfig.requiredPlayerRange());
+                    trialSpawnerData.tryDetectPlayers(level, pos, spawner);
+                    if (spawner.isOminous()) {
+                        this.spawnOminousOminousItemSpawner(level, pos, spawner);
+                    }
+
                     if (trialSpawnerData.hasFinishedSpawningAllMobs(trialSpawnerConfig, i)) {
                         if (trialSpawnerData.haveAllCurrentMobsDied()) {
-                            trialSpawnerData.cooldownEndsAt = level.getGameTime() + trialSpawnerConfig.targetCooldownLength();
+                            trialSpawnerData.cooldownEndsAt = level.getGameTime() + spawner.getTargetCooldownLength();
                             trialSpawnerData.totalMobsSpawned = 0;
                             trialSpawnerData.nextMobSpawnsAt = 0L;
                             yield WAITING_FOR_REWARD_EJECTION;
@@ -70,8 +96,8 @@ public enum TrialSpawnerState implements StringRepresentable {
                             trialSpawnerData.currentMobs.add(uUID);
                             trialSpawnerData.totalMobsSpawned++;
                             trialSpawnerData.nextMobSpawnsAt = level.getGameTime() + trialSpawnerConfig.ticksBetweenSpawn();
-                            trialSpawnerData.spawnPotentials.getRandom(level.getRandom()).ifPresent(wrapper -> {
-                                trialSpawnerData.nextSpawnData = Optional.of(wrapper.getData());
+                            trialSpawnerConfig.spawnPotentialsDefinition().getRandom(level.getRandom()).ifPresent(wrapper -> {
+                                trialSpawnerData.nextSpawnData = Optional.of(wrapper.data());
                                 spawner.markUpdated();
                             });
                         });
@@ -81,7 +107,7 @@ public enum TrialSpawnerState implements StringRepresentable {
                 }
             }
             case WAITING_FOR_REWARD_EJECTION -> {
-                if (trialSpawnerData.isReadyToOpenShutter(level, trialSpawnerConfig, 40.0F)) {
+                if (trialSpawnerData.isReadyToOpenShutter(level, 40.0F, spawner.getTargetCooldownLength())) {
                     level.playSound(null, pos, SoundEvents.TRIAL_SPAWNER_OPEN_SHUTTER, SoundSource.BLOCKS);
                     yield EJECTING_REWARD;
                 } else {
@@ -89,7 +115,7 @@ public enum TrialSpawnerState implements StringRepresentable {
                 }
             }
             case EJECTING_REWARD -> {
-                if (!trialSpawnerData.isReadyToEjectItems(level, trialSpawnerConfig, TIME_BETWEEN_EACH_EJECTION)) {
+                if (!trialSpawnerData.isReadyToEjectItems(level, TIME_BETWEEN_EACH_EJECTION, spawner.getTargetCooldownLength())) {
                     yield this;
                 } else if (trialSpawnerData.detectedPlayers.isEmpty()) {
                     level.playSound(null, pos, SoundEvents.TRIAL_SPAWNER_CLOSE_SHUTTER, SoundSource.BLOCKS);
@@ -100,20 +126,91 @@ public enum TrialSpawnerState implements StringRepresentable {
                         trialSpawnerData.ejectingLootTable = trialSpawnerConfig.lootTablesToEject().getRandomValue(level.getRandom());
                     }
 
-                    trialSpawnerData.ejectingLootTable.ifPresent(resourceLocation -> spawner.ejectReward(level, pos, resourceLocation));
+                    trialSpawnerData.ejectingLootTable.ifPresent(resourceKey -> spawner.ejectReward(level, pos, (ResourceKey<LootTable>)resourceKey));
                     trialSpawnerData.detectedPlayers.remove(trialSpawnerData.detectedPlayers.iterator().next());
                     yield this;
                 }
             }
             case COOLDOWN -> {
-                if (trialSpawnerData.isCooldownFinished(level)) {
+                trialSpawnerData.tryDetectPlayers(level, pos, spawner);
+                if (!trialSpawnerData.detectedPlayers.isEmpty()) {
+                    trialSpawnerData.totalMobsSpawned = 0;
+                    trialSpawnerData.nextMobSpawnsAt = 0L;
+                    yield ACTIVE;
+                } else if (trialSpawnerData.isCooldownFinished(level)) {
                     trialSpawnerData.cooldownEndsAt = 0L;
+                    spawner.removeOminous(level, pos);
                     yield WAITING_FOR_PLAYERS;
                 } else {
                     yield this;
                 }
             }
         };
+    }
+
+    private void spawnOminousOminousItemSpawner(ServerLevel level, BlockPos pos, TrialSpawner spawner) {
+        TrialSpawnerData trialSpawnerData = spawner.getData();
+        TrialSpawnerConfig trialSpawnerConfig = spawner.getConfig();
+        ItemStack itemStack = trialSpawnerData.getDispensingItems(level, trialSpawnerConfig, pos).getRandomValue(level.random).orElse(ItemStack.EMPTY);
+        if (!itemStack.isEmpty()) {
+            if (this.timeToSpawnItemSpawner(level, trialSpawnerData)) {
+                calculatePositionToSpawnSpawner(level, pos, spawner, trialSpawnerData).ifPresent(vec3 -> {
+                    OminousItemSpawner ominousItemSpawner = OminousItemSpawner.create(level, itemStack);
+                    ominousItemSpawner.moveTo(vec3);
+                    level.addFreshEntity(ominousItemSpawner);
+                    float f = (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F + 1.0F;
+                    level.playSound((Player)null, BlockPos.containing(vec3), SoundEvents.TRIAL_SPAWNER_SPAWN_ITEM_BEGIN, SoundSource.BLOCKS, 1.0F, f);
+                    trialSpawnerData.cooldownEndsAt = level.getGameTime() + spawner.getOminousConfig().ticksBetweenItemSpawners();
+                });
+            }
+        }
+    }
+
+    private static Optional<Vec3> calculatePositionToSpawnSpawner(ServerLevel level, BlockPos pos, TrialSpawner spawner, TrialSpawnerData spawnerData) {
+        List<Player> list = spawnerData.detectedPlayers
+            .stream()
+            .map(level::getPlayerByUUID)
+            .filter(Objects::nonNull)
+            .filter(
+                player -> !player.isCreative()
+                    && !player.isSpectator()
+                    && player.isAlive()
+                    && player.distanceToSqr(pos.getCenter()) <= Mth.square(spawner.getRequiredPlayerRange())
+            )
+            .toList();
+        if (list.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Entity entity = selectEntityToSpawnItemAbove(list, spawnerData.currentMobs, spawner, pos, level);
+        return entity == null ? Optional.empty() : calculatePositionAbove(entity, level);
+    }
+
+    private static Optional<Vec3> calculatePositionAbove(Entity entity, ServerLevel level) {
+        Vec3 vec3 = entity.position();
+        Vec3 vec32 = vec3.relative(Direction.UP, entity.getBbHeight() + 2.0F + level.random.nextInt(4));
+        BlockHitResult blockHitResult = level.clip(new ClipContext(vec3, vec32, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty()));
+        Vec3 vec33 = blockHitResult.getBlockPos().getCenter().relative(Direction.DOWN, 1.0);
+        BlockPos blockPos = BlockPos.containing(vec33);
+        return !level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty() ? Optional.empty() : Optional.of(vec33);
+    }
+
+    @Nullable
+    private static Entity selectEntityToSpawnItemAbove(List<Player> player, Set<UUID> currentMobs, TrialSpawner spawner, BlockPos pos, ServerLevel level) {
+        Stream<Entity> stream = currentMobs.stream()
+            .map(level::getEntity)
+            .filter(Objects::nonNull)
+            .filter(entity -> entity.isAlive() && entity.distanceToSqr(pos.getCenter()) <= Mth.square(spawner.getRequiredPlayerRange()));
+        List<? extends Entity> list = level.random.nextBoolean() ? stream.toList() : player;
+        if (list.isEmpty()) {
+            return null;
+        } else {
+            return list.size() == 1 ? list.getFirst() : Util.getRandom(list, level.random);
+        }
+    }
+
+    private boolean timeToSpawnItemSpawner(ServerLevel level, TrialSpawnerData spawnerData) {
+        return level.getGameTime() >= spawnerData.cooldownEndsAt;
     }
 
     public int lightLevel() {
@@ -132,8 +229,8 @@ public enum TrialSpawnerState implements StringRepresentable {
         return this.isCapableOfSpawning;
     }
 
-    public void emitParticles(Level level, BlockPos pos) {
-        this.particleEmission.emit(level, level.getRandom(), pos);
+    public void emitParticles(Level level, BlockPos pos, boolean isOminous) {
+        this.particleEmission.emit(level, level.getRandom(), pos, isOminous);
     }
 
     @Override
@@ -151,19 +248,19 @@ public enum TrialSpawnerState implements StringRepresentable {
     }
 
     interface ParticleEmission {
-        TrialSpawnerState.ParticleEmission NONE = (level, randomSource, blockPos) -> {};
-        TrialSpawnerState.ParticleEmission SMALL_FLAMES = (level, randomSource, blockPos) -> {
+        TrialSpawnerState.ParticleEmission NONE = (level, randomSource, blockPos, bl) -> {};
+        TrialSpawnerState.ParticleEmission SMALL_FLAMES = (level, randomSource, blockPos, bl) -> {
             if (randomSource.nextInt(2) == 0) {
                 Vec3 vec3 = blockPos.getCenter().offsetRandom(randomSource, 0.9F);
-                addParticle(ParticleTypes.SMALL_FLAME, vec3, level);
+                addParticle(bl ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMALL_FLAME, vec3, level);
             }
         };
-        TrialSpawnerState.ParticleEmission FLAMES_AND_SMOKE = (level, randomSource, blockPos) -> {
+        TrialSpawnerState.ParticleEmission FLAMES_AND_SMOKE = (level, randomSource, blockPos, bl) -> {
             Vec3 vec3 = blockPos.getCenter().offsetRandom(randomSource, 1.0F);
             addParticle(ParticleTypes.SMOKE, vec3, level);
-            addParticle(ParticleTypes.FLAME, vec3, level);
+            addParticle(bl ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, vec3, level);
         };
-        TrialSpawnerState.ParticleEmission SMOKE_INSIDE_AND_TOP_FACE = (level, randomSource, blockPos) -> {
+        TrialSpawnerState.ParticleEmission SMOKE_INSIDE_AND_TOP_FACE = (level, randomSource, blockPos, bl) -> {
             Vec3 vec3 = blockPos.getCenter().offsetRandom(randomSource, 0.9F);
             if (randomSource.nextInt(3) == 0) {
                 addParticle(ParticleTypes.SMOKE, vec3, level);
@@ -183,7 +280,7 @@ public enum TrialSpawnerState implements StringRepresentable {
             level.addParticle(particleType, pos.x(), pos.y(), pos.z(), 0.0, 0.0, 0.0);
         }
 
-        void emit(Level level, RandomSource random, BlockPos pos);
+        void emit(Level level, RandomSource random, BlockPos pos, boolean isOminous);
     }
 
     static class SpinningMob {

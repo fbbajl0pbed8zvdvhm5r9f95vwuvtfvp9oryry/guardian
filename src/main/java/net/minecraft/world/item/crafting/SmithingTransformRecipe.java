@@ -1,11 +1,11 @@
 package net.minecraft.world.item.crafting;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.stream.Stream;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,18 +32,14 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
-        ItemStack itemStack = this.result.copy();
-        CompoundTag compoundTag = container.getItem(1).getTag();
-        if (compoundTag != null) {
-            itemStack.setTag(compoundTag.copy());
-        }
-
+    public ItemStack assemble(Container craftingContainer, HolderLookup.Provider registries) {
+        ItemStack itemStack = craftingContainer.getItem(1).transmuteCopy(this.result.getItem(), this.result.getCount());
+        itemStack.applyComponents(this.result.getComponentsPatch());
         return itemStack;
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
 
@@ -73,34 +69,42 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     }
 
     public static class Serializer implements RecipeSerializer<SmithingTransformRecipe> {
-        private static final Codec<SmithingTransformRecipe> CODEC = RecordCodecBuilder.create(
+        private static final MapCodec<SmithingTransformRecipe> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Ingredient.CODEC.fieldOf("template").forGetter(smithingTransformRecipe -> smithingTransformRecipe.template),
                     Ingredient.CODEC.fieldOf("base").forGetter(smithingTransformRecipe -> smithingTransformRecipe.base),
                     Ingredient.CODEC.fieldOf("addition").forGetter(smithingTransformRecipe -> smithingTransformRecipe.addition),
-                    ItemStack.ITEM_WITH_COUNT_CODEC.fieldOf("result").forGetter(smithingTransformRecipe -> smithingTransformRecipe.result)
+                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(smithingTransformRecipe -> smithingTransformRecipe.result)
                 )
                 .apply(instance, SmithingTransformRecipe::new)
         );
+        public static final StreamCodec<RegistryFriendlyByteBuf, SmithingTransformRecipe> STREAM_CODEC = StreamCodec.of(
+            SmithingTransformRecipe.Serializer::toNetwork, SmithingTransformRecipe.Serializer::fromNetwork
+        );
 
         @Override
-        public Codec<SmithingTransformRecipe> codec() {
+        public MapCodec<SmithingTransformRecipe> codec() {
             return CODEC;
         }
 
-        public SmithingTransformRecipe fromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            Ingredient ingredient = Ingredient.fromNetwork(friendlyByteBuf);
-            Ingredient ingredient2 = Ingredient.fromNetwork(friendlyByteBuf);
-            Ingredient ingredient3 = Ingredient.fromNetwork(friendlyByteBuf);
-            ItemStack itemStack = friendlyByteBuf.readItem();
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, SmithingTransformRecipe> streamCodec() {
+            return STREAM_CODEC;
+        }
+
+        private static SmithingTransformRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
+            Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+            Ingredient ingredient2 = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+            Ingredient ingredient3 = Ingredient.CONTENTS_STREAM_CODEC.decode(buffer);
+            ItemStack itemStack = ItemStack.STREAM_CODEC.decode(buffer);
             return new SmithingTransformRecipe(ingredient, ingredient2, ingredient3, itemStack);
         }
 
-        public void toNetwork(FriendlyByteBuf friendlyByteBuf, SmithingTransformRecipe smithingTransformRecipe) {
-            smithingTransformRecipe.template.toNetwork(friendlyByteBuf);
-            smithingTransformRecipe.base.toNetwork(friendlyByteBuf);
-            smithingTransformRecipe.addition.toNetwork(friendlyByteBuf);
-            friendlyByteBuf.writeItem(smithingTransformRecipe.result);
+        private static void toNetwork(RegistryFriendlyByteBuf buffer, SmithingTransformRecipe recipe) {
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.template);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.base);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, recipe.addition);
+            ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
         }
     }
 }

@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.EndFeatures;
 import net.minecraft.nbt.CompoundTag;
@@ -49,11 +50,11 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putLong("Age", this.age);
         if (this.exitPortal != null) {
-            tag.put("ExitPortal", NbtUtils.writeBlockPos(this.exitPortal));
+            tag.put("exit_portal", NbtUtils.writeBlockPos(this.exitPortal));
         }
 
         if (this.exactTeleport) {
@@ -62,16 +63,10 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.age = tag.getLong("Age");
-        if (tag.contains("ExitPortal", 10)) {
-            BlockPos blockPos = NbtUtils.readBlockPos(tag.getCompound("ExitPortal"));
-            if (Level.isInSpawnableBounds(blockPos)) {
-                this.exitPortal = blockPos;
-            }
-        }
-
+        NbtUtils.readBlockPos(tag, "exit_portal").filter(Level::isInSpawnableBounds).ifPresent(blockPos -> this.exitPortal = blockPos);
         this.exactTeleport = tag.getBoolean("ExactTeleport");
     }
 
@@ -128,12 +123,9 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    /**
-     * Get an NBT compound to sync to the client with SPacketChunkData, used for initial loading of the chunk or when many blocks change at once. This compound comes back to you clientside in {@link handleUpdateTag}
-     */
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
     private static void triggerCooldown(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
@@ -208,8 +200,10 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
             LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos2);
             level.registryAccess()
                 .registry(Registries.CONFIGURED_FEATURE)
-                .flatMap(configuredFeatureRegistry -> configuredFeatureRegistry.getHolder(EndFeatures.END_ISLAND))
-                .ifPresent(feature -> feature.value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(blockPos2.asLong()), blockPos2));
+                .flatMap(registry -> registry.getHolder(EndFeatures.END_ISLAND))
+                .ifPresent(
+                    reference -> reference.value().place(level, level.getChunkSource().getGenerator(), RandomSource.create(blockPos2.asLong()), blockPos2)
+                );
             blockPos = blockPos2;
         } else {
             LOGGER.debug("Found suitable block to teleport to: {}", blockPos);

@@ -92,7 +92,7 @@ public class TurtleEggBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (this.shouldUpdateHatchLevel(level) && onSand(level, pos)) {
             int i = state.getValue(HATCH);
             if (i < 2) {
@@ -127,9 +127,9 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (onSand(level, pos) && !level.isClientSide) {
-            level.levelEvent(2005, pos, 0);
+            level.levelEvent(2012, pos, 15);
         }
     }
 
@@ -148,7 +148,7 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
         return !useContext.isSecondaryUseActive() && useContext.getItemInHand().is(this.asItem()) && state.getValue(EGGS) < 4
             ? true
             : super.canBeReplaced(state, useContext);
@@ -162,7 +162,7 @@ public class TurtleEggBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(EGGS) > 1 ? MULTIPLE_EGGS_AABB : ONE_EGG_AABB;
     }
 

@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ChainedJsonException;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.GsonHelper;
 import org.joml.Matrix4f;
 
@@ -31,7 +31,7 @@ import org.joml.Matrix4f;
 public class PostChain implements AutoCloseable {
     private static final String MAIN_RENDER_TARGET = "minecraft:main";
     private final RenderTarget screenTarget;
-    private final ResourceManager resourceManager;
+    private final ResourceProvider resourceProvider;
     private final String name;
     private final List<PostPass> passes = Lists.newArrayList();
     private final Map<String, RenderTarget> customRenderTargets = Maps.newHashMap();
@@ -42,20 +42,20 @@ public class PostChain implements AutoCloseable {
     private float time;
     private float lastStamp;
 
-    public PostChain(TextureManager textureManager, ResourceManager resourceManager, RenderTarget screenTarget, ResourceLocation name) throws IOException, JsonSyntaxException {
-        this.resourceManager = resourceManager;
+    public PostChain(TextureManager textureManager, ResourceProvider resourceProvider, RenderTarget screenTarget, ResourceLocation resourceLocation) throws IOException, JsonSyntaxException {
+        this.resourceProvider = resourceProvider;
         this.screenTarget = screenTarget;
         this.time = 0.0F;
         this.lastStamp = 0.0F;
         this.screenWidth = screenTarget.viewWidth;
         this.screenHeight = screenTarget.viewHeight;
-        this.name = name.toString();
+        this.name = resourceLocation.toString();
         this.updateOrthoMatrix();
-        this.load(textureManager, name);
+        this.load(textureManager, resourceLocation);
     }
 
     private void load(TextureManager textureManager, ResourceLocation resourceLocation) throws IOException, JsonSyntaxException {
-        Resource resource = this.resourceManager.getResourceOrThrow(resourceLocation);
+        Resource resource = this.resourceProvider.getResourceOrThrow(resourceLocation);
 
         try (Reader reader = resource.openAsReader()) {
             JsonObject jsonObject = GsonHelper.parse(reader);
@@ -122,6 +122,7 @@ public class PostChain implements AutoCloseable {
         String string3 = GsonHelper.getAsString(jsonObject, "outtarget");
         RenderTarget renderTarget = this.getRenderTarget(string2);
         RenderTarget renderTarget2 = this.getRenderTarget(string3);
+        boolean bl = GsonHelper.getAsBoolean(jsonObject, "use_linear_filter", false);
         if (renderTarget == null) {
             throw new ChainedJsonException("Input target '" + string2 + "' does not exist");
         }
@@ -130,7 +131,7 @@ public class PostChain implements AutoCloseable {
             throw new ChainedJsonException("Output target '" + string3 + "' does not exist");
         }
 
-        PostPass postPass = this.addPass(string, renderTarget, renderTarget2);
+        PostPass postPass = this.addPass(string, renderTarget, renderTarget2, bl);
         JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "auxtargets", null);
         if (jsonArray != null) {
             int i = 0;
@@ -140,24 +141,24 @@ public class PostChain implements AutoCloseable {
                     JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonElement, "auxtarget");
                     String string4 = GsonHelper.getAsString(jsonObject2, "name");
                     String string5 = GsonHelper.getAsString(jsonObject2, "id");
-                    boolean bl;
+                    boolean bl2;
                     String string6;
                     if (string5.endsWith(":depth")) {
-                        bl = true;
+                        bl2 = true;
                         string6 = string5.substring(0, string5.lastIndexOf(58));
                     } else {
-                        bl = false;
+                        bl2 = false;
                         string6 = string5;
                     }
 
                     RenderTarget renderTarget3 = this.getRenderTarget(string6);
                     if (renderTarget3 == null) {
-                        if (bl) {
+                        if (bl2) {
                             throw new ChainedJsonException("Render target '" + string6 + "' can't be used as depth buffer");
                         }
 
                         ResourceLocation resourceLocation = new ResourceLocation("textures/effect/" + string6 + ".png");
-                        this.resourceManager
+                        this.resourceProvider
                             .getResource(resourceLocation)
                             .orElseThrow(() -> new ChainedJsonException("Render target or texture '" + string6 + "' does not exist"));
                         RenderSystem.setShaderTexture(0, resourceLocation);
@@ -165,8 +166,8 @@ public class PostChain implements AutoCloseable {
                         AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
                         int j = GsonHelper.getAsInt(jsonObject2, "width");
                         int k = GsonHelper.getAsInt(jsonObject2, "height");
-                        boolean bl3 = GsonHelper.getAsBoolean(jsonObject2, "bilinear");
-                        if (bl3) {
+                        boolean bl4 = GsonHelper.getAsBoolean(jsonObject2, "bilinear");
+                        if (bl4) {
                             RenderSystem.texParameter(3553, 10241, 9729);
                             RenderSystem.texParameter(3553, 10240, 9729);
                         } else {
@@ -175,7 +176,7 @@ public class PostChain implements AutoCloseable {
                         }
 
                         postPass.addAuxAsset(string4, abstractTexture::getId, j, k);
-                    } else if (bl) {
+                    } else if (bl2) {
                         postPass.addAuxAsset(string4, renderTarget3::getDepthTextureId, renderTarget3.width, renderTarget3.height);
                     } else {
                         postPass.addAuxAsset(string4, renderTarget3::getColorTextureId, renderTarget3.width, renderTarget3.height);
@@ -275,8 +276,8 @@ public class PostChain implements AutoCloseable {
         this.passes.clear();
     }
 
-    public PostPass addPass(String programName, RenderTarget framebuffer, RenderTarget framebufferOut) throws IOException {
-        PostPass postPass = new PostPass(this.resourceManager, programName, framebuffer, framebufferOut);
+    public PostPass addPass(String name, RenderTarget inTarget, RenderTarget outTarget, boolean useLinearFilter) throws IOException {
+        PostPass postPass = new PostPass(this.resourceProvider, name, inTarget, outTarget, useLinearFilter);
         this.passes.add(this.passes.size(), postPass);
         return postPass;
     }
@@ -299,6 +300,14 @@ public class PostChain implements AutoCloseable {
         }
     }
 
+    private void setFilterMode(int filterMode) {
+        this.screenTarget.setFilterMode(filterMode);
+
+        for (RenderTarget renderTarget : this.customRenderTargets.values()) {
+            renderTarget.setFilterMode(filterMode);
+        }
+    }
+
     public void process(float partialTicks) {
         if (partialTicks < this.lastStamp) {
             this.time = this.time + (1.0F - this.lastStamp);
@@ -313,8 +322,24 @@ public class PostChain implements AutoCloseable {
             this.time -= 20.0F;
         }
 
+        int i = 9728;
+
         for (PostPass postPass : this.passes) {
+            int j = postPass.getFilterMode();
+            if (i != j) {
+                this.setFilterMode(j);
+                i = j;
+            }
+
             postPass.process(this.time / 20.0F);
+        }
+
+        this.setFilterMode(9728);
+    }
+
+    public void setUniform(String name, float backgroundBlurriness) {
+        for (PostPass postPass : this.passes) {
+            postPass.getEffect().safeGetUniform(name).set(backgroundBlurriness);
         }
     }
 

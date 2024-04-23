@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
 import java.util.function.Function;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
@@ -21,23 +22,29 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
 
 public class TitleCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("title")
                 .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
-                        .then(Commands.literal("clear").executes(context -> clearTitle(context.getSource(), EntityArgument.getPlayers(context, "targets"))))
-                        .then(Commands.literal("reset").executes(context -> resetTitle(context.getSource(), EntityArgument.getPlayers(context, "targets"))))
+                        .then(
+                            Commands.literal("clear")
+                                .executes(contextx -> clearTitle((CommandSourceStack)contextx.getSource(), EntityArgument.getPlayers(contextx, "targets")))
+                        )
+                        .then(
+                            Commands.literal("reset")
+                                .executes(contextx -> resetTitle((CommandSourceStack)contextx.getSource(), EntityArgument.getPlayers(contextx, "targets")))
+                        )
                         .then(
                             Commands.literal("title")
                                 .then(
-                                    Commands.argument("title", ComponentArgument.textComponent())
+                                    Commands.argument("title", ComponentArgument.textComponent(context))
                                         .executes(
-                                            context -> showTitle(
-                                                context.getSource(),
-                                                EntityArgument.getPlayers(context, "targets"),
-                                                ComponentArgument.getComponent(context, "title"),
+                                            contextx -> showTitle(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getPlayers(contextx, "targets"),
+                                                ComponentArgument.getComponent(contextx, "title"),
                                                 "title",
                                                 ClientboundSetTitleTextPacket::new
                                             )
@@ -47,12 +54,12 @@ public class TitleCommand {
                         .then(
                             Commands.literal("subtitle")
                                 .then(
-                                    Commands.argument("title", ComponentArgument.textComponent())
+                                    Commands.argument("title", ComponentArgument.textComponent(context))
                                         .executes(
-                                            context -> showTitle(
-                                                context.getSource(),
-                                                EntityArgument.getPlayers(context, "targets"),
-                                                ComponentArgument.getComponent(context, "title"),
+                                            contextx -> showTitle(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getPlayers(contextx, "targets"),
+                                                ComponentArgument.getComponent(contextx, "title"),
                                                 "subtitle",
                                                 ClientboundSetSubtitleTextPacket::new
                                             )
@@ -62,12 +69,12 @@ public class TitleCommand {
                         .then(
                             Commands.literal("actionbar")
                                 .then(
-                                    Commands.argument("title", ComponentArgument.textComponent())
+                                    Commands.argument("title", ComponentArgument.textComponent(context))
                                         .executes(
-                                            context -> showTitle(
-                                                context.getSource(),
-                                                EntityArgument.getPlayers(context, "targets"),
-                                                ComponentArgument.getComponent(context, "title"),
+                                            contextx -> showTitle(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                EntityArgument.getPlayers(contextx, "targets"),
+                                                ComponentArgument.getComponent(contextx, "title"),
                                                 "actionbar",
                                                 ClientboundSetActionBarTextPacket::new
                                             )
@@ -83,12 +90,12 @@ public class TitleCommand {
                                                 .then(
                                                     Commands.argument("fadeOut", TimeArgument.time())
                                                         .executes(
-                                                            context -> setTimes(
-                                                                context.getSource(),
-                                                                EntityArgument.getPlayers(context, "targets"),
-                                                                IntegerArgumentType.getInteger(context, "fadeIn"),
-                                                                IntegerArgumentType.getInteger(context, "stay"),
-                                                                IntegerArgumentType.getInteger(context, "fadeOut")
+                                                            contextx -> setTimes(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                EntityArgument.getPlayers(contextx, "targets"),
+                                                                IntegerArgumentType.getInteger(contextx, "fadeIn"),
+                                                                IntegerArgumentType.getInteger(contextx, "stay"),
+                                                                IntegerArgumentType.getInteger(contextx, "fadeOut")
                                                             )
                                                         )
                                                 )

@@ -3,11 +3,16 @@ package net.minecraft.network.protocol.game;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 
 public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetDisplayObjectivePacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetDisplayObjectivePacket::write, ClientboundSetDisplayObjectivePacket::new
+    );
     private final DisplaySlot slot;
     private final String objectiveName;
 
@@ -20,7 +25,7 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
         }
     }
 
-    public ClientboundSetDisplayObjectivePacket(FriendlyByteBuf buffer) {
+    private ClientboundSetDisplayObjectivePacket(FriendlyByteBuf buffer) {
         this.slot = buffer.readById(DisplaySlot.BY_ID);
         this.objectiveName = buffer.readUtf();
     }
@@ -28,10 +33,14 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeById(DisplaySlot::id, this.slot);
         buffer.writeUtf(this.objectiveName);
+    }
+
+    @Override
+    public PacketType<ClientboundSetDisplayObjectivePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_DISPLAY_OBJECTIVE;
     }
 
     /**

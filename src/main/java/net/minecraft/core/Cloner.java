@@ -2,13 +2,11 @@ package net.minecraft.core;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JavaOps;
 import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.JavaOps;
 
 public class Cloner<T> {
     private final Codec<T> directCodec;
@@ -18,12 +16,10 @@ public class Cloner<T> {
     }
 
     public T clone(T object, HolderLookup.Provider lookupProvider1, HolderLookup.Provider lookupProvider2) {
-        DynamicOps<Object> dynamicOps = RegistryOps.create(JavaOps.INSTANCE, lookupProvider1);
-        DynamicOps<Object> dynamicOps2 = RegistryOps.create(JavaOps.INSTANCE, lookupProvider2);
-        Object object2 = Util.getOrThrow(
-            this.directCodec.encodeStart(dynamicOps, object), exception -> new IllegalStateException("Failed to encode: " + exception)
-        );
-        return Util.getOrThrow(this.directCodec.parse(dynamicOps2, object2), exception -> new IllegalStateException("Failed to decode: " + exception));
+        DynamicOps<Object> dynamicOps = lookupProvider1.createSerializationContext(JavaOps.INSTANCE);
+        DynamicOps<Object> dynamicOps2 = lookupProvider2.createSerializationContext(JavaOps.INSTANCE);
+        Object object2 = this.directCodec.encodeStart(dynamicOps, object).getOrThrow(exception -> new IllegalStateException("Failed to encode: " + exception));
+        return this.directCodec.parse(dynamicOps2, object2).getOrThrow(exception -> new IllegalStateException("Failed to decode: " + exception));
     }
 
     public static class Factory {

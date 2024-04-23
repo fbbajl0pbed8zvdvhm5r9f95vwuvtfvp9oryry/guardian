@@ -21,7 +21,7 @@ public enum MobCategory implements StringRepresentable {
     private final int noDespawnDistance = 32;
     private final int despawnDistance;
 
-    MobCategory(String name, int max, boolean isFriendly, boolean isPersistent, int despawnDistance) {
+    MobCategory(final String name, final int max, final boolean isFriendly, final boolean isPersistent, final int despawnDistance) {
         this.name = name;
         this.max = max;
         this.isFriendly = isFriendly;

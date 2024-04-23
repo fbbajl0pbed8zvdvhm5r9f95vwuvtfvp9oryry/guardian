@@ -98,6 +98,11 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
         return this.getZ();
     }
 
+    @Override
+    public boolean isGridAligned() {
+        return false;
+    }
+
     /**
      * Called to update the entity's position/logic.
      */

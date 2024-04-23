@@ -238,7 +238,11 @@ public class BoundingBox {
      * Expands this box by a fixed {@code value} in all directions.
      */
     public BoundingBox inflatedBy(int value) {
-        return new BoundingBox(this.minX() - value, this.minY() - value, this.minZ() - value, this.maxX() + value, this.maxY() + value, this.maxZ() + value);
+        return this.inflatedBy(value, value, value);
+    }
+
+    public BoundingBox inflatedBy(int x, int y, int z) {
+        return new BoundingBox(this.minX() - x, this.minY() - y, this.minZ() - z, this.maxX() + x, this.maxY() + y, this.maxZ() + z);
     }
 
     /**

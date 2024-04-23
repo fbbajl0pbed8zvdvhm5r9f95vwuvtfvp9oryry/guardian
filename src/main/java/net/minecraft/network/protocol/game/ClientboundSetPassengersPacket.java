@@ -2,10 +2,15 @@ package net.minecraft.network.protocol.game;
 
 import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 
 public class ClientboundSetPassengersPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetPassengersPacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetPassengersPacket::write, ClientboundSetPassengersPacket::new
+    );
     private final int vehicle;
     private final int[] passengers;
 
@@ -19,7 +24,7 @@ public class ClientboundSetPassengersPacket implements Packet<ClientGamePacketLi
         }
     }
 
-    public ClientboundSetPassengersPacket(FriendlyByteBuf buffer) {
+    private ClientboundSetPassengersPacket(FriendlyByteBuf buffer) {
         this.vehicle = buffer.readVarInt();
         this.passengers = buffer.readVarIntArray();
     }
@@ -27,10 +32,14 @@ public class ClientboundSetPassengersPacket implements Packet<ClientGamePacketLi
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.vehicle);
         buffer.writeVarIntArray(this.passengers);
+    }
+
+    @Override
+    public PacketType<ClientboundSetPassengersPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_PASSENGERS;
     }
 
     /**

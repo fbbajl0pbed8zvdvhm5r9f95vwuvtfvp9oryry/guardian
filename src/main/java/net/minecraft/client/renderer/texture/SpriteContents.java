@@ -189,7 +189,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         private final int frameRowSize;
         private final boolean interpolateFrames;
 
-        AnimatedTexture(List<SpriteContents.FrameInfo> frames, int frameRowSize, boolean interpolateFrames) {
+        AnimatedTexture(final List<SpriteContents.FrameInfo> frames, final int frameRowSize, final boolean interpolateFrames) {
             this.frames = frames;
             this.frameRowSize = frameRowSize;
             this.interpolateFrames = interpolateFrames;
@@ -301,7 +301,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         @Nullable
         private final SpriteContents.InterpolationData interpolationData;
 
-        Ticker(SpriteContents.AnimatedTexture animationInfo, @Nullable SpriteContents.InterpolationData interpolationData) {
+        Ticker(final SpriteContents.AnimatedTexture animationInfo, @Nullable final SpriteContents.InterpolationData interpolationData) {
             this.animationInfo = animationInfo;
             this.interpolationData = interpolationData;
         }

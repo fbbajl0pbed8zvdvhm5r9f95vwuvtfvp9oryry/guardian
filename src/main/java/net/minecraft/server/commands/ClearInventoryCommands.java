@@ -29,28 +29,24 @@ public class ClearInventoryCommands {
             Commands.literal("clear")
                 .requires(source -> source.hasPermission(2))
                 .executes(
-                    contextx -> clearInventory(
+                    contextx -> clearUnlimited(
                         (CommandSourceStack)contextx.getSource(),
                         Collections.singleton(((CommandSourceStack)contextx.getSource()).getPlayerOrException()),
-                        item -> true,
-                        -1
+                        item -> true
                     )
                 )
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            contextx -> clearInventory(
-                                (CommandSourceStack)contextx.getSource(), EntityArgument.getPlayers(contextx, "targets"), item -> true, -1
-                            )
+                            contextx -> clearUnlimited((CommandSourceStack)contextx.getSource(), EntityArgument.getPlayers(contextx, "targets"), item -> true)
                         )
                         .then(
                             Commands.argument("item", ItemPredicateArgument.itemPredicate(context))
                                 .executes(
-                                    contextx -> clearInventory(
+                                    contextx -> clearUnlimited(
                                         (CommandSourceStack)contextx.getSource(),
                                         EntityArgument.getPlayers(contextx, "targets"),
-                                        ItemPredicateArgument.getItemPredicate(contextx, "item"),
-                                        -1
+                                        ItemPredicateArgument.getItemPredicate(contextx, "item")
                                     )
                                 )
                                 .then(
@@ -67,6 +63,10 @@ public class ClearInventoryCommands {
                         )
                 )
         );
+    }
+
+    private static int clearUnlimited(CommandSourceStack source, Collection<ServerPlayer> targets, Predicate<ItemStack> filter) throws CommandSyntaxException {
+        return clearInventory(source, targets, filter, -1);
     }
 
     private static int clearInventory(CommandSourceStack source, Collection<ServerPlayer> targetPlayers, Predicate<ItemStack> itemPredicate, int maxCount) throws CommandSyntaxException {

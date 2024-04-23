@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 
 public class ServerboundPlayerCommandPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundPlayerCommandPacket> STREAM_CODEC = Packet.codec(
+        ServerboundPlayerCommandPacket::write, ServerboundPlayerCommandPacket::new
+    );
     private final int id;
     private final ServerboundPlayerCommandPacket.Action action;
     private final int data;
@@ -19,7 +24,7 @@ public class ServerboundPlayerCommandPacket implements Packet<ServerGamePacketLi
         this.data = data;
     }
 
-    public ServerboundPlayerCommandPacket(FriendlyByteBuf buffer) {
+    private ServerboundPlayerCommandPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readVarInt();
         this.action = buffer.readEnum(ServerboundPlayerCommandPacket.Action.class);
         this.data = buffer.readVarInt();
@@ -28,11 +33,15 @@ public class ServerboundPlayerCommandPacket implements Packet<ServerGamePacketLi
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeEnum(this.action);
         buffer.writeVarInt(this.data);
+    }
+
+    @Override
+    public PacketType<ServerboundPlayerCommandPacket> type() {
+        return GamePacketTypes.SERVERBOUND_PLAYER_COMMAND;
     }
 
     /**

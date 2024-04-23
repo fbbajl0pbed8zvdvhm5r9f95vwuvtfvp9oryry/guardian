@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
@@ -12,8 +13,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SignApplicator;
 import net.minecraft.world.level.BlockGetter;
@@ -57,7 +58,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (state.getValue(WATERLOGGED)) {
             level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
@@ -66,7 +67,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
@@ -81,50 +82,62 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        Item item = itemStack.getItem();
-        SignApplicator signApplicator2 = itemStack.getItem() instanceof SignApplicator signApplicator ? signApplicator : null;
-        boolean bl = signApplicator2 != null && player.mayBuild();
+    protected ItemInteractionResult useItemOn(
+        ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
         if (level.getBlockEntity(pos) instanceof SignBlockEntity signBlockEntity) {
+            SignApplicator signApplicator2 = stack.getItem() instanceof SignApplicator signApplicator ? signApplicator : null;
+            boolean bl = signApplicator2 != null && player.mayBuild();
             if (!level.isClientSide) {
-                boolean bl2 = signBlockEntity.isFacingFrontText(player);
-                SignText signText = signBlockEntity.getText(bl2);
-                boolean bl3 = signBlockEntity.executeClickCommandsIfPresent(player, level, pos, bl2);
-                if (signBlockEntity.isWaxed()) {
-                    level.playSound(null, signBlockEntity.getBlockPos(), signBlockEntity.getSignInteractionFailedSoundEvent(), SoundSource.BLOCKS);
-                    return this.getInteractionResult(bl);
-                }
+                if (bl && !signBlockEntity.isWaxed() && !this.otherPlayerIsEditingSign(player, signBlockEntity)) {
+                    boolean bl2 = signBlockEntity.isFacingFrontText(player);
+                    if (signApplicator2.canApplyToSign(signBlockEntity.getText(bl2), player)
+                        && signApplicator2.tryApplyToSign(level, signBlockEntity, bl2, player)) {
+                        signBlockEntity.executeClickCommandsIfPresent(player, level, pos, bl2);
+                        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+                        level.gameEvent(GameEvent.BLOCK_CHANGE, signBlockEntity.getBlockPos(), GameEvent.Context.of(player, signBlockEntity.getBlockState()));
+                        if (!player.isCreative()) {
+                            stack.shrink(1);
+                        }
 
-                if (bl
-                    && !this.otherPlayerIsEditingSign(player, signBlockEntity)
-                    && signApplicator2.canApplyToSign(signText, player)
-                    && signApplicator2.tryApplyToSign(level, signBlockEntity, bl2, player)) {
-                    if (!player.isCreative()) {
-                        itemStack.shrink(1);
+                        return ItemInteractionResult.SUCCESS;
+                    } else {
+                        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                     }
-
-                    level.gameEvent(GameEvent.BLOCK_CHANGE, signBlockEntity.getBlockPos(), GameEvent.Context.of(player, signBlockEntity.getBlockState()));
-                    player.awardStat(Stats.ITEM_USED.get(item));
-                    return InteractionResult.SUCCESS;
-                } else if (bl3) {
-                    return InteractionResult.SUCCESS;
-                } else if (!this.otherPlayerIsEditingSign(player, signBlockEntity) && player.mayBuild() && this.hasEditableText(player, signBlockEntity, bl2)) {
-                    this.openTextEdit(player, signBlockEntity, bl2);
-                    return this.getInteractionResult(bl);
                 } else {
-                    return InteractionResult.PASS;
+                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
                 }
             } else {
-                return !bl && !signBlockEntity.isWaxed() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
+                return !bl && !signBlockEntity.isWaxed() ? ItemInteractionResult.CONSUME : ItemInteractionResult.SUCCESS;
+            }
+        } else {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (level.getBlockEntity(pos) instanceof SignBlockEntity signBlockEntity) {
+            if (level.isClientSide) {
+                Util.pauseInIde(new IllegalStateException("Expected to only call this on server"));
+            }
+
+            boolean bl = signBlockEntity.isFacingFrontText(player);
+            boolean bl2 = signBlockEntity.executeClickCommandsIfPresent(player, level, pos, bl);
+            if (signBlockEntity.isWaxed()) {
+                level.playSound(null, signBlockEntity.getBlockPos(), signBlockEntity.getSignInteractionFailedSoundEvent(), SoundSource.BLOCKS);
+                return InteractionResult.SUCCESS;
+            } else if (bl2) {
+                return InteractionResult.SUCCESS;
+            } else if (!this.otherPlayerIsEditingSign(player, signBlockEntity) && player.mayBuild() && this.hasEditableText(player, signBlockEntity, bl)) {
+                this.openTextEdit(player, signBlockEntity, bl);
+                return InteractionResult.SUCCESS;
+            } else {
+                return InteractionResult.PASS;
             }
         } else {
             return InteractionResult.PASS;
         }
-    }
-
-    private InteractionResult getInteractionResult(boolean canBuild) {
-        return canBuild ? InteractionResult.PASS : InteractionResult.SUCCESS;
     }
 
     private boolean hasEditableText(Player player, SignBlockEntity signEntity, boolean isFrontText) {
@@ -140,7 +153,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    public FluidState getFluidState(BlockState state) {
+    protected FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 

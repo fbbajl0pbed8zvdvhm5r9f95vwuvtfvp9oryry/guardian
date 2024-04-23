@@ -3,25 +3,25 @@ package net.minecraft.network.protocol.common.custom;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.codec.StreamCodec;
 
 public record GoalDebugPayload(int entityId, BlockPos pos, List<GoalDebugPayload.DebugGoal> goals) implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("debug/goal_selector");
+    public static final StreamCodec<FriendlyByteBuf, GoalDebugPayload> STREAM_CODEC = CustomPacketPayload.codec(GoalDebugPayload::write, GoalDebugPayload::new);
+    public static final CustomPacketPayload.Type<GoalDebugPayload> TYPE = CustomPacketPayload.createType("debug/goal_selector");
 
-    public GoalDebugPayload(FriendlyByteBuf buffer) {
+    private GoalDebugPayload(FriendlyByteBuf buffer) {
         this(buffer.readInt(), buffer.readBlockPos(), buffer.readList(GoalDebugPayload.DebugGoal::new));
     }
 
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.entityId);
         buffer.writeBlockPos(this.pos);
         buffer.writeCollection(this.goals, (friendlyByteBuf, debugGoal) -> debugGoal.write(friendlyByteBuf));
     }
 
     @Override
-    public ResourceLocation id() {
-        return ID;
+    public CustomPacketPayload.Type<GoalDebugPayload> type() {
+        return TYPE;
     }
 
     public record DebugGoal(int priority, boolean isRunning, String name) {

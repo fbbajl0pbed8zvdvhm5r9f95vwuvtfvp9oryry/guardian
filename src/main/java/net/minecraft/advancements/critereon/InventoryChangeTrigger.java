@@ -4,13 +4,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponentPredicate;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -49,12 +50,11 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
         implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<InventoryChangeTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(InventoryChangeTrigger.TriggerInstance::player),
-                    ExtraCodecs.strictOptionalField(
-                            InventoryChangeTrigger.TriggerInstance.Slots.CODEC, "slots", InventoryChangeTrigger.TriggerInstance.Slots.ANY
-                        )
+                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(InventoryChangeTrigger.TriggerInstance::player),
+                    InventoryChangeTrigger.TriggerInstance.Slots.CODEC
+                        .optionalFieldOf("slots", InventoryChangeTrigger.TriggerInstance.Slots.ANY)
                         .forGetter(InventoryChangeTrigger.TriggerInstance::slots),
-                    ExtraCodecs.strictOptionalField(ItemPredicate.CODEC.listOf(), "items", List.of()).forGetter(InventoryChangeTrigger.TriggerInstance::items)
+                    ItemPredicate.CODEC.listOf().optionalFieldOf("items", List.of()).forGetter(InventoryChangeTrigger.TriggerInstance::items)
                 )
                 .apply(instance, InventoryChangeTrigger.TriggerInstance::new)
         );
@@ -73,14 +73,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
 
             for (int i = 0; i < items.length; i++) {
                 itemPredicates[i] = new ItemPredicate(
-                    Optional.empty(),
-                    Optional.of(HolderSet.direct(items[i].asItem().builtInRegistryHolder())),
-                    MinMaxBounds.Ints.ANY,
-                    MinMaxBounds.Ints.ANY,
-                    List.of(),
-                    List.of(),
-                    Optional.empty(),
-                    Optional.empty()
+                    Optional.of(HolderSet.direct(items[i].asItem().builtInRegistryHolder())), MinMaxBounds.Ints.ANY, DataComponentPredicate.EMPTY, Map.of()
                 );
             }
 
@@ -107,25 +100,24 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<InventoryChan
 
                     ItemStack itemStack = inventory.getItem(j);
                     if (!itemStack.isEmpty()) {
-                        list.removeIf(item -> item.matches(itemStack));
+                        list.removeIf(item -> item.test(itemStack));
                     }
                 }
 
                 return list.isEmpty();
             } else {
-                return !stack.isEmpty() && this.items.get(0).matches(stack);
+                return !stack.isEmpty() && this.items.get(0).test(stack);
             }
         }
 
         public record Slots(MinMaxBounds.Ints occupied, MinMaxBounds.Ints full, MinMaxBounds.Ints empty) {
             public static final Codec<InventoryChangeTrigger.TriggerInstance.Slots> CODEC = RecordCodecBuilder.create(
                 instance -> instance.group(
-                        ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "occupied", MinMaxBounds.Ints.ANY)
+                        MinMaxBounds.Ints.CODEC
+                            .optionalFieldOf("occupied", MinMaxBounds.Ints.ANY)
                             .forGetter(InventoryChangeTrigger.TriggerInstance.Slots::occupied),
-                        ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "full", MinMaxBounds.Ints.ANY)
-                            .forGetter(InventoryChangeTrigger.TriggerInstance.Slots::full),
-                        ExtraCodecs.strictOptionalField(MinMaxBounds.Ints.CODEC, "empty", MinMaxBounds.Ints.ANY)
-                            .forGetter(InventoryChangeTrigger.TriggerInstance.Slots::empty)
+                        MinMaxBounds.Ints.CODEC.optionalFieldOf("full", MinMaxBounds.Ints.ANY).forGetter(InventoryChangeTrigger.TriggerInstance.Slots::full),
+                        MinMaxBounds.Ints.CODEC.optionalFieldOf("empty", MinMaxBounds.Ints.ANY).forGetter(InventoryChangeTrigger.TriggerInstance.Slots::empty)
                     )
                     .apply(instance, InventoryChangeTrigger.TriggerInstance.Slots::new)
             );

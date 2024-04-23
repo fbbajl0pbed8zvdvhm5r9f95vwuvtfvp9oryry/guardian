@@ -44,10 +44,10 @@ public class MinecartCommandBlock extends AbstractMinecart {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.getEntityData().define(DATA_ID_COMMAND_NAME, "");
-        this.getEntityData().define(DATA_ID_LAST_OUTPUT, CommonComponents.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ID_COMMAND_NAME, "");
+        builder.define(DATA_ID_LAST_OUTPUT, CommonComponents.EMPTY);
     }
 
     /**
@@ -56,7 +56,7 @@ public class MinecartCommandBlock extends AbstractMinecart {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.commandBlock.load(compound);
+        this.commandBlock.load(compound, this.registryAccess());
         this.getEntityData().set(DATA_ID_COMMAND_NAME, this.getCommandBlock().getCommand());
         this.getEntityData().set(DATA_ID_LAST_OUTPUT, this.getCommandBlock().getLastOutput());
     }
@@ -64,7 +64,7 @@ public class MinecartCommandBlock extends AbstractMinecart {
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        this.commandBlock.save(compound);
+        this.commandBlock.save(compound, this.registryAccess());
     }
 
     @Override

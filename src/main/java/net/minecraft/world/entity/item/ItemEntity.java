@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -20,6 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -31,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class ItemEntity extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
+    private static final float FLOAT_HEIGHT = 0.1F;
+    public static final float EYE_HEIGHT = 0.2125F;
     private static final int LIFETIME = 6000;
     private static final int INFINITE_PICKUP_DELAY = 32767;
     private static final int INFINITE_LIFETIME = -32768;
@@ -105,8 +109,13 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_ITEM, ItemStack.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ITEM, ItemStack.EMPTY);
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        return 0.04;
     }
 
     /**
@@ -126,13 +135,12 @@ public class ItemEntity extends Entity implements TraceableEntity {
             this.yo = this.getY();
             this.zo = this.getZ();
             Vec3 vec3 = this.getDeltaMovement();
-            float f = this.getEyeHeight() - 0.11111111F;
-            if (this.isInWater() && this.getFluidHeight(FluidTags.WATER) > f) {
+            if (this.isInWater() && this.getFluidHeight(FluidTags.WATER) > 0.1F) {
                 this.setUnderwaterMovement();
-            } else if (this.isInLava() && this.getFluidHeight(FluidTags.LAVA) > f) {
+            } else if (this.isInLava() && this.getFluidHeight(FluidTags.LAVA) > 0.1F) {
                 this.setUnderLavaMovement();
-            } else if (!this.isNoGravity()) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
+            } else {
+                this.applyGravity();
             }
 
             if (this.level().isClientSide) {
@@ -146,12 +154,12 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
             if (!this.onGround() || this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-5F || (this.tickCount + this.getId()) % 4 == 0) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
-                float g = 0.98F;
+                float f = 0.98F;
                 if (this.onGround()) {
-                    g = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
+                    f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
                 }
 
-                this.setDeltaMovement(this.getDeltaMovement().multiply(g, 0.98, g));
+                this.setDeltaMovement(this.getDeltaMovement().multiply(f, 0.98, f));
                 if (this.onGround()) {
                     Vec3 vec32 = this.getDeltaMovement();
                     if (vec32.y < 0.0) {
@@ -236,13 +244,9 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     public static boolean areMergable(ItemStack destinationStack, ItemStack originStack) {
-        if (!originStack.is(destinationStack.getItem())) {
-            return false;
-        } else if (originStack.getCount() + destinationStack.getCount() > originStack.getMaxStackSize()) {
-            return false;
-        } else {
-            return originStack.hasTag() ^ destinationStack.hasTag() ? false : !originStack.hasTag() || originStack.getTag().equals(destinationStack.getTag());
-        }
+        return originStack.getCount() + destinationStack.getCount() > originStack.getMaxStackSize()
+            ? false
+            : ItemStack.isSameItemSameComponents(destinationStack, originStack);
     }
 
     public static ItemStack merge(ItemStack destinationStack, ItemStack originStack, int amount) {
@@ -268,7 +272,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     @Override
     public boolean fireImmune() {
-        return this.getItem().getItem().isFireResistant() || super.fireImmune();
+        return this.getItem().has(DataComponents.FIRE_RESISTANT) || super.fireImmune();
     }
 
     /**
@@ -284,7 +288,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
             return false;
         }
 
-        if (!this.getItem().getItem().canBeHurtBy(source)) {
+        if (!this.getItem().canBeHurtBy(source)) {
             return false;
         }
 
@@ -317,7 +321,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
         }
 
         if (!this.getItem().isEmpty()) {
-            compound.put("Item", this.getItem().save(new CompoundTag()));
+            compound.put("Item", this.getItem().save(this.registryAccess()));
         }
     }
 
@@ -341,8 +345,13 @@ public class ItemEntity extends Entity implements TraceableEntity {
             this.cachedThrower = null;
         }
 
-        CompoundTag compoundTag = compound.getCompound("Item");
-        this.setItem(ItemStack.of(compoundTag));
+        if (compound.contains("Item", 10)) {
+            CompoundTag compoundTag = compound.getCompound("Item");
+            this.setItem(ItemStack.parse(this.registryAccess(), compoundTag).orElse(ItemStack.EMPTY));
+        } else {
+            this.setItem(ItemStack.EMPTY);
+        }
+
         if (this.getItem().isEmpty()) {
             this.discard();
         }
@@ -479,6 +488,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Override
     public float getVisualRotationYInDegrees() {
         return 180.0F - this.getSpin(0.5F) / (float) (Math.PI * 2) * 360.0F;
+    }
+
+    @Override
+    public SlotAccess getSlot(int slot) {
+        return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 }
 

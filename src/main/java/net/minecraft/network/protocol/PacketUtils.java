@@ -2,6 +2,7 @@ package net.minecraft.network.protocol;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.network.PacketListener;
 import net.minecraft.server.RunningOnDifferentThreadException;
@@ -28,33 +29,42 @@ public class PacketUtils {
      */
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T processor, BlockableEventLoop<?> executor) throws RunningOnDifferentThreadException {
         if (!executor.isSameThread()) {
-            executor.executeIfPossible(
-                () -> {
-                    if (processor.shouldHandleMessage(packet)) {
-                        try {
-                            packet.handle(processor);
-                        } catch (Exception exception) {
-                            if (exception instanceof ReportedException reportedException && reportedException.getCause() instanceof OutOfMemoryError
-                                || processor.shouldPropagateHandlingExceptions()) {
-                                if (exception instanceof ReportedException reportedException2) {
-                                    processor.fillCrashReport(reportedException2.getReport());
-                                    throw exception;
-                                }
-
-                                CrashReport crashReport = CrashReport.forThrowable(exception, "Main thread packet handler");
-                                processor.fillCrashReport(crashReport);
-                                throw new ReportedException(crashReport);
-                            }
-
-                            LOGGER.error("Failed to handle packet {}, suppressing error", packet, exception);
+            executor.executeIfPossible(() -> {
+                if (processor.shouldHandleMessage(packet)) {
+                    try {
+                        packet.handle(processor);
+                    } catch (Exception exception) {
+                        if (exception instanceof ReportedException reportedException && reportedException.getCause() instanceof OutOfMemoryError) {
+                            throw makeReportedException(exception, packet, processor);
                         }
-                    } else {
-                        LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
+
+                        processor.onPacketError(packet, exception);
                     }
+                } else {
+                    LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
                 }
-            );
+            });
             throw RunningOnDifferentThreadException.RUNNING_ON_DIFFERENT_THREAD;
         }
+    }
+
+    public static <T extends PacketListener> ReportedException makeReportedException(Exception exception, Packet<T> packet, T packetListener) {
+        if (exception instanceof ReportedException reportedException) {
+            fillCrashReport(reportedException.getReport(), packetListener, packet);
+            return reportedException;
+        } else {
+            CrashReport crashReport = CrashReport.forThrowable(exception, "Main thread packet handler");
+            fillCrashReport(crashReport, packetListener, packet);
+            return new ReportedException(crashReport);
+        }
+    }
+
+    private static <T extends PacketListener> void fillCrashReport(CrashReport crashReport, T packetListener, Packet<T> packet) {
+        CrashReportCategory crashReportCategory = crashReport.addCategory("Incoming Packet");
+        crashReportCategory.setDetail("Type", () -> packet.type().toString());
+        crashReportCategory.setDetail("Is Terminal", () -> Boolean.toString(packet.isTerminal()));
+        crashReportCategory.setDetail("Is Skippable", () -> Boolean.toString(packet.isSkippable()));
+        packetListener.fillCrashReport(crashReport);
     }
 }
 

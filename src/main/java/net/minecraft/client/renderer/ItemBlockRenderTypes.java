@@ -96,6 +96,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.SOUL_FIRE, renderType3);
         renderTypeByBlock.put(Blocks.SPAWNER, renderType3);
         renderTypeByBlock.put(Blocks.TRIAL_SPAWNER, renderType3);
+        renderTypeByBlock.put(Blocks.VAULT, renderType3);
         renderTypeByBlock.put(Blocks.REDSTONE_WIRE, renderType3);
         renderTypeByBlock.put(Blocks.WHEAT, renderType3);
         renderTypeByBlock.put(Blocks.OAK_DOOR, renderType3);

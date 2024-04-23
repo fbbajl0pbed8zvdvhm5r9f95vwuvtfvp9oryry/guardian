@@ -13,7 +13,14 @@ public class V100 extends Schema {
     }
 
     protected static TypeTemplate equipment(Schema schema) {
-        return DSL.optionalFields("ArmorItems", DSL.list(References.ITEM_STACK.in(schema)), "HandItems", DSL.list(References.ITEM_STACK.in(schema)));
+        return DSL.optionalFields(
+            "ArmorItems",
+            DSL.list(References.ITEM_STACK.in(schema)),
+            "HandItems",
+            DSL.list(References.ITEM_STACK.in(schema)),
+            "body_armor_item",
+            References.ITEM_STACK.in(schema)
+        );
     }
 
     protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
@@ -74,19 +81,12 @@ public class V100 extends Schema {
                 "Inventory",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields(
-                    "Recipes",
-                    DSL.list(
-                        DSL.optionalFields(
-                            "buy", References.ITEM_STACK.in(schema), "buyB", References.ITEM_STACK.in(schema), "sell", References.ITEM_STACK.in(schema)
-                        )
-                    )
-                ),
+                DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))),
                 equipment(schema)
             )
         );
         registerMob(schema, map, "Shulker");
-        schema.registerSimple(map, "AreaEffectCloud");
+        schema.register(map, "AreaEffectCloud", string -> DSL.optionalFields("Particle", References.PARTICLE.in(schema)));
         schema.registerSimple(map, "ShulkerBullet");
         return map;
     }
@@ -107,6 +107,7 @@ public class V100 extends Schema {
             )
         );
         schema.registerType(false, References.BLOCK_STATE, DSL::remainder);
+        schema.registerType(false, References.FLAT_BLOCK_STATE, DSL::remainder);
     }
 }
 

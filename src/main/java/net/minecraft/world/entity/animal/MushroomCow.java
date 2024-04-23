@@ -1,10 +1,10 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -32,7 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SuspiciousStewItem;
+import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -46,7 +46,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
     private static final int MUTATE_CHANCE = 1024;
     private static final String TAG_STEW_EFFECTS = "stew_effects";
     @Nullable
-    private List<SuspiciousEffectHolder.EffectEntry> stewEffects;
+    private SuspiciousStewEffects stewEffects;
     /**
      * Stores the UUID of the most recent lightning bolt to strike
      */
@@ -79,9 +79,9 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TYPE, MushroomCow.MushroomType.RED.type);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TYPE, MushroomCow.MushroomType.RED.type);
     }
 
     @Override
@@ -93,7 +93,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
             if (this.stewEffects != null) {
                 bl = true;
                 itemStack2 = new ItemStack(Items.SUSPICIOUS_STEW);
-                SuspiciousStewItem.saveMobEffects(itemStack2, this.stewEffects);
+                itemStack2.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, this.stewEffects);
                 this.stewEffects = null;
             } else {
                 itemStack2 = new ItemStack(Items.MUSHROOM_STEW);
@@ -114,7 +114,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
             this.shear(SoundSource.PLAYERS);
             this.gameEvent(GameEvent.SHEAR, player);
             if (!this.level().isClientSide) {
-                itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
             }
 
             return InteractionResult.sidedSuccess(this.level().isClientSide);
@@ -133,14 +133,12 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
                         );
                 }
             } else {
-                Optional<List<SuspiciousEffectHolder.EffectEntry>> optional = this.getEffectsFromItemStack(itemStack);
+                Optional<SuspiciousStewEffects> optional = this.getEffectsFromItemStack(itemStack);
                 if (optional.isEmpty()) {
                     return InteractionResult.PASS;
                 }
 
-                if (!player.getAbilities().instabuild) {
-                    itemStack.shrink(1);
-                }
+                itemStack.consume(1, player);
 
                 for (int j = 0; j < 4; j++) {
                     this.level()
@@ -208,10 +206,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
         super.addAdditionalSaveData(compound);
         compound.putString("Type", this.getVariant().getSerializedName());
         if (this.stewEffects != null) {
-            SuspiciousEffectHolder.EffectEntry.LIST_CODEC
-                .encodeStart(NbtOps.INSTANCE, this.stewEffects)
-                .result()
-                .ifPresent(tag -> compound.put("stew_effects", tag));
+            SuspiciousStewEffects.CODEC.encodeStart(NbtOps.INSTANCE, this.stewEffects).ifSuccess(tag -> compound.put("stew_effects", tag));
         }
     }
 
@@ -223,14 +218,13 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
         super.readAdditionalSaveData(compound);
         this.setVariant(MushroomCow.MushroomType.byType(compound.getString("Type")));
         if (compound.contains("stew_effects", 9)) {
-            SuspiciousEffectHolder.EffectEntry.LIST_CODEC
+            SuspiciousStewEffects.CODEC
                 .parse(NbtOps.INSTANCE, compound.get("stew_effects"))
-                .result()
-                .ifPresent(list -> this.stewEffects = (List<SuspiciousEffectHolder.EffectEntry>)list);
+                .ifSuccess(suspiciousStewEffects -> this.stewEffects = suspiciousStewEffects);
         }
     }
 
-    private Optional<List<SuspiciousEffectHolder.EffectEntry>> getEffectsFromItemStack(ItemStack stack) {
+    private Optional<SuspiciousStewEffects> getEffectsFromItemStack(ItemStack stack) {
         SuspiciousEffectHolder suspiciousEffectHolder = SuspiciousEffectHolder.tryGet(stack.getItem());
         return suspiciousEffectHolder != null ? Optional.of(suspiciousEffectHolder.getSuspiciousEffects()) : Optional.empty();
     }
@@ -274,7 +268,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
         final String type;
         final BlockState blockState;
 
-        MushroomType(String type, BlockState blockState) {
+        MushroomType(final String type, final BlockState blockState) {
             this.type = type;
             this.blockState = blockState;
         }

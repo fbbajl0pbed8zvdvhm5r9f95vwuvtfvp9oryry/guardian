@@ -37,7 +37,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 3700;
+    public static final int WORLD_VERSION = 3837;
     @Deprecated
     public static final String SERIES = "main";
     /**
@@ -47,7 +47,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
      */
     @Deprecated
-    public static final String VERSION_STRING = "1.20.4";
+    public static final String VERSION_STRING = "1.20.5";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -57,7 +57,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 765;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 766;
     /**
      * The numeric format number for the networking protocol used by the snapshot of this game version.
      * 
@@ -69,15 +69,15 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 169;
-    public static final int SNBT_NAG_VERSION = 3678;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 191;
+    public static final int SNBT_NAG_VERSION = 3798;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
      * @see #SNAPSHOT_NETWORK_PROTOCOL_VERSION
      */
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
-    public static final boolean THROW_ON_TASK_FAILURE = false;
+    public static final boolean CRASH_EAGERLY = false;
     /**
      * The format of the resource packs used by this game version. Resource packs contain client-side assets, such as translation files, models, and textures.
      * 
@@ -85,7 +85,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
      */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 22;
+    public static final int RESOURCE_PACK_FORMAT = 32;
     /**
      * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
      * 
@@ -93,7 +93,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
      */
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 26;
+    public static final int DATA_PACK_FORMAT = 41;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -147,7 +147,6 @@ public class SharedConstants {
     public static final boolean DEBUG_KEEP_JIGSAW_BLOCKS_DURING_STRUCTURE_GEN = false;
     public static final boolean DEBUG_DONT_SAVE_WORLD = false;
     public static final boolean DEBUG_LARGE_DRIPSTONE = false;
-    public static final boolean DEBUG_PACKET_SERIALIZATION = false;
     public static final boolean DEBUG_CARVERS = false;
     public static final boolean DEBUG_ORE_VEINS = false;
     public static final boolean DEBUG_SCULK_CATALYST = false;
@@ -157,9 +156,9 @@ public class SharedConstants {
     public static final boolean DEBUG_UNLOCK_ALL_TRADES = false;
     public static final boolean DEBUG_BREEZE_MOB = false;
     public static final boolean DEBUG_TRIAL_SPAWNER_DETECTS_SHEEP_AS_PLAYERS = false;
+    public static final boolean DEBUG_VAULT_DETECTS_SHEEP_AS_PLAYERS = false;
     public static final boolean DEBUG_FORCE_ONBOARDING_SCREEN = false;
     public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = false;
-    public static final boolean DEBUG_SMALL_SPAWN = false;
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
     public static final boolean DEBUG_AQUIFERS = false;
     public static final boolean DEBUG_JFR_PROFILING_ENABLE_LEVEL_LOADING = false;
@@ -197,7 +196,9 @@ public class SharedConstants {
     public static final boolean DEBUG_FORCE_TELEMETRY = false;
     public static final boolean DEBUG_DONT_SEND_TELEMETRY_TO_BACKEND = false;
     public static final long MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
+    public static final float MAXIMUM_BLOCK_EXPLOSION_RESISTANCE = 3600000.0F;
     public static final boolean USE_WORKFLOWS_HOOKS = false;
+    public static final boolean USE_DEVONLY = false;
     public static boolean CHECK_DATA_FIXER_SCHEMA = true;
     public static boolean IS_RUNNING_IN_IDE;
     public static Set<TypeReference> DATA_FIX_TYPES_TO_OPTIMIZE = Set.of();
@@ -206,10 +207,9 @@ public class SharedConstants {
      * The maximum length of a chat message that can be typed by a player.
      */
     public static final int MAX_CHAT_LENGTH = 256;
-    /**
-     * The maximum length of a command that can be typed in a command block by a player.
-     */
-    public static final int MAX_COMMAND_LENGTH = 32500;
+    public static final int MAX_USER_INPUT_COMMAND_LENGTH = 32500;
+    public static final int MAX_FUNCTION_COMMAND_LENGTH = 2000000;
+    public static final int MAX_PLAYER_NAME_LENGTH = 16;
     public static final int MAX_CHAINED_NEIGHBOR_UPDATES = 1000000;
     public static final int MAX_RENDER_DISTANCE = 32;
     /**
@@ -243,40 +243,6 @@ public class SharedConstants {
     public static final int WORLD_ICON_SIZE = 64;
     @Nullable
     private static WorldVersion CURRENT_VERSION;
-
-    /**
-     * Checks if the given character is allowed to be put into chat.
-     */
-    public static boolean isAllowedChatCharacter(char character) {
-        return character != 167 && character >= ' ' && character != 127;
-    }
-
-    /**
-     * Filters the string, keeping only characters for which {@link #isAllowedCharacter(char)} returns {@code true}.
-     * 
-     * <p>Note that this method strips line breaks, as {@link #isAllowedCharacter(char)} returns {@code false} for those.</p>
-     * 
-     * @return a filtered version of the input string
-     * 
-     * @param input the input string
-     */
-    public static String filterText(String input) {
-        return filterText(input, false);
-    }
-
-    public static String filterText(String input, boolean allowLineBreaks) {
-        StringBuilder stringBuilder = new StringBuilder();
-
-        for (char c : input.toCharArray()) {
-            if (isAllowedChatCharacter(c)) {
-                stringBuilder.append(c);
-            } else if (allowLineBreaks && c == '\n') {
-                stringBuilder.append(c);
-            }
-        }
-
-        return stringBuilder.toString();
-    }
 
     /**
      * Sets the world version, failing if a different world version is already present.
@@ -318,7 +284,7 @@ public class SharedConstants {
      * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot versions, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 765;
+        return 766;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

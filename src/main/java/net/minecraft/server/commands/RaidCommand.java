@@ -4,10 +4,12 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import javax.annotation.Nullable;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +26,7 @@ import net.minecraft.world.entity.raid.Raids;
 import net.minecraft.world.phys.Vec3;
 
 public class RaidCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("raid")
                 .requires(source -> source.hasPermission(3))
@@ -32,27 +34,29 @@ public class RaidCommand {
                     Commands.literal("start")
                         .then(
                             Commands.argument("omenlvl", IntegerArgumentType.integer(0))
-                                .executes(context -> start(context.getSource(), IntegerArgumentType.getInteger(context, "omenlvl")))
+                                .executes(contextx -> start((CommandSourceStack)contextx.getSource(), IntegerArgumentType.getInteger(contextx, "omenlvl")))
                         )
                 )
-                .then(Commands.literal("stop").executes(context -> stop(context.getSource())))
-                .then(Commands.literal("check").executes(context -> check(context.getSource())))
+                .then(Commands.literal("stop").executes(contextx -> stop((CommandSourceStack)contextx.getSource())))
+                .then(Commands.literal("check").executes(contextx -> check((CommandSourceStack)contextx.getSource())))
                 .then(
                     Commands.literal("sound")
                         .then(
-                            Commands.argument("type", ComponentArgument.textComponent())
-                                .executes(context -> playSound(context.getSource(), ComponentArgument.getComponent(context, "type")))
+                            Commands.argument("type", ComponentArgument.textComponent(context))
+                                .executes(contextx -> playSound((CommandSourceStack)contextx.getSource(), ComponentArgument.getComponent(contextx, "type")))
                         )
                 )
-                .then(Commands.literal("spawnleader").executes(context -> spawnLeader(context.getSource())))
+                .then(Commands.literal("spawnleader").executes(contextx -> spawnLeader((CommandSourceStack)contextx.getSource())))
                 .then(
                     Commands.literal("setomen")
                         .then(
                             Commands.argument("level", IntegerArgumentType.integer(0))
-                                .executes(context -> setBadOmenLevel(context.getSource(), IntegerArgumentType.getInteger(context, "level")))
+                                .executes(
+                                    contextx -> setRaidOmenLevel((CommandSourceStack)contextx.getSource(), IntegerArgumentType.getInteger(contextx, "level"))
+                                )
                         )
                 )
-                .then(Commands.literal("glow").executes(context -> glow(context.getSource())))
+                .then(Commands.literal("glow").executes(contextx -> glow((CommandSourceStack)contextx.getSource())))
         );
     }
 
@@ -67,16 +71,16 @@ public class RaidCommand {
         return 1;
     }
 
-    private static int setBadOmenLevel(CommandSourceStack source, int level) throws CommandSyntaxException {
+    private static int setRaidOmenLevel(CommandSourceStack source, int level) throws CommandSyntaxException {
         Raid raid = getRaid(source.getPlayerOrException());
         if (raid != null) {
-            int i = raid.getMaxBadOmenLevel();
+            int i = raid.getMaxRaidOmenLevel();
             if (level > i) {
-                source.sendFailure(Component.literal("Sorry, the max bad omen level you can set is " + i));
+                source.sendFailure(Component.literal("Sorry, the max raid omen level you can set is " + i));
             } else {
-                int j = raid.getBadOmenLevel();
-                raid.setBadOmenLevel(level);
-                source.sendSuccess(() -> Component.literal("Changed village's bad omen level from " + j + " to " + level), false);
+                int j = raid.getRaidOmenLevel();
+                raid.setRaidOmenLevel(level);
+                source.sendSuccess(() -> Component.literal("Changed village's raid omen level from " + j + " to " + level), false);
             }
         } else {
             source.sendFailure(Component.literal("No raid found here"));
@@ -93,10 +97,10 @@ public class RaidCommand {
             return 0;
         } else {
             raider.setPatrolLeader(true);
-            raider.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance());
+            raider.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance(source.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
             raider.setPos(source.getPosition().x, source.getPosition().y, source.getPosition().z);
             raider.finalizeSpawn(
-                source.getLevel(), source.getLevel().getCurrentDifficultyAt(BlockPos.containing(source.getPosition())), MobSpawnType.COMMAND, null, null
+                source.getLevel(), source.getLevel().getCurrentDifficultyAt(BlockPos.containing(source.getPosition())), MobSpawnType.COMMAND, null
             );
             source.getLevel().addFreshEntityWithPassengers(raider);
             return 1;
@@ -122,9 +126,9 @@ public class RaidCommand {
         }
 
         Raids raids = serverPlayer.serverLevel().getRaids();
-        Raid raid = raids.createOrExtendRaid(serverPlayer);
+        Raid raid = raids.createOrExtendRaid(serverPlayer, serverPlayer.blockPosition());
         if (raid != null) {
-            raid.setBadOmenLevel(badOmenLevel);
+            raid.setRaidOmenLevel(badOmenLevel);
             raids.setDirty();
             source.sendSuccess(() -> Component.literal("Created a raid in your local village"), false);
         } else {
@@ -157,8 +161,8 @@ public class RaidCommand {
             StringBuilder stringBuilder2 = new StringBuilder();
             stringBuilder2.append("Num groups spawned: ");
             stringBuilder2.append(raid.getGroupsSpawned());
-            stringBuilder2.append(" Bad omen level: ");
-            stringBuilder2.append(raid.getBadOmenLevel());
+            stringBuilder2.append(" Raid omen level: ");
+            stringBuilder2.append(raid.getRaidOmenLevel());
             stringBuilder2.append(" Num mobs: ");
             stringBuilder2.append(raid.getTotalRaidersAlive());
             stringBuilder2.append(" Raid health: ");

@@ -17,17 +17,6 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
         this(buffer.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 8), ArgumentSignatures.Entry::new));
     }
 
-    @Nullable
-    public MessageSignature get(String key) {
-        for (ArgumentSignatures.Entry entry : this.entries) {
-            if (entry.name.equals(key)) {
-                return entry.signature;
-            }
-        }
-
-        return null;
-    }
-
     public void write(FriendlyByteBuf buffer) {
         buffer.writeCollection(this.entries, (bufferx, entry) -> entry.write(bufferx));
     }

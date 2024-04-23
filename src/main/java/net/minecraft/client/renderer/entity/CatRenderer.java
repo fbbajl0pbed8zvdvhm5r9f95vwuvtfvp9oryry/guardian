@@ -25,7 +25,7 @@ public class CatRenderer extends MobRenderer<Cat, CatModel<Cat>> {
      * Returns the location of an entity's texture.
      */
     public ResourceLocation getTextureLocation(Cat entity) {
-        return entity.getResourceLocation();
+        return entity.getTextureId();
     }
 
     protected void scale(Cat livingEntity, PoseStack poseStack, float partialTickTime) {
@@ -33,15 +33,15 @@ public class CatRenderer extends MobRenderer<Cat, CatModel<Cat>> {
         poseStack.scale(0.8F, 0.8F, 0.8F);
     }
 
-    protected void setupRotations(Cat entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-        float f = entityLiving.getLieDownAmount(partialTicks);
+    protected void setupRotations(Cat entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+        float f = entity.getLieDownAmount(partialTick);
         if (f > 0.0F) {
             poseStack.translate(0.4F * f, 0.15F * f, 0.1F * f);
             poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.rotLerp(f, 0.0F, 90.0F)));
-            BlockPos blockPos = entityLiving.blockPosition();
+            BlockPos blockPos = entity.blockPosition();
 
-            for (Player player : entityLiving.level().getEntitiesOfClass(Player.class, new AABB(blockPos).inflate(2.0, 2.0, 2.0))) {
+            for (Player player : entity.level().getEntitiesOfClass(Player.class, new AABB(blockPos).inflate(2.0, 2.0, 2.0))) {
                 if (player.isSleeping()) {
                     poseStack.translate(0.15F * f, 0.0F, 0.0F);
                     break;

@@ -1,45 +1,71 @@
 package net.minecraft.world.effect;
 
-import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
-import java.util.function.Supplier;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 
-public class MobEffect {
+public class MobEffect implements FeatureElement {
+    private static final int AMBIENT_ALPHA = Mth.floor(38.25F);
     /**
      * Contains a Map of the AttributeModifiers registered by potions
      */
-    private final Map<Attribute, AttributeModifierTemplate> attributeModifiers = Maps.newHashMap();
+    private final Map<Holder<Attribute>, MobEffect.AttributeTemplate> attributeModifiers = new Object2ObjectOpenHashMap<>();
     private final MobEffectCategory category;
     private final int color;
+    private final Function<MobEffectInstance, ParticleOptions> particleFactory;
     @Nullable
     private String descriptionId;
-    private Supplier<MobEffectInstance.FactorData> factorDataFactory = () -> null;
-    private final Holder.Reference<MobEffect> builtInRegistryHolder = BuiltInRegistries.MOB_EFFECT.createIntrusiveHolder(this);
+    private int blendDurationTicks;
+    private Optional<SoundEvent> soundOnAdded = Optional.empty();
+    private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
     protected MobEffect(MobEffectCategory category, int color) {
         this.category = category;
         this.color = color;
+        this.particleFactory = mobEffectInstance -> {
+            int j = mobEffectInstance.isAmbient() ? AMBIENT_ALPHA : 255;
+            return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, FastColor.ARGB32.color(j, color));
+        };
     }
 
-    public Optional<MobEffectInstance.FactorData> createFactorData() {
-        return Optional.ofNullable(this.factorDataFactory.get());
+    protected MobEffect(MobEffectCategory category, int color, ParticleOptions particle) {
+        this.category = category;
+        this.color = color;
+        this.particleFactory = mobEffectInstance -> particle;
     }
 
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
+    public int getBlendDurationTicks() {
+        return this.blendDurationTicks;
+    }
+
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+        return true;
     }
 
     public void applyInstantenousEffect(@Nullable Entity source, @Nullable Entity indirectSource, LivingEntity livingEntity, int amplifier, double health) {
@@ -51,6 +77,20 @@ public class MobEffect {
     }
 
     public void onEffectStarted(LivingEntity livingEntity, int amplifier) {
+    }
+
+    public void onEffectAdded(LivingEntity livingEntity, int amplifier) {
+        this.soundOnAdded
+            .ifPresent(
+                soundEvent -> livingEntity.level()
+                    .playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), soundEvent, livingEntity.getSoundSource(), 1.0F, 1.0F)
+            );
+    }
+
+    public void onMobRemoved(LivingEntity livingEntity, int amplifier, Entity.RemovalReason reason) {
+    }
+
+    public void onMobHurt(LivingEntity livingEntity, int amplifier, DamageSource damageSource, float amount) {
     }
 
     /**
@@ -90,38 +130,36 @@ public class MobEffect {
         return this.color;
     }
 
-    /**
-     * Adds an attribute modifier to this effect. This method can be called for more than one attribute. The attributes are applied to an entity when the potion effect is active and removed when it stops.
-     */
-    public MobEffect addAttributeModifier(Attribute attribute, String uuid, double amount, AttributeModifier.Operation operation) {
-        this.attributeModifiers.put(attribute, new MobEffect.MobEffectAttributeModifierTemplate(UUID.fromString(uuid), amount, operation));
+    public MobEffect addAttributeModifier(Holder<Attribute> attribute, String id, double amount, AttributeModifier.Operation operation) {
+        this.attributeModifiers.put(attribute, new MobEffect.AttributeTemplate(UUID.fromString(id), amount, operation));
         return this;
     }
 
-    public MobEffect setFactorDataFactory(Supplier<MobEffectInstance.FactorData> factorDataFactory) {
-        this.factorDataFactory = factorDataFactory;
+    public MobEffect setBlendDuration(int blendDuration) {
+        this.blendDurationTicks = blendDuration;
         return this;
     }
 
-    public Map<Attribute, AttributeModifierTemplate> getAttributeModifiers() {
-        return this.attributeModifiers;
+    public void createModifiers(int amplifier, BiConsumer<Holder<Attribute>, AttributeModifier> output) {
+        this.attributeModifiers
+            .forEach((holder, attributeTemplate) -> output.accept((Holder<Attribute>)holder, attributeTemplate.create(this.getDescriptionId(), amplifier)));
     }
 
     public void removeAttributeModifiers(AttributeMap attributeMap) {
-        for (Entry<Attribute, AttributeModifierTemplate> entry : this.attributeModifiers.entrySet()) {
+        for (Entry<Holder<Attribute>, MobEffect.AttributeTemplate> entry : this.attributeModifiers.entrySet()) {
             AttributeInstance attributeInstance = attributeMap.getInstance(entry.getKey());
             if (attributeInstance != null) {
-                attributeInstance.removeModifier(entry.getValue().getAttributeModifierId());
+                attributeInstance.removeModifier(entry.getValue().id());
             }
         }
     }
 
     public void addAttributeModifiers(AttributeMap attributeMap, int amplifier) {
-        for (Entry<Attribute, AttributeModifierTemplate> entry : this.attributeModifiers.entrySet()) {
+        for (Entry<Holder<Attribute>, MobEffect.AttributeTemplate> entry : this.attributeModifiers.entrySet()) {
             AttributeInstance attributeInstance = attributeMap.getInstance(entry.getKey());
             if (attributeInstance != null) {
-                attributeInstance.removeModifier(entry.getValue().getAttributeModifierId());
-                attributeInstance.addPermanentModifier(entry.getValue().create(amplifier));
+                attributeInstance.removeModifier(entry.getValue().id());
+                attributeInstance.addPermanentModifier(entry.getValue().create(this.getDescriptionId(), amplifier));
             }
         }
     }
@@ -133,30 +171,28 @@ public class MobEffect {
         return this.category == MobEffectCategory.BENEFICIAL;
     }
 
-    @Deprecated
-    public Holder.Reference<MobEffect> builtInRegistryHolder() {
-        return this.builtInRegistryHolder;
+    public ParticleOptions createParticleOptions(MobEffectInstance effect) {
+        return this.particleFactory.apply(effect);
     }
 
-    class MobEffectAttributeModifierTemplate implements AttributeModifierTemplate {
-        private final UUID id;
-        private final double amount;
-        private final AttributeModifier.Operation operation;
+    public MobEffect withSoundOnAdded(SoundEvent sound) {
+        this.soundOnAdded = Optional.of(sound);
+        return this;
+    }
 
-        public MobEffectAttributeModifierTemplate(UUID id, double amount, AttributeModifier.Operation operation) {
-            this.id = id;
-            this.amount = amount;
-            this.operation = operation;
-        }
+    public MobEffect requiredFeatures(FeatureFlag... requiredFeatures) {
+        this.requiredFeatures = FeatureFlags.REGISTRY.subset(requiredFeatures);
+        return this;
+    }
 
-        @Override
-        public UUID getAttributeModifierId() {
-            return this.id;
-        }
+    @Override
+    public FeatureFlagSet requiredFeatures() {
+        return this.requiredFeatures;
+    }
 
-        @Override
-        public AttributeModifier create(int amplifier) {
-            return new AttributeModifier(this.id, MobEffect.this.getDescriptionId() + " " + amplifier, this.amount * (amplifier + 1), this.operation);
+    record AttributeTemplate(UUID id, double amount, AttributeModifier.Operation operation) {
+        public AttributeModifier create(String description, int amplifier) {
+            return new AttributeModifier(this.id, description + " " + amplifier, this.amount * (amplifier + 1), this.operation);
         }
     }
 }

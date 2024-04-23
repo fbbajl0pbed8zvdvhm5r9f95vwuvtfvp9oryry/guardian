@@ -48,7 +48,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (!oldState.is(state.getBlock())) {
             this.trySpawnGolem(level, pos);
         }

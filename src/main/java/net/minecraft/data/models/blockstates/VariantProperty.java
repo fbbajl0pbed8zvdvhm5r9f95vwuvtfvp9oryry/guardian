@@ -25,7 +25,7 @@ public class VariantProperty<T> {
     public class Value {
         private final T value;
 
-        public Value(T value) {
+        public Value(final T value) {
             this.value = value;
         }
 

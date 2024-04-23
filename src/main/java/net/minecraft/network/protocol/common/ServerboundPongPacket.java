@@ -1,25 +1,31 @@
 package net.minecraft.network.protocol.common;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ServerboundPongPacket implements Packet<ServerCommonPacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundPongPacket> STREAM_CODEC = Packet.codec(
+        ServerboundPongPacket::write, ServerboundPongPacket::new
+    );
     private final int id;
 
     public ServerboundPongPacket(int id) {
         this.id = id;
     }
 
-    public ServerboundPongPacket(FriendlyByteBuf buffer) {
+    private ServerboundPongPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readInt();
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.id);
+    }
+
+    @Override
+    public PacketType<ServerboundPongPacket> type() {
+        return CommonPacketTypes.SERVERBOUND_PONG;
     }
 
     /**

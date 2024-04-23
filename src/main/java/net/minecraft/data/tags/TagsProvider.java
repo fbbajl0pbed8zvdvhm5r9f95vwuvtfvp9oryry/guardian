@@ -1,9 +1,7 @@
 package net.minecraft.data.tags;
 
 import com.google.common.collect.Maps;
-import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.JsonOps;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
@@ -14,6 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
@@ -73,7 +72,9 @@ public abstract class TagsProvider<T> implements DataProvider {
                 this.contentsDone.complete(null);
                 return (HolderLookup.Provider)provider;
             })
-            .thenCombineAsync(this.parentProvider, (provider, tagLookup) -> new CombinedData<>(provider, (TagsProvider.TagLookup<T>)tagLookup))
+            .thenCombineAsync(
+                this.parentProvider, (provider, tagLookup) -> new CombinedData<>(provider, (TagsProvider.TagLookup<T>)tagLookup), Util.backgroundExecutor()
+            )
             .thenCompose(
                 combinedData -> {
                     HolderLookup.RegistryLookup<T> registryLookup = combinedData.contents.lookupOrThrow(this.registryKey);
@@ -102,11 +103,8 @@ public abstract class TagsProvider<T> implements DataProvider {
                                         );
                                     }
 
-                                    JsonElement jsonElement = TagFile.CODEC
-                                        .encodeStart(JsonOps.INSTANCE, new TagFile(list, false))
-                                        .getOrThrow(false, LOGGER::error);
                                     Path path = this.pathProvider.json(resourceLocation);
-                                    return DataProvider.saveStable(output, jsonElement, path);
+                                    return DataProvider.saveStable(output, combinedData.contents, TagFile.CODEC, new TagFile(list, false), path);
                                 }
                             )
                             .toArray(CompletableFuture[]::new)
@@ -149,8 +147,16 @@ public abstract class TagsProvider<T> implements DataProvider {
         }
 
         @SafeVarargs
-        public final TagsProvider.TagAppender<T> add(ResourceKey<T>... toAdd) {
-            for (ResourceKey<T> resourceKey : toAdd) {
+        public final TagsProvider.TagAppender<T> add(ResourceKey<T>... keys) {
+            for (ResourceKey<T> resourceKey : keys) {
+                this.builder.addElement(resourceKey.location());
+            }
+
+            return this;
+        }
+
+        public final TagsProvider.TagAppender<T> addAll(List<ResourceKey<T>> keys) {
+            for (ResourceKey<T> resourceKey : keys) {
                 this.builder.addElement(resourceKey.location());
             }
 

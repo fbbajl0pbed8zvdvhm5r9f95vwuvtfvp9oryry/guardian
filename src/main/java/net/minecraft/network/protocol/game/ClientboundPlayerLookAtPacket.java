@@ -3,12 +3,17 @@ package net.minecraft.network.protocol.game;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundPlayerLookAtPacket> STREAM_CODEC = Packet.codec(
+        ClientboundPlayerLookAtPacket::write, ClientboundPlayerLookAtPacket::new
+    );
     private final double x;
     private final double y;
     private final double z;
@@ -38,7 +43,7 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
         this.atEntity = true;
     }
 
-    public ClientboundPlayerLookAtPacket(FriendlyByteBuf buffer) {
+    private ClientboundPlayerLookAtPacket(FriendlyByteBuf buffer) {
         this.fromAnchor = buffer.readEnum(EntityAnchorArgument.Anchor.class);
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
@@ -56,8 +61,7 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.fromAnchor);
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
@@ -67,6 +71,11 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
             buffer.writeVarInt(this.entity);
             buffer.writeEnum(this.toAnchor);
         }
+    }
+
+    @Override
+    public PacketType<ClientboundPlayerLookAtPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_PLAYER_LOOK_AT;
     }
 
     /**

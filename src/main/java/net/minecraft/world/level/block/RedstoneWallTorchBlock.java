@@ -43,13 +43,13 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return WallTorchBlock.getShape(state);
     }
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        return Blocks.WALL_TORCH.canSurvive(state, level, pos);
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return WallTorchBlock.canSurvive(level, pos, state.getValue(FACING));
     }
 
     /**
@@ -58,8 +58,8 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return Blocks.WALL_TORCH.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        return facing.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, currentPos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
     @Nullable
@@ -100,7 +100,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+    protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return blockState.getValue(LIT) && blockState.getValue(FACING) != side ? 15 : 0;
     }
 
@@ -109,8 +109,8 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rotation) {
-        return Blocks.WALL_TORCH.rotate(state, rotation);
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     /**
@@ -118,8 +118,8 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState mirror(BlockState state, Mirror mirror) {
-        return Blocks.WALL_TORCH.mirror(state, mirror);
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override

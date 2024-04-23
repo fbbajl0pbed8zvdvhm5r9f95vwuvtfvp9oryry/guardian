@@ -2,43 +2,42 @@ package net.minecraft.commands.arguments.item;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
-import java.util.function.Predicate;
-import javax.annotation.Nullable;
+import com.mojang.serialization.DynamicOps;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-public class ItemInput implements Predicate<ItemStack> {
+public class ItemInput {
     private static final Dynamic2CommandExceptionType ERROR_STACK_TOO_BIG = new Dynamic2CommandExceptionType(
         (item, quantity) -> Component.translatableEscape("arguments.item.overstacked", item, quantity)
     );
     private final Holder<Item> item;
-    @Nullable
-    private final CompoundTag tag;
+    private final DataComponentMap components;
 
-    public ItemInput(Holder<Item> item, @Nullable CompoundTag tag) {
+    public ItemInput(Holder<Item> item, DataComponentMap components) {
         this.item = item;
-        this.tag = tag;
+        this.components = components;
     }
 
     public Item getItem() {
         return this.item.value();
     }
 
-    public boolean test(ItemStack stack) {
-        return stack.is(this.item) && NbtUtils.compareNbt(this.tag, stack.getTag(), true);
-    }
-
     public ItemStack createItemStack(int count, boolean allowOversizedStacks) throws CommandSyntaxException {
         ItemStack itemStack = new ItemStack(this.item, count);
-        if (this.tag != null) {
-            itemStack.setTag(this.tag);
-        }
-
+        itemStack.applyComponents(this.components);
         if (allowOversizedStacks && count > itemStack.getMaxStackSize()) {
             throw ERROR_STACK_TOO_BIG.create(this.getItemName(), itemStack.getMaxStackSize());
         } else {
@@ -46,13 +45,26 @@ public class ItemInput implements Predicate<ItemStack> {
         }
     }
 
-    public String serialize() {
+    public String serialize(HolderLookup.Provider levelRegistry) {
         StringBuilder stringBuilder = new StringBuilder(this.getItemName());
-        if (this.tag != null) {
-            stringBuilder.append(this.tag);
+        String string = this.serializeComponents(levelRegistry);
+        if (!string.isEmpty()) {
+            stringBuilder.append('[');
+            stringBuilder.append(string);
+            stringBuilder.append(']');
         }
 
         return stringBuilder.toString();
+    }
+
+    private String serializeComponents(HolderLookup.Provider levelRegistries) {
+        DynamicOps<Tag> dynamicOps = levelRegistries.createSerializationContext(NbtOps.INSTANCE);
+        return this.components.stream().flatMap(typedDataComponent -> {
+            DataComponentType<?> dataComponentType = typedDataComponent.type();
+            ResourceLocation resourceLocation = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
+            Optional<Tag> optional = typedDataComponent.encodeValue(dynamicOps).result();
+            return resourceLocation != null && !optional.isEmpty() ? Stream.of(resourceLocation.toString() + "=" + optional.get()) : Stream.empty();
+        }).collect(Collectors.joining(String.valueOf(',')));
     }
 
     private String getItemName() {

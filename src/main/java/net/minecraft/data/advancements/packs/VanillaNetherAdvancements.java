@@ -35,6 +35,7 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.advancements.critereon.SummonedEntityTrigger;
 import net.minecraft.advancements.critereon.TagPredicate;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.advancements.AdvancementSubProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -49,6 +50,7 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 
@@ -134,7 +136,12 @@ public class VanillaNetherAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .addCriterion("fortress", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(BuiltinStructures.FORTRESS)))
+            .addCriterion(
+                "fortress",
+                PlayerTrigger.TriggerInstance.located(
+                    LocationPredicate.Builder.inStructure(registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.FORTRESS))
+                )
+            )
             .save(writer, "nether/find_fortress");
         Advancement.Builder.advancement()
             .parent(advancementHolder)
@@ -473,7 +480,9 @@ public class VanillaNetherAdvancements implements AdvancementSubProvider {
                 )
             )
             .save(writer, "nether/ride_strider_in_overworld_lava");
-        VanillaAdventureAdvancements.addBiomes(Advancement.Builder.advancement(), MultiNoiseBiomeSourceParameterList.Preset.NETHER.usedBiomes().toList())
+        VanillaAdventureAdvancements.addBiomes(
+                Advancement.Builder.advancement(), registries, MultiNoiseBiomeSourceParameterList.Preset.NETHER.usedBiomes().toList()
+            )
             .parent(advancementHolder12)
             .display(
                 Items.NETHERITE_BOOTS,
@@ -499,7 +508,12 @@ public class VanillaNetherAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .addCriterion("bastion", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inStructure(BuiltinStructures.BASTION_REMNANT)))
+            .addCriterion(
+                "bastion",
+                PlayerTrigger.TriggerInstance.located(
+                    LocationPredicate.Builder.inStructure(registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.BASTION_REMNANT))
+                )
+            )
             .save(writer, "nether/find_bastion");
         Advancement.Builder.advancement()
             .parent(advancementHolder13)
@@ -514,12 +528,10 @@ public class VanillaNetherAdvancements implements AdvancementSubProvider {
                 false
             )
             .requirements(AdvancementRequirements.Strategy.OR)
-            .addCriterion("loot_bastion_other", LootTableTrigger.TriggerInstance.lootTableUsed(new ResourceLocation("minecraft:chests/bastion_other")))
-            .addCriterion("loot_bastion_treasure", LootTableTrigger.TriggerInstance.lootTableUsed(new ResourceLocation("minecraft:chests/bastion_treasure")))
-            .addCriterion(
-                "loot_bastion_hoglin_stable", LootTableTrigger.TriggerInstance.lootTableUsed(new ResourceLocation("minecraft:chests/bastion_hoglin_stable"))
-            )
-            .addCriterion("loot_bastion_bridge", LootTableTrigger.TriggerInstance.lootTableUsed(new ResourceLocation("minecraft:chests/bastion_bridge")))
+            .addCriterion("loot_bastion_other", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.BASTION_OTHER))
+            .addCriterion("loot_bastion_treasure", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.BASTION_TREASURE))
+            .addCriterion("loot_bastion_hoglin_stable", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.BASTION_HOGLIN_STABLE))
+            .addCriterion("loot_bastion_bridge", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.BASTION_BRIDGE))
             .save(writer, "nether/loot_bastion");
         Advancement.Builder.advancement()
             .parent(advancementHolder)

@@ -41,7 +41,7 @@ public abstract class AbstractCandleBlock extends Block {
     }
 
     @Override
-    public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
+    protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         if (!level.isClientSide && projectile.isOnFire() && this.canBeLit(state)) {
             setLit(level, state, hit.getBlockPos(), true);
         }
@@ -101,7 +101,7 @@ public abstract class AbstractCandleBlock extends Block {
     }
 
     @Override
-    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
         if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK && !level.isClientSide() && state.getValue(LIT)) {
             extinguish(null, state, level, pos);
         }

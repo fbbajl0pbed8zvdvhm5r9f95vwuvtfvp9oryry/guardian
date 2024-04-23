@@ -32,7 +32,7 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
     }
 
     public Vec3 getRenderOffset(Shulker entity, float partialTicks) {
-        return entity.getRenderPosition(partialTicks).orElse(super.getRenderOffset(entity, partialTicks));
+        return entity.getRenderPosition(partialTicks).orElse(super.getRenderOffset(entity, partialTicks)).scale(entity.getScale());
     }
 
     public boolean shouldRender(Shulker livingEntity, Frustum camera, double camX, double camY, double camZ) {
@@ -56,11 +56,9 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
         return color == null ? DEFAULT_TEXTURE_LOCATION : TEXTURE_LOCATION[color.getId()];
     }
 
-    protected void setupRotations(Shulker entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw + 180.0F, partialTicks);
-        poseStack.translate(0.0, 0.5, 0.0);
-        poseStack.mulPose(entityLiving.getAttachFace().getOpposite().getRotation());
-        poseStack.translate(0.0, -0.5, 0.0);
+    protected void setupRotations(Shulker entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(entity, poseStack, bob, yBodyRot + 180.0F, partialTick, scale);
+        poseStack.rotateAround(entity.getAttachFace().getOpposite().getRotation(), 0.0F, 0.5F, 0.0F);
     }
 }
 

@@ -2,16 +2,18 @@ package net.minecraft.gametest.framework;
 
 import com.google.common.base.MoreObjects;
 import java.util.Arrays;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
@@ -21,66 +23,82 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 class ReportGameListener implements GameTestListener {
-    private final GameTestInfo originalTestInfo;
-    private final GameTestTicker testTicker;
-    private final BlockPos structurePos;
-    int attempts;
-    int successes;
+    private int attempts = 0;
+    private int successes = 0;
 
-    public ReportGameListener(GameTestInfo testInfo, GameTestTicker testTicker, BlockPos pos) {
-        this.originalTestInfo = testInfo;
-        this.testTicker = testTicker;
-        this.structurePos = pos;
-        this.attempts = 0;
-        this.successes = 0;
+    public ReportGameListener() {
     }
 
     @Override
     public void testStructureLoaded(GameTestInfo testInfo) {
-        spawnBeacon(this.originalTestInfo, Blocks.LIGHT_GRAY_STAINED_GLASS);
+        spawnBeacon(testInfo, Blocks.LIGHT_GRAY_STAINED_GLASS);
         this.attempts++;
     }
 
-    @Override
-    public void testPassed(GameTestInfo testInfo) {
-        this.successes++;
-        if (testInfo.rerunUntilFailed()) {
-            reportPassed(testInfo, testInfo.getTestName() + " passed! (" + testInfo.getRunTime() + "ms). Rerunning until failed.");
-            this.rerunTest();
-        } else if (!testInfo.isFlaky()) {
-            reportPassed(testInfo, testInfo.getTestName() + " passed! (" + testInfo.getRunTime() + "ms)");
+    private void handleRetry(GameTestInfo testInfo, GameTestRunner runner, boolean passed) {
+        RetryOptions retryOptions = testInfo.retryOptions();
+        String string = String.format("[Run: %4d, Ok: %4d, Fail: %4d", this.attempts, this.successes, this.attempts - this.successes);
+        if (!retryOptions.unlimitedTries()) {
+            string = string + String.format(", Left: %4d", retryOptions.numberOfTries() - this.attempts);
+        }
+
+        string = string + "]";
+        String string2 = testInfo.getTestName() + " " + (passed ? "passed" : "failed") + "! " + testInfo.getRunTime() + "ms";
+        String string3 = String.format("%-53s%s", string, string2);
+        if (passed) {
+            reportPassed(testInfo, string3);
         } else {
-            if (this.successes >= testInfo.requiredSuccesses()) {
-                reportPassed(testInfo, testInfo + " passed " + this.successes + " times of " + this.attempts + " attempts.");
+            say(testInfo.getLevel(), ChatFormatting.RED, string3);
+        }
+
+        if (retryOptions.hasTriesLeft(this.attempts, this.successes)) {
+            runner.rerunTest(testInfo);
+        }
+    }
+
+    @Override
+    public void testPassed(GameTestInfo test, GameTestRunner runner) {
+        this.successes++;
+        if (test.retryOptions().hasRetries()) {
+            this.handleRetry(test, runner, true);
+        } else if (!test.isFlaky()) {
+            reportPassed(test, test.getTestName() + " passed! (" + test.getRunTime() + "ms)");
+        } else {
+            if (this.successes >= test.requiredSuccesses()) {
+                reportPassed(test, test + " passed " + this.successes + " times of " + this.attempts + " attempts.");
             } else {
-                say(
-                    this.originalTestInfo.getLevel(),
-                    ChatFormatting.GREEN,
-                    "Flaky test " + this.originalTestInfo + " succeeded, attempt: " + this.attempts + " successes: " + this.successes
-                );
-                this.rerunTest();
+                say(test.getLevel(), ChatFormatting.GREEN, "Flaky test " + test + " succeeded, attempt: " + this.attempts + " successes: " + this.successes);
+                runner.rerunTest(test);
             }
         }
     }
 
     @Override
-    public void testFailed(GameTestInfo testInfo) {
-        if (!testInfo.isFlaky()) {
-            reportFailure(testInfo, testInfo.getError());
+    public void testFailed(GameTestInfo test, GameTestRunner runner) {
+        if (!test.isFlaky()) {
+            reportFailure(test, test.getError());
+            if (test.retryOptions().hasRetries()) {
+                this.handleRetry(test, runner, false);
+            }
         } else {
-            TestFunction testFunction = this.originalTestInfo.getTestFunction();
-            String string = "Flaky test " + this.originalTestInfo + " failed, attempt: " + this.attempts + "/" + testFunction.getMaxAttempts();
-            if (testFunction.getRequiredSuccesses() > 1) {
-                string = string + ", successes: " + this.successes + " (" + testFunction.getRequiredSuccesses() + " required)";
+            TestFunction testFunction = test.getTestFunction();
+            String string = "Flaky test " + test + " failed, attempt: " + this.attempts + "/" + testFunction.maxAttempts();
+            if (testFunction.requiredSuccesses() > 1) {
+                string = string + ", successes: " + this.successes + " (" + testFunction.requiredSuccesses() + " required)";
             }
 
-            say(this.originalTestInfo.getLevel(), ChatFormatting.YELLOW, string);
-            if (testInfo.maxAttempts() - this.attempts + this.successes >= testInfo.requiredSuccesses()) {
-                this.rerunTest();
+            say(test.getLevel(), ChatFormatting.YELLOW, string);
+            if (test.maxAttempts() - this.attempts + this.successes >= test.requiredSuccesses()) {
+                runner.rerunTest(test);
             } else {
-                reportFailure(testInfo, new ExhaustedAttemptsException(this.attempts, this.successes, testInfo));
+                reportFailure(test, new ExhaustedAttemptsException(this.attempts, this.successes, test));
             }
         }
+    }
+
+    @Override
+    public void testAddedForRerun(GameTestInfo oldTest, GameTestInfo newTest, GameTestRunner runner) {
+        newTest.addListener(this);
     }
 
     public static void reportPassed(GameTestInfo testInfo, String message) {
@@ -111,21 +129,10 @@ class ReportGameListener implements GameTestListener {
         GlobalTestReporter.onTestFailed(testInfo);
     }
 
-    private void rerunTest() {
-        this.originalTestInfo.clearStructure();
-        GameTestInfo gameTestInfo = new GameTestInfo(
-            this.originalTestInfo.getTestFunction(), this.originalTestInfo.getRotation(), this.originalTestInfo.getLevel()
-        );
-        gameTestInfo.setRerunUntilFailed(this.originalTestInfo.rerunUntilFailed());
-        this.testTicker.add(gameTestInfo);
-        gameTestInfo.addListener(this);
-        gameTestInfo.prepareTestStructure(this.structurePos);
-    }
-
     protected static void spawnBeacon(GameTestInfo testInfo, Block block) {
         ServerLevel serverLevel = testInfo.getLevel();
         BlockPos blockPos = testInfo.getStructureBlockPos();
-        BlockPos blockPos2 = new BlockPos(-1, -1, -1);
+        BlockPos blockPos2 = new BlockPos(-1, -2, -1);
         BlockPos blockPos3 = StructureTemplate.transform(blockPos.offset(blockPos2), Mirror.NONE, testInfo.getRotation(), blockPos);
         serverLevel.setBlockAndUpdate(blockPos3, Blocks.BEACON.defaultBlockState().rotate(testInfo.getRotation()));
         BlockPos blockPos4 = blockPos3.offset(0, 1, 0);
@@ -142,7 +149,7 @@ class ReportGameListener implements GameTestListener {
     private static void spawnLectern(GameTestInfo testInfo, String message) {
         ServerLevel serverLevel = testInfo.getLevel();
         BlockPos blockPos = testInfo.getStructureBlockPos();
-        BlockPos blockPos2 = new BlockPos(-1, 1, -1);
+        BlockPos blockPos2 = new BlockPos(-1, 0, -1);
         BlockPos blockPos3 = StructureTemplate.transform(blockPos.offset(blockPos2), Mirror.NONE, testInfo.getRotation(), blockPos);
         serverLevel.setBlockAndUpdate(blockPos3, Blocks.LECTERN.defaultBlockState().rotate(testInfo.getRotation()));
         BlockState blockState = serverLevel.getBlockState(blockPos3);
@@ -151,8 +158,6 @@ class ReportGameListener implements GameTestListener {
     }
 
     private static ItemStack createBook(String testName, boolean required, String message) {
-        ItemStack itemStack = new ItemStack(Items.WRITABLE_BOOK);
-        ListTag listTag = new ListTag();
         StringBuffer stringBuffer = new StringBuffer();
         Arrays.stream(testName.split("\\.")).forEach(subName -> stringBuffer.append(subName).append('\n'));
         if (!required) {
@@ -160,8 +165,8 @@ class ReportGameListener implements GameTestListener {
         }
 
         stringBuffer.append("-------------------\n");
-        listTag.add(StringTag.valueOf(stringBuffer + message));
-        itemStack.addTagElement("pages", listTag);
+        ItemStack itemStack = new ItemStack(Items.WRITABLE_BOOK);
+        itemStack.set(DataComponents.WRITABLE_BOOK_CONTENT, new WritableBookContent(List.of(Filterable.passThrough(stringBuffer + message))));
         return itemStack;
     }
 

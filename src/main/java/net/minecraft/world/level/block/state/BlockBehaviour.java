@@ -1,9 +1,9 @@
 package net.minecraft.world.level.block.state;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -20,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +31,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -101,7 +103,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     protected final FeatureFlagSet requiredFeatures;
     protected final BlockBehaviour.Properties properties;
     @Nullable
-    protected ResourceLocation drops;
+    protected ResourceKey<LootTable> drops;
 
     public BlockBehaviour(BlockBehaviour.Properties properties) {
         this.hasCollision = properties.hasCollision;
@@ -141,19 +143,17 @@ public abstract class BlockBehaviour implements FeatureElement {
      * Currently the only implementation of this method is {@link net.minecraft.world.level.block.RedStoneWireBlock#updateIndirectNeighbourShapes}
      * where it is used to validate diagonal connections of redstone wire blocks.
      */
-    @Deprecated
-    public void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
+    protected void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
     }
 
-    @Deprecated
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
-        switch (type) {
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+        switch (pathComputationType) {
             case LAND:
-                return !state.isCollisionShapeFullBlock(level, pos);
+                return !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
             case WATER:
-                return level.getFluidState(pos).is(FluidTags.WATER);
+                return state.getFluidState().is(FluidTags.WATER);
             case AIR:
-                return !state.isCollisionShapeFullBlock(level, pos);
+                return !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
             default:
                 return false;
         }
@@ -164,34 +164,28 @@ public abstract class BlockBehaviour implements FeatureElement {
      * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
      * Note that this method should ideally consider only the specific direction passed in.
      */
-    @Deprecated
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         return state;
     }
 
-    @Deprecated
-    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
         return false;
     }
 
-    @Deprecated
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         DebugPackets.sendNeighborsUpdatePacket(level, pos);
     }
 
-    @Deprecated
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
     }
 
-    @Deprecated
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (state.hasBlockEntity() && !state.is(newState.getBlock())) {
             level.removeBlockEntity(pos);
         }
     }
 
-    @Deprecated
-    public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
         if (!state.isAir() && explosion.getBlockInteraction() != Explosion.BlockInteraction.TRIGGER_BLOCK) {
             Block block = state.getBlock();
             boolean bl = explosion.getIndirectSourceEntity() instanceof Player;
@@ -215,17 +209,21 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
     }
 
-    @Deprecated
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         return InteractionResult.PASS;
+    }
+
+    protected ItemInteractionResult useItemOn(
+        ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     /**
      * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing block entities or effects such as sounds or particles
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#triggerEvent} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
         return false;
     }
 
@@ -233,13 +231,11 @@ public abstract class BlockBehaviour implements FeatureElement {
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public RenderShape getRenderShape(BlockState state) {
+    protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
-    @Deprecated
-    public boolean useShapeForLightOcclusion(BlockState state) {
+    protected boolean useShapeForLightOcclusion(BlockState state) {
         return false;
     }
 
@@ -248,29 +244,26 @@ public abstract class BlockBehaviour implements FeatureElement {
      * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public boolean isSignalSource(BlockState state) {
+    protected boolean isSignalSource(BlockState state) {
         return false;
     }
 
-    @Deprecated
-    public FluidState getFluidState(BlockState state) {
+    protected FluidState getFluidState(BlockState state) {
         return Fluids.EMPTY.defaultFluidState();
     }
 
     /**
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public boolean hasAnalogOutputSignal(BlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return false;
     }
 
-    public float getMaxHorizontalOffset() {
+    protected float getMaxHorizontalOffset() {
         return 0.25F;
     }
 
-    public float getMaxVerticalOffset() {
+    protected float getMaxVerticalOffset() {
         return 0.2F;
     }
 
@@ -283,8 +276,7 @@ public abstract class BlockBehaviour implements FeatureElement {
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public BlockState rotate(BlockState state, Rotation rotation) {
+    protected BlockState rotate(BlockState state, Rotation rotation) {
         return state;
     }
 
@@ -292,59 +284,50 @@ public abstract class BlockBehaviour implements FeatureElement {
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public BlockState mirror(BlockState state, Mirror mirror) {
+    protected BlockState mirror(BlockState state, Mirror mirror) {
         return state;
     }
 
-    @Deprecated
-    public boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
         return state.canBeReplaced() && (useContext.getItemInHand().isEmpty() || !useContext.getItemInHand().is(this.asItem()));
     }
 
-    @Deprecated
-    public boolean canBeReplaced(BlockState state, Fluid fluid) {
+    protected boolean canBeReplaced(BlockState state, Fluid fluid) {
         return state.canBeReplaced() || !state.isSolid();
     }
 
-    @Deprecated
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        ResourceLocation resourceLocation = this.getLootTable();
-        if (resourceLocation == BuiltInLootTables.EMPTY) {
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        ResourceKey<LootTable> resourceKey = this.getLootTable();
+        if (resourceKey == BuiltInLootTables.EMPTY) {
             return Collections.emptyList();
         }
 
         LootParams lootParams = params.withParameter(LootContextParams.BLOCK_STATE, state).create(LootContextParamSets.BLOCK);
         ServerLevel serverLevel = lootParams.getLevel();
-        LootTable lootTable = serverLevel.getServer().getLootData().getLootTable(resourceLocation);
+        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(resourceKey);
         return lootTable.getRandomItems(lootParams);
     }
 
     /**
      * Return a random long to be passed to {@link net.minecraft.client.resources.model.BakedModel#getQuads}, used for random model rotations
      */
-    @Deprecated
-    public long getSeed(BlockState state, BlockPos pos) {
+    protected long getSeed(BlockState state, BlockPos pos) {
         return Mth.getSeed(pos);
     }
 
-    @Deprecated
-    public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
         return state.getShape(level, pos);
     }
 
-    @Deprecated
-    public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
         return this.getCollisionShape(state, level, pos, CollisionContext.empty());
     }
 
-    @Deprecated
-    public VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getInteractionShape(BlockState state, BlockGetter level, BlockPos pos) {
         return Shapes.empty();
     }
 
-    @Deprecated
-    public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
         if (state.isSolidRender(level, pos)) {
             return level.getMaxLightLevel();
         } else {
@@ -353,18 +336,15 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     @Nullable
-    @Deprecated
-    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return null;
     }
 
-    @Deprecated
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return true;
     }
 
-    @Deprecated
-    public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return state.isCollisionShapeFullBlock(level, pos) ? 0.2F : 1.0F;
     }
 
@@ -373,53 +353,44 @@ public abstract class BlockBehaviour implements FeatureElement {
      * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return 0;
     }
 
-    @Deprecated
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.block();
     }
 
-    @Deprecated
-    public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.hasCollision ? state.getShape(level, pos) : Shapes.empty();
     }
 
-    @Deprecated
-    public boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean isCollisionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return Block.isShapeFullBlock(state.getCollisionShape(level, pos));
     }
 
-    @Deprecated
-    public boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
         return Block.isShapeFullBlock(state.getOcclusionShape(level, pos));
     }
 
-    @Deprecated
-    public VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.getCollisionShape(state, level, pos, context);
     }
 
     /**
      * Performs a random tick on a block.
      */
-    @Deprecated
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
     }
 
-    @Deprecated
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
     }
 
     /**
      * Get the hardness of this Block relative to the ability of the given player
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         float f = state.getDestroySpeed(level, pos);
         if (f == -1.0F) {
             return 0.0F;
@@ -432,12 +403,10 @@ public abstract class BlockBehaviour implements FeatureElement {
     /**
      * Perform side-effects from block dropping, such as creating silverfish
      */
-    @Deprecated
-    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
+    protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
     }
 
-    @Deprecated
-    public void attack(BlockState state, Level level, BlockPos pos, Player player) {
+    protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
     }
 
     /**
@@ -449,13 +418,11 @@ public abstract class BlockBehaviour implements FeatureElement {
      * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
-    @Deprecated
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
     }
 
     /**
@@ -467,22 +434,32 @@ public abstract class BlockBehaviour implements FeatureElement {
      * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
-    @Deprecated
-    public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
     }
 
-    public final ResourceLocation getLootTable() {
+    public final ResourceKey<LootTable> getLootTable() {
         if (this.drops == null) {
             ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(this.asBlock());
-            this.drops = resourceLocation.withPrefix("blocks/");
+            this.drops = ResourceKey.create(Registries.LOOT_TABLE, resourceLocation.withPrefix("blocks/"));
         }
 
         return this.drops;
     }
 
-    @Deprecated
-    public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
+    protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
+    }
+
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return !Block.isShapeFullBlock(state.getShape(level, pos)) && state.getFluidState().isEmpty();
+    }
+
+    protected boolean isRandomlyTicking(BlockState state) {
+        return this.isRandomlyTicking;
+    }
+
+    protected SoundType getSoundType(BlockState state) {
+        return this.soundType;
     }
 
     public abstract Item asItem();
@@ -525,7 +502,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private FluidState fluidState = Fluids.EMPTY.defaultFluidState();
         private boolean isRandomlyTicking;
 
-        protected BlockStateBase(Block owner, ImmutableMap<Property<?>, Comparable<?>> values, MapCodec<BlockState> propertiesCodec) {
+        protected BlockStateBase(Block owner, Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, MapCodec<BlockState> propertiesCodec) {
             super(owner, values, propertiesCodec);
             BlockBehaviour.Properties properties = owner.properties;
             this.lightEmission = properties.lightEmission.applyAsInt(this.asState());
@@ -781,9 +758,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().triggerEvent(this.asState(), level, pos, id, param);
         }
 
-        @Deprecated
-        public void neighborChanged(Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-            this.getBlock().neighborChanged(this.asState(), level, pos, neighborBlock, neighborPos, movedByPiston);
+        public void handleNeighborChanged(Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+            this.getBlock().neighborChanged(this.asState(), level, pos, block, fromPos, isMoving);
         }
 
         public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flags) {
@@ -839,8 +815,12 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().getDrops(this.asState(), lootParams);
         }
 
-        public InteractionResult use(Level level, Player player, InteractionHand hand, BlockHitResult result) {
-            return this.getBlock().use(this.asState(), level, result.getBlockPos(), player, hand, result);
+        public ItemInteractionResult useItemOn(ItemStack stack, Level level, Player player, InteractionHand hand, BlockHitResult hitResult) {
+            return this.getBlock().useItemOn(stack, this.asState(), level, hitResult.getBlockPos(), player, hand, hitResult);
+        }
+
+        public InteractionResult useWithoutItem(Level level, Player player, BlockHitResult hitResult) {
+            return this.getBlock().useWithoutItem(this.asState(), level, hitResult.getBlockPos(), player, hitResult);
         }
 
         public void attack(Level level, BlockPos pos, Player player) {
@@ -859,8 +839,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().updateShape(this.asState(), direction, neighborState, level, pos, neighborPos);
         }
 
-        public boolean isPathfindable(BlockGetter level, BlockPos pos, PathComputationType type) {
-            return this.getBlock().isPathfindable(this.asState(), level, pos, type);
+        public boolean isPathfindable(PathComputationType pathComputationType) {
+            return this.getBlock().isPathfindable(this.asState(), pathComputationType);
         }
 
         public boolean canBeReplaced(BlockPlaceContext useContext) {
@@ -1062,7 +1042,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         /**
          * Sets loot table information
          */
-        ResourceLocation drops;
+        ResourceKey<LootTable> drops;
         boolean canOcclude = true;
         boolean isAir;
         boolean ignitedByLava;
@@ -1307,6 +1287,16 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public BlockBehaviour.Properties offsetType(BlockBehaviour.OffsetType offsetType) {
             switch (offsetType) {
+                case XZ:
+                    this.offsetFunction = Optional.of((blockState, blockGetter, blockPos) -> {
+                        Block block = blockState.getBlock();
+                        long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
+                        float f = block.getMaxHorizontalOffset();
+                        double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        double e = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        return new Vec3(d, 0.0, e);
+                    });
+                    break;
                 case XYZ:
                     this.offsetFunction = Optional.of((blockState, blockGetter, blockPos) -> {
                         Block block = blockState.getBlock();
@@ -1316,16 +1306,6 @@ public abstract class BlockBehaviour implements FeatureElement {
                         double e = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
                         double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
                         return new Vec3(e, d, g);
-                    });
-                    break;
-                case XZ:
-                    this.offsetFunction = Optional.of((blockState, blockGetter, blockPos) -> {
-                        Block block = blockState.getBlock();
-                        long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
-                        float f = block.getMaxHorizontalOffset();
-                        double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        double e = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        return new Vec3(d, 0.0, e);
                     });
                     break;
                 default:

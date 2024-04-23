@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
@@ -15,14 +16,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
 public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
     private static final float ITEM_BUNDLE_OFFSET_SCALE = 0.15F;
-    private static final int ITEM_COUNT_FOR_5_BUNDLE = 48;
-    private static final int ITEM_COUNT_FOR_4_BUNDLE = 32;
-    private static final int ITEM_COUNT_FOR_3_BUNDLE = 16;
-    private static final int ITEM_COUNT_FOR_2_BUNDLE = 1;
     private static final float FLAT_ITEM_BUNDLE_OFFSET_X = 0.0F;
     private static final float FLAT_ITEM_BUNDLE_OFFSET_Y = 0.0F;
     private static final float FLAT_ITEM_BUNDLE_OFFSET_Z = 0.09375F;
@@ -36,76 +34,96 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         this.shadowStrength = 0.75F;
     }
 
-    private int getRenderAmount(ItemStack stack) {
-        int i = 1;
-        if (stack.getCount() > 48) {
-            i = 5;
-        } else if (stack.getCount() > 32) {
-            i = 4;
-        } else if (stack.getCount() > 16) {
-            i = 3;
-        } else if (stack.getCount() > 1) {
-            i = 2;
-        }
-
-        return i;
-    }
-
-    public void render(ItemEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        poseStack.pushPose();
-        ItemStack itemStack = entity.getItem();
-        int i = itemStack.isEmpty() ? 187 : Item.getId(itemStack.getItem()) + itemStack.getDamageValue();
-        this.random.setSeed(i);
-        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId());
-        boolean bl = bakedModel.isGui3d();
-        int j = this.getRenderAmount(itemStack);
-        float f = 0.25F;
-        float g = Mth.sin((entity.getAge() + partialTicks) / 10.0F + entity.bobOffs) * 0.1F + 0.1F;
-        float h = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
-        poseStack.translate(0.0F, g + 0.25F * h, 0.0F);
-        float k = entity.getSpin(partialTicks);
-        poseStack.mulPose(Axis.YP.rotation(k));
-        float l = bakedModel.getTransforms().ground.scale.x();
-        float m = bakedModel.getTransforms().ground.scale.y();
-        float n = bakedModel.getTransforms().ground.scale.z();
-        if (!bl) {
-            float o = -0.0F * (j - 1) * 0.5F * l;
-            float p = -0.0F * (j - 1) * 0.5F * m;
-            float q = -0.09375F * (j - 1) * 0.5F * n;
-            poseStack.translate(o, p, q);
-        }
-
-        for (int r = 0; r < j; r++) {
-            poseStack.pushPose();
-            if (r > 0) {
-                if (bl) {
-                    float s = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float t = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float u = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    poseStack.translate(s, t, u);
-                } else {
-                    float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    float w = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    poseStack.translate(v, w, 0.0F);
-                }
-            }
-
-            this.itemRenderer.render(itemStack, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, bakedModel);
-            poseStack.popPose();
-            if (!bl) {
-                poseStack.translate(0.0F * l, 0.0F * m, 0.09375F * n);
-            }
-        }
-
-        poseStack.popPose();
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
-    }
-
     /**
      * Returns the location of an entity's texture.
      */
     public ResourceLocation getTextureLocation(ItemEntity entity) {
         return TextureAtlas.LOCATION_BLOCKS;
+    }
+
+    public void render(ItemEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        ItemStack itemStack = entity.getItem();
+        this.random.setSeed(getSeedForItemStack(itemStack));
+        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId());
+        boolean bl = bakedModel.isGui3d();
+        float f = 0.25F;
+        float g = Mth.sin((entity.getAge() + partialTicks) / 10.0F + entity.bobOffs) * 0.1F + 0.1F;
+        float h = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
+        poseStack.translate(0.0F, g + 0.25F * h, 0.0F);
+        float i = entity.getSpin(partialTicks);
+        poseStack.mulPose(Axis.YP.rotation(i));
+        renderMultipleFromCount(this.itemRenderer, poseStack, buffer, packedLight, itemStack, bakedModel, bl, this.random);
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+    }
+
+    public static int getSeedForItemStack(ItemStack stack) {
+        return stack.isEmpty() ? 187 : Item.getId(stack.getItem()) + stack.getDamageValue();
+    }
+
+    @VisibleForTesting
+    static int getRenderedAmount(int count) {
+        if (count <= 1) {
+            return 1;
+        } else if (count <= 16) {
+            return 2;
+        } else if (count <= 32) {
+            return 3;
+        } else {
+            return count <= 48 ? 4 : 5;
+        }
+    }
+
+    public static void renderMultipleFromCount(
+        ItemRenderer itemRenderer, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ItemStack item, RandomSource random, Level level
+    ) {
+        BakedModel bakedModel = itemRenderer.getModel(item, level, null, 0);
+        renderMultipleFromCount(itemRenderer, poseStack, buffer, packedLight, item, bakedModel, bakedModel.isGui3d(), random);
+    }
+
+    public static void renderMultipleFromCount(
+        ItemRenderer itemRenderer,
+        PoseStack poseStack,
+        MultiBufferSource buffer,
+        int packedLight,
+        ItemStack item,
+        BakedModel model,
+        boolean isGui3d,
+        RandomSource random
+    ) {
+        int i = getRenderedAmount(item.getCount());
+        float f = model.getTransforms().ground.scale.x();
+        float g = model.getTransforms().ground.scale.y();
+        float h = model.getTransforms().ground.scale.z();
+        if (!isGui3d) {
+            float j = -0.0F * (i - 1) * 0.5F * f;
+            float k = -0.0F * (i - 1) * 0.5F * g;
+            float l = -0.09375F * (i - 1) * 0.5F * h;
+            poseStack.translate(j, k, l);
+        }
+
+        for (int m = 0; m < i; m++) {
+            poseStack.pushPose();
+            if (m > 0) {
+                if (isGui3d) {
+                    float n = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float p = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    poseStack.translate(n, o, p);
+                } else {
+                    float q = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float r = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    poseStack.translate(q, r, 0.0F);
+                }
+            }
+
+            itemRenderer.render(item, ItemDisplayContext.GROUND, false, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, model);
+            poseStack.popPose();
+            if (!isGui3d) {
+                poseStack.translate(0.0F * f, 0.0F * g, 0.09375F * h);
+            }
+        }
     }
 }
 

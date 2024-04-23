@@ -14,8 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+import java.util.stream.Stream;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
 
@@ -24,7 +23,7 @@ public class GameTestRegistry {
     private static final Set<String> TEST_CLASS_NAMES = Sets.newHashSet();
     private static final Map<String, Consumer<ServerLevel>> BEFORE_BATCH_FUNCTIONS = Maps.newHashMap();
     private static final Map<String, Consumer<ServerLevel>> AFTER_BATCH_FUNCTIONS = Maps.newHashMap();
-    private static final Collection<TestFunction> LAST_FAILED_TESTS = Sets.newHashSet();
+    private static final Set<TestFunction> LAST_FAILED_TESTS = Sets.newHashSet();
 
     public static void register(Class<?> testClass) {
         Arrays.stream(testClass.getDeclaredMethods()).sorted(Comparator.comparing(Method::getName)).forEach(GameTestRegistry::register);
@@ -61,8 +60,8 @@ public class GameTestRegistry {
         }
     }
 
-    public static Collection<TestFunction> getTestFunctionsForClassName(String className) {
-        return TEST_FUNCTIONS.stream().filter(testFunction -> isTestFunctionPartOfClass(testFunction, className)).collect(Collectors.toList());
+    public static Stream<TestFunction> getTestFunctionsForClassName(String className) {
+        return TEST_FUNCTIONS.stream().filter(testFunction -> isTestFunctionPartOfClass(testFunction, className));
     }
 
     public static Collection<TestFunction> getAllTestFunctions() {
@@ -77,18 +76,16 @@ public class GameTestRegistry {
         return TEST_CLASS_NAMES.contains(className);
     }
 
-    @Nullable
     public static Consumer<ServerLevel> getBeforeBatchFunction(String functionName) {
-        return BEFORE_BATCH_FUNCTIONS.get(functionName);
+        return BEFORE_BATCH_FUNCTIONS.getOrDefault(functionName, serverLevel -> {});
     }
 
-    @Nullable
     public static Consumer<ServerLevel> getAfterBatchFunction(String functionName) {
-        return AFTER_BATCH_FUNCTIONS.get(functionName);
+        return AFTER_BATCH_FUNCTIONS.getOrDefault(functionName, serverLevel -> {});
     }
 
     public static Optional<TestFunction> findTestFunction(String testName) {
-        return getAllTestFunctions().stream().filter(testFunction -> testFunction.getTestName().equalsIgnoreCase(testName)).findFirst();
+        return getAllTestFunctions().stream().filter(testFunction -> testFunction.testName().equalsIgnoreCase(testName)).findFirst();
     }
 
     public static TestFunction getTestFunction(String testName) {
@@ -125,17 +122,19 @@ public class GameTestRegistry {
             gameTest.timeoutTicks(),
             gameTest.setupTicks(),
             gameTest.required(),
+            gameTest.manualOnly(),
             gameTest.requiredSuccesses(),
             gameTest.attempts(),
+            gameTest.skyAccess(),
             (Consumer<GameTestHelper>)turnMethodIntoConsumer(testMethod)
         );
     }
 
     private static Consumer<?> turnMethodIntoConsumer(Method testMethod) {
-        return args -> {
+        return object -> {
             try {
-                Object object = testMethod.getDeclaringClass().newInstance();
-                testMethod.invoke(object, args);
+                Object object2 = testMethod.getDeclaringClass().newInstance();
+                testMethod.invoke(object2, object);
             } catch (InvocationTargetException invocationTargetException) {
                 if (invocationTargetException.getCause() instanceof RuntimeException) {
                     throw (RuntimeException)invocationTargetException.getCause();
@@ -149,11 +148,11 @@ public class GameTestRegistry {
     }
 
     private static boolean isTestFunctionPartOfClass(TestFunction testFunction, String className) {
-        return testFunction.getTestName().toLowerCase().startsWith(className.toLowerCase() + ".");
+        return testFunction.testName().toLowerCase().startsWith(className.toLowerCase() + ".");
     }
 
-    public static Collection<TestFunction> getLastFailedTests() {
-        return LAST_FAILED_TESTS;
+    public static Stream<TestFunction> getLastFailedTests() {
+        return LAST_FAILED_TESTS.stream();
     }
 
     public static void rememberFailedTest(TestFunction testFunction) {

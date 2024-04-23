@@ -3,6 +3,7 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -10,14 +11,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -28,13 +28,12 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
  * LootItemFunction that sets a stack's enchantments. If {@code add} is set, will add to any already existing enchantment levels instead of replacing them (ignored for enchanted books).
  */
 public class SetEnchantmentsFunction extends LootItemConditionalFunction {
-    public static final Codec<SetEnchantmentsFunction> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<SetEnchantmentsFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(
                 instance.group(
-                    ExtraCodecs.strictOptionalField(
-                            Codec.unboundedMap(BuiltInRegistries.ENCHANTMENT.holderByNameCodec(), NumberProviders.CODEC), "enchantments", Map.of()
-                        )
+                    Codec.unboundedMap(BuiltInRegistries.ENCHANTMENT.holderByNameCodec(), NumberProviders.CODEC)
+                        .optionalFieldOf("enchantments", Map.of())
                         .forGetter(setEnchantmentsFunction -> setEnchantmentsFunction.enchantments),
                     Codec.BOOL.fieldOf("add").orElse(false).forGetter(setEnchantmentsFunction -> setEnchantmentsFunction.add)
                 )
@@ -51,7 +50,7 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<SetEnchantmentsFunction> getType() {
         return LootItemFunctions.SET_ENCHANTMENTS;
     }
 
@@ -73,30 +72,20 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Object2IntMap<Enchantment> object2IntMap = new Object2IntOpenHashMap<>();
-        this.enchantments.forEach((holder, numberProvider) -> object2IntMap.put(holder.value(), numberProvider.getInt(context)));
-        if (stack.getItem() == Items.BOOK) {
-            ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
-            object2IntMap.forEach((enchantment, integer) -> EnchantedBookItem.addEnchantment(itemStack, new EnchantmentInstance(enchantment, integer)));
-            return itemStack;
+        this.enchantments.forEach((holder, numberProvider) -> object2IntMap.put(holder.value(), Mth.clamp(numberProvider.getInt(context), 0, 255)));
+        if (stack.is(Items.BOOK)) {
+            stack = stack.transmuteCopy(Items.ENCHANTED_BOOK, stack.getCount());
+            stack.set(DataComponents.STORED_ENCHANTMENTS, stack.remove(DataComponents.ENCHANTMENTS));
         }
 
-        Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack);
-        if (this.add) {
-            object2IntMap.forEach((enchantment, integer) -> updateEnchantment(map, enchantment, Math.max(map.getOrDefault(enchantment, 0) + integer, 0)));
-        } else {
-            object2IntMap.forEach((enchantment, integer) -> updateEnchantment(map, enchantment, Math.max(integer, 0)));
-        }
-
-        EnchantmentHelper.setEnchantments(map, stack);
+        EnchantmentHelper.updateEnchantments(stack, mutable -> {
+            if (this.add) {
+                object2IntMap.forEach((enchantment, integer) -> mutable.set(enchantment, mutable.getLevel(enchantment) + integer));
+            } else {
+                object2IntMap.forEach(mutable::set);
+            }
+        });
         return stack;
-    }
-
-    private static void updateEnchantment(Map<Enchantment, Integer> existingEnchantments, Enchantment enchantment, int level) {
-        if (level == 0) {
-            existingEnchantments.remove(enchantment);
-        } else {
-            existingEnchantments.put(enchantment, level);
-        }
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetEnchantmentsFunction.Builder> {

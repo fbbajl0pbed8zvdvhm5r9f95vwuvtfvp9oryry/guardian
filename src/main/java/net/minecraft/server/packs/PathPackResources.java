@@ -28,8 +28,8 @@ public class PathPackResources extends AbstractPackResources {
     private static final Joiner PATH_JOINER = Joiner.on("/");
     private final Path root;
 
-    public PathPackResources(String name, Path root, boolean isBuiltin) {
-        super(name, isBuiltin);
+    public PathPackResources(PackLocationInfo location, Path root) {
+        super(location);
         this.root = root;
     }
 
@@ -52,12 +52,13 @@ public class PathPackResources extends AbstractPackResources {
         return getResource(location, path);
     }
 
+    @Nullable
     public static IoSupplier<InputStream> getResource(ResourceLocation location, Path path) {
-        return FileUtil.decomposePath(location.getPath()).get().map(elements -> {
+        return FileUtil.decomposePath(location.getPath()).mapOrElse(elements -> {
             Path path2 = FileUtil.resolvePath(path, (List<String>)elements);
             return returnFileIfExists(path2);
-        }, result -> {
-            LOGGER.error("Invalid path {}: {}", location, result.message());
+        }, error -> {
+            LOGGER.error("Invalid path {}: {}", location, error.message());
             return null;
         });
     }
@@ -69,10 +70,10 @@ public class PathPackResources extends AbstractPackResources {
 
     @Override
     public void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
-        FileUtil.decomposePath(path).get().ifLeft(tets -> {
+        FileUtil.decomposePath(path).ifSuccess(tets -> {
             Path pathx = this.root.resolve(packType.getDirectory()).resolve(namespace);
             listPath(namespace, pathx, (List<String>)tets, resourceOutput);
-        }).ifRight(result -> LOGGER.error("Invalid path {}: {}", path, result.message()));
+        }).ifError(error -> LOGGER.error("Invalid path {}: {}", path, error.message()));
     }
 
     public static void listPath(String namespace, Path namespacePath, List<String> decomposedPath, PackResources.ResourceOutput resourceOutput) {
@@ -122,22 +123,20 @@ public class PathPackResources extends AbstractPackResources {
 
     public static class PathResourcesSupplier implements Pack.ResourcesSupplier {
         private final Path content;
-        private final boolean isBuiltin;
 
-        public PathResourcesSupplier(Path content, boolean isBuiltin) {
+        public PathResourcesSupplier(Path content) {
             this.content = content;
-            this.isBuiltin = isBuiltin;
         }
 
         @Override
-        public PackResources openPrimary(String id) {
-            return new PathPackResources(id, this.content, this.isBuiltin);
+        public PackResources openPrimary(PackLocationInfo location) {
+            return new PathPackResources(location, this.content);
         }
 
         @Override
-        public PackResources openFull(String id, Pack.Info info) {
-            PackResources packResources = this.openPrimary(id);
-            List<String> list = info.overlays();
+        public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
+            PackResources packResources = this.openPrimary(location);
+            List<String> list = metadata.overlays();
             if (list.isEmpty()) {
                 return packResources;
             }
@@ -146,7 +145,7 @@ public class PathPackResources extends AbstractPackResources {
 
             for (String string : list) {
                 Path path = this.content.resolve(string);
-                list2.add(new PathPackResources(id, path, this.isBuiltin));
+                list2.add(new PathPackResources(location, path));
             }
 
             return new CompositePackResources(packResources, list2);

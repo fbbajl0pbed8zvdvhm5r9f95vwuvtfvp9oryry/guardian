@@ -1,9 +1,10 @@
 package net.minecraft.world.item.crafting;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 
 public interface RecipeSerializer<T extends Recipe<?>> {
     RecipeSerializer<ShapedRecipe> SHAPED_RECIPE = register("crafting_shaped", new ShapedRecipe.Serializer());
@@ -50,11 +51,9 @@ public interface RecipeSerializer<T extends Recipe<?>> {
         "crafting_decorated_pot", new SimpleCraftingRecipeSerializer<>(DecoratedPotRecipe::new)
     );
 
-    Codec<T> codec();
+    MapCodec<T> codec();
 
-    T fromNetwork(FriendlyByteBuf buffer);
-
-    void toNetwork(FriendlyByteBuf buffer, T recipe);
+    StreamCodec<RegistryFriendlyByteBuf, T> streamCodec();
 
     static <S extends RecipeSerializer<T>, T extends Recipe<?>> S register(String key, S recipeSerializer) {
         return Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, key, recipeSerializer);

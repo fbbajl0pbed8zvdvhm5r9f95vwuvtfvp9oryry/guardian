@@ -1,10 +1,10 @@
 package net.minecraft.world.level.storage.loot.providers.score;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 
 /**
  * The SerializerType for {@link ScoreboardNameProvider}.
  */
-public record LootScoreProviderType(Codec<? extends ScoreboardNameProvider> codec) {
+public record LootScoreProviderType(MapCodec<? extends ScoreboardNameProvider> codec) {
 }
 

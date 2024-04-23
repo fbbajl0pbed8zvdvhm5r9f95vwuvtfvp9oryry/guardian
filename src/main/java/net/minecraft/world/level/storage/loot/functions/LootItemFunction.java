@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.LootContextUser;
  * @see LootItemFunctions
  */
 public interface LootItemFunction extends LootContextUser, BiFunction<ItemStack, LootContext, ItemStack> {
-    LootItemFunctionType getType();
+    LootItemFunctionType<? extends LootItemFunction> getType();
 
     /**
      * Create a decorated Consumer. The resulting consumer will first apply {@code stackModification} to all stacks before passing them on to {@code originalConsumer}.

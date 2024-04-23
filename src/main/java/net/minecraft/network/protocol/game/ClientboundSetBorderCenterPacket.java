@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.border.WorldBorder;
 
 public class ClientboundSetBorderCenterPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetBorderCenterPacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetBorderCenterPacket::write, ClientboundSetBorderCenterPacket::new
+    );
     private final double newCenterX;
     private final double newCenterZ;
 
@@ -13,18 +18,19 @@ public class ClientboundSetBorderCenterPacket implements Packet<ClientGamePacket
         this.newCenterZ = worldBorder.getCenterZ();
     }
 
-    public ClientboundSetBorderCenterPacket(FriendlyByteBuf buffer) {
+    private ClientboundSetBorderCenterPacket(FriendlyByteBuf buffer) {
         this.newCenterX = buffer.readDouble();
         this.newCenterZ = buffer.readDouble();
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.newCenterX);
         buffer.writeDouble(this.newCenterZ);
+    }
+
+    @Override
+    public PacketType<ClientboundSetBorderCenterPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_BORDER_CENTER;
     }
 
     /**

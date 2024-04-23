@@ -1,11 +1,12 @@
 package net.minecraft.data.loot;
 
 import java.util.function.BiConsumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 @FunctionalInterface
 public interface LootTableSubProvider {
-    void generate(BiConsumer<ResourceLocation, LootTable.Builder> output);
+    void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator);
 }
 

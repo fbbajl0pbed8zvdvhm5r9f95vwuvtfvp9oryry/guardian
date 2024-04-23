@@ -3,7 +3,9 @@ package net.minecraft.world;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,11 +24,11 @@ public interface RandomizableContainer extends Container {
     String LOOT_TABLE_SEED_TAG = "LootTableSeed";
 
     @Nullable
-    ResourceLocation getLootTable();
+    ResourceKey<LootTable> getLootTable();
 
-    void setLootTable(@Nullable ResourceLocation lootTable);
+    void setLootTable(@Nullable ResourceKey<LootTable> lootTable);
 
-    default void setLootTable(ResourceLocation lootTable, long seed) {
+    default void setLootTable(ResourceKey<LootTable> lootTable, long seed) {
         this.setLootTable(lootTable);
         this.setLootTableSeed(seed);
     }
@@ -40,16 +42,21 @@ public interface RandomizableContainer extends Container {
     @Nullable
     Level getLevel();
 
-    static void setBlockEntityLootTable(BlockGetter level, RandomSource random, BlockPos pos, ResourceLocation lootTable) {
-        if (level.getBlockEntity(pos) instanceof RandomizableContainer randomizableContainer) {
+    static void setBlockEntityLootTable(BlockGetter level, RandomSource random, BlockPos ps, ResourceKey<LootTable> lootTable) {
+        if (level.getBlockEntity(ps) instanceof RandomizableContainer randomizableContainer) {
             randomizableContainer.setLootTable(lootTable, random.nextLong());
         }
     }
 
     default boolean tryLoadLootTable(CompoundTag tag) {
         if (tag.contains("LootTable", 8)) {
-            this.setLootTable(new ResourceLocation(tag.getString("LootTable")));
-            this.setLootTableSeed(tag.getLong("LootTableSeed"));
+            this.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(tag.getString("LootTable"))));
+            if (tag.contains("LootTableSeed", 4)) {
+                this.setLootTableSeed(tag.getLong("LootTableSeed"));
+            } else {
+                this.setLootTableSeed(0L);
+            }
+
             return true;
         } else {
             return false;
@@ -57,12 +64,12 @@ public interface RandomizableContainer extends Container {
     }
 
     default boolean trySaveLootTable(CompoundTag tag) {
-        ResourceLocation resourceLocation = this.getLootTable();
-        if (resourceLocation == null) {
+        ResourceKey<LootTable> resourceKey = this.getLootTable();
+        if (resourceKey == null) {
             return false;
         }
 
-        tag.putString("LootTable", resourceLocation.toString());
+        tag.putString("LootTable", resourceKey.location().toString());
         long l = this.getLootTableSeed();
         if (l != 0L) {
             tag.putLong("LootTableSeed", l);
@@ -74,11 +81,11 @@ public interface RandomizableContainer extends Container {
     default void unpackLootTable(@Nullable Player player) {
         Level level = this.getLevel();
         BlockPos blockPos = this.getBlockPos();
-        ResourceLocation resourceLocation = this.getLootTable();
-        if (resourceLocation != null && level != null && level.getServer() != null) {
-            LootTable lootTable = level.getServer().getLootData().getLootTable(resourceLocation);
+        ResourceKey<LootTable> resourceKey = this.getLootTable();
+        if (resourceKey != null && level != null && level.getServer() != null) {
+            LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(resourceKey);
             if (player instanceof ServerPlayer) {
-                CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, resourceLocation);
+                CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, resourceKey);
             }
 
             this.setLootTable(null);

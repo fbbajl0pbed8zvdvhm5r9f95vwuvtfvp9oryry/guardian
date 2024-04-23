@@ -4,7 +4,10 @@ import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
@@ -21,9 +24,14 @@ public record ClientboundLoginPacket(
     boolean reducedDebugInfo,
     boolean showDeathScreen,
     boolean doLimitedCrafting,
-    CommonPlayerSpawnInfo commonPlayerSpawnInfo
+    CommonPlayerSpawnInfo commonPlayerSpawnInfo,
+    boolean enforcesSecureChat
 ) implements Packet<ClientGamePacketListener> {
-    public ClientboundLoginPacket(FriendlyByteBuf buffer) {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundLoginPacket> STREAM_CODEC = Packet.codec(
+        ClientboundLoginPacket::write, ClientboundLoginPacket::new
+    );
+
+    private ClientboundLoginPacket(RegistryFriendlyByteBuf buffer) {
         this(
             buffer.readInt(),
             buffer.readBoolean(),
@@ -34,15 +42,12 @@ public record ClientboundLoginPacket(
             buffer.readBoolean(),
             buffer.readBoolean(),
             buffer.readBoolean(),
-            new CommonPlayerSpawnInfo(buffer)
+            new CommonPlayerSpawnInfo(buffer),
+            buffer.readBoolean()
         );
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeInt(this.playerId);
         buffer.writeBoolean(this.hardcore);
         buffer.writeCollection(this.levels, FriendlyByteBuf::writeResourceKey);
@@ -53,6 +58,12 @@ public record ClientboundLoginPacket(
         buffer.writeBoolean(this.showDeathScreen);
         buffer.writeBoolean(this.doLimitedCrafting);
         this.commonPlayerSpawnInfo.write(buffer);
+        buffer.writeBoolean(this.enforcesSecureChat);
+    }
+
+    @Override
+    public PacketType<ClientboundLoginPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_LOGIN;
     }
 
     /**

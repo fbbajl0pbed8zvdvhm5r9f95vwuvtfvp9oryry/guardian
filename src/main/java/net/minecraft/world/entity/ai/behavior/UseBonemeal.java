@@ -106,7 +106,7 @@ public class UseBonemeal extends Behavior<Villager> {
             }
 
             if (!itemStack.isEmpty() && BoneMealItem.growCrop(itemStack, level, blockPos)) {
-                level.levelEvent(1505, blockPos, 0);
+                level.levelEvent(1505, blockPos, 15);
                 this.cropPos = this.pickNextTarget(level, owner);
                 this.setCurrentCropAsTarget(owner);
                 this.nextWorkCycleTime = gameTime + 40L;

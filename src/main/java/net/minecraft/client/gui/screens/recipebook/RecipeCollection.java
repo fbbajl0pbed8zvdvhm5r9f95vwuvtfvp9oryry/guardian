@@ -38,7 +38,7 @@ public class RecipeCollection {
 
         for (int j = 1; j < i; j++) {
             ItemStack itemStack2 = recipes.get(j).value().getResultItem(registryAccess);
-            if (!ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
+            if (!ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
                 return false;
             }
         }

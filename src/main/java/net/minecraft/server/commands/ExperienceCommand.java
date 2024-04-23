@@ -197,7 +197,12 @@ public class ExperienceCommand {
         public final String name;
         final ToIntFunction<ServerPlayer> query;
 
-        Type(String name, BiConsumer<ServerPlayer, Integer> add, BiPredicate<ServerPlayer, Integer> set, ToIntFunction<ServerPlayer> query) {
+        Type(
+            final String name,
+            final BiConsumer<ServerPlayer, Integer> add,
+            final BiPredicate<ServerPlayer, Integer> set,
+            final ToIntFunction<ServerPlayer> query
+        ) {
             this.add = add;
             this.name = name;
             this.set = set;

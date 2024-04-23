@@ -16,7 +16,7 @@ public class SnowyVillagePools {
     public static final ResourceKey<StructureTemplatePool> START = Pools.createKey("village/snowy/town_centers");
     private static final ResourceKey<StructureTemplatePool> TERMINATORS_KEY = Pools.createKey("village/snowy/terminators");
 
-    public static void bootstrap(BootstapContext<StructureTemplatePool> context) {
+    public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
         HolderGetter<PlacedFeature> holderGetter = context.lookup(Registries.PLACED_FEATURE);
         Holder<PlacedFeature> holder = holderGetter.getOrThrow(VillagePlacements.SPRUCE_VILLAGE);
         Holder<PlacedFeature> holder2 = holderGetter.getOrThrow(VillagePlacements.PILE_SNOW_VILLAGE);

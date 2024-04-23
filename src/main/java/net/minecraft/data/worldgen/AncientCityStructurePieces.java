@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 public class AncientCityStructurePieces {
     public static final ResourceKey<StructureTemplatePool> START = Pools.createKey("ancient_city/city_center");
 
-    public static void bootstrap(BootstapContext<StructureTemplatePool> context) {
+    public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
         HolderGetter<StructureProcessorList> holderGetter = context.lookup(Registries.PROCESSOR_LIST);
         Holder<StructureProcessorList> holder = holderGetter.getOrThrow(ProcessorLists.ANCIENT_CITY_START_DEGRADATION);
         HolderGetter<StructureTemplatePool> holderGetter2 = context.lookup(Registries.TEMPLATE_POOL);

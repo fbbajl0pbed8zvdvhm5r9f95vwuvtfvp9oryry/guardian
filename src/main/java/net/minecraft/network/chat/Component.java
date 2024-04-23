@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.contents.DataSource;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.network.chat.contents.NbtContents;
@@ -237,52 +237,55 @@ public interface Component extends Message, FormattedText {
         private Serializer() {
         }
 
-        static MutableComponent deserialize(JsonElement json) {
-            return (MutableComponent)Util.getOrThrow(ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new);
+        static MutableComponent deserialize(JsonElement json, HolderLookup.Provider provider) {
+            return (MutableComponent)ComponentSerialization.CODEC
+                .parse(provider.createSerializationContext(JsonOps.INSTANCE), json)
+                .getOrThrow(JsonParseException::new);
         }
 
-        static JsonElement serialize(Component input) {
-            return Util.getOrThrow(ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, input), JsonParseException::new);
+        static JsonElement serialize(Component component, HolderLookup.Provider provider) {
+            return ComponentSerialization.CODEC
+                .encodeStart(provider.createSerializationContext(JsonOps.INSTANCE), component)
+                .getOrThrow(JsonParseException::new);
         }
 
-        /**
-         * Serializes a component into JSON.
-         */
-        public static String toJson(Component component) {
-            return GSON.toJson(serialize(component));
-        }
-
-        public static JsonElement toJsonTree(Component component) {
-            return serialize(component);
+        public static String toJson(Component component, HolderLookup.Provider registries) {
+            return GSON.toJson(serialize(component, registries));
         }
 
         @Nullable
-        public static MutableComponent fromJson(String json) {
+        public static MutableComponent fromJson(String json, HolderLookup.Provider registries) {
             JsonElement jsonElement = JsonParser.parseString(json);
-            return jsonElement == null ? null : deserialize(jsonElement);
+            return jsonElement == null ? null : deserialize(jsonElement, registries);
         }
 
         @Nullable
-        public static MutableComponent fromJson(@Nullable JsonElement json) {
-            return json == null ? null : deserialize(json);
+        public static MutableComponent fromJson(@Nullable JsonElement json, HolderLookup.Provider registries) {
+            return json == null ? null : deserialize(json, registries);
         }
 
         @Nullable
-        public static MutableComponent fromJsonLenient(String json) {
+        public static MutableComponent fromJsonLenient(String json, HolderLookup.Provider registries) {
             JsonReader jsonReader = new JsonReader(new StringReader(json));
             jsonReader.setLenient(true);
             JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-            return jsonElement == null ? null : deserialize(jsonElement);
+            return jsonElement == null ? null : deserialize(jsonElement, registries);
         }
     }
 
     class SerializerAdapter implements JsonDeserializer<MutableComponent>, JsonSerializer<Component> {
+        private final HolderLookup.Provider registries;
+
+        public SerializerAdapter(HolderLookup.Provider registries) {
+            this.registries = registries;
+        }
+
         public MutableComponent deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            return Component.Serializer.deserialize(json);
+            return Component.Serializer.deserialize(json, this.registries);
         }
 
         public JsonElement serialize(Component src, Type typeOfSrc, JsonSerializationContext context) {
-            return Component.Serializer.serialize(src);
+            return Component.Serializer.serialize(src, this.registries);
         }
     }
 }

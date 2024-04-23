@@ -17,7 +17,7 @@ public enum CloudStatus implements OptionEnum, StringRepresentable {
     private final String legacyName;
     private final String key;
 
-    CloudStatus(int id, String legacyName, String key) {
+    CloudStatus(final int id, final String legacyName, final String key) {
         this.id = id;
         this.legacyName = legacyName;
         this.key = key;

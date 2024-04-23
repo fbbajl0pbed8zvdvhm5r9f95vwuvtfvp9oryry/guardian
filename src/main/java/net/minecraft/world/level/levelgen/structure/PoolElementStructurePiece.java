@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -55,7 +54,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.structureTemplateManager = context.structureTemplateManager();
         this.position = new BlockPos(tag.getInt("PosX"), tag.getInt("PosY"), tag.getInt("PosZ"));
         this.groundLevelDelta = tag.getInt("ground_level_delta");
-        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, context.registryAccess());
+        DynamicOps<Tag> dynamicOps = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.element = StructurePoolElement.CODEC
             .parse(dynamicOps, tag.getCompound("pool_element"))
             .resultOrPartial(LOGGER::error)
@@ -73,7 +72,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         tag.putInt("PosY", this.position.getY());
         tag.putInt("PosZ", this.position.getZ());
         tag.putInt("ground_level_delta", this.groundLevelDelta);
-        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, context.registryAccess());
+        DynamicOps<Tag> dynamicOps = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         StructurePoolElement.CODEC
             .encodeStart(dynamicOps, this.element)
             .resultOrPartial(LOGGER::error)

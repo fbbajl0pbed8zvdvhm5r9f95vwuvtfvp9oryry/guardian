@@ -3,7 +3,7 @@ package net.minecraft.world.entity.vehicle;
 import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -16,11 +16,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 public abstract class AbstractMinecartContainer extends AbstractMinecart implements ContainerEntity {
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(36, ItemStack.EMPTY);
     @Nullable
-    private ResourceLocation lootTable;
+    private ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
 
     protected AbstractMinecartContainer(EntityType<?> entityType, Level level) {
@@ -101,7 +102,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        this.addChestVehicleSaveData(compound);
+        this.addChestVehicleSaveData(compound, this.registryAccess());
     }
 
     /**
@@ -110,7 +111,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.readChestVehicleSaveData(compound);
+        this.readChestVehicleSaveData(compound, this.registryAccess());
     }
 
     @Override
@@ -138,9 +139,9 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         this.clearChestVehicleContent();
     }
 
-    public void setLootTable(ResourceLocation lootTable, long lootTableSeed) {
+    public void setLootTable(ResourceKey<LootTable> lootTable, long seed) {
         this.lootTable = lootTable;
-        this.lootTableSeed = lootTableSeed;
+        this.lootTableSeed = seed;
     }
 
     @Nullable
@@ -158,12 +159,12 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
 
     @Nullable
     @Override
-    public ResourceLocation getLootTable() {
+    public ResourceKey<LootTable> getLootTable() {
         return this.lootTable;
     }
 
     @Override
-    public void setLootTable(@Nullable ResourceLocation lootTable) {
+    public void setLootTable(@Nullable ResourceKey<LootTable> lootTable) {
         this.lootTable = lootTable;
     }
 

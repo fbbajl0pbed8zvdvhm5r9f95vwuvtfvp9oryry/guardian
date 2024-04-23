@@ -1,11 +1,17 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.TickRateManager;
 
 public record ClientboundTickingStepPacket(int tickSteps) implements Packet<ClientGamePacketListener> {
-    public ClientboundTickingStepPacket(FriendlyByteBuf buffer) {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundTickingStepPacket> STREAM_CODEC = Packet.codec(
+        ClientboundTickingStepPacket::write, ClientboundTickingStepPacket::new
+    );
+
+    private ClientboundTickingStepPacket(FriendlyByteBuf buffer) {
         this(buffer.readVarInt());
     }
 
@@ -13,12 +19,13 @@ public record ClientboundTickingStepPacket(int tickSteps) implements Packet<Clie
         return new ClientboundTickingStepPacket(tickRateManager.frozenTicksToRun());
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.tickSteps);
+    }
+
+    @Override
+    public PacketType<ClientboundTickingStepPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_TICKING_STEP;
     }
 
     /**

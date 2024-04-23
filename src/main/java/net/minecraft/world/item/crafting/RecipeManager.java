@@ -1,18 +1,18 @@
 package net.minecraft.world.item.crafting;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-import com.google.common.collect.ImmutableMap.Builder;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.ImmutableMultimap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -21,12 +21,12 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -36,34 +36,38 @@ import org.slf4j.Logger;
 public class RecipeManager extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private Map<RecipeType<?>, Map<ResourceLocation, RecipeHolder<?>>> recipes = ImmutableMap.of();
+    private final HolderLookup.Provider registries;
+    private Multimap<RecipeType<?>, RecipeHolder<?>> byType = ImmutableMultimap.of();
     private Map<ResourceLocation, RecipeHolder<?>> byName = ImmutableMap.of();
     private boolean hasErrors;
 
-    public RecipeManager() {
+    public RecipeManager(HolderLookup.Provider registries) {
         super(GSON, "recipes");
+        this.registries = registries;
     }
 
     protected void apply(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler) {
         this.hasErrors = false;
-        Map<RecipeType<?>, Builder<ResourceLocation, RecipeHolder<?>>> map = Maps.newHashMap();
-        Builder<ResourceLocation, RecipeHolder<?>> builder = ImmutableMap.builder();
+        Builder<RecipeType<?>, RecipeHolder<?>> builder = ImmutableMultimap.builder();
+        com.google.common.collect.ImmutableMap.Builder<ResourceLocation, RecipeHolder<?>> builder2 = ImmutableMap.builder();
+        RegistryOps<JsonElement> registryOps = this.registries.createSerializationContext(JsonOps.INSTANCE);
 
         for (Entry<ResourceLocation, JsonElement> entry : object.entrySet()) {
             ResourceLocation resourceLocation = entry.getKey();
 
             try {
-                RecipeHolder<?> recipeHolder = fromJson(resourceLocation, GsonHelper.convertToJsonObject(entry.getValue(), "top element"));
-                map.computeIfAbsent(recipeHolder.value().getType(), type -> ImmutableMap.builder()).put(resourceLocation, recipeHolder);
-                builder.put(resourceLocation, recipeHolder);
+                Recipe<?> recipe = Recipe.CODEC.parse(registryOps, entry.getValue()).getOrThrow(JsonParseException::new);
+                RecipeHolder<?> recipeHolder = new RecipeHolder<>(resourceLocation, recipe);
+                builder.put(recipe.getType(), recipeHolder);
+                builder2.put(resourceLocation, recipeHolder);
             } catch (JsonParseException | IllegalArgumentException runtimeException) {
                 LOGGER.error("Parsing error loading recipe {}", resourceLocation, runtimeException);
             }
         }
 
-        this.recipes = map.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entryx -> ((Builder)entryx.getValue()).build()));
-        this.byName = builder.build();
-        LOGGER.info("Loaded {} recipes", map.size());
+        this.byType = builder.build();
+        this.byName = builder2.build();
+        LOGGER.info("Loaded {} recipes", this.byType.size());
     }
 
     public boolean hadErrorsLoading() {
@@ -71,42 +75,36 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public <C extends Container, T extends Recipe<C>> Optional<RecipeHolder<T>> getRecipeFor(RecipeType<T> recipeType, C inventory, Level level) {
-        return this.byType(recipeType).values().stream().filter(recipeHolder -> recipeHolder.value().matches(inventory, level)).findFirst();
+        return this.byType(recipeType).stream().filter(recipeHolder -> recipeHolder.value().matches(inventory, level)).findFirst();
     }
 
-    public <C extends Container, T extends Recipe<C>> Optional<Pair<ResourceLocation, RecipeHolder<T>>> getRecipeFor(
+    public <C extends Container, T extends Recipe<C>> Optional<RecipeHolder<T>> getRecipeFor(
         RecipeType<T> recipeType, C inventory, Level level, @Nullable ResourceLocation lastRecipe
     ) {
-        Map<ResourceLocation, RecipeHolder<T>> map = this.byType(recipeType);
         if (lastRecipe != null) {
-            RecipeHolder<T> recipeHolder = map.get(lastRecipe);
+            RecipeHolder<T> recipeHolder = this.byKeyTyped(recipeType, lastRecipe);
             if (recipeHolder != null && recipeHolder.value().matches(inventory, level)) {
-                return Optional.of(Pair.of(lastRecipe, recipeHolder));
+                return Optional.of(recipeHolder);
             }
         }
 
-        return map.entrySet()
-            .stream()
-            .filter(entry -> entry.getValue().value().matches(inventory, level))
-            .findFirst()
-            .map(entry -> Pair.of(entry.getKey(), entry.getValue()));
+        return this.byType(recipeType).stream().filter(recipeHolderx -> recipeHolderx.value().matches(inventory, level)).findFirst();
     }
 
     public <C extends Container, T extends Recipe<C>> List<RecipeHolder<T>> getAllRecipesFor(RecipeType<T> recipeType) {
-        return List.copyOf(this.byType(recipeType).values());
+        return List.copyOf(this.byType(recipeType));
     }
 
     public <C extends Container, T extends Recipe<C>> List<RecipeHolder<T>> getRecipesFor(RecipeType<T> recipeType, C inventory, Level level) {
         return this.byType(recipeType)
-            .values()
             .stream()
             .filter(recipeHolder -> recipeHolder.value().matches(inventory, level))
             .sorted(Comparator.comparing(recipeHolder -> recipeHolder.value().getResultItem(level.registryAccess()).getDescriptionId()))
             .collect(Collectors.toList());
     }
 
-    private <C extends Container, T extends Recipe<C>> Map<ResourceLocation, RecipeHolder<T>> byType(RecipeType<T> recipeType) {
-        return (Map<ResourceLocation, RecipeHolder<T>>)this.recipes.getOrDefault(recipeType, Collections.emptyMap());
+    private <C extends Container, T extends Recipe<C>> Collection<RecipeHolder<T>> byType(RecipeType<T> type) {
+        return (Collection<RecipeHolder<T>>)this.byType.get(type);
     }
 
     public <C extends Container, T extends Recipe<C>> NonNullList<ItemStack> getRemainingItemsFor(RecipeType<T> recipeType, C inventory, Level level) {
@@ -128,34 +126,43 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         return Optional.ofNullable(this.byName.get(recipeId));
     }
 
+    @Nullable
+    private <T extends Recipe<?>> RecipeHolder<T> byKeyTyped(RecipeType<T> type, ResourceLocation name) {
+        RecipeHolder<?> recipeHolder = this.byName.get(name);
+        return (RecipeHolder<T>)(recipeHolder != null && recipeHolder.value().getType().equals(type) ? recipeHolder : null);
+    }
+
+    public Collection<RecipeHolder<?>> getOrderedRecipes() {
+        return this.byType.values();
+    }
+
     public Collection<RecipeHolder<?>> getRecipes() {
-        return this.recipes.values().stream().flatMap(map -> map.values().stream()).collect(Collectors.toSet());
+        return this.byName.values();
     }
 
     public Stream<ResourceLocation> getRecipeIds() {
-        return this.recipes.values().stream().flatMap(map -> map.keySet().stream());
+        return this.byName.keySet().stream();
     }
 
-    protected static RecipeHolder<?> fromJson(ResourceLocation recipeId, JsonObject json) {
-        Recipe<?> recipe = Util.getOrThrow(Recipe.CODEC.parse(JsonOps.INSTANCE, json), JsonParseException::new);
+    @VisibleForTesting
+    protected static RecipeHolder<?> fromJson(ResourceLocation recipeId, JsonObject json, HolderLookup.Provider registries) {
+        Recipe<?> recipe = Recipe.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), json).getOrThrow(JsonParseException::new);
         return new RecipeHolder<>(recipeId, recipe);
     }
 
     public void replaceRecipes(Iterable<RecipeHolder<?>> recipes) {
         this.hasErrors = false;
-        Map<RecipeType<?>, Map<ResourceLocation, RecipeHolder<?>>> map = Maps.newHashMap();
-        Builder<ResourceLocation, RecipeHolder<?>> builder = ImmutableMap.builder();
-        recipes.forEach(recipeHolder -> {
-            Map<ResourceLocation, RecipeHolder<?>> map2 = map.computeIfAbsent(recipeHolder.value().getType(), recipeType -> Maps.newHashMap());
-            ResourceLocation resourceLocation = recipeHolder.id();
-            RecipeHolder<?> recipeHolder2 = map2.put(resourceLocation, (RecipeHolder<?>)recipeHolder);
-            builder.put(resourceLocation, (RecipeHolder<?>)recipeHolder);
-            if (recipeHolder2 != null) {
-                throw new IllegalStateException("Duplicate recipe ignored with ID " + resourceLocation);
-            }
-        });
-        this.recipes = ImmutableMap.copyOf(map);
-        this.byName = builder.build();
+        Builder<RecipeType<?>, RecipeHolder<?>> builder = ImmutableMultimap.builder();
+        com.google.common.collect.ImmutableMap.Builder<ResourceLocation, RecipeHolder<?>> builder2 = ImmutableMap.builder();
+
+        for (RecipeHolder<?> recipeHolder : recipes) {
+            RecipeType<?> recipeType = recipeHolder.value().getType();
+            builder.put(recipeType, recipeHolder);
+            builder2.put(recipeHolder.id(), recipeHolder);
+        }
+
+        this.byType = builder.build();
+        this.byName = builder2.build();
     }
 
     public static <C extends Container, T extends Recipe<C>> RecipeManager.CachedCheck<C, T> createCheck(final RecipeType<T> recipeType) {
@@ -166,11 +173,11 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
             @Override
             public Optional<RecipeHolder<T>> getRecipeFor(C container, Level level) {
                 RecipeManager recipeManager = level.getRecipeManager();
-                Optional<Pair<ResourceLocation, RecipeHolder<T>>> optional = recipeManager.getRecipeFor(recipeType, container, level, this.lastRecipe);
+                Optional<RecipeHolder<T>> optional = recipeManager.getRecipeFor(recipeType, container, level, this.lastRecipe);
                 if (optional.isPresent()) {
-                    Pair<ResourceLocation, RecipeHolder<T>> pair = optional.get();
-                    this.lastRecipe = pair.getFirst();
-                    return Optional.of(pair.getSecond());
+                    RecipeHolder<T> recipeHolder = optional.get();
+                    this.lastRecipe = recipeHolder.id();
+                    return Optional.of(recipeHolder);
                 } else {
                     return Optional.empty();
                 }

@@ -4,15 +4,14 @@ import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.BrewingStandMenu;
 import net.minecraft.world.inventory.ContainerData;
@@ -45,14 +44,11 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     protected final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
-            switch (index) {
-                case 0:
-                    return BrewingStandBlockEntity.this.brewTime;
-                case 1:
-                    return BrewingStandBlockEntity.this.fuel;
-                default:
-                    return 0;
-            }
+            return switch (index) {
+                case 0 -> BrewingStandBlockEntity.this.brewTime;
+                case 1 -> BrewingStandBlockEntity.this.fuel;
+                default -> 0;
+            };
         }
 
         @Override
@@ -90,14 +86,13 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    public boolean isEmpty() {
-        for (ItemStack itemStack : this.items) {
-            if (!itemStack.isEmpty()) {
-                return false;
-            }
-        }
+    protected NonNullList<ItemStack> getItems() {
+        return this.items;
+    }
 
-        return true;
+    @Override
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, BrewingStandBlockEntity blockEntity) {
@@ -108,7 +103,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
             setChanged(level, pos, state);
         }
 
-        boolean bl = isBrewable(blockEntity.items);
+        boolean bl = isBrewable(level.potionBrewing(), blockEntity.items);
         boolean bl2 = blockEntity.brewTime > 0;
         ItemStack itemStack2 = blockEntity.items.get(3);
         if (bl2) {
@@ -159,19 +154,19 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return bls;
     }
 
-    private static boolean isBrewable(NonNullList<ItemStack> items) {
+    private static boolean isBrewable(PotionBrewing potionBrewing, NonNullList<ItemStack> items) {
         ItemStack itemStack = items.get(3);
         if (itemStack.isEmpty()) {
             return false;
         }
 
-        if (!PotionBrewing.isIngredient(itemStack)) {
+        if (!potionBrewing.isIngredient(itemStack)) {
             return false;
         }
 
         for (int i = 0; i < 3; i++) {
             ItemStack itemStack2 = items.get(i);
-            if (!itemStack2.isEmpty() && PotionBrewing.hasMix(itemStack2, itemStack)) {
+            if (!itemStack2.isEmpty() && potionBrewing.hasMix(itemStack2, itemStack)) {
                 return true;
             }
         }
@@ -181,9 +176,10 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
 
     private static void doBrew(Level level, BlockPos pos, NonNullList<ItemStack> items) {
         ItemStack itemStack = items.get(3);
+        PotionBrewing potionBrewing = level.potionBrewing();
 
         for (int i = 0; i < 3; i++) {
-            items.set(i, PotionBrewing.mix(itemStack, items.get(i)));
+            items.set(i, potionBrewing.mix(itemStack, items.get(i)));
         }
 
         itemStack.shrink(1);
@@ -201,62 +197,20 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, this.items);
+        ContainerHelper.loadAllItems(tag, this.items, registries);
         this.brewTime = tag.getShort("BrewTime");
         this.fuel = tag.getByte("Fuel");
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putShort("BrewTime", (short)this.brewTime);
-        ContainerHelper.saveAllItems(tag, this.items);
+        ContainerHelper.saveAllItems(tag, this.items, registries);
         tag.putByte("Fuel", (byte)this.fuel);
-    }
-
-    /**
-     * Returns the stack in the given slot.
-     */
-    @Override
-    public ItemStack getItem(int index) {
-        return index >= 0 && index < this.items.size() ? this.items.get(index) : ItemStack.EMPTY;
-    }
-
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
-    @Override
-    public ItemStack removeItem(int index, int count) {
-        return ContainerHelper.removeItem(this.items, index, count);
-    }
-
-    /**
-     * Removes a stack from the given slot and returns it.
-     */
-    @Override
-    public ItemStack removeItemNoUpdate(int index) {
-        return ContainerHelper.takeItem(this.items, index);
-    }
-
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
-    @Override
-    public void setItem(int index, ItemStack stack) {
-        if (index >= 0 && index < this.items.size()) {
-            this.items.set(index, stack);
-        }
-    }
-
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
-    @Override
-    public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
     }
 
     /**
@@ -265,7 +219,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
         if (index == 3) {
-            return PotionBrewing.isIngredient(stack);
+            PotionBrewing potionBrewing = this.level != null ? this.level.potionBrewing() : PotionBrewing.EMPTY;
+            return potionBrewing.isIngredient(stack);
         } else {
             return index == 4
                 ? stack.is(Items.BLAZE_POWDER)
@@ -297,11 +252,6 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
         return index == 3 ? stack.is(Items.GLASS_BOTTLE) : true;
-    }
-
-    @Override
-    public void clearContent() {
-        this.items.clear();
     }
 
     @Override

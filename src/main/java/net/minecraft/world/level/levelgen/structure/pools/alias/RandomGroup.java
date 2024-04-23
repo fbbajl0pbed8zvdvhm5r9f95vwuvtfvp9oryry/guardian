@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.pools.alias;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -11,7 +12,7 @@ import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 record RandomGroup(SimpleWeightedRandomList<List<PoolAliasBinding>> groups) implements PoolAliasBinding {
-    static Codec<RandomGroup> CODEC = RecordCodecBuilder.create(
+    static MapCodec<RandomGroup> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(SimpleWeightedRandomList.wrappedCodec(Codec.list(PoolAliasBinding.CODEC)).fieldOf("groups").forGetter(RandomGroup::groups))
             .apply(instance, RandomGroup::new)
     );
@@ -20,16 +21,16 @@ record RandomGroup(SimpleWeightedRandomList<List<PoolAliasBinding>> groups) impl
     public void forEachResolved(RandomSource random, BiConsumer<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> stucturePoolKey) {
         this.groups
             .getRandom(random)
-            .ifPresent(wrapper -> wrapper.getData().forEach(poolAliasBinding -> poolAliasBinding.forEachResolved(random, stucturePoolKey)));
+            .ifPresent(wrapper -> wrapper.data().forEach(poolAliasBinding -> poolAliasBinding.forEachResolved(random, stucturePoolKey)));
     }
 
     @Override
     public Stream<ResourceKey<StructureTemplatePool>> allTargets() {
-        return this.groups.unwrap().stream().flatMap(wrapper -> wrapper.getData().stream()).flatMap(PoolAliasBinding::allTargets);
+        return this.groups.unwrap().stream().flatMap(wrapper -> wrapper.data().stream()).flatMap(PoolAliasBinding::allTargets);
     }
 
     @Override
-    public Codec<RandomGroup> codec() {
+    public MapCodec<RandomGroup> codec() {
         return CODEC;
     }
 }

@@ -55,8 +55,7 @@ public abstract class DisplayRenderer<T extends Display, S> extends EntityRender
                 poseStack.pushPose();
                 poseStack.mulPose(this.calculateOrientation(renderState, entity, partialTick, new Quaternionf()));
                 Transformation transformation = renderState.transformation().get(f);
-                poseStack.mulPoseMatrix(transformation.getMatrix());
-                poseStack.last().normal().rotate(transformation.getLeftRotation()).rotate(transformation.getRightRotation());
+                poseStack.mulPose(transformation.getMatrix());
                 this.renderInner(entity, object, poseStack, buffer, j, f);
                 poseStack.popPose();
             }

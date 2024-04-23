@@ -6,6 +6,7 @@ import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -86,9 +88,9 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ID_TYPE_VARIANT, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ID_TYPE_VARIANT, 0);
     }
 
     @Override
@@ -141,8 +143,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
     @Override
     public void saveToBucketTag(ItemStack stack) {
         super.saveToBucketTag(stack);
-        CompoundTag compoundTag = stack.getOrCreateTag();
-        compoundTag.putInt("BucketVariantTag", this.getPackedVariant());
+        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, stack, compoundTag -> compoundTag.putInt("BucketVariantTag", this.getPackedVariant()));
     }
 
     @Override
@@ -170,24 +171,27 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
         return SoundEvents.TROPICAL_FISH_FLOP;
     }
 
+    @Override
+    public void loadFromBucketTag(CompoundTag tag) {
+        super.loadFromBucketTag(tag);
+        if (tag.contains("BucketVariantTag", 3)) {
+            this.setPackedVariant(tag.getInt("BucketVariantTag"));
+        }
+    }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-        if (reason == MobSpawnType.BUCKET && dataTag != null && dataTag.contains("BucketVariantTag", 3)) {
-            this.setPackedVariant(dataTag.getInt("BucketVariantTag"));
-            return spawnData;
-        }
-
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         RandomSource randomSource = level.getRandom();
         TropicalFish.Variant variant;
-        if (spawnData instanceof TropicalFish.TropicalFishGroupData tropicalFishGroupData) {
+        if (spawnGroupData instanceof TropicalFish.TropicalFishGroupData tropicalFishGroupData) {
             variant = tropicalFishGroupData.variant;
         } else if (randomSource.nextFloat() < 0.9) {
             variant = Util.getRandom(COMMON_VARIANTS, randomSource);
-            spawnData = new TropicalFish.TropicalFishGroupData(this, variant);
+            spawnGroupData = new TropicalFish.TropicalFishGroupData(this, variant);
         } else {
             this.isSchool = false;
             TropicalFish.Pattern[] patterns = TropicalFish.Pattern.values();
@@ -199,7 +203,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
         }
 
         this.setPackedVariant(variant.getPackedId());
-        return spawnData;
+        return spawnGroupData;
     }
 
     public static boolean checkTropicalFishSpawnRules(
@@ -219,7 +223,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
 
         final int id;
 
-        Base(int id) {
+        Base(final int id) {
             this.id = id;
         }
     }
@@ -245,7 +249,7 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
         private final TropicalFish.Base base;
         private final int packedId;
 
-        Pattern(String name, TropicalFish.Base base, int id) {
+        Pattern(final String name, final TropicalFish.Base base, final int id) {
             this.name = name;
             this.base = base;
             this.packedId = base.id | id << 8;
@@ -284,6 +288,12 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
     }
 
     public record Variant(TropicalFish.Pattern pattern, DyeColor baseColor, DyeColor patternColor) {
+        public static final Codec<TropicalFish.Variant> CODEC = Codec.INT.xmap(TropicalFish.Variant::new, TropicalFish.Variant::getPackedId);
+
+        public Variant(int id) {
+            this(TropicalFish.getPattern(id), TropicalFish.getBaseColor(id), TropicalFish.getPatternColor(id));
+        }
+
         public int getPackedId() {
             return TropicalFish.packVariant(this.pattern, this.baseColor, this.patternColor);
         }

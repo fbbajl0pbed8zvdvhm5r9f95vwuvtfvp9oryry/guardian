@@ -1,10 +1,6 @@
 package net.minecraft.world.entity.animal;
 
-import com.google.common.collect.ImmutableList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +15,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Crackiness;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -61,7 +58,6 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
 
     public IronGolem(EntityType<? extends IronGolem> entityType, Level level) {
         super(entityType, level);
-        this.setMaxUpStep(1.0F);
     }
 
     @Override
@@ -82,9 +78,9 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_FLAGS_ID, (byte)0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FLAGS_ID, (byte)0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -92,7 +88,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
             .add(Attributes.MAX_HEALTH, 100.0)
             .add(Attributes.MOVEMENT_SPEED, 0.25)
             .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
-            .add(Attributes.ATTACK_DAMAGE, 15.0);
+            .add(Attributes.ATTACK_DAMAGE, 15.0)
+            .add(Attributes.STEP_HEIGHT, 1.0);
     }
 
     /**
@@ -215,17 +212,17 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        IronGolem.Crackiness crackiness = this.getCrackiness();
+        Crackiness.Level level = this.getCrackiness();
         boolean bl = super.hurt(source, amount);
-        if (bl && this.getCrackiness() != crackiness) {
+        if (bl && this.getCrackiness() != level) {
             this.playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1.0F, 1.0F);
         }
 
         return bl;
     }
 
-    public IronGolem.Crackiness getCrackiness() {
-        return IronGolem.Crackiness.byFraction(this.getHealth() / this.getMaxHealth());
+    public Crackiness.Level getCrackiness() {
+        return Crackiness.GOLEM.byFraction(this.getHealth() / this.getMaxHealth());
     }
 
     /**
@@ -284,10 +281,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
 
         float g = 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
         this.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, g);
-        if (!player.getAbilities().instabuild) {
-            itemStack.shrink(1);
-        }
-
+        itemStack.consume(1, player);
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
@@ -345,32 +339,6 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.875F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
-    }
-
-    public enum Crackiness {
-        NONE(1.0F),
-        LOW(0.75F),
-        MEDIUM(0.5F),
-        HIGH(0.25F);
-
-        private static final List<IronGolem.Crackiness> BY_DAMAGE = Stream.of(values())
-            .sorted(Comparator.comparingDouble(crack -> crack.fraction))
-            .collect(ImmutableList.toImmutableList());
-        private final float fraction;
-
-        Crackiness(float fraction) {
-            this.fraction = fraction;
-        }
-
-        public static IronGolem.Crackiness byFraction(float fraction) {
-            for (IronGolem.Crackiness crackiness : BY_DAMAGE) {
-                if (fraction < crackiness.fraction) {
-                    return crackiness;
-                }
-            }
-
-            return NONE;
-        }
     }
 }
 

@@ -46,11 +46,11 @@ public class TimeArgument implements ArgumentType<Integer> {
         String string = reader.readUnquotedString();
         int i = UNITS.getOrDefault(string, 0);
         if (i == 0) {
-            throw ERROR_INVALID_UNIT.create();
+            throw ERROR_INVALID_UNIT.createWithContext(reader);
         } else {
             int j = Math.round(f * i);
             if (j < this.minimum) {
-                throw ERROR_TICK_COUNT_TOO_LOW.create(j, this.minimum);
+                throw ERROR_TICK_COUNT_TOO_LOW.createWithContext(reader, j, this.minimum);
             } else {
                 return j;
             }
@@ -103,7 +103,7 @@ public class TimeArgument implements ArgumentType<Integer> {
         public final class Template implements ArgumentTypeInfo.Template<TimeArgument> {
             final int min;
 
-            Template(int min) {
+            Template(final int min) {
                 this.min = min;
             }
 

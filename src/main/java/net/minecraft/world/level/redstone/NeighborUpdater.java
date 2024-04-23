@@ -40,7 +40,7 @@ public interface NeighborUpdater {
 
     static void executeUpdate(Level level, BlockState state, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         try {
-            state.neighborChanged(level, pos, neighborBlock, neighborPos, movedByPiston);
+            state.handleNeighborChanged(level, pos, neighborBlock, neighborPos, movedByPiston);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while updating neighbours");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");

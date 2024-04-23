@@ -2,9 +2,14 @@ package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundLevelEventPacket> STREAM_CODEC = Packet.codec(
+        ClientboundLevelEventPacket::write, ClientboundLevelEventPacket::new
+    );
     private final int type;
     private final BlockPos pos;
     /**
@@ -23,7 +28,7 @@ public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListe
         this.globalEvent = globalEvent;
     }
 
-    public ClientboundLevelEventPacket(FriendlyByteBuf buffer) {
+    private ClientboundLevelEventPacket(FriendlyByteBuf buffer) {
         this.type = buffer.readInt();
         this.pos = buffer.readBlockPos();
         this.data = buffer.readInt();
@@ -33,12 +38,16 @@ public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListe
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.type);
         buffer.writeBlockPos(this.pos);
         buffer.writeInt(this.data);
         buffer.writeBoolean(this.globalEvent);
+    }
+
+    @Override
+    public PacketType<ClientboundLevelEventPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_LEVEL_EVENT;
     }
 
     /**

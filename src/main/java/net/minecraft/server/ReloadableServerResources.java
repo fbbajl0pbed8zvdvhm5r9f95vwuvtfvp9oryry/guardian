@@ -3,12 +3,16 @@ package net.minecraft.server;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
@@ -21,27 +25,30 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.loot.LootDataManager;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import org.slf4j.Logger;
 
 public class ReloadableServerResources {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final CompletableFuture<Unit> DATA_RELOAD_INITIAL_TASK = CompletableFuture.completedFuture(Unit.INSTANCE);
-    private final CommandBuildContext.Configurable commandBuildContext;
+    private final ReloadableServerRegistries.Holder fullRegistryHolder;
+    private final ReloadableServerResources.ConfigurableRegistryLookup registryLookup;
     private final Commands commands;
-    private final RecipeManager recipes = new RecipeManager();
+    private final RecipeManager recipes;
     private final TagManager tagManager;
-    private final LootDataManager lootData = new LootDataManager();
-    private final ServerAdvancementManager advancements = new ServerAdvancementManager(this.lootData);
+    private final ServerAdvancementManager advancements;
     private final ServerFunctionLibrary functionLibrary;
 
-    public ReloadableServerResources(
+    private ReloadableServerResources(
         RegistryAccess.Frozen registryAccess, FeatureFlagSet enabledFeatures, Commands.CommandSelection commandSelection, int functionCompilationLevel
     ) {
+        this.fullRegistryHolder = new ReloadableServerRegistries.Holder(registryAccess);
+        this.registryLookup = new ReloadableServerResources.ConfigurableRegistryLookup(registryAccess);
+        this.registryLookup.missingTagAccessPolicy(ReloadableServerResources.MissingTagAccessPolicy.CREATE_NEW);
+        this.recipes = new RecipeManager(this.registryLookup);
         this.tagManager = new TagManager(registryAccess);
-        this.commandBuildContext = CommandBuildContext.configurable(registryAccess, enabledFeatures);
-        this.commands = new Commands(commandSelection, this.commandBuildContext);
-        this.commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.CREATE_NEW);
+        this.commands = new Commands(commandSelection, CommandBuildContext.simple(this.registryLookup, enabledFeatures));
+        this.advancements = new ServerAdvancementManager(this.registryLookup);
         this.functionLibrary = new ServerFunctionLibrary(functionCompilationLevel, this.commands.getDispatcher());
     }
 
@@ -49,8 +56,8 @@ public class ReloadableServerResources {
         return this.functionLibrary;
     }
 
-    public LootDataManager getLootData() {
-        return this.lootData;
+    public ReloadableServerRegistries.Holder fullRegistries() {
+        return this.fullRegistryHolder;
     }
 
     public RecipeManager getRecipeManager() {
@@ -66,33 +73,45 @@ public class ReloadableServerResources {
     }
 
     public List<PreparableReloadListener> listeners() {
-        return List.of(this.tagManager, this.lootData, this.recipes, this.functionLibrary, this.advancements);
+        return List.of(this.tagManager, this.recipes, this.functionLibrary, this.advancements);
     }
 
     public static CompletableFuture<ReloadableServerResources> loadResources(
         ResourceManager resourceManager,
-        RegistryAccess.Frozen registryAccess,
+        LayeredRegistryAccess<RegistryLayer> registries,
         FeatureFlagSet enabledFeatures,
         Commands.CommandSelection commandSelection,
         int functionCompilationLevel,
         Executor backgroundExecutor,
         Executor gameExecutor
     ) {
-        ReloadableServerResources reloadableServerResources = new ReloadableServerResources(
-            registryAccess, enabledFeatures, commandSelection, functionCompilationLevel
-        );
-        return SimpleReloadInstance.create(
-                resourceManager, reloadableServerResources.listeners(), backgroundExecutor, gameExecutor, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled()
-            )
-            .done()
-            .whenComplete(
-                (object, exception) -> reloadableServerResources.commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.FAIL)
-            )
-            .thenApply(object -> reloadableServerResources);
+        return ReloadableServerRegistries.reload(registries, resourceManager, backgroundExecutor)
+            .thenCompose(
+                layeredRegistryAccess -> {
+                    ReloadableServerResources reloadableServerResources = new ReloadableServerResources(
+                        layeredRegistryAccess.compositeAccess(), enabledFeatures, commandSelection, functionCompilationLevel
+                    );
+                    return SimpleReloadInstance.create(
+                            resourceManager,
+                            reloadableServerResources.listeners(),
+                            backgroundExecutor,
+                            gameExecutor,
+                            DATA_RELOAD_INITIAL_TASK,
+                            LOGGER.isDebugEnabled()
+                        )
+                        .done()
+                        .whenComplete(
+                            (object, exception) -> reloadableServerResources.registryLookup
+                                .missingTagAccessPolicy(ReloadableServerResources.MissingTagAccessPolicy.FAIL)
+                        )
+                        .thenApply(object -> reloadableServerResources);
+                }
+            );
     }
 
-    public void updateRegistryTags(RegistryAccess registryAccess) {
-        this.tagManager.getResult().forEach(result -> updateRegistryTags(registryAccess, (TagManager.LoadResult<?>)result));
+    public void updateRegistryTags() {
+        this.tagManager.getResult().forEach(loadResult -> updateRegistryTags(this.fullRegistryHolder.get(), (TagManager.LoadResult<?>)loadResult));
+        AbstractFurnaceBlockEntity.invalidateCache();
         Blocks.rebuildCache();
     }
 
@@ -103,6 +122,48 @@ public class ReloadableServerResources {
             .stream()
             .collect(Collectors.toUnmodifiableMap(entry -> TagKey.create(resourceKey, entry.getKey()), entry -> List.copyOf(entry.getValue())));
         registryAccess.registryOrThrow(resourceKey).bindTags(map);
+    }
+
+    static class ConfigurableRegistryLookup implements HolderLookup.Provider {
+        private final RegistryAccess registryAccess;
+        ReloadableServerResources.MissingTagAccessPolicy missingTagAccessPolicy = ReloadableServerResources.MissingTagAccessPolicy.FAIL;
+
+        ConfigurableRegistryLookup(RegistryAccess registryAccess) {
+            this.registryAccess = registryAccess;
+        }
+
+        public void missingTagAccessPolicy(ReloadableServerResources.MissingTagAccessPolicy missingTagAccessPolicy) {
+            this.missingTagAccessPolicy = missingTagAccessPolicy;
+        }
+
+        @Override
+        public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
+            return this.registryAccess.listRegistries();
+        }
+
+        @Override
+        public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+            return this.registryAccess.registry(registryKey).map(registry -> this.createDispatchedLookup(registry.asLookup(), registry.asTagAddingLookup()));
+        }
+
+        private <T> HolderLookup.RegistryLookup<T> createDispatchedLookup(
+            final HolderLookup.RegistryLookup<T> lookup, final HolderLookup.RegistryLookup<T> tagAddingLookup
+        ) {
+            return new HolderLookup.RegistryLookup.Delegate<T>() {
+                @Override
+                public HolderLookup.RegistryLookup<T> parent() {
+                    return switch (ConfigurableRegistryLookup.this.missingTagAccessPolicy) {
+                        case CREATE_NEW -> tagAddingLookup;
+                        case FAIL -> lookup;
+                    };
+                }
+            };
+        }
+    }
+
+    enum MissingTagAccessPolicy {
+        CREATE_NEW,
+        FAIL;
     }
 }
 

@@ -1,10 +1,10 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
  * LootItemFunction that sets the stack's count based on a {@link NumberProvider}, optionally adding to any existing count.
  */
 public class SetItemCountFunction extends LootItemConditionalFunction {
-    public static final Codec<SetItemCountFunction> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<SetItemCountFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(
                 instance.group(
@@ -36,7 +36,7 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<SetItemCountFunction> getType() {
         return LootItemFunctions.SET_COUNT;
     }
 
@@ -54,7 +54,7 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         int i = this.add ? stack.getCount() : 0;
-        stack.setCount(Mth.clamp(i + this.value.getInt(context), 0, stack.getMaxStackSize()));
+        stack.setCount(i + this.value.getInt(context));
         return stack;
     }
 

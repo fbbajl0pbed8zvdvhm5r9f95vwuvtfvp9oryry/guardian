@@ -72,7 +72,7 @@ public class ChatReportContextBuilder {
         private boolean collectingChain = true;
         private int count;
 
-        Collector(PlayerChatMessage lastChainMessage) {
+        Collector(final PlayerChatMessage lastChainMessage) {
             this.lastSeenSignatures = new ObjectOpenHashSet<>(lastChainMessage.signedBody().lastSeen().entries());
             this.lastChainMessage = lastChainMessage;
         }

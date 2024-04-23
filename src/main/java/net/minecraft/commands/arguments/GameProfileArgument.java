@@ -39,7 +39,7 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
             EntitySelector entitySelector = entitySelectorParser.parse();
             if (entitySelector.includesEntities()) {
-                throw EntityArgument.ERROR_ONLY_PLAYERS_ALLOWED.create();
+                throw EntityArgument.ERROR_ONLY_PLAYERS_ALLOWED.createWithContext(reader);
             } else {
                 return new GameProfileArgument.SelectorResult(entitySelector);
             }

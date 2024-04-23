@@ -3,9 +3,14 @@ package net.minecraft.network.protocol.game;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundGameEventPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundGameEventPacket> STREAM_CODEC = Packet.codec(
+        ClientboundGameEventPacket::write, ClientboundGameEventPacket::new
+    );
     public static final ClientboundGameEventPacket.Type NO_RESPAWN_BLOCK_AVAILABLE = new ClientboundGameEventPacket.Type(0);
     public static final ClientboundGameEventPacket.Type START_RAINING = new ClientboundGameEventPacket.Type(1);
     public static final ClientboundGameEventPacket.Type STOP_RAINING = new ClientboundGameEventPacket.Type(2);
@@ -33,7 +38,7 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
         this.param = param;
     }
 
-    public ClientboundGameEventPacket(FriendlyByteBuf buffer) {
+    private ClientboundGameEventPacket(FriendlyByteBuf buffer) {
         this.event = ClientboundGameEventPacket.Type.TYPES.get(buffer.readUnsignedByte());
         this.param = buffer.readFloat();
     }
@@ -41,10 +46,14 @@ public class ClientboundGameEventPacket implements Packet<ClientGamePacketListen
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.event.id);
         buffer.writeFloat(this.param);
+    }
+
+    @Override
+    public PacketType<ClientboundGameEventPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_GAME_EVENT;
     }
 
     /**

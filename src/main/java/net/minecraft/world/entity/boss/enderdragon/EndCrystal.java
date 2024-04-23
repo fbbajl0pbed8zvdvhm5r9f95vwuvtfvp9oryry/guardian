@@ -43,9 +43,9 @@ public class EndCrystal extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_BEAM_TARGET, Optional.empty());
-        this.getEntityData().define(DATA_SHOW_BOTTOM, true);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_BEAM_TARGET, Optional.empty());
+        builder.define(DATA_SHOW_BOTTOM, true);
     }
 
     /**
@@ -65,7 +65,7 @@ public class EndCrystal extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         if (this.getBeamTarget() != null) {
-            compound.put("BeamTarget", NbtUtils.writeBlockPos(this.getBeamTarget()));
+            compound.put("beam_target", NbtUtils.writeBlockPos(this.getBeamTarget()));
         }
 
         compound.putBoolean("ShowBottom", this.showsBottom());
@@ -76,10 +76,7 @@ public class EndCrystal extends Entity {
      */
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-        if (compound.contains("BeamTarget", 10)) {
-            this.setBeamTarget(NbtUtils.readBlockPos(compound.getCompound("BeamTarget")));
-        }
-
+        NbtUtils.readBlockPos(compound, "beam_target").ifPresent(this::setBeamTarget);
         if (compound.contains("ShowBottom", 1)) {
             this.setShowBottom(compound.getBoolean("ShowBottom"));
         }

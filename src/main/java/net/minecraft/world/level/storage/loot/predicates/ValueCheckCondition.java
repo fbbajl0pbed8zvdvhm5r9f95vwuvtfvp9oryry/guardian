@@ -1,7 +1,7 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
 import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.minecraft.world.level.storage.loot.IntRange;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
  * LootItemCondition that checks if a number provided by a {@link NumberProvider} is within an {@link IntRange}.
  */
 public record ValueCheckCondition(NumberProvider provider, IntRange range) implements LootItemCondition {
-    public static final Codec<ValueCheckCondition> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<ValueCheckCondition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 NumberProviders.CODEC.fieldOf("value").forGetter(ValueCheckCondition::provider),
                 IntRange.CODEC.fieldOf("range").forGetter(ValueCheckCondition::range)

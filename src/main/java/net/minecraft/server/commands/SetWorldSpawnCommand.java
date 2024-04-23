@@ -7,6 +7,8 @@ import net.minecraft.commands.arguments.AngleArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -30,9 +32,15 @@ public class SetWorldSpawnCommand {
     }
 
     private static int setSpawn(CommandSourceStack source, BlockPos pos, float angle) {
-        source.getLevel().setDefaultSpawnPos(pos, angle);
-        source.sendSuccess(() -> Component.translatable("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
-        return 1;
+        ServerLevel serverLevel = source.getLevel();
+        if (serverLevel.dimension() != Level.OVERWORLD) {
+            source.sendFailure(Component.translatable("commands.setworldspawn.failure.not_overworld"));
+            return 0;
+        } else {
+            serverLevel.setDefaultSpawnPos(pos, angle);
+            source.sendSuccess(() -> Component.translatable("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
+            return 1;
+        }
     }
 }
 

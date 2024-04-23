@@ -2,8 +2,8 @@ package net.minecraft.data.loot;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -12,9 +12,10 @@ import java.util.stream.Collectors;
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
 import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntitySubPredicate;
+import net.minecraft.advancements.critereon.EntitySubPredicates;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.FrogVariant;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.entries.LootTableReference;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.predicates.DamageSourceCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
@@ -37,7 +38,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
     );
     private final FeatureFlagSet allowed;
     private final FeatureFlagSet required;
-    private final Map<EntityType<?>, Map<ResourceLocation, LootTable.Builder>> map = Maps.newHashMap();
+    private final Map<EntityType<?>, Map<ResourceKey<LootTable>, LootTable.Builder>> map = Maps.newHashMap();
 
     protected EntityLootSubProvider(FeatureFlagSet enabledFeatures) {
         this(enabledFeatures, enabledFeatures);
@@ -51,56 +52,54 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
     protected static LootTable.Builder createSheepTable(ItemLike woolItem) {
         return LootTable.lootTable()
             .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(woolItem)))
-            .withPool(
-                LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootTableReference.lootTableReference(EntityType.SHEEP.getDefaultLootTable()))
-            );
+            .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(NestedLootTable.lootTableReference(EntityType.SHEEP.getDefaultLootTable())));
     }
 
     public abstract void generate();
 
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
         this.generate();
-        Set<ResourceLocation> set = Sets.newHashSet();
+        Set<ResourceKey<LootTable>> set = new HashSet<>();
         BuiltInRegistries.ENTITY_TYPE
             .holders()
             .forEach(
-                holder -> {
-                    EntityType<?> entityType = holder.value();
+                reference -> {
+                    EntityType<?> entityType = reference.value();
                     if (entityType.isEnabled(this.allowed)) {
                         if (canHaveLootTable(entityType)) {
-                            Map<ResourceLocation, LootTable.Builder> map = this.map.remove(entityType);
-                            ResourceLocation resourceLocation = entityType.getDefaultLootTable();
-                            if (!resourceLocation.equals(BuiltInLootTables.EMPTY)
-                                && entityType.isEnabled(this.required)
-                                && (map == null || !map.containsKey(resourceLocation))) {
+                            Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entityType);
+                            ResourceKey<LootTable> resourceKey = entityType.getDefaultLootTable();
+                            if (resourceKey != BuiltInLootTables.EMPTY && entityType.isEnabled(this.required) && (map == null || !map.containsKey(resourceKey))
+                                )
+                             {
                                 throw new IllegalStateException(
-                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, holder.key().location())
+                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceKey, reference.key().location())
                                 );
                             }
 
                             if (map != null) {
                                 map.forEach(
-                                    (path, builder) -> {
-                                        if (!set.add(path)) {
+                                    (resourceKeyx, builder) -> {
+                                        if (!set.add(resourceKeyx)) {
                                             throw new IllegalStateException(
-                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", path, holder.key().location())
+                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", resourceKeyx, reference.key().location())
                                             );
                                         }
 
-                                        output.accept(path, builder);
+                                        generator.accept(resourceKeyx, builder);
                                     }
                                 );
                             }
                         } else {
-                            Map<ResourceLocation, LootTable.Builder> map2 = this.map.remove(entityType);
+                            Map<ResourceKey<LootTable>, LootTable.Builder> map2 = this.map.remove(entityType);
                             if (map2 != null) {
                                 throw new IllegalStateException(
                                     String.format(
                                         Locale.ROOT,
                                         "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
-                                        map2.keySet().stream().map(ResourceLocation::toString).collect(Collectors.joining(",")),
-                                        holder.key().location()
+                                        map2.keySet().stream().map(resourceKeyx -> resourceKeyx.location().toString()).collect(Collectors.joining(",")),
+                                        reference.key().location()
                                     )
                                 );
                             }
@@ -121,10 +120,14 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         return DamageSourceCondition.hasDamageSource(DamageSourcePredicate.Builder.damageType().source(EntityPredicate.Builder.entity().of(EntityType.FROG)));
     }
 
-    protected LootItemCondition.Builder killedByFrogVariant(FrogVariant frogVariant) {
+    protected LootItemCondition.Builder killedByFrogVariant(ResourceKey<FrogVariant> resourceKey) {
         return DamageSourceCondition.hasDamageSource(
             DamageSourcePredicate.Builder.damageType()
-                .source(EntityPredicate.Builder.entity().of(EntityType.FROG).subPredicate(EntitySubPredicate.variant(frogVariant)))
+                .source(
+                    EntityPredicate.Builder.entity()
+                        .of(EntityType.FROG)
+                        .subPredicate(EntitySubPredicates.frogVariant(BuiltInRegistries.FROG_VARIANT.getHolderOrThrow(resourceKey)))
+                )
         );
     }
 
@@ -132,8 +135,8 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         this.add(entityType, entityType.getDefaultLootTable(), builder);
     }
 
-    protected void add(EntityType<?> entityType, ResourceLocation lootTableLocation, LootTable.Builder builder) {
-        this.map.computeIfAbsent(entityType, type -> new HashMap<>()).put(lootTableLocation, builder);
+    protected void add(EntityType<?> entityType, ResourceKey<LootTable> defaultLootTable, LootTable.Builder builder) {
+        this.map.computeIfAbsent(entityType, entityTypex -> new HashMap<>()).put(defaultLootTable, builder);
     }
 }
 

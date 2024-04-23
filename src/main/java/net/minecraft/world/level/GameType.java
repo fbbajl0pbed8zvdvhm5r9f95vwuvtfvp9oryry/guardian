@@ -23,7 +23,7 @@ public enum GameType implements StringRepresentable {
     private final Component shortName;
     private final Component longName;
 
-    GameType(int id, String name) {
+    GameType(final int id, final String name) {
         this.id = id;
         this.name = name;
         this.shortName = Component.translatable("selectWorld.gameMode." + name);

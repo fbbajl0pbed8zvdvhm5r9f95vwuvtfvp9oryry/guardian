@@ -136,7 +136,7 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
      */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.recipeBookComponent.keyPressed(keyCode, scanCode, modifiers) ? false : super.keyPressed(keyCode, scanCode, modifiers);
+        return this.recipeBookComponent.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

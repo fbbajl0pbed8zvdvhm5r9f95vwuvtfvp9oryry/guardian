@@ -10,7 +10,7 @@ public enum CookingBookCategory implements StringRepresentable {
     public static final StringRepresentable.EnumCodec<CookingBookCategory> CODEC = StringRepresentable.fromEnum(CookingBookCategory::values);
     private final String name;
 
-    CookingBookCategory(String name) {
+    CookingBookCategory(final String name) {
         this.name = name;
     }
 

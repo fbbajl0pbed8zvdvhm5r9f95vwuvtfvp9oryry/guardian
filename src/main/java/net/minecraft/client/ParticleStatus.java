@@ -16,7 +16,7 @@ public enum ParticleStatus implements OptionEnum {
     private final int id;
     private final String key;
 
-    ParticleStatus(int id, String key) {
+    ParticleStatus(final int id, final String key) {
         this.id = id;
         this.key = key;
     }

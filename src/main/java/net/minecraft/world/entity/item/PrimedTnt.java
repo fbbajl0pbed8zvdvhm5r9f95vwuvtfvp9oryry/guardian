@@ -9,11 +9,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -46,9 +44,9 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_FUSE_ID, 80);
-        this.entityData.define(DATA_BLOCK_STATE_ID, Blocks.TNT.defaultBlockState());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_FUSE_ID, 80);
+        builder.define(DATA_BLOCK_STATE_ID, Blocks.TNT.defaultBlockState());
     }
 
     @Override
@@ -64,15 +62,17 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         return !this.isRemoved();
     }
 
+    @Override
+    protected double getDefaultGravity() {
+        return 0.04;
+    }
+
     /**
      * Called to update the entity's position/logic.
      */
     @Override
     public void tick() {
-        if (!this.isNoGravity()) {
-            this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
-        }
-
+        this.applyGravity();
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
         if (this.onGround()) {
@@ -133,11 +133,6 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         if (entity instanceof PrimedTnt primedTnt) {
             this.owner = primedTnt.owner;
         }
-    }
-
-    @Override
-    protected float getEyeHeight(Pose pose, EntityDimensions size) {
-        return 0.15F;
     }
 
     public void setFuse(int life) {

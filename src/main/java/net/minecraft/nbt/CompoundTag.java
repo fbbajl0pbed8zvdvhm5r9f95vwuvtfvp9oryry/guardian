@@ -7,7 +7,7 @@ import com.mojang.serialization.Dynamic;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -474,6 +474,10 @@ public class CompoundTag implements Tag {
         return crashReport;
     }
 
+    protected CompoundTag shallowCopy() {
+        return new CompoundTag(new HashMap<>(this.tags));
+    }
+
     /**
      * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
      */
@@ -539,8 +543,8 @@ public class CompoundTag implements Tag {
         visitor.visitCompound(this);
     }
 
-    protected Map<String, Tag> entries() {
-        return Collections.unmodifiableMap(this.tags);
+    protected Set<Entry<String, Tag>> entrySet() {
+        return this.tags.entrySet();
     }
 
     @Override

@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,6 +37,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -46,7 +48,7 @@ public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
     static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay()
         && itemEntity.isAlive()
-        && ItemStack.matches(itemEntity.getItem(), Raid.getLeaderBannerInstance());
+        && ItemStack.matches(itemEntity.getItem(), Raid.getLeaderBannerInstance(itemEntity.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
     @Nullable
     protected Raid raid;
     private int wave;
@@ -67,9 +69,9 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(IS_CELEBRATING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(IS_CELEBRATING, false);
     }
 
     public abstract void applyRaidBuffs(int wave, boolean unusedFalse);
@@ -134,7 +136,10 @@ public abstract class Raider extends PatrollingMonster {
                 raid.removeFromRaid(this, false);
             }
 
-            if (this.isPatrolLeader() && raid == null && ((ServerLevel)this.level()).getRaidAt(this.blockPosition()) == null) {
+            if (!this.level().enabledFeatures().contains(FeatureFlags.UPDATE_1_21)
+                && this.isPatrolLeader()
+                && raid == null
+                && ((ServerLevel)this.level()).getRaidAt(this.blockPosition()) == null) {
                 ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
                 Player player = null;
                 Entity entity2 = entity;
@@ -147,7 +152,9 @@ public abstract class Raider extends PatrollingMonster {
                     }
                 }
 
-                if (!itemStack.isEmpty() && ItemStack.matches(itemStack, Raid.getLeaderBannerInstance()) && player != null) {
+                if (!itemStack.isEmpty()
+                    && ItemStack.matches(itemStack, Raid.getLeaderBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)))
+                    && player != null) {
                     MobEffectInstance mobEffectInstance = player.getEffect(MobEffects.BAD_OMEN);
                     int i = 1;
                     if (mobEffectInstance != null) {
@@ -181,6 +188,20 @@ public abstract class Raider extends PatrollingMonster {
     @Nullable
     public Raid getCurrentRaid() {
         return this.raid;
+    }
+
+    public boolean isCaptain() {
+        ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
+        boolean bl = !itemStack.isEmpty()
+            && ItemStack.matches(itemStack, Raid.getLeaderBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
+        boolean bl2 = this.isPatrolLeader();
+        return bl && bl2;
+    }
+
+    public boolean hasRaid() {
+        return !(this.level() instanceof ServerLevel serverLevel)
+            ? false
+            : this.getCurrentRaid() != null || serverLevel.getRaidAt(this.blockPosition()) != null;
     }
 
     public boolean hasActiveRaid() {
@@ -242,7 +263,9 @@ public abstract class Raider extends PatrollingMonster {
     protected void pickUpItem(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
         boolean bl = this.hasActiveRaid() && this.getCurrentRaid().getLeader(this.getWave()) != null;
-        if (this.hasActiveRaid() && !bl && ItemStack.matches(itemStack, Raid.getLeaderBannerInstance())) {
+        if (this.hasActiveRaid()
+            && !bl
+            && ItemStack.matches(itemStack, Raid.getLeaderBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)))) {
             EquipmentSlot equipmentSlot = EquipmentSlot.HEAD;
             ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
             double d = this.getEquipmentDropChance(equipmentSlot);
@@ -294,10 +317,10 @@ public abstract class Raider extends PatrollingMonster {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        this.setCanJoinRaid(this.getType() != EntityType.WITCH || reason != MobSpawnType.NATURAL);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        this.setCanJoinRaid(this.getType() != EntityType.WITCH || spawnType != MobSpawnType.NATURAL);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     public abstract SoundEvent getCelebrateSound();
@@ -307,7 +330,7 @@ public abstract class Raider extends PatrollingMonster {
         private final float hostileRadiusSqr;
         public final TargetingConditions shoutTargeting = TargetingConditions.forNonCombat().range(8.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public HoldGroundAttackGoal(AbstractIllager mob, float hostileRadiusSquare) {
+        public HoldGroundAttackGoal(final AbstractIllager mob, final float hostileRadiusSquare) {
             this.mob = mob;
             this.hostileRadiusSqr = hostileRadiusSquare * hostileRadiusSquare;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
@@ -389,7 +412,7 @@ public abstract class Raider extends PatrollingMonster {
     public class ObtainRaidLeaderBannerGoal<T extends Raider> extends Goal {
         private final T mob;
 
-        public ObtainRaidLeaderBannerGoal(T mob) {
+        public ObtainRaidLeaderBannerGoal(final T mob) {
             this.mob = mob;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -403,7 +426,10 @@ public abstract class Raider extends PatrollingMonster {
             if (this.mob.hasActiveRaid()
                 && !this.mob.getCurrentRaid().isOver()
                 && this.mob.canBeLeader()
-                && !ItemStack.matches(this.mob.getItemBySlot(EquipmentSlot.HEAD), Raid.getLeaderBannerInstance())) {
+                && !ItemStack.matches(
+                    this.mob.getItemBySlot(EquipmentSlot.HEAD),
+                    Raid.getLeaderBannerInstance(this.mob.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN))
+                )) {
                 Raider raider = raid.getLeader(this.mob.getWave());
                 if (raider == null || !raider.isAlive()) {
                     List<ItemEntity> list = this.mob
@@ -439,7 +465,7 @@ public abstract class Raider extends PatrollingMonster {
     public class RaiderCelebration extends Goal {
         private final Raider mob;
 
-        RaiderCelebration(Raider mob) {
+        RaiderCelebration(final Raider mob) {
             this.mob = mob;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -477,7 +503,7 @@ public abstract class Raider extends PatrollingMonster {
         @Override
         public void tick() {
             if (!this.mob.isSilent() && this.mob.random.nextInt(this.adjustedTickDelay(100)) == 0) {
-                Raider.this.playSound(Raider.this.getCelebrateSound(), Raider.this.getSoundVolume(), Raider.this.getVoicePitch());
+                Raider.this.makeSound(Raider.this.getCelebrateSound());
             }
 
             if (!this.mob.isPassenger() && this.mob.random.nextInt(this.adjustedTickDelay(50)) == 0) {

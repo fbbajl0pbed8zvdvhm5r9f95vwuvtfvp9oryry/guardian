@@ -47,6 +47,7 @@ public class TagParser {
             return DataResult.error(commandSyntaxException::getMessage);
         }
     }, CompoundTag::toString);
+    public static final Codec<CompoundTag> LENIENT_CODEC = Codec.withAlternative(AS_CODEC, CompoundTag.CODEC);
     private final StringReader reader;
 
     public static CompoundTag parseTag(String text) throws CommandSyntaxException {

@@ -8,11 +8,8 @@ class AbsorptionMobEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        super.applyEffectTick(livingEntity, amplifier);
-        if (livingEntity.getAbsorptionAmount() <= 0.0F && !livingEntity.level().isClientSide) {
-            livingEntity.removeEffect(this);
-        }
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+        return livingEntity.getAbsorptionAmount() > 0.0F || livingEntity.level().isClientSide;
     }
 
     @Override

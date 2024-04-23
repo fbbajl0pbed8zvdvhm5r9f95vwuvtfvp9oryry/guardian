@@ -1,13 +1,19 @@
 package net.minecraft.network.protocol.game;
 
 import java.util.UUID;
-import java.util.function.Function;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.codec.StreamDecoder;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.BossEvent;
 
 public class ClientboundBossEventPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundBossEventPacket> STREAM_CODEC = Packet.codec(
+        ClientboundBossEventPacket::write, ClientboundBossEventPacket::new
+    );
     private static final int FLAG_DARKEN = 1;
     private static final int FLAG_MUSIC = 2;
     private static final int FLAG_FOG = 4;
@@ -25,7 +31,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void write(FriendlyByteBuf buffer) {
+        public void write(RegistryFriendlyByteBuf buffer) {
         }
     };
 
@@ -34,10 +40,10 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         this.operation = operation;
     }
 
-    public ClientboundBossEventPacket(FriendlyByteBuf buffer) {
+    private ClientboundBossEventPacket(RegistryFriendlyByteBuf buffer) {
         this.id = buffer.readUUID();
         ClientboundBossEventPacket.OperationType operationType = buffer.readEnum(ClientboundBossEventPacket.OperationType.class);
-        this.operation = operationType.reader.apply(buffer);
+        this.operation = operationType.reader.decode(buffer);
     }
 
     public static ClientboundBossEventPacket createAddPacket(BossEvent event) {
@@ -67,11 +73,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         );
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeUUID(this.id);
         buffer.writeEnum(this.operation.getType());
         this.operation.write(buffer);
@@ -92,6 +94,11 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         return i;
+    }
+
+    @Override
+    public PacketType<ClientboundBossEventPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_BOSS_EVENT;
     }
 
     /**
@@ -124,8 +131,8 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
             this.createWorldFog = event.shouldCreateWorldFog();
         }
 
-        private AddOperation(FriendlyByteBuf buffer) {
-            this.name = buffer.readComponentTrusted();
+        private AddOperation(RegistryFriendlyByteBuf buffer) {
+            this.name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer);
             this.progress = buffer.readFloat();
             this.color = buffer.readEnum(BossEvent.BossBarColor.class);
             this.overlay = buffer.readEnum(BossEvent.BossBarOverlay.class);
@@ -146,8 +153,8 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void write(FriendlyByteBuf buffer) {
-            buffer.writeComponent(this.name);
+        public void write(RegistryFriendlyByteBuf buffer) {
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, this.name);
             buffer.writeFloat(this.progress);
             buffer.writeEnum(this.color);
             buffer.writeEnum(this.overlay);
@@ -189,33 +196,27 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
 
         void dispatch(UUID id, ClientboundBossEventPacket.Handler handler);
 
-        void write(FriendlyByteBuf buffer);
+        void write(RegistryFriendlyByteBuf buffer);
     }
 
     enum OperationType {
         ADD(ClientboundBossEventPacket.AddOperation::new),
-        REMOVE(friendlyByteBuf -> ClientboundBossEventPacket.REMOVE_OPERATION),
+        REMOVE(registryFriendlyByteBuf -> ClientboundBossEventPacket.REMOVE_OPERATION),
         UPDATE_PROGRESS(ClientboundBossEventPacket.UpdateProgressOperation::new),
         UPDATE_NAME(ClientboundBossEventPacket.UpdateNameOperation::new),
         UPDATE_STYLE(ClientboundBossEventPacket.UpdateStyleOperation::new),
         UPDATE_PROPERTIES(ClientboundBossEventPacket.UpdatePropertiesOperation::new);
 
-        final Function<FriendlyByteBuf, ClientboundBossEventPacket.Operation> reader;
+        final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> reader;
 
-        OperationType(Function<FriendlyByteBuf, ClientboundBossEventPacket.Operation> reader) {
+        OperationType(final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> reader) {
             this.reader = reader;
         }
     }
 
-    static class UpdateNameOperation implements ClientboundBossEventPacket.Operation {
-        private final Component name;
-
-        UpdateNameOperation(Component name) {
-            this.name = name;
-        }
-
-        private UpdateNameOperation(FriendlyByteBuf buffer) {
-            this.name = buffer.readComponentTrusted();
+    record UpdateNameOperation(Component name) implements ClientboundBossEventPacket.Operation {
+        private UpdateNameOperation(RegistryFriendlyByteBuf buffer) {
+            this(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer));
         }
 
         @Override
@@ -229,20 +230,14 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void write(FriendlyByteBuf buffer) {
-            buffer.writeComponent(this.name);
+        public void write(RegistryFriendlyByteBuf buffer) {
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, this.name);
         }
     }
 
-    static class UpdateProgressOperation implements ClientboundBossEventPacket.Operation {
-        private final float progress;
-
-        UpdateProgressOperation(float progress) {
-            this.progress = progress;
-        }
-
-        private UpdateProgressOperation(FriendlyByteBuf buffer) {
-            this.progress = buffer.readFloat();
+    record UpdateProgressOperation(float progress) implements ClientboundBossEventPacket.Operation {
+        private UpdateProgressOperation(RegistryFriendlyByteBuf buffer) {
+            this(buffer.readFloat());
         }
 
         @Override
@@ -256,7 +251,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void write(FriendlyByteBuf buffer) {
+        public void write(RegistryFriendlyByteBuf buffer) {
             buffer.writeFloat(this.progress);
         }
     }
@@ -272,7 +267,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
             this.createWorldFog = createWorldFog;
         }
 
-        private UpdatePropertiesOperation(FriendlyByteBuf buffer) {
+        private UpdatePropertiesOperation(RegistryFriendlyByteBuf buffer) {
             int i = buffer.readUnsignedByte();
             this.darkenScreen = (i & 1) > 0;
             this.playMusic = (i & 2) > 0;
@@ -290,7 +285,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void write(FriendlyByteBuf buffer) {
+        public void write(RegistryFriendlyByteBuf buffer) {
             buffer.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
         }
     }
@@ -304,7 +299,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
             this.overlay = overlay;
         }
 
-        private UpdateStyleOperation(FriendlyByteBuf buffer) {
+        private UpdateStyleOperation(RegistryFriendlyByteBuf buffer) {
             this.color = buffer.readEnum(BossEvent.BossBarColor.class);
             this.overlay = buffer.readEnum(BossEvent.BossBarOverlay.class);
         }
@@ -320,7 +315,7 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void write(FriendlyByteBuf buffer) {
+        public void write(RegistryFriendlyByteBuf buffer) {
             buffer.writeEnum(this.color);
             buffer.writeEnum(this.overlay);
         }

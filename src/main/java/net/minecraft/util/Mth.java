@@ -8,6 +8,7 @@ import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.math.Fraction;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -637,11 +638,6 @@ public class Mth {
         return start + delta * (end - start);
     }
 
-    /**
-     * 
-     * 
-     * @param delta1 
-     */
     public static double lerp2(double delta1, double delta2, double start1, double end1, double start2, double end2) {
         return lerp(delta2, lerp(delta1, start1, end1), lerp(delta1, start2, end2));
     }
@@ -827,6 +823,10 @@ public class Mth {
     public static Quaternionf rotationAroundAxis(Vector3f axis, Quaternionf cameraOrentation, Quaternionf output) {
         float f = axis.dot(cameraOrentation.x, cameraOrentation.y, cameraOrentation.z);
         return output.set(axis.x * f, axis.y * f, axis.z * f, cameraOrentation.w).normalize();
+    }
+
+    public static int mulAndTruncate(Fraction fraction, int factor) {
+        return fraction.getNumerator() * factor / fraction.getDenominator();
     }
 
     static {

@@ -74,11 +74,6 @@ public class UnsupportedGraphicsWarningScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(guiGraphics);
-    }
-
-    @Override
     public boolean shouldCloseOnEsc() {
         return false;
     }

@@ -1,9 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundTakeItemEntityPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundTakeItemEntityPacket> STREAM_CODEC = Packet.codec(
+        ClientboundTakeItemEntityPacket::write, ClientboundTakeItemEntityPacket::new
+    );
     private final int itemId;
     private final int playerId;
     private final int amount;
@@ -14,7 +19,7 @@ public class ClientboundTakeItemEntityPacket implements Packet<ClientGamePacketL
         this.amount = amount;
     }
 
-    public ClientboundTakeItemEntityPacket(FriendlyByteBuf buffer) {
+    private ClientboundTakeItemEntityPacket(FriendlyByteBuf buffer) {
         this.itemId = buffer.readVarInt();
         this.playerId = buffer.readVarInt();
         this.amount = buffer.readVarInt();
@@ -23,11 +28,15 @@ public class ClientboundTakeItemEntityPacket implements Packet<ClientGamePacketL
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.itemId);
         buffer.writeVarInt(this.playerId);
         buffer.writeVarInt(this.amount);
+    }
+
+    @Override
+    public PacketType<ClientboundTakeItemEntityPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_TAKE_ITEM_ENTITY;
     }
 
     /**

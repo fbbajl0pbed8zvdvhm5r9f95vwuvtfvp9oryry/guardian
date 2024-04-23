@@ -67,21 +67,9 @@ public class MobEffectIdFix extends DataFix {
         return dynamic.get(key).asNumber().result().map(number -> ID_MAP.get(number.intValue())).map(dynamic::createString);
     }
 
-    private static <T> Dynamic<T> setFieldIfPresent(Dynamic<T> dynamic, String field, Optional<Dynamic<T>> value) {
-        return value.isEmpty() ? dynamic : dynamic.set(field, value.get());
-    }
-
-    private static <T> Dynamic<T> replaceField(Dynamic<T> dynamic, String oldName, String newName, Optional<Dynamic<T>> value) {
-        return setFieldIfPresent(dynamic.remove(oldName), newName, value);
-    }
-
-    private static <T> Dynamic<T> renameField(Dynamic<T> dynamic, String oldName, String newName) {
-        return setFieldIfPresent(dynamic.remove(oldName), newName, dynamic.get(oldName).result());
-    }
-
     private static <T> Dynamic<T> updateMobEffectIdField(Dynamic<T> oldDynamic, String oldName, Dynamic<T> newDynamic, String newName) {
         Optional<Dynamic<T>> optional = getAndConvertMobEffectId(oldDynamic, oldName);
-        return replaceField(newDynamic, oldName, newName, optional);
+        return newDynamic.replaceField(oldName, newName, optional);
     }
 
     private static <T> Dynamic<T> updateMobEffectIdField(Dynamic<T> dynamic, String oldName, String newName) {
@@ -90,14 +78,13 @@ public class MobEffectIdFix extends DataFix {
 
     private static <T> Dynamic<T> updateMobEffectInstance(Dynamic<T> dynamic) {
         dynamic = updateMobEffectIdField(dynamic, "Id", "id");
-        dynamic = renameField(dynamic, "Ambient", "ambient");
-        dynamic = renameField(dynamic, "Amplifier", "amplifier");
-        dynamic = renameField(dynamic, "Duration", "duration");
-        dynamic = renameField(dynamic, "ShowParticles", "show_particles");
-        dynamic = renameField(dynamic, "ShowIcon", "show_icon");
-        dynamic = renameField(dynamic, "FactorCalculationData", "factor_calculation_data");
+        dynamic = dynamic.renameField("Ambient", "ambient");
+        dynamic = dynamic.renameField("Amplifier", "amplifier");
+        dynamic = dynamic.renameField("Duration", "duration");
+        dynamic = dynamic.renameField("ShowParticles", "show_particles");
+        dynamic = dynamic.renameField("ShowIcon", "show_icon");
         Optional<Dynamic<T>> optional = dynamic.get("HiddenEffect").result().map(MobEffectIdFix::updateMobEffectInstance);
-        return replaceField(dynamic, "HiddenEffect", "hidden_effect", optional);
+        return dynamic.replaceField("HiddenEffect", "hidden_effect", optional);
     }
 
     private static <T> Dynamic<T> updateMobEffectInstanceList(Dynamic<T> tag, String oldName, String newName) {
@@ -105,13 +92,13 @@ public class MobEffectIdFix extends DataFix {
             .asStreamOpt()
             .result()
             .map(stream -> tag.createList(stream.map(MobEffectIdFix::updateMobEffectInstance)));
-        return replaceField(tag, oldName, newName, optional);
+        return tag.replaceField(oldName, newName, optional);
     }
 
     private static <T> Dynamic<T> updateSuspiciousStewEntry(Dynamic<T> oldDynamic, Dynamic<T> newDynamic) {
         newDynamic = updateMobEffectIdField(oldDynamic, "EffectId", newDynamic, "id");
         Optional<Dynamic<T>> optional = oldDynamic.get("EffectDuration").result();
-        return replaceField(newDynamic, "EffectDuration", "duration", optional);
+        return newDynamic.replaceField("EffectDuration", "duration", optional);
     }
 
     private static <T> Dynamic<T> updateSuspiciousStewEntry(Dynamic<T> suspiciousStewEntry) {
@@ -176,7 +163,7 @@ public class MobEffectIdFix extends DataFix {
             .asStreamOpt()
             .result()
             .map(stream -> suspiciousStewTag.createList(stream.map(MobEffectIdFix::updateSuspiciousStewEntry)));
-        return replaceField(suspiciousStewTag, "Effects", "effects", optional);
+        return suspiciousStewTag.replaceField("Effects", "effects", optional);
     }
 
     private TypeRewriteRule itemStackFixer() {

@@ -1,87 +1,202 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Streams;
+import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.longs.LongArraySet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Consumer;
+import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.core.BlockPos;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.StructureBlockEntity;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import org.apache.commons.lang3.mutable.MutableInt;
+import net.minecraft.world.level.ChunkPos;
+import org.slf4j.Logger;
 
 public class GameTestRunner {
-    private static final int MAX_TESTS_PER_BATCH = 50;
-    public static final int SPACE_BETWEEN_COLUMNS = 5;
-    public static final int SPACE_BETWEEN_ROWS = 6;
     public static final int DEFAULT_TESTS_PER_ROW = 8;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    final ServerLevel level;
+    private final GameTestTicker testTicker;
+    private final List<GameTestInfo> allTestInfos;
+    private ImmutableList<GameTestBatch> batches;
+    final List<GameTestBatchListener> batchListeners = Lists.newArrayList();
+    private final List<GameTestInfo> scheduledForRerun = Lists.newArrayList();
+    private final GameTestRunner.GameTestBatcher testBatcher;
+    private boolean stopped = true;
+    @Nullable
+    GameTestBatch currentBatch;
+    private final GameTestRunner.StructureSpawner existingStructureSpawner;
+    private final GameTestRunner.StructureSpawner newStructureSpawner;
 
-    public static void runTest(GameTestInfo testInfo, BlockPos pos, GameTestTicker testTicker) {
-        testTicker.add(testInfo);
-        testInfo.addListener(new ReportGameListener(testInfo, testTicker, pos));
-        testInfo.prepareTestStructure(pos);
-    }
-
-    public static Collection<GameTestInfo> runTestBatches(
-        Collection<GameTestBatch> testBatches, BlockPos pos, Rotation rotation, ServerLevel serverLevel, GameTestTicker testTicker, int testsPerRow
+    protected GameTestRunner(
+        GameTestRunner.GameTestBatcher testBatcher,
+        Collection<GameTestBatch> batches,
+        ServerLevel level,
+        GameTestTicker testTicker,
+        GameTestRunner.StructureSpawner existingStructureSpawner,
+        GameTestRunner.StructureSpawner newStructureSpawner
     ) {
-        GameTestBatchRunner gameTestBatchRunner = new GameTestBatchRunner(testBatches, pos, rotation, serverLevel, testTicker, testsPerRow);
-        gameTestBatchRunner.start();
-        return gameTestBatchRunner.getTestInfos();
+        this.level = level;
+        this.testTicker = testTicker;
+        this.testBatcher = testBatcher;
+        this.existingStructureSpawner = existingStructureSpawner;
+        this.newStructureSpawner = newStructureSpawner;
+        this.batches = ImmutableList.copyOf(batches);
+        this.allTestInfos = this.batches.stream().flatMap(gameTestBatch -> gameTestBatch.gameTestInfos().stream()).collect(Util.toMutableList());
+        testTicker.setRunner(this);
+        this.allTestInfos.forEach(gameTestInfo -> gameTestInfo.addListener(new ReportGameListener()));
     }
 
-    public static Collection<GameTestInfo> runTests(
-        Collection<TestFunction> testFunctions, BlockPos pos, Rotation rotation, ServerLevel serverLevel, GameTestTicker testTicker, int testsPerRow
-    ) {
-        return runTestBatches(groupTestsIntoBatches(testFunctions), pos, rotation, serverLevel, testTicker, testsPerRow);
+    public List<GameTestInfo> getTestInfos() {
+        return this.allTestInfos;
     }
 
-    public static Collection<GameTestBatch> groupTestsIntoBatches(Collection<TestFunction> testFunctions) {
-        Map<String, List<TestFunction>> map = testFunctions.stream()
-            .collect(Collectors.groupingBy(TestFunction::getBatchName, LinkedHashMap::new, Collectors.toList()));
-        return map.entrySet()
-            .stream()
-            .flatMap(
-                function -> {
-                    String string = function.getKey();
-                    Consumer<ServerLevel> consumer = GameTestRegistry.getBeforeBatchFunction(string);
-                    Consumer<ServerLevel> consumer2 = GameTestRegistry.getAfterBatchFunction(string);
-                    MutableInt mutableInt = new MutableInt();
-                    Collection<TestFunction> collection = function.getValue();
-                    return Streams.stream(Iterables.partition(collection, 50))
-                        .map(
-                            testFunctionsx -> new GameTestBatch(
-                                string + ":" + mutableInt.incrementAndGet(), ImmutableList.copyOf(testFunctionsx), consumer, consumer2
-                            )
-                        );
+    public void start() {
+        this.stopped = false;
+        this.runBatch(0);
+    }
+
+    public void stop() {
+        this.stopped = true;
+        if (this.currentBatch != null) {
+            this.currentBatch.afterBatchFunction().accept(this.level);
+        }
+    }
+
+    public void rerunTest(GameTestInfo test) {
+        GameTestInfo gameTestInfo = test.copyReset();
+        test.getListeners().forEach(gameTestListener -> gameTestListener.testAddedForRerun(test, gameTestInfo, this));
+        this.allTestInfos.add(gameTestInfo);
+        this.scheduledForRerun.add(gameTestInfo);
+        if (this.stopped) {
+            this.runScheduledRerunTests();
+        }
+    }
+
+    void runBatch(final int index) {
+        if (index >= this.batches.size()) {
+            this.runScheduledRerunTests();
+        } else {
+            this.currentBatch = this.batches.get(index);
+            Collection<GameTestInfo> collection = this.createStructuresForBatch(this.currentBatch.gameTestInfos());
+            String string = this.currentBatch.name();
+            LOGGER.info("Running test batch '{}' ({} tests)...", string, collection.size());
+            this.currentBatch.beforeBatchFunction().accept(this.level);
+            this.batchListeners.forEach(gameTestBatchListener -> gameTestBatchListener.testBatchStarting(this.currentBatch));
+            final MultipleTestTracker multipleTestTracker = new MultipleTestTracker();
+            collection.forEach(multipleTestTracker::addTestToTrack);
+            multipleTestTracker.addListener(
+                new GameTestListener() {
+                    private void testCompleted() {
+                        if (multipleTestTracker.isDone()) {
+                            GameTestRunner.this.currentBatch.afterBatchFunction().accept(GameTestRunner.this.level);
+                            GameTestRunner.this.batchListeners
+                                .forEach(gameTestBatchListener -> gameTestBatchListener.testBatchFinished(GameTestRunner.this.currentBatch));
+                            LongSet longSet = new LongArraySet(GameTestRunner.this.level.getForcedChunks());
+                            longSet.forEach(l -> GameTestRunner.this.level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
+                            GameTestRunner.this.runBatch(index + 1);
+                        }
+                    }
+
+                    @Override
+                    public void testStructureLoaded(GameTestInfo testInfo) {
+                    }
+
+                    @Override
+                    public void testPassed(GameTestInfo test, GameTestRunner runner) {
+                        this.testCompleted();
+                    }
+
+                    @Override
+                    public void testFailed(GameTestInfo test, GameTestRunner runner) {
+                        this.testCompleted();
+                    }
+
+                    @Override
+                    public void testAddedForRerun(GameTestInfo oldTest, GameTestInfo newTest, GameTestRunner runner) {
+                    }
                 }
-            )
-            .collect(ImmutableList.toImmutableList());
+            );
+            collection.forEach(this.testTicker::add);
+        }
     }
 
-    public static void clearAllTests(ServerLevel serverLevel, BlockPos pos, GameTestTicker testTicker, int radius) {
-        testTicker.clear();
-        BlockPos blockPos = pos.offset(-radius, 0, -radius);
-        BlockPos blockPos2 = pos.offset(radius, 0, radius);
-        BlockPos.betweenClosedStream(blockPos, blockPos2)
-            .filter(posInArea -> serverLevel.getBlockState(posInArea).is(Blocks.STRUCTURE_BLOCK))
-            .forEach(structureBlockPos -> {
-                StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(structureBlockPos);
-                BoundingBox boundingBox = StructureUtils.getStructureBoundingBox(structureBlockEntity);
-                StructureUtils.clearSpaceForStructure(boundingBox, serverLevel);
-            });
+    private void runScheduledRerunTests() {
+        if (!this.scheduledForRerun.isEmpty()) {
+            LOGGER.info(
+                "Starting re-run of tests: {}",
+                this.scheduledForRerun.stream().map(gameTestInfo -> gameTestInfo.getTestFunction().testName()).collect(Collectors.joining(", "))
+            );
+            this.batches = ImmutableList.copyOf(this.testBatcher.batch(this.scheduledForRerun));
+            this.scheduledForRerun.clear();
+            this.stopped = false;
+            this.runBatch(0);
+        } else {
+            this.batches = ImmutableList.of();
+            this.stopped = true;
+        }
+    }
+
+    public void addListener(GameTestBatchListener listener) {
+        this.batchListeners.add(listener);
+    }
+
+    private Collection<GameTestInfo> createStructuresForBatch(Collection<GameTestInfo> batch) {
+        return batch.stream().map(this::spawn).flatMap(Optional::stream).toList();
+    }
+
+    private Optional<GameTestInfo> spawn(GameTestInfo test) {
+        return test.getStructureBlockPos() == null ? this.newStructureSpawner.spawnStructure(test) : this.existingStructureSpawner.spawnStructure(test);
     }
 
     public static void clearMarkers(ServerLevel serverLevel) {
         DebugPackets.sendGameTestClearPacket(serverLevel);
+    }
+
+    public static class Builder {
+        private final ServerLevel level;
+        private final GameTestTicker testTicker = GameTestTicker.SINGLETON;
+        private final GameTestRunner.GameTestBatcher batcher = GameTestBatchFactory.fromGameTestInfo();
+        private final GameTestRunner.StructureSpawner existingStructureSpawner = GameTestRunner.StructureSpawner.IN_PLACE;
+        private GameTestRunner.StructureSpawner newStructureSpawner = GameTestRunner.StructureSpawner.NOT_SET;
+        private final Collection<GameTestBatch> batches;
+
+        private Builder(Collection<GameTestBatch> batches, ServerLevel level) {
+            this.batches = batches;
+            this.level = level;
+        }
+
+        public static GameTestRunner.Builder fromBatches(Collection<GameTestBatch> batches, ServerLevel level) {
+            return new GameTestRunner.Builder(batches, level);
+        }
+
+        public static GameTestRunner.Builder fromInfo(Collection<GameTestInfo> infos, ServerLevel level) {
+            return fromBatches(GameTestBatchFactory.fromGameTestInfo().batch(infos), level);
+        }
+
+        public GameTestRunner.Builder newStructureSpawner(GameTestRunner.StructureSpawner newStructureSpawner) {
+            this.newStructureSpawner = newStructureSpawner;
+            return this;
+        }
+
+        public GameTestRunner build() {
+            return new GameTestRunner(this.batcher, this.batches, this.level, this.testTicker, this.existingStructureSpawner, this.newStructureSpawner);
+        }
+    }
+
+    public interface GameTestBatcher {
+        Collection<GameTestBatch> batch(Collection<GameTestInfo> infos);
+    }
+
+    public interface StructureSpawner {
+        GameTestRunner.StructureSpawner IN_PLACE = gameTestInfo -> Optional.of(gameTestInfo.prepareTestStructure().placeStructure().startExecution(1));
+        GameTestRunner.StructureSpawner NOT_SET = gameTestInfo -> Optional.empty();
+
+        Optional<GameTestInfo> spawnStructure(GameTestInfo gameTestInfo);
     }
 }
 

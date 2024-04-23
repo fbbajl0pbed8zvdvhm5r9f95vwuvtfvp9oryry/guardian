@@ -1,9 +1,9 @@
 package net.minecraft.world.food;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 
@@ -18,18 +18,22 @@ public class FoodData {
         this.saturationLevel = 5.0F;
     }
 
+    private void add(int foodLevel, float saturationLevel) {
+        this.foodLevel = Math.min(foodLevel + this.foodLevel, 20);
+        this.saturationLevel = Math.min(saturationLevel + this.saturationLevel, this.foodLevel);
+    }
+
     /**
      * Add food stats.
      */
     public void eat(int foodLevelModifier, float saturationLevelModifier) {
-        this.foodLevel = Math.min(foodLevelModifier + this.foodLevel, 20);
-        this.saturationLevel = Math.min(this.saturationLevel + foodLevelModifier * saturationLevelModifier * 2.0F, this.foodLevel);
+        this.add(foodLevelModifier, FoodConstants.saturationByModifier(foodLevelModifier, saturationLevelModifier));
     }
 
-    public void eat(Item item, ItemStack stack) {
-        if (item.isEdible()) {
-            FoodProperties foodProperties = item.getFoodProperties();
-            this.eat(foodProperties.getNutrition(), foodProperties.getSaturationModifier());
+    public void eat(ItemStack stack) {
+        FoodProperties foodProperties = stack.get(DataComponents.FOOD);
+        if (foodProperties != null) {
+            this.add(foodProperties.nutrition(), foodProperties.saturation());
         }
     }
 

@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.SurfaceRuleData;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
@@ -63,7 +63,7 @@ public record NoiseGeneratorSettings(
         return this.useLegacyRandomSource ? WorldgenRandom.Algorithm.LEGACY : WorldgenRandom.Algorithm.XOROSHIRO;
     }
 
-    public static void bootstrap(BootstapContext<NoiseGeneratorSettings> context) {
+    public static void bootstrap(BootstrapContext<NoiseGeneratorSettings> context) {
         context.register(OVERWORLD, overworld(context, false, false));
         context.register(LARGE_BIOMES, overworld(context, false, true));
         context.register(AMPLIFIED, overworld(context, true, false));
@@ -73,7 +73,7 @@ public record NoiseGeneratorSettings(
         context.register(FLOATING_ISLANDS, floatingIslands(context));
     }
 
-    private static NoiseGeneratorSettings end(BootstapContext<?> context) {
+    private static NoiseGeneratorSettings end(BootstrapContext<?> context) {
         return new NoiseGeneratorSettings(
             NoiseSettings.END_NOISE_SETTINGS,
             Blocks.END_STONE.defaultBlockState(),
@@ -89,7 +89,7 @@ public record NoiseGeneratorSettings(
         );
     }
 
-    private static NoiseGeneratorSettings nether(BootstapContext<?> context) {
+    private static NoiseGeneratorSettings nether(BootstrapContext<?> context) {
         return new NoiseGeneratorSettings(
             NoiseSettings.NETHER_NOISE_SETTINGS,
             Blocks.NETHERRACK.defaultBlockState(),
@@ -105,12 +105,12 @@ public record NoiseGeneratorSettings(
         );
     }
 
-    private static NoiseGeneratorSettings overworld(BootstapContext<?> context, boolean amplified, boolean large) {
+    private static NoiseGeneratorSettings overworld(BootstrapContext<?> context, boolean large, boolean amplified) {
         return new NoiseGeneratorSettings(
             NoiseSettings.OVERWORLD_NOISE_SETTINGS,
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
-            NoiseRouterData.overworld(context.lookup(Registries.DENSITY_FUNCTION), context.lookup(Registries.NOISE), large, amplified),
+            NoiseRouterData.overworld(context.lookup(Registries.DENSITY_FUNCTION), context.lookup(Registries.NOISE), amplified, large),
             SurfaceRuleData.overworld(),
             new OverworldBiomeBuilder().spawnTarget(),
             63,
@@ -121,7 +121,7 @@ public record NoiseGeneratorSettings(
         );
     }
 
-    private static NoiseGeneratorSettings caves(BootstapContext<?> context) {
+    private static NoiseGeneratorSettings caves(BootstrapContext<?> context) {
         return new NoiseGeneratorSettings(
             NoiseSettings.CAVES_NOISE_SETTINGS,
             Blocks.STONE.defaultBlockState(),
@@ -137,12 +137,12 @@ public record NoiseGeneratorSettings(
         );
     }
 
-    private static NoiseGeneratorSettings floatingIslands(BootstapContext<?> contex) {
+    private static NoiseGeneratorSettings floatingIslands(BootstrapContext<?> context) {
         return new NoiseGeneratorSettings(
             NoiseSettings.FLOATING_ISLANDS_NOISE_SETTINGS,
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
-            NoiseRouterData.floatingIslands(contex.lookup(Registries.DENSITY_FUNCTION), contex.lookup(Registries.NOISE)),
+            NoiseRouterData.floatingIslands(context.lookup(Registries.DENSITY_FUNCTION), context.lookup(Registries.NOISE)),
             SurfaceRuleData.overworldLike(false, false, false),
             List.of(),
             -64,

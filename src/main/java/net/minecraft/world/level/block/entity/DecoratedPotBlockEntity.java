@@ -1,59 +1,58 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.stream.Stream;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.RandomizableContainer;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.ticks.ContainerSingleItem;
 
-public class DecoratedPotBlockEntity extends BlockEntity implements RandomizableContainer, ContainerSingleItem {
+public class DecoratedPotBlockEntity extends BlockEntity implements RandomizableContainer, ContainerSingleItem.BlockContainerSingleItem {
     public static final String TAG_SHERDS = "sherds";
     public static final String TAG_ITEM = "item";
     public static final int EVENT_POT_WOBBLES = 1;
     public long wobbleStartedAtTick;
     @Nullable
     public DecoratedPotBlockEntity.WobbleStyle lastWobbleStyle;
-    private DecoratedPotBlockEntity.Decorations decorations;
+    private PotDecorations decorations;
     private ItemStack item = ItemStack.EMPTY;
     @Nullable
-    protected ResourceLocation lootTable;
+    protected ResourceKey<LootTable> lootTable;
     protected long lootTableSeed;
 
     public DecoratedPotBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.DECORATED_POT, pos, state);
-        this.decorations = DecoratedPotBlockEntity.Decorations.EMPTY;
+        this.decorations = PotDecorations.EMPTY;
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         this.decorations.save(tag);
         if (!this.trySaveLootTable(tag) && !this.item.isEmpty()) {
-            tag.put("item", this.item.save(new CompoundTag()));
+            tag.put("item", this.item.save(registries));
         }
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        this.decorations = DecoratedPotBlockEntity.Decorations.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.decorations = PotDecorations.load(tag);
         if (!this.tryLoadLootTable(tag)) {
             if (tag.contains("item", 10)) {
-                this.item = ItemStack.of(tag.getCompound("item"));
+                this.item = ItemStack.parse(registries, tag.getCompound("item")).orElse(ItemStack.EMPTY);
             } else {
                 this.item = ItemStack.EMPTY;
             }
@@ -65,41 +64,42 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
     public Direction getDirection() {
         return this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
     }
 
-    public DecoratedPotBlockEntity.Decorations getDecorations() {
+    public PotDecorations getDecorations() {
         return this.decorations;
     }
 
     public void setFromItem(ItemStack item) {
-        this.decorations = DecoratedPotBlockEntity.Decorations.load(BlockItem.getBlockEntityData(item));
+        this.applyComponentsFromItemStack(item);
     }
 
     public ItemStack getPotAsItem() {
-        return createDecoratedPotItem(this.decorations);
+        ItemStack itemStack = Items.DECORATED_POT.getDefaultInstance();
+        itemStack.applyComponents(this.collectComponents());
+        return itemStack;
     }
 
-    public static ItemStack createDecoratedPotItem(DecoratedPotBlockEntity.Decorations decorations) {
+    public static ItemStack createDecoratedPotItem(PotDecorations potDecorations) {
         ItemStack itemStack = Items.DECORATED_POT.getDefaultInstance();
-        CompoundTag compoundTag = decorations.save(new CompoundTag());
-        BlockItem.setBlockEntityData(itemStack, BlockEntityType.DECORATED_POT, compoundTag);
+        itemStack.set(DataComponents.POT_DECORATIONS, potDecorations);
         return itemStack;
     }
 
     @Nullable
     @Override
-    public ResourceLocation getLootTable() {
+    public ResourceKey<LootTable> getLootTable() {
         return this.lootTable;
     }
 
     @Override
-    public void setLootTable(@Nullable ResourceLocation lootTable) {
+    public void setLootTable(@Nullable ResourceKey<LootTable> lootTable) {
         this.lootTable = lootTable;
     }
 
@@ -111,6 +111,27 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     @Override
     public void setLootTableSeed(long seed) {
         this.lootTableSeed = seed;
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.POT_DECORATIONS, this.decorations);
+        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(this.item)));
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
+        super.applyImplicitComponents(componentInput);
+        this.decorations = componentInput.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY);
+        this.item = componentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("sherds");
+        tag.remove("item");
     }
 
     @Override
@@ -158,54 +179,13 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
         }
     }
 
-    public record Decorations(Item back, Item left, Item right, Item front) {
-        public static final DecoratedPotBlockEntity.Decorations EMPTY = new DecoratedPotBlockEntity.Decorations(
-            Items.BRICK, Items.BRICK, Items.BRICK, Items.BRICK
-        );
-
-        public CompoundTag save(CompoundTag tag) {
-            if (this.equals(EMPTY)) {
-                return tag;
-            }
-
-            ListTag listTag = new ListTag();
-            this.sorted().forEach(item -> listTag.add(StringTag.valueOf(BuiltInRegistries.ITEM.getKey(item).toString())));
-            tag.put("sherds", listTag);
-            return tag;
-        }
-
-        public Stream<Item> sorted() {
-            return Stream.of(this.back, this.left, this.right, this.front);
-        }
-
-        public static DecoratedPotBlockEntity.Decorations load(@Nullable CompoundTag tag) {
-            if (tag != null && tag.contains("sherds", 9)) {
-                ListTag listTag = tag.getList("sherds", 8);
-                return new DecoratedPotBlockEntity.Decorations(
-                    itemFromTag(listTag, 0), itemFromTag(listTag, 1), itemFromTag(listTag, 2), itemFromTag(listTag, 3)
-                );
-            } else {
-                return EMPTY;
-            }
-        }
-
-        private static Item itemFromTag(ListTag tag, int index) {
-            if (index >= tag.size()) {
-                return Items.BRICK;
-            }
-
-            Tag tag2 = tag.get(index);
-            return BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(tag2.getAsString()));
-        }
-    }
-
     public enum WobbleStyle {
         POSITIVE(7),
         NEGATIVE(10);
 
         public final int duration;
 
-        WobbleStyle(int duration) {
+        WobbleStyle(final int duration) {
             this.duration = duration;
         }
     }

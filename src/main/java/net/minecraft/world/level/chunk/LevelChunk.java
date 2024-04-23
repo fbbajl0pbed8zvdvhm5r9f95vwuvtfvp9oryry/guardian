@@ -14,6 +14,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.gameevent.EuclideanGameEventListenerRegistry;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.GameEventListenerRegistry;
@@ -385,10 +387,10 @@ public class LevelChunk extends ChunkAccess {
 
     @Nullable
     @Override
-    public CompoundTag getBlockEntityNbtForSaving(BlockPos pos) {
+    public CompoundTag getBlockEntityNbtForSaving(BlockPos pos, HolderLookup.Provider registries) {
         BlockEntity blockEntity = this.getBlockEntity(pos);
         if (blockEntity != null && !blockEntity.isRemoved()) {
-            CompoundTag compoundTag = blockEntity.saveWithFullMetadata();
+            CompoundTag compoundTag = blockEntity.saveWithFullMetadata(this.level.registryAccess());
             compoundTag.putBoolean("keepPacked", false);
             return compoundTag;
         }
@@ -470,7 +472,7 @@ public class LevelChunk extends ChunkAccess {
         outputTagConsumer.accept((pos, type, tagx) -> {
             BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
             if (blockEntity != null && tagx != null && blockEntity.getType() == type) {
-                blockEntity.load(tagx);
+                blockEntity.loadWithComponents(tagx, this.level.registryAccess());
             }
         });
     }
@@ -536,7 +538,7 @@ public class LevelChunk extends ChunkAccess {
                 LOGGER.warn("Tried to load a DUMMY block entity @ {} but found not block entity block {} at location", pos, blockState);
             }
         } else {
-            blockEntity = BlockEntity.loadStatic(pos, blockState, tag);
+            blockEntity = BlockEntity.loadStatic(pos, blockState, tag, this.level.registryAccess());
         }
 
         if (blockEntity != null) {
@@ -641,7 +643,7 @@ public class LevelChunk extends ChunkAccess {
         private final BlockEntityTicker<T> ticker;
         private boolean loggedInvalidBlockState;
 
-        BoundTickingBlockEntity(T blockEntity, BlockEntityTicker<T> ticker) {
+        BoundTickingBlockEntity(final T blockEntity, final BlockEntityTicker<T> ticker) {
             this.blockEntity = blockEntity;
             this.ticker = ticker;
         }
@@ -715,7 +717,7 @@ public class LevelChunk extends ChunkAccess {
     class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
         private TickingBlockEntity ticker;
 
-        RebindableTickingBlockEntityWrapper(TickingBlockEntity ticker) {
+        RebindableTickingBlockEntityWrapper(final TickingBlockEntity ticker) {
             this.ticker = ticker;
         }
 

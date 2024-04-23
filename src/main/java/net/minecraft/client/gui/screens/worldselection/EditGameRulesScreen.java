@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -22,7 +23,8 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -35,31 +37,44 @@ import net.minecraft.world.level.GameRules;
 
 @Environment(EnvType.CLIENT)
 public class EditGameRulesScreen extends Screen {
+    private static final Component TITLE = Component.translatable("editGamerule.title");
+    private static final int SPACING = 8;
+    final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final Consumer<Optional<GameRules>> exitCallback;
-    private EditGameRulesScreen.RuleList rules;
     private final Set<EditGameRulesScreen.RuleEntry> invalidEntries = Sets.newHashSet();
-    private Button doneButton;
-    @Nullable
-    private List<FormattedCharSequence> tooltip;
     private final GameRules gameRules;
+    @Nullable
+    private EditGameRulesScreen.RuleList ruleList;
+    @Nullable
+    private Button doneButton;
 
     public EditGameRulesScreen(GameRules gameRules, Consumer<Optional<GameRules>> exitCallback) {
-        super(Component.translatable("editGamerule.title"));
+        super(TITLE);
         this.gameRules = gameRules;
         this.exitCallback = exitCallback;
     }
 
     @Override
     protected void init() {
-        this.rules = this.addRenderableWidget(new EditGameRulesScreen.RuleList(this.gameRules));
-        GridLayout.RowHelper rowHelper = new GridLayout().columnSpacing(10).createRowHelper(2);
-        this.doneButton = rowHelper.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.exitCallback.accept(Optional.of(this.gameRules))).build());
-        rowHelper.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.exitCallback.accept(Optional.empty())).build());
-        rowHelper.getGrid().visitWidgets(guiEventListener -> {
+        this.layout.addTitleHeader(TITLE, this.font);
+        this.ruleList = this.layout.addToContents(new EditGameRulesScreen.RuleList(this.gameRules));
+        LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        this.doneButton = linearLayout.addChild(
+            Button.builder(CommonComponents.GUI_DONE, button -> this.exitCallback.accept(Optional.of(this.gameRules))).build()
+        );
+        linearLayout.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
+        this.layout.visitWidgets(guiEventListener -> {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
-        rowHelper.getGrid().setPosition(this.width / 2 - 155, this.height - 28);
-        rowHelper.getGrid().arrangeElements();
+        this.repositionElements();
+    }
+
+    @Override
+    protected void repositionElements() {
+        this.layout.arrangeElements();
+        if (this.ruleList != null) {
+            this.ruleList.updateSize(this.width, this.layout);
+        }
     }
 
     @Override
@@ -67,23 +82,10 @@ public class EditGameRulesScreen extends Screen {
         this.exitCallback.accept(Optional.empty());
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.tooltip = null;
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
-    }
-
     private void updateDoneButton() {
-        this.doneButton.active = this.invalidEntries.isEmpty();
+        if (this.doneButton != null) {
+            this.doneButton.active = this.invalidEntries.isEmpty();
+        }
     }
 
     void markInvalid(EditGameRulesScreen.RuleEntry ruleEntry) {
@@ -100,7 +102,7 @@ public class EditGameRulesScreen extends Screen {
     public class BooleanRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final CycleButton<Boolean> checkbox;
 
-        public BooleanRuleEntry(Component label, List<FormattedCharSequence> tooltip, String string, GameRules.BooleanValue value) {
+        public BooleanRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String string, final GameRules.BooleanValue value) {
             super(tooltip, label);
             this.checkbox = CycleButton.onOffBuilder(value.get())
                 .displayOnlyValue()
@@ -124,7 +126,7 @@ public class EditGameRulesScreen extends Screen {
     public class CategoryRuleEntry extends EditGameRulesScreen.RuleEntry {
         final Component label;
 
-        public CategoryRuleEntry(Component label) {
+        public CategoryRuleEntry(final Component label) {
             super(null);
             this.label = label;
         }
@@ -133,7 +135,7 @@ public class EditGameRulesScreen extends Screen {
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, left + width / 2, top + 5, 16777215);
+            guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, left + width / 2, top + 5, -1);
         }
 
         /**
@@ -171,7 +173,7 @@ public class EditGameRulesScreen extends Screen {
         private final List<FormattedCharSequence> label;
         protected final List<AbstractWidget> children = Lists.newArrayList();
 
-        public GameRuleEntry(@Nullable List<FormattedCharSequence> tooltip, Component label) {
+        public GameRuleEntry(@Nullable final List<FormattedCharSequence> tooltip, final Component label) {
             super(tooltip);
             this.label = EditGameRulesScreen.this.minecraft.font.split(label, 175);
         }
@@ -191,10 +193,10 @@ public class EditGameRulesScreen extends Screen {
 
         protected void renderLabel(GuiGraphics guiGraphics, int x, int y) {
             if (this.label.size() == 1) {
-                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), y, x + 5, 16777215, false);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), y, x + 5, -1, false);
             } else if (this.label.size() >= 2) {
-                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), y, x, 16777215, false);
-                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(1), y, x + 10, 16777215, false);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), y, x, -1, false);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(1), y, x + 10, -1, false);
             }
         }
     }
@@ -203,7 +205,7 @@ public class EditGameRulesScreen extends Screen {
     public class IntegerRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final EditBox input;
 
-        public IntegerRuleEntry(Component label, List<FormattedCharSequence> tooltip, String string, GameRules.IntegerValue value) {
+        public IntegerRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String string, final GameRules.IntegerValue value) {
             super(tooltip, label);
             this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 44, 20, label.copy().append("\n").append(string).append("\n"));
             this.input.setValue(Integer.toString(value.get()));
@@ -212,7 +214,7 @@ public class EditGameRulesScreen extends Screen {
                     this.input.setTextColor(14737632);
                     EditGameRulesScreen.this.clearInvalid(this);
                 } else {
-                    this.input.setTextColor(16711680);
+                    this.input.setTextColor(-65536);
                     EditGameRulesScreen.this.markInvalid(this);
                 }
             });
@@ -242,8 +244,16 @@ public class EditGameRulesScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class RuleList extends ContainerObjectSelectionList<EditGameRulesScreen.RuleEntry> {
+        private static final int ITEM_HEIGHT = 24;
+
         public RuleList(final GameRules gameRules) {
-            super(EditGameRulesScreen.this.minecraft, EditGameRulesScreen.this.width, EditGameRulesScreen.this.height - 75, 43, 24);
+            super(
+                Minecraft.getInstance(),
+                EditGameRulesScreen.this.width,
+                EditGameRulesScreen.this.layout.getContentHeight(),
+                EditGameRulesScreen.this.layout.getHeaderHeight(),
+                24
+            );
             final Map<GameRules.Category, Map<GameRules.Key<?>, EditGameRulesScreen.RuleEntry>> map = Maps.newHashMap();
             GameRules.visitGameRuleTypes(
                 new GameRules.GameRuleTypeVisitor() {

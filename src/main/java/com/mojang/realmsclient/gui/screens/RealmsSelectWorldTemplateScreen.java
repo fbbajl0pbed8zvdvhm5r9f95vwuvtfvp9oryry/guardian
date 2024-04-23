@@ -24,7 +24,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -88,7 +87,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
     @Override
     public void init() {
-        this.layout.addToHeader(new StringWidget(this.title, this.font));
+        this.layout.addTitleHeader(this.title, this.font);
         this.worldTemplateList = this.layout.addToContents(new RealmsSelectWorldTemplateScreen.WorldTemplateList(this.worldTemplateList.getTemplates()));
         LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.horizontal().spacing(10));
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
@@ -255,7 +254,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     int getHeaderHeight() {
-        return this.warning != null ? row(1) : 36;
+        return this.warning != null ? row(1) : 33;
     }
 
     @Environment(EnvType.CLIENT)
@@ -275,7 +274,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         @Nullable
         private ImageButton trailerButton;
 
-        public Entry(WorldTemplate template) {
+        public Entry(final WorldTemplate template) {
             this.template = template;
             if (!template.link.isBlank()) {
                 this.websiteButton = new ImageButton(
@@ -303,26 +302,22 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
          */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button == 0) {
-                RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.template;
-                RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-                if (Util.getMillis() - this.lastClickTime < 250L && this.isFocused()) {
-                    RealmsSelectWorldTemplateScreen.this.callback.accept(this.template);
-                }
-
-                this.lastClickTime = Util.getMillis();
-                if (this.websiteButton != null) {
-                    this.websiteButton.mouseClicked(mouseX, mouseY, button);
-                }
-
-                if (this.trailerButton != null) {
-                    this.trailerButton.mouseClicked(mouseX, mouseY, button);
-                }
-
-                return true;
-            } else {
-                return super.mouseClicked(mouseX, mouseY, button);
+            RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.template;
+            RealmsSelectWorldTemplateScreen.this.updateButtonStates();
+            if (Util.getMillis() - this.lastClickTime < 250L && this.isFocused()) {
+                RealmsSelectWorldTemplateScreen.this.callback.accept(this.template);
             }
+
+            this.lastClickTime = Util.getMillis();
+            if (this.websiteButton != null) {
+                this.websiteButton.mouseClicked(mouseX, mouseY, button);
+            }
+
+            if (this.trailerButton != null) {
+                this.trailerButton.mouseClicked(mouseX, mouseY, button);
+            }
+
+            return super.mouseClicked(mouseX, mouseY, button);
         }
 
         @Override
@@ -371,10 +366,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             this(Collections.emptyList());
         }
 
-        public WorldTemplateList(Iterable<WorldTemplate> templates) {
+        public WorldTemplateList(final Iterable<WorldTemplate> templates) {
             super(
                 RealmsSelectWorldTemplateScreen.this.width,
-                RealmsSelectWorldTemplateScreen.this.height - 36 - RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),
+                RealmsSelectWorldTemplateScreen.this.height - 33 - RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),
                 RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),
                 46
             );

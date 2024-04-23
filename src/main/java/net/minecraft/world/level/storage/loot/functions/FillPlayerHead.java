@@ -1,16 +1,15 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
-import com.mojang.authlib.GameProfile;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -20,7 +19,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * If the given target does not resolve to a player, nothing happens.
  */
 public class FillPlayerHead extends LootItemConditionalFunction {
-    public static final Codec<FillPlayerHead> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<FillPlayerHead> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(fillPlayerHead -> fillPlayerHead.entityTarget))
             .apply(instance, FillPlayerHead::new)
@@ -33,7 +32,7 @@ public class FillPlayerHead extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<FillPlayerHead> getType() {
         return LootItemFunctions.FILL_PLAYER_HEAD;
     }
 
@@ -51,8 +50,7 @@ public class FillPlayerHead extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.is(Items.PLAYER_HEAD) && context.getParamOrNull(this.entityTarget.getParam()) instanceof Player player) {
-            GameProfile gameProfile = player.getGameProfile();
-            stack.getOrCreateTag().put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfile));
+            stack.set(DataComponents.PROFILE, new ResolvableProfile(player.getGameProfile()));
         }
 
         return stack;

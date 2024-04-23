@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
@@ -117,7 +117,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         boolean bl = false;
 
         for (ItemStack itemStack : this.items) {
-            if (itemStack.isEmpty() || ItemStack.isSameItemSameTags(itemStack, stack) && itemStack.getCount() < itemStack.getMaxStackSize()) {
+            if (itemStack.isEmpty() || ItemStack.isSameItemSameComponents(itemStack, stack) && itemStack.getCount() < itemStack.getMaxStackSize()) {
                 bl = true;
                 break;
             }
@@ -146,10 +146,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     @Override
     public void setItem(int index, ItemStack stack) {
         this.items.set(index, stack);
-        if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {
-            stack.setCount(this.getMaxStackSize());
-        }
-
+        stack.limitSize(this.getMaxStackSize(stack));
         this.setChanged();
     }
 
@@ -223,7 +220,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     private void moveItemToOccupiedSlotsWithSameType(ItemStack stack) {
         for (int i = 0; i < this.size; i++) {
             ItemStack itemStack = this.getItem(i);
-            if (ItemStack.isSameItemSameTags(itemStack, stack)) {
+            if (ItemStack.isSameItemSameComponents(itemStack, stack)) {
                 this.moveItemsBetweenStacks(stack, itemStack);
                 if (stack.isEmpty()) {
                     return;
@@ -233,7 +230,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     private void moveItemsBetweenStacks(ItemStack stack, ItemStack other) {
-        int i = Math.min(this.getMaxStackSize(), other.getMaxStackSize());
+        int i = this.getMaxStackSize(other);
         int j = Math.min(stack.getCount(), i - other.getCount());
         if (j > 0) {
             other.grow(j);
@@ -242,24 +239,21 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         }
     }
 
-    public void fromTag(ListTag containerNbt) {
+    public void fromTag(ListTag tag, HolderLookup.Provider levelRegistry) {
         this.clearContent();
 
-        for (int i = 0; i < containerNbt.size(); i++) {
-            ItemStack itemStack = ItemStack.of(containerNbt.getCompound(i));
-            if (!itemStack.isEmpty()) {
-                this.addItem(itemStack);
-            }
+        for (int i = 0; i < tag.size(); i++) {
+            ItemStack.parse(levelRegistry, tag.getCompound(i)).ifPresent(this::addItem);
         }
     }
 
-    public ListTag createTag() {
+    public ListTag createTag(HolderLookup.Provider levelRegistry) {
         ListTag listTag = new ListTag();
 
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
             if (!itemStack.isEmpty()) {
-                listTag.add(itemStack.save(new CompoundTag()));
+                listTag.add(itemStack.save(levelRegistry));
             }
         }
 

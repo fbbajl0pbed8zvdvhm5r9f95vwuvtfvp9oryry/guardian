@@ -1,19 +1,19 @@
 package net.minecraft.world.inventory;
 
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.stream.Collectors;
+import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -50,13 +50,13 @@ public class GrindstoneMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.repairSlots, 0, 49, 19) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.isDamageableItem() || stack.is(Items.ENCHANTED_BOOK) || stack.isEnchanted();
+                return stack.isDamageableItem() || EnchantmentHelper.hasAnyEnchantments(stack);
             }
         });
         this.addSlot(new Slot(this.repairSlots, 1, 49, 40) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.isDamageableItem() || stack.is(Items.ENCHANTED_BOOK) || stack.isEnchanted();
+                return stack.isDamageableItem() || EnchantmentHelper.hasAnyEnchantments(stack);
             }
         });
         this.addSlot(
@@ -102,13 +102,13 @@ public class GrindstoneMenu extends AbstractContainerMenu {
                  */
                 private int getExperienceFromItem(ItemStack stack) {
                     int i = 0;
-                    Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack);
+                    ItemEnchantments itemEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
 
-                    for (Entry<Enchantment, Integer> entry : map.entrySet()) {
-                        Enchantment enchantment = entry.getKey();
-                        Integer integer = entry.getValue();
+                    for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
+                        Enchantment enchantment = entry.getKey().value();
+                        int j = entry.getIntValue();
                         if (!enchantment.isCurse()) {
-                            i += enchantment.getMinCost(integer);
+                            i += enchantment.getMinCost(j);
                         }
                     }
 
@@ -140,104 +140,84 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     }
 
     private void createResult() {
-        ItemStack itemStack = this.repairSlots.getItem(0);
-        ItemStack itemStack2 = this.repairSlots.getItem(1);
-        boolean bl = !itemStack.isEmpty() || !itemStack2.isEmpty();
-        boolean bl2 = !itemStack.isEmpty() && !itemStack2.isEmpty();
-        if (!bl) {
-            this.resultSlots.setItem(0, ItemStack.EMPTY);
-        } else {
-            boolean bl3 = !itemStack.isEmpty() && !itemStack.is(Items.ENCHANTED_BOOK) && !itemStack.isEnchanted()
-                || !itemStack2.isEmpty() && !itemStack2.is(Items.ENCHANTED_BOOK) && !itemStack2.isEnchanted();
-            if (itemStack.getCount() > 1 || itemStack2.getCount() > 1 || !bl2 && bl3) {
-                this.resultSlots.setItem(0, ItemStack.EMPTY);
-                this.broadcastChanges();
-                return;
-            }
-
-            int i = 1;
-            int m;
-            ItemStack itemStack3;
-            if (bl2) {
-                if (!itemStack.is(itemStack2.getItem())) {
-                    this.resultSlots.setItem(0, ItemStack.EMPTY);
-                    this.broadcastChanges();
-                    return;
-                }
-
-                Item item = itemStack.getItem();
-                int j = item.getMaxDamage() - itemStack.getDamageValue();
-                int k = item.getMaxDamage() - itemStack2.getDamageValue();
-                int l = j + k + item.getMaxDamage() * 5 / 100;
-                m = Math.max(item.getMaxDamage() - l, 0);
-                itemStack3 = this.mergeEnchants(itemStack, itemStack2);
-                if (!itemStack3.isDamageableItem()) {
-                    if (!ItemStack.matches(itemStack, itemStack2)) {
-                        this.resultSlots.setItem(0, ItemStack.EMPTY);
-                        this.broadcastChanges();
-                        return;
-                    }
-
-                    i = 2;
-                }
-            } else {
-                boolean bl4 = !itemStack.isEmpty();
-                m = bl4 ? itemStack.getDamageValue() : itemStack2.getDamageValue();
-                itemStack3 = bl4 ? itemStack : itemStack2;
-            }
-
-            this.resultSlots.setItem(0, this.removeNonCurses(itemStack3, m, i));
-        }
-
+        this.resultSlots.setItem(0, this.computeResult(this.repairSlots.getItem(0), this.repairSlots.getItem(1)));
         this.broadcastChanges();
     }
 
-    private ItemStack mergeEnchants(ItemStack copyTo, ItemStack copyFrom) {
-        ItemStack itemStack = copyTo.copy();
-        Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(copyFrom);
-
-        for (Entry<Enchantment, Integer> entry : map.entrySet()) {
-            Enchantment enchantment = entry.getKey();
-            if (!enchantment.isCurse() || EnchantmentHelper.getItemEnchantmentLevel(enchantment, itemStack) == 0) {
-                itemStack.enchant(enchantment, entry.getValue());
-            }
+    private ItemStack computeResult(ItemStack inputItem, ItemStack additionalItem) {
+        boolean bl = !inputItem.isEmpty() || !additionalItem.isEmpty();
+        if (!bl) {
+            return ItemStack.EMPTY;
         }
 
-        return itemStack;
+        if (inputItem.getCount() <= 1 && additionalItem.getCount() <= 1) {
+            boolean bl2 = !inputItem.isEmpty() && !additionalItem.isEmpty();
+            if (!bl2) {
+                ItemStack itemStack = !inputItem.isEmpty() ? inputItem : additionalItem;
+                return !EnchantmentHelper.hasAnyEnchantments(itemStack) ? ItemStack.EMPTY : this.removeNonCursesFrom(itemStack.copy());
+            } else {
+                return this.mergeItems(inputItem, additionalItem);
+            }
+        } else {
+            return ItemStack.EMPTY;
+        }
     }
 
-    /**
-     * Removes all enchantments from the {@linkplain net.minecraft.world.item.ItemStack}. Note that the curses are not removed.
-     */
-    private ItemStack removeNonCurses(ItemStack stack, int damage, int count) {
-        ItemStack itemStack = stack.copyWithCount(count);
-        itemStack.removeTagKey("Enchantments");
-        itemStack.removeTagKey("StoredEnchantments");
-        if (damage > 0) {
-            itemStack.setDamageValue(damage);
-        } else {
-            itemStack.removeTagKey("Damage");
+    private ItemStack mergeItems(ItemStack inputItem, ItemStack additionalItem) {
+        if (!inputItem.is(additionalItem.getItem())) {
+            return ItemStack.EMPTY;
         }
 
-        Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack)
-            .entrySet()
-            .stream()
-            .filter(enchantment -> enchantment.getKey().isCurse())
-            .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
-        EnchantmentHelper.setEnchantments(map, itemStack);
-        itemStack.setRepairCost(0);
-        if (itemStack.is(Items.ENCHANTED_BOOK) && map.size() == 0) {
-            itemStack = new ItemStack(Items.BOOK);
-            if (stack.hasCustomHoverName()) {
-                itemStack.setHoverName(stack.getHoverName());
+        int i = Math.max(inputItem.getMaxDamage(), additionalItem.getMaxDamage());
+        int j = inputItem.getMaxDamage() - inputItem.getDamageValue();
+        int k = additionalItem.getMaxDamage() - additionalItem.getDamageValue();
+        int l = j + k + i * 5 / 100;
+        int m = 1;
+        if (!inputItem.isDamageableItem()) {
+            if (inputItem.getMaxStackSize() < 2 || !ItemStack.matches(inputItem, additionalItem)) {
+                return ItemStack.EMPTY;
             }
+
+            m = 2;
         }
 
-        for (int i = 0; i < map.size(); i++) {
-            itemStack.setRepairCost(AnvilMenu.calculateIncreasedRepairCost(itemStack.getBaseRepairCost()));
+        ItemStack itemStack = inputItem.copyWithCount(m);
+        if (itemStack.isDamageableItem()) {
+            itemStack.set(DataComponents.MAX_DAMAGE, i);
+            itemStack.setDamageValue(Math.max(i - l, 0));
         }
 
-        return itemStack;
+        this.mergeEnchantsFrom(itemStack, additionalItem);
+        return this.removeNonCursesFrom(itemStack);
+    }
+
+    private void mergeEnchantsFrom(ItemStack inputItem, ItemStack additionalItem) {
+        EnchantmentHelper.updateEnchantments(inputItem, mutable -> {
+            ItemEnchantments itemEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(additionalItem);
+
+            for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
+                Enchantment enchantment = entry.getKey().value();
+                if (!enchantment.isCurse() || mutable.getLevel(enchantment) == 0) {
+                    mutable.upgrade(enchantment, entry.getIntValue());
+                }
+            }
+        });
+    }
+
+    private ItemStack removeNonCursesFrom(ItemStack item) {
+        ItemEnchantments itemEnchantments = EnchantmentHelper.updateEnchantments(item, mutable -> mutable.removeIf(holder -> !holder.value().isCurse()));
+        if (item.is(Items.ENCHANTED_BOOK) && itemEnchantments.isEmpty()) {
+            item = item.transmuteCopy(Items.BOOK, item.getCount());
+        }
+
+        int i = 0;
+
+        for (int j = 0; j < itemEnchantments.size(); j++) {
+            i = AnvilMenu.calculateIncreasedRepairCost(i);
+        }
+
+        item.set(DataComponents.REPAIR_COST, i);
+        return item;
     }
 
     /**

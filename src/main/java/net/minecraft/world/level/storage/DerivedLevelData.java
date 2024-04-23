@@ -20,28 +20,9 @@ public class DerivedLevelData implements ServerLevelData {
         this.wrapped = wrapped;
     }
 
-    /**
-     * Returns the x spawn position
-     */
     @Override
-    public int getXSpawn() {
-        return this.wrapped.getXSpawn();
-    }
-
-    /**
-     * Return the Y axis spawning point of the player.
-     */
-    @Override
-    public int getYSpawn() {
-        return this.wrapped.getYSpawn();
-    }
-
-    /**
-     * Returns the z spawn position
-     */
-    @Override
-    public int getZSpawn() {
-        return this.wrapped.getZSpawn();
+    public BlockPos getSpawnPos() {
+        return this.wrapped.getSpawnPos();
     }
 
     @Override
@@ -119,31 +100,6 @@ public class DerivedLevelData implements ServerLevelData {
         return this.worldData.getGameType();
     }
 
-    /**
-     * Set the x spawn position to the passed in value
-     */
-    @Override
-    public void setXSpawn(int x) {
-    }
-
-    /**
-     * Sets the y spawn position
-     */
-    @Override
-    public void setYSpawn(int y) {
-    }
-
-    /**
-     * Set the z spawn position to the passed in value
-     */
-    @Override
-    public void setZSpawn(int z) {
-    }
-
-    @Override
-    public void setSpawnAngle(float angle) {
-    }
-
     @Override
     public void setGameTime(long time) {
     }
@@ -199,12 +155,9 @@ public class DerivedLevelData implements ServerLevelData {
         return this.worldData.isHardcore();
     }
 
-    /**
-     * Returns {@code true} if commands are allowed on this World.
-     */
     @Override
-    public boolean getAllowCommands() {
-        return this.worldData.getAllowCommands();
+    public boolean isAllowCommands() {
+        return this.worldData.isAllowCommands();
     }
 
     /**

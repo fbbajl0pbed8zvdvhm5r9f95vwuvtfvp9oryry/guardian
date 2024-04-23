@@ -1,11 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class ServerboundPlaceRecipePacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundPlaceRecipePacket> STREAM_CODEC = Packet.codec(
+        ServerboundPlaceRecipePacket::write, ServerboundPlaceRecipePacket::new
+    );
     private final int containerId;
     private final ResourceLocation recipe;
     private final boolean shiftDown;
@@ -16,7 +21,7 @@ public class ServerboundPlaceRecipePacket implements Packet<ServerGamePacketList
         this.shiftDown = shiftDown;
     }
 
-    public ServerboundPlaceRecipePacket(FriendlyByteBuf buffer) {
+    private ServerboundPlaceRecipePacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readByte();
         this.recipe = buffer.readResourceLocation();
         this.shiftDown = buffer.readBoolean();
@@ -25,11 +30,15 @@ public class ServerboundPlaceRecipePacket implements Packet<ServerGamePacketList
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
         buffer.writeResourceLocation(this.recipe);
         buffer.writeBoolean(this.shiftDown);
+    }
+
+    @Override
+    public PacketType<ServerboundPlaceRecipePacket> type() {
+        return GamePacketTypes.SERVERBOUND_PLACE_RECIPE;
     }
 
     /**

@@ -357,7 +357,14 @@ public class Font {
         }
 
         public StringRenderOutput(
-            MultiBufferSource bufferSource, float x, float y, int color, boolean dropShadow, Matrix4f pose, Font.DisplayMode mode, int packedLightCoords
+            final MultiBufferSource bufferSource,
+            final float x,
+            final float y,
+            final int color,
+            final boolean dropShadow,
+            final Matrix4f pose,
+            final Font.DisplayMode mode,
+            final int packedLightCoords
         ) {
             this.bufferSource = bufferSource;
             this.x = x;

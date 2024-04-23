@@ -2,6 +2,7 @@ package net.minecraft.world.level;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -23,19 +24,14 @@ public class ForcedChunksSavedData extends SavedData {
         this(new LongOpenHashSet());
     }
 
-    public static ForcedChunksSavedData load(CompoundTag tag) {
+    public static ForcedChunksSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         return new ForcedChunksSavedData(new LongOpenHashSet(tag.getLongArray("Forced")));
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        compound.putLongArray("Forced", this.chunks.toLongArray());
-        return compound;
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putLongArray("Forced", this.chunks.toLongArray());
+        return tag;
     }
 
     public LongSet getChunks() {

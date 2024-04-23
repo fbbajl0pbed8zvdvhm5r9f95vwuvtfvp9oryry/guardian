@@ -25,13 +25,13 @@ public class WeightedBakedModel implements BakedModel {
     public WeightedBakedModel(List<WeightedEntry.Wrapper<BakedModel>> list) {
         this.list = list;
         this.totalWeight = WeightedRandom.getTotalWeight(list);
-        this.wrapped = list.get(0).getData();
+        this.wrapped = list.get(0).data();
     }
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random) {
         return WeightedRandom.getWeightedItem(this.list, Math.abs((int)random.nextLong()) % this.totalWeight)
-            .map(wrapper -> wrapper.getData().getQuads(state, direction, random))
+            .map(wrapper -> wrapper.data().getQuads(state, direction, random))
             .orElse(Collections.emptyList());
     }
 
@@ -87,7 +87,7 @@ public class WeightedBakedModel implements BakedModel {
             if (this.list.isEmpty()) {
                 return null;
             } else {
-                return this.list.size() == 1 ? this.list.get(0).getData() : new WeightedBakedModel(this.list);
+                return this.list.size() == 1 ? this.list.get(0).data() : new WeightedBakedModel(this.list);
             }
         }
     }

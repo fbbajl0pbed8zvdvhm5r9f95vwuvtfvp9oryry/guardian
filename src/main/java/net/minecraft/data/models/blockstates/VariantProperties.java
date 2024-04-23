@@ -20,7 +20,7 @@ public class VariantProperties {
 
         final int value;
 
-        Rotation(int value) {
+        Rotation(final int value) {
             this.value = value;
         }
     }

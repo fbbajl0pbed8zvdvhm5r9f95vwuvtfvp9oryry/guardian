@@ -74,9 +74,9 @@ public class SpriteSourceList {
         for (Resource resource : resourceManager.getResourceStack(resourceLocation)) {
             try (BufferedReader bufferedReader = resource.openAsReader()) {
                 Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, JsonParser.parseReader(bufferedReader));
-                list.addAll(SpriteSources.FILE_CODEC.parse(dynamic).getOrThrow(false, LOGGER::error));
+                list.addAll(SpriteSources.FILE_CODEC.parse(dynamic).getOrThrow());
             } catch (Exception exception) {
-                LOGGER.warn("Failed to parse atlas definition {} in pack {}", resourceLocation, resource.sourcePackId(), exception);
+                LOGGER.error("Failed to parse atlas definition {} in pack {}", resourceLocation, resource.sourcePackId(), exception);
             }
         }
 

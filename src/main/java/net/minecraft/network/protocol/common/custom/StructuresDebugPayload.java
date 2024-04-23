@@ -3,29 +3,31 @@ package net.minecraft.network.protocol.common.custom;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public record StructuresDebugPayload(ResourceKey<Level> dimension, BoundingBox mainBB, List<StructuresDebugPayload.PieceInfo> pieces)
     implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("debug/structures");
+    public static final StreamCodec<FriendlyByteBuf, StructuresDebugPayload> STREAM_CODEC = CustomPacketPayload.codec(
+        StructuresDebugPayload::write, StructuresDebugPayload::new
+    );
+    public static final CustomPacketPayload.Type<StructuresDebugPayload> TYPE = CustomPacketPayload.createType("debug/structures");
 
-    public StructuresDebugPayload(FriendlyByteBuf buffer) {
+    private StructuresDebugPayload(FriendlyByteBuf buffer) {
         this(buffer.readResourceKey(Registries.DIMENSION), readBoundingBox(buffer), buffer.readList(StructuresDebugPayload.PieceInfo::new));
     }
 
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeResourceKey(this.dimension);
         writeBoundingBox(buffer, this.mainBB);
         buffer.writeCollection(this.pieces, (friendlyByteBuf2, pieceInfo) -> pieceInfo.write(buffer));
     }
 
     @Override
-    public ResourceLocation id() {
-        return ID;
+    public CustomPacketPayload.Type<StructuresDebugPayload> type() {
+        return TYPE;
     }
 
     static BoundingBox readBoundingBox(FriendlyByteBuf buffer) {

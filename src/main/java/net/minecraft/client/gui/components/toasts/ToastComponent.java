@@ -118,7 +118,7 @@ public class ToastComponent {
         private long visibleTime = -1L;
         private Toast.Visibility visibility = Toast.Visibility.SHOW;
 
-        ToastInstance(T toast, int index, int slotCount) {
+        ToastInstance(final T toast, final int index, final int slotCount) {
             this.toast = toast;
             this.index = index;
             this.slotCount = slotCount;

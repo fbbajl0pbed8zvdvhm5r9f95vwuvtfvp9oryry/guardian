@@ -10,13 +10,21 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Optionull;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.RemoteChatSession;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 
 public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundPlayerInfoUpdatePacket> STREAM_CODEC = Packet.codec(
+        ClientboundPlayerInfoUpdatePacket::write, ClientboundPlayerInfoUpdatePacket::new
+    );
     private final EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions;
     private final List<ClientboundPlayerInfoUpdatePacket.Entry> entries;
 
@@ -42,32 +50,33 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         return new ClientboundPlayerInfoUpdatePacket(enumSet, players);
     }
 
-    public ClientboundPlayerInfoUpdatePacket(FriendlyByteBuf buffer) {
+    private ClientboundPlayerInfoUpdatePacket(RegistryFriendlyByteBuf buffer) {
         this.actions = buffer.readEnumSet(ClientboundPlayerInfoUpdatePacket.Action.class);
         this.entries = buffer.readList(buf -> {
             ClientboundPlayerInfoUpdatePacket.EntryBuilder entryBuilder = new ClientboundPlayerInfoUpdatePacket.EntryBuilder(buf.readUUID());
 
             for (ClientboundPlayerInfoUpdatePacket.Action action : this.actions) {
-                action.reader.read(entryBuilder, buf);
+                action.reader.read(entryBuilder, (RegistryFriendlyByteBuf)buf);
             }
 
             return entryBuilder.build();
         });
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeEnumSet(this.actions, ClientboundPlayerInfoUpdatePacket.Action.class);
         buffer.writeCollection(this.entries, (buf, entry) -> {
             buf.writeUUID(entry.profileId());
 
             for (ClientboundPlayerInfoUpdatePacket.Action action : this.actions) {
-                action.writer.write(buf, entry);
+                action.writer.write((RegistryFriendlyByteBuf)buf, entry);
             }
         });
+    }
+
+    @Override
+    public PacketType<ClientboundPlayerInfoUpdatePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_PLAYER_INFO_UPDATE;
     }
 
     /**
@@ -95,44 +104,54 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
     }
 
     public enum Action {
-        ADD_PLAYER((entryBuilder, buffer) -> {
-            GameProfile gameProfile = new GameProfile(entryBuilder.profileId, buffer.readUtf(16));
-            gameProfile.getProperties().putAll(buffer.readGameProfileProperties());
+        ADD_PLAYER((entryBuilder, registryFriendlyByteBuf) -> {
+            GameProfile gameProfile = new GameProfile(entryBuilder.profileId, registryFriendlyByteBuf.readUtf(16));
+            gameProfile.getProperties().putAll(ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf));
             entryBuilder.profile = gameProfile;
-        }, (buffer, entry) -> {
+        }, (registryFriendlyByteBuf, entry) -> {
             GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-            buffer.writeUtf(gameProfile.getName(), 16);
-            buffer.writeGameProfileProperties(gameProfile.getProperties());
+            registryFriendlyByteBuf.writeUtf(gameProfile.getName(), 16);
+            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.getProperties());
         }),
         INITIALIZE_CHAT(
-            (entryBuilder, buffer) -> entryBuilder.chatSession = buffer.readNullable(RemoteChatSession.Data::read),
-            (buffer, entry) -> buffer.writeNullable(entry.chatSession, RemoteChatSession.Data::write)
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.chatSession = registryFriendlyByteBuf.readNullable(RemoteChatSession.Data::read),
+            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeNullable(entry.chatSession, RemoteChatSession.Data::write)
         ),
         UPDATE_GAME_MODE(
-            (entryBuilder, buffer) -> entryBuilder.gameMode = GameType.byId(buffer.readVarInt()),
-            (buffer, entry) -> buffer.writeVarInt(entry.gameMode().getId())
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.gameMode = GameType.byId(registryFriendlyByteBuf.readVarInt()),
+            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeVarInt(entry.gameMode().getId())
         ),
-        UPDATE_LISTED((entryBuilder, buffer) -> entryBuilder.listed = buffer.readBoolean(), (buffer, entry) -> buffer.writeBoolean(entry.listed())),
-        UPDATE_LATENCY((entryBuilder, buffer) -> entryBuilder.latency = buffer.readVarInt(), (buffer, entry) -> buffer.writeVarInt(entry.latency())),
+        UPDATE_LISTED(
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.listed = registryFriendlyByteBuf.readBoolean(),
+            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeBoolean(entry.listed())
+        ),
+        UPDATE_LATENCY(
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.latency = registryFriendlyByteBuf.readVarInt(),
+            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeVarInt(entry.latency())
+        ),
         UPDATE_DISPLAY_NAME(
-            (entryBuilder, buffer) -> entryBuilder.displayName = buffer.readNullable(FriendlyByteBuf::readComponentTrusted),
-            (buffer, entry) -> buffer.writeNullable(entry.displayName(), FriendlyByteBuf::writeComponent)
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.displayName = FriendlyByteBuf.readNullable(
+                registryFriendlyByteBuf, ComponentSerialization.TRUSTED_STREAM_CODEC
+            ),
+            (registryFriendlyByteBuf, entry) -> FriendlyByteBuf.writeNullable(
+                registryFriendlyByteBuf, entry.displayName(), ComponentSerialization.TRUSTED_STREAM_CODEC
+            )
         );
 
         final ClientboundPlayerInfoUpdatePacket.Action.Reader reader;
         final ClientboundPlayerInfoUpdatePacket.Action.Writer writer;
 
-        Action(ClientboundPlayerInfoUpdatePacket.Action.Reader reader, ClientboundPlayerInfoUpdatePacket.Action.Writer writer) {
+        Action(final ClientboundPlayerInfoUpdatePacket.Action.Reader reader, final ClientboundPlayerInfoUpdatePacket.Action.Writer writer) {
             this.reader = reader;
             this.writer = writer;
         }
 
         public interface Reader {
-            void read(ClientboundPlayerInfoUpdatePacket.EntryBuilder entryBuilder, FriendlyByteBuf buffer);
+            void read(ClientboundPlayerInfoUpdatePacket.EntryBuilder entryBuilder, RegistryFriendlyByteBuf buffer);
         }
 
         public interface Writer {
-            void write(FriendlyByteBuf buffer, ClientboundPlayerInfoUpdatePacket.Entry entry);
+            void write(RegistryFriendlyByteBuf buffer, ClientboundPlayerInfoUpdatePacket.Entry entry);
         }
     }
 

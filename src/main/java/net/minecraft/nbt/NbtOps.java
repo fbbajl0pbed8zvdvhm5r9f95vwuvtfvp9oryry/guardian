@@ -1,7 +1,5 @@
 package net.minecraft.nbt;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -12,10 +10,11 @@ import it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
@@ -37,36 +36,22 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     public <U> U convertTo(DynamicOps<U> ops, Tag tag) {
-        switch (tag.getId()) {
-            case 0:
-                return ops.empty();
-            case 1:
-                return ops.createByte(((NumericTag)tag).getAsByte());
-            case 2:
-                return ops.createShort(((NumericTag)tag).getAsShort());
-            case 3:
-                return ops.createInt(((NumericTag)tag).getAsInt());
-            case 4:
-                return ops.createLong(((NumericTag)tag).getAsLong());
-            case 5:
-                return ops.createFloat(((NumericTag)tag).getAsFloat());
-            case 6:
-                return ops.createDouble(((NumericTag)tag).getAsDouble());
-            case 7:
-                return ops.createByteList(ByteBuffer.wrap(((ByteArrayTag)tag).getAsByteArray()));
-            case 8:
-                return ops.createString(tag.getAsString());
-            case 9:
-                return this.convertList(ops, tag);
-            case 10:
-                return this.convertMap(ops, tag);
-            case 11:
-                return ops.createIntList(Arrays.stream(((IntArrayTag)tag).getAsIntArray()));
-            case 12:
-                return ops.createLongList(Arrays.stream(((LongArrayTag)tag).getAsLongArray()));
-            default:
-                throw new IllegalStateException("Unknown tag type: " + tag);
-        }
+        return (U)(switch (tag.getId()) {
+            case 0 -> (Object)ops.empty();
+            case 1 -> (Object)ops.createByte(((NumericTag)tag).getAsByte());
+            case 2 -> (Object)ops.createShort(((NumericTag)tag).getAsShort());
+            case 3 -> (Object)ops.createInt(((NumericTag)tag).getAsInt());
+            case 4 -> (Object)ops.createLong(((NumericTag)tag).getAsLong());
+            case 5 -> (Object)ops.createFloat(((NumericTag)tag).getAsFloat());
+            case 6 -> (Object)ops.createDouble(((NumericTag)tag).getAsDouble());
+            case 7 -> (Object)ops.createByteList(ByteBuffer.wrap(((ByteArrayTag)tag).getAsByteArray()));
+            case 8 -> (Object)ops.createString(tag.getAsString());
+            case 9 -> (Object)this.convertList(ops, tag);
+            case 10 -> (Object)this.convertMap(ops, tag);
+            case 11 -> (Object)ops.createIntList(Arrays.stream(((IntArrayTag)tag).getAsIntArray()));
+            case 12 -> (Object)ops.createLongList(Arrays.stream(((LongArrayTag)tag).getAsLongArray()));
+            default -> throw new IllegalStateException("Unknown tag type: " + tag);
+        });
     }
 
     public DataResult<Number> getNumberValue(Tag tag) {
@@ -134,13 +119,9 @@ public class NbtOps implements DynamicOps<Tag> {
             return DataResult.error(() -> "key is not a string: " + key, map);
         }
 
-        CompoundTag compoundTag = new CompoundTag();
-        if (map instanceof CompoundTag compoundTag2) {
-            compoundTag2.getAllKeys().forEach(string -> compoundTag.put(string, compoundTag2.get(string)));
-        }
-
-        compoundTag.put(key.getAsString(), value);
-        return DataResult.success(compoundTag);
+        CompoundTag compoundTag2 = map instanceof CompoundTag compoundTag ? compoundTag.shallowCopy() : new CompoundTag();
+        compoundTag2.put(key.getAsString(), value);
+        return DataResult.success(compoundTag2);
     }
 
     public DataResult<Tag> mergeToMap(Tag map, MapLike<Tag> otherMap) {
@@ -148,35 +129,51 @@ public class NbtOps implements DynamicOps<Tag> {
             return DataResult.error(() -> "mergeToMap called with not a map: " + map, map);
         }
 
-        CompoundTag compoundTag = new CompoundTag();
-        if (map instanceof CompoundTag compoundTag2) {
-            compoundTag2.getAllKeys().forEach(string -> compoundTag.put(string, compoundTag2.get(string)));
-        }
-
-        List<Tag> list = Lists.newArrayList();
+        CompoundTag compoundTag2 = map instanceof CompoundTag compoundTag ? compoundTag.shallowCopy() : new CompoundTag();
+        List<Tag> list = new ArrayList<>();
         otherMap.entries().forEach(pair -> {
             Tag tag = pair.getFirst();
             if (!(tag instanceof StringTag)) {
                 list.add(tag);
             } else {
-                compoundTag.put(tag.getAsString(), pair.getSecond());
+                compoundTag2.put(tag.getAsString(), pair.getSecond());
             }
         });
-        return !list.isEmpty() ? DataResult.error(() -> "some keys are not strings: " + list, compoundTag) : DataResult.success(compoundTag);
+        return !list.isEmpty() ? DataResult.error(() -> "some keys are not strings: " + list, compoundTag2) : DataResult.success(compoundTag2);
+    }
+
+    public DataResult<Tag> mergeToMap(Tag tag, Map<Tag, Tag> map) {
+        if (!(tag instanceof CompoundTag) && !(tag instanceof EndTag)) {
+            return DataResult.error(() -> "mergeToMap called with not a map: " + tag, tag);
+        }
+
+        CompoundTag compoundTag2 = tag instanceof CompoundTag compoundTag ? compoundTag.shallowCopy() : new CompoundTag();
+        List<Tag> list = new ArrayList<>();
+
+        for (Entry<Tag, Tag> entry : map.entrySet()) {
+            Tag tag2 = entry.getKey();
+            if (tag2 instanceof StringTag) {
+                compoundTag2.put(tag2.getAsString(), entry.getValue());
+            } else {
+                list.add(tag2);
+            }
+        }
+
+        return !list.isEmpty() ? DataResult.error(() -> "some keys are not strings: " + list, compoundTag2) : DataResult.success(compoundTag2);
     }
 
     public DataResult<Stream<Pair<Tag, Tag>>> getMapValues(Tag map) {
         return map instanceof CompoundTag compoundTag
-            ? DataResult.success(compoundTag.getAllKeys().stream().map(string -> Pair.of(this.createString(string), compoundTag.get(string))))
+            ? DataResult.success(compoundTag.entrySet().stream().map(entry -> Pair.of(this.createString(entry.getKey()), entry.getValue())))
             : DataResult.error(() -> "Not a map: " + map);
     }
 
     public DataResult<Consumer<BiConsumer<Tag, Tag>>> getMapEntries(Tag map) {
-        return map instanceof CompoundTag compoundTag
-            ? DataResult.success(
-                biConsumer -> compoundTag.getAllKeys().forEach(string -> biConsumer.accept(this.createString(string), compoundTag.get(string)))
-            )
-            : DataResult.error(() -> "Not a map: " + map);
+        return map instanceof CompoundTag compoundTag ? DataResult.success(biConsumer -> {
+            for (Entry<String, Tag> entry : compoundTag.entrySet()) {
+                biConsumer.accept(this.createString(entry.getKey()), entry.getValue());
+            }
+        }) : DataResult.error(() -> "Not a map: " + map);
     }
 
     public DataResult<MapLike<Tag>> getMap(Tag map) {
@@ -193,7 +190,7 @@ public class NbtOps implements DynamicOps<Tag> {
 
             @Override
             public Stream<Pair<Tag, Tag>> entries() {
-                return compoundTag.getAllKeys().stream().map(key -> Pair.of(NbtOps.this.createString(key), compoundTag.get(key)));
+                return compoundTag.entrySet().stream().map(entry -> Pair.of(NbtOps.this.createString(entry.getKey()), entry.getValue()));
             }
 
             @Override
@@ -234,9 +231,11 @@ public class NbtOps implements DynamicOps<Tag> {
 
     public DataResult<Consumer<Consumer<Tag>>> getList(Tag tag) {
         if (tag instanceof ListTag listTag) {
-            return listTag.getElementType() == 10
-                ? DataResult.success(consumer -> listTag.forEach(tagx -> consumer.accept(tryUnwrap((CompoundTag)tagx))))
-                : DataResult.success(listTag::forEach);
+            return listTag.getElementType() == 10 ? DataResult.success(consumer -> {
+                for (Tag tagx : listTag) {
+                    consumer.accept(tryUnwrap((CompoundTag)tagx));
+                }
+            }) : DataResult.success(listTag::forEach);
         } else {
             return tag instanceof CollectionTag<?> collectionTag ? DataResult.success(collectionTag::forEach) : DataResult.error(() -> "Not a list: " + tag);
         }
@@ -279,11 +278,8 @@ public class NbtOps implements DynamicOps<Tag> {
 
     public Tag remove(Tag map, String removeKey) {
         if (map instanceof CompoundTag compoundTag) {
-            CompoundTag compoundTag2 = new CompoundTag();
-            compoundTag.getAllKeys()
-                .stream()
-                .filter(string2 -> !Objects.equals(string2, removeKey))
-                .forEach(string -> compoundTag2.put(string, compoundTag.get(string)));
+            CompoundTag compoundTag2 = compoundTag.shallowCopy();
+            compoundTag2.remove(removeKey);
             return compoundTag2;
         } else {
             return map;
@@ -555,9 +551,9 @@ public class NbtOps implements DynamicOps<Tag> {
             } else if (!(tag instanceof CompoundTag compoundTag2)) {
                 return DataResult.error(() -> "mergeToMap called with not a map: " + tag, tag);
             } else {
-                CompoundTag compoundTag3 = new CompoundTag(Maps.newHashMap(compoundTag2.entries()));
+                CompoundTag compoundTag3 = compoundTag2.shallowCopy();
 
-                for (Entry<String, Tag> entry : compoundTag.entries().entrySet()) {
+                for (Entry<String, Tag> entry : compoundTag.entrySet()) {
                     compoundTag3.put(entry.getKey(), entry.getValue());
                 }
 

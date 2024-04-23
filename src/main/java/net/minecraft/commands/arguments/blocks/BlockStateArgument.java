@@ -20,7 +20,7 @@ public class BlockStateArgument implements ArgumentType<BlockInput> {
     private final HolderLookup<Block> blocks;
 
     public BlockStateArgument(CommandBuildContext buildContext) {
-        this.blocks = buildContext.holderLookup(Registries.BLOCK);
+        this.blocks = buildContext.lookupOrThrow(Registries.BLOCK);
     }
 
     public static BlockStateArgument block(CommandBuildContext buildContext) {

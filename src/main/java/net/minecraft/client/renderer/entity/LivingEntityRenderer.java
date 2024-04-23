@@ -83,6 +83,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             h *= -1.0F;
         }
 
+        h = Mth.wrapDegrees(h);
         if (entity.hasPose(Pose.SLEEPING)) {
             Direction direction = entity.getBedOrientation();
             if (direction != null) {
@@ -91,27 +92,29 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             }
         }
 
-        float l = this.getBob(entity, partialTicks);
-        this.setupRotations(entity, poseStack, l, f, partialTicks);
+        float l = entity.getScale();
+        poseStack.scale(l, l, l);
+        float m = this.getBob(entity, partialTicks);
+        this.setupRotations(entity, poseStack, m, f, partialTicks, l);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(entity, poseStack, partialTicks);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        float m = 0.0F;
         float n = 0.0F;
+        float o = 0.0F;
         if (!entity.isPassenger() && entity.isAlive()) {
-            m = entity.walkAnimation.speed(partialTicks);
-            n = entity.walkAnimation.position(partialTicks);
+            n = entity.walkAnimation.speed(partialTicks);
+            o = entity.walkAnimation.position(partialTicks);
             if (entity.isBaby()) {
-                n *= 3.0F;
+                o *= 3.0F;
             }
 
-            if (m > 1.0F) {
-                m = 1.0F;
+            if (n > 1.0F) {
+                n = 1.0F;
             }
         }
 
-        this.model.prepareMobModel(entity, n, m, partialTicks);
-        this.model.setupAnim(entity, n, m, l, h, j);
+        this.model.prepareMobModel(entity, o, n, partialTicks);
+        this.model.setupAnim(entity, o, n, m, h, j);
         Minecraft minecraft = Minecraft.getInstance();
         boolean bl = this.isBodyVisible(entity);
         boolean bl2 = !bl && !entity.isInvisibleTo(minecraft.player);
@@ -119,13 +122,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         RenderType renderType = this.getRenderType(entity, bl, bl2, bl3);
         if (renderType != null) {
             VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
-            int o = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, o, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
+            int p = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, p, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
         }
 
         if (!entity.isSpectator()) {
             for (RenderLayer<T, M> renderLayer : this.layers) {
-                renderLayer.render(poseStack, buffer, packedLight, entity, n, m, partialTicks, l, h, j);
+                renderLayer.render(poseStack, buffer, packedLight, entity, o, n, partialTicks, m, h, j);
             }
         }
 
@@ -172,34 +175,34 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return entity.isFullyFrozen();
     }
 
-    protected void setupRotations(T entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        if (this.isShaking(entityLiving)) {
-            rotationYaw += (float)(Math.cos(entityLiving.tickCount * 3.25) * Math.PI * 0.4F);
+    protected void setupRotations(T entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        if (this.isShaking(entity)) {
+            yBodyRot += (float)(Math.cos(entity.tickCount * 3.25) * Math.PI * 0.4F);
         }
 
-        if (!entityLiving.hasPose(Pose.SLEEPING)) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
+        if (!entity.hasPose(Pose.SLEEPING)) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yBodyRot));
         }
 
-        if (entityLiving.deathTime > 0) {
-            float f = (entityLiving.deathTime + partialTicks - 1.0F) / 20.0F * 1.6F;
+        if (entity.deathTime > 0) {
+            float f = (entity.deathTime + partialTick - 1.0F) / 20.0F * 1.6F;
             f = Mth.sqrt(f);
             if (f > 1.0F) {
                 f = 1.0F;
             }
 
-            poseStack.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
-        } else if (entityLiving.isAutoSpinAttack()) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
-            poseStack.mulPose(Axis.YP.rotationDegrees((entityLiving.tickCount + partialTicks) * -75.0F));
-        } else if (entityLiving.hasPose(Pose.SLEEPING)) {
-            Direction direction = entityLiving.getBedOrientation();
-            float g = direction != null ? sleepDirectionToRotation(direction) : rotationYaw;
+            poseStack.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entity)));
+        } else if (entity.isAutoSpinAttack()) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entity.getXRot()));
+            poseStack.mulPose(Axis.YP.rotationDegrees((entity.tickCount + partialTick) * -75.0F));
+        } else if (entity.hasPose(Pose.SLEEPING)) {
+            Direction direction = entity.getBedOrientation();
+            float g = direction != null ? sleepDirectionToRotation(direction) : yBodyRot;
             poseStack.mulPose(Axis.YP.rotationDegrees(g));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entity)));
             poseStack.mulPose(Axis.YP.rotationDegrees(270.0F));
-        } else if (isEntityUpsideDown(entityLiving)) {
-            poseStack.translate(0.0F, entityLiving.getBbHeight() + 0.1F, 0.0F);
+        } else if (isEntityUpsideDown(entity)) {
+            poseStack.translate(0.0F, (entity.getBbHeight() + 0.1F) / scale, 0.0F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         }
     }
@@ -271,6 +274,10 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         return false;
+    }
+
+    protected float getShadowRadius(T entity) {
+        return super.getShadowRadius(entity) * entity.getScale();
     }
 }
 

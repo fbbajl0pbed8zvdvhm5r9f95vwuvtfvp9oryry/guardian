@@ -120,7 +120,7 @@ public class MapColor {
         public final int id;
         public final int modifier;
 
-        Brightness(int id, int modifier) {
+        Brightness(final int id, final int modifier) {
             this.id = id;
             this.modifier = modifier;
         }

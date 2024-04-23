@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -41,9 +42,9 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     protected static final VoxelShape CAKE_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 8.0, 15.0);
     protected static final VoxelShape CANDLE_SHAPE = Block.box(7.0, 8.0, 7.0, 9.0, 14.0, 9.0);
     protected static final VoxelShape SHAPE = Shapes.or(CAKE_SHAPE, CANDLE_SHAPE);
-    private static final Map<Block, CandleCakeBlock> BY_CANDLE = Maps.newHashMap();
+    private static final Map<CandleBlock, CandleCakeBlock> BY_CANDLE = Maps.newHashMap();
     private static final Iterable<Vec3> PARTICLE_OFFSETS = ImmutableList.of(new Vec3(0.5, 1.0, 0.5));
-    private final Block candleBlock;
+    private final CandleBlock candleBlock;
 
     @Override
     public MapCodec<CandleCakeBlock> codec() {
@@ -53,8 +54,12 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     protected CandleCakeBlock(Block candleBlock, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
-        BY_CANDLE.put(candleBlock, this);
-        this.candleBlock = candleBlock;
+        if (candleBlock instanceof CandleBlock candleBlock2) {
+            BY_CANDLE.put(candleBlock2, this);
+            this.candleBlock = candleBlock2;
+        } else {
+            throw new IllegalArgumentException("Expected block to be of " + CandleBlock.class + " was " + candleBlock.getClass());
+        }
     }
 
     @Override
@@ -63,22 +68,26 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.is(Items.FLINT_AND_STEEL) || itemStack.is(Items.FIRE_CHARGE)) {
-            return InteractionResult.PASS;
-        }
-
-        if (candleHit(hit) && player.getItemInHand(hand).isEmpty() && state.getValue(LIT)) {
+    protected ItemInteractionResult useItemOn(
+        ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
+        if (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE)) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        } else if (candleHit(hitResult) && stack.isEmpty() && state.getValue(LIT)) {
             extinguish(player, state, level, pos);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        } else {
+            return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
         }
+    }
 
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         InteractionResult interactionResult = CakeBlock.eat(level, pos, Blocks.CAKE.defaultBlockState(), player);
         if (interactionResult.consumesAction()) {
             dropResources(state, level, pos);
@@ -107,14 +116,14 @@ public class CandleCakeBlock extends AbstractCandleBlock {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         return direction == Direction.DOWN && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return level.getBlockState(pos.below()).isSolid();
     }
 
@@ -124,7 +133,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return CakeBlock.FULL_CAKE_SIGNAL;
     }
 
@@ -132,17 +141,17 @@ public class CandleCakeBlock extends AbstractCandleBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public boolean hasAnalogOutputSignal(BlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
     @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
         return false;
     }
 
-    public static BlockState byCandle(Block candleBlock) {
-        return BY_CANDLE.get(candleBlock).defaultBlockState();
+    public static BlockState byCandle(CandleBlock candle) {
+        return BY_CANDLE.get(candle).defaultBlockState();
     }
 
     public static boolean canLight(BlockState state) {

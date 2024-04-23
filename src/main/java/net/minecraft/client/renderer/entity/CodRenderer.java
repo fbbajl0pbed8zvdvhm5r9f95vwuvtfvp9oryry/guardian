@@ -25,11 +25,11 @@ public class CodRenderer extends MobRenderer<Cod, CodModel<Cod>> {
         return COD_LOCATION;
     }
 
-    protected void setupRotations(Cod entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-        float f = 4.3F * Mth.sin(0.6F * ageInTicks);
+    protected void setupRotations(Cod entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+        float f = 4.3F * Mth.sin(0.6F * bob);
         poseStack.mulPose(Axis.YP.rotationDegrees(f));
-        if (!entityLiving.isInWater()) {
+        if (!entity.isInWater()) {
             poseStack.translate(0.1F, 0.1F, -0.1F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }

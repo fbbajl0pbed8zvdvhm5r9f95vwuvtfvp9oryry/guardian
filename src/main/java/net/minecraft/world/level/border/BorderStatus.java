@@ -7,7 +7,7 @@ public enum BorderStatus {
 
     private final int color;
 
-    BorderStatus(int color) {
+    BorderStatus(final int color) {
         this.color = color;
     }
 

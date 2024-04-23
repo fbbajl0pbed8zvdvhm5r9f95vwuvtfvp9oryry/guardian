@@ -1,63 +1,29 @@
 package net.minecraft.world.item.enchantment;
 
+import java.util.Optional;
+import javax.annotation.Nullable;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
-import net.minecraft.world.item.AxeItem;
-import net.minecraft.world.item.ItemStack;
 
 public class DamageEnchantment extends Enchantment {
-    public static final int ALL = 0;
-    public static final int UNDEAD = 1;
-    public static final int ARTHROPODS = 2;
-    private static final String[] NAMES = new String[]{"all", "undead", "arthropods"};
-    private static final int[] MIN_COST = new int[]{1, 5, 5};
-    private static final int[] LEVEL_COST = new int[]{11, 8, 8};
-    private static final int[] LEVEL_COST_SPAN = new int[]{20, 20, 20};
-    public final int type;
+    private final Optional<TagKey<EntityType<?>>> targets;
 
-    public DamageEnchantment(Enchantment.Rarity rarity, int type, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.WEAPON, applicableSlots);
-        this.type = type;
-    }
-
-    /**
-     * Returns the minimal value of enchantability needed on the enchantment level passed.
-     */
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return MIN_COST[this.type] + (enchantmentLevel - 1) * LEVEL_COST[this.type];
+    public DamageEnchantment(Enchantment.EnchantmentDefinition definition, Optional<TagKey<EntityType<?>>> targets) {
+        super(definition);
+        this.targets = targets;
     }
 
     @Override
-    public int getMaxCost(int enchantmentLevel) {
-        return this.getMinCost(enchantmentLevel) + LEVEL_COST_SPAN[this.type];
-    }
-
-    /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 5;
-    }
-
-    /**
-     * Calculates the additional damage that will be dealt by an item with this enchantment. This alternative to calcModifierDamage is sensitive to the targets EnumCreatureAttribute.
-     * 
-     * @param level The level of the enchantment being used.
-     */
-    @Override
-    public float getDamageBonus(int level, MobType creatureType) {
-        if (this.type == 0) {
+    public float getDamageBonus(int level, @Nullable EntityType<?> creatureType) {
+        if (this.targets.isEmpty()) {
             return 1.0F + Math.max(0, level - 1) * 0.5F;
-        } else if (this.type == 1 && creatureType == MobType.UNDEAD) {
-            return level * 2.5F;
         } else {
-            return this.type == 2 && creatureType == MobType.ARTHROPOD ? level * 2.5F : 0.0F;
+            return creatureType != null && creatureType.is(this.targets.get()) ? level * 2.5F : 0.0F;
         }
     }
 
@@ -72,16 +38,6 @@ public class DamageEnchantment extends Enchantment {
     }
 
     /**
-     * Determines if this enchantment can be applied to a specific ItemStack.
-     * 
-     * @param stack The ItemStack to test.
-     */
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return stack.getItem() instanceof AxeItem ? true : super.canEnchant(stack);
-    }
-
-    /**
      * Called whenever a mob is damaged with an item that has this enchantment on it.
      * 
      * @param user The user of the enchantment.
@@ -90,7 +46,11 @@ public class DamageEnchantment extends Enchantment {
      */
     @Override
     public void doPostAttack(LivingEntity user, Entity target, int level) {
-        if (target instanceof LivingEntity livingEntity && this.type == 2 && level > 0 && livingEntity.getMobType() == MobType.ARTHROPOD) {
+        if (this.targets.isPresent()
+            && target instanceof LivingEntity livingEntity
+            && this.targets.get() == EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS
+            && level > 0
+            && livingEntity.getType().is(this.targets.get())) {
             int i = 20 + user.getRandom().nextInt(10 * level);
             livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, i, 3));
         }

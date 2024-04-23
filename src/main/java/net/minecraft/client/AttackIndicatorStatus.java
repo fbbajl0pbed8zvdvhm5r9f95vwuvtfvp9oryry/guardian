@@ -16,7 +16,7 @@ public enum AttackIndicatorStatus implements OptionEnum {
     private final int id;
     private final String key;
 
-    AttackIndicatorStatus(int id, String key) {
+    AttackIndicatorStatus(final int id, final String key) {
         this.id = id;
         this.key = key;
     }

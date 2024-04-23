@@ -115,7 +115,7 @@ public class RealmsClient {
         RealmsClientConfig.setProxy(minecraft.getProxy());
     }
 
-    public RealmsServerList listWorlds() throws RealmsServiceException {
+    public RealmsServerList listRealms() throws RealmsServiceException {
         String string = this.url("worlds");
         if (RealmsMainScreen.isSnapshot()) {
             string = string + "/listUserWorldsOfType/any";
@@ -165,8 +165,8 @@ public class RealmsClient {
         this.execute(Request.post(string, GSON.toJson(uuidListToJsonArray(uuidList))));
     }
 
-    public RealmsServer getOwnWorld(long serverId) throws RealmsServiceException {
-        String string = this.url("worlds" + "/$ID".replace("$ID", String.valueOf(serverId)));
+    public RealmsServer getOwnRealm(long id) throws RealmsServiceException {
+        String string = this.url("worlds" + "/$ID".replace("$ID", String.valueOf(id)));
         String string2 = this.execute(Request.get(string));
         return RealmsServer.parse(string2);
     }
@@ -189,7 +189,7 @@ public class RealmsClient {
         return RealmsServerAddress.parse(string2);
     }
 
-    public void initializeWorld(long worldId, String name, String description) throws RealmsServiceException {
+    public void initializeRealm(long worldId, String name, String description) throws RealmsServiceException {
         RealmsDescriptionDto realmsDescriptionDto = new RealmsDescriptionDto(name, description);
         String string = this.url("worlds" + "/$WORLD_ID/initialize".replace("$WORLD_ID", String.valueOf(worldId)));
         String string2 = GSON.toJson(realmsDescriptionDto);
@@ -339,7 +339,7 @@ public class RealmsClient {
     }
 
     private boolean isBlocked(PendingInvite pendingInvite) {
-        return this.minecraft.getPlayerSocialManager().isBlocked(pendingInvite.worldOwnerUuid);
+        return this.minecraft.getPlayerSocialManager().isBlocked(pendingInvite.realmOwnerUuid);
     }
 
     public void acceptInvitation(String inviteId) throws RealmsServiceException {
@@ -388,7 +388,7 @@ public class RealmsClient {
         return Boolean.valueOf(string2);
     }
 
-    public void deleteWorld(long worldId) throws RealmsServiceException {
+    public void deleteRealm(long worldId) throws RealmsServiceException {
         String string = this.url("worlds" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(worldId)));
         this.execute(Request.delete(string));
     }
@@ -450,7 +450,7 @@ public class RealmsClient {
         public final String baseUrl;
         public final String protocol;
 
-        Environment(String baseUrl, String protocol) {
+        Environment(final String baseUrl, final String protocol) {
             this.baseUrl = baseUrl;
             this.protocol = protocol;
         }

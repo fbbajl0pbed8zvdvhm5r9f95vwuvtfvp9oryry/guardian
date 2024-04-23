@@ -1,20 +1,20 @@
 package net.minecraft.network.protocol.status;
 
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ServerboundStatusRequestPacket implements Packet<ServerStatusPacketListener> {
-    public ServerboundStatusRequestPacket() {
+    public static final ServerboundStatusRequestPacket INSTANCE = new ServerboundStatusRequestPacket();
+    public static final StreamCodec<ByteBuf, ServerboundStatusRequestPacket> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+    private ServerboundStatusRequestPacket() {
     }
 
-    public ServerboundStatusRequestPacket(FriendlyByteBuf buffer) {
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
+    public PacketType<ServerboundStatusRequestPacket> type() {
+        return StatusPacketTypes.SERVERBOUND_STATUS_REQUEST;
     }
 
     /**

@@ -32,7 +32,7 @@ public enum FrontAndTop implements StringRepresentable {
         return top.ordinal() << 3 | front.ordinal();
     }
 
-    FrontAndTop(String name, Direction front, Direction top) {
+    FrontAndTop(final String name, final Direction front, final Direction top) {
         this.name = name;
         this.front = front;
         this.top = top;

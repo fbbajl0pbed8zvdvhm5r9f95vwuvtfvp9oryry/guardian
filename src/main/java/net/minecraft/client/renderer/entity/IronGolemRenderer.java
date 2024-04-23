@@ -28,11 +28,11 @@ public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemModel<Iro
         return GOLEM_LOCATION;
     }
 
-    protected void setupRotations(IronGolem entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-        if (!(entityLiving.walkAnimation.speed() < 0.01)) {
+    protected void setupRotations(IronGolem entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+        if (!(entity.walkAnimation.speed() < 0.01)) {
             float f = 13.0F;
-            float g = entityLiving.walkAnimation.position(partialTicks) + 6.0F;
+            float g = entity.walkAnimation.position(partialTick) + 6.0F;
             float h = (Math.abs(g % 13.0F - 6.5F) - 3.25F) / 3.25F;
             poseStack.mulPose(Axis.ZP.rotationDegrees(6.5F * h));
         }

@@ -49,5 +49,20 @@ public class GustParticle extends TextureSheetParticle {
             return new GustParticle(level, x, y, z, this.sprites);
         }
     }
+
+    @Environment(EnvType.CLIENT)
+    public static class SmallProvider implements ParticleProvider<SimpleParticleType> {
+        private final SpriteSet sprites;
+
+        public SmallProvider(SpriteSet sprites) {
+            this.sprites = sprites;
+        }
+
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+            Particle particle = new GustParticle(level, x, y, z, this.sprites);
+            particle.scale(0.15F);
+            return particle;
+        }
+    }
 }
 

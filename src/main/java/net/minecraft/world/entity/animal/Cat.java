@@ -1,18 +1,25 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.Optional;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.CatVariantTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -23,7 +30,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,12 +58,11 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NonTameRandomTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
@@ -68,17 +73,17 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
-import org.joml.Vector3f;
 
-public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
+public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVariant>> {
     public static final double TEMPT_SPEED_MOD = 0.6;
     public static final double WALK_SPEED_MOD = 0.8;
     public static final double SPRINT_SPEED_MOD = 1.33;
-    private static final Ingredient TEMPT_INGREDIENT = Ingredient.of(Items.COD, Items.SALMON);
-    private static final EntityDataAccessor<CatVariant> DATA_VARIANT_ID = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.CAT_VARIANT);
+    private static final EntityDataAccessor<Holder<CatVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.CAT_VARIANT);
     private static final EntityDataAccessor<Boolean> IS_LYING = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RELAX_STATE_ONE = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);
+    private static final ResourceKey<CatVariant> DEFAULT_VARIANT = CatVariant.BLACK;
+    @Nullable
     private Cat.CatAvoidEntityGoal<Player> avoidPlayersGoal;
     @Nullable
     private TemptGoal temptGoal;
@@ -91,15 +96,16 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
 
     public Cat(EntityType<? extends Cat> entityType, Level level) {
         super(entityType, level);
+        this.reassessTameGoals();
     }
 
-    public ResourceLocation getResourceLocation() {
-        return this.getVariant().texture();
+    public ResourceLocation getTextureId() {
+        return this.getVariant().value().texture();
     }
 
     @Override
     protected void registerGoals() {
-        this.temptGoal = new Cat.CatTemptGoal(this, 0.6, TEMPT_INGREDIENT, true);
+        this.temptGoal = new Cat.CatTemptGoal(this, 0.6, itemStack -> itemStack.is(ItemTags.CAT_FOOD), true);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.5));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
@@ -117,11 +123,11 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
         this.targetSelector.addGoal(1, new NonTameRandomTargetGoal<>(this, Turtle.class, false, Turtle.BABY_ON_LAND_SELECTOR));
     }
 
-    public CatVariant getVariant() {
+    public Holder<CatVariant> getVariant() {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    public void setVariant(CatVariant variant) {
+    public void setVariant(Holder<CatVariant> variant) {
         this.entityData.set(DATA_VARIANT_ID, variant);
     }
 
@@ -133,11 +139,11 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
         return this.entityData.get(IS_LYING);
     }
 
-    public void setRelaxStateOne(boolean relaxStateOne) {
+    void setRelaxStateOne(boolean relaxStateOne) {
         this.entityData.set(RELAX_STATE_ONE, relaxStateOne);
     }
 
-    public boolean isRelaxStateOne() {
+    boolean isRelaxStateOne() {
         return this.entityData.get(RELAX_STATE_ONE);
     }
 
@@ -145,23 +151,23 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
         return DyeColor.byId(this.entityData.get(DATA_COLLAR_COLOR));
     }
 
-    public void setCollarColor(DyeColor color) {
+    private void setCollarColor(DyeColor color) {
         this.entityData.set(DATA_COLLAR_COLOR, color.getId());
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT_ID, BuiltInRegistries.CAT_VARIANT.getOrThrow(CatVariant.BLACK));
-        this.entityData.define(IS_LYING, false);
-        this.entityData.define(RELAX_STATE_ONE, false);
-        this.entityData.define(DATA_COLLAR_COLOR, DyeColor.RED.getId());
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VARIANT_ID, BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(DEFAULT_VARIANT));
+        builder.define(IS_LYING, false);
+        builder.define(RELAX_STATE_ONE, false);
+        builder.define(DATA_COLLAR_COLOR, DyeColor.RED.getId());
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putString("variant", BuiltInRegistries.CAT_VARIANT.getKey(this.getVariant()).toString());
+        compound.putString("variant", this.getVariant().unwrapKey().orElse(DEFAULT_VARIANT).location().toString());
         compound.putByte("CollarColor", (byte)this.getCollarColor().getId());
     }
 
@@ -171,11 +177,10 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        CatVariant catVariant = BuiltInRegistries.CAT_VARIANT.get(ResourceLocation.tryParse(compound.getString("variant")));
-        if (catVariant != null) {
-            this.setVariant(catVariant);
-        }
-
+        Optional.ofNullable(ResourceLocation.tryParse(compound.getString("variant")))
+            .map(resourceLocation -> ResourceKey.create(Registries.CAT_VARIANT, resourceLocation))
+            .flatMap(BuiltInRegistries.CAT_VARIANT::getHolder)
+            .ifPresent(this::setVariant);
         if (compound.contains("CollarColor", 99)) {
             this.setCollarColor(DyeColor.byId(compound.getInt("CollarColor")));
         }
@@ -224,7 +229,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
     }
 
     public void hiss() {
-        this.playSound(SoundEvents.CAT_HISS, this.getSoundVolume(), this.getVoicePitch());
+        this.makeSound(SoundEvents.CAT_HISS);
     }
 
     @Override
@@ -326,7 +331,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
 
             if (this.isTame()) {
                 cat.setOwnerUUID(this.getOwnerUUID());
-                cat.setTame(true);
+                cat.setTame(true, true);
                 if (this.random.nextBoolean()) {
                     cat.setCollarColor(this.getCollarColor());
                 } else {
@@ -353,86 +358,72 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         boolean bl = level.getMoonBrightness() > 0.9F;
         TagKey<CatVariant> tagKey = bl ? CatVariantTags.FULL_MOON_SPAWNS : CatVariantTags.DEFAULT_SPAWNS;
-        BuiltInRegistries.CAT_VARIANT
-            .getTag(tagKey)
-            .flatMap(named -> named.getRandomElement(level.getRandom()))
-            .ifPresent(holder -> this.setVariant(holder.value()));
+        BuiltInRegistries.CAT_VARIANT.getRandomElementOf(tagKey, level.getRandom()).ifPresent(this::setVariant);
         ServerLevel serverLevel = level.getLevel();
         if (serverLevel.structureManager().getStructureWithPieceAt(this.blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK).isValid()) {
-            this.setVariant(BuiltInRegistries.CAT_VARIANT.getOrThrow(CatVariant.ALL_BLACK));
+            this.setVariant(BuiltInRegistries.CAT_VARIANT.getHolderOrThrow(CatVariant.ALL_BLACK));
             this.setPersistenceRequired();
         }
 
-        return spawnData;
+        return spawnGroupData;
     }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         Item item = itemStack.getItem();
-        if (this.level().isClientSide) {
-            if (this.isTame() && this.isOwnedBy(player)) {
-                return InteractionResult.SUCCESS;
-            } else {
-                return !this.isFood(itemStack) || !(this.getHealth() < this.getMaxHealth()) && this.isTame()
-                    ? InteractionResult.PASS
-                    : InteractionResult.SUCCESS;
-            }
-        } else {
-            if (this.isTame()) {
-                if (this.isOwnedBy(player)) {
-                    if (!(item instanceof DyeItem)) {
-                        if (item.isEdible() && this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                            this.usePlayerItem(player, hand, itemStack);
-                            this.heal(item.getFoodProperties().getNutrition());
-                            return InteractionResult.CONSUME;
-                        }
-
-                        InteractionResult interactionResult = super.mobInteract(player, hand);
-                        if (!interactionResult.consumesAction() || this.isBaby()) {
-                            this.setOrderedToSit(!this.isOrderedToSit());
-                        }
-
-                        return interactionResult;
-                    }
-
-                    DyeColor dyeColor = ((DyeItem)item).getDyeColor();
+        if (this.isTame()) {
+            if (this.isOwnedBy(player)) {
+                if (item instanceof DyeItem dyeItem) {
+                    DyeColor dyeColor = dyeItem.getDyeColor();
                     if (dyeColor != this.getCollarColor()) {
-                        this.setCollarColor(dyeColor);
-                        if (!player.getAbilities().instabuild) {
-                            itemStack.shrink(1);
+                        if (!this.level().isClientSide()) {
+                            this.setCollarColor(dyeColor);
+                            itemStack.consume(1, player);
+                            this.setPersistenceRequired();
                         }
 
-                        this.setPersistenceRequired();
-                        return InteractionResult.CONSUME;
+                        return InteractionResult.sidedSuccess(this.level().isClientSide());
                     }
+                } else if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
+                    if (!this.level().isClientSide()) {
+                        this.usePlayerItem(player, hand, itemStack);
+                        FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
+                        this.heal(foodProperties != null ? foodProperties.nutrition() : 1.0F);
+                    }
+
+                    return InteractionResult.sidedSuccess(this.level().isClientSide());
                 }
-            } else if (this.isFood(itemStack)) {
+
+                InteractionResult interactionResult = super.mobInteract(player, hand);
+                if (!interactionResult.consumesAction()) {
+                    this.setOrderedToSit(!this.isOrderedToSit());
+                    return InteractionResult.sidedSuccess(this.level().isClientSide());
+                }
+
+                return interactionResult;
+            }
+        } else if (this.isFood(itemStack)) {
+            if (!this.level().isClientSide()) {
                 this.usePlayerItem(player, hand, itemStack);
-                if (this.random.nextInt(3) == 0) {
-                    this.tame(player);
-                    this.setOrderedToSit(true);
-                    this.level().broadcastEntityEvent(this, (byte)7);
-                } else {
-                    this.level().broadcastEntityEvent(this, (byte)6);
-                }
-
-                this.setPersistenceRequired();
-                return InteractionResult.CONSUME;
-            }
-
-            InteractionResult interactionResult2 = super.mobInteract(player, hand);
-            if (interactionResult2.consumesAction()) {
+                this.tryToTame(player);
                 this.setPersistenceRequired();
             }
 
-            return interactionResult2;
+            return InteractionResult.sidedSuccess(this.level().isClientSide());
         }
+
+        InteractionResult interactionResult2 = super.mobInteract(player, hand);
+        if (interactionResult2.consumesAction()) {
+            this.setPersistenceRequired();
+        }
+
+        return interactionResult2;
     }
 
     /**
@@ -440,12 +431,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return TEMPT_INGREDIENT.test(stack);
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return size.height * 0.5F;
+        return stack.is(ItemTags.CAT_FOOD);
     }
 
     @Override
@@ -454,6 +440,11 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
     }
 
     @Override
+    public void setTame(boolean tame, boolean applyTamingSideEffects) {
+        super.setTame(tame, applyTamingSideEffects);
+        this.reassessTameGoals();
+    }
+
     protected void reassessTameGoals() {
         if (this.avoidPlayersGoal == null) {
             this.avoidPlayersGoal = new Cat.CatAvoidEntityGoal<>(this, Player.class, 16.0F, 0.8, 1.33);
@@ -465,14 +456,19 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
         }
     }
 
-    @Override
-    public boolean isSteppingCarefully() {
-        return this.isCrouching() || super.isSteppingCarefully();
+    private void tryToTame(Player player) {
+        if (this.random.nextInt(3) == 0) {
+            this.tame(player);
+            this.setOrderedToSit(true);
+            this.level().broadcastEntityEvent(this, (byte)7);
+        } else {
+            this.level().broadcastEntityEvent(this, (byte)6);
+        }
     }
 
     @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-        return new Vector3f(0.0F, dimensions.height - 0.1875F * scale, 0.0F);
+    public boolean isSteppingCarefully() {
+        return this.isCrouching() || super.isSteppingCarefully();
     }
 
     static class CatAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
@@ -611,7 +607,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
                     false
                 );
             mutableBlockPos.set(this.cat.blockPosition());
-            LootTable lootTable = this.cat.level().getServer().getLootData().getLootTable(BuiltInLootTables.CAT_MORNING_GIFT);
+            LootTable lootTable = this.cat.level().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.CAT_MORNING_GIFT);
             LootParams lootParams = new LootParams.Builder((ServerLevel)this.cat.level())
                 .withParameter(LootContextParams.ORIGIN, this.cat.position())
                 .withParameter(LootContextParams.THIS_ENTITY, this.cat)
@@ -661,7 +657,7 @@ public class Cat extends TamableAnimal implements VariantHolder<CatVariant> {
         private Player selectedPlayer;
         private final Cat cat;
 
-        public CatTemptGoal(Cat cat, double speedModifier, Ingredient items, boolean canScare) {
+        public CatTemptGoal(Cat cat, double speedModifier, Predicate<ItemStack> items, boolean canScare) {
             super(cat, speedModifier, items, canScare);
             this.cat = cat;
         }

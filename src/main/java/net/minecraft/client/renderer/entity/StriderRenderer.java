@@ -13,6 +13,7 @@ import net.minecraft.world.entity.monster.Strider;
 public class StriderRenderer extends MobRenderer<Strider, StriderModel<Strider>> {
     private static final ResourceLocation STRIDER_LOCATION = new ResourceLocation("textures/entity/strider/strider.png");
     private static final ResourceLocation COLD_LOCATION = new ResourceLocation("textures/entity/strider/strider_cold.png");
+    private static final float SHADOW_RADIUS = 0.5F;
 
     public StriderRenderer(EntityRendererProvider.Context context) {
         super(context, new StriderModel<>(context.bakeLayer(ModelLayers.STRIDER)), 0.5F);
@@ -30,13 +31,14 @@ public class StriderRenderer extends MobRenderer<Strider, StriderModel<Strider>>
         return entity.isSuffocating() ? COLD_LOCATION : STRIDER_LOCATION;
     }
 
+    protected float getShadowRadius(Strider entity) {
+        float f = super.getShadowRadius(entity);
+        return entity.isBaby() ? f * 0.5F : f;
+    }
+
     protected void scale(Strider livingEntity, PoseStack poseStack, float partialTickTime) {
-        if (livingEntity.isBaby()) {
-            poseStack.scale(0.5F, 0.5F, 0.5F);
-            this.shadowRadius = 0.25F;
-        } else {
-            this.shadowRadius = 0.5F;
-        }
+        float f = livingEntity.getAgeScale();
+        poseStack.scale(f, f, f);
     }
 
     protected boolean isShaking(Strider entity) {

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.gameevent;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.phys.Vec3;
 
 public interface GameEventListenerRegistry {
@@ -18,7 +19,9 @@ public interface GameEventListenerRegistry {
         }
 
         @Override
-        public boolean visitInRangeListeners(GameEvent event, Vec3 pos, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor listenerVisitor) {
+        public boolean visitInRangeListeners(
+            Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor visitor
+        ) {
             return false;
         }
     };
@@ -29,7 +32,7 @@ public interface GameEventListenerRegistry {
 
     void unregister(GameEventListener listener);
 
-    boolean visitInRangeListeners(GameEvent event, Vec3 pos, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor listenerVisitor);
+    boolean visitInRangeListeners(Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor visitor);
 
     @FunctionalInterface
     interface ListenerVisitor {

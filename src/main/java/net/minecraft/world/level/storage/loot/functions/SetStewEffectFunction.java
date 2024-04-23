@@ -4,19 +4,19 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SuspiciousStewItem;
-import net.minecraft.world.level.block.SuspiciousEffectHolder;
+import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -27,22 +27,20 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
  * LootItemFunction that adds an effect to any suspicious stew items. A random effect is chosen from the given map every time.
  */
 public class SetStewEffectFunction extends LootItemConditionalFunction {
-    private static final Codec<List<SetStewEffectFunction.EffectEntry>> EFFECTS_LIST = ExtraCodecs.validate(
-        SetStewEffectFunction.EffectEntry.CODEC.listOf(), list -> {
-            Set<Holder<MobEffect>> set = new ObjectOpenHashSet<>();
+    private static final Codec<List<SetStewEffectFunction.EffectEntry>> EFFECTS_LIST = SetStewEffectFunction.EffectEntry.CODEC.listOf().validate(list -> {
+        Set<Holder<MobEffect>> set = new ObjectOpenHashSet<>();
 
-            for (SetStewEffectFunction.EffectEntry effectEntry : list) {
-                if (!set.add(effectEntry.effect())) {
-                    return DataResult.error(() -> "Encountered duplicate mob effect: '" + effectEntry.effect() + "'");
-                }
+        for (SetStewEffectFunction.EffectEntry effectEntry : list) {
+            if (!set.add(effectEntry.effect())) {
+                return DataResult.error(() -> "Encountered duplicate mob effect: '" + effectEntry.effect() + "'");
             }
-
-            return DataResult.success(list);
         }
-    );
-    public static final Codec<SetStewEffectFunction> CODEC = RecordCodecBuilder.create(
+
+        return DataResult.success(list);
+    });
+    public static final MapCodec<SetStewEffectFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
-            .and(ExtraCodecs.strictOptionalField(EFFECTS_LIST, "effects", List.of()).forGetter(setStewEffectFunction -> setStewEffectFunction.effects))
+            .and(EFFECTS_LIST.optionalFieldOf("effects", List.of()).forGetter(setStewEffectFunction -> setStewEffectFunction.effects))
             .apply(instance, SetStewEffectFunction::new)
     );
     private final List<SetStewEffectFunction.EffectEntry> effects;
@@ -53,7 +51,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<SetStewEffectFunction> getType() {
         return LootItemFunctions.SET_STEW_EFFECT;
     }
 
@@ -75,13 +73,14 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.is(Items.SUSPICIOUS_STEW) && !this.effects.isEmpty()) {
             SetStewEffectFunction.EffectEntry effectEntry = Util.getRandom(this.effects, context.getRandom());
-            MobEffect mobEffect = effectEntry.effect().value();
+            Holder<MobEffect> holder = effectEntry.effect();
             int i = effectEntry.duration().getInt(context);
-            if (!mobEffect.isInstantenous()) {
+            if (!holder.value().isInstantenous()) {
                 i *= 20;
             }
 
-            SuspiciousStewItem.appendMobEffects(stack, List.of(new SuspiciousEffectHolder.EffectEntry(mobEffect, i)));
+            SuspiciousStewEffects.Entry entry = new SuspiciousStewEffects.Entry(holder, i);
+            stack.update(DataComponents.SUSPICIOUS_STEW_EFFECTS, SuspiciousStewEffects.EMPTY, entry, SuspiciousStewEffects::withEffectAdded);
             return stack;
         } else {
             return stack;
@@ -99,8 +98,8 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public SetStewEffectFunction.Builder withEffect(MobEffect effect, NumberProvider durationValue) {
-            this.effects.add(new SetStewEffectFunction.EffectEntry(effect.builtInRegistryHolder(), durationValue));
+        public SetStewEffectFunction.Builder withEffect(Holder<MobEffect> effect, NumberProvider amplifier) {
+            this.effects.add(new SetStewEffectFunction.EffectEntry(effect, amplifier));
             return this;
         }
 

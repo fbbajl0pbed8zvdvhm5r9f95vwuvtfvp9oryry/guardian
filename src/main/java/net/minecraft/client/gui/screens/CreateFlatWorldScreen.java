@@ -147,11 +147,6 @@ public class CreateFlatWorldScreen extends Screen {
             CreateFlatWorldScreen.this.updateButtonValidity();
         }
 
-        @Override
-        protected int getScrollbarPosition() {
-            return this.width - 70;
-        }
-
         public void resetRows() {
             int i = this.children().indexOf(this.getSelected());
             this.clearEntries();
@@ -227,7 +222,7 @@ public class CreateFlatWorldScreen extends Screen {
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 DetailsList.this.setSelected(this);
-                return true;
+                return super.mouseClicked(mouseX, mouseY, button);
             }
 
             private void blitSlot(GuiGraphics guiGraphics, int x, int y, ItemStack stack) {

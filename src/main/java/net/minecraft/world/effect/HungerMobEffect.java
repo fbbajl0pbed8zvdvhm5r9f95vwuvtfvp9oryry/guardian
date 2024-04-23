@@ -9,11 +9,12 @@ class HungerMobEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        super.applyEffectTick(livingEntity, amplifier);
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
         if (livingEntity instanceof Player player) {
             player.causeFoodExhaustion(0.005F * (amplifier + 1));
         }
+
+        return true;
     }
 
     @Override

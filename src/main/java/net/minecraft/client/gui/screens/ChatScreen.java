@@ -61,6 +61,10 @@ public class ChatScreen extends Screen {
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.input, this.font, false, false, 1, 10, true, -805306368);
         this.commandSuggestions.setAllowHiding(false);
         this.commandSuggestions.updateCommandInfo();
+    }
+
+    @Override
+    protected void setInitialFocus() {
         this.setInitialFocus(this.input);
     }
 
@@ -87,22 +91,14 @@ public class ChatScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.commandSuggestions.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
-        }
-
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        } else if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
-        }
-
-        if (keyCode == 256) {
+        } else if (keyCode == 256) {
             this.minecraft.setScreen(null);
             return true;
-        }
-
-        if (keyCode == 257 || keyCode == 335) {
-            if (this.handleChatInput(this.input.getValue(), true)) {
-                this.minecraft.setScreen(null);
-            }
-
+        } else if (keyCode == 257 || keyCode == 335) {
+            this.handleChatInput(this.input.getValue(), true);
+            this.minecraft.setScreen(null);
             return true;
         } else if (keyCode == 265) {
             this.moveInHistory(-1);
@@ -209,10 +205,14 @@ public class ChatScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), mouseX, mouseY, true);
         guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
         this.input.render(guiGraphics, mouseX, mouseY, partialTick);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, 200.0F);
         this.commandSuggestions.render(guiGraphics, mouseX, mouseY);
+        guiGraphics.pose().popPose();
         GuiMessageTag guiMessageTag = this.minecraft.gui.getChat().getMessageTagAt(mouseX, mouseY);
         if (guiMessageTag != null && guiMessageTag.text() != null) {
             guiGraphics.renderTooltip(this.font, this.font.split(guiMessageTag.text(), 210), mouseX, mouseY);
@@ -252,23 +252,19 @@ public class ChatScreen extends Screen {
         return this.minecraft.gui.getChat().getClickedComponentStyleAt(mouseX, mouseY);
     }
 
-    public boolean handleChatInput(String input, boolean addToRecentChat) {
-        input = this.normalizeChatMessage(input);
-        if (input.isEmpty()) {
-            return true;
-        }
+    public void handleChatInput(String message, boolean addToRecentChat) {
+        message = this.normalizeChatMessage(message);
+        if (!message.isEmpty()) {
+            if (addToRecentChat) {
+                this.minecraft.gui.getChat().addRecentChat(message);
+            }
 
-        if (addToRecentChat) {
-            this.minecraft.gui.getChat().addRecentChat(input);
+            if (message.startsWith("/")) {
+                this.minecraft.player.connection.sendCommand(message.substring(1));
+            } else {
+                this.minecraft.player.connection.sendChat(message);
+            }
         }
-
-        if (input.startsWith("/")) {
-            this.minecraft.player.connection.sendCommand(input.substring(1));
-        } else {
-            this.minecraft.player.connection.sendChat(input);
-        }
-
-        return true;
     }
 
     public String normalizeChatMessage(String message) {

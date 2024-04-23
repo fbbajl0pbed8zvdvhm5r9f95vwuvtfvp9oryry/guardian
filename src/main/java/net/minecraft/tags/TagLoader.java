@@ -50,7 +50,7 @@ public class TagLoader<T> {
                 try (Reader reader = resource.openAsReader()) {
                     JsonElement jsonElement = JsonParser.parseReader(reader);
                     List<TagLoader.EntryWithSource> list = map.computeIfAbsent(resourceLocation2, path -> new ArrayList<>());
-                    TagFile tagFile = TagFile.CODEC.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow(false, LOGGER::error);
+                    TagFile tagFile = TagFile.CODEC.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow();
                     if (tagFile.replace()) {
                         list.clear();
                     }

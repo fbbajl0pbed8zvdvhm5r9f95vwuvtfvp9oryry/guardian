@@ -136,7 +136,7 @@ public class FunctionCommand {
         boolean returnParentFrame
     ) throws CommandSyntaxException {
         try {
-            InstantiatedFunction<T> instantiatedFunction = function.instantiate(arguments, dispatcher, source);
+            InstantiatedFunction<T> instantiatedFunction = function.instantiate(arguments, dispatcher);
             executionControl.queueNext(new CallFunction<>(instantiatedFunction, resultCallback, returnParentFrame).bind(source));
         } catch (FunctionInstantiationException functionInstantiationException) {
             throw ERROR_FUNCTION_INSTANTATION_FAILURE.create(functionId, functionInstantiationException.messageComponent());
@@ -148,7 +148,7 @@ public class FunctionCommand {
     ) {
         return source.isSilent() ? resultCallback : (success, commands) -> {
             callbacks.signalResult(source, function, commands);
-            resultCallback.onSuccess(commands);
+            resultCallback.onResult(success, commands);
         };
     }
 
@@ -174,9 +174,7 @@ public class FunctionCommand {
             );
         }
 
-        if (commandResultCallback != CommandResultCallback.EMPTY) {
-            exectutionControl.queueNext(FallthroughTask.instance());
-        }
+        exectutionControl.queueNext(FallthroughTask.instance());
     }
 
     private static <T extends ExecutionCommandSource<T>> void queueFunctionsNoReturn(

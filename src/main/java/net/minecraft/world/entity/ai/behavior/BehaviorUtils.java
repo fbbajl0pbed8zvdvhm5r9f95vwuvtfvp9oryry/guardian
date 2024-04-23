@@ -28,9 +28,9 @@ public class BehaviorUtils {
     private BehaviorUtils() {
     }
 
-    public static void lockGazeAndWalkToEachOther(LivingEntity firstEntity, LivingEntity secondEntity, float speed) {
+    public static void lockGazeAndWalkToEachOther(LivingEntity firstEntity, LivingEntity secondEntity, float speed, int distance) {
         lookAtEachOther(firstEntity, secondEntity);
-        setWalkAndLookTargetMemoriesToEachOther(firstEntity, secondEntity, speed);
+        setWalkAndLookTargetMemoriesToEachOther(firstEntity, secondEntity, speed, distance);
     }
 
     public static boolean entityIsVisible(Brain<?> brain, LivingEntity target) {
@@ -55,10 +55,9 @@ public class BehaviorUtils {
         entity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
     }
 
-    private static void setWalkAndLookTargetMemoriesToEachOther(LivingEntity firstEntity, LivingEntity secondEntity, float speed) {
-        int i = 2;
-        setWalkAndLookTargetMemories(firstEntity, secondEntity, speed, 2);
-        setWalkAndLookTargetMemories(secondEntity, firstEntity, speed, 2);
+    private static void setWalkAndLookTargetMemoriesToEachOther(LivingEntity firstEntity, LivingEntity secondEntity, float speed, int distance) {
+        setWalkAndLookTargetMemories(firstEntity, secondEntity, speed, distance);
+        setWalkAndLookTargetMemories(secondEntity, firstEntity, speed, distance);
     }
 
     public static void setWalkAndLookTargetMemories(LivingEntity livingEntity, Entity target, float speed, int distance) {
@@ -147,13 +146,7 @@ public class BehaviorUtils {
         Vec3 vec3 = DefaultRandomPos.getPos(pathfinder, radius, verticalDistance);
         int i = 0;
 
-        while (
-            vec3 != null
-                && !pathfinder.level()
-                    .getBlockState(BlockPos.containing(vec3))
-                    .isPathfindable(pathfinder.level(), BlockPos.containing(vec3), PathComputationType.WATER)
-                && i++ < 10
-        ) {
+        while (vec3 != null && !pathfinder.level().getBlockState(BlockPos.containing(vec3)).isPathfindable(PathComputationType.WATER) && i++ < 10) {
             vec3 = DefaultRandomPos.getPos(pathfinder, radius, verticalDistance);
         }
 

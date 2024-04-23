@@ -10,6 +10,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.Collections;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -60,7 +61,7 @@ public class BossBarCommands {
         context.getSource().getServer().getCustomBossEvents().getIds(), builder
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("bossbar")
                 .requires(source -> source.hasPermission(2))
@@ -69,12 +70,12 @@ public class BossBarCommands {
                         .then(
                             Commands.argument("id", ResourceLocationArgument.id())
                                 .then(
-                                    Commands.argument("name", ComponentArgument.textComponent())
+                                    Commands.argument("name", ComponentArgument.textComponent(context))
                                         .executes(
-                                            context -> createBar(
-                                                context.getSource(),
-                                                ResourceLocationArgument.getId(context, "id"),
-                                                ComponentArgument.getComponent(context, "name")
+                                            contextx -> createBar(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                ResourceLocationArgument.getId(contextx, "id"),
+                                                ComponentArgument.getComponent(contextx, "name")
                                             )
                                         )
                                 )
@@ -85,10 +86,10 @@ public class BossBarCommands {
                         .then(
                             Commands.argument("id", ResourceLocationArgument.id())
                                 .suggests(SUGGEST_BOSS_BAR)
-                                .executes(context -> removeBar(context.getSource(), getBossBar(context)))
+                                .executes(contextx -> removeBar((CommandSourceStack)contextx.getSource(), getBossBar(contextx)))
                         )
                 )
-                .then(Commands.literal("list").executes(context -> listBars(context.getSource())))
+                .then(Commands.literal("list").executes(contextx -> listBars((CommandSourceStack)contextx.getSource())))
                 .then(
                     Commands.literal("set")
                         .then(
@@ -97,10 +98,12 @@ public class BossBarCommands {
                                 .then(
                                     Commands.literal("name")
                                         .then(
-                                            Commands.argument("name", ComponentArgument.textComponent())
+                                            Commands.argument("name", ComponentArgument.textComponent(context))
                                                 .executes(
-                                                    context -> setName(
-                                                        context.getSource(), getBossBar(context), ComponentArgument.getComponent(context, "name")
+                                                    contextx -> setName(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        getBossBar(contextx),
+                                                        ComponentArgument.getComponent(contextx, "name")
                                                     )
                                                 )
                                         )
@@ -109,54 +112,102 @@ public class BossBarCommands {
                                     Commands.literal("color")
                                         .then(
                                             Commands.literal("pink")
-                                                .executes(context -> setColor(context.getSource(), getBossBar(context), BossEvent.BossBarColor.PINK))
+                                                .executes(
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarColor.PINK
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("blue")
-                                                .executes(context -> setColor(context.getSource(), getBossBar(context), BossEvent.BossBarColor.BLUE))
+                                                .executes(
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarColor.BLUE
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("red")
-                                                .executes(context -> setColor(context.getSource(), getBossBar(context), BossEvent.BossBarColor.RED))
+                                                .executes(
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarColor.RED
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("green")
-                                                .executes(context -> setColor(context.getSource(), getBossBar(context), BossEvent.BossBarColor.GREEN))
+                                                .executes(
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarColor.GREEN
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("yellow")
-                                                .executes(context -> setColor(context.getSource(), getBossBar(context), BossEvent.BossBarColor.YELLOW))
+                                                .executes(
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarColor.YELLOW
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("purple")
-                                                .executes(context -> setColor(context.getSource(), getBossBar(context), BossEvent.BossBarColor.PURPLE))
+                                                .executes(
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarColor.PURPLE
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("white")
-                                                .executes(context -> setColor(context.getSource(), getBossBar(context), BossEvent.BossBarColor.WHITE))
+                                                .executes(
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarColor.WHITE
+                                                    )
+                                                )
                                         )
                                 )
                                 .then(
                                     Commands.literal("style")
                                         .then(
                                             Commands.literal("progress")
-                                                .executes(context -> setStyle(context.getSource(), getBossBar(context), BossEvent.BossBarOverlay.PROGRESS))
+                                                .executes(
+                                                    contextx -> setStyle(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarOverlay.PROGRESS
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("notched_6")
-                                                .executes(context -> setStyle(context.getSource(), getBossBar(context), BossEvent.BossBarOverlay.NOTCHED_6))
+                                                .executes(
+                                                    contextx -> setStyle(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarOverlay.NOTCHED_6
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("notched_10")
-                                                .executes(context -> setStyle(context.getSource(), getBossBar(context), BossEvent.BossBarOverlay.NOTCHED_10))
+                                                .executes(
+                                                    contextx -> setStyle(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarOverlay.NOTCHED_10
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("notched_12")
-                                                .executes(context -> setStyle(context.getSource(), getBossBar(context), BossEvent.BossBarOverlay.NOTCHED_12))
+                                                .executes(
+                                                    contextx -> setStyle(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarOverlay.NOTCHED_12
+                                                    )
+                                                )
                                         )
                                         .then(
                                             Commands.literal("notched_20")
-                                                .executes(context -> setStyle(context.getSource(), getBossBar(context), BossEvent.BossBarOverlay.NOTCHED_20))
+                                                .executes(
+                                                    contextx -> setStyle(
+                                                        (CommandSourceStack)contextx.getSource(), getBossBar(contextx), BossEvent.BossBarOverlay.NOTCHED_20
+                                                    )
+                                                )
                                         )
                                 )
                                 .then(
@@ -164,8 +215,10 @@ public class BossBarCommands {
                                         .then(
                                             Commands.argument("value", IntegerArgumentType.integer(0))
                                                 .executes(
-                                                    context -> setValue(
-                                                        context.getSource(), getBossBar(context), IntegerArgumentType.getInteger(context, "value")
+                                                    contextx -> setValue(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        getBossBar(contextx),
+                                                        IntegerArgumentType.getInteger(contextx, "value")
                                                     )
                                                 )
                                         )
@@ -175,7 +228,11 @@ public class BossBarCommands {
                                         .then(
                                             Commands.argument("max", IntegerArgumentType.integer(1))
                                                 .executes(
-                                                    context -> setMax(context.getSource(), getBossBar(context), IntegerArgumentType.getInteger(context, "max"))
+                                                    contextx -> setMax(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        getBossBar(contextx),
+                                                        IntegerArgumentType.getInteger(contextx, "max")
+                                                    )
                                                 )
                                         )
                                 )
@@ -184,20 +241,26 @@ public class BossBarCommands {
                                         .then(
                                             Commands.argument("visible", BoolArgumentType.bool())
                                                 .executes(
-                                                    context -> setVisible(
-                                                        context.getSource(), getBossBar(context), BoolArgumentType.getBool(context, "visible")
+                                                    contextx -> setVisible(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        getBossBar(contextx),
+                                                        BoolArgumentType.getBool(contextx, "visible")
                                                     )
                                                 )
                                         )
                                 )
                                 .then(
                                     Commands.literal("players")
-                                        .executes(context -> setPlayers(context.getSource(), getBossBar(context), Collections.emptyList()))
+                                        .executes(
+                                            contextx -> setPlayers((CommandSourceStack)contextx.getSource(), getBossBar(contextx), Collections.emptyList())
+                                        )
                                         .then(
                                             Commands.argument("targets", EntityArgument.players())
                                                 .executes(
-                                                    context -> setPlayers(
-                                                        context.getSource(), getBossBar(context), EntityArgument.getOptionalPlayers(context, "targets")
+                                                    contextx -> setPlayers(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        getBossBar(contextx),
+                                                        EntityArgument.getOptionalPlayers(contextx, "targets")
                                                     )
                                                 )
                                         )
@@ -209,10 +272,16 @@ public class BossBarCommands {
                         .then(
                             Commands.argument("id", ResourceLocationArgument.id())
                                 .suggests(SUGGEST_BOSS_BAR)
-                                .then(Commands.literal("value").executes(context -> getValue(context.getSource(), getBossBar(context))))
-                                .then(Commands.literal("max").executes(context -> getMax(context.getSource(), getBossBar(context))))
-                                .then(Commands.literal("visible").executes(context -> getVisible(context.getSource(), getBossBar(context))))
-                                .then(Commands.literal("players").executes(context -> getPlayers(context.getSource(), getBossBar(context))))
+                                .then(Commands.literal("value").executes(contextx -> getValue((CommandSourceStack)contextx.getSource(), getBossBar(contextx))))
+                                .then(Commands.literal("max").executes(contextx -> getMax((CommandSourceStack)contextx.getSource(), getBossBar(contextx))))
+                                .then(
+                                    Commands.literal("visible")
+                                        .executes(contextx -> getVisible((CommandSourceStack)contextx.getSource(), getBossBar(contextx)))
+                                )
+                                .then(
+                                    Commands.literal("players")
+                                        .executes(contextx -> getPlayers((CommandSourceStack)contextx.getSource(), getBossBar(contextx)))
+                                )
                         )
                 )
         );

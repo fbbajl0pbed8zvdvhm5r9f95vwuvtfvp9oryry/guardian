@@ -209,13 +209,6 @@ public class Block extends BlockBehaviour implements ItemLike {
             || state.is(BlockTags.SHULKER_BOXES);
     }
 
-    /**
-     * @return whether this block needs random ticking.
-     */
-    public boolean isRandomlyTicking(BlockState state) {
-        return this.isRandomlyTicking;
-    }
-
     public static boolean shouldRenderFace(BlockState state, BlockGetter level, BlockPos offset, Direction face, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         if (state.skipRendering(blockState, face)) {
@@ -275,10 +268,6 @@ public class Block extends BlockBehaviour implements ItemLike {
      */
     public static boolean isShapeFullBlock(VoxelShape shape) {
         return SHAPE_FULL_BLOCK_CACHE.getUnchecked(shape);
-    }
-
-    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
-        return !isShapeFullBlock(state.getShape(level, pos)) && state.getFluidState().isEmpty();
     }
 
     /**
@@ -517,10 +506,6 @@ public class Block extends BlockBehaviour implements ItemLike {
         return targetState.setValue(property, sourceState.getValue(property));
     }
 
-    public SoundType getSoundType(BlockState state) {
-        return this.soundType;
-    }
-
     @Override
     public Item asItem() {
         if (this.item == null) {
@@ -539,7 +524,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         return "Block{" + BuiltInRegistries.BLOCK.getKey(this) + "}";
     }
 
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tootipComponents, TooltipFlag tooltipFlag) {
     }
 
     @Override

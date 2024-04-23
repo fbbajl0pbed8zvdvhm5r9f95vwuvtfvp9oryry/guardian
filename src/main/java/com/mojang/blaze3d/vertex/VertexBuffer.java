@@ -130,10 +130,6 @@ public class VertexBuffer implements AutoCloseable {
             shader.PROJECTION_MATRIX.set(projectionMatrix);
         }
 
-        if (shader.INVERSE_VIEW_ROTATION_MATRIX != null) {
-            shader.INVERSE_VIEW_ROTATION_MATRIX.set(RenderSystem.getInverseViewRotationMatrix());
-        }
-
         if (shader.COLOR_MODULATOR != null) {
             shader.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
         }
@@ -214,7 +210,7 @@ public class VertexBuffer implements AutoCloseable {
 
         final int id;
 
-        Usage(int id) {
+        Usage(final int id) {
             this.id = id;
         }
     }

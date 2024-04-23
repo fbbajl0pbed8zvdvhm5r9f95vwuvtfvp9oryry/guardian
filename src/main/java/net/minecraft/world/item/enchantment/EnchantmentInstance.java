@@ -16,7 +16,7 @@ public class EnchantmentInstance extends WeightedEntry.IntrusiveBase {
     public final int level;
 
     public EnchantmentInstance(Enchantment enchantment, int level) {
-        super(enchantment.getRarity().getWeight());
+        super(enchantment.getWeight());
         this.enchantment = enchantment;
         this.level = level;
     }

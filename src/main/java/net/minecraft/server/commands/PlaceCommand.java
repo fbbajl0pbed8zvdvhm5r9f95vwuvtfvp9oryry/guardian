@@ -93,7 +93,7 @@ public class PlaceCommand {
                                 .then(
                                     Commands.argument("target", ResourceLocationArgument.id())
                                         .then(
-                                            Commands.argument("max_depth", IntegerArgumentType.integer(1, 7))
+                                            Commands.argument("max_depth", IntegerArgumentType.integer(1, 20))
                                                 .executes(
                                                     context -> placeJigsaw(
                                                         context.getSource(),
@@ -249,6 +249,8 @@ public class PlaceCommand {
 
     public static int placeJigsaw(CommandSourceStack source, Holder<StructureTemplatePool> templatePool, ResourceLocation target, int maxDepth, BlockPos pos) throws CommandSyntaxException {
         ServerLevel serverLevel = source.getLevel();
+        ChunkPos chunkPos = new ChunkPos(pos);
+        checkLoaded(serverLevel, chunkPos, chunkPos);
         if (!JigsawPlacement.generateJigsaw(serverLevel, templatePool, target, maxDepth, pos, false)) {
             throw ERROR_JIGSAW_FAILED.create();
         }

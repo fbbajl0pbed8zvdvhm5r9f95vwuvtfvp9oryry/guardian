@@ -3,12 +3,17 @@ package net.minecraft.network.protocol.game;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSetEquipmentPacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetEquipmentPacket::write, ClientboundSetEquipmentPacket::new
+    );
     private static final byte CONTINUE_MASK = -128;
     private final int entity;
     private final List<Pair<EquipmentSlot, ItemStack>> slots;
@@ -18,7 +23,7 @@ public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketLis
         this.slots = slots;
     }
 
-    public ClientboundSetEquipmentPacket(FriendlyByteBuf buffer) {
+    private ClientboundSetEquipmentPacket(RegistryFriendlyByteBuf buffer) {
         this.entity = buffer.readVarInt();
         EquipmentSlot[] equipmentSlots = EquipmentSlot.values();
         this.slots = Lists.newArrayList();
@@ -27,16 +32,12 @@ public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketLis
         do {
             i = buffer.readByte();
             EquipmentSlot equipmentSlot = equipmentSlots[i & 127];
-            ItemStack itemStack = buffer.readItem();
+            ItemStack itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
             this.slots.add(Pair.of(equipmentSlot, itemStack));
         } while ((i & -128) != 0);
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entity);
         int i = this.slots.size();
 
@@ -46,8 +47,13 @@ public class ClientboundSetEquipmentPacket implements Packet<ClientGamePacketLis
             boolean bl = j != i - 1;
             int k = equipmentSlot.ordinal();
             buffer.writeByte(bl ? k | -128 : k);
-            buffer.writeItem(pair.getSecond());
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, pair.getSecond());
         }
+    }
+
+    @Override
+    public PacketType<ClientboundSetEquipmentPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_EQUIPMENT;
     }
 
     /**

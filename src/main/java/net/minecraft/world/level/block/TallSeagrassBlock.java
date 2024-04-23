@@ -37,7 +37,7 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
@@ -66,7 +66,7 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
     }
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
             BlockState blockState = level.getBlockState(pos.below());
             return blockState.is(this) && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
@@ -77,7 +77,7 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
     }
 
     @Override
-    public FluidState getFluidState(BlockState state) {
+    protected FluidState getFluidState(BlockState state) {
         return Fluids.WATER.getSource(false);
     }
 

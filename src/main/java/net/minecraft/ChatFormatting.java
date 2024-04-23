@@ -59,15 +59,15 @@ public enum ChatFormatting implements StringRepresentable {
         return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    ChatFormatting(String name, char code, int id, @Nullable Integer color) {
+    ChatFormatting(final String name, final char code, final int id, @Nullable final Integer color) {
         this(name, code, false, id, color);
     }
 
-    ChatFormatting(String name, char code, boolean isFormat) {
+    ChatFormatting(final String name, final char code, final boolean isFormat) {
         this(name, code, isFormat, -1, null);
     }
 
-    ChatFormatting(String name, char code, boolean isFormat, int id, @Nullable Integer color) {
+    ChatFormatting(final String name, final char code, final boolean isFormat, final int id, @Nullable final Integer color) {
         this.name = name;
         this.code = code;
         this.isFormat = isFormat;

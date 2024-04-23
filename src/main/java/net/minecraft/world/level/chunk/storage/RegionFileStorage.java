@@ -21,12 +21,14 @@ public final class RegionFileStorage implements AutoCloseable {
     public static final String ANVIL_EXTENSION = ".mca";
     private static final int MAX_CACHE_SIZE = 256;
     private final Long2ObjectLinkedOpenHashMap<RegionFile> regionCache = new Long2ObjectLinkedOpenHashMap<>();
+    private final RegionStorageInfo info;
     private final Path folder;
     private final boolean sync;
 
-    RegionFileStorage(Path folder, boolean sync) {
+    RegionFileStorage(RegionStorageInfo info, Path folder, boolean sync) {
         this.folder = folder;
         this.sync = sync;
+        this.info = info;
     }
 
     private RegionFile getRegionFile(ChunkPos chunkPos) throws IOException {
@@ -42,7 +44,7 @@ public final class RegionFileStorage implements AutoCloseable {
 
         FileUtil.createDirectoriesSafe(this.folder);
         Path path = this.folder.resolve("r." + chunkPos.getRegionX() + "." + chunkPos.getRegionZ() + ".mca");
-        RegionFile regionFile2 = new RegionFile(path, this.folder, this.sync);
+        RegionFile regionFile2 = new RegionFile(this.info, path, this.folder, this.sync);
         this.regionCache.putAndMoveToFirst(l, regionFile2);
         return regionFile2;
     }

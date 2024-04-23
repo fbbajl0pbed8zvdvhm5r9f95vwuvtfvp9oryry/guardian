@@ -34,7 +34,7 @@ public class WorldCreationUiState {
     private WorldCreationUiState.SelectedGameMode gameMode = WorldCreationUiState.SelectedGameMode.SURVIVAL;
     private Difficulty difficulty = Difficulty.NORMAL;
     @Nullable
-    private Boolean allowCheats;
+    private Boolean allowCommands;
     private String seed;
     private boolean generateStructures;
     private boolean bonusChest;
@@ -127,18 +127,18 @@ public class WorldCreationUiState {
         return this.getGameMode() == WorldCreationUiState.SelectedGameMode.HARDCORE;
     }
 
-    public void setAllowCheats(boolean allowCheats) {
-        this.allowCheats = allowCheats;
+    public void setAllowCommands(boolean allowCommands) {
+        this.allowCommands = allowCommands;
         this.onChanged();
     }
 
-    public boolean isAllowCheats() {
+    public boolean isAllowCommands() {
         if (this.isDebug()) {
             return true;
         } else if (this.isHardcore()) {
             return false;
         } else {
-            return this.allowCheats == null ? this.getGameMode() == WorldCreationUiState.SelectedGameMode.CREATIVE : this.allowCheats;
+            return this.allowCommands == null ? this.getGameMode() == WorldCreationUiState.SelectedGameMode.CREATIVE : this.allowCommands;
         }
     }
 
@@ -280,7 +280,7 @@ public class WorldCreationUiState {
         public final Component displayName;
         private final Component info;
 
-        SelectedGameMode(String id, GameType gameType) {
+        SelectedGameMode(final String id, final GameType gameType) {
             this.gameType = gameType;
             this.displayName = Component.translatable("selectWorld.gameMode." + id);
             this.info = Component.translatable("selectWorld.gameMode." + id + ".info");

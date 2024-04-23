@@ -10,21 +10,23 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.StructureAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 
 public class StructureManager {
     private final LevelAccessor level;
@@ -105,16 +107,19 @@ public class StructureManager {
         return StructureStart.INVALID_START;
     }
 
-    public StructureStart getStructureWithPieceAt(BlockPos pos, ResourceKey<Structure> structureKey) {
-        Structure structure = this.registryAccess().registryOrThrow(Registries.STRUCTURE).get(structureKey);
-        return structure == null ? StructureStart.INVALID_START : this.getStructureWithPieceAt(pos, structure);
+    public StructureStart getStructureWithPieceAt(BlockPos pos, TagKey<Structure> structureTag) {
+        return this.getStructureWithPieceAt(pos, holder -> holder.is(structureTag));
     }
 
-    public StructureStart getStructureWithPieceAt(BlockPos pos, TagKey<Structure> structureTag) {
+    public StructureStart getStructureWithPieceAt(BlockPos pos, HolderSet<Structure> structures) {
+        return this.getStructureWithPieceAt(pos, structures::contains);
+    }
+
+    public StructureStart getStructureWithPieceAt(BlockPos pos, Predicate<Holder<Structure>> predicate) {
         Registry<Structure> registry = this.registryAccess().registryOrThrow(Registries.STRUCTURE);
 
         for (StructureStart structureStart : this.startsForStructure(
-            new ChunkPos(pos), structure -> registry.getHolder(registry.getId(structure)).map(reference -> reference.is(structureTag)).orElse(false)
+            new ChunkPos(pos), structure -> registry.getHolder(registry.getId(structure)).map(predicate::test).orElse(false)
         )) {
             if (this.structureHasPieceAt(pos, structureStart)) {
                 return structureStart;
@@ -154,8 +159,8 @@ public class StructureManager {
         return this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
     }
 
-    public StructureCheckResult checkStructurePresence(ChunkPos chunkPos, Structure structure, boolean skipKnownStructures) {
-        return this.structureCheck.checkStart(chunkPos, structure, skipKnownStructures);
+    public StructureCheckResult checkStructurePresence(ChunkPos chunkPos, Structure structure, StructurePlacement placement, boolean skipKnownStructures) {
+        return this.structureCheck.checkStart(chunkPos, structure, placement, skipKnownStructures);
     }
 
     public void addReference(StructureStart structureStart) {

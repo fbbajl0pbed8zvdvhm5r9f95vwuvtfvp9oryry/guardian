@@ -1,6 +1,10 @@
 package net.minecraft.util;
 
 public class FastColor {
+    public static int as8BitChannel(float value) {
+        return Mth.floor(value * 255.0F);
+    }
+
     public static class ABGR32 {
         public static int alpha(int packedColor) {
             return packedColor >>> 24;
@@ -56,6 +60,10 @@ public class FastColor {
             return alpha << 24 | red << 16 | green << 8 | blue;
         }
 
+        public static int color(int red, int green, int blue) {
+            return color(255, red, green, blue);
+        }
+
         public static int multiply(int packedColourOne, int packedColorTwo) {
             return color(
                 alpha(packedColourOne) * alpha(packedColorTwo) / 255,
@@ -71,6 +79,18 @@ public class FastColor {
             int k = Mth.lerpInt(delta, green(min), green(max));
             int l = Mth.lerpInt(delta, blue(min), blue(max));
             return color(i, j, k, l);
+        }
+
+        public static int opaque(int color) {
+            return color | 0xFF000000;
+        }
+
+        public static int color(int alpha, int color) {
+            return alpha << 24 | color & 16777215;
+        }
+
+        public static int colorFromFloat(float alpha, float red, float green, float blue) {
+            return color(FastColor.as8BitChannel(alpha), FastColor.as8BitChannel(red), FastColor.as8BitChannel(green), FastColor.as8BitChannel(blue));
         }
     }
 }

@@ -5,11 +5,14 @@ import java.security.PublicKey;
 import java.util.Arrays;
 import javax.crypto.SecretKey;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 
 public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundKeyPacket> STREAM_CODEC = Packet.codec(ServerboundKeyPacket::write, ServerboundKeyPacket::new);
     private final byte[] keybytes;
     private final byte[] encryptedChallenge;
 
@@ -18,7 +21,7 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
         this.encryptedChallenge = Crypt.encryptUsingKey(publicKey, challenge);
     }
 
-    public ServerboundKeyPacket(FriendlyByteBuf buffer) {
+    private ServerboundKeyPacket(FriendlyByteBuf buffer) {
         this.keybytes = buffer.readByteArray();
         this.encryptedChallenge = buffer.readByteArray();
     }
@@ -26,10 +29,14 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeByteArray(this.keybytes);
         buffer.writeByteArray(this.encryptedChallenge);
+    }
+
+    @Override
+    public PacketType<ServerboundKeyPacket> type() {
+        return LoginPacketTypes.SERVERBOUND_KEY;
     }
 
     /**

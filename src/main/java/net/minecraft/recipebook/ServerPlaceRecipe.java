@@ -80,9 +80,12 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
             int l = k;
 
             for (int m : intList) {
-                int n = StackedContents.fromStackingIndex(m).getMaxStackSize();
-                if (n < l) {
-                    l = n;
+                ItemStack itemStack2 = StackedContents.fromStackingIndex(m);
+                if (!itemStack2.isEmpty()) {
+                    int n = itemStack2.getMaxStackSize();
+                    if (n < l) {
+                        l = n;
+                    }
                 }
             }
 
@@ -110,7 +113,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
         if (placeAll) {
             i = maxPossible;
         } else if (recipeMatches) {
-            i = 64;
+            i = Integer.MAX_VALUE;
 
             for (int j = 0; j < this.menu.getGridWidth() * this.menu.getGridHeight() + 1; j++) {
                 if (j != this.menu.getResultSlotIndex()) {
@@ -121,7 +124,7 @@ public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integ
                 }
             }
 
-            if (i < 64) {
+            if (i != Integer.MAX_VALUE) {
                 i++;
             }
         }

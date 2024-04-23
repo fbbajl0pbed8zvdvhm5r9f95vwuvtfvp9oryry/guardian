@@ -4,61 +4,44 @@ import com.mojang.logging.LogUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
-import io.netty.util.Attribute;
-import io.netty.util.AttributeKey;
-import java.io.IOException;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import org.slf4j.Logger;
 
 /**
  * Main netty packet encoder. Writes the packet ID as a VarInt based on the current {@link ConnectionProtocol} as well as the packet's data.
  */
-public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
+public class PacketEncoder<T extends PacketListener> extends MessageToByteEncoder<Packet<T>> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final AttributeKey<ConnectionProtocol.CodecData<?>> codecKey;
+    private final ProtocolInfo<T> protocolInfo;
 
-    public PacketEncoder(AttributeKey<ConnectionProtocol.CodecData<?>> codecKey) {
-        this.codecKey = codecKey;
+    public PacketEncoder(ProtocolInfo<T> protocolInfo) {
+        this.protocolInfo = protocolInfo;
     }
 
-    protected void encode(ChannelHandlerContext channelHandlerContext, Packet<?> packet, ByteBuf byteBuf) throws Exception {
-        Attribute<ConnectionProtocol.CodecData<?>> attribute = channelHandlerContext.channel().attr(this.codecKey);
-        ConnectionProtocol.CodecData<?> codecData = attribute.get();
-        if (codecData == null) {
-            throw new RuntimeException("ConnectionProtocol unknown: " + packet);
-        }
-
-        int i = codecData.packetId(packet);
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(Connection.PACKET_SENT_MARKER, "OUT: [{}:{}] {}", codecData.protocol().id(), i, packet.getClass().getName());
-        }
-
-        if (i == -1) {
-            throw new IOException("Can't serialize unregistered packet");
-        }
-
-        FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(byteBuf);
-        friendlyByteBuf.writeVarInt(i);
+    protected void encode(ChannelHandlerContext channelHandlerContext, Packet<T> packet, ByteBuf byteBuf) throws Exception {
+        PacketType<? extends Packet<? super T>> packetType = packet.type();
 
         try {
-            int j = friendlyByteBuf.writerIndex();
-            packet.write(friendlyByteBuf);
-            int k = friendlyByteBuf.writerIndex() - j;
-            if (k > 8388608) {
-                throw new IllegalArgumentException("Packet too big (is " + k + ", should be less than 8388608): " + packet);
+            this.protocolInfo.codec().encode(byteBuf, packet);
+            int i = byteBuf.readableBytes();
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug(
+                    Connection.PACKET_SENT_MARKER, "OUT: [{}:{}] {} -> {} bytes", this.protocolInfo.id().id(), packetType, packet.getClass().getName(), i
+                );
             }
 
-            JvmProfiler.INSTANCE.onPacketSent(codecData.protocol(), i, channelHandlerContext.channel().remoteAddress(), k);
+            JvmProfiler.INSTANCE.onPacketSent(this.protocolInfo.id(), packetType, channelHandlerContext.channel().remoteAddress(), i);
         } catch (Throwable throwable) {
-            LOGGER.error("Error receiving packet {}", i, throwable);
+            LOGGER.error("Error sending packet {}", packetType, throwable);
             if (packet.isSkippable()) {
                 throw new SkipPacketException(throwable);
             }
 
             throw throwable;
         } finally {
-            ProtocolSwapHandler.swapProtocolIfNeeded(attribute, packet);
+            ProtocolSwapHandler.handleOutboundTerminalPacket(channelHandlerContext, packet);
         }
     }
 }

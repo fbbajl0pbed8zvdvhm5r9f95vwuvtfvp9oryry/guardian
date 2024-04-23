@@ -38,62 +38,62 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         return TEXTURES.getOrDefault(entity.getVariant(), TEXTURES.get(Panda.Gene.NORMAL));
     }
 
-    protected void setupRotations(Panda entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-        if (entityLiving.rollCounter > 0) {
-            int i = entityLiving.rollCounter;
+    protected void setupRotations(Panda entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+        if (entity.rollCounter > 0) {
+            int i = entity.rollCounter;
             int j = i + 1;
             float f = 7.0F;
-            float g = entityLiving.isBaby() ? 0.3F : 0.8F;
+            float g = entity.isBaby() ? 0.3F : 0.8F;
             if (i < 8) {
                 float h = 90 * i / 7.0F;
                 float k = 90 * j / 7.0F;
-                float l = this.getAngle(h, k, j, partialTicks, 8.0F);
+                float l = this.getAngle(h, k, j, partialTick, 8.0F);
                 poseStack.translate(0.0F, (g + 0.2F) * (l / 90.0F), 0.0F);
                 poseStack.mulPose(Axis.XP.rotationDegrees(-l));
             } else if (i < 16) {
                 float m = (i - 8.0F) / 7.0F;
                 float n = 90.0F + 90.0F * m;
                 float o = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
-                float p = this.getAngle(n, o, j, partialTicks, 16.0F);
+                float p = this.getAngle(n, o, j, partialTick, 16.0F);
                 poseStack.translate(0.0F, g + 0.2F + (g - 0.2F) * (p - 90.0F) / 90.0F, 0.0F);
                 poseStack.mulPose(Axis.XP.rotationDegrees(-p));
             } else if (i < 24.0F) {
                 float q = (i - 16.0F) / 7.0F;
                 float r = 180.0F + 90.0F * q;
                 float s = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
-                float t = this.getAngle(r, s, j, partialTicks, 24.0F);
+                float t = this.getAngle(r, s, j, partialTick, 24.0F);
                 poseStack.translate(0.0F, g + g * (270.0F - t) / 90.0F, 0.0F);
                 poseStack.mulPose(Axis.XP.rotationDegrees(-t));
             } else if (i < 32) {
                 float u = (i - 24.0F) / 7.0F;
                 float v = 270.0F + 90.0F * u;
                 float w = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
-                float x = this.getAngle(v, w, j, partialTicks, 32.0F);
+                float x = this.getAngle(v, w, j, partialTick, 32.0F);
                 poseStack.translate(0.0F, g * ((360.0F - x) / 90.0F), 0.0F);
                 poseStack.mulPose(Axis.XP.rotationDegrees(-x));
             }
         }
 
-        float y = entityLiving.getSitAmount(partialTicks);
+        float y = entity.getSitAmount(partialTick);
         if (y > 0.0F) {
             poseStack.translate(0.0F, 0.8F * y, 0.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(y, entityLiving.getXRot(), entityLiving.getXRot() + 90.0F)));
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(y, entity.getXRot(), entity.getXRot() + 90.0F)));
             poseStack.translate(0.0F, -1.0F * y, 0.0F);
-            if (entityLiving.isScared()) {
-                float z = (float)(Math.cos(entityLiving.tickCount * 1.25) * Math.PI * 0.05F);
+            if (entity.isScared()) {
+                float z = (float)(Math.cos(entity.tickCount * 1.25) * Math.PI * 0.05F);
                 poseStack.mulPose(Axis.YP.rotationDegrees(z));
-                if (entityLiving.isBaby()) {
+                if (entity.isBaby()) {
                     poseStack.translate(0.0F, 0.8F, 0.55F);
                 }
             }
         }
 
-        float ab = entityLiving.getLieOnBackAmount(partialTicks);
+        float ab = entity.getLieOnBackAmount(partialTick);
         if (ab > 0.0F) {
-            float bb = entityLiving.isBaby() ? 0.5F : 1.3F;
+            float bb = entity.isBaby() ? 0.5F : 1.3F;
             poseStack.translate(0.0F, bb * ab, 0.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(ab, entityLiving.getXRot(), entityLiving.getXRot() + 180.0F)));
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(ab, entity.getXRot(), entity.getXRot() + 180.0F)));
         }
     }
 

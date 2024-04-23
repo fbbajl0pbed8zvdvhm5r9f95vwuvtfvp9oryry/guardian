@@ -3,17 +3,14 @@ package net.minecraft.world.item;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -26,7 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class InstrumentItem extends Item {
-    private static final String TAG_INSTRUMENT = "instrument";
     private final TagKey<Instrument> instruments;
 
     public InstrumentItem(Item.Properties properties, TagKey<Instrument> instruments) {
@@ -34,12 +30,9 @@ public class InstrumentItem extends Item {
         this.instruments = instruments;
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
         Optional<ResourceKey<Instrument>> optional = this.getInstrument(stack).flatMap(Holder::unwrapKey);
         if (optional.isPresent()) {
             MutableComponent mutableComponent = Component.translatable(Util.makeDescriptionId("instrument", optional.get().location()));
@@ -49,18 +42,13 @@ public class InstrumentItem extends Item {
 
     public static ItemStack create(Item item, Holder<Instrument> instrument) {
         ItemStack itemStack = new ItemStack(item);
-        setSoundVariantId(itemStack, instrument);
+        itemStack.set(DataComponents.INSTRUMENT, instrument);
         return itemStack;
     }
 
     public static void setRandom(ItemStack stack, TagKey<Instrument> instrumentTag, RandomSource random) {
-        Optional<Holder<Instrument>> optional = BuiltInRegistries.INSTRUMENT.getTag(instrumentTag).flatMap(named -> named.getRandomElement(random));
-        optional.ifPresent(holder -> setSoundVariantId(stack, (Holder<Instrument>)holder));
-    }
-
-    private static void setSoundVariantId(ItemStack stack, Holder<Instrument> soundVariantId) {
-        CompoundTag compoundTag = stack.getOrCreateTag();
-        compoundTag.putString("instrument", soundVariantId.unwrapKey().orElseThrow(() -> new IllegalStateException("Invalid instrument")).location().toString());
+        Optional<Holder<Instrument>> optional = BuiltInRegistries.INSTRUMENT.getRandomElementOf(instrumentTag, random);
+        optional.ifPresent(holder -> stack.set(DataComponents.INSTRUMENT, (Holder<Instrument>)holder));
     }
 
     /**
@@ -87,17 +75,14 @@ public class InstrumentItem extends Item {
      */
     @Override
     public int getUseDuration(ItemStack stack) {
-        Optional<? extends Holder<Instrument>> optional = this.getInstrument(stack);
+        Optional<Holder<Instrument>> optional = this.getInstrument(stack);
         return optional.<Integer>map(holder -> holder.value().useDuration()).orElse(0);
     }
 
-    private Optional<? extends Holder<Instrument>> getInstrument(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTag();
-        if (compoundTag != null && compoundTag.contains("instrument", 8)) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("instrument"));
-            if (resourceLocation != null) {
-                return BuiltInRegistries.INSTRUMENT.getHolder(ResourceKey.create(Registries.INSTRUMENT, resourceLocation));
-            }
+    private Optional<Holder<Instrument>> getInstrument(ItemStack stack) {
+        Holder<Instrument> holder = stack.get(DataComponents.INSTRUMENT);
+        if (holder != null) {
+            return Optional.of(holder);
         }
 
         Iterator<Holder<Instrument>> iterator = BuiltInRegistries.INSTRUMENT.getTagOrEmpty(this.instruments).iterator();

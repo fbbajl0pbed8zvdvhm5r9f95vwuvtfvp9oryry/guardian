@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.BitSet;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,13 +24,13 @@ public class StackedContents {
     public final Int2IntMap contents = new Int2IntOpenHashMap();
 
     public void accountSimpleStack(ItemStack stack) {
-        if (!stack.isDamaged() && !stack.isEnchanted() && !stack.hasCustomHoverName()) {
+        if (!stack.isDamaged() && !stack.isEnchanted() && !stack.has(DataComponents.CUSTOM_NAME)) {
             this.accountStack(stack);
         }
     }
 
     public void accountStack(ItemStack stack) {
-        this.accountStack(stack, 64);
+        this.accountStack(stack, stack.getMaxStackSize());
     }
 
     public void accountStack(ItemStack stack, int amount) {
@@ -95,7 +96,7 @@ public class StackedContents {
         private final BitSet data;
         private final IntList path = new IntArrayList();
 
-        public RecipePicker(Recipe<?> recipe) {
+        public RecipePicker(final Recipe<?> recipe) {
             this.recipe = recipe;
             this.ingredients.addAll(recipe.getIngredients());
             this.ingredients.removeIf(Ingredient::isEmpty);

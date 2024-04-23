@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.piston.MovingPistonBlock;
@@ -8,10 +9,10 @@ import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonHeadBlock;
 
 public class BlockTypes {
-    public static final MapCodec<Block> CODEC = BuiltInRegistries.BLOCK_TYPE.byNameCodec().dispatchMap(Block::codec, MapCodec::codec);
+    public static final MapCodec<Block> CODEC = BuiltInRegistries.BLOCK_TYPE.byNameCodec().dispatchMap(Block::codec, Function.identity());
 
     public static MapCodec<? extends Block> bootstrap(Registry<MapCodec<? extends Block>> registry) {
-        MapCodec<? extends Block> mapCodec = Registry.register(registry, "block", Block.CODEC);
+        Registry.register(registry, "block", Block.CODEC);
         Registry.register(registry, "air", AirBlock.CODEC);
         Registry.register(registry, "amethyst", AmethystBlock.CODEC);
         Registry.register(registry, "amethyst_cluster", AmethystClusterBlock.CODEC);
@@ -86,7 +87,7 @@ public class BlockTypes {
         Registry.register(registry, "dragon_egg", DragonEggBlock.CODEC);
         Registry.register(registry, "drop_experience", DropExperienceBlock.CODEC);
         Registry.register(registry, "dropper", DropperBlock.CODEC);
-        Registry.register(registry, "enchantment_table", EnchantmentTableBlock.CODEC);
+        Registry.register(registry, "enchantment_table", EnchantingTableBlock.CODEC);
         Registry.register(registry, "ender_chest", EnderChestBlock.CODEC);
         Registry.register(registry, "end_gateway", EndGatewayBlock.CODEC);
         Registry.register(registry, "end_portal", EndPortalBlock.CODEC);
@@ -110,6 +111,7 @@ public class BlockTypes {
         Registry.register(registry, "half_transparent", HalfTransparentBlock.CODEC);
         Registry.register(registry, "hanging_roots", HangingRootsBlock.CODEC);
         Registry.register(registry, "hay", HayBlock.CODEC);
+        Registry.register(registry, "heavy_core", HeavyCoreBlock.CODEC);
         Registry.register(registry, "honey", HoneyBlock.CODEC);
         Registry.register(registry, "hopper", HopperBlock.CODEC);
         Registry.register(registry, "huge_mushroom", HugeMushroomBlock.CODEC);
@@ -225,6 +227,7 @@ public class BlockTypes {
         Registry.register(registry, "turtle_egg", TurtleEggBlock.CODEC);
         Registry.register(registry, "twisting_vines_plant", TwistingVinesPlantBlock.CODEC);
         Registry.register(registry, "twisting_vines", TwistingVinesBlock.CODEC);
+        Registry.register(registry, "vault", VaultBlock.CODEC);
         Registry.register(registry, "vine", VineBlock.CODEC);
         Registry.register(registry, "wall_banner", WallBannerBlock.CODEC);
         Registry.register(registry, "wall_hanging_sign", WallHangingSignBlock.CODEC);
@@ -249,8 +252,7 @@ public class BlockTypes {
         Registry.register(registry, "wither_rose", WitherRoseBlock.CODEC);
         Registry.register(registry, "wither_skull", WitherSkullBlock.CODEC);
         Registry.register(registry, "wither_wall_skull", WitherWallSkullBlock.CODEC);
-        Registry.register(registry, "wool_carpet", WoolCarpetBlock.CODEC);
-        return mapCodec;
+        return Registry.register(registry, "wool_carpet", WoolCarpetBlock.CODEC);
     }
 }
 

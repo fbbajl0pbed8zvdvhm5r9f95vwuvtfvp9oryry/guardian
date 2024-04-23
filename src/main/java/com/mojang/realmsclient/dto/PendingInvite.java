@@ -14,9 +14,9 @@ import org.slf4j.Logger;
 public class PendingInvite extends ValueObject {
     private static final Logger LOGGER = LogUtils.getLogger();
     public String invitationId;
-    public String worldName;
-    public String worldOwnerName;
-    public UUID worldOwnerUuid;
+    public String realmName;
+    public String realmOwnerName;
+    public UUID realmOwnerUuid;
     public Date date;
 
     public static PendingInvite parse(JsonObject json) {
@@ -24,9 +24,9 @@ public class PendingInvite extends ValueObject {
 
         try {
             pendingInvite.invitationId = JsonUtils.getStringOr("invitationId", json, "");
-            pendingInvite.worldName = JsonUtils.getStringOr("worldName", json, "");
-            pendingInvite.worldOwnerName = JsonUtils.getStringOr("worldOwnerName", json, "");
-            pendingInvite.worldOwnerUuid = JsonUtils.getUuidOr("worldOwnerUuid", json, Util.NIL_UUID);
+            pendingInvite.realmName = JsonUtils.getStringOr("worldName", json, "");
+            pendingInvite.realmOwnerName = JsonUtils.getStringOr("worldOwnerName", json, "");
+            pendingInvite.realmOwnerUuid = JsonUtils.getUuidOr("worldOwnerUuid", json, Util.NIL_UUID);
             pendingInvite.date = JsonUtils.getDateOr("date", json);
         } catch (Exception exception) {
             LOGGER.error("Could not parse PendingInvite: {}", exception.getMessage());

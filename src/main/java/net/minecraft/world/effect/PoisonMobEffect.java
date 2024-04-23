@@ -8,11 +8,12 @@ class PoisonMobEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        super.applyEffectTick(livingEntity, amplifier);
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
         if (livingEntity.getHealth() > 1.0F) {
             livingEntity.hurt(livingEntity.damageSources().magic(), 1.0F);
         }
+
+        return true;
     }
 
     @Override

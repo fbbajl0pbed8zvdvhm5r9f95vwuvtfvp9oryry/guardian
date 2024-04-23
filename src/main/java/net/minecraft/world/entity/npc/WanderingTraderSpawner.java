@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ServerLevelData;
 
@@ -133,13 +133,14 @@ public class WanderingTraderSpawner implements CustomSpawner {
     @Nullable
     private BlockPos findSpawnPositionNear(LevelReader level, BlockPos pos, int maxDistance) {
         BlockPos blockPos = null;
+        SpawnPlacementType spawnPlacementType = SpawnPlacements.getPlacementType(EntityType.WANDERING_TRADER);
 
         for (int i = 0; i < 10; i++) {
             int j = pos.getX() + this.random.nextInt(maxDistance * 2) - maxDistance;
             int k = pos.getZ() + this.random.nextInt(maxDistance * 2) - maxDistance;
             int l = level.getHeight(Heightmap.Types.WORLD_SURFACE, j, k);
             BlockPos blockPos2 = new BlockPos(j, l, k);
-            if (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, level, blockPos2, EntityType.WANDERING_TRADER)) {
+            if (spawnPlacementType.isSpawnPositionOk(level, blockPos2, EntityType.WANDERING_TRADER)) {
                 blockPos = blockPos2;
                 break;
             }

@@ -10,6 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 
 @FunctionalInterface
 public interface ResourceProvider {
+    ResourceProvider EMPTY = resourceLocation -> Optional.empty();
+
     Optional<Resource> getResource(ResourceLocation location);
 
     default Resource getResourceOrThrow(ResourceLocation location) throws FileNotFoundException {
@@ -25,7 +27,7 @@ public interface ResourceProvider {
     }
 
     static ResourceProvider fromMap(Map<ResourceLocation, Resource> resources) {
-        return resource -> Optional.ofNullable(resources.get(resource));
+        return resourceLocation -> Optional.ofNullable(resources.get(resourceLocation));
     }
 }
 

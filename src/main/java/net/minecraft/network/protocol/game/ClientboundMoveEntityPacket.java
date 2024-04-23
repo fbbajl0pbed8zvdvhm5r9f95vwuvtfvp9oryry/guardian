@@ -2,7 +2,9 @@ package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
@@ -28,6 +30,9 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
         this.hasRot = hasRot;
         this.hasPos = hasPos;
     }
+
+    @Override
+    public abstract PacketType<? extends ClientboundMoveEntityPacket> type();
 
     /**
      * Passes this Packet on to the NetHandler for processing.
@@ -79,11 +84,15 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
     }
 
     public static class Pos extends ClientboundMoveEntityPacket {
+        public static final StreamCodec<FriendlyByteBuf, ClientboundMoveEntityPacket.Pos> STREAM_CODEC = Packet.codec(
+            ClientboundMoveEntityPacket.Pos::write, ClientboundMoveEntityPacket.Pos::read
+        );
+
         public Pos(int entityId, short xa, short ya, short za, boolean onGround) {
             super(entityId, xa, ya, za, (byte)0, (byte)0, onGround, false, true);
         }
 
-        public static ClientboundMoveEntityPacket.Pos read(FriendlyByteBuf buffer) {
+        private static ClientboundMoveEntityPacket.Pos read(FriendlyByteBuf buffer) {
             int i = buffer.readVarInt();
             short s = buffer.readShort();
             short t = buffer.readShort();
@@ -95,22 +104,30 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
         /**
          * Writes the raw packet data to the data stream.
          */
-        @Override
-        public void write(FriendlyByteBuf buffer) {
+        private void write(FriendlyByteBuf buffer) {
             buffer.writeVarInt(this.entityId);
             buffer.writeShort(this.xa);
             buffer.writeShort(this.ya);
             buffer.writeShort(this.za);
             buffer.writeBoolean(this.onGround);
         }
+
+        @Override
+        public PacketType<ClientboundMoveEntityPacket.Pos> type() {
+            return GamePacketTypes.CLIENTBOUND_MOVE_ENTITY_POS;
+        }
     }
 
     public static class PosRot extends ClientboundMoveEntityPacket {
+        public static final StreamCodec<FriendlyByteBuf, ClientboundMoveEntityPacket.PosRot> STREAM_CODEC = Packet.codec(
+            ClientboundMoveEntityPacket.PosRot::write, ClientboundMoveEntityPacket.PosRot::read
+        );
+
         public PosRot(int entityId, short xa, short ya, short za, byte yRot, byte xRot, boolean onGround) {
             super(entityId, xa, ya, za, yRot, xRot, onGround, true, true);
         }
 
-        public static ClientboundMoveEntityPacket.PosRot read(FriendlyByteBuf buffer) {
+        private static ClientboundMoveEntityPacket.PosRot read(FriendlyByteBuf buffer) {
             int i = buffer.readVarInt();
             short s = buffer.readShort();
             short t = buffer.readShort();
@@ -124,8 +141,7 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
         /**
          * Writes the raw packet data to the data stream.
          */
-        @Override
-        public void write(FriendlyByteBuf buffer) {
+        private void write(FriendlyByteBuf buffer) {
             buffer.writeVarInt(this.entityId);
             buffer.writeShort(this.xa);
             buffer.writeShort(this.ya);
@@ -134,14 +150,23 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
             buffer.writeByte(this.xRot);
             buffer.writeBoolean(this.onGround);
         }
+
+        @Override
+        public PacketType<ClientboundMoveEntityPacket.PosRot> type() {
+            return GamePacketTypes.CLIENTBOUND_MOVE_ENTITY_POS_ROT;
+        }
     }
 
     public static class Rot extends ClientboundMoveEntityPacket {
+        public static final StreamCodec<FriendlyByteBuf, ClientboundMoveEntityPacket.Rot> STREAM_CODEC = Packet.codec(
+            ClientboundMoveEntityPacket.Rot::write, ClientboundMoveEntityPacket.Rot::read
+        );
+
         public Rot(int entityId, byte yRot, byte xRot, boolean onGround) {
             super(entityId, (short)0, (short)0, (short)0, yRot, xRot, onGround, true, false);
         }
 
-        public static ClientboundMoveEntityPacket.Rot read(FriendlyByteBuf buffer) {
+        private static ClientboundMoveEntityPacket.Rot read(FriendlyByteBuf buffer) {
             int i = buffer.readVarInt();
             byte b = buffer.readByte();
             byte c = buffer.readByte();
@@ -152,12 +177,16 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
         /**
          * Writes the raw packet data to the data stream.
          */
-        @Override
-        public void write(FriendlyByteBuf buffer) {
+        private void write(FriendlyByteBuf buffer) {
             buffer.writeVarInt(this.entityId);
             buffer.writeByte(this.yRot);
             buffer.writeByte(this.xRot);
             buffer.writeBoolean(this.onGround);
+        }
+
+        @Override
+        public PacketType<ClientboundMoveEntityPacket.Rot> type() {
+            return GamePacketTypes.CLIENTBOUND_MOVE_ENTITY_ROT;
         }
     }
 }

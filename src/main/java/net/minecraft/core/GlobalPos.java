@@ -1,53 +1,28 @@
 package net.minecraft.core;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Objects;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
-public final class GlobalPos {
-    public static final Codec<GlobalPos> CODEC = RecordCodecBuilder.create(
+public record GlobalPos(ResourceKey<Level> dimension, BlockPos pos) {
+    public static final MapCodec<GlobalPos> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Level.RESOURCE_KEY_CODEC.fieldOf("dimension").forGetter(GlobalPos::dimension), BlockPos.CODEC.fieldOf("pos").forGetter(GlobalPos::pos)
             )
             .apply(instance, GlobalPos::of)
     );
-    private final ResourceKey<Level> dimension;
-    private final BlockPos pos;
-
-    private GlobalPos(ResourceKey<Level> dimension, BlockPos pos) {
-        this.dimension = dimension;
-        this.pos = pos;
-    }
+    public static final Codec<GlobalPos> CODEC = MAP_CODEC.codec();
+    public static final StreamCodec<ByteBuf, GlobalPos> STREAM_CODEC = StreamCodec.composite(
+        ResourceKey.streamCodec(Registries.DIMENSION), GlobalPos::dimension, BlockPos.STREAM_CODEC, GlobalPos::pos, GlobalPos::of
+    );
 
     public static GlobalPos of(ResourceKey<Level> dimension, BlockPos pos) {
         return new GlobalPos(dimension, pos);
-    }
-
-    public ResourceKey<Level> dimension() {
-        return this.dimension;
-    }
-
-    public BlockPos pos() {
-        return this.pos;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else if (other != null && this.getClass() == other.getClass()) {
-            GlobalPos globalPos = (GlobalPos)other;
-            return Objects.equals(this.dimension, globalPos.dimension) && Objects.equals(this.pos, globalPos.pos);
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.dimension, this.pos);
     }
 
     @Override

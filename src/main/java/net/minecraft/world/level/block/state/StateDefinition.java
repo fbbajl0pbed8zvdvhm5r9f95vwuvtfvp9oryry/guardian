@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.state;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSortedMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -11,6 +10,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Decoder;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.MapCodec;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -56,9 +56,14 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
         }
 
         stream.forEach(listx -> {
-            ImmutableMap<Property<?>, Comparable<?>> immutableMap = listx.stream().collect(ImmutableMap.toImmutableMap(Pair::getFirst, Pair::getSecond));
-            S stateHolderx = valueFunction.create(owner, immutableMap, mapCodec2);
-            map.put(immutableMap, stateHolderx);
+            Reference2ObjectArrayMap<Property<?>, Comparable<?>> reference2ObjectArrayMap = new Reference2ObjectArrayMap<>(listx.size());
+
+            for (Pair<Property<?>, Comparable<?>> pair : listx) {
+                reference2ObjectArrayMap.put(pair.getFirst(), pair.getSecond());
+            }
+
+            S stateHolderx = valueFunction.create(owner, reference2ObjectArrayMap, mapCodec2);
+            map.put(reference2ObjectArrayMap, stateHolderx);
             list.add(stateHolderx);
         });
 
@@ -151,7 +156,7 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     }
 
     public interface Factory<O, S> {
-        S create(O property, ImmutableMap<Property<?>, Comparable<?>> propToValueMap, MapCodec<S> propCodec);
+        S create(O owner, Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, MapCodec<S> propertiesCodec);
     }
 }
 

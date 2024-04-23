@@ -11,6 +11,10 @@ public class DustParticle extends DustParticleBase<DustParticleOptions> {
         ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, DustParticleOptions options, SpriteSet sprites
     ) {
         super(level, x, y, z, xSpeed, ySpeed, zSpeed, options, sprites);
+        float f = this.random.nextFloat() * 0.4F + 0.6F;
+        this.rCol = this.randomizeColor(options.getColor().x(), f);
+        this.gCol = this.randomizeColor(options.getColor().y(), f);
+        this.bCol = this.randomizeColor(options.getColor().z(), f);
     }
 
     @Environment(EnvType.CLIENT)

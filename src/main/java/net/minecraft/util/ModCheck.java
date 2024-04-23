@@ -35,7 +35,7 @@ public record ModCheck(ModCheck.Confidence confidence, String description) {
         final String description;
         final boolean shouldReportAsModified;
 
-        Confidence(String description, boolean shouldReportAsModified) {
+        Confidence(final String description, final boolean shouldReportAsModified) {
             this.description = description;
             this.shouldReportAsModified = shouldReportAsModified;
         }

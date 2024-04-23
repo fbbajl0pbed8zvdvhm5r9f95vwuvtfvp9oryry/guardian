@@ -1,6 +1,5 @@
 package net.minecraft.server.packs.repository;
 
-import com.google.common.base.Functions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -14,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.world.flag.FeatureFlagSet;
 
@@ -24,6 +24,10 @@ public class PackRepository {
 
     public PackRepository(RepositorySource... sources) {
         this.sources = ImmutableSet.copyOf(sources);
+    }
+
+    public static String displayPackList(Collection<Pack> packs) {
+        return packs.stream().map(pack -> pack.getId() + (pack.getCompatibility().isCompatible() ? "" : " (incompatible)")).collect(Collectors.joining(", "));
     }
 
     public void reload() {
@@ -71,11 +75,11 @@ public class PackRepository {
     }
 
     private List<Pack> rebuildSelected(Collection<String> ids) {
-        List<Pack> list = this.getAvailablePacks(ids).collect(Collectors.toList());
+        List<Pack> list = this.getAvailablePacks(ids).collect(Util.toMutableList());
 
         for (Pack pack : this.available.values()) {
             if (pack.isRequired() && !list.contains(pack)) {
-                pack.getDefaultPosition().insert(list, pack, Functions.identity(), false);
+                pack.getDefaultPosition().insert(list, pack, Pack::selectionConfig, false);
             }
         }
 

@@ -18,7 +18,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 
 public interface StructureSets {
-    static void bootstrap(BootstapContext<StructureSet> context) {
+    static void bootstrap(BootstrapContext<StructureSet> context) {
         HolderGetter<Structure> holderGetter = context.lookup(Registries.STRUCTURE);
         HolderGetter<Biome> holderGetter2 = context.lookup(Registries.BIOME);
         Holder.Reference<StructureSet> reference = context.register(

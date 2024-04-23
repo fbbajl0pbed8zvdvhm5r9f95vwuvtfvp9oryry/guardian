@@ -14,7 +14,6 @@ import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.phys.AABB;
 
 public class CatSpawner implements CustomSpawner {
@@ -44,7 +43,7 @@ public class CatSpawner implements CustomSpawner {
                 return 0;
             }
 
-            if (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, level, blockPos, EntityType.CAT)) {
+            if (SpawnPlacements.isSpawnPositionOk(EntityType.CAT, level, blockPos)) {
                 if (level.isCloseToVillage(blockPos, 2)) {
                     return this.spawnInVillage(level, blockPos);
                 }
@@ -84,7 +83,7 @@ public class CatSpawner implements CustomSpawner {
             return 0;
         }
 
-        cat.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
+        cat.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null);
         cat.moveTo(pos, 0.0F, 0.0F);
         serverLevel.addFreshEntityWithPassengers(cat);
         return 1;

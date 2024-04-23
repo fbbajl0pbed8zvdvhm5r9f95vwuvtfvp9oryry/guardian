@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.damagesource.CombatTracker;
 
 public class ClientboundPlayerCombatEndPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundPlayerCombatEndPacket> STREAM_CODEC = Packet.codec(
+        ClientboundPlayerCombatEndPacket::write, ClientboundPlayerCombatEndPacket::new
+    );
     private final int duration;
 
     public ClientboundPlayerCombatEndPacket(CombatTracker combatTracker) {
@@ -15,16 +20,17 @@ public class ClientboundPlayerCombatEndPacket implements Packet<ClientGamePacket
         this.duration = duration;
     }
 
-    public ClientboundPlayerCombatEndPacket(FriendlyByteBuf buffer) {
+    private ClientboundPlayerCombatEndPacket(FriendlyByteBuf buffer) {
         this.duration = buffer.readVarInt();
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.duration);
+    }
+
+    @Override
+    public PacketType<ClientboundPlayerCombatEndPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_PLAYER_COMBAT_END;
     }
 
     /**

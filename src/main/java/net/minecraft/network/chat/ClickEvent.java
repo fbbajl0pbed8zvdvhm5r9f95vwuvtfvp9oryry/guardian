@@ -5,7 +5,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 
 public class ClickEvent {
@@ -67,14 +66,14 @@ public class ClickEvent {
         COPY_TO_CLIPBOARD("copy_to_clipboard", true);
 
         public static final MapCodec<ClickEvent.Action> UNSAFE_CODEC = StringRepresentable.fromEnum(ClickEvent.Action::values).fieldOf("action");
-        public static final MapCodec<ClickEvent.Action> CODEC = ExtraCodecs.validate(UNSAFE_CODEC, ClickEvent.Action::filterForSerialization);
+        public static final MapCodec<ClickEvent.Action> CODEC = UNSAFE_CODEC.validate(ClickEvent.Action::filterForSerialization);
         private final boolean allowFromServer;
         /**
          * The canonical name used to refer to this action.
          */
         private final String name;
 
-        Action(String name, boolean allowFromServer) {
+        Action(final String name, final boolean allowFromServer) {
             this.name = name;
             this.allowFromServer = allowFromServer;
         }

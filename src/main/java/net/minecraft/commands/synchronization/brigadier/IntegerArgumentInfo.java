@@ -46,7 +46,7 @@ public class IntegerArgumentInfo implements ArgumentTypeInfo<IntegerArgumentType
         final int min;
         final int max;
 
-        Template(int min, int max) {
+        Template(final int min, final int max) {
             this.min = min;
             this.max = max;
         }

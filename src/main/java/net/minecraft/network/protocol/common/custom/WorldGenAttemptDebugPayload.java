@@ -2,17 +2,19 @@ package net.minecraft.network.protocol.common.custom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.codec.StreamCodec;
 
 public record WorldGenAttemptDebugPayload(BlockPos pos, float scale, float red, float green, float blue, float alpha) implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("debug/worldgen_attempt");
+    public static final StreamCodec<FriendlyByteBuf, WorldGenAttemptDebugPayload> STREAM_CODEC = CustomPacketPayload.codec(
+        WorldGenAttemptDebugPayload::write, WorldGenAttemptDebugPayload::new
+    );
+    public static final CustomPacketPayload.Type<WorldGenAttemptDebugPayload> TYPE = CustomPacketPayload.createType("debug/worldgen_attempt");
 
-    public WorldGenAttemptDebugPayload(FriendlyByteBuf buffer) {
+    private WorldGenAttemptDebugPayload(FriendlyByteBuf buffer) {
         this(buffer.readBlockPos(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
     }
 
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeFloat(this.scale);
         buffer.writeFloat(this.red);
@@ -22,8 +24,8 @@ public record WorldGenAttemptDebugPayload(BlockPos pos, float scale, float red, 
     }
 
     @Override
-    public ResourceLocation id() {
-        return ID;
+    public CustomPacketPayload.Type<WorldGenAttemptDebugPayload> type() {
+        return TYPE;
     }
 }
 

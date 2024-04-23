@@ -1,27 +1,23 @@
 package net.minecraft.network;
 
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.handler.codec.EncoderException;
 import io.netty.handler.codec.MessageToMessageEncoder;
-import io.netty.util.AttributeKey;
 import java.util.List;
 import net.minecraft.network.protocol.BundlerInfo;
 import net.minecraft.network.protocol.Packet;
 
 public class PacketBundleUnpacker extends MessageToMessageEncoder<Packet<?>> {
-    private final AttributeKey<? extends BundlerInfo.Provider> bundlerAttributeKey;
+    private final BundlerInfo bundlerInfo;
 
-    public PacketBundleUnpacker(AttributeKey<? extends BundlerInfo.Provider> bundleAttributeKey) {
-        this.bundlerAttributeKey = bundleAttributeKey;
+    public PacketBundleUnpacker(BundlerInfo bundlerInfo) {
+        this.bundlerInfo = bundlerInfo;
     }
 
     protected void encode(ChannelHandlerContext context, Packet<?> packet, List<Object> list) throws Exception {
-        BundlerInfo.Provider provider = context.channel().attr(this.bundlerAttributeKey).get();
-        if (provider == null) {
-            throw new EncoderException("Bundler not configured: " + packet);
+        this.bundlerInfo.unbundlePacket(packet, list::add);
+        if (packet.isTerminal()) {
+            context.pipeline().remove(context.name());
         }
-
-        provider.bundlerInfo().unbundlePacket(packet, list::add);
     }
 }
 

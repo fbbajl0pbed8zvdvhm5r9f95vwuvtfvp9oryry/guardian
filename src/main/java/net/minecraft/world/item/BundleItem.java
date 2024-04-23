@@ -2,11 +2,8 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -22,20 +19,21 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.BundleTooltip;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.level.Level;
+import org.apache.commons.lang3.math.Fraction;
 
 public class BundleItem extends Item {
-    private static final String TAG_ITEMS = "Items";
-    public static final int MAX_WEIGHT = 64;
-    private static final int BUNDLE_IN_BUNDLE_WEIGHT = 4;
     private static final int BAR_COLOR = Mth.color(0.4F, 0.4F, 1.0F);
+    private static final int TOOLTIP_MAX_WEIGHT = 64;
 
     public BundleItem(Item.Properties properties) {
         super(properties);
     }
 
     public static float getFullnessDisplay(ItemStack stack) {
-        return getContentWeight(stack) / 64.0F;
+        BundleContents bundleContents = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+        return bundleContents.weight().floatValue();
     }
 
     @Override
@@ -44,37 +42,54 @@ public class BundleItem extends Item {
             return false;
         }
 
+        BundleContents bundleContents = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundleContents == null) {
+            return false;
+        }
+
         ItemStack itemStack = slot.getItem();
+        BundleContents.Mutable mutable = new BundleContents.Mutable(bundleContents);
         if (itemStack.isEmpty()) {
             this.playRemoveOneSound(player);
-            removeOne(stack).ifPresent(insertedStack -> add(stack, slot.safeInsert(insertedStack)));
+            ItemStack itemStack2 = mutable.removeOne();
+            if (itemStack2 != null) {
+                ItemStack itemStack3 = slot.safeInsert(itemStack2);
+                mutable.tryInsert(itemStack3);
+            }
         } else if (itemStack.getItem().canFitInsideContainerItems()) {
-            int i = (64 - getContentWeight(stack)) / getWeight(itemStack);
-            int j = add(stack, slot.safeTake(itemStack.getCount(), i, player));
-            if (j > 0) {
+            int i = mutable.tryTransfer(slot, player);
+            if (i > 0) {
                 this.playInsertSound(player);
             }
         }
 
+        stack.set(DataComponents.BUNDLE_CONTENTS, mutable.toImmutable());
         return true;
     }
 
     @Override
     public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
         if (action == ClickAction.SECONDARY && slot.allowModification(player)) {
+            BundleContents bundleContents = stack.get(DataComponents.BUNDLE_CONTENTS);
+            if (bundleContents == null) {
+                return false;
+            }
+
+            BundleContents.Mutable mutable = new BundleContents.Mutable(bundleContents);
             if (other.isEmpty()) {
-                removeOne(stack).ifPresent(stackx -> {
+                ItemStack itemStack = mutable.removeOne();
+                if (itemStack != null) {
                     this.playRemoveOneSound(player);
-                    access.set(stackx);
-                });
+                    access.set(itemStack);
+                }
             } else {
-                int i = add(stack, other);
+                int i = mutable.tryInsert(other);
                 if (i > 0) {
                     this.playInsertSound(player);
-                    other.shrink(i);
                 }
             }
 
+            stack.set(DataComponents.BUNDLE_CONTENTS, mutable.toImmutable());
             return true;
         } else {
             return false;
@@ -98,12 +113,14 @@ public class BundleItem extends Item {
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return getContentWeight(stack) > 0;
+        BundleContents bundleContents = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+        return bundleContents.weight().compareTo(Fraction.ZERO) > 0;
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.min(1 + 12 * getContentWeight(stack) / 64, 13);
+        BundleContents bundleContents = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+        return Math.min(1 + Mth.mulAndTruncate(bundleContents.weight(), 12), 13);
     }
 
     @Override
@@ -111,141 +128,43 @@ public class BundleItem extends Item {
         return BAR_COLOR;
     }
 
-    private static int add(ItemStack bundleStack, ItemStack insertedStack) {
-        if (!insertedStack.isEmpty() && insertedStack.getItem().canFitInsideContainerItems()) {
-            CompoundTag compoundTag = bundleStack.getOrCreateTag();
-            if (!compoundTag.contains("Items")) {
-                compoundTag.put("Items", new ListTag());
-            }
-
-            int i = getContentWeight(bundleStack);
-            int j = getWeight(insertedStack);
-            int k = Math.min(insertedStack.getCount(), (64 - i) / j);
-            if (k == 0) {
-                return 0;
-            }
-
-            ListTag listTag = compoundTag.getList("Items", 10);
-            Optional<CompoundTag> optional = getMatchingItem(insertedStack, listTag);
-            if (optional.isPresent()) {
-                CompoundTag compoundTag2 = optional.get();
-                ItemStack itemStack = ItemStack.of(compoundTag2);
-                itemStack.grow(k);
-                itemStack.save(compoundTag2);
-                listTag.remove(compoundTag2);
-                listTag.add(0, compoundTag2);
-            } else {
-                ItemStack itemStack2 = insertedStack.copyWithCount(k);
-                CompoundTag compoundTag3 = new CompoundTag();
-                itemStack2.save(compoundTag3);
-                listTag.add(0, compoundTag3);
-            }
-
-            return k;
-        } else {
-            return 0;
-        }
-    }
-
-    private static Optional<CompoundTag> getMatchingItem(ItemStack stack, ListTag list) {
-        return stack.is(Items.BUNDLE)
-            ? Optional.empty()
-            : list.stream()
-                .filter(CompoundTag.class::isInstance)
-                .map(CompoundTag.class::cast)
-                .filter(tag -> ItemStack.isSameItemSameTags(ItemStack.of(tag), stack))
-                .findFirst();
-    }
-
-    private static int getWeight(ItemStack stack) {
-        if (stack.is(Items.BUNDLE)) {
-            return 4 + getContentWeight(stack);
-        }
-
-        if ((stack.is(Items.BEEHIVE) || stack.is(Items.BEE_NEST)) && stack.hasTag()) {
-            CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
-            if (compoundTag != null && !compoundTag.getList("Bees", 10).isEmpty()) {
-                return 64;
-            }
-        }
-
-        return 64 / stack.getMaxStackSize();
-    }
-
-    private static int getContentWeight(ItemStack stack) {
-        return getContents(stack).mapToInt(bundleStack -> getWeight(bundleStack) * bundleStack.getCount()).sum();
-    }
-
-    private static Optional<ItemStack> removeOne(ItemStack stack) {
-        CompoundTag compoundTag = stack.getOrCreateTag();
-        if (!compoundTag.contains("Items")) {
-            return Optional.empty();
-        }
-
-        ListTag listTag = compoundTag.getList("Items", 10);
-        if (listTag.isEmpty()) {
-            return Optional.empty();
-        }
-
-        int i = 0;
-        CompoundTag compoundTag2 = listTag.getCompound(0);
-        ItemStack itemStack = ItemStack.of(compoundTag2);
-        listTag.remove(0);
-        if (listTag.isEmpty()) {
-            stack.removeTagKey("Items");
-        }
-
-        return Optional.of(itemStack);
-    }
-
     private static boolean dropContents(ItemStack stack, Player player) {
-        CompoundTag compoundTag = stack.getOrCreateTag();
-        if (!compoundTag.contains("Items")) {
+        BundleContents bundleContents = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundleContents != null && !bundleContents.isEmpty()) {
+            stack.set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+            if (player instanceof ServerPlayer) {
+                bundleContents.itemsCopy().forEach(itemStack -> player.drop(itemStack, true));
+            }
+
+            return true;
+        } else {
             return false;
         }
-
-        if (player instanceof ServerPlayer) {
-            ListTag listTag = compoundTag.getList("Items", 10);
-
-            for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag compoundTag2 = listTag.getCompound(i);
-                ItemStack itemStack = ItemStack.of(compoundTag2);
-                player.drop(itemStack, true);
-            }
-        }
-
-        stack.removeTagKey("Items");
-        return true;
-    }
-
-    private static Stream<ItemStack> getContents(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTag();
-        if (compoundTag == null) {
-            return Stream.empty();
-        }
-
-        ListTag listTag = compoundTag.getList("Items", 10);
-        return listTag.stream().map(CompoundTag.class::cast).map(ItemStack::of);
     }
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
-        NonNullList<ItemStack> nonNullList = NonNullList.create();
-        getContents(stack).forEach(nonNullList::add);
-        return Optional.of(new BundleTooltip(nonNullList, getContentWeight(stack)));
+        return !stack.has(DataComponents.HIDE_TOOLTIP) && !stack.has(DataComponents.HIDE_ADDITIONAL_TOOLTIP)
+            ? Optional.ofNullable(stack.get(DataComponents.BUNDLE_CONTENTS)).map(BundleTooltip::new)
+            : Optional.empty();
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        tooltipComponents.add(Component.translatable("item.minecraft.bundle.fullness", getContentWeight(stack), 64).withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        BundleContents bundleContents = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundleContents != null) {
+            int i = Mth.mulAndTruncate(bundleContents.weight(), 64);
+            tooltipComponents.add(Component.translatable("item.minecraft.bundle.fullness", i, 64).withStyle(ChatFormatting.GRAY));
+        }
     }
 
     @Override
     public void onDestroyed(ItemEntity itemEntity) {
-        ItemUtils.onContainerDestroyed(itemEntity, getContents(itemEntity.getItem()));
+        BundleContents bundleContents = itemEntity.getItem().get(DataComponents.BUNDLE_CONTENTS);
+        if (bundleContents != null) {
+            itemEntity.getItem().set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+            ItemUtils.onContainerDestroyed(itemEntity, bundleContents.itemsCopy());
+        }
     }
 
     private void playRemoveOneSound(Entity entity) {

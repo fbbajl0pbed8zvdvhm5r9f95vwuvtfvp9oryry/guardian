@@ -10,5 +10,7 @@ public interface ServerConfigurationPacketListener extends ServerCommonPacketLis
     }
 
     void handleConfigurationFinished(ServerboundFinishConfigurationPacket packet);
+
+    void handleSelectKnownPacks(ServerboundSelectKnownPacks packet);
 }
 

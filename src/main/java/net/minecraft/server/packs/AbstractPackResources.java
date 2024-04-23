@@ -15,12 +15,10 @@ import org.slf4j.Logger;
 
 public abstract class AbstractPackResources implements PackResources {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final String name;
-    private final boolean isBuiltin;
+    private final PackLocationInfo location;
 
-    protected AbstractPackResources(String name, boolean isBuiltin) {
-        this.name = name;
-        this.isBuiltin = isBuiltin;
+    protected AbstractPackResources(PackLocationInfo location) {
+        this.location = location;
     }
 
     @Nullable
@@ -59,13 +57,8 @@ public abstract class AbstractPackResources implements PackResources {
     }
 
     @Override
-    public String packId() {
-        return this.name;
-    }
-
-    @Override
-    public boolean isBuiltin() {
-        return this.isBuiltin;
+    public PackLocationInfo location() {
+        return this.location;
     }
 }
 

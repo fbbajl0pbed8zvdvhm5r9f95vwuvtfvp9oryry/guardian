@@ -3,20 +3,25 @@ package net.minecraft.core;
 import com.google.common.collect.Iterators;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -31,7 +36,9 @@ public enum Direction implements StringRepresentable {
     EAST(5, 4, 3, "east", Direction.AxisDirection.POSITIVE, Direction.Axis.X, new Vec3i(1, 0, 0));
 
     public static final StringRepresentable.EnumCodec<Direction> CODEC = StringRepresentable.fromEnum(Direction::values);
-    public static final Codec<Direction> VERTICAL_CODEC = ExtraCodecs.validate(CODEC, Direction::verifyVertical);
+    public static final Codec<Direction> VERTICAL_CODEC = CODEC.validate(Direction::verifyVertical);
+    public static final IntFunction<Direction> BY_ID = ByIdMap.continuous(Direction::get3DDataValue, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
+    public static final StreamCodec<ByteBuf, Direction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Direction::get3DDataValue);
     /**
      * Ordering index for D-U-N-S-W-E
      */
@@ -63,7 +70,15 @@ public enum Direction implements StringRepresentable {
         .sorted(Comparator.comparingInt(direction -> direction.data2d))
         .toArray(Direction[]::new);
 
-    Direction(int data3d, int oppositeIndex, int data2d, String name, Direction.AxisDirection axisDirection, Direction.Axis axis, Vec3i normal) {
+    Direction(
+        final int data3d,
+        final int oppositeIndex,
+        final int data2d,
+        final String name,
+        final Direction.AxisDirection axisDirection,
+        final Direction.Axis axis,
+        final Vec3i normal
+    ) {
         this.data3d = data3d;
         this.data2d = data2d;
         this.oppositeIndex = oppositeIndex;
@@ -158,8 +173,8 @@ public enum Direction implements StringRepresentable {
     public static Direction getFacingAxis(Entity entity, Direction.Axis axis) {
         return switch (axis) {
             case X -> EAST.isFacingAngle(entity.getViewYRot(1.0F)) ? EAST : WEST;
-            case Z -> SOUTH.isFacingAngle(entity.getViewYRot(1.0F)) ? SOUTH : NORTH;
             case Y -> entity.getViewXRot(1.0F) < 0.0F ? UP : DOWN;
+            case Z -> SOUTH.isFacingAngle(entity.getViewYRot(1.0F)) ? SOUTH : NORTH;
         };
     }
 
@@ -173,16 +188,16 @@ public enum Direction implements StringRepresentable {
     public Direction getClockWise(Direction.Axis axis) {
         return switch (axis) {
             case X -> this != WEST && this != EAST ? this.getClockWiseX() : this;
-            case Z -> this != NORTH && this != SOUTH ? this.getClockWiseZ() : this;
             case Y -> this != UP && this != DOWN ? this.getClockWise() : this;
+            case Z -> this != NORTH && this != SOUTH ? this.getClockWiseZ() : this;
         };
     }
 
     public Direction getCounterClockWise(Direction.Axis axis) {
         return switch (axis) {
             case X -> this != WEST && this != EAST ? this.getCounterClockWiseX() : this;
-            case Z -> this != NORTH && this != SOUTH ? this.getCounterClockWiseZ() : this;
             case Y -> this != UP && this != DOWN ? this.getCounterClockWise() : this;
+            case Z -> this != NORTH && this != SOUTH ? this.getCounterClockWiseZ() : this;
         };
     }
 
@@ -348,8 +363,8 @@ public enum Direction implements StringRepresentable {
     public static Direction fromAxisAndDirection(Direction.Axis axis, Direction.AxisDirection axisDirection) {
         return switch (axis) {
             case X -> axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
-            case Z -> axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
             case Y -> axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
+            case Z -> axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
         };
     }
 
@@ -382,6 +397,10 @@ public enum Direction implements StringRepresentable {
         }
 
         return direction;
+    }
+
+    public static Direction getNearest(Vec3 ois) {
+        return getNearest(ois.x, ois.y, ois.z);
     }
 
     @Override
@@ -461,7 +480,7 @@ public enum Direction implements StringRepresentable {
         public static final StringRepresentable.EnumCodec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values);
         private final String name;
 
-        Axis(String name) {
+        Axis(final String name) {
             this.name = name;
         }
 
@@ -528,7 +547,7 @@ public enum Direction implements StringRepresentable {
         private final int step;
         private final String name;
 
-        AxisDirection(int step, String name) {
+        AxisDirection(final int step, final String name) {
             this.step = step;
             this.name = name;
         }
@@ -561,7 +580,7 @@ public enum Direction implements StringRepresentable {
         private final Direction[] faces;
         private final Direction.Axis[] axis;
 
-        Plane(Direction[] faces, Direction.Axis[] axis) {
+        Plane(final Direction[] faces, final Direction.Axis[] axis) {
             this.faces = faces;
             this.axis = axis;
         }
@@ -589,6 +608,10 @@ public enum Direction implements StringRepresentable {
 
         public List<Direction> shuffledCopy(RandomSource random) {
             return Util.shuffledCopy(this.faces, random);
+        }
+
+        public int length() {
+            return this.faces.length;
         }
     }
 }

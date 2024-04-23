@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -54,7 +55,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -63,24 +63,21 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import org.joml.Vector3f;
 
 public class Strider extends Animal implements ItemSteerable, Saddleable {
     private static final UUID SUFFOCATING_MODIFIER_UUID = UUID.fromString("9e362924-01de-4ddd-a2b2-d0f7a405a174");
     private static final AttributeModifier SUFFOCATING_MODIFIER = new AttributeModifier(
-        SUFFOCATING_MODIFIER_UUID, "Strider suffocating modifier", -0.34F, AttributeModifier.Operation.MULTIPLY_BASE
+        SUFFOCATING_MODIFIER_UUID, "Strider suffocating modifier", -0.34F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE
     );
     private static final float SUFFOCATE_STEERING_MODIFIER = 0.35F;
     private static final float STEERING_MODIFIER = 0.55F;
-    private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.WARPED_FUNGUS);
-    private static final Ingredient TEMPT_ITEMS = Ingredient.of(Items.WARPED_FUNGUS, Items.WARPED_FUNGUS_ON_A_STICK);
     private static final EntityDataAccessor<Integer> DATA_BOOST_TIME = SynchedEntityData.defineId(Strider.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_SUFFOCATING = SynchedEntityData.defineId(Strider.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SADDLE_ID = SynchedEntityData.defineId(Strider.class, EntityDataSerializers.BOOLEAN);
@@ -91,10 +88,10 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     public Strider(EntityType<? extends Strider> entityType, Level level) {
         super(entityType, level);
         this.blocksBuilding = true;
-        this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
-        this.setPathfindingMalus(BlockPathTypes.LAVA, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.WATER, -1.0F);
+        this.setPathfindingMalus(PathType.LAVA, 0.0F);
+        this.setPathfindingMalus(PathType.DANGER_FIRE, 0.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_FIRE, 0.0F);
     }
 
     public static boolean checkStriderSpawnRules(EntityType<Strider> strider, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
@@ -117,11 +114,11 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_BOOST_TIME, 0);
-        this.entityData.define(DATA_SUFFOCATING, false);
-        this.entityData.define(DATA_SADDLE_ID, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_BOOST_TIME, 0);
+        builder.define(DATA_SUFFOCATING, false);
+        builder.define(DATA_SADDLE_ID, false);
     }
 
     @Override
@@ -161,7 +158,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.65));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.temptGoal = new TemptGoal(this, 1.4, TEMPT_ITEMS, false);
+        this.temptGoal = new TemptGoal(this, 1.4, itemStack -> itemStack.is(ItemTags.STRIDER_TEMPT_ITEMS), false);
         this.goalSelector.addGoal(3, this.temptGoal);
         this.goalSelector.addGoal(4, new Strider.StriderGoToLavaGoal(this, 1.0));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.0));
@@ -175,9 +172,10 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         this.entityData.set(DATA_SUFFOCATING, suffocating);
         AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (attributeInstance != null) {
-            attributeInstance.removeModifier(SUFFOCATING_MODIFIER_UUID);
             if (suffocating) {
-                attributeInstance.addTransientModifier(SUFFOCATING_MODIFIER);
+                attributeInstance.addOrUpdateTransientModifier(SUFFOCATING_MODIFIER);
+            } else {
+                attributeInstance.removeModifier(SUFFOCATING_MODIFIER);
             }
         }
     }
@@ -192,11 +190,11 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
+    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float partialTick) {
         float f = Math.min(0.25F, this.walkAnimation.speed());
         float g = this.walkAnimation.position();
         float h = 0.12F * Mth.cos(g * 1.5F) * 2.0F * f;
-        return new Vector3f(0.0F, dimensions.height + h * scale, 0.0F);
+        return super.getPassengerAttachmentPoint(entity, dimensions, partialTick).add(0.0, h * partialTick, 0.0);
     }
 
     @Override
@@ -304,9 +302,9 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     @Override
     public void tick() {
         if (this.isBeingTempted() && this.random.nextInt(140) == 0) {
-            this.playSound(SoundEvents.STRIDER_HAPPY, 1.0F, this.getVoicePitch());
+            this.makeSound(SoundEvents.STRIDER_HAPPY);
         } else if (this.isPanicking() && this.random.nextInt(60) == 0) {
-            this.playSound(SoundEvents.STRIDER_RETREAT, 1.0F, this.getVoicePitch());
+            this.makeSound(SoundEvents.STRIDER_RETREAT);
         }
 
         if (!this.isNoAi()) {
@@ -406,7 +404,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return FOOD_ITEMS.test(stack);
+        return stack.is(ItemTags.STRIDER_FOOD);
     }
 
     @Override
@@ -459,17 +457,17 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         if (this.isBaby()) {
-            return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+            return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         }
 
         RandomSource randomSource = level.getRandom();
         if (randomSource.nextInt(30) == 0) {
             Mob mob = EntityType.ZOMBIFIED_PIGLIN.create(level.getLevel());
             if (mob != null) {
-                spawnData = this.spawnJockey(level, difficulty, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(randomSource), false));
+                spawnGroupData = this.spawnJockey(level, difficulty, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(randomSource), false));
                 mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
                 this.equipSaddle(null);
             }
@@ -477,18 +475,18 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
             AgeableMob ageableMob = EntityType.STRIDER.create(level.getLevel());
             if (ageableMob != null) {
                 ageableMob.setAge(-24000);
-                spawnData = this.spawnJockey(level, difficulty, ageableMob, null);
+                spawnGroupData = this.spawnJockey(level, difficulty, ageableMob, null);
             }
         } else {
-            spawnData = new AgeableMob.AgeableMobGroupData(0.5F);
+            spawnGroupData = new AgeableMob.AgeableMobGroupData(0.5F);
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     private SpawnGroupData spawnJockey(ServerLevelAccessor serverLevel, DifficultyInstance difficulty, Mob jockey, @Nullable SpawnGroupData spawnData) {
         jockey.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-        jockey.finalizeSpawn(serverLevel, difficulty, MobSpawnType.JOCKEY, spawnData, null);
+        jockey.finalizeSpawn(serverLevel, difficulty, MobSpawnType.JOCKEY, spawnData);
         jockey.startRiding(this, true);
         return new AgeableMob.AgeableMobGroupData(0.0F);
     }
@@ -532,7 +530,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
-            return level.getBlockState(pos).is(Blocks.LAVA) && level.getBlockState(pos.above()).isPathfindable(level, pos, PathComputationType.LAND);
+            return level.getBlockState(pos).is(Blocks.LAVA) && level.getBlockState(pos.above()).isPathfindable(PathComputationType.LAND);
         }
     }
 
@@ -549,10 +547,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         }
 
         @Override
-        protected boolean hasValidPathType(BlockPathTypes pathType) {
-            return pathType != BlockPathTypes.LAVA && pathType != BlockPathTypes.DAMAGE_FIRE && pathType != BlockPathTypes.DANGER_FIRE
-                ? super.hasValidPathType(pathType)
-                : true;
+        protected boolean hasValidPathType(PathType pathType) {
+            return pathType != PathType.LAVA && pathType != PathType.DAMAGE_FIRE && pathType != PathType.DANGER_FIRE ? super.hasValidPathType(pathType) : true;
         }
 
         @Override

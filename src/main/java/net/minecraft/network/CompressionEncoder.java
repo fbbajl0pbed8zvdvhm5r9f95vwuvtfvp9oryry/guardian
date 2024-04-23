@@ -22,6 +22,10 @@ public class CompressionEncoder extends MessageToByteEncoder<ByteBuf> {
 
     protected void encode(ChannelHandlerContext context, ByteBuf encodingByteBuf, ByteBuf byteBuf) {
         int i = encodingByteBuf.readableBytes();
+        if (i > 8388608) {
+            throw new IllegalArgumentException("Packet too big (is " + i + ", should be less than 8388608)");
+        }
+
         if (i < this.threshold) {
             VarInt.write(byteBuf, 0);
             byteBuf.writeBytes(encodingByteBuf);

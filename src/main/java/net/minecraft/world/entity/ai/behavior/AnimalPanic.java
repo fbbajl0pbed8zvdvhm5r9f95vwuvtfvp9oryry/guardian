@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -18,7 +18,7 @@ import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
 
-public class AnimalPanic extends Behavior<PathfinderMob> {
+public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
     private static final int PANIC_MIN_DURATION = 100;
     private static final int PANIC_MAX_DURATION = 120;
     private static final int PANIC_DISTANCE_HORIZONTAL = 5;
@@ -27,37 +27,38 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
         || pathfinderMob.isFreezing()
         || pathfinderMob.isOnFire();
     private final float speedMultiplier;
-    private final Predicate<PathfinderMob> shouldPanic;
+    private final Predicate<E> shouldPanic;
 
     public AnimalPanic(float speedMultiplier) {
-        this(speedMultiplier, DEFAULT_SHOULD_PANIC_PREDICATE);
+        this(speedMultiplier, DEFAULT_SHOULD_PANIC_PREDICATE::test);
     }
 
-    public AnimalPanic(float speedMultiplier, Predicate<PathfinderMob> shouldPanic) {
-        super(ImmutableMap.of(MemoryModuleType.IS_PANICKING, MemoryStatus.REGISTERED, MemoryModuleType.HURT_BY, MemoryStatus.VALUE_PRESENT), 100, 120);
+    public AnimalPanic(float speedMultiplier, Predicate<E> shouldPanic) {
+        super(Map.of(MemoryModuleType.IS_PANICKING, MemoryStatus.REGISTERED, MemoryModuleType.HURT_BY, MemoryStatus.REGISTERED), 100, 120);
         this.speedMultiplier = speedMultiplier;
         this.shouldPanic = shouldPanic;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
-        return this.shouldPanic.test(owner);
+    protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
+        return this.shouldPanic.test(owner)
+            && (owner.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY) || owner.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING));
     }
 
-    protected boolean canStillUse(ServerLevel level, PathfinderMob entity, long gameTime) {
+    protected boolean canStillUse(ServerLevel level, E entity, long gameTime) {
         return true;
     }
 
-    protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
+    protected void start(ServerLevel level, E entity, long gameTime) {
         entity.getBrain().setMemory(MemoryModuleType.IS_PANICKING, true);
         entity.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
     }
 
-    protected void stop(ServerLevel level, PathfinderMob entity, long gameTime) {
+    protected void stop(ServerLevel level, E entity, long gameTime) {
         Brain<?> brain = entity.getBrain();
         brain.eraseMemory(MemoryModuleType.IS_PANICKING);
     }
 
-    protected void tick(ServerLevel level, PathfinderMob owner, long gameTime) {
+    protected void tick(ServerLevel level, E owner, long gameTime) {
         if (owner.getNavigation().isDone()) {
             Vec3 vec3 = this.getPanicPos(owner, level);
             if (vec3 != null) {
@@ -67,7 +68,7 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
     }
 
     @Nullable
-    private Vec3 getPanicPos(PathfinderMob pathfinder, ServerLevel level) {
+    private Vec3 getPanicPos(E pathfinder, ServerLevel level) {
         if (pathfinder.isOnFire()) {
             Optional<Vec3> optional = this.lookForWater(level, pathfinder).map(Vec3::atBottomCenterOf);
             if (optional.isPresent()) {

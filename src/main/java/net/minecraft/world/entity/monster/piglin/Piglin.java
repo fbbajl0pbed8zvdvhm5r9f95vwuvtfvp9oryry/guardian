@@ -43,7 +43,6 @@ import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -61,16 +60,15 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final EntityDataAccessor<Boolean> DATA_IS_DANCING = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
     private static final UUID SPEED_MODIFIER_BABY_UUID = UUID.fromString("766bfa64-11f3-11ea-8d71-362b9e155667");
     private static final AttributeModifier SPEED_MODIFIER_BABY = new AttributeModifier(
-        SPEED_MODIFIER_BABY_UUID, "Baby speed boost", 0.2F, AttributeModifier.Operation.MULTIPLY_BASE
+        SPEED_MODIFIER_BABY_UUID, "Baby speed boost", 0.2F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE
     );
     private static final int MAX_HEALTH = 16;
     private static final float MOVEMENT_SPEED_WHEN_FIGHTING = 0.35F;
     private static final int ATTACK_DAMAGE = 5;
-    private static final float CROSSBOW_POWER = 1.6F;
     private static final float CHANCE_OF_WEARING_EACH_ARMOUR_ITEM = 0.1F;
     private static final int MAX_PASSENGERS_ON_ONE_HOGLIN = 3;
     private static final float PROBABILITY_OF_SPAWNING_AS_BABY = 0.2F;
-    private static final float BABY_EYE_HEIGHT_ADJUSTMENT = 0.82F;
+    private static final EntityDimensions BABY_DIMENSIONS = EntityType.PIGLIN.getDimensions().scale(0.5F).withEyeHeight(0.97F);
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5;
     private final SimpleContainer inventory = new SimpleContainer(8);
     private boolean cannotHunt;
@@ -135,7 +133,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
             compound.putBoolean("CannotHunt", true);
         }
 
-        this.writeInventoryToTag(compound);
+        this.writeInventoryToTag(compound, this.registryAccess());
     }
 
     /**
@@ -146,7 +144,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         super.readAdditionalSaveData(compound);
         this.setBaby(compound.getBoolean("IsBaby"));
         this.setCannotHunt(compound.getBoolean("CannotHunt"));
-        this.readInventoryFromTag(compound);
+        this.readInventoryFromTag(compound, this.registryAccess());
     }
 
     @VisibleForDebug
@@ -176,11 +174,11 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_BABY_ID, false);
-        this.entityData.define(DATA_IS_CHARGING_CROSSBOW, false);
-        this.entityData.define(DATA_IS_DANCING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_BABY_ID, false);
+        builder.define(DATA_IS_CHARGING_CROSSBOW, false);
+        builder.define(DATA_IS_DANCING, false);
     }
 
     @Override
@@ -202,10 +200,10 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
-        if (reason != MobSpawnType.STRUCTURE) {
+        if (spawnType != MobSpawnType.STRUCTURE) {
             if (randomSource.nextFloat() < 0.2F) {
                 this.setBaby(true);
             } else if (this.isAdult()) {
@@ -216,7 +214,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         PiglinAi.initMemories(this, level.getRandom());
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
         this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
@@ -276,9 +274,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        float f = super.getStandingEyeHeight(pose, size);
-        return this.isBaby() ? f - 0.82F : f;
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     /**
@@ -289,7 +286,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         this.getEntityData().set(DATA_BABY_ID, childZombie);
         if (!this.level().isClientSide) {
             AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-            attributeInstance.removeModifier(SPEED_MODIFIER_BABY.getId());
+            attributeInstance.removeModifier(SPEED_MODIFIER_BABY.id());
             if (childZombie) {
                 attributeInstance.addTransientModifier(SPEED_MODIFIER_BABY);
             }
@@ -401,11 +398,6 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public void shootCrossbowProjectile(LivingEntity target, ItemStack crossbowStack, Projectile projectile, float projectileAngle) {
-        this.shootCrossbowProjectile(this, target, projectile, projectileAngle, 1.6F);
-    }
-
-    @Override
     public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
         return projectileWeapon == Items.CROSSBOW;
     }
@@ -496,13 +488,9 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         this.playSound(SoundEvents.PIGLIN_STEP, 0.15F, 1.0F);
     }
 
-    protected void playSoundEvent(SoundEvent soundEvent) {
-        this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
-    }
-
     @Override
     protected void playConvertedSound() {
-        this.playSoundEvent(SoundEvents.PIGLIN_CONVERTED_TO_ZOMBIFIED);
+        this.makeSound(SoundEvents.PIGLIN_CONVERTED_TO_ZOMBIFIED);
     }
 }
 

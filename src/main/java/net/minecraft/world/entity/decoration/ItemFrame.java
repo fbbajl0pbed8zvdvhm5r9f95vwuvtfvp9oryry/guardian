@@ -1,10 +1,10 @@
 package net.minecraft.world.entity.decoration;
 
 import com.mojang.logging.LogUtils;
-import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -20,10 +20,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -63,14 +62,9 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    protected float getEyeHeight(Pose pose, EntityDimensions size) {
-        return 0.0F;
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_ITEM, ItemStack.EMPTY);
-        this.getEntityData().define(DATA_ROTATION, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ITEM, ItemStack.EMPTY);
+        builder.define(DATA_ROTATION, 0);
     }
 
     /**
@@ -252,7 +246,7 @@ public class ItemFrame extends HangingEntity {
                 if (entity == null) {
                     this.removeFramedMap(itemStack);
                 }
-            } else if (entity instanceof Player player && player.getAbilities().instabuild) {
+            } else if (entity instanceof Player player && player.hasInfiniteMaterials()) {
                 this.removeFramedMap(itemStack);
             } else {
                 if (dropSelf) {
@@ -274,13 +268,15 @@ public class ItemFrame extends HangingEntity {
      * Removes the dot representing this frame's position from the map when the item frame is broken.
      */
     private void removeFramedMap(ItemStack stack) {
-        this.getFramedMapId().ifPresent(i -> {
-            MapItemSavedData mapItemSavedData = MapItem.getSavedData(i, this.level());
+        MapId mapId = this.getFramedMapId();
+        if (mapId != null) {
+            MapItemSavedData mapItemSavedData = MapItem.getSavedData(mapId, this.level());
             if (mapItemSavedData != null) {
                 mapItemSavedData.removedFromFrame(this.pos, this.getId());
                 mapItemSavedData.setDirty(true);
             }
-        });
+        }
+
         stack.setEntityRepresentation(null);
     }
 
@@ -288,20 +284,13 @@ public class ItemFrame extends HangingEntity {
         return this.getEntityData().get(DATA_ITEM);
     }
 
-    public OptionalInt getFramedMapId() {
-        ItemStack itemStack = this.getItem();
-        if (itemStack.is(Items.FILLED_MAP)) {
-            Integer integer = MapItem.getMapId(itemStack);
-            if (integer != null) {
-                return OptionalInt.of(integer);
-            }
-        }
-
-        return OptionalInt.empty();
+    @Nullable
+    public MapId getFramedMapId() {
+        return this.getItem().get(DataComponents.MAP_ID);
     }
 
     public boolean hasFramedMap() {
-        return this.getFramedMapId().isPresent();
+        return this.getItem().has(DataComponents.MAP_ID);
     }
 
     public void setItem(ItemStack stack) {
@@ -330,18 +319,7 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     public SlotAccess getSlot(int slot) {
-        return slot == 0 ? new SlotAccess() {
-            @Override
-            public ItemStack get() {
-                return ItemFrame.this.getItem();
-            }
-
-            @Override
-            public boolean set(ItemStack carried) {
-                ItemFrame.this.setItem(carried);
-                return true;
-            }
-        } : super.getSlot(slot);
+        return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 
     @Override
@@ -381,7 +359,7 @@ public class ItemFrame extends HangingEntity {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         if (!this.getItem().isEmpty()) {
-            compound.put("Item", this.getItem().save(new CompoundTag()));
+            compound.put("Item", this.getItem().save(this.registryAccess()));
             compound.putByte("ItemRotation", (byte)this.getRotation());
             compound.putFloat("ItemDropChance", this.dropChance);
         }
@@ -397,19 +375,21 @@ public class ItemFrame extends HangingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        CompoundTag compoundTag = compound.getCompound("Item");
-        if (compoundTag != null && !compoundTag.isEmpty()) {
-            ItemStack itemStack = ItemStack.of(compoundTag);
-            if (itemStack.isEmpty()) {
-                LOGGER.warn("Unable to load item from: {}", compoundTag);
-            }
+        ItemStack itemStack;
+        if (compound.contains("Item", 10)) {
+            CompoundTag compoundTag = compound.getCompound("Item");
+            itemStack = ItemStack.parse(this.registryAccess(), compoundTag).orElse(ItemStack.EMPTY);
+        } else {
+            itemStack = ItemStack.EMPTY;
+        }
 
-            ItemStack itemStack2 = this.getItem();
-            if (!itemStack2.isEmpty() && !ItemStack.matches(itemStack, itemStack2)) {
-                this.removeFramedMap(itemStack2);
-            }
+        ItemStack itemStack3 = this.getItem();
+        if (!itemStack3.isEmpty() && !ItemStack.matches(itemStack, itemStack3)) {
+            this.removeFramedMap(itemStack3);
+        }
 
-            this.setItem(itemStack, false);
+        this.setItem(itemStack, false);
+        if (!itemStack.isEmpty()) {
             this.setRotation(compound.getByte("ItemRotation"), false);
             if (compound.contains("ItemDropChance", 99)) {
                 this.dropChance = compound.getFloat("ItemDropChance");
@@ -442,9 +422,7 @@ public class ItemFrame extends HangingEntity {
 
                     this.setItem(itemStack);
                     this.gameEvent(GameEvent.BLOCK_CHANGE, player);
-                    if (!player.getAbilities().instabuild) {
-                        itemStack.shrink(1);
-                    }
+                    itemStack.consume(1, player);
                 }
             } else {
                 this.playSound(this.getRotateItemSound(), 1.0F, 1.0F);

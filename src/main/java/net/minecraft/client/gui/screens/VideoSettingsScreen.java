@@ -14,8 +14,7 @@ import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -23,6 +22,7 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class VideoSettingsScreen extends OptionsSubScreen {
+    private static final Component TITLE = Component.translatable("options.videoTitle");
     private static final Component FABULOUS = Component.translatable("options.graphics.fabulous").withStyle(ChatFormatting.ITALIC);
     private static final Component WARNING_MESSAGE = Component.translatable("options.graphics.warning.message", FABULOUS, FABULOUS);
     private static final Component WARNING_TITLE = Component.translatable("options.graphics.warning.title").withStyle(ChatFormatting.RED);
@@ -55,12 +55,13 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             options.fovEffectScale(),
             options.showAutosaveIndicator(),
             options.glintSpeed(),
-            options.glintStrength()
+            options.glintStrength(),
+            options.menuBackgroundBlurriness()
         };
     }
 
     public VideoSettingsScreen(Screen lastScreen, Options options) {
-        super(lastScreen, options, Component.translatable("options.videoTitle"));
+        super(lastScreen, options, TITLE);
         this.gpuWarnlistManager = lastScreen.minecraft.getGpuWarnlistManager();
         this.gpuWarnlistManager.resetWarnings();
         if (options.graphicsMode().get() == GraphicsStatus.FABULOUS) {
@@ -72,7 +73,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     protected void init() {
-        this.list = this.addRenderableWidget(new OptionsList(this.minecraft, this.width, this.height - 64, 32, 25));
+        this.list = this.addRenderableWidget(new OptionsList(this.minecraft, this.width, this.height, this));
         int i = -1;
         Window window = this.minecraft.getWindow();
         Monitor monitor = window.findBestMonitor();
@@ -119,11 +120,19 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         this.list.addBig(optionInstance);
         this.list.addBig(this.options.biomeBlendRadius());
         this.list.addSmall(options(this.options));
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
-            this.minecraft.options.save();
-            window.changeFullscreenVideoMode();
-            this.minecraft.setScreen(this.lastScreen);
-        }).bounds(this.width / 2 - 100, this.height - 27, 200, 20).build());
+        super.init();
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.getWindow().changeFullscreenVideoMode();
+        super.onClose();
+    }
+
+    @Override
+    protected void repositionElements() {
+        super.repositionElements();
+        this.list.updateSize(this.width, this.layout);
     }
 
     @Override
@@ -147,12 +156,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
      */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int i = this.options.guiScale().get();
         if (super.mouseClicked(mouseX, mouseY, button)) {
-            if (this.options.guiScale().get() != i) {
-                this.minecraft.resizeDisplay();
-            }
-
             if (this.gpuWarnlistManager.isShowingWarning()) {
                 List<Component> list = Lists.newArrayList(WARNING_MESSAGE, CommonComponents.NEW_LINE);
                 String string = this.gpuWarnlistManager.getRendererWarnings();
@@ -199,12 +203,18 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (Screen.hasControlDown()) {
             OptionInstance<Integer> optionInstance = this.options.guiScale();
-            int i = optionInstance.get() + (int)Math.signum(scrollY);
-            if (i != 0) {
-                optionInstance.set(i);
-                if (optionInstance.get() == i) {
-                    this.minecraft.resizeDisplay();
-                    return true;
+            if (optionInstance.values() instanceof OptionInstance.ClampingLazyMaxIntRange clampingLazyMaxIntRange) {
+                int i = optionInstance.get();
+                int j = i == 0 ? clampingLazyMaxIntRange.maxInclusive() + 1 : i;
+                int k = j + (int)Math.signum(scrollY);
+                if (k != 0 && k <= clampingLazyMaxIntRange.maxInclusive() && k >= clampingLazyMaxIntRange.minInclusive()) {
+                    CycleButton<Integer> cycleButton = (CycleButton<Integer>)this.list.findOption(optionInstance);
+                    if (cycleButton != null) {
+                        optionInstance.set(k);
+                        cycleButton.setValue(k);
+                        this.list.setScrollAmount(0.0);
+                        return true;
+                    }
                 }
             }
 
@@ -212,25 +222,6 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         } else {
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
-    }
-
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(guiGraphics);
     }
 }
 

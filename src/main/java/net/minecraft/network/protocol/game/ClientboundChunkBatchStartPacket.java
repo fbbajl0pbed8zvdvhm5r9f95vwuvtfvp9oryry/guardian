@@ -1,25 +1,24 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public record ClientboundChunkBatchStartPacket() implements Packet<ClientGamePacketListener> {
-    public ClientboundChunkBatchStartPacket(FriendlyByteBuf buffer) {
-        this();
+public class ClientboundChunkBatchStartPacket implements Packet<ClientGamePacketListener> {
+    public static final ClientboundChunkBatchStartPacket INSTANCE = new ClientboundChunkBatchStartPacket();
+    public static final StreamCodec<ByteBuf, ClientboundChunkBatchStartPacket> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+
+    private ClientboundChunkBatchStartPacket() {
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
+    public PacketType<ClientboundChunkBatchStartPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_CHUNK_BATCH_START;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ClientGamePacketListener handler) {
-        handler.handleChunkBatchStart(this);
+    public void handle(ClientGamePacketListener clientGamePacketListener) {
+        clientGamePacketListener.handleChunkBatchStart(this);
     }
 }
 

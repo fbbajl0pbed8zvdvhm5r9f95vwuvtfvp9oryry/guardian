@@ -1,6 +1,6 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Set;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * A LootItemFunction that limits the stack's count to fall within a given {@link IntRange}.
  */
 public class LimitCount extends LootItemConditionalFunction {
-    public static final Codec<LimitCount> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<LimitCount> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance).and(IntRange.CODEC.fieldOf("limit").forGetter(limitCount -> limitCount.limiter)).apply(instance, LimitCount::new)
     );
     private final IntRange limiter;
@@ -25,7 +25,7 @@ public class LimitCount extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<LimitCount> getType() {
         return LootItemFunctions.LIMIT_COUNT;
     }
 

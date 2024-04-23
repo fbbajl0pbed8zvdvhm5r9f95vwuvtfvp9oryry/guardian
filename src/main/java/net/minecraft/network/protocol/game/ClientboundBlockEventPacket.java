@@ -1,9 +1,12 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -13,6 +16,9 @@ import net.minecraft.world.level.block.Block;
  * @see Level#blockEvent
  */
 public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundBlockEventPacket> STREAM_CODEC = Packet.codec(
+        ClientboundBlockEventPacket::write, ClientboundBlockEventPacket::new
+    );
     private final BlockPos pos;
     private final int b0;
     private final int b1;
@@ -29,22 +35,23 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         this.b1 = b1;
     }
 
-    public ClientboundBlockEventPacket(FriendlyByteBuf buffer) {
+    private ClientboundBlockEventPacket(RegistryFriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
         this.b0 = buffer.readUnsignedByte();
         this.b1 = buffer.readUnsignedByte();
-        this.block = buffer.readById(BuiltInRegistries.BLOCK);
+        this.block = ByteBufCodecs.registry(Registries.BLOCK).decode(buffer);
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeByte(this.b0);
         buffer.writeByte(this.b1);
-        buffer.writeId(BuiltInRegistries.BLOCK, this.block);
+        ByteBufCodecs.registry(Registries.BLOCK).encode(buffer, this.block);
+    }
+
+    @Override
+    public PacketType<ClientboundBlockEventPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_BLOCK_EVENT;
     }
 
     /**

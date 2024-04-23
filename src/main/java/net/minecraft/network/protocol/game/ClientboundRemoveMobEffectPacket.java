@@ -1,34 +1,29 @@
 package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
-public class ClientboundRemoveMobEffectPacket implements Packet<ClientGamePacketListener> {
-    private final int entityId;
-    private final MobEffect effect;
+public record ClientboundRemoveMobEffectPacket(int entityId, Holder<MobEffect> effect) implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundRemoveMobEffectPacket> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.VAR_INT,
+        clientboundRemoveMobEffectPacket -> clientboundRemoveMobEffectPacket.entityId,
+        ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT),
+        ClientboundRemoveMobEffectPacket::effect,
+        ClientboundRemoveMobEffectPacket::new
+    );
 
-    public ClientboundRemoveMobEffectPacket(int entityId, MobEffect effect) {
-        this.entityId = entityId;
-        this.effect = effect;
-    }
-
-    public ClientboundRemoveMobEffectPacket(FriendlyByteBuf buffer) {
-        this.entityId = buffer.readVarInt();
-        this.effect = buffer.readById(BuiltInRegistries.MOB_EFFECT);
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(this.entityId);
-        buffer.writeId(BuiltInRegistries.MOB_EFFECT, this.effect);
+    public PacketType<ClientboundRemoveMobEffectPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_REMOVE_MOB_EFFECT;
     }
 
     /**
@@ -41,11 +36,6 @@ public class ClientboundRemoveMobEffectPacket implements Packet<ClientGamePacket
     @Nullable
     public Entity getEntity(Level level) {
         return level.getEntity(this.entityId);
-    }
-
-    @Nullable
-    public MobEffect getEffect() {
-        return this.effect;
     }
 }
 

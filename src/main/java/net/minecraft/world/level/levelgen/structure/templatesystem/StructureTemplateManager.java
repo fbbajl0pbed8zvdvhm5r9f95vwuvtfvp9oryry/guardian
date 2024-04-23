@@ -38,6 +38,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.FastBufferedInputStream;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.LevelResource;
@@ -201,8 +202,11 @@ public class StructureTemplateManager {
     }
 
     private Optional<StructureTemplate> load(StructureTemplateManager.InputStreamOpener inputStream, Consumer<Throwable> onError) {
-        try (InputStream inputStream2 = inputStream.open()) {
-            return Optional.of(this.readStructure(inputStream2));
+        try (
+            InputStream inputStream2 = inputStream.open();
+            InputStream inputStream3 = new FastBufferedInputStream(inputStream2);
+        ) {
+            return Optional.of(this.readStructure(inputStream3));
         } catch (FileNotFoundException fileNotFoundException) {
             return Optional.empty();
         } catch (Throwable throwable) {

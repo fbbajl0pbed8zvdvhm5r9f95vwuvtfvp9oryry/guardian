@@ -1,34 +1,35 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
-import net.minecraft.network.FriendlyByteBuf;
+import java.util.Optional;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.NumberFormatTypes;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public record ClientboundSetScorePacket(String owner, String objectiveName, int score, @Nullable Component display, @Nullable NumberFormat numberFormat)
+public record ClientboundSetScorePacket(String owner, String objectiveName, int score, Optional<Component> display, Optional<NumberFormat> numberFormat)
     implements Packet<ClientGamePacketListener> {
-    public ClientboundSetScorePacket(FriendlyByteBuf buffer) {
-        this(
-            buffer.readUtf(),
-            buffer.readUtf(),
-            buffer.readVarInt(),
-            buffer.readNullable(FriendlyByteBuf::readComponentTrusted),
-            buffer.readNullable(NumberFormatTypes::readFromStream)
-        );
-    }
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSetScorePacket> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.STRING_UTF8,
+        ClientboundSetScorePacket::owner,
+        ByteBufCodecs.STRING_UTF8,
+        ClientboundSetScorePacket::objectiveName,
+        ByteBufCodecs.VAR_INT,
+        ClientboundSetScorePacket::score,
+        ComponentSerialization.TRUSTED_OPTIONAL_STREAM_CODEC,
+        ClientboundSetScorePacket::display,
+        NumberFormatTypes.OPTIONAL_STREAM_CODEC,
+        ClientboundSetScorePacket::numberFormat,
+        ClientboundSetScorePacket::new
+    );
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeUtf(this.owner);
-        buffer.writeUtf(this.objectiveName);
-        buffer.writeVarInt(this.score);
-        buffer.writeNullable(this.display, FriendlyByteBuf::writeComponent);
-        buffer.writeNullable(this.numberFormat, NumberFormatTypes::writeToStream);
+    public PacketType<ClientboundSetScorePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_SCORE;
     }
 
     /**

@@ -26,7 +26,7 @@ public class WitherWallSkullBlock extends WallSkullBlock {
      */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        Blocks.WITHER_SKELETON_SKULL.setPlacedBy(level, pos, state, placer, stack);
+        WitherSkullBlock.checkSpawn(level, pos);
     }
 }
 

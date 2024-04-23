@@ -1,22 +1,16 @@
 package net.minecraft.world.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import org.apache.commons.lang3.Validate;
 
 public class BannerItem extends StandingAndWallBlockItem {
-    private static final String PATTERN_PREFIX = "block.minecraft.banner.";
-
     public BannerItem(Block block, Block wallBlock, Item.Properties properties) {
         super(block, wallBlock, properties, Direction.DOWN);
         Validate.isInstanceOf(AbstractBannerBlock.class, block);
@@ -24,23 +18,11 @@ public class BannerItem extends StandingAndWallBlockItem {
     }
 
     public static void appendHoverTextFromBannerBlockEntityTag(ItemStack stack, List<Component> tooltipComponents) {
-        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
-        if (compoundTag != null && compoundTag.contains("Patterns")) {
-            ListTag listTag = compoundTag.getList("Patterns", 10);
-
-            for (int i = 0; i < listTag.size() && i < 6; i++) {
-                CompoundTag compoundTag2 = listTag.getCompound(i);
-                DyeColor dyeColor = DyeColor.byId(compoundTag2.getInt("Color"));
-                Holder<BannerPattern> holder = BannerPattern.byHash(compoundTag2.getString("Pattern"));
-                if (holder != null) {
-                    holder.unwrapKey()
-                        .map(resourceKey -> resourceKey.location().toShortLanguageKey())
-                        .ifPresent(
-                            string -> tooltipComponents.add(
-                                Component.translatable("block.minecraft.banner." + string + "." + dyeColor.getName()).withStyle(ChatFormatting.GRAY)
-                            )
-                        );
-                }
+        BannerPatternLayers bannerPatternLayers = stack.get(DataComponents.BANNER_PATTERNS);
+        if (bannerPatternLayers != null) {
+            for (int i = 0; i < Math.min(bannerPatternLayers.layers().size(), 6); i++) {
+                BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(i);
+                tooltipComponents.add(layer.description().withStyle(ChatFormatting.GRAY));
             }
         }
     }
@@ -49,12 +31,9 @@ public class BannerItem extends StandingAndWallBlockItem {
         return ((AbstractBannerBlock)this.getBlock()).getColor();
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        appendHoverTextFromBannerBlockEntityTag(stack, tooltip);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        appendHoverTextFromBannerBlockEntityTag(stack, tooltipComponents);
     }
 }
 

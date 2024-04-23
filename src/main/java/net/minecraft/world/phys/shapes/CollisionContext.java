@@ -20,6 +20,6 @@ public interface CollisionContext {
 
     boolean isHoldingItem(Item item);
 
-    boolean canStandOnFluid(FluidState fluidState, FluidState fluidState2);
+    boolean canStandOnFluid(FluidState fluid1, FluidState fluid2);
 }
 

@@ -112,7 +112,7 @@ public class PackSelectionModel {
     abstract class EntryBase implements PackSelectionModel.Entry {
         private final Pack pack;
 
-        public EntryBase(Pack pack) {
+        public EntryBase(final Pack pack) {
             this.pack = pack;
         }
 
@@ -162,7 +162,7 @@ public class PackSelectionModel {
 
         protected void toggleSelection() {
             this.getSelfList().remove(this.pack);
-            this.pack.getDefaultPosition().insert(this.getOtherList(), this.pack, Function.identity(), true);
+            this.pack.getDefaultPosition().insert(this.getOtherList(), this.pack, Pack::selectionConfig, true);
             PackSelectionModel.this.onListChanged.run();
             PackSelectionModel.this.updateRepoSelectedList();
             this.updateHighContrastOptionInstance();
@@ -210,7 +210,7 @@ public class PackSelectionModel {
 
     @Environment(EnvType.CLIENT)
     class SelectedPackEntry extends PackSelectionModel.EntryBase {
-        public SelectedPackEntry(Pack pack) {
+        public SelectedPackEntry(final Pack pack) {
             super(pack);
         }
 
@@ -241,7 +241,7 @@ public class PackSelectionModel {
 
     @Environment(EnvType.CLIENT)
     class UnselectedPackEntry extends PackSelectionModel.EntryBase {
-        public UnselectedPackEntry(Pack pack) {
+        public UnselectedPackEntry(final Pack pack) {
             super(pack);
         }
 

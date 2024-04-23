@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import javax.annotation.Nullable;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.SimpleContainer;
@@ -25,22 +26,22 @@ public class PlayerEnderChestContainer extends SimpleContainer {
     }
 
     @Override
-    public void fromTag(ListTag containerNbt) {
+    public void fromTag(ListTag tag, HolderLookup.Provider levelRegistry) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             this.setItem(i, ItemStack.EMPTY);
         }
 
-        for (int j = 0; j < containerNbt.size(); j++) {
-            CompoundTag compoundTag = containerNbt.getCompound(j);
+        for (int j = 0; j < tag.size(); j++) {
+            CompoundTag compoundTag = tag.getCompound(j);
             int k = compoundTag.getByte("Slot") & 255;
             if (k >= 0 && k < this.getContainerSize()) {
-                this.setItem(k, ItemStack.of(compoundTag));
+                this.setItem(k, ItemStack.parse(levelRegistry, compoundTag).orElse(ItemStack.EMPTY));
             }
         }
     }
 
     @Override
-    public ListTag createTag() {
+    public ListTag createTag(HolderLookup.Provider levelRegistry) {
         ListTag listTag = new ListTag();
 
         for (int i = 0; i < this.getContainerSize(); i++) {
@@ -48,8 +49,7 @@ public class PlayerEnderChestContainer extends SimpleContainer {
             if (!itemStack.isEmpty()) {
                 CompoundTag compoundTag = new CompoundTag();
                 compoundTag.putByte("Slot", (byte)i);
-                itemStack.save(compoundTag);
-                listTag.add(compoundTag);
+                listTag.add(itemStack.save(levelRegistry, compoundTag));
             }
         }
 

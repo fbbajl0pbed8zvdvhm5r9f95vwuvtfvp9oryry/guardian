@@ -32,7 +32,7 @@ public class MouseHandler {
     private double accumulatedDY;
     private double accumulatedScrollX;
     private double accumulatedScrollY;
-    private double lastMouseEventTime = Double.MIN_VALUE;
+    private double lastHandleMovementTime = Double.MIN_VALUE;
     private boolean mouseGrabbed;
 
     public MouseHandler(Minecraft minecraft) {
@@ -210,78 +210,79 @@ public class MouseHandler {
                 this.xpos = xpos;
                 this.ypos = ypos;
                 this.ignoreFirstMove = false;
-            }
+            } else {
+                if (this.minecraft.isWindowActive()) {
+                    this.accumulatedDX = this.accumulatedDX + (xpos - this.xpos);
+                    this.accumulatedDY = this.accumulatedDY + (ypos - this.ypos);
+                }
 
+                this.xpos = xpos;
+                this.ypos = ypos;
+            }
+        }
+    }
+
+    public void handleAccumulatedMovement() {
+        double d = Blaze3D.getTime();
+        double e = d - this.lastHandleMovementTime;
+        this.lastHandleMovementTime = d;
+        if (this.minecraft.isWindowActive()) {
             Screen screen = this.minecraft.screen;
-            if (screen != null && this.minecraft.getOverlay() == null) {
-                double d = xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
-                double e = ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
-                Screen.wrapScreenError(() -> screen.mouseMoved(d, e), "mouseMoved event handler", screen.getClass().getCanonicalName());
+            if (screen != null && this.minecraft.getOverlay() == null && (this.accumulatedDX != 0.0 || this.accumulatedDY != 0.0)) {
+                double f = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+                double g = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                Screen.wrapScreenError(() -> screen.mouseMoved(f, g), "mouseMoved event handler", screen.getClass().getCanonicalName());
                 if (this.activeButton != -1 && this.mousePressedTime > 0.0) {
-                    double f = (xpos - this.xpos) * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
-                    double g = (ypos - this.ypos) * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    double h = this.accumulatedDX * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+                    double i = this.accumulatedDY * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
                     Screen.wrapScreenError(
-                        () -> screen.mouseDragged(d, e, this.activeButton, f, g), "mouseDragged event handler", screen.getClass().getCanonicalName()
+                        () -> screen.mouseDragged(f, g, this.activeButton, h, i), "mouseDragged event handler", screen.getClass().getCanonicalName()
                     );
                 }
 
                 screen.afterMouseMove();
             }
 
-            this.minecraft.getProfiler().push("mouse");
-            if (this.isMouseGrabbed() && this.minecraft.isWindowActive()) {
-                this.accumulatedDX = this.accumulatedDX + (xpos - this.xpos);
-                this.accumulatedDY = this.accumulatedDY + (ypos - this.ypos);
+            if (this.isMouseGrabbed() && this.minecraft.player != null) {
+                this.turnPlayer(e);
             }
-
-            this.turnPlayer();
-            this.xpos = xpos;
-            this.ypos = ypos;
-            this.minecraft.getProfiler().pop();
         }
+
+        this.accumulatedDX = 0.0;
+        this.accumulatedDY = 0.0;
     }
 
-    public void turnPlayer() {
-        double d = Blaze3D.getTime();
-        double e = d - this.lastMouseEventTime;
-        this.lastMouseEventTime = d;
-        if (this.isMouseGrabbed() && this.minecraft.isWindowActive()) {
-            double f = this.minecraft.options.sensitivity().get() * 0.6F + 0.2F;
-            double g = f * f * f;
-            double h = g * 8.0;
-            double k;
-            double l;
-            if (this.minecraft.options.smoothCamera) {
-                double i = this.smoothTurnX.getNewDeltaValue(this.accumulatedDX * h, e * h);
-                double j = this.smoothTurnY.getNewDeltaValue(this.accumulatedDY * h, e * h);
-                k = i;
-                l = j;
-            } else if (this.minecraft.options.getCameraType().isFirstPerson() && this.minecraft.player.isScoping()) {
-                this.smoothTurnX.reset();
-                this.smoothTurnY.reset();
-                k = this.accumulatedDX * g;
-                l = this.accumulatedDY * g;
-            } else {
-                this.smoothTurnX.reset();
-                this.smoothTurnY.reset();
-                k = this.accumulatedDX * h;
-                l = this.accumulatedDY * h;
-            }
-
-            this.accumulatedDX = 0.0;
-            this.accumulatedDY = 0.0;
-            int q = 1;
-            if (this.minecraft.options.invertYMouse().get()) {
-                q = -1;
-            }
-
-            this.minecraft.getTutorial().onMouse(k, l);
-            if (this.minecraft.player != null) {
-                this.minecraft.player.turn(k, l * q);
-            }
+    private void turnPlayer(double movementTime) {
+        double d = this.minecraft.options.sensitivity().get() * 0.6F + 0.2F;
+        double e = d * d * d;
+        double f = e * 8.0;
+        double i;
+        double j;
+        if (this.minecraft.options.smoothCamera) {
+            double g = this.smoothTurnX.getNewDeltaValue(this.accumulatedDX * f, movementTime * f);
+            double h = this.smoothTurnY.getNewDeltaValue(this.accumulatedDY * f, movementTime * f);
+            i = g;
+            j = h;
+        } else if (this.minecraft.options.getCameraType().isFirstPerson() && this.minecraft.player.isScoping()) {
+            this.smoothTurnX.reset();
+            this.smoothTurnY.reset();
+            i = this.accumulatedDX * e;
+            j = this.accumulatedDY * e;
         } else {
-            this.accumulatedDX = 0.0;
-            this.accumulatedDY = 0.0;
+            this.smoothTurnX.reset();
+            this.smoothTurnY.reset();
+            i = this.accumulatedDX * f;
+            j = this.accumulatedDY * f;
+        }
+
+        int o = 1;
+        if (this.minecraft.options.invertYMouse().get()) {
+            o = -1;
+        }
+
+        this.minecraft.getTutorial().onMouse(i, j);
+        if (this.minecraft.player != null) {
+            this.minecraft.player.turn(i, j * o);
         }
     }
 

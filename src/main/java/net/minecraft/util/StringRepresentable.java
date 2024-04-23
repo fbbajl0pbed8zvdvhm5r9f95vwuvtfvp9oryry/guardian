@@ -95,7 +95,7 @@ public interface StringRepresentable {
 
         public StringRepresentableCodec(S[] values, Function<String, S> nameLookup, ToIntFunction<S> indexLookup) {
             this.codec = ExtraCodecs.orCompressed(
-                ExtraCodecs.stringResolverCodec(StringRepresentable::getSerializedName, nameLookup),
+                Codec.stringResolver(StringRepresentable::getSerializedName, nameLookup),
                 ExtraCodecs.idResolverCodec(indexLookup, i -> i >= 0 && i < values.length ? values[i] : null, -1)
             );
         }

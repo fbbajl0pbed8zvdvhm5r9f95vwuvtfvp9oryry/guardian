@@ -1,16 +1,16 @@
 package net.minecraft.world.item.crafting;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.mojang.datafixers.util.Pair;
+import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 
 public class RepairItemRecipe extends CustomRecipe {
@@ -18,81 +18,73 @@ public class RepairItemRecipe extends CustomRecipe {
         super(category);
     }
 
+    @Nullable
+    private Pair<ItemStack, ItemStack> getItemsToCombine(CraftingContainer craftingContainer) {
+        ItemStack itemStack = null;
+        ItemStack itemStack2 = null;
+
+        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
+            ItemStack itemStack3 = craftingContainer.getItem(i);
+            if (!itemStack3.isEmpty()) {
+                if (itemStack == null) {
+                    itemStack = itemStack3;
+                } else {
+                    if (itemStack2 != null) {
+                        return null;
+                    }
+
+                    itemStack2 = itemStack3;
+                }
+            }
+        }
+
+        return itemStack != null && itemStack2 != null && canCombine(itemStack, itemStack2) ? Pair.of(itemStack, itemStack2) : null;
+    }
+
+    private static boolean canCombine(ItemStack stack1, ItemStack stack2) {
+        return stack2.is(stack1.getItem())
+            && stack1.getCount() == 1
+            && stack2.getCount() == 1
+            && stack1.has(DataComponents.MAX_DAMAGE)
+            && stack2.has(DataComponents.MAX_DAMAGE)
+            && stack1.has(DataComponents.DAMAGE)
+            && stack2.has(DataComponents.DAMAGE);
+    }
+
     /**
      * Used to check if a recipe matches current crafting inventory
      */
     public boolean matches(CraftingContainer inv, Level level) {
-        List<ItemStack> list = Lists.newArrayList();
-
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack = inv.getItem(i);
-            if (!itemStack.isEmpty()) {
-                list.add(itemStack);
-                if (list.size() > 1) {
-                    ItemStack itemStack2 = list.get(0);
-                    if (!itemStack.is(itemStack2.getItem()) || itemStack2.getCount() != 1 || itemStack.getCount() != 1 || !itemStack2.getItem().canBeDepleted()
-                        )
-                     {
-                        return false;
-                    }
-                }
-            }
-        }
-
-        return list.size() == 2;
+        return this.getItemsToCombine(inv) != null;
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
-        List<ItemStack> list = Lists.newArrayList();
-
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            ItemStack itemStack = container.getItem(i);
-            if (!itemStack.isEmpty()) {
-                list.add(itemStack);
-                if (list.size() > 1) {
-                    ItemStack itemStack2 = list.get(0);
-                    if (!itemStack.is(itemStack2.getItem()) || itemStack2.getCount() != 1 || itemStack.getCount() != 1 || !itemStack2.getItem().canBeDepleted()
-                        )
-                     {
-                        return ItemStack.EMPTY;
-                    }
-                }
-            }
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+        Pair<ItemStack, ItemStack> pair = this.getItemsToCombine(craftingContainer);
+        if (pair == null) {
+            return ItemStack.EMPTY;
         }
 
-        if (list.size() == 2) {
-            ItemStack itemStack3 = list.get(0);
-            ItemStack itemStack4 = list.get(1);
-            if (itemStack3.is(itemStack4.getItem()) && itemStack3.getCount() == 1 && itemStack4.getCount() == 1 && itemStack3.getItem().canBeDepleted()) {
-                Item item = itemStack3.getItem();
-                int j = item.getMaxDamage() - itemStack3.getDamageValue();
-                int k = item.getMaxDamage() - itemStack4.getDamageValue();
-                int l = j + k + item.getMaxDamage() * 5 / 100;
-                int m = item.getMaxDamage() - l;
-                if (m < 0) {
-                    m = 0;
+        ItemStack itemStack = pair.getFirst();
+        ItemStack itemStack2 = pair.getSecond();
+        int i = Math.max(itemStack.getMaxDamage(), itemStack2.getMaxDamage());
+        int j = itemStack.getMaxDamage() - itemStack.getDamageValue();
+        int k = itemStack2.getMaxDamage() - itemStack2.getDamageValue();
+        int l = j + k + i * 5 / 100;
+        ItemStack itemStack3 = new ItemStack(itemStack.getItem());
+        itemStack3.set(DataComponents.MAX_DAMAGE, i);
+        itemStack3.setDamageValue(Math.max(i - l, 0));
+        ItemEnchantments itemEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(itemStack);
+        ItemEnchantments itemEnchantments2 = EnchantmentHelper.getEnchantmentsForCrafting(itemStack2);
+        EnchantmentHelper.updateEnchantments(
+            itemStack3,
+            mutable -> registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().map(Holder::value).filter(Enchantment::isCurse).forEach(enchantment -> {
+                int ix = Math.max(itemEnchantments.getLevel(enchantment), itemEnchantments2.getLevel(enchantment));
+                if (ix > 0) {
+                    mutable.upgrade(enchantment, ix);
                 }
-
-                ItemStack itemStack5 = new ItemStack(itemStack3.getItem());
-                itemStack5.setDamageValue(m);
-                Map<Enchantment, Integer> map = Maps.newHashMap();
-                Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack3);
-                Map<Enchantment, Integer> map3 = EnchantmentHelper.getEnchantments(itemStack4);
-                BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isCurse).forEach(enchantment -> {
-                    int i = Math.max(map2.getOrDefault(enchantment, 0), map3.getOrDefault(enchantment, 0));
-                    if (i > 0) {
-                        map.put(enchantment, i);
-                    }
-                });
-                if (!map.isEmpty()) {
-                    EnchantmentHelper.setEnchantments(map, itemStack5);
-                }
-
-                return itemStack5;
-            }
-        }
-
-        return ItemStack.EMPTY;
+            })
+        );
+        return itemStack3;
     }
 
     /**

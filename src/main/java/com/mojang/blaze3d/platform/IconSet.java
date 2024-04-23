@@ -17,7 +17,7 @@ public enum IconSet {
 
     private final String[] path;
 
-    IconSet(String... path) {
+    IconSet(final String... path) {
         this.path = path;
     }
 

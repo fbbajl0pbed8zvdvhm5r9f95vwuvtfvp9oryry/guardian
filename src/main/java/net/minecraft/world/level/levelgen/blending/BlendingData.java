@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class BlendingData {
@@ -71,7 +71,7 @@ public class BlendingData {
             instance -> instance.group(
                     Codec.INT.fieldOf("min_section").forGetter(blendingData -> blendingData.areaWithOldGeneration.getMinSection()),
                     Codec.INT.fieldOf("max_section").forGetter(blendingData -> blendingData.areaWithOldGeneration.getMaxSection()),
-                    DOUBLE_ARRAY_CODEC.optionalFieldOf("heights")
+                    DOUBLE_ARRAY_CODEC.lenientOptionalFieldOf("heights")
                         .forGetter(
                             blendingData -> DoubleStream.of(blendingData.heights).anyMatch(d -> d != Double.MAX_VALUE)
                                 ? Optional.of(blendingData.heights)

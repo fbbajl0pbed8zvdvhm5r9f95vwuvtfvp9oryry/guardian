@@ -66,12 +66,7 @@ public abstract class AbstractContainerMenu {
     }
 
     protected static boolean stillValid(ContainerLevelAccess access, Player player, Block targetBlock) {
-        return access.evaluate(
-            (level, blockPos) -> !level.getBlockState(blockPos).is(targetBlock)
-                ? false
-                : player.distanceToSqr(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
-            true
-        );
+        return access.evaluate((level, blockPos) -> !level.getBlockState(blockPos).is(targetBlock) ? false : player.canInteractWithBlock(blockPos, 4.0), true);
     }
 
     public MenuType<?> getType() {
@@ -434,14 +429,14 @@ public abstract class AbstractContainerMenu {
                                 slot4.onTake(player, stack);
                             });
                         } else if (slot4.mayPlace(itemStack6)) {
-                            if (ItemStack.isSameItemSameTags(itemStack5, itemStack6)) {
+                            if (ItemStack.isSameItemSameComponents(itemStack5, itemStack6)) {
                                 int q = clickAction == ClickAction.PRIMARY ? itemStack6.getCount() : 1;
                                 this.setCarried(slot4.safeInsert(itemStack6, q));
                             } else if (itemStack6.getCount() <= slot4.getMaxStackSize(itemStack6)) {
                                 this.setCarried(itemStack5);
                                 slot4.setByPlayer(itemStack6);
                             }
-                        } else if (ItemStack.isSameItemSameTags(itemStack5, itemStack6)) {
+                        } else if (ItemStack.isSameItemSameComponents(itemStack5, itemStack6)) {
                             Optional<ItemStack> optional2 = slot4.tryRemove(itemStack5.getCount(), itemStack6.getMaxStackSize() - itemStack6.getCount(), player);
                             optional2.ifPresent(stack -> {
                                 itemStack6.grow(stack.getCount());
@@ -490,7 +485,7 @@ public abstract class AbstractContainerMenu {
                     }
                 }
             }
-        } else if (clickType == ClickType.CLONE && player.getAbilities().instabuild && this.getCarried().isEmpty() && slotId >= 0) {
+        } else if (clickType == ClickType.CLONE && player.hasInfiniteMaterials() && this.getCarried().isEmpty() && slotId >= 0) {
             Slot slot6 = this.slots.get(slotId);
             if (slot6.hasItem()) {
                 ItemStack itemStack9 = slot6.getItem();
@@ -637,16 +632,17 @@ public abstract class AbstractContainerMenu {
             while (!stack.isEmpty() && (reverseDirection ? i >= startIndex : i < endIndex)) {
                 Slot slot = this.slots.get(i);
                 ItemStack itemStack = slot.getItem();
-                if (!itemStack.isEmpty() && ItemStack.isSameItemSameTags(stack, itemStack)) {
+                if (!itemStack.isEmpty() && ItemStack.isSameItemSameComponents(stack, itemStack)) {
                     int j = itemStack.getCount() + stack.getCount();
-                    if (j <= stack.getMaxStackSize()) {
+                    int k = slot.getMaxStackSize(itemStack);
+                    if (j <= k) {
                         stack.setCount(0);
                         itemStack.setCount(j);
                         slot.setChanged();
                         bl = true;
-                    } else if (itemStack.getCount() < stack.getMaxStackSize()) {
-                        stack.shrink(stack.getMaxStackSize() - itemStack.getCount());
-                        itemStack.setCount(stack.getMaxStackSize());
+                    } else if (itemStack.getCount() < k) {
+                        stack.shrink(k - itemStack.getCount());
+                        itemStack.setCount(k);
                         slot.setChanged();
                         bl = true;
                     }
@@ -671,12 +667,8 @@ public abstract class AbstractContainerMenu {
                 Slot slot2 = this.slots.get(i);
                 ItemStack itemStack2 = slot2.getItem();
                 if (itemStack2.isEmpty() && slot2.mayPlace(stack)) {
-                    if (stack.getCount() > slot2.getMaxStackSize()) {
-                        slot2.setByPlayer(stack.split(slot2.getMaxStackSize()));
-                    } else {
-                        slot2.setByPlayer(stack.split(stack.getCount()));
-                    }
-
+                    int l = slot2.getMaxStackSize(stack);
+                    slot2.setByPlayer(stack.split(Math.min(stack.getCount(), l)));
                     slot2.setChanged();
                     bl = true;
                     break;
@@ -715,7 +707,7 @@ public abstract class AbstractContainerMenu {
         if (dragMode == 0) {
             return true;
         } else {
-            return dragMode == 1 ? true : dragMode == 2 && player.getAbilities().instabuild;
+            return dragMode == 1 ? true : dragMode == 2 && player.hasInfiniteMaterials();
         }
     }
 
@@ -732,7 +724,7 @@ public abstract class AbstractContainerMenu {
      */
     public static boolean canItemQuickReplace(@Nullable Slot slot, ItemStack stack, boolean stackSizeMatters) {
         boolean bl = slot == null || !slot.hasItem();
-        return !bl && ItemStack.isSameItemSameTags(stack, slot.getItem())
+        return !bl && ItemStack.isSameItemSameComponents(stack, slot.getItem())
             ? slot.getItem().getCount() + (stackSizeMatters ? 0 : stack.getCount()) <= stack.getMaxStackSize()
             : bl;
     }
@@ -741,7 +733,7 @@ public abstract class AbstractContainerMenu {
         return switch (type) {
             case 0 -> Mth.floor((float)stack.getCount() / slots.size());
             case 1 -> 1;
-            case 2 -> stack.getItem().getMaxStackSize();
+            case 2 -> stack.getMaxStackSize();
             default -> stack.getCount();
         };
     }
@@ -770,7 +762,7 @@ public abstract class AbstractContainerMenu {
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack itemStack = container.getItem(i);
             if (!itemStack.isEmpty()) {
-                f += (float)itemStack.getCount() / Math.min(container.getMaxStackSize(), itemStack.getMaxStackSize());
+                f += (float)itemStack.getCount() / container.getMaxStackSize(itemStack);
             }
         }
 

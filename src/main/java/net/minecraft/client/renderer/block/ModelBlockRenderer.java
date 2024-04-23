@@ -226,6 +226,7 @@ public class ModelBlockRenderer {
             f,
             g,
             h,
+            1.0F,
             new int[]{lightmap0, lightmap1, lightmap2, lightmap3},
             packedOverlay,
             true
@@ -375,7 +376,7 @@ public class ModelBlockRenderer {
                 h = 1.0F;
             }
 
-            consumer.putBulkData(pose, bakedQuad, f, g, h, packedLight, packedOverlay);
+            consumer.putBulkData(pose, bakedQuad, f, g, h, 1.0F, packedLight, packedOverlay);
         }
     }
 
@@ -679,13 +680,13 @@ public class ModelBlockRenderer {
          * @param shadeBrightness the shade brightness for this direction
          */
         AdjacencyInfo(
-            Direction[] corners,
-            float shadeBrightness,
-            boolean doNonCubicWeight,
-            ModelBlockRenderer.SizeInfo[] vert0Weights,
-            ModelBlockRenderer.SizeInfo[] vert1Weights,
-            ModelBlockRenderer.SizeInfo[] vert2Weights,
-            ModelBlockRenderer.SizeInfo[] vert3Weights
+            final Direction[] corners,
+            final float shadeBrightness,
+            final boolean doNonCubicWeight,
+            final ModelBlockRenderer.SizeInfo[] vert0Weights,
+            final ModelBlockRenderer.SizeInfo[] vert1Weights,
+            final ModelBlockRenderer.SizeInfo[] vert2Weights,
+            final ModelBlockRenderer.SizeInfo[] vert3Weights
         ) {
             this.corners = corners;
             this.doNonCubicWeight = doNonCubicWeight;
@@ -910,7 +911,7 @@ public class ModelBlockRenderer {
             byFacing[Direction.EAST.get3DDataValue()] = EAST;
         });
 
-        AmbientVertexRemap(int vert0, int vert1, int vert2, int vert3) {
+        AmbientVertexRemap(final int vert0, final int vert1, final int vert2, final int vert3) {
             this.vert0 = vert0;
             this.vert1 = vert1;
             this.vert2 = vert2;
@@ -1017,7 +1018,7 @@ public class ModelBlockRenderer {
 
         final int shape;
 
-        SizeInfo(Direction direction, boolean flip) {
+        SizeInfo(final Direction direction, final boolean flip) {
             this.shape = direction.get3DDataValue() + (flip ? ModelBlockRenderer.DIRECTIONS.length : 0);
         }
     }

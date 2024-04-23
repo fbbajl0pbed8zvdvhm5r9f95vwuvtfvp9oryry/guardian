@@ -2,9 +2,14 @@ package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ServerboundJigsawGeneratePacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundJigsawGeneratePacket> STREAM_CODEC = Packet.codec(
+        ServerboundJigsawGeneratePacket::write, ServerboundJigsawGeneratePacket::new
+    );
     private final BlockPos pos;
     private final int levels;
     private final boolean keepJigsaws;
@@ -15,7 +20,7 @@ public class ServerboundJigsawGeneratePacket implements Packet<ServerGamePacketL
         this.keepJigsaws = keepJigsaws;
     }
 
-    public ServerboundJigsawGeneratePacket(FriendlyByteBuf buffer) {
+    private ServerboundJigsawGeneratePacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
         this.levels = buffer.readVarInt();
         this.keepJigsaws = buffer.readBoolean();
@@ -24,11 +29,15 @@ public class ServerboundJigsawGeneratePacket implements Packet<ServerGamePacketL
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeVarInt(this.levels);
         buffer.writeBoolean(this.keepJigsaws);
+    }
+
+    @Override
+    public PacketType<ServerboundJigsawGeneratePacket> type() {
+        return GamePacketTypes.SERVERBOUND_JIGSAW_GENERATE;
     }
 
     /**

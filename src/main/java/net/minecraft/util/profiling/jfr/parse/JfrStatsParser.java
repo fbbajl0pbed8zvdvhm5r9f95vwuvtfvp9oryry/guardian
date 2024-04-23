@@ -19,10 +19,12 @@ import javax.annotation.Nullable;
 import jdk.jfr.consumer.RecordedEvent;
 import jdk.jfr.consumer.RecordingFile;
 import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
+import net.minecraft.util.profiling.jfr.stats.ChunkIdentification;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
-import net.minecraft.util.profiling.jfr.stats.NetworkPacketSummary;
+import net.minecraft.util.profiling.jfr.stats.IoSummary;
+import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
 import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
 import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 
@@ -31,8 +33,10 @@ public class JfrStatsParser {
     private Instant recordingEnded = Instant.EPOCH;
     private final List<ChunkGenStat> chunkGenStats = Lists.newArrayList();
     private final List<CpuLoadStat> cpuLoadStat = Lists.newArrayList();
-    private final Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> receivedPackets = Maps.newHashMap();
-    private final Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> sentPackets = Maps.newHashMap();
+    private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> receivedPackets = Maps.newHashMap();
+    private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> sentPackets = Maps.newHashMap();
+    private final Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> readChunks = Maps.newHashMap();
+    private final Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> writtenChunks = Maps.newHashMap();
     private final List<FileIOStat> fileWrites = Lists.newArrayList();
     private final List<FileIOStat> fileReads = Lists.newArrayList();
     private int garbageCollections;
@@ -85,8 +89,10 @@ public class JfrStatsParser {
             this.cpuLoadStat,
             GcHeapStat.summary(duration, this.gcHeapStats, this.gcTotalDuration, this.garbageCollections),
             ThreadAllocationStat.summary(this.threadAllocationStats),
-            collectPacketStats(duration, this.receivedPackets),
-            collectPacketStats(duration, this.sentPackets),
+            collectIoStats(duration, this.receivedPackets),
+            collectIoStats(duration, this.sentPackets),
+            collectIoStats(duration, this.writtenChunks),
+            collectIoStats(duration, this.readChunks),
             FileIOStat.summary(duration, this.fileWrites),
             FileIOStat.summary(duration, this.fileReads),
             this.chunkGenStats
@@ -119,6 +125,12 @@ public class JfrStatsParser {
                 case "minecraft.PacketSent":
                     this.incrementPacket(recordedEvent, recordedEvent.getInt("bytes"), this.sentPackets);
                     break;
+                case "minecraft.ChunkRegionRead":
+                    this.incrementChunk(recordedEvent, recordedEvent.getInt("bytes"), this.readChunks);
+                    break;
+                case "minecraft.ChunkRegionWrite":
+                    this.incrementChunk(recordedEvent, recordedEvent.getInt("bytes"), this.writtenChunks);
+                    break;
                 case "jdk.ThreadAllocationStatistics":
                     this.threadAllocationStats.add(ThreadAllocationStat.from(recordedEvent));
                     break;
@@ -141,23 +153,24 @@ public class JfrStatsParser {
         });
     }
 
-    private void incrementPacket(RecordedEvent event, int increment, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> packets) {
-        packets.computeIfAbsent(NetworkPacketSummary.PacketIdentification.from(event), packetIdentification -> new JfrStatsParser.MutableCountAndSize())
-            .increment(increment);
+    private void incrementPacket(RecordedEvent event, int increment, Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> packets) {
+        packets.computeIfAbsent(PacketIdentification.from(event), packetIdentification -> new JfrStatsParser.MutableCountAndSize()).increment(increment);
+    }
+
+    private void incrementChunk(RecordedEvent event, int increment, Map<ChunkIdentification, JfrStatsParser.MutableCountAndSize> chunks) {
+        chunks.computeIfAbsent(ChunkIdentification.from(event), chunkIdentification -> new JfrStatsParser.MutableCountAndSize()).increment(increment);
     }
 
     private void appendFileIO(RecordedEvent event, List<FileIOStat> stats, String id) {
         stats.add(new FileIOStat(event.getDuration(), event.getString("path"), event.getLong(id)));
     }
 
-    private static NetworkPacketSummary collectPacketStats(
-        Duration recordingDuration, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> packets
-    ) {
-        List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list = packets.entrySet()
+    private static <T> IoSummary<T> collectIoStats(Duration recordingDuration, Map<T, JfrStatsParser.MutableCountAndSize> entries) {
+        List<Pair<T, IoSummary.CountAndSize>> list = entries.entrySet()
             .stream()
             .map(entry -> Pair.of(entry.getKey(), entry.getValue().toCountAndSize()))
             .toList();
-        return new NetworkPacketSummary(recordingDuration, list);
+        return new IoSummary<>(recordingDuration, list);
     }
 
     public static final class MutableCountAndSize {
@@ -169,8 +182,8 @@ public class JfrStatsParser {
             this.count++;
         }
 
-        public NetworkPacketSummary.PacketCountAndSize toCountAndSize() {
-            return new NetworkPacketSummary.PacketCountAndSize(this.count, this.totalSize);
+        public IoSummary.CountAndSize toCountAndSize() {
+            return new IoSummary.CountAndSize(this.count, this.totalSize);
         }
     }
 }

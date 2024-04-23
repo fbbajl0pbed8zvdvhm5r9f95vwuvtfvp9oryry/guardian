@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -26,33 +27,27 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     }
 
     public void setItem(ItemStack stack) {
-        if (!stack.is(Items.FIRE_CHARGE) || stack.hasTag()) {
+        if (stack.isEmpty()) {
+            this.getEntityData().set(DATA_ITEM_STACK, this.getDefaultItem());
+        } else {
             this.getEntityData().set(DATA_ITEM_STACK, stack.copyWithCount(1));
         }
     }
 
-    protected ItemStack getItemRaw() {
+    @Override
+    public ItemStack getItem() {
         return this.getEntityData().get(DATA_ITEM_STACK);
     }
 
     @Override
-    public ItemStack getItem() {
-        ItemStack itemStack = this.getItemRaw();
-        return itemStack.isEmpty() ? new ItemStack(Items.FIRE_CHARGE) : itemStack;
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_ITEM_STACK, ItemStack.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ITEM_STACK, this.getDefaultItem());
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        ItemStack itemStack = this.getItemRaw();
-        if (!itemStack.isEmpty()) {
-            compound.put("Item", itemStack.save(new CompoundTag()));
-        }
+        compound.put("Item", this.getItem().save(this.registryAccess()));
     }
 
     /**
@@ -61,8 +56,20 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        ItemStack itemStack = ItemStack.of(compound.getCompound("Item"));
-        this.setItem(itemStack);
+        if (compound.contains("Item", 10)) {
+            this.setItem(ItemStack.parse(this.registryAccess(), compound.getCompound("Item")).orElse(this.getDefaultItem()));
+        } else {
+            this.setItem(this.getDefaultItem());
+        }
+    }
+
+    private ItemStack getDefaultItem() {
+        return new ItemStack(Items.FIRE_CHARGE);
+    }
+
+    @Override
+    public SlotAccess getSlot(int slot) {
+        return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 }
 

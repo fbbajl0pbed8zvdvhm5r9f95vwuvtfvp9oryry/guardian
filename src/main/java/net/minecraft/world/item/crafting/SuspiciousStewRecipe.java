@@ -1,11 +1,11 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SuspiciousStewItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
@@ -46,15 +46,15 @@ public class SuspiciousStewRecipe extends CustomRecipe {
         return bl && bl3 && bl2 && bl4;
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
         ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            ItemStack itemStack2 = container.getItem(i);
+        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
+            ItemStack itemStack2 = craftingContainer.getItem(i);
             if (!itemStack2.isEmpty()) {
                 SuspiciousEffectHolder suspiciousEffectHolder = SuspiciousEffectHolder.tryGet(itemStack2.getItem());
                 if (suspiciousEffectHolder != null) {
-                    SuspiciousStewItem.saveMobEffects(itemStack, suspiciousEffectHolder.getSuspiciousEffects());
+                    itemStack.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, suspiciousEffectHolder.getSuspiciousEffects());
                     break;
                 }
             }

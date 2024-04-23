@@ -35,5 +35,10 @@ public class MangroveLeavesBlock extends LeavesBlock implements BonemealableBloc
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         level.setBlock(pos.below(), MangrovePropaguleBlock.createNewHangingPropagule(), 2);
     }
+
+    @Override
+    public BlockPos getParticlePos(BlockPos pos) {
+        return pos.below();
+    }
 }
 

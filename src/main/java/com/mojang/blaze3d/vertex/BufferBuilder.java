@@ -436,7 +436,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         private final BufferBuilder.DrawState drawState;
         private boolean released;
 
-        RenderedBuffer(int pointer, BufferBuilder.DrawState drawState) {
+        RenderedBuffer(final int pointer, final BufferBuilder.DrawState drawState) {
             this.pointer = pointer;
             this.drawState = drawState;
         }

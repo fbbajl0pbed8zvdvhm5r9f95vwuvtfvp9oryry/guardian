@@ -4,7 +4,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -63,7 +63,7 @@ public class NoiseRouterData {
         return ResourceKey.create(Registries.DENSITY_FUNCTION, new ResourceLocation(location));
     }
 
-    public static Holder<? extends DensityFunction> bootstrap(BootstapContext<DensityFunction> context) {
+    public static Holder<? extends DensityFunction> bootstrap(BootstrapContext<DensityFunction> context) {
         HolderGetter<NormalNoise.NoiseParameters> holderGetter = context.lookup(Registries.NOISE);
         HolderGetter<DensityFunction> holderGetter2 = context.lookup(Registries.DENSITY_FUNCTION);
         context.register(ZERO, DensityFunctions.zero());
@@ -136,10 +136,10 @@ public class NoiseRouterData {
     }
 
     private static void registerTerrainNoises(
-        BootstapContext<DensityFunction> context,
+        BootstrapContext<DensityFunction> context,
         HolderGetter<DensityFunction> densityFunctionGetter,
         DensityFunction jaggedNoise,
-        Holder<DensityFunction> continents,
+        Holder<DensityFunction> continentalness,
         Holder<DensityFunction> erosion,
         ResourceKey<DensityFunction> offsetKey,
         ResourceKey<DensityFunction> factorKey,
@@ -148,7 +148,7 @@ public class NoiseRouterData {
         ResourceKey<DensityFunction> slopedCheeseKey,
         boolean amplified
     ) {
-        DensityFunctions.Spline.Coordinate coordinate = new DensityFunctions.Spline.Coordinate(continents);
+        DensityFunctions.Spline.Coordinate coordinate = new DensityFunctions.Spline.Coordinate(continentalness);
         DensityFunctions.Spline.Coordinate coordinate2 = new DensityFunctions.Spline.Coordinate(erosion);
         DensityFunctions.Spline.Coordinate coordinate3 = new DensityFunctions.Spline.Coordinate(densityFunctionGetter.getOrThrow(RIDGES));
         DensityFunctions.Spline.Coordinate coordinate4 = new DensityFunctions.Spline.Coordinate(densityFunctionGetter.getOrThrow(RIDGES_FOLDED));
@@ -185,8 +185,8 @@ public class NoiseRouterData {
         context.register(slopedCheeseKey, DensityFunctions.add(densityFunction6, getFunction(densityFunctionGetter, BASE_3D_NOISE_OVERWORLD)));
     }
 
-    private static DensityFunction registerAndWrap(BootstapContext<DensityFunction> context, ResourceKey<DensityFunction> key, DensityFunction densityFunction) {
-        return new DensityFunctions.HolderHolder(context.register(key, densityFunction));
+    private static DensityFunction registerAndWrap(BootstrapContext<DensityFunction> context, ResourceKey<DensityFunction> key, DensityFunction value) {
+        return new DensityFunctions.HolderHolder(context.register(key, value));
     }
 
     private static DensityFunction getFunction(HolderGetter<DensityFunction> densityFunctions, ResourceKey<DensityFunction> key) {

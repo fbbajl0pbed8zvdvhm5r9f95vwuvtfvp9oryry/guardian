@@ -3,12 +3,12 @@ package net.minecraft.core;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.util.UndashedUuid;
+import io.netty.buffer.ByteBuf;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -16,11 +16,14 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.Util;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 
 public final class UUIDUtil {
     public static final Codec<UUID> CODEC = Codec.INT_STREAM
         .comapFlatMap(uuids -> Util.fixedSize(uuids, 4).map(UUIDUtil::uuidFromIntArray), uuid -> Arrays.stream(uuidToIntArray(uuid)));
     public static final Codec<Set<UUID>> CODEC_SET = Codec.list(CODEC).xmap(Sets::newHashSet, Lists::newArrayList);
+    public static final Codec<Set<UUID>> CODEC_LINKED_SET = Codec.list(CODEC).xmap(Sets::newLinkedHashSet, Lists::newArrayList);
     public static final Codec<UUID> STRING_CODEC = Codec.STRING.comapFlatMap(uuid -> {
         try {
             return DataResult.success(UUID.fromString(uuid), Lifecycle.stable());
@@ -28,15 +31,23 @@ public final class UUIDUtil {
             return DataResult.error(() -> "Invalid UUID " + uuid + ": " + illegalArgumentException.getMessage());
         }
     }, UUID::toString);
-    public static Codec<UUID> AUTHLIB_CODEC = Codec.either(CODEC, Codec.STRING.comapFlatMap(uuid -> {
+    public static final Codec<UUID> AUTHLIB_CODEC = Codec.withAlternative(Codec.STRING.comapFlatMap(uuid -> {
         try {
             return DataResult.success(UndashedUuid.fromStringLenient(uuid), Lifecycle.stable());
         } catch (IllegalArgumentException illegalArgumentException) {
             return DataResult.error(() -> "Invalid UUID " + uuid + ": " + illegalArgumentException.getMessage());
         }
-    }, UndashedUuid::toString)).xmap(either -> either.map(uuid -> (UUID)uuid, uuid -> (UUID)uuid), Either::right);
-    public static Codec<UUID> LENIENT_CODEC = Codec.either(CODEC, STRING_CODEC)
-        .xmap(either -> either.map(uuid -> (UUID)uuid, uuid -> (UUID)uuid), Either::left);
+    }, UndashedUuid::toString), CODEC);
+    public static final Codec<UUID> LENIENT_CODEC = Codec.withAlternative(CODEC, STRING_CODEC);
+    public static final StreamCodec<ByteBuf, UUID> STREAM_CODEC = new StreamCodec<ByteBuf, UUID>() {
+        public UUID decode(ByteBuf byteBuf) {
+            return FriendlyByteBuf.readUUID(byteBuf);
+        }
+
+        public void encode(ByteBuf byteBuf, UUID uUID) {
+            FriendlyByteBuf.writeUUID(byteBuf, uUID);
+        }
+    };
     public static final int UUID_BYTES = 16;
     private static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
 

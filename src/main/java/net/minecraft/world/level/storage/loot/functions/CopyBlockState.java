@@ -2,15 +2,17 @@ package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -24,7 +26,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This tag is checked when the block is placed.
  */
 public class CopyBlockState extends LootItemConditionalFunction {
-    public static final Codec<CopyBlockState> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<CopyBlockState> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(
                 instance.group(
@@ -48,7 +50,7 @@ public class CopyBlockState extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<CopyBlockState> getType() {
         return LootItemFunctions.COPY_STATE;
     }
 
@@ -67,20 +69,15 @@ public class CopyBlockState extends LootItemConditionalFunction {
     protected ItemStack run(ItemStack stack, LootContext context) {
         BlockState blockState = context.getParamOrNull(LootContextParams.BLOCK_STATE);
         if (blockState != null) {
-            CompoundTag compoundTag = stack.getOrCreateTag();
-            CompoundTag compoundTag2;
-            if (compoundTag.contains("BlockStateTag", 10)) {
-                compoundTag2 = compoundTag.getCompound("BlockStateTag");
-            } else {
-                compoundTag2 = new CompoundTag();
-                compoundTag.put("BlockStateTag", compoundTag2);
-            }
-
-            for (Property<?> property : this.properties) {
-                if (blockState.hasProperty(property)) {
-                    compoundTag2.putString(property.getName(), serialize(blockState, property));
+            stack.update(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY, blockItemStateProperties -> {
+                for (Property<?> property : this.properties) {
+                    if (blockState.hasProperty(property)) {
+                        blockItemStateProperties = blockItemStateProperties.with(property, blockState);
+                    }
                 }
-            }
+
+                return blockItemStateProperties;
+            });
         }
 
         return stack;
@@ -88,11 +85,6 @@ public class CopyBlockState extends LootItemConditionalFunction {
 
     public static CopyBlockState.Builder copyState(Block block) {
         return new CopyBlockState.Builder(block);
-    }
-
-    private static <T extends Comparable<T>> String serialize(BlockState blockState, Property<T> property) {
-        T comparable = blockState.getValue(property);
-        return property.getName(comparable);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<CopyBlockState.Builder> {

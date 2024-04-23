@@ -15,8 +15,6 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.WorldDataConfiguration;
 import org.slf4j.Logger;
 
@@ -46,10 +44,9 @@ public class WorldLoader {
             LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess3 = layeredRegistryAccess2.replaceFrom(
                 RegistryLayer.DIMENSIONS, dataLoadOutput.finalDimensions
             );
-            RegistryAccess.Frozen frozen3 = layeredRegistryAccess3.getAccessForLoading(RegistryLayer.RELOADABLE);
             return ReloadableServerResources.loadResources(
                     closeableResourceManager,
-                    frozen3,
+                    layeredRegistryAccess3,
                     worldDataConfiguration.enabledFeatures(),
                     initConfig.commandSelection(),
                     initConfig.functionCompilationLevel(),
@@ -61,9 +58,9 @@ public class WorldLoader {
                         closeableResourceManager.close();
                     }
                 })
-                .thenApplyAsync(resources -> {
-                    resources.updateRegistryTags(frozen3);
-                    return resultFactory.create(closeableResourceManager, resources, layeredRegistryAccess3, dataLoadOutput.cookie);
+                .thenApplyAsync(reloadableServerResources -> {
+                    reloadableServerResources.updateRegistryTags();
+                    return resultFactory.create(closeableResourceManager, reloadableServerResources, layeredRegistryAccess3, dataLoadOutput.cookie);
                 }, gameExecutor);
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(exception);
@@ -103,14 +100,9 @@ public class WorldLoader {
 
     public record PackConfig(PackRepository packRepository, WorldDataConfiguration initialDataConfig, boolean safeMode, boolean initMode) {
         public Pair<WorldDataConfiguration, CloseableResourceManager> createResourceManager() {
-            FeatureFlagSet featureFlagSet = this.initMode ? FeatureFlags.REGISTRY.allFlags() : this.initialDataConfig.enabledFeatures();
             WorldDataConfiguration worldDataConfiguration = MinecraftServer.configurePackRepository(
-                this.packRepository, this.initialDataConfig.dataPacks(), this.safeMode, featureFlagSet
+                this.packRepository, this.initialDataConfig, this.initMode, this.safeMode
             );
-            if (!this.initMode) {
-                worldDataConfiguration = worldDataConfiguration.expandFeatures(this.initialDataConfig.enabledFeatures());
-            }
-
             List<PackResources> list = this.packRepository.openAllSelected();
             CloseableResourceManager closeableResourceManager = new MultiPackResourceManager(PackType.SERVER_DATA, list);
             return Pair.of(worldDataConfiguration, closeableResourceManager);

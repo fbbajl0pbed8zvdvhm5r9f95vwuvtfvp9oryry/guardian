@@ -8,26 +8,26 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 public record BeeDebugPayload(BeeDebugPayload.BeeInfo beeInfo) implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("debug/bee");
+    public static final StreamCodec<FriendlyByteBuf, BeeDebugPayload> STREAM_CODEC = CustomPacketPayload.codec(BeeDebugPayload::write, BeeDebugPayload::new);
+    public static final CustomPacketPayload.Type<BeeDebugPayload> TYPE = CustomPacketPayload.createType("debug/bee");
 
-    public BeeDebugPayload(FriendlyByteBuf buffer) {
+    private BeeDebugPayload(FriendlyByteBuf buffer) {
         this(new BeeDebugPayload.BeeInfo(buffer));
     }
 
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         this.beeInfo.write(buffer);
     }
 
     @Override
-    public ResourceLocation id() {
-        return ID;
+    public CustomPacketPayload.Type<BeeDebugPayload> type() {
+        return TYPE;
     }
 
     public record BeeInfo(
@@ -47,11 +47,11 @@ public record BeeDebugPayload(BeeDebugPayload.BeeInfo beeInfo) implements Custom
                 buffer.readInt(),
                 buffer.readVec3(),
                 buffer.readNullable(Path::createFromStream),
-                buffer.readNullable(FriendlyByteBuf::readBlockPos),
-                buffer.readNullable(FriendlyByteBuf::readBlockPos),
+                buffer.readNullable(BlockPos.STREAM_CODEC),
+                buffer.readNullable(BlockPos.STREAM_CODEC),
                 buffer.readInt(),
                 buffer.readCollection(HashSet::new, FriendlyByteBuf::readUtf),
-                buffer.readList(FriendlyByteBuf::readBlockPos)
+                buffer.readList(BlockPos.STREAM_CODEC)
             );
         }
 
@@ -60,11 +60,11 @@ public record BeeDebugPayload(BeeDebugPayload.BeeInfo beeInfo) implements Custom
             buffer.writeInt(this.id);
             buffer.writeVec3(this.pos);
             buffer.writeNullable(this.path, (friendlyByteBuf, path) -> path.writeToStream(friendlyByteBuf));
-            buffer.writeNullable(this.hivePos, FriendlyByteBuf::writeBlockPos);
-            buffer.writeNullable(this.flowerPos, FriendlyByteBuf::writeBlockPos);
+            buffer.writeNullable(this.hivePos, BlockPos.STREAM_CODEC);
+            buffer.writeNullable(this.flowerPos, BlockPos.STREAM_CODEC);
             buffer.writeInt(this.travelTicks);
             buffer.writeCollection(this.goals, FriendlyByteBuf::writeUtf);
-            buffer.writeCollection(this.blacklistedHives, FriendlyByteBuf::writeBlockPos);
+            buffer.writeCollection(this.blacklistedHives, BlockPos.STREAM_CODEC);
         }
 
         public boolean hasHive(BlockPos pos) {

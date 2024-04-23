@@ -87,5 +87,9 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
     public int right() {
         return this.position.x() + this.width;
     }
+
+    public boolean containsPoint(int x, int y) {
+        return x >= this.left() && x < this.right() && y >= this.top() && y < this.bottom();
+    }
 }
 

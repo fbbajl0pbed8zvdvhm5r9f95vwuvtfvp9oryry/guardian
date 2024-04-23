@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 
 @Environment(EnvType.CLIENT)
-public class SkeletonRenderer extends HumanoidMobRenderer<AbstractSkeleton, SkeletonModel<AbstractSkeleton>> {
+public class SkeletonRenderer<T extends AbstractSkeleton> extends HumanoidMobRenderer<T, SkeletonModel<T>> {
     private static final ResourceLocation SKELETON_LOCATION = new ResourceLocation("textures/entity/skeleton/skeleton.png");
 
     public SkeletonRenderer(EntityRendererProvider.Context context) {
@@ -20,10 +20,16 @@ public class SkeletonRenderer extends HumanoidMobRenderer<AbstractSkeleton, Skel
     public SkeletonRenderer(
         EntityRendererProvider.Context context, ModelLayerLocation skeletonLayer, ModelLayerLocation innerModelLayer, ModelLayerLocation outerModelLayer
     ) {
-        super(context, new SkeletonModel<>(context.bakeLayer(skeletonLayer)), 0.5F);
+        this(context, innerModelLayer, outerModelLayer, new SkeletonModel<>(context.bakeLayer(skeletonLayer)));
+    }
+
+    public SkeletonRenderer(
+        EntityRendererProvider.Context context, ModelLayerLocation skeletonLayer, ModelLayerLocation innerModelLayer, SkeletonModel<T> model
+    ) {
+        super(context, model, 0.5F);
         this.addLayer(
             new HumanoidArmorLayer<>(
-                this, new SkeletonModel(context.bakeLayer(innerModelLayer)), new SkeletonModel(context.bakeLayer(outerModelLayer)), context.getModelManager()
+                this, new SkeletonModel(context.bakeLayer(skeletonLayer)), new SkeletonModel(context.bakeLayer(innerModelLayer)), context.getModelManager()
             )
         );
     }
@@ -31,11 +37,11 @@ public class SkeletonRenderer extends HumanoidMobRenderer<AbstractSkeleton, Skel
     /**
      * Returns the location of an entity's texture.
      */
-    public ResourceLocation getTextureLocation(AbstractSkeleton entity) {
+    public ResourceLocation getTextureLocation(T entity) {
         return SKELETON_LOCATION;
     }
 
-    protected boolean isShaking(AbstractSkeleton entity) {
+    protected boolean isShaking(T entity) {
         return entity.isShaking();
     }
 }

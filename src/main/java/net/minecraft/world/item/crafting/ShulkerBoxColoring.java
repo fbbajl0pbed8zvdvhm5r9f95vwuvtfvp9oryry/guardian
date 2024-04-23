@@ -1,6 +1,6 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -44,12 +44,12 @@ public class ShulkerBoxColoring extends CustomRecipe {
         return i == 1 && j == 1;
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
         ItemStack itemStack = ItemStack.EMPTY;
         DyeItem dyeItem = (DyeItem)Items.WHITE_DYE;
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            ItemStack itemStack2 = container.getItem(i);
+        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
+            ItemStack itemStack2 = craftingContainer.getItem(i);
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
                 if (Block.byItem(item) instanceof ShulkerBoxBlock) {
@@ -60,12 +60,8 @@ public class ShulkerBoxColoring extends CustomRecipe {
             }
         }
 
-        ItemStack itemStack3 = ShulkerBoxBlock.getColoredItemStack(dyeItem.getDyeColor());
-        if (itemStack.hasTag()) {
-            itemStack3.setTag(itemStack.getTag().copy());
-        }
-
-        return itemStack3;
+        Block block = ShulkerBoxBlock.getBlockByColor(dyeItem.getDyeColor());
+        return itemStack.transmuteCopy(block, 1);
     }
 
     /**

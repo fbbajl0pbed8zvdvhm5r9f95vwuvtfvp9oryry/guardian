@@ -12,6 +12,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
@@ -22,6 +23,7 @@ import org.slf4j.Logger;
 public abstract class BuiltInPackSource implements RepositorySource {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String VANILLA_ID = "vanilla";
+    public static final KnownPack CORE_PACK_INFO = KnownPack.vanilla("core");
     private final PackType packType;
     private final VanillaPackResources vanillaPack;
     private final ResourceLocation packDir;
@@ -74,7 +76,6 @@ public abstract class BuiltInPackSource implements RepositorySource {
                 FolderRepositorySource.discoverPacks(
                     directoryPath,
                     this.validator,
-                    true,
                     (path, resources) -> packGetter.accept(pathToId(path), string -> this.createBuiltinPack(string, resources, this.getPackTitle(string)))
                 );
             } catch (IOException iOException) {
@@ -93,12 +94,12 @@ public abstract class BuiltInPackSource implements RepositorySource {
     protected static Pack.ResourcesSupplier fixedResources(final PackResources resources) {
         return new Pack.ResourcesSupplier() {
             @Override
-            public PackResources openPrimary(String id) {
+            public PackResources openPrimary(PackLocationInfo location) {
                 return resources;
             }
 
             @Override
-            public PackResources openFull(String id, Pack.Info info) {
+            public PackResources openFull(PackLocationInfo location, Pack.Metadata metadata) {
                 return resources;
             }
         };

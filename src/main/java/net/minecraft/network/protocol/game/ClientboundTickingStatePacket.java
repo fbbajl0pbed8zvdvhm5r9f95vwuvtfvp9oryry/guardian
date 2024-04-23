@@ -1,11 +1,17 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.TickRateManager;
 
 public record ClientboundTickingStatePacket(float tickRate, boolean isFrozen) implements Packet<ClientGamePacketListener> {
-    public ClientboundTickingStatePacket(FriendlyByteBuf buffer) {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundTickingStatePacket> STREAM_CODEC = Packet.codec(
+        ClientboundTickingStatePacket::write, ClientboundTickingStatePacket::new
+    );
+
+    private ClientboundTickingStatePacket(FriendlyByteBuf buffer) {
         this(buffer.readFloat(), buffer.readBoolean());
     }
 
@@ -13,13 +19,14 @@ public record ClientboundTickingStatePacket(float tickRate, boolean isFrozen) im
         return new ClientboundTickingStatePacket(tickRateManager.tickrate(), tickRateManager.isFrozen());
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeFloat(this.tickRate);
         buffer.writeBoolean(this.isFrozen);
+    }
+
+    @Override
+    public PacketType<ClientboundTickingStatePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_TICKING_STATE;
     }
 
     /**

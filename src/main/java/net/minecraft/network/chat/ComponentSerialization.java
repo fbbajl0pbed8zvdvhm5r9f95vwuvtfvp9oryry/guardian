@@ -1,6 +1,10 @@
 package net.minecraft.network.chat;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -11,23 +15,69 @@ import com.mojang.serialization.MapEncoder;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.network.chat.contents.NbtContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.ScoreContents;
 import net.minecraft.network.chat.contents.SelectorContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.util.StringRepresentable;
 
 public class ComponentSerialization {
-    public static final Codec<Component> CODEC = ExtraCodecs.recursive("Component", ComponentSerialization::createCodec);
-    public static final Codec<Component> FLAT_CODEC = ExtraCodecs.FLAT_JSON
-        .flatXmap(component -> CODEC.parse(JsonOps.INSTANCE, component), component -> CODEC.encodeStart(JsonOps.INSTANCE, component));
+    public static final Codec<Component> CODEC = Codec.recursive("Component", ComponentSerialization::createCodec);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Component> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Component>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Component> TRUSTED_STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistriesTrusted(CODEC);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Component>> TRUSTED_OPTIONAL_STREAM_CODEC = TRUSTED_STREAM_CODEC.apply(
+        ByteBufCodecs::optional
+    );
+    public static final StreamCodec<ByteBuf, Component> TRUSTED_CONTEXT_FREE_STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
+    public static final Codec<Component> FLAT_CODEC = flatCodec(Integer.MAX_VALUE);
+
+    public static Codec<Component> flatCodec(int maxSize) {
+        final Codec<String> codec = Codec.string(0, maxSize);
+        return new Codec<Component>() {
+            @Override
+            public <T> DataResult<Pair<Component, T>> decode(DynamicOps<T> ops, T input) {
+                DynamicOps<JsonElement> dynamicOps = asJsonOps(ops);
+                return codec.decode(ops, input).flatMap(pair -> {
+                    try {
+                        JsonElement jsonElement = JsonParser.parseString(pair.getFirst());
+                        return ComponentSerialization.CODEC.parse(dynamicOps, jsonElement).map(component -> Pair.of(component, (T)pair.getSecond()));
+                    } catch (JsonParseException jsonParseException) {
+                        return DataResult.error(jsonParseException::getMessage);
+                    }
+                });
+            }
+
+            public <T> DataResult<T> encode(Component input, DynamicOps<T> ops, T value) {
+                DynamicOps<JsonElement> dynamicOps = asJsonOps(ops);
+                return ComponentSerialization.CODEC.encodeStart(dynamicOps, input).flatMap(jsonElement -> {
+                    try {
+                        return codec.encodeStart(ops, GsonHelper.toStableString(jsonElement));
+                    } catch (IllegalArgumentException illegalArgumentException) {
+                        return DataResult.error(illegalArgumentException::getMessage);
+                    }
+                });
+            }
+
+            private static <T> DynamicOps<JsonElement> asJsonOps(DynamicOps<T> ops) {
+                return ops instanceof RegistryOps<T> registryOps ? registryOps.withParent(JsonOps.INSTANCE) : JsonOps.INSTANCE;
+            }
+        };
+    }
 
     private static MutableComponent createFromList(List<Component> components) {
         MutableComponent mutableComponent = components.get(0).copy();
@@ -43,10 +93,10 @@ public class ComponentSerialization {
         T[] types, Function<T, MapCodec<? extends E>> codecGetter, Function<E, T> typeGetter, String typeFieldName
     ) {
         MapCodec<E> mapCodec = new ComponentSerialization.FuzzyCodec<>(
-            Stream.<T>of(types).map(codecGetter).toList(), codecElement -> codecGetter.apply(typeGetter.apply(codecElement))
+            Stream.<T>of(types).map(codecGetter).toList(), object -> codecGetter.apply(typeGetter.apply(object))
         );
         Codec<T> codec = StringRepresentable.fromValues((Supplier<T[]>)(() -> types));
-        MapCodec<E> mapCodec2 = codec.dispatchMap(typeFieldName, typeGetter, stringRepresentable -> codecGetter.apply((T)stringRepresentable).codec());
+        MapCodec<E> mapCodec2 = codec.dispatchMap(typeFieldName, typeGetter, codecGetter);
         MapCodec<E> mapCodec3 = new ComponentSerialization.StrictEither<>(typeFieldName, mapCodec2, mapCodec);
         return ExtraCodecs.orCompressed(mapCodec3, mapCodec2);
     }
@@ -59,17 +109,17 @@ public class ComponentSerialization {
         Codec<Component> codec2 = RecordCodecBuilder.create(
             instance -> instance.group(
                     mapCodec.forGetter(Component::getContents),
-                    ExtraCodecs.strictOptionalField(ExtraCodecs.nonEmptyList(codec.listOf()), "extra", List.of()).forGetter(Component::getSiblings),
+                    ExtraCodecs.nonEmptyList(codec.listOf()).optionalFieldOf("extra", List.of()).forGetter(Component::getSiblings),
                     Style.Serializer.MAP_CODEC.forGetter(Component::getStyle)
                 )
                 .apply(instance, MutableComponent::new)
         );
         return Codec.either(Codec.either(Codec.STRING, ExtraCodecs.nonEmptyList(codec.listOf())), codec2)
             .xmap(
-                either -> either.map(eitherx -> eitherx.map(Component::literal, ComponentSerialization::createFromList), content -> (Component)content),
-                content -> {
-                    String string = content.tryCollapseToString();
-                    return string != null ? Either.left(Either.left(string)) : Either.right(content);
+                either -> either.map(eitherx -> eitherx.map(Component::literal, ComponentSerialization::createFromList), component -> (Component)component),
+                component -> {
+                    String string = component.tryCollapseToString();
+                    return string != null ? Either.left(Either.left(string)) : Either.right(component);
                 }
             );
     }

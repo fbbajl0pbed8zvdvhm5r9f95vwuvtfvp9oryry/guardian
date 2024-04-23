@@ -26,37 +26,35 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     ResourceKey<? extends Registry<T>> key();
 
     default Codec<T> byNameCodec() {
-        Codec<T> codec = ResourceLocation.CODEC
-            .flatXmap(
-                path -> Optional.ofNullable(this.get(path))
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + path)),
-                value -> this.getResourceKey((T)value)
-                    .map(ResourceKey::location)
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry element in " + this.key() + ":" + value))
-            );
-        Codec<T> codec2 = ExtraCodecs.idResolverCodec(value -> this.getResourceKey(value).isPresent() ? this.getId(value) : -1, this::byId, -1);
-        return ExtraCodecs.overrideLifecycle(ExtraCodecs.orCompressed(codec, codec2), this::lifecycle, this::lifecycle);
+        return this.referenceHolderWithLifecycle().flatComapMap(Holder.Reference::value, object -> this.safeCastToReference(this.wrapAsHolder((T)object)));
     }
 
     default Codec<Holder<T>> holderByNameCodec() {
-        Codec<Holder<T>> codec = ResourceLocation.CODEC
-            .flatXmap(
-                path -> this.getHolder(ResourceKey.create(this.key(), path))
+        return this.referenceHolderWithLifecycle().flatComapMap(reference -> (Holder<T>)reference, this::safeCastToReference);
+    }
+
+    private Codec<Holder.Reference<T>> referenceHolderWithLifecycle() {
+        Codec<Holder.Reference<T>> codec = ResourceLocation.CODEC
+            .comapFlatMap(
+                resourceLocation -> this.getHolder(resourceLocation)
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + path)),
-                holder -> holder.unwrapKey()
-                    .map(ResourceKey::location)
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry element in " + this.key() + ":" + holder))
+                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + resourceLocation)),
+                reference -> reference.key().location()
             );
-        return ExtraCodecs.overrideLifecycle(codec, holder -> this.lifecycle(holder.value()), holder -> this.lifecycle(holder.value()));
+        return ExtraCodecs.overrideLifecycle(
+            codec, reference -> this.registrationInfo(reference.key()).map(RegistrationInfo::lifecycle).orElse(Lifecycle.experimental())
+        );
+    }
+
+    private DataResult<Holder.Reference<T>> safeCastToReference(Holder<T> value) {
+        return value instanceof Holder.Reference<T> reference
+            ? DataResult.success(reference)
+            : DataResult.error(() -> "Unregistered holder in " + this.key() + ": " + value);
     }
 
     @Override
     default <U> Stream<U> keys(DynamicOps<U> ops) {
-        return this.keySet().stream().map(path -> ops.createString(path.toString()));
+        return this.keySet().stream().map(resourceLocation -> ops.createString(resourceLocation.toString()));
     }
 
     /**
@@ -79,7 +77,7 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     @Nullable
     T get(@Nullable ResourceLocation name);
 
-    Lifecycle lifecycle(T value);
+    Optional<RegistrationInfo> registrationInfo(ResourceKey<T> key);
 
     Lifecycle registryLifecycle();
 
@@ -128,12 +126,12 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     }
 
     static <V, T extends V> T register(Registry<V> registry, ResourceKey<V> key, T value) {
-        ((WritableRegistry)registry).register(key, (V)value, Lifecycle.stable());
+        ((WritableRegistry)registry).register(key, (V)value, RegistrationInfo.BUILT_IN);
         return value;
     }
 
     static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceKey<T> key, T value) {
-        return ((WritableRegistry)registry).register(key, value, Lifecycle.stable());
+        return ((WritableRegistry)registry).register(key, value, RegistrationInfo.BUILT_IN);
     }
 
     static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceLocation name, T value) {
@@ -145,6 +143,8 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     Holder.Reference<T> createIntrusiveHolder(T value);
 
     Optional<Holder.Reference<T>> getHolder(int id);
+
+    Optional<Holder.Reference<T>> getHolder(ResourceLocation location);
 
     Optional<Holder.Reference<T>> getHolder(ResourceKey<T> key);
 
@@ -160,6 +160,10 @@ public interface Registry<T> extends Keyable, IdMap<T> {
 
     default Iterable<Holder<T>> getTagOrEmpty(TagKey<T> key) {
         return DataFixUtils.orElse(this.getTag(key), List.<T>of());
+    }
+
+    default Optional<Holder<T>> getRandomElementOf(TagKey<T> key, RandomSource random) {
+        return this.getTag(key).flatMap(named -> named.getRandomElement(random));
     }
 
     HolderSet.Named<T> getOrCreateTag(TagKey<T> key);
@@ -205,7 +209,7 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     default HolderLookup.RegistryLookup<T> asTagAddingLookup() {
         return new HolderLookup.RegistryLookup.Delegate<T>() {
             @Override
-            protected HolderLookup.RegistryLookup<T> parent() {
+            public HolderLookup.RegistryLookup<T> parent() {
                 return Registry.this.asLookup();
             }
 

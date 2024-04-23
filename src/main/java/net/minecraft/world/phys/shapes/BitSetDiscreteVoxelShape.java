@@ -209,5 +209,17 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
     private void clearZStrip(int zMin, int zMax, int x, int y) {
         this.storage.clear(this.getIndex(x, y, zMin), this.getIndex(x, y, zMax));
     }
+
+    public boolean isInterior(int x, int y, int z) {
+        boolean bl = x > 0 && x < this.xSize - 1 && y > 0 && y < this.ySize - 1 && z > 0 && z < this.zSize - 1;
+        return bl
+            && this.isFull(x, y, z)
+            && this.isFull(x - 1, y, z)
+            && this.isFull(x + 1, y, z)
+            && this.isFull(x, y - 1, z)
+            && this.isFull(x, y + 1, z)
+            && this.isFull(x, y, z - 1)
+            && this.isFull(x, y, z + 1);
+    }
 }
 

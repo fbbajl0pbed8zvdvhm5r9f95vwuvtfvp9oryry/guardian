@@ -1,11 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundUseItemOnPacket> STREAM_CODEC = Packet.codec(
+        ServerboundUseItemOnPacket::write, ServerboundUseItemOnPacket::new
+    );
     private final BlockHitResult blockHit;
     private final InteractionHand hand;
     private final int sequence;
@@ -16,7 +21,7 @@ public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListen
         this.sequence = sequence;
     }
 
-    public ServerboundUseItemOnPacket(FriendlyByteBuf buffer) {
+    private ServerboundUseItemOnPacket(FriendlyByteBuf buffer) {
         this.hand = buffer.readEnum(InteractionHand.class);
         this.blockHit = buffer.readBlockHitResult();
         this.sequence = buffer.readVarInt();
@@ -25,11 +30,15 @@ public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListen
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.hand);
         buffer.writeBlockHitResult(this.blockHit);
         buffer.writeVarInt(this.sequence);
+    }
+
+    @Override
+    public PacketType<ServerboundUseItemOnPacket> type() {
+        return GamePacketTypes.SERVERBOUND_USE_ITEM_ON;
     }
 
     /**

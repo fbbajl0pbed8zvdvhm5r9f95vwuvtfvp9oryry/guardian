@@ -52,7 +52,7 @@ public class DataFetcher {
         private final Consumer<T> output;
         private long lastCheckTime = -1L;
 
-        SubscribedTask(DataFetcher.Task<T> task, Consumer<T> output) {
+        SubscribedTask(final DataFetcher.Task<T> task, final Consumer<T> output) {
             this.task = task;
             this.output = output;
         }
@@ -129,7 +129,7 @@ public class DataFetcher {
         DataFetcher.SuccessfulComputationResult<T> lastResult;
         private long nextUpdate = -1L;
 
-        Task(String id, Callable<T> updater, long period, RepeatedDelayStrategy repeatStrategy) {
+        Task(final String id, final Callable<T> updater, final long period, final RepeatedDelayStrategy repeatStrategy) {
             this.id = id;
             this.updater = updater;
             this.period = period;

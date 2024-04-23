@@ -175,15 +175,15 @@ public class PolarBear extends Animal implements NeutralMob {
 
     protected void playWarningSound() {
         if (this.warningSoundTicks <= 0) {
-            this.playSound(SoundEvents.POLAR_BEAR_WARNING, 1.0F, this.getVoicePitch());
+            this.makeSound(SoundEvents.POLAR_BEAR_WARNING);
             this.warningSoundTicks = 40;
         }
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_STANDING_ID, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_STANDING_ID, false);
     }
 
     /**
@@ -215,13 +215,13 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(Pose pose) {
         if (this.clientSideStandAnimation > 0.0F) {
             float f = this.clientSideStandAnimation / 6.0F;
             float g = 1.0F + f;
-            return super.getDimensions(pose).scale(1.0F, g);
+            return super.getDefaultDimensions(pose).scale(1.0F, g);
         } else {
-            return super.getDimensions(pose);
+            return super.getDefaultDimensions(pose);
         }
     }
 
@@ -254,13 +254,13 @@ public class PolarBear extends Animal implements NeutralMob {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        if (spawnData == null) {
-            spawnData = new AgeableMob.AgeableMobGroupData(1.0F);
+        if (spawnGroupData == null) {
+            spawnGroupData = new AgeableMob.AgeableMobGroupData(1.0F);
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     class PolarBearAttackPlayersGoal extends NearestAttackableTargetGoal<Player> {

@@ -19,6 +19,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -64,13 +65,13 @@ public class ScoreboardCommand {
         (objective, target) -> Component.translatableEscape("commands.scoreboard.players.get.null", objective, target)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("scoreboard")
                 .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("objectives")
-                        .then(Commands.literal("list").executes(context -> listObjectives(context.getSource())))
+                        .then(Commands.literal("list").executes(contextx -> listObjectives((CommandSourceStack)contextx.getSource())))
                         .then(
                             Commands.literal("add")
                                 .then(
@@ -78,21 +79,21 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.argument("criteria", ObjectiveCriteriaArgument.criteria())
                                                 .executes(
-                                                    context -> addObjective(
-                                                        context.getSource(),
-                                                        StringArgumentType.getString(context, "objective"),
-                                                        ObjectiveCriteriaArgument.getCriteria(context, "criteria"),
-                                                        Component.literal(StringArgumentType.getString(context, "objective"))
+                                                    contextx -> addObjective(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        StringArgumentType.getString(contextx, "objective"),
+                                                        ObjectiveCriteriaArgument.getCriteria(contextx, "criteria"),
+                                                        Component.literal(StringArgumentType.getString(contextx, "objective"))
                                                     )
                                                 )
                                                 .then(
-                                                    Commands.argument("displayName", ComponentArgument.textComponent())
+                                                    Commands.argument("displayName", ComponentArgument.textComponent(context))
                                                         .executes(
-                                                            context -> addObjective(
-                                                                context.getSource(),
-                                                                StringArgumentType.getString(context, "objective"),
-                                                                ObjectiveCriteriaArgument.getCriteria(context, "criteria"),
-                                                                ComponentArgument.getComponent(context, "displayName")
+                                                            contextx -> addObjective(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                StringArgumentType.getString(contextx, "objective"),
+                                                                ObjectiveCriteriaArgument.getCriteria(contextx, "criteria"),
+                                                                ComponentArgument.getComponent(contextx, "displayName")
                                                             )
                                                         )
                                                 )
@@ -106,12 +107,12 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.literal("displayname")
                                                 .then(
-                                                    Commands.argument("displayName", ComponentArgument.textComponent())
+                                                    Commands.argument("displayName", ComponentArgument.textComponent(context))
                                                         .executes(
-                                                            context -> setDisplayName(
-                                                                context.getSource(),
-                                                                ObjectiveArgument.getObjective(context, "objective"),
-                                                                ComponentArgument.getComponent(context, "displayName")
+                                                            contextx -> setDisplayName(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                ObjectiveArgument.getObjective(contextx, "objective"),
+                                                                ComponentArgument.getComponent(contextx, "displayName")
                                                             )
                                                         )
                                                 )
@@ -122,16 +123,17 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("value", BoolArgumentType.bool())
                                                         .executes(
-                                                            context -> setDisplayAutoUpdate(
-                                                                context.getSource(),
-                                                                ObjectiveArgument.getObjective(context, "objective"),
-                                                                BoolArgumentType.getBool(context, "value")
+                                                            contextx -> setDisplayAutoUpdate(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                ObjectiveArgument.getObjective(contextx, "objective"),
+                                                                BoolArgumentType.getBool(contextx, "value")
                                                             )
                                                         )
                                                 )
                                         )
                                         .then(
                                             addNumberFormats(
+                                                context,
                                                 Commands.literal("numberformat"),
                                                 (commandContext, numberFormat) -> setObjectiveFormat(
                                                     commandContext.getSource(), ObjectiveArgument.getObjective(commandContext, "objective"), numberFormat
@@ -144,21 +146,29 @@ public class ScoreboardCommand {
                             Commands.literal("remove")
                                 .then(
                                     Commands.argument("objective", ObjectiveArgument.objective())
-                                        .executes(context -> removeObjective(context.getSource(), ObjectiveArgument.getObjective(context, "objective")))
+                                        .executes(
+                                            contextx -> removeObjective(
+                                                (CommandSourceStack)contextx.getSource(), ObjectiveArgument.getObjective(contextx, "objective")
+                                            )
+                                        )
                                 )
                         )
                         .then(
                             Commands.literal("setdisplay")
                                 .then(
                                     Commands.argument("slot", ScoreboardSlotArgument.displaySlot())
-                                        .executes(context -> clearDisplaySlot(context.getSource(), ScoreboardSlotArgument.getDisplaySlot(context, "slot")))
+                                        .executes(
+                                            contextx -> clearDisplaySlot(
+                                                (CommandSourceStack)contextx.getSource(), ScoreboardSlotArgument.getDisplaySlot(contextx, "slot")
+                                            )
+                                        )
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
-                                                    context -> setDisplaySlot(
-                                                        context.getSource(),
-                                                        ScoreboardSlotArgument.getDisplaySlot(context, "slot"),
-                                                        ObjectiveArgument.getObjective(context, "objective")
+                                                    contextx -> setDisplaySlot(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        ScoreboardSlotArgument.getDisplaySlot(contextx, "slot"),
+                                                        ObjectiveArgument.getObjective(contextx, "objective")
                                                     )
                                                 )
                                         )
@@ -169,11 +179,15 @@ public class ScoreboardCommand {
                     Commands.literal("players")
                         .then(
                             Commands.literal("list")
-                                .executes(context -> listTrackedPlayers(context.getSource()))
+                                .executes(contextx -> listTrackedPlayers((CommandSourceStack)contextx.getSource()))
                                 .then(
                                     Commands.argument("target", ScoreHolderArgument.scoreHolder())
                                         .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
-                                        .executes(context -> listTrackedPlayerScores(context.getSource(), ScoreHolderArgument.getName(context, "target")))
+                                        .executes(
+                                            contextx -> listTrackedPlayerScores(
+                                                (CommandSourceStack)contextx.getSource(), ScoreHolderArgument.getName(contextx, "target")
+                                            )
+                                        )
                                 )
                         )
                         .then(
@@ -186,11 +200,11 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("score", IntegerArgumentType.integer())
                                                         .executes(
-                                                            context -> setScore(
-                                                                context.getSource(),
-                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(context, "targets"),
-                                                                ObjectiveArgument.getWritableObjective(context, "objective"),
-                                                                IntegerArgumentType.getInteger(context, "score")
+                                                            contextx -> setScore(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "targets"),
+                                                                ObjectiveArgument.getWritableObjective(contextx, "objective"),
+                                                                IntegerArgumentType.getInteger(contextx, "score")
                                                             )
                                                         )
                                                 )
@@ -205,10 +219,10 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
-                                                    context -> getScore(
-                                                        context.getSource(),
-                                                        ScoreHolderArgument.getName(context, "target"),
-                                                        ObjectiveArgument.getObjective(context, "objective")
+                                                    contextx -> getScore(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        ScoreHolderArgument.getName(contextx, "target"),
+                                                        ObjectiveArgument.getObjective(contextx, "objective")
                                                     )
                                                 )
                                         )
@@ -224,11 +238,11 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("score", IntegerArgumentType.integer(0))
                                                         .executes(
-                                                            context -> addScore(
-                                                                context.getSource(),
-                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(context, "targets"),
-                                                                ObjectiveArgument.getWritableObjective(context, "objective"),
-                                                                IntegerArgumentType.getInteger(context, "score")
+                                                            contextx -> addScore(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "targets"),
+                                                                ObjectiveArgument.getWritableObjective(contextx, "objective"),
+                                                                IntegerArgumentType.getInteger(contextx, "score")
                                                             )
                                                         )
                                                 )
@@ -245,11 +259,11 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("score", IntegerArgumentType.integer(0))
                                                         .executes(
-                                                            context -> removeScore(
-                                                                context.getSource(),
-                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(context, "targets"),
-                                                                ObjectiveArgument.getWritableObjective(context, "objective"),
-                                                                IntegerArgumentType.getInteger(context, "score")
+                                                            contextx -> removeScore(
+                                                                (CommandSourceStack)contextx.getSource(),
+                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "targets"),
+                                                                ObjectiveArgument.getWritableObjective(contextx, "objective"),
+                                                                IntegerArgumentType.getInteger(contextx, "score")
                                                             )
                                                         )
                                                 )
@@ -269,10 +283,10 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
-                                                    context -> resetScore(
-                                                        context.getSource(),
-                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(context, "targets"),
-                                                        ObjectiveArgument.getObjective(context, "objective")
+                                                    contextx -> resetScore(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "targets"),
+                                                        ObjectiveArgument.getObjective(contextx, "objective")
                                                     )
                                                 )
                                         )
@@ -312,7 +326,7 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("objective", ObjectiveArgument.objective())
                                                         .then(
-                                                            Commands.argument("name", ComponentArgument.textComponent())
+                                                            Commands.argument("name", ComponentArgument.textComponent(context))
                                                                 .executes(
                                                                     commandContext -> setScoreDisplay(
                                                                         commandContext.getSource(),
@@ -340,6 +354,7 @@ public class ScoreboardCommand {
                                                 .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
                                                 .then(
                                                     addNumberFormats(
+                                                        context,
                                                         Commands.argument("objective", ObjectiveArgument.objective()),
                                                         (commandContext, numberFormat) -> setScoreNumberFormat(
                                                             commandContext.getSource(),
@@ -387,18 +402,18 @@ public class ScoreboardCommand {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addNumberFormats(
-        ArgumentBuilder<CommandSourceStack, ?> builder, ScoreboardCommand.NumberFormatCommandExecutor commandExecutor
+        CommandBuildContext context, ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, ScoreboardCommand.NumberFormatCommandExecutor executor
     ) {
-        return builder.then(Commands.literal("blank").executes(commandContext -> commandExecutor.run(commandContext, BlankFormat.INSTANCE)))
-            .then(Commands.literal("fixed").then(Commands.argument("contents", ComponentArgument.textComponent()).executes(commandContext -> {
+        return argumentBuilder.then(Commands.literal("blank").executes(commandContext -> executor.run(commandContext, BlankFormat.INSTANCE)))
+            .then(Commands.literal("fixed").then(Commands.argument("contents", ComponentArgument.textComponent(context)).executes(commandContext -> {
                 Component component = ComponentArgument.getComponent(commandContext, "contents");
-                return commandExecutor.run(commandContext, new FixedFormat(component));
+                return executor.run(commandContext, new FixedFormat(component));
             })))
-            .then(Commands.literal("styled").then(Commands.argument("style", StyleArgument.style()).executes(commandContext -> {
+            .then(Commands.literal("styled").then(Commands.argument("style", StyleArgument.style(context)).executes(commandContext -> {
                 Style style = StyleArgument.getStyle(commandContext, "style");
-                return commandExecutor.run(commandContext, new StyledFormat(style));
+                return executor.run(commandContext, new StyledFormat(style));
             })))
-            .executes(commandContext -> commandExecutor.run(commandContext, null));
+            .executes(commandContext -> executor.run(commandContext, null));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> createRenderTypeModify() {

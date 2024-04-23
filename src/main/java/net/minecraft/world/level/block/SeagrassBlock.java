@@ -37,7 +37,7 @@ public class SeagrassBlock extends BushBlock implements BonemealableBlock, Liqui
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
@@ -54,7 +54,7 @@ public class SeagrassBlock extends BushBlock implements BonemealableBlock, Liqui
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         BlockState blockState = super.updateShape(state, facing, facingState, level, currentPos, facingPos);
         if (!blockState.isAir()) {
             level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
@@ -74,7 +74,7 @@ public class SeagrassBlock extends BushBlock implements BonemealableBlock, Liqui
     }
 
     @Override
-    public FluidState getFluidState(BlockState state) {
+    protected FluidState getFluidState(BlockState state) {
         return Fluids.WATER.getSource(false);
     }
 

@@ -4,10 +4,9 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
@@ -39,7 +38,7 @@ public class WorldPresets {
     public static final ResourceKey<WorldPreset> SINGLE_BIOME_SURFACE = register("single_biome_surface");
     public static final ResourceKey<WorldPreset> DEBUG = register("debug_all_block_states");
 
-    public static void bootstrap(BootstapContext<WorldPreset> context) {
+    public static void bootstrap(BootstrapContext<WorldPreset> context) {
         new WorldPresets.Bootstrap(context).bootstrap();
     }
 
@@ -47,8 +46,8 @@ public class WorldPresets {
         return ResourceKey.create(Registries.WORLD_PRESET, new ResourceLocation(name));
     }
 
-    public static Optional<ResourceKey<WorldPreset>> fromSettings(Registry<LevelStem> registry) {
-        return registry.getOptional(LevelStem.OVERWORLD).flatMap(levelStem -> {
+    public static Optional<ResourceKey<WorldPreset>> fromSettings(WorldDimensions worldDimensions) {
+        return worldDimensions.get(LevelStem.OVERWORLD).flatMap(levelStem -> {
             ChunkGenerator chunkGenerator = levelStem.generator();
             if (chunkGenerator instanceof FlatLevelSource) {
                 return Optional.of(FLAT);
@@ -67,7 +66,7 @@ public class WorldPresets {
     }
 
     static class Bootstrap {
-        private final BootstapContext<WorldPreset> context;
+        private final BootstrapContext<WorldPreset> context;
         private final HolderGetter<NoiseGeneratorSettings> noiseSettings;
         private final HolderGetter<Biome> biomes;
         private final HolderGetter<PlacedFeature> placedFeatures;
@@ -77,7 +76,7 @@ public class WorldPresets {
         private final LevelStem netherStem;
         private final LevelStem endStem;
 
-        Bootstrap(BootstapContext<WorldPreset> context) {
+        Bootstrap(BootstrapContext<WorldPreset> context) {
             this.context = context;
             HolderGetter<DimensionType> holderGetter = context.lookup(Registries.DIMENSION_TYPE);
             this.noiseSettings = context.lookup(Registries.NOISE_SETTINGS);

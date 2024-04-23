@@ -85,7 +85,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             StructurePieceType.RUINED_PORTAL, tag, structureTemplateManager, resourceLocation -> makeSettings(structureTemplateManager, tag, resourceLocation)
         );
         this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(tag.getString("VerticalPlacement"));
-        this.properties = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getOrThrow(true, LOGGER::error);
+        this.properties = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getPartialOrThrow();
     }
 
     @Override
@@ -108,7 +108,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             Rotation.valueOf(tag.getString("Rotation")),
             RuinedPortalPiece.VerticalPlacement.byName(tag.getString("VerticalPlacement")),
             blockPos,
-            RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getOrThrow(true, LOGGER::error)
+            RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getPartialOrThrow()
         );
     }
 
@@ -333,7 +333,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         );
         private final String name;
 
-        VerticalPlacement(String name) {
+        VerticalPlacement(final String name) {
             this.name = name;
         }
 

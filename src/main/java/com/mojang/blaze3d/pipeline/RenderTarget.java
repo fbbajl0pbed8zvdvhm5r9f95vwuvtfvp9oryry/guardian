@@ -109,7 +109,7 @@ public abstract class RenderTarget {
                 GlStateManager._texImage2D(3553, 0, 6402, this.width, this.height, 0, 6402, 5126, null);
             }
 
-            this.setFilterMode(9728);
+            this.setFilterMode(9728, true);
             GlStateManager._bindTexture(this.colorTextureId);
             GlStateManager._texParameter(3553, 10242, 33071);
             GlStateManager._texParameter(3553, 10243, 33071);
@@ -129,12 +129,18 @@ public abstract class RenderTarget {
     }
 
     public void setFilterMode(int filterMode) {
+        this.setFilterMode(filterMode, false);
+    }
+
+    private void setFilterMode(int filterMode, boolean force) {
         RenderSystem.assertOnRenderThreadOrInit();
-        this.filterMode = filterMode;
-        GlStateManager._bindTexture(this.colorTextureId);
-        GlStateManager._texParameter(3553, 10241, filterMode);
-        GlStateManager._texParameter(3553, 10240, filterMode);
-        GlStateManager._bindTexture(0);
+        if (force || filterMode != this.filterMode) {
+            this.filterMode = filterMode;
+            GlStateManager._bindTexture(this.colorTextureId);
+            GlStateManager._texParameter(3553, 10241, filterMode);
+            GlStateManager._texParameter(3553, 10240, filterMode);
+            GlStateManager._bindTexture(0);
+        }
     }
 
     public void checkStatus() {

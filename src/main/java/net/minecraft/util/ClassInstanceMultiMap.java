@@ -11,7 +11,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.stream.Collectors;
+import net.minecraft.Util;
 
 public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
     private final Map<Class<?>, List<T>> byClass = Maps.newHashMap();
@@ -61,7 +61,7 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
         }
 
         List<? extends T> list = this.byClass
-            .computeIfAbsent(type, class_ -> this.allInstances.stream().filter(class_::isInstance).collect(Collectors.toList()));
+            .computeIfAbsent(type, class_ -> this.allInstances.stream().filter(class_::isInstance).collect(Util.toMutableList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 

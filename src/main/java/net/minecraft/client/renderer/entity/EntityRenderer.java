@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -73,7 +74,7 @@ public abstract class EntityRenderer<T extends Entity> {
 
     public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (this.shouldShowName(entity)) {
-            this.renderNameTag(entity, entity.getDisplayName(), poseStack, buffer, packedLight);
+            this.renderNameTag(entity, entity.getDisplayName(), poseStack, buffer, packedLight, partialTick);
         }
     }
 
@@ -93,28 +94,36 @@ public abstract class EntityRenderer<T extends Entity> {
         return this.font;
     }
 
-    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float partialTick) {
         double d = this.entityRenderDispatcher.distanceToSqr(entity);
         if (!(d > 4096.0)) {
-            boolean bl = !entity.isDiscrete();
-            float f = entity.getNameTagOffsetY();
-            int i = "deadmau5".equals(displayName.getString()) ? -10 : 0;
-            poseStack.pushPose();
-            poseStack.translate(0.0F, f, 0.0F);
-            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            poseStack.scale(-0.025F, -0.025F, 0.025F);
-            Matrix4f matrix4f = poseStack.last().pose();
-            float g = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
-            int j = (int)(g * 255.0F) << 24;
-            Font font = this.getFont();
-            float h = -font.width(displayName) / 2;
-            font.drawInBatch(displayName, h, i, 553648127, false, matrix4f, buffer, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j, packedLight);
-            if (bl) {
-                font.drawInBatch(displayName, h, i, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
-            }
+            Vec3 vec3 = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getViewYRot(partialTick));
+            if (vec3 != null) {
+                boolean bl = !entity.isDiscrete();
+                int i = "deadmau5".equals(displayName.getString()) ? -10 : 0;
+                poseStack.pushPose();
+                poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
+                poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+                poseStack.scale(-0.025F, -0.025F, 0.025F);
+                Matrix4f matrix4f = poseStack.last().pose();
+                float f = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
+                int j = (int)(f * 255.0F) << 24;
+                Font font = this.getFont();
+                float g = -font.width(displayName) / 2;
+                font.drawInBatch(
+                    displayName, g, i, 553648127, false, matrix4f, buffer, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j, packedLight
+                );
+                if (bl) {
+                    font.drawInBatch(displayName, g, i, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+                }
 
-            poseStack.popPose();
+                poseStack.popPose();
+            }
         }
+    }
+
+    protected float getShadowRadius(T entity) {
+        return this.shadowRadius;
     }
 }
 

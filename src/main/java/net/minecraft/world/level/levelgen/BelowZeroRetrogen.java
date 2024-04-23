@@ -21,8 +21,8 @@ import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 public final class BelowZeroRetrogen {
     private static final BitSet EMPTY = new BitSet(0);
@@ -39,7 +39,7 @@ public final class BelowZeroRetrogen {
     public static final Codec<BelowZeroRetrogen> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 NON_EMPTY_CHUNK_STATUS.fieldOf("target_status").forGetter(BelowZeroRetrogen::targetStatus),
-                BITSET_CODEC.optionalFieldOf("missing_bedrock")
+                BITSET_CODEC.lenientOptionalFieldOf("missing_bedrock")
                     .forGetter(
                         belowZeroRetrogen -> belowZeroRetrogen.missingBedrock.isEmpty() ? Optional.empty() : Optional.of(belowZeroRetrogen.missingBedrock)
                     )
@@ -61,9 +61,9 @@ public final class BelowZeroRetrogen {
     private final ChunkStatus targetStatus;
     private final BitSet missingBedrock;
 
-    private BelowZeroRetrogen(ChunkStatus targetStatus, Optional<BitSet> missingBedrockBits) {
+    private BelowZeroRetrogen(ChunkStatus targetStatus, Optional<BitSet> missingBedrock) {
         this.targetStatus = targetStatus;
-        this.missingBedrock = missingBedrockBits.orElse(EMPTY);
+        this.missingBedrock = missingBedrock.orElse(EMPTY);
     }
 
     @Nullable

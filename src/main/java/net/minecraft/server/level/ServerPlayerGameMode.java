@@ -9,10 +9,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class ServerPlayerGameMode {
@@ -59,6 +58,10 @@ public class ServerPlayerGameMode {
             .getPlayerList()
             .broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE, this.player));
         this.level.updateSleepingPlayerList();
+        if (gameModeForPlayer == GameType.CREATIVE) {
+            this.player.resetCurrentImpulseContext();
+        }
+
         return true;
     }
 
@@ -129,7 +132,7 @@ public class ServerPlayerGameMode {
     }
 
     public void handleBlockBreakAction(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction face, int maxBuildHeight, int sequence) {
-        if (this.player.getEyePosition().distanceToSqr(Vec3.atCenterOf(pos)) > ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) {
+        if (!this.player.canInteractWithBlock(pos, 1.0)) {
             this.debugLogging(pos, false, sequence, "too far");
         } else if (pos.getY() >= maxBuildHeight) {
             this.player.connection.send(new ClientboundBlockUpdatePacket(pos, this.level.getBlockState(pos)));
@@ -288,13 +291,6 @@ public class ServerPlayerGameMode {
             player.setItemInHand(hand, itemStack);
         }
 
-        if (this.isCreative() && itemStack != ItemStack.EMPTY) {
-            itemStack.setCount(i);
-            if (itemStack.isDamageableItem() && itemStack.getDamageValue() != j) {
-                itemStack.setDamageValue(j);
-            }
-        }
-
         if (itemStack.isEmpty()) {
             player.setItemInHand(hand, ItemStack.EMPTY);
         }
@@ -326,10 +322,18 @@ public class ServerPlayerGameMode {
             boolean bl2 = player.isSecondaryUseActive() && bl;
             ItemStack itemStack = stack.copy();
             if (!bl2) {
-                InteractionResult interactionResult = blockState.use(level, player, hand, hitResult);
-                if (interactionResult.consumesAction()) {
+                ItemInteractionResult itemInteractionResult = blockState.useItemOn(player.getItemInHand(hand), level, player, hand, hitResult);
+                if (itemInteractionResult.consumesAction()) {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(player, blockPos, itemStack);
-                    return interactionResult;
+                    return itemInteractionResult.result();
+                }
+
+                if (itemInteractionResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == InteractionHand.MAIN_HAND) {
+                    InteractionResult interactionResult = blockState.useWithoutItem(level, player, hitResult);
+                    if (interactionResult.consumesAction()) {
+                        CriteriaTriggers.DEFAULT_BLOCK_USE.trigger(player, blockPos);
+                        return interactionResult;
+                    }
                 }
             }
 

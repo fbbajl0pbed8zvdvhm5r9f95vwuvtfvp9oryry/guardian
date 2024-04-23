@@ -1,11 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundTeleportEntityPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundTeleportEntityPacket> STREAM_CODEC = Packet.codec(
+        ClientboundTeleportEntityPacket::write, ClientboundTeleportEntityPacket::new
+    );
     private final int id;
     private final double x;
     private final double y;
@@ -25,7 +30,7 @@ public class ClientboundTeleportEntityPacket implements Packet<ClientGamePacketL
         this.onGround = entity.onGround();
     }
 
-    public ClientboundTeleportEntityPacket(FriendlyByteBuf buffer) {
+    private ClientboundTeleportEntityPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readVarInt();
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
@@ -38,8 +43,7 @@ public class ClientboundTeleportEntityPacket implements Packet<ClientGamePacketL
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
@@ -47,6 +51,11 @@ public class ClientboundTeleportEntityPacket implements Packet<ClientGamePacketL
         buffer.writeByte(this.yRot);
         buffer.writeByte(this.xRot);
         buffer.writeBoolean(this.onGround);
+    }
+
+    @Override
+    public PacketType<ClientboundTeleportEntityPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_TELEPORT_ENTITY;
     }
 
     /**

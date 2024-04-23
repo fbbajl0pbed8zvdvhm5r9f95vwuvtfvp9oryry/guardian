@@ -180,11 +180,12 @@ public class ForceLoadCommand {
             }
 
             ChunkPos chunkPos2 = chunkPos;
-            if (r == 0) {
+            int u = r;
+            if (u == 0) {
                 throw (add ? ERROR_ALL_ADDED : ERROR_NONE_REMOVED).create();
             }
 
-            if (r == 1) {
+            if (u == 1) {
                 source.sendSuccess(
                     () -> Component.translatable(
                         "commands.forceload." + (add ? "added" : "removed") + ".single",
@@ -199,7 +200,7 @@ public class ForceLoadCommand {
                 source.sendSuccess(
                     () -> Component.translatable(
                         "commands.forceload." + (add ? "added" : "removed") + ".multiple",
-                        Component.translationArg(chunkPos2),
+                        u,
                         Component.translationArg(resourceKey.location()),
                         Component.translationArg(chunkPos3),
                         Component.translationArg(chunkPos4)
@@ -208,7 +209,7 @@ public class ForceLoadCommand {
                 );
             }
 
-            return r;
+            return u;
         } else {
             throw BlockPosArgument.ERROR_OUT_OF_WORLD.create();
         }

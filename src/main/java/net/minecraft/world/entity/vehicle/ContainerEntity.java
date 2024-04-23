@@ -2,8 +2,11 @@ package net.minecraft.world.entity.vehicle;
 
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -26,15 +29,18 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public interface ContainerEntity extends Container, MenuProvider {
     Vec3 position();
 
-    @Nullable
-    ResourceLocation getLootTable();
+    AABB getBoundingBox();
 
-    void setLootTable(@Nullable ResourceLocation lootTable);
+    @Nullable
+    ResourceKey<LootTable> getLootTable();
+
+    void setLootTable(@Nullable ResourceKey<LootTable> lootTable);
 
     long getLootTableSeed();
 
@@ -53,24 +59,24 @@ public interface ContainerEntity extends Container, MenuProvider {
         return this.isChestVehicleEmpty();
     }
 
-    default void addChestVehicleSaveData(CompoundTag tag) {
+    default void addChestVehicleSaveData(CompoundTag tag, HolderLookup.Provider levelRegistry) {
         if (this.getLootTable() != null) {
-            tag.putString("LootTable", this.getLootTable().toString());
+            tag.putString("LootTable", this.getLootTable().location().toString());
             if (this.getLootTableSeed() != 0L) {
                 tag.putLong("LootTableSeed", this.getLootTableSeed());
             }
         } else {
-            ContainerHelper.saveAllItems(tag, this.getItemStacks());
+            ContainerHelper.saveAllItems(tag, this.getItemStacks(), levelRegistry);
         }
     }
 
-    default void readChestVehicleSaveData(CompoundTag tag) {
+    default void readChestVehicleSaveData(CompoundTag tag, HolderLookup.Provider levelRegistry) {
         this.clearItemStacks();
         if (tag.contains("LootTable", 8)) {
-            this.setLootTable(new ResourceLocation(tag.getString("LootTable")));
+            this.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(tag.getString("LootTable"))));
             this.setLootTableSeed(tag.getLong("LootTableSeed"));
         } else {
-            ContainerHelper.loadAllItems(tag, this.getItemStacks());
+            ContainerHelper.loadAllItems(tag, this.getItemStacks(), levelRegistry);
         }
     }
 
@@ -94,7 +100,7 @@ public interface ContainerEntity extends Container, MenuProvider {
     default void unpackChestVehicleLootTable(@Nullable Player player) {
         MinecraftServer minecraftServer = this.level().getServer();
         if (this.getLootTable() != null && minecraftServer != null) {
-            LootTable lootTable = minecraftServer.getLootData().getLootTable(this.getLootTable());
+            LootTable lootTable = minecraftServer.reloadableRegistries().getLootTable(this.getLootTable());
             if (player != null) {
                 CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, this.getLootTable());
             }
@@ -148,9 +154,7 @@ public interface ContainerEntity extends Container, MenuProvider {
     default void setChestVehicleItem(int slot, ItemStack stack) {
         this.unpackChestVehicleLootTable(null);
         this.getItemStacks().set(slot, stack);
-        if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {
-            stack.setCount(this.getMaxStackSize());
-        }
+        stack.limitSize(this.getMaxStackSize(stack));
     }
 
     default SlotAccess getChestVehicleSlot(final int index) {
@@ -169,7 +173,7 @@ public interface ContainerEntity extends Container, MenuProvider {
     }
 
     default boolean isChestVehicleStillValid(Player player) {
-        return !this.isRemoved() && this.position().closerThan(player.position(), 8.0);
+        return !this.isRemoved() && player.canInteractWithEntity(this.getBoundingBox(), 4.0);
     }
 }
 

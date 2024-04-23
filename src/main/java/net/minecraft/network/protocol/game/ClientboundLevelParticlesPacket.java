@@ -1,12 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundLevelParticlesPacket> STREAM_CODEC = Packet.codec(
+        ClientboundLevelParticlesPacket::write, ClientboundLevelParticlesPacket::new
+    );
     private final double x;
     private final double y;
     private final double z;
@@ -33,8 +37,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
         this.count = count;
     }
 
-    public ClientboundLevelParticlesPacket(FriendlyByteBuf buffer) {
-        ParticleType<?> particleType = buffer.readById(BuiltInRegistries.PARTICLE_TYPE);
+    private ClientboundLevelParticlesPacket(RegistryFriendlyByteBuf buffer) {
         this.overrideLimiter = buffer.readBoolean();
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
@@ -44,19 +47,10 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
         this.zDist = buffer.readFloat();
         this.maxSpeed = buffer.readFloat();
         this.count = buffer.readInt();
-        this.particle = this.readParticle(buffer, (ParticleType<ParticleOptions>)particleType);
+        this.particle = ParticleTypes.STREAM_CODEC.decode(buffer);
     }
 
-    private <T extends ParticleOptions> T readParticle(FriendlyByteBuf buffer, ParticleType<T> particleType) {
-        return particleType.getDeserializer().fromNetwork(particleType, buffer);
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeId(BuiltInRegistries.PARTICLE_TYPE, this.particle.getType());
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeBoolean(this.overrideLimiter);
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
@@ -66,7 +60,19 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
         buffer.writeFloat(this.zDist);
         buffer.writeFloat(this.maxSpeed);
         buffer.writeInt(this.count);
-        this.particle.writeToNetwork(buffer);
+        ParticleTypes.STREAM_CODEC.encode(buffer, this.particle);
+    }
+
+    @Override
+    public PacketType<ClientboundLevelParticlesPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_LEVEL_PARTICLES;
+    }
+
+    /**
+     * Passes this Packet on to the NetHandler for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleParticleEvent(this);
     }
 
     public boolean isOverrideLimiter() {
@@ -131,13 +137,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
 
     public ParticleOptions getParticle() {
         return this.particle;
-    }
-
-    /**
-     * Passes this Packet on to the NetHandler for processing.
-     */
-    public void handle(ClientGamePacketListener handler) {
-        handler.handleParticleEvent(this);
     }
 }
 

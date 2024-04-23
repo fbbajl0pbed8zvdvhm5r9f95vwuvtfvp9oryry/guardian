@@ -2,6 +2,7 @@ package net.minecraft.world.item.enchantment;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -10,32 +11,70 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobType;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-public abstract class Enchantment {
-    /**
-     * The valid equipment slots for the enchantment.
-     */
-    private final EquipmentSlot[] slots;
-    /**
-     * The rarity of the enchantment.
-     */
-    private final Enchantment.Rarity rarity;
-    /**
-     * The category of the enchantment. This often controls which items the enchantment can be applied to and which creative tabs the enchantment will be displayed under.
-     */
-    public final EnchantmentCategory category;
+public class Enchantment implements FeatureElement {
+    private final Enchantment.EnchantmentDefinition definition;
     /**
      * The descriptionId for the enchantment. Commonly used to create localization keys.
      */
     @Nullable
     protected String descriptionId;
     private final Holder.Reference<Enchantment> builtInRegistryHolder = BuiltInRegistries.ENCHANTMENT.createIntrusiveHolder(this);
+
+    public static Enchantment.Cost constantCost(int cost) {
+        return new Enchantment.Cost(cost, 0);
+    }
+
+    public static Enchantment.Cost dynamicCost(int base, int perLevel) {
+        return new Enchantment.Cost(base, perLevel);
+    }
+
+    public static Enchantment.EnchantmentDefinition definition(
+        TagKey<Item> supportedItems,
+        TagKey<Item> primaryItems,
+        int weight,
+        int maxLevel,
+        Enchantment.Cost minCost,
+        Enchantment.Cost maxCost,
+        int anvilCost,
+        EquipmentSlot... slots
+    ) {
+        return new Enchantment.EnchantmentDefinition(
+            supportedItems, Optional.of(primaryItems), weight, maxLevel, minCost, maxCost, anvilCost, FeatureFlags.DEFAULT_FLAGS, slots
+        );
+    }
+
+    public static Enchantment.EnchantmentDefinition definition(
+        TagKey<Item> supportedItems, int weight, int maxLevel, Enchantment.Cost minCost, Enchantment.Cost maxCost, int anvilCost, EquipmentSlot... slots
+    ) {
+        return new Enchantment.EnchantmentDefinition(
+            supportedItems, Optional.empty(), weight, maxLevel, minCost, maxCost, anvilCost, FeatureFlags.DEFAULT_FLAGS, slots
+        );
+    }
+
+    public static Enchantment.EnchantmentDefinition definition(
+        TagKey<Item> supportedItems,
+        int weight,
+        int maxLevel,
+        Enchantment.Cost minCost,
+        Enchantment.Cost maxCost,
+        int anvilCost,
+        FeatureFlagSet requiredFeatures,
+        EquipmentSlot... slots
+    ) {
+        return new Enchantment.EnchantmentDefinition(supportedItems, Optional.empty(), weight, maxLevel, minCost, maxCost, anvilCost, requiredFeatures, slots);
+    }
 
     /**
      * Gets an {@code Enchantment} from the registry using its internal numeric Id.
@@ -47,10 +86,8 @@ public abstract class Enchantment {
         return BuiltInRegistries.ENCHANTMENT.byId(id);
     }
 
-    protected Enchantment(Enchantment.Rarity rarity, EnchantmentCategory category, EquipmentSlot[] applicableSlots) {
-        this.rarity = rarity;
-        this.category = category;
-        this.slots = applicableSlots;
+    public Enchantment(Enchantment.EnchantmentDefinition definition) {
+        this.definition = definition;
     }
 
     /**
@@ -61,7 +98,7 @@ public abstract class Enchantment {
     public Map<EquipmentSlot, ItemStack> getSlotItems(LivingEntity entity) {
         Map<EquipmentSlot, ItemStack> map = Maps.newEnumMap(EquipmentSlot.class);
 
-        for (EquipmentSlot equipmentSlot : this.slots) {
+        for (EquipmentSlot equipmentSlot : this.definition.slots()) {
             ItemStack itemStack = entity.getItemBySlot(equipmentSlot);
             if (!itemStack.isEmpty()) {
                 map.put(equipmentSlot, itemStack);
@@ -71,36 +108,45 @@ public abstract class Enchantment {
         return map;
     }
 
-    /**
-     * Gets the rarity of the enchantment. This determines how rare the enchantment will be in enchantment pools such as the enchanting table and loot tables.
-     */
-    public Enchantment.Rarity getRarity() {
-        return this.rarity;
+    public final TagKey<Item> getSupportedItems() {
+        return this.definition.supportedItems();
+    }
+
+    public final boolean isPrimaryItem(ItemStack stack) {
+        return this.definition.primaryItems.isEmpty() || stack.is(this.definition.primaryItems.get());
+    }
+
+    public final int getWeight() {
+        return this.definition.weight();
+    }
+
+    public final int getAnvilCost() {
+        return this.definition.anvilCost();
     }
 
     /**
      * Gets the minimum level of the enchantment under normal circumstances such as the enchanting table. This limit is not strictly enforced and may be ignored through custom item NBT or other customizations.
      */
-    public int getMinLevel() {
+    public final int getMinLevel() {
         return 1;
     }
 
     /**
      * Gets the maximum level of the enchantment under normal circumstances such as the enchanting table. This limit is not strictly enforced and may be ignored through custom item NBT or other customizations.
      */
-    public int getMaxLevel() {
-        return 1;
+    public final int getMaxLevel() {
+        return this.definition.maxLevel();
     }
 
     /**
      * Returns the minimal value of enchantability needed on the enchantment level passed.
      */
-    public int getMinCost(int level) {
-        return 1 + level * 10;
+    public final int getMinCost(int level) {
+        return this.definition.minCost().calculate(level);
     }
 
-    public int getMaxCost(int level) {
-        return this.getMinCost(level) + 5;
+    public final int getMaxCost(int level) {
+        return this.definition.maxCost().calculate(level);
     }
 
     /**
@@ -113,12 +159,7 @@ public abstract class Enchantment {
         return 0;
     }
 
-    /**
-     * Calculates the amount of additional damage to deal when attacking with an item with the enchantment.
-     * 
-     * @param level The level of the enchantment being used.
-     */
-    public float getDamageBonus(int level, MobType type) {
+    public float getDamageBonus(int level, @Nullable EntityType<?> creatureType) {
         return 0.0F;
     }
 
@@ -187,7 +228,7 @@ public abstract class Enchantment {
      * @param stack The ItemStack to test.
      */
     public boolean canEnchant(ItemStack stack) {
-        return this.category.canEnchant(stack.getItem());
+        return stack.getItem().builtInRegistryHolder().is(this.definition.supportedItems());
     }
 
     /**
@@ -208,6 +249,9 @@ public abstract class Enchantment {
      * @param level The level of the enchantment.
      */
     public void doPostHurt(LivingEntity target, Entity attacker, int level) {
+    }
+
+    public void doPostItemStackHurt(LivingEntity attacker, Entity target, int level) {
     }
 
     /**
@@ -247,24 +291,28 @@ public abstract class Enchantment {
         return this.builtInRegistryHolder;
     }
 
-    public enum Rarity {
-        COMMON(10),
-        UNCOMMON(5),
-        RARE(2),
-        VERY_RARE(1);
+    @Override
+    public FeatureFlagSet requiredFeatures() {
+        return this.definition.requiredFeatures();
+    }
 
-        private final int weight;
-
-        Rarity(int weight) {
-            this.weight = weight;
+    public record Cost(int base, int perLevel) {
+        public int calculate(int level) {
+            return this.base + this.perLevel * (level - 1);
         }
+    }
 
-        /**
-         * Retrieves the weight of Rarity.
-         */
-        public int getWeight() {
-            return this.weight;
-        }
+    public record EnchantmentDefinition(
+        TagKey<Item> supportedItems,
+        Optional<TagKey<Item>> primaryItems,
+        int weight,
+        int maxLevel,
+        Enchantment.Cost minCost,
+        Enchantment.Cost maxCost,
+        int anvilCost,
+        FeatureFlagSet requiredFeatures,
+        EquipmentSlot[] slots
+    ) {
     }
 }
 

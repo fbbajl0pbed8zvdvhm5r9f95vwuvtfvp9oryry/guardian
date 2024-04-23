@@ -3,6 +3,7 @@ package net.minecraft.world.level.chunk;
 import com.google.common.base.Suppliers;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -55,6 +56,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
@@ -96,13 +98,17 @@ public abstract class ChunkGenerator {
         );
     }
 
-    protected abstract Codec<? extends ChunkGenerator> codec();
+    public void validate() {
+        this.featuresPerStep.get();
+    }
+
+    protected abstract MapCodec<? extends ChunkGenerator> codec();
 
     public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> structureSetLookup, RandomState randomState, long seed) {
         return ChunkGeneratorStructureState.createForNormal(randomState, seed, this.biomeSource, structureSetLookup);
     }
 
-    public Optional<ResourceKey<Codec<? extends ChunkGenerator>>> getTypeNameForDataFixer() {
+    public Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> getTypeNameForDataFixer() {
         return BuiltInRegistries.CHUNK_GENERATOR.getResourceKey(this.codec());
     }
 
@@ -287,7 +293,7 @@ public abstract class ChunkGenerator {
         ChunkPos chunkPos
     ) {
         for (Holder<Structure> holder : structureHoldersSet) {
-            StructureCheckResult structureCheckResult = structureManager.checkStructurePresence(chunkPos, holder.value(), skipKnownStructures);
+            StructureCheckResult structureCheckResult = structureManager.checkStructurePresence(chunkPos, holder.value(), placement, skipKnownStructures);
             if (structureCheckResult != StructureCheckResult.START_NOT_PRESENT) {
                 if (!skipKnownStructures && structureCheckResult == StructureCheckResult.START_PRESENT) {
                     return Pair.of(placement.getLocatePos(chunkPos), holder);
@@ -403,7 +409,7 @@ public abstract class ChunkGenerator {
                 level.setCurrentlyGenerating(null);
             } catch (Exception exception3) {
                 CrashReport crashReport3 = CrashReport.forThrowable(exception3, "Biome decoration");
-                crashReport3.addCategory("Generation").setDetail("CenterX", chunkPos.x).setDetail("CenterZ", chunkPos.z).setDetail("Seed", l);
+                crashReport3.addCategory("Generation").setDetail("CenterX", chunkPos.x).setDetail("CenterZ", chunkPos.z).setDetail("Decoration Seed", l);
                 throw new ReportedException(crashReport3);
             }
         }

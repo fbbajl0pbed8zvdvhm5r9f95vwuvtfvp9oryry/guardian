@@ -1,10 +1,10 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 
 public class TippedArrowRecipe extends CustomRecipe {
@@ -40,15 +40,14 @@ public class TippedArrowRecipe extends CustomRecipe {
         }
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
-        ItemStack itemStack = container.getItem(1 + container.getWidth());
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+        ItemStack itemStack = craftingContainer.getItem(1 + craftingContainer.getWidth());
         if (!itemStack.is(Items.LINGERING_POTION)) {
             return ItemStack.EMPTY;
         }
 
         ItemStack itemStack2 = new ItemStack(Items.TIPPED_ARROW, 8);
-        PotionUtils.setPotion(itemStack2, PotionUtils.getPotion(itemStack));
-        PotionUtils.setCustomEffects(itemStack2, PotionUtils.getCustomEffects(itemStack));
+        itemStack2.set(DataComponents.POTION_CONTENTS, itemStack.get(DataComponents.POTION_CONTENTS));
         return itemStack2;
     }
 

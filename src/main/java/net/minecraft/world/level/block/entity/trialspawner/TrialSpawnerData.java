@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -16,30 +17,47 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SpawnData;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 public class TrialSpawnerData {
     public static final String TAG_SPAWN_DATA = "spawn_data";
     private static final String TAG_NEXT_MOB_SPAWNS_AT = "next_mob_spawns_at";
+    private static final int DELAY_BETWEEN_PLAYER_SCANS = 20;
+    private static final int TRIAL_OMEN_PER_BAD_OMEN_LEVEL = 18000;
     public static MapCodec<TrialSpawnerData> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                UUIDUtil.CODEC_SET.optionalFieldOf("registered_players", Sets.newHashSet()).forGetter(trialSpawnerData -> trialSpawnerData.detectedPlayers),
-                UUIDUtil.CODEC_SET.optionalFieldOf("current_mobs", Sets.newHashSet()).forGetter(trialSpawnerData -> trialSpawnerData.currentMobs),
-                Codec.LONG.optionalFieldOf("cooldown_ends_at", 0L).forGetter(trialSpawnerData -> trialSpawnerData.cooldownEndsAt),
-                Codec.LONG.optionalFieldOf("next_mob_spawns_at", 0L).forGetter(trialSpawnerData -> trialSpawnerData.nextMobSpawnsAt),
-                Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("total_mobs_spawned", 0).forGetter(trialSpawnerData -> trialSpawnerData.totalMobsSpawned),
-                SpawnData.CODEC.optionalFieldOf("spawn_data").forGetter(trialSpawnerData -> trialSpawnerData.nextSpawnData),
-                ResourceLocation.CODEC.optionalFieldOf("ejecting_loot_table").forGetter(trialSpawnerData -> trialSpawnerData.ejectingLootTable)
+                UUIDUtil.CODEC_SET
+                    .lenientOptionalFieldOf("registered_players", Sets.newHashSet())
+                    .forGetter(trialSpawnerData -> trialSpawnerData.detectedPlayers),
+                UUIDUtil.CODEC_SET.lenientOptionalFieldOf("current_mobs", Sets.newHashSet()).forGetter(trialSpawnerData -> trialSpawnerData.currentMobs),
+                Codec.LONG.lenientOptionalFieldOf("cooldown_ends_at", 0L).forGetter(trialSpawnerData -> trialSpawnerData.cooldownEndsAt),
+                Codec.LONG.lenientOptionalFieldOf("next_mob_spawns_at", 0L).forGetter(trialSpawnerData -> trialSpawnerData.nextMobSpawnsAt),
+                Codec.intRange(0, Integer.MAX_VALUE)
+                    .lenientOptionalFieldOf("total_mobs_spawned", 0)
+                    .forGetter(trialSpawnerData -> trialSpawnerData.totalMobsSpawned),
+                SpawnData.CODEC.lenientOptionalFieldOf("spawn_data").forGetter(trialSpawnerData -> trialSpawnerData.nextSpawnData),
+                ResourceKey.codec(Registries.LOOT_TABLE)
+                    .lenientOptionalFieldOf("ejecting_loot_table")
+                    .forGetter(trialSpawnerData -> trialSpawnerData.ejectingLootTable)
             )
             .apply(instance, TrialSpawnerData::new)
     );
@@ -49,10 +67,11 @@ public class TrialSpawnerData {
     protected long nextMobSpawnsAt;
     protected int totalMobsSpawned;
     protected Optional<SpawnData> nextSpawnData;
-    protected Optional<ResourceLocation> ejectingLootTable;
-    protected SimpleWeightedRandomList<SpawnData> spawnPotentials;
+    protected Optional<ResourceKey<LootTable>> ejectingLootTable;
     @Nullable
     protected Entity displayEntity;
+    @Nullable
+    private SimpleWeightedRandomList<ItemStack> dispensing;
     protected double spin;
     protected double oSpin;
 
@@ -67,7 +86,7 @@ public class TrialSpawnerData {
         long nextMobSpawnsAt,
         int totalMobsSpawned,
         Optional<SpawnData> nextSpawnData,
-        Optional<ResourceLocation> ejectingLootTable
+        Optional<ResourceKey<LootTable>> ejectingLootTable
     ) {
         this.detectedPlayers.addAll(detectedPlayers);
         this.currentMobs.addAll(currentMobs);
@@ -78,15 +97,6 @@ public class TrialSpawnerData {
         this.ejectingLootTable = ejectingLootTable;
     }
 
-    public void setSpawnPotentialsFromConfig(TrialSpawnerConfig config) {
-        SimpleWeightedRandomList<SpawnData> simpleWeightedRandomList = config.spawnPotentialsDefinition();
-        if (simpleWeightedRandomList.isEmpty()) {
-            this.spawnPotentials = SimpleWeightedRandomList.single(this.nextSpawnData.orElseGet(SpawnData::new));
-        } else {
-            this.spawnPotentials = simpleWeightedRandomList;
-        }
-    }
-
     public void reset() {
         this.detectedPlayers.clear();
         this.totalMobsSpawned = 0;
@@ -95,9 +105,9 @@ public class TrialSpawnerData {
         this.currentMobs.clear();
     }
 
-    public boolean hasMobToSpawn() {
-        boolean bl = this.nextSpawnData.isPresent() && this.nextSpawnData.get().getEntityToSpawn().contains("id", 8);
-        return bl || !this.spawnPotentials.isEmpty();
+    public boolean hasMobToSpawn(TrialSpawner trialSpawner, RandomSource random) {
+        boolean bl = this.getOrCreateNextSpawnData(trialSpawner, random).getEntityToSpawn().contains("id", 8);
+        return bl || !trialSpawner.getConfig().spawnPotentialsDefinition().isEmpty();
     }
 
     public boolean hasFinishedSpawningAllMobs(TrialSpawnerConfig config, int players) {
@@ -120,23 +130,81 @@ public class TrialSpawnerData {
         return Math.max(0, this.detectedPlayers.size() - 1);
     }
 
-    public void tryDetectPlayers(ServerLevel level, BlockPos pos, PlayerDetector platerDetector, int players) {
-        List<UUID> list = platerDetector.detect(level, pos, players);
-        boolean bl = this.detectedPlayers.addAll(list);
-        if (bl) {
-            this.nextMobSpawnsAt = Math.max(level.getGameTime() + 40L, this.nextMobSpawnsAt);
-            level.levelEvent(3013, pos, this.detectedPlayers.size());
+    public void tryDetectPlayers(ServerLevel level, BlockPos pos, TrialSpawner spawner) {
+        boolean bl = (pos.asLong() + level.getGameTime()) % 20L != 0L;
+        if (!bl) {
+            if (!spawner.getState().equals(TrialSpawnerState.COOLDOWN) || !spawner.isOminous()) {
+                List<UUID> list = spawner.getPlayerDetector().detect(level, spawner.getEntitySelector(), pos, spawner.getRequiredPlayerRange(), true);
+                Player player = null;
+
+                for (UUID uUID : list) {
+                    Player player2 = level.getPlayerByUUID(uUID);
+                    if (player2 != null) {
+                        if (player2.hasEffect(MobEffects.BAD_OMEN)) {
+                            this.transformBadOmenIntoTrialOmen(player2, player2.getEffect(MobEffects.BAD_OMEN));
+                            player = player2;
+                        } else if (player2.hasEffect(MobEffects.TRIAL_OMEN)) {
+                            player = player2;
+                        }
+                    }
+                }
+
+                boolean bl2 = !spawner.isOminous() && player != null;
+                if (!spawner.getState().equals(TrialSpawnerState.COOLDOWN) || bl2) {
+                    if (bl2) {
+                        level.levelEvent(3020, BlockPos.containing(player.getEyePosition()), 0);
+                        spawner.applyOminous(level, pos);
+                    }
+
+                    boolean bl3 = spawner.getData().detectedPlayers.isEmpty();
+                    List<UUID> list2 = bl3
+                        ? list
+                        : spawner.getPlayerDetector().detect(level, spawner.getEntitySelector(), pos, spawner.getRequiredPlayerRange(), false);
+                    if (this.detectedPlayers.addAll(list2)) {
+                        this.nextMobSpawnsAt = Math.max(level.getGameTime() + 40L, this.nextMobSpawnsAt);
+                        if (!bl2) {
+                            int i = spawner.isOminous() ? 3019 : 3013;
+                            level.levelEvent(i, pos, this.detectedPlayers.size());
+                        }
+                    }
+                }
+            }
         }
     }
 
-    public boolean isReadyToOpenShutter(ServerLevel level, TrialSpawnerConfig config, float delay) {
-        long l = this.cooldownEndsAt - config.targetCooldownLength();
+    public void resetAfterBecomingOminous(TrialSpawner spawner, ServerLevel level) {
+        this.currentMobs.stream().map(level::getEntity).forEach(mob -> {
+            if (mob != null) {
+                level.levelEvent(3012, mob.blockPosition(), TrialSpawner.FlameParticle.NORMAL.encode());
+                mob.remove(Entity.RemovalReason.DISCARDED);
+            }
+        });
+        if (!spawner.getOminousConfig().spawnPotentialsDefinition().isEmpty()) {
+            this.nextSpawnData = Optional.empty();
+        }
+
+        this.totalMobsSpawned = 0;
+        this.currentMobs.clear();
+        this.nextMobSpawnsAt = level.getGameTime() + spawner.getOminousConfig().ticksBetweenSpawn();
+        spawner.markUpdated();
+        this.cooldownEndsAt = level.getGameTime() + spawner.getOminousConfig().ticksBetweenItemSpawners();
+    }
+
+    private void transformBadOmenIntoTrialOmen(Player player, MobEffectInstance effectInstance) {
+        int i = effectInstance.getAmplifier() + 1;
+        int j = 18000 * i;
+        player.removeEffect(MobEffects.BAD_OMEN);
+        player.addEffect(new MobEffectInstance(MobEffects.TRIAL_OMEN, j, 0));
+    }
+
+    public boolean isReadyToOpenShutter(ServerLevel level, float delay, int targetCooldownLength) {
+        long l = this.cooldownEndsAt - targetCooldownLength;
         return (float)level.getGameTime() >= (float)l + delay;
     }
 
-    public boolean isReadyToEjectItems(ServerLevel level, TrialSpawnerConfig config, float timeBetweenEjections) {
-        long l = this.cooldownEndsAt - config.targetCooldownLength();
-        return (float)(level.getGameTime() - l) % timeBetweenEjections == 0.0F;
+    public boolean isReadyToEjectItems(ServerLevel level, float delay, int targetCooldownLength) {
+        long l = this.cooldownEndsAt - targetCooldownLength;
+        return (float)(level.getGameTime() - l) % delay == 0.0F;
     }
 
     public boolean isCooldownFinished(ServerLevel level) {
@@ -152,7 +220,11 @@ public class TrialSpawnerData {
             return this.nextSpawnData.get();
         }
 
-        this.nextSpawnData = Optional.of(this.spawnPotentials.getRandom(random).map(WeightedEntry.Wrapper::getData).orElseGet(SpawnData::new));
+        SimpleWeightedRandomList<SpawnData> simpleWeightedRandomList = spawner.getConfig().spawnPotentialsDefinition();
+        Optional<SpawnData> optional = simpleWeightedRandomList.isEmpty()
+            ? this.nextSpawnData
+            : simpleWeightedRandomList.getRandom(random).map(WeightedEntry.Wrapper::data);
+        this.nextSpawnData = Optional.of(optional.orElseGet(SpawnData::new));
         spawner.markUpdated();
         return this.nextSpawnData.get();
     }
@@ -195,6 +267,34 @@ public class TrialSpawnerData {
 
     public double getOSpin() {
         return this.oSpin;
+    }
+
+    SimpleWeightedRandomList<ItemStack> getDispensingItems(ServerLevel level, TrialSpawnerConfig config, BlockPos pos) {
+        if (this.dispensing != null) {
+            return this.dispensing;
+        }
+
+        LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(config.itemsToDropWhenOminous());
+        LootParams lootParams = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
+        long l = lowResolutionPosition(level, pos);
+        ObjectArrayList<ItemStack> objectArrayList = lootTable.getRandomItems(lootParams, l);
+        if (objectArrayList.isEmpty()) {
+            return SimpleWeightedRandomList.empty();
+        }
+
+        SimpleWeightedRandomList.Builder<ItemStack> builder = new SimpleWeightedRandomList.Builder<>();
+
+        for (ItemStack itemStack : objectArrayList) {
+            builder.add(itemStack.copyWithCount(1), itemStack.getCount());
+        }
+
+        this.dispensing = builder.build();
+        return this.dispensing;
+    }
+
+    private static long lowResolutionPosition(ServerLevel level, BlockPos pos) {
+        BlockPos blockPos = new BlockPos(Mth.floor(pos.getX() / 30.0F), Mth.floor(pos.getY() / 20.0F), Mth.floor(pos.getZ() / 30.0F));
+        return level.getSeed() + blockPos.asLong();
     }
 }
 

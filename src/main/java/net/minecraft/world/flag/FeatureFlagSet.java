@@ -55,12 +55,20 @@ public final class FeatureFlagSet {
         return this.universe != flag.universe ? false : (this.mask & flag.mask) != 0L;
     }
 
+    public boolean isEmpty() {
+        return this.equals(EMPTY);
+    }
+
     public boolean isSubsetOf(FeatureFlagSet set) {
         if (this.universe == null) {
             return true;
         } else {
             return this.universe != set.universe ? false : (this.mask & ~set.mask) == 0L;
         }
+    }
+
+    public boolean intersects(FeatureFlagSet set) {
+        return this.universe != null && set.universe != null && this.universe == set.universe ? (this.mask & set.mask) != 0L : false;
     }
 
     public FeatureFlagSet join(FeatureFlagSet other) {
@@ -73,6 +81,19 @@ public final class FeatureFlagSet {
         } else {
             return new FeatureFlagSet(this.universe, this.mask | other.mask);
         }
+    }
+
+    public FeatureFlagSet subtract(FeatureFlagSet other) {
+        if (this.universe == null || other.universe == null) {
+            return this;
+        }
+
+        if (this.universe != other.universe) {
+            throw new IllegalArgumentException("Mismatched set elements: '" + this.universe + "' != '" + other.universe + "'");
+        }
+
+        long l = this.mask & ~other.mask;
+        return l == 0L ? EMPTY : new FeatureFlagSet(this.universe, l);
     }
 
     @Override

@@ -69,8 +69,8 @@ public class DeathScreen extends Screen {
             this.exitToTitleScreen();
         } else {
             ConfirmScreen confirmScreen = new DeathScreen.TitleConfirmScreen(
-                bl -> {
-                    if (bl) {
+                confirmed -> {
+                    if (confirmed) {
                         this.exitToTitleScreen();
                     } else {
                         this.minecraft.player.respawn();
@@ -92,7 +92,7 @@ public class DeathScreen extends Screen {
             this.minecraft.level.disconnect();
         }
 
-        this.minecraft.disconnect(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
+        this.minecraft.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
         this.minecraft.setScreen(new TitleScreen());
     }
 
@@ -130,19 +130,23 @@ public class DeathScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
+        renderDeathBackground(guiGraphics, this.width, this.height);
+    }
+
+    static void renderDeathBackground(GuiGraphics guiGraphics, int width, int height) {
+        guiGraphics.fillGradient(0, 0, width, height, 1615855616, -1602211792);
     }
 
     @Nullable
-    private Style getClickedComponentStyleAt(int i) {
+    private Style getClickedComponentStyleAt(int x) {
         if (this.causeOfDeath == null) {
             return null;
         }
 
-        int j = this.minecraft.font.width(this.causeOfDeath);
-        int k = this.width / 2 - j / 2;
-        int l = this.width / 2 + j / 2;
-        return i >= k && i <= l ? this.minecraft.font.getSplitter().componentStyleAtWidth(this.causeOfDeath, i - k) : null;
+        int i = this.minecraft.font.width(this.causeOfDeath);
+        int j = this.width / 2 - i / 2;
+        int k = this.width / 2 + i / 2;
+        return x >= j && x <= k ? this.minecraft.font.getSplitter().componentStyleAtWidth(this.causeOfDeath, x - j) : null;
     }
 
     /**
@@ -191,6 +195,11 @@ public class DeathScreen extends Screen {
     public static class TitleConfirmScreen extends ConfirmScreen {
         public TitleConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2, Component component3, Component component4) {
             super(booleanConsumer, component, component2, component3, component4);
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            DeathScreen.renderDeathBackground(guiGraphics, this.width, this.height);
         }
     }
 }

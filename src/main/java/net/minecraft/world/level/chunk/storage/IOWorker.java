@@ -37,9 +37,9 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     private final Long2ObjectLinkedOpenHashMap<CompletableFuture<BitSet>> regionCacheForBlender = new Long2ObjectLinkedOpenHashMap<>();
     private static final int REGION_CACHE_SIZE = 1024;
 
-    protected IOWorker(Path folder, boolean sync, String workerName) {
-        this.storage = new RegionFileStorage(folder, sync);
-        this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(IOWorker.Priority.values().length), Util.ioPool(), "IOWorker-" + workerName);
+    protected IOWorker(RegionStorageInfo info, Path folder, boolean sync) {
+        this.storage = new RegionFileStorage(info, folder, sync);
+        this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(IOWorker.Priority.values().length), Util.ioPool(), "IOWorker-" + info.type());
     }
 
     public boolean isOldChunkAround(ChunkPos chunkPos, int radius) {

@@ -35,7 +35,7 @@ public enum SpecialGlyphs implements GlyphInfo {
         return nativeImage;
     }
 
-    SpecialGlyphs(Supplier<NativeImage> image) {
+    SpecialGlyphs(final Supplier<NativeImage> image) {
         this.image = image.get();
     }
 

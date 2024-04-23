@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -15,6 +14,7 @@ import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
@@ -81,25 +82,25 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         }
 
         if (!itemStack.isEmpty()) {
-            OptionalInt optionalInt = entity.getFramedMapId();
+            MapId mapId = entity.getFramedMapId();
             if (bl) {
                 poseStack.translate(0.0F, 0.0F, 0.5F);
             } else {
                 poseStack.translate(0.0F, 0.0F, 0.4375F);
             }
 
-            int i = optionalInt.isPresent() ? entity.getRotation() % 4 * 2 : entity.getRotation();
+            int i = mapId != null ? entity.getRotation() % 4 * 2 : entity.getRotation();
             poseStack.mulPose(Axis.ZP.rotationDegrees(i * 360.0F / 8.0F));
-            if (optionalInt.isPresent()) {
+            if (mapId != null) {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
                 float f = 0.0078125F;
                 poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
                 poseStack.translate(-64.0F, -64.0F, 0.0F);
-                MapItemSavedData mapItemSavedData = MapItem.getSavedData(optionalInt.getAsInt(), entity.level());
+                MapItemSavedData mapItemSavedData = MapItem.getSavedData(mapId, entity.level());
                 poseStack.translate(0.0F, 0.0F, -1.0F);
                 if (mapItemSavedData != null) {
                     int j = this.getLightVal(entity, 15728850, packedLight);
-                    Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, optionalInt.getAsInt(), mapItemSavedData, true, j);
+                    Minecraft.getInstance().gameRenderer.getMapRenderer().render(poseStack, buffer, mapId, mapItemSavedData, true, j);
                 }
             } else {
                 int k = this.getLightVal(entity, 15728880, packedLight);
@@ -139,7 +140,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
     protected boolean shouldShowName(T entity) {
         if (Minecraft.renderNames()
             && !entity.getItem().isEmpty()
-            && entity.getItem().hasCustomHoverName()
+            && entity.getItem().has(DataComponents.CUSTOM_NAME)
             && this.entityRenderDispatcher.crosshairPickEntity == entity) {
             double d = this.entityRenderDispatcher.distanceToSqr(entity);
             float f = entity.isDiscrete() ? 32.0F : 64.0F;
@@ -149,8 +150,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         }
     }
 
-    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        super.renderNameTag(entity, entity.getItem().getHoverName(), poseStack, buffer, packedLight);
+    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float partialTick) {
+        super.renderNameTag(entity, entity.getItem().getHoverName(), poseStack, buffer, packedLight, partialTick);
     }
 }
 

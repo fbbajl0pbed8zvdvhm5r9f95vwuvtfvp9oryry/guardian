@@ -221,7 +221,7 @@ public class FillCommand {
 
         public final SetBlockCommand.Filter filter;
 
-        Mode(SetBlockCommand.Filter filter) {
+        Mode(final SetBlockCommand.Filter filter) {
             this.filter = filter;
         }
     }

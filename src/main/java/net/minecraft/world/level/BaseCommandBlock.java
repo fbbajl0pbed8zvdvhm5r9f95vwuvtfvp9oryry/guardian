@@ -8,6 +8,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -40,10 +41,8 @@ public abstract class BaseCommandBlock implements CommandSource {
      * The command stored in the command block.
      */
     private String command = "";
-    /**
-     * The custom name of the command block. (defaults to "@")
-     */
-    private Component name = DEFAULT_NAME;
+    @Nullable
+    private Component customName;
 
     /**
      * Returns the {@code successCount} int.
@@ -63,40 +62,42 @@ public abstract class BaseCommandBlock implements CommandSource {
         return this.lastOutput == null ? CommonComponents.EMPTY : this.lastOutput;
     }
 
-    public CompoundTag save(CompoundTag compound) {
-        compound.putString("Command", this.command);
-        compound.putInt("SuccessCount", this.successCount);
-        compound.putString("CustomName", Component.Serializer.toJson(this.name));
-        compound.putBoolean("TrackOutput", this.trackOutput);
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider levelRegistry) {
+        tag.putString("Command", this.command);
+        tag.putInt("SuccessCount", this.successCount);
+        if (this.customName != null) {
+            tag.putString("CustomName", Component.Serializer.toJson(this.customName, levelRegistry));
+        }
+
+        tag.putBoolean("TrackOutput", this.trackOutput);
         if (this.lastOutput != null && this.trackOutput) {
-            compound.putString("LastOutput", Component.Serializer.toJson(this.lastOutput));
+            tag.putString("LastOutput", Component.Serializer.toJson(this.lastOutput, levelRegistry));
         }
 
-        compound.putBoolean("UpdateLastExecution", this.updateLastExecution);
+        tag.putBoolean("UpdateLastExecution", this.updateLastExecution);
         if (this.updateLastExecution && this.lastExecution > 0L) {
-            compound.putLong("LastExecution", this.lastExecution);
+            tag.putLong("LastExecution", this.lastExecution);
         }
 
-        return compound;
+        return tag;
     }
 
-    /**
-     * Reads NBT formatting and stored data into variables.
-     */
-    public void load(CompoundTag nbt) {
-        this.command = nbt.getString("Command");
-        this.successCount = nbt.getInt("SuccessCount");
-        if (nbt.contains("CustomName", 8)) {
-            this.setName(Component.Serializer.fromJson(nbt.getString("CustomName")));
+    public void load(CompoundTag tag, HolderLookup.Provider levelRegistry) {
+        this.command = tag.getString("Command");
+        this.successCount = tag.getInt("SuccessCount");
+        if (tag.contains("CustomName", 8)) {
+            this.setCustomName(Component.Serializer.fromJson(tag.getString("CustomName"), levelRegistry));
+        } else {
+            this.setCustomName(null);
         }
 
-        if (nbt.contains("TrackOutput", 1)) {
-            this.trackOutput = nbt.getBoolean("TrackOutput");
+        if (tag.contains("TrackOutput", 1)) {
+            this.trackOutput = tag.getBoolean("TrackOutput");
         }
 
-        if (nbt.contains("LastOutput", 8) && this.trackOutput) {
+        if (tag.contains("LastOutput", 8) && this.trackOutput) {
             try {
-                this.lastOutput = Component.Serializer.fromJson(nbt.getString("LastOutput"));
+                this.lastOutput = Component.Serializer.fromJson(tag.getString("LastOutput"), levelRegistry);
             } catch (Throwable throwable) {
                 this.lastOutput = Component.literal(throwable.getMessage());
             }
@@ -104,12 +105,12 @@ public abstract class BaseCommandBlock implements CommandSource {
             this.lastOutput = null;
         }
 
-        if (nbt.contains("UpdateLastExecution")) {
-            this.updateLastExecution = nbt.getBoolean("UpdateLastExecution");
+        if (tag.contains("UpdateLastExecution")) {
+            this.updateLastExecution = tag.getBoolean("UpdateLastExecution");
         }
 
-        if (this.updateLastExecution && nbt.contains("LastExecution")) {
-            this.lastExecution = nbt.getLong("LastExecution");
+        if (this.updateLastExecution && tag.contains("LastExecution")) {
+            this.lastExecution = tag.getLong("LastExecution");
         } else {
             this.lastExecution = -1L;
         }
@@ -171,15 +172,16 @@ public abstract class BaseCommandBlock implements CommandSource {
     }
 
     public Component getName() {
-        return this.name;
+        return this.customName != null ? this.customName : DEFAULT_NAME;
     }
 
-    public void setName(@Nullable Component name) {
-        if (name != null) {
-            this.name = name;
-        } else {
-            this.name = DEFAULT_NAME;
-        }
+    @Nullable
+    public Component getCustomName() {
+        return this.customName;
+    }
+
+    public void setCustomName(@Nullable Component customName) {
+        this.customName = customName;
     }
 
     @Override

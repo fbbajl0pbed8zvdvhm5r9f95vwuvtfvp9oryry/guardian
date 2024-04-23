@@ -8,19 +8,21 @@ import com.mojang.realmsclient.dto.WorldTemplatePaginatedList;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.WorldGenerationInfo;
 import com.mojang.realmsclient.util.task.LongRunningTask;
+import com.mojang.realmsclient.util.task.RealmCreationTask;
 import com.mojang.realmsclient.util.task.ResettingGeneratedWorldTask;
 import com.mojang.realmsclient.util.task.ResettingTemplateWorldTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
-import com.mojang.realmsclient.util.task.WorldCreationTask;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -35,7 +37,6 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsResetWorldScreen extends RealmsScreen {
     static final Logger LOGGER = LogUtils.getLogger();
-    static final ResourceLocation SLOT_FRAME_SPRITE = new ResourceLocation("widget/slot_frame");
     private static final Component CREATE_REALM_TITLE = Component.translatable("mco.selectServer.create");
     private static final Component CREATE_REALM_SUBTITLE = Component.translatable("mco.selectServer.create.subtitle");
     private static final Component CREATE_WORLD_TITLE = Component.translatable("mco.configure.world.switch.slot");
@@ -65,7 +66,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     WorldTemplatePaginatedList inspirations;
     public final int slot;
     @Nullable
-    private final WorldCreationTask worldCreationTask;
+    private final RealmCreationTask realmCreationTask;
     private final Runnable resetWorldRunnable;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
@@ -90,7 +91,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         Component subtitle,
         int subtitleColor,
         Component resetTaskTitle,
-        @Nullable WorldCreationTask worldCreationTask,
+        @Nullable RealmCreationTask realmCreationTask,
         Runnable resetWorldRunnable
     ) {
         super(title);
@@ -100,12 +101,12 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         this.subtitle = subtitle;
         this.subtitleColor = subtitleColor;
         this.resetTaskTitle = resetTaskTitle;
-        this.worldCreationTask = worldCreationTask;
+        this.realmCreationTask = realmCreationTask;
         this.resetWorldRunnable = resetWorldRunnable;
     }
 
     public static RealmsResetWorldScreen forNewRealm(
-        Screen lastScreen, RealmsServer serverData, WorldCreationTask worldCreationTask, Runnable resetWorldRunnable
+        Screen lastScreen, RealmsServer serverData, RealmCreationTask realmCreationTask, Runnable resetWorldRunnable
     ) {
         return new RealmsResetWorldScreen(
             lastScreen,
@@ -115,7 +116,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
             CREATE_REALM_SUBTITLE,
             -6250336,
             CREATE_WORLD_RESET_TASK_TITLE,
-            worldCreationTask,
+            realmCreationTask,
             resetWorldRunnable
         );
     }
@@ -134,11 +135,10 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
     @Override
     public void init() {
-        LinearLayout linearLayout = LinearLayout.vertical();
+        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical());
+        linearLayout.defaultCellSetting().padding(9 / 3);
         linearLayout.addChild(new StringWidget(this.title, this.font), LayoutSettings::alignHorizontallyCenter);
-        linearLayout.addChild(SpacerElement.height(3));
         linearLayout.addChild(new StringWidget(this.subtitle, this.font).setColor(this.subtitleColor), LayoutSettings::alignHorizontallyCenter);
-        this.layout.addToHeader(linearLayout);
         (new Thread("Realms-reset-world-fetcher") {
             @Override
             public void run() {
@@ -160,28 +160,28 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                 }
             }
         }).start();
-        this.addRenderableWidget(
+        GridLayout gridLayout = this.layout.addToContents(new GridLayout());
+        GridLayout.RowHelper rowHelper = gridLayout.createRowHelper(3);
+        rowHelper.defaultCellSetting().paddingHorizontal(16);
+        rowHelper.addChild(
             new RealmsResetWorldScreen.FrameButton(
-                this.frame(1),
-                row(0) + 10,
+                this.minecraft.font,
                 RealmsResetNormalWorldScreen.TITLE,
                 NEW_WORLD_LOCATION,
                 button -> this.minecraft.setScreen(new RealmsResetNormalWorldScreen(this::generationSelectionCallback, this.title))
             )
         );
-        this.addRenderableWidget(
+        rowHelper.addChild(
             new RealmsResetWorldScreen.FrameButton(
-                this.frame(2),
-                row(0) + 10,
+                this.minecraft.font,
                 RealmsSelectFileToUploadScreen.TITLE,
                 UPLOAD_LOCATION,
-                button -> this.minecraft.setScreen(new RealmsSelectFileToUploadScreen(this.serverData.id, this.slot, this))
+                button -> this.minecraft.setScreen(new RealmsSelectFileToUploadScreen(this.realmCreationTask, this.serverData.id, this.slot, this))
             )
         );
-        this.addRenderableWidget(
+        rowHelper.addChild(
             new RealmsResetWorldScreen.FrameButton(
-                this.frame(3),
-                row(0) + 10,
+                this.minecraft.font,
                 WORLD_TEMPLATES_TITLE,
                 SURVIVAL_SPAWN_LOCATION,
                 button -> this.minecraft
@@ -192,10 +192,10 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                     )
             )
         );
-        this.addRenderableWidget(
+        rowHelper.addChild(SpacerElement.height(16), 3);
+        rowHelper.addChild(
             new RealmsResetWorldScreen.FrameButton(
-                this.frame(1),
-                row(6) + 20,
+                this.minecraft.font,
                 ADVENTURES_TITLE,
                 ADVENTURE_MAP_LOCATION,
                 button -> this.minecraft
@@ -206,10 +206,9 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                     )
             )
         );
-        this.addRenderableWidget(
+        rowHelper.addChild(
             new RealmsResetWorldScreen.FrameButton(
-                this.frame(2),
-                row(6) + 20,
+                this.minecraft.font,
                 EXPERIENCES_TITLE,
                 EXPERIENCE_LOCATION,
                 button -> this.minecraft
@@ -220,10 +219,9 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                     )
             )
         );
-        this.addRenderableWidget(
+        rowHelper.addChild(
             new RealmsResetWorldScreen.FrameButton(
-                this.frame(3),
-                row(6) + 20,
+                this.minecraft.font,
                 INSPIRATION_TITLE,
                 INSPIRATION_LOCATION,
                 button -> this.minecraft
@@ -238,6 +236,11 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         this.layout.visitWidgets(guiEventListener -> {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
+        this.repositionElements();
+    }
+
+    @Override
+    protected void repositionElements() {
         this.layout.arrangeElements();
     }
 
@@ -249,10 +252,6 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     @Override
     public void onClose() {
         this.minecraft.setScreen(this.lastScreen);
-    }
-
-    private int frame(int index) {
-        return this.width / 2 - 130 + (index - 1) * 100;
     }
 
     private void templateSelectionCallback(@Nullable WorldTemplate template) {
@@ -271,8 +270,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
     private void runResetTasks(LongRunningTask task) {
         List<LongRunningTask> list = new ArrayList<>();
-        if (this.worldCreationTask != null) {
-            list.add(this.worldCreationTask);
+        if (this.realmCreationTask != null) {
+            list.add(this.realmCreationTask);
         }
 
         if (this.slot != this.serverData.activeSlot) {
@@ -283,22 +282,16 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, list.toArray(new LongRunningTask[0])));
     }
 
-    public void switchSlot(Runnable callback) {
-        this.minecraft
-            .setScreen(
-                new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, this.slot, () -> this.minecraft.execute(callback)))
-            );
-    }
-
     @Environment(EnvType.CLIENT)
     class FrameButton extends Button {
-        private static final int WIDTH = 60;
-        private static final int HEIGHT = 72;
+        private static final ResourceLocation SLOT_FRAME_SPRITE = new ResourceLocation("widget/slot_frame");
+        private static final int FRAME_SIZE = 60;
+        private static final int FRAME_WIDTH = 2;
         private static final int IMAGE_SIZE = 56;
         private final ResourceLocation image;
 
-        FrameButton(int x, int y, Component message, ResourceLocation image, Button.OnPress onPress) {
-            super(x, y, 60, 72, message, onPress, DEFAULT_NARRATION);
+        FrameButton(final Font font, final Component message, final ResourceLocation image, final Button.OnPress onPress) {
+            super(0, 0, 60, 60 + 9, message, onPress, DEFAULT_NARRATION);
             this.image = image;
         }
 
@@ -311,11 +304,11 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
             int i = this.getX();
             int j = this.getY();
-            guiGraphics.blit(this.image, i + 2, j + 14, 0.0F, 0.0F, 56, 56, 56, 56);
-            guiGraphics.blitSprite(RealmsResetWorldScreen.SLOT_FRAME_SPRITE, i, j + 12, 60, 60);
+            guiGraphics.blit(this.image, i + 2, j + 2, 0.0F, 0.0F, 56, 56, 56, 56);
+            guiGraphics.blitSprite(SLOT_FRAME_SPRITE, i, j, 60, 60);
             guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             int k = bl ? -6250336 : -1;
-            guiGraphics.drawCenteredString(RealmsResetWorldScreen.this.font, this.getMessage(), i + 30, j, k);
+            guiGraphics.drawCenteredString(RealmsResetWorldScreen.this.font, this.getMessage(), i + 28, j - 14, k);
         }
     }
 }

@@ -9,8 +9,11 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Collection;
@@ -24,7 +27,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.WorldVersion;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -38,7 +40,7 @@ public class HashCache {
     private final String versionId;
     private final Map<String, HashCache.ProviderCache> caches;
     private final Set<String> cachesToWrite = new HashSet<>();
-    private final Set<Path> cachePaths = new HashSet<>();
+    final Set<Path> cachePaths = new HashSet<>();
     private final int initialCount;
     private int writes;
 
@@ -103,7 +105,7 @@ public class HashCache {
      * Writes the cache file containing the hashes of newly created files to the disk, and deletes any stale files.
      */
     public void purgeStaleAndWrite() throws IOException {
-        Set<Path> set = new HashSet<>();
+        final Set<Path> set = new HashSet<>();
         this.caches.forEach((cacheName, providerCache) -> {
             if (this.cachesToWrite.contains(cacheName)) {
                 Path path = this.getProviderCachePath(cacheName);
@@ -113,28 +115,29 @@ public class HashCache {
             set.addAll(providerCache.data().keySet());
         });
         set.add(this.rootDir.resolve("version.json"));
-        MutableInt mutableInt = new MutableInt();
-        MutableInt mutableInt2 = new MutableInt();
-
-        try (Stream<Path> stream = Files.walk(this.rootDir)) {
-            stream.forEach(path -> {
-                if (!Files.isDirectory(path)) {
-                    if (!this.cachePaths.contains(path)) {
-                        mutableInt.increment();
-                        if (!set.contains(path)) {
-                            try {
-                                Files.delete(path);
-                            } catch (IOException iOException) {
-                                LOGGER.warn("Failed to delete file {}", path, iOException);
-                            }
-
-                            mutableInt2.increment();
-                        }
-                    }
+        final MutableInt mutableInt = new MutableInt();
+        final MutableInt mutableInt2 = new MutableInt();
+        Files.walkFileTree(this.rootDir, new SimpleFileVisitor<Path>() {
+            public FileVisitResult visitFile(Path path, BasicFileAttributes basicFileAttributes) {
+                if (HashCache.this.cachePaths.contains(path)) {
+                    return FileVisitResult.CONTINUE;
                 }
-            });
-        }
 
+                mutableInt.increment();
+                if (set.contains(path)) {
+                    return FileVisitResult.CONTINUE;
+                }
+
+                try {
+                    Files.delete(path);
+                } catch (IOException iOException) {
+                    HashCache.LOGGER.warn("Failed to delete file {}", path, iOException);
+                }
+
+                mutableInt2.increment();
+                return FileVisitResult.CONTINUE;
+            }
+        });
         LOGGER.info(
             "Caching: total files: {}, old count: {}, new count: {}, removed stale: {}, written: {}",
             mutableInt,
@@ -152,7 +155,7 @@ public class HashCache {
         private final AtomicInteger writes = new AtomicInteger();
         private volatile boolean closed;
 
-        CacheUpdater(String provider, String version, HashCache.ProviderCache oldCache) {
+        CacheUpdater(final String provider, final String version, final HashCache.ProviderCache oldCache) {
             this.provider = provider;
             this.oldCache = oldCache;
             this.newCache = new HashCache.ProviderCacheBuilder(version);

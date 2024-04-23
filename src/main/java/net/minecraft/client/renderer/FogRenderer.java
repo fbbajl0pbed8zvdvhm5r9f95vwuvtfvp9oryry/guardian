@@ -213,7 +213,7 @@ public class FogRenderer {
                 fogData.end = farPlaneDistance * 0.5F;
             } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
                 fogData.start = 0.0F;
-                fogData.end = 3.0F;
+                fogData.end = 5.0F;
             } else {
                 fogData.start = 0.25F;
                 fogData.end = 1.0F;
@@ -273,7 +273,7 @@ public class FogRenderer {
     @Environment(EnvType.CLIENT)
     static class BlindnessFogFunction implements FogRenderer.MobEffectFogFunction {
         @Override
-        public MobEffect getMobEffect() {
+        public Holder<MobEffect> getMobEffect() {
             return MobEffects.BLINDNESS;
         }
 
@@ -293,22 +293,20 @@ public class FogRenderer {
     @Environment(EnvType.CLIENT)
     static class DarknessFogFunction implements FogRenderer.MobEffectFogFunction {
         @Override
-        public MobEffect getMobEffect() {
+        public Holder<MobEffect> getMobEffect() {
             return MobEffects.DARKNESS;
         }
 
         @Override
         public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float farPlaneDistance, float f) {
-            if (!effectInstance.getFactorData().isEmpty()) {
-                float g = Mth.lerp(effectInstance.getFactorData().get().getFactor(entity, f), farPlaneDistance, 15.0F);
-                fogData.start = fogData.mode == FogRenderer.FogMode.FOG_SKY ? 0.0F : g * 0.75F;
-                fogData.end = g;
-            }
+            float g = Mth.lerp(effectInstance.getBlendFactor(entity, f), farPlaneDistance, 15.0F);
+            fogData.start = fogData.mode == FogRenderer.FogMode.FOG_SKY ? 0.0F : g * 0.75F;
+            fogData.end = g;
         }
 
         @Override
         public float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float partialTick) {
-            return effectInstance.getFactorData().isEmpty() ? 0.0F : 1.0F - effectInstance.getFactorData().get().getFactor(entity, partialTick);
+            return 1.0F - effectInstance.getBlendFactor(entity, partialTick);
         }
     }
 
@@ -332,7 +330,7 @@ public class FogRenderer {
 
     @Environment(EnvType.CLIENT)
     interface MobEffectFogFunction {
-        MobEffect getMobEffect();
+        Holder<MobEffect> getMobEffect();
 
         void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float farPlaneDistance, float f);
 

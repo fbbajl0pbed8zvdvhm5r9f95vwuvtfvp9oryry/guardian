@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -13,6 +14,7 @@ import net.minecraft.util.RandomSource;
 public class SpellParticle extends TextureSheetParticle {
     private static final RandomSource RANDOM = RandomSource.create();
     private final SpriteSet sprites;
+    private float originalAlpha = 1.0F;
 
     SpellParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
         super(level, x, y, z, 0.5 - RANDOM.nextDouble(), ySpeed, 0.5 - RANDOM.nextDouble());
@@ -45,10 +47,19 @@ public class SpellParticle extends TextureSheetParticle {
         super.tick();
         this.setSpriteFromAge(this.sprites);
         if (this.isCloseToScopingPlayer()) {
-            this.setAlpha(0.0F);
+            this.alpha = 0.0F;
         } else {
-            this.setAlpha(Mth.lerp(0.05F, this.alpha, 1.0F));
+            this.alpha = Mth.lerp(0.05F, this.alpha, this.originalAlpha);
         }
+    }
+
+    /**
+     * Sets the particle alpha (float)
+     */
+    @Override
+    protected void setAlpha(float alpha) {
+        super.setAlpha(alpha);
+        this.originalAlpha = alpha;
     }
 
     private boolean isCloseToScopingPlayer() {
@@ -58,22 +69,6 @@ public class SpellParticle extends TextureSheetParticle {
             && localPlayer.getEyePosition().distanceToSqr(this.x, this.y, this.z) <= 9.0
             && minecraft.options.getCameraType().isFirstPerson()
             && localPlayer.isScoping();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class AmbientMobProvider implements ParticleProvider<SimpleParticleType> {
-        private final SpriteSet sprite;
-
-        public AmbientMobProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            Particle particle = new SpellParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
-            particle.setAlpha(0.15F);
-            particle.setColor((float)xSpeed, (float)ySpeed, (float)zSpeed);
-            return particle;
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -90,16 +85,17 @@ public class SpellParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class MobProvider implements ParticleProvider<SimpleParticleType> {
+    public static class MobEffectProvider implements ParticleProvider<ColorParticleOption> {
         private final SpriteSet sprite;
 
-        public MobProvider(SpriteSet sprites) {
-            this.sprite = sprites;
+        public MobEffectProvider(SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        public Particle createParticle(ColorParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
             Particle particle = new SpellParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, this.sprite);
-            particle.setColor((float)xSpeed, (float)ySpeed, (float)zSpeed);
+            particle.setColor(type.getRed(), type.getGreen(), type.getBlue());
+            particle.setAlpha(type.getAlpha());
             return particle;
         }
     }

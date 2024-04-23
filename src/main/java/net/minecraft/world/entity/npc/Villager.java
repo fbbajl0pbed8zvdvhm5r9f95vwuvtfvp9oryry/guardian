@@ -6,7 +6,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.List;
@@ -363,7 +362,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private void setUnhappy() {
         this.setUnhappyCounter(40);
         if (!this.level().isClientSide()) {
-            this.playSound(SoundEvents.VILLAGER_NO, this.getSoundVolume(), this.getVoicePitch());
+            this.makeSound(SoundEvents.VILLAGER_NO);
         }
     }
 
@@ -507,9 +506,9 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VILLAGER_DATA, new VillagerData(VillagerType.PLAINS, VillagerProfession.NONE, 1));
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VILLAGER_DATA, new VillagerData(VillagerType.PLAINS, VillagerProfession.NONE, 1));
     }
 
     @Override
@@ -537,12 +536,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         if (compound.contains("VillagerData", 10)) {
-            DataResult<VillagerData> dataResult = VillagerData.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, compound.get("VillagerData")));
-            dataResult.resultOrPartial(LOGGER::error).ifPresent(this::setVillagerData);
-        }
-
-        if (compound.contains("Offers", 10)) {
-            this.offers = new MerchantOffers(compound.getCompound("Offers"));
+            VillagerData.CODEC
+                .parse(NbtOps.INSTANCE, compound.get("VillagerData"))
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(villagerData -> this.entityData.set(DATA_VILLAGER_DATA, villagerData));
         }
 
         if (compound.contains("FoodLevel", 1)) {
@@ -594,10 +591,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     public void playWorkSound() {
-        SoundEvent soundEvent = this.getVillagerData().getProfession().workSound();
-        if (soundEvent != null) {
-            this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
-        }
+        this.makeSound(this.getVillagerData().getProfession().workSound());
     }
 
     @Override
@@ -682,7 +676,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             if (!optional.isEmpty()) {
                 optional.get()
                     .findAll(ReputationEventHandler.class::isInstance)
-                    .forEach(host -> serverLevel.onReputationEvent(ReputationEventType.VILLAGER_KILLED, murderer, (ReputationEventHandler)host));
+                    .forEach(livingEntity -> serverLevel.onReputationEvent(ReputationEventType.VILLAGER_KILLED, murderer, (ReputationEventHandler)livingEntity));
             }
         }
     }
@@ -791,21 +785,24 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        if (reason == MobSpawnType.BREEDING) {
+        if (spawnType == MobSpawnType.BREEDING) {
             this.setVillagerData(this.getVillagerData().setProfession(VillagerProfession.NONE));
         }
 
-        if (reason == MobSpawnType.COMMAND || reason == MobSpawnType.SPAWN_EGG || MobSpawnType.isSpawner(reason) || reason == MobSpawnType.DISPENSER) {
+        if (spawnType == MobSpawnType.COMMAND
+            || spawnType == MobSpawnType.SPAWN_EGG
+            || MobSpawnType.isSpawner(spawnType)
+            || spawnType == MobSpawnType.DISPENSER) {
             this.setVillagerData(this.getVillagerData().setType(VillagerType.byBiome(level.getBiome(this.blockPosition()))));
         }
 
-        if (reason == MobSpawnType.STRUCTURE) {
+        if (spawnType == MobSpawnType.STRUCTURE) {
             this.assignProfessionWhenSpawned = true;
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Nullable
@@ -821,7 +818,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
 
         Villager villager = new Villager(EntityType.VILLAGER, level, villagerType);
-        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), MobSpawnType.BREEDING, null, null);
+        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), MobSpawnType.BREEDING, null);
         return villager;
     }
 
@@ -832,7 +829,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             Witch witch = EntityType.WITCH.create(level);
             if (witch != null) {
                 witch.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
-                witch.finalizeSpawn(level, level.getCurrentDifficultyAt(witch.blockPosition()), MobSpawnType.CONVERSION, null, null);
+                witch.finalizeSpawn(level, level.getCurrentDifficultyAt(witch.blockPosition()), MobSpawnType.CONVERSION, null);
                 witch.setNoAi(this.isNoAi());
                 if (this.hasCustomName()) {
                     witch.setCustomName(this.getCustomName());

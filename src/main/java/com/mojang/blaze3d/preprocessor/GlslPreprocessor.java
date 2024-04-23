@@ -10,7 +10,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
@@ -60,7 +59,7 @@ public abstract class GlslPreprocessor {
                         int k = context.sourceId;
                         List<String> list2 = this.processImports(string5, context, bl ? FileUtil.getFullResourcePath(string4) : "");
                         list2.set(0, String.format(Locale.ROOT, "#line %d %d\n%s", 0, k, this.processVersions(list2.get(0), context)));
-                        if (!Util.isBlank(string3)) {
+                        if (!StringUtil.isBlank(string3)) {
                             list.add(string3);
                         }
 
@@ -80,7 +79,7 @@ public abstract class GlslPreprocessor {
         }
 
         String string7 = shaderData.substring(j);
-        if (!Util.isBlank(string7)) {
+        if (!StringUtil.isBlank(string7)) {
             list.add(string + string7);
         }
 

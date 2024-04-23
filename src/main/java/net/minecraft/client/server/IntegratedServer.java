@@ -15,6 +15,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
@@ -24,7 +25,9 @@ import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.ModCheck;
+import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.slf4j.Logger;
@@ -121,9 +124,13 @@ public class IntegratedServer extends MinecraftServer {
         }
     }
 
+    protected LocalSampleLogger getTickTimeLogger() {
+        return this.minecraft.getDebugOverlay().getTickTimeLogger();
+    }
+
     @Override
-    public void logTickTime(long tickTime) {
-        this.minecraft.getDebugOverlay().logTickDuration(tickTime);
+    public boolean isTickTimeLoggingEnabled() {
+        return true;
     }
 
     private void tickPaused() {
@@ -202,7 +209,7 @@ public class IntegratedServer extends MinecraftServer {
             this.lanPinger = new LanServerPinger(this.getMotd(), port + "");
             this.lanPinger.start();
             this.publishedGameType = gameMode;
-            this.getPlayerList().setAllowCheatsForAllPlayers(cheats);
+            this.getPlayerList().setAllowCommandsForAllPlayers(cheats);
             int i = this.getProfilePermissions(this.minecraft.player.getGameProfile());
             this.minecraft.player.setPermissionLevel(i);
 
@@ -313,6 +320,31 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public GameType getForcedGameType() {
         return this.isPublished() ? MoreObjects.firstNonNull(this.publishedGameType, this.worldData.getGameType()) : null;
+    }
+
+    @Override
+    public boolean saveEverything(boolean suppressLog, boolean flush, boolean forced) {
+        boolean bl = super.saveEverything(suppressLog, flush, forced);
+        this.warnOnLowDiskSpace();
+        return bl;
+    }
+
+    private void warnOnLowDiskSpace() {
+        if (this.storageSource.checkForLowDiskSpace()) {
+            SystemToast.onLowDiskSpace(this.minecraft);
+        }
+    }
+
+    @Override
+    public void reportChunkLoadFailure(ChunkPos chunkPos) {
+        this.warnOnLowDiskSpace();
+        SystemToast.onChunkLoadFailure(this.minecraft, chunkPos);
+    }
+
+    @Override
+    public void reportChunkSaveFailure(ChunkPos chunkPos) {
+        this.warnOnLowDiskSpace();
+        SystemToast.onChunkSaveFailure(this.minecraft, chunkPos);
     }
 }
 

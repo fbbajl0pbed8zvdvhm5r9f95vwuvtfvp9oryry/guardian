@@ -10,16 +10,13 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.Item;
 
 public class ItemArgument implements ArgumentType<ItemInput> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stick", "minecraft:stick", "stick{foo=bar}");
-    private final HolderLookup<Item> items;
+    private final ItemParser parser;
 
     public ItemArgument(CommandBuildContext context) {
-        this.items = context.holderLookup(Registries.ITEM);
+        this.parser = new ItemParser(context);
     }
 
     public static ItemArgument item(CommandBuildContext context) {
@@ -27,8 +24,8 @@ public class ItemArgument implements ArgumentType<ItemInput> {
     }
 
     public ItemInput parse(StringReader reader) throws CommandSyntaxException {
-        ItemParser.ItemResult itemResult = ItemParser.parseForItem(this.items, reader);
-        return new ItemInput(itemResult.item(), itemResult.nbt());
+        ItemParser.ItemResult itemResult = this.parser.parse(reader);
+        return new ItemInput(itemResult.item(), itemResult.components());
     }
 
     public static <S> ItemInput getItem(CommandContext<S> context, String name) {
@@ -37,7 +34,7 @@ public class ItemArgument implements ArgumentType<ItemInput> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return ItemParser.fillSuggestions(this.items, builder, false);
+        return this.parser.fillSuggestions(builder);
     }
 
     @Override

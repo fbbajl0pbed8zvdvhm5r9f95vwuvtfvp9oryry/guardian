@@ -32,7 +32,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
     private final HolderLookup<Block> blocks;
 
     public BlockPredicateArgument(CommandBuildContext context) {
-        this.blocks = context.holderLookup(Registries.BLOCK);
+        this.blocks = context.lookupOrThrow(Registries.BLOCK);
     }
 
     public static BlockPredicateArgument blockPredicate(CommandBuildContext context) {
@@ -94,7 +94,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
             }
 
             BlockEntity blockEntity = block.getEntity();
-            return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(), true);
+            return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(block.getLevel().registryAccess()), true);
         }
 
         @Override
@@ -146,7 +146,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
             }
 
             BlockEntity blockEntity = block.getEntity();
-            return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(), true);
+            return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(block.getLevel().registryAccess()), true);
         }
 
         @Override

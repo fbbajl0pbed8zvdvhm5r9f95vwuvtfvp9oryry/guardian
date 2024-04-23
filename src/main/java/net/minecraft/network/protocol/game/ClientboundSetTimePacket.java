@@ -1,9 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundSetTimePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetTimePacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetTimePacket::write, ClientboundSetTimePacket::new
+    );
     private final long gameTime;
     private final long dayTime;
 
@@ -20,7 +25,7 @@ public class ClientboundSetTimePacket implements Packet<ClientGamePacketListener
         this.dayTime = l;
     }
 
-    public ClientboundSetTimePacket(FriendlyByteBuf buffer) {
+    private ClientboundSetTimePacket(FriendlyByteBuf buffer) {
         this.gameTime = buffer.readLong();
         this.dayTime = buffer.readLong();
     }
@@ -28,10 +33,14 @@ public class ClientboundSetTimePacket implements Packet<ClientGamePacketListener
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeLong(this.gameTime);
         buffer.writeLong(this.dayTime);
+    }
+
+    @Override
+    public PacketType<ClientboundSetTimePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_TIME;
     }
 
     /**

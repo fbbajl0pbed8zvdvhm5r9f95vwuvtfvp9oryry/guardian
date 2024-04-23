@@ -15,11 +15,11 @@ public class Pools {
         return ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(name));
     }
 
-    public static void register(BootstapContext<StructureTemplatePool> context, String name, StructureTemplatePool value) {
-        context.register(createKey(name), value);
+    public static void register(BootstrapContext<StructureTemplatePool> context, String name, StructureTemplatePool pool) {
+        context.register(createKey(name), pool);
     }
 
-    public static void bootstrap(BootstapContext<StructureTemplatePool> context) {
+    public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
         HolderGetter<StructureTemplatePool> holderGetter = context.lookup(Registries.TEMPLATE_POOL);
         Holder<StructureTemplatePool> holder = holderGetter.getOrThrow(EMPTY);
         context.register(EMPTY, new StructureTemplatePool(holder, ImmutableList.of(), StructureTemplatePool.Projection.RIGID));

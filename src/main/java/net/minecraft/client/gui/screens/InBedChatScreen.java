@@ -43,10 +43,6 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-    }
-
-    @Override
     public void onClose() {
         this.sendWakeUp();
     }
@@ -78,12 +74,9 @@ public class InBedChatScreen extends ChatScreen {
             return super.keyPressed(keyCode, scanCode, modifiers);
         }
 
-        if (this.handleChatInput(this.input.getValue(), true)) {
-            this.minecraft.setScreen(null);
-            this.input.setValue("");
-            this.minecraft.gui.getChat().resetChatScroll();
-        }
-
+        this.handleChatInput(this.input.getValue(), true);
+        this.input.setValue("");
+        this.minecraft.gui.getChat().resetChatScroll();
         return true;
     }
 

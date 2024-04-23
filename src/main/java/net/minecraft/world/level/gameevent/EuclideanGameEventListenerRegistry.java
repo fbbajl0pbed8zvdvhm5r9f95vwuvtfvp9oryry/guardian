@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -56,7 +57,7 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
     }
 
     @Override
-    public boolean visitInRangeListeners(GameEvent event, Vec3 pos, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor listenerVisitor) {
+    public boolean visitInRangeListeners(Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor visitor) {
         this.processing = true;
         boolean bl = false;
 
@@ -70,7 +71,7 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
                 } else {
                     Optional<Vec3> optional = getPostableListenerPosition(this.level, pos, gameEventListener);
                     if (optional.isPresent()) {
-                        listenerVisitor.visit(gameEventListener, optional.get());
+                        visitor.visit(gameEventListener, optional.get());
                         bl = true;
                     }
                 }

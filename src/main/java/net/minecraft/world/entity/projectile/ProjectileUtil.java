@@ -170,10 +170,6 @@ public final class ProjectileUtil {
         ArrowItem arrowItem = (ArrowItem)(arrowStack.getItem() instanceof ArrowItem ? arrowStack.getItem() : Items.ARROW);
         AbstractArrow abstractArrow = arrowItem.createArrow(shooter.level(), arrowStack, shooter);
         abstractArrow.setEnchantmentEffectsFromEntity(shooter, velocity);
-        if (arrowStack.is(Items.TIPPED_ARROW) && abstractArrow instanceof Arrow) {
-            ((Arrow)abstractArrow).setEffectsFromItem(arrowStack);
-        }
-
         return abstractArrow;
     }
 }

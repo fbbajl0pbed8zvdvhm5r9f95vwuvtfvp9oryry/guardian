@@ -2,10 +2,12 @@ package net.minecraft.resources;
 
 import com.google.common.collect.MapMaker;
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
  * An immutable key for a resource, in terms of the name of its parent registry and its location in that registry.
@@ -30,6 +32,10 @@ public class ResourceKey<T> {
         return ResourceLocation.CODEC.xmap(path -> create(registryKey, path), ResourceKey::location);
     }
 
+    public static <T> StreamCodec<ByteBuf, ResourceKey<T>> streamCodec(ResourceKey<? extends Registry<T>> registryKey) {
+        return ResourceLocation.STREAM_CODEC.map(resourceLocation -> create(registryKey, resourceLocation), ResourceKey::location);
+    }
+
     /**
      * Constructs a new {@code ResourceKey} for a resource with the specified {@code location} within the registry specified by the given {@code registryKey}.
      * 
@@ -47,7 +53,9 @@ public class ResourceKey<T> {
     }
 
     private static <T> ResourceKey<T> create(ResourceLocation registryName, ResourceLocation location) {
-        return (ResourceKey<T>)VALUES.computeIfAbsent(new ResourceKey.InternKey(registryName, location), key -> new ResourceKey(key.registry, key.location));
+        return (ResourceKey<T>)VALUES.computeIfAbsent(
+            new ResourceKey.InternKey(registryName, location), internKey -> new ResourceKey(internKey.registry, internKey.location)
+        );
     }
 
     private ResourceKey(ResourceLocation registryName, ResourceLocation location) {
@@ -77,6 +85,10 @@ public class ResourceKey<T> {
 
     public ResourceLocation registry() {
         return this.registryName;
+    }
+
+    public ResourceKey<Registry<T>> registryKey() {
+        return createRegistryKey(this.registryName);
     }
 
     record InternKey(ResourceLocation registry, ResourceLocation location) {

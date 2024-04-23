@@ -8,22 +8,28 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.layouts.CommonLayouts;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
+import net.minecraft.util.StringUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsInviteScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component TITLE = Component.translatable("mco.configure.world.buttons.invite");
     private static final Component NAME_LABEL = Component.translatable("mco.configure.world.invite.profile.name").withColor(-6250336);
     private static final Component INVITING_PLAYER_TEXT = Component.translatable("mco.configure.world.players.inviting").withColor(-6250336);
     private static final Component NO_SUCH_PLAYER_ERROR_TEXT = Component.translatable("mco.configure.world.players.error").withColor(-65536);
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private EditBox profileName;
     private Button inviteButton;
     private final RealmsServer serverData;
@@ -33,7 +39,7 @@ public class RealmsInviteScreen extends RealmsScreen {
     private Component message;
 
     public RealmsInviteScreen(RealmsConfigureWorldScreen configureScreen, Screen lastScreen, RealmsServer serverData) {
-        super(GameNarrator.NO_TITLE);
+        super(TITLE);
         this.configureScreen = configureScreen;
         this.lastScreen = lastScreen;
         this.serverData = serverData;
@@ -41,25 +47,30 @@ public class RealmsInviteScreen extends RealmsScreen {
 
     @Override
     public void init() {
-        this.profileName = new EditBox(
-            this.minecraft.font, this.width / 2 - 100, row(2), 200, 20, null, Component.translatable("mco.configure.world.invite.profile.name")
-        );
-        this.addWidget(this.profileName);
+        this.layout.addTitleHeader(TITLE, this.font);
+        LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical().spacing(8));
+        this.profileName = new EditBox(this.minecraft.font, 200, 20, Component.translatable("mco.configure.world.invite.profile.name"));
+        linearLayout.addChild(CommonLayouts.labeledElement(this.font, this.profileName, NAME_LABEL));
+        this.inviteButton = linearLayout.addChild(Button.builder(TITLE, button -> this.onInvite()).width(200).build());
+        this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).width(200).build());
+        this.layout.visitWidgets(guiEventListener -> {
+            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        });
+        this.repositionElements();
+    }
+
+    @Override
+    protected void repositionElements() {
+        this.layout.arrangeElements();
+    }
+
+    @Override
+    protected void setInitialFocus() {
         this.setInitialFocus(this.profileName);
-        this.inviteButton = this.addRenderableWidget(
-            Button.builder(Component.translatable("mco.configure.world.buttons.invite"), button -> this.onInvite())
-                .bounds(this.width / 2 - 100, row(10), 200, 20)
-                .build()
-        );
-        this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.lastScreen))
-                .bounds(this.width / 2 - 100, row(12), 200, 20)
-                .build()
-        );
     }
 
     private void onInvite() {
-        if (Util.isBlank(this.profileName.getValue())) {
+        if (StringUtil.isBlank(this.profileName.getValue())) {
             this.showMessage(NO_SUCH_PLAYER_ERROR_TEXT);
         } else {
             long l = this.serverData.id;
@@ -94,13 +105,8 @@ public class RealmsInviteScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == 256) {
-            this.minecraft.setScreen(this.lastScreen);
-            return true;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
     }
 
     /**
@@ -114,12 +120,9 @@ public class RealmsInviteScreen extends RealmsScreen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 100, row(1), -1, false);
         if (this.message != null) {
-            guiGraphics.drawCenteredString(this.font, this.message, this.width / 2, row(5), -1);
+            guiGraphics.drawCenteredString(this.font, this.message, this.width / 2, this.inviteButton.getY() + this.inviteButton.getHeight() + 8, -1);
         }
-
-        this.profileName.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
 

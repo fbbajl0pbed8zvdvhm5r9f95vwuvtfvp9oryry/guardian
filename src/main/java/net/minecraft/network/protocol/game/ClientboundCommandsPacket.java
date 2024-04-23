@@ -28,10 +28,15 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
 
 public class ClientboundCommandsPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundCommandsPacket> STREAM_CODEC = Packet.codec(
+        ClientboundCommandsPacket::write, ClientboundCommandsPacket::new
+    );
     private static final byte MASK_TYPE = 3;
     private static final byte FLAG_EXECUTABLE = 4;
     private static final byte FLAG_REDIRECT = 8;
@@ -48,7 +53,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         this.rootIndex = object2IntMap.getInt(root);
     }
 
-    public ClientboundCommandsPacket(FriendlyByteBuf buffer) {
+    private ClientboundCommandsPacket(FriendlyByteBuf buffer) {
         this.entries = buffer.readList(ClientboundCommandsPacket::readNode);
         this.rootIndex = buffer.readVarInt();
         validateEntries(this.entries);
@@ -57,8 +62,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeCollection(this.entries, (friendlyByteBuf, entry) -> entry.write(friendlyByteBuf));
         buffer.writeVarInt(this.rootIndex);
     }
@@ -177,6 +181,11 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
 
         int[] is = node.getChildren().stream().mapToInt(nodes::getInt).toArray();
         return new ClientboundCommandsPacket.Entry(nodeStub, i, j, is);
+    }
+
+    @Override
+    public PacketType<ClientboundCommandsPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_COMMANDS;
     }
 
     /**

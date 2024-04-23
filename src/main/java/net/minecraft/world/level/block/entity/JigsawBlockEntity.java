@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -95,8 +96,8 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putString("name", this.name.toString());
         tag.putString("target", this.target.toString());
         tag.putString("pool", this.pool.location().toString());
@@ -107,8 +108,8 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.name = new ResourceLocation(tag.getString("name"));
         this.target = new ResourceLocation(tag.getString("target"));
         this.pool = ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(tag.getString("pool")));
@@ -128,8 +129,8 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
     public void generate(ServerLevel level, int maxDepth, boolean keepJigsaws) {
@@ -145,7 +146,7 @@ public class JigsawBlockEntity extends BlockEntity {
 
         private final String name;
 
-        JointType(String name) {
+        JointType(final String name) {
             this.name = name;
         }
 

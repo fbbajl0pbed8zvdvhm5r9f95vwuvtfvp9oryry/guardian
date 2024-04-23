@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -46,8 +47,8 @@ public class AxeItem extends DiggerItem {
         .put(Blocks.BAMBOO_BLOCK, Blocks.STRIPPED_BAMBOO_BLOCK)
         .build();
 
-    protected AxeItem(Tier tier, float attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
-        super(attackDamageModifier, attackSpeedModifier, tier, BlockTags.MINEABLE_WITH_AXE, properties);
+    public AxeItem(Tier tier, Item.Properties properties) {
+        super(tier, BlockTags.MINEABLE_WITH_AXE, properties);
     }
 
     /**
@@ -71,7 +72,7 @@ public class AxeItem extends DiggerItem {
         level.setBlock(blockPos, optional.get(), 11);
         level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, optional.get()));
         if (player != null) {
-            itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(context.getHand()));
+            itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);

@@ -2,11 +2,10 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -16,6 +15,7 @@ import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -62,9 +62,9 @@ public class HangingEntityItem extends Item {
             hangingEntity = new GlowItemFrame(level, blockPos2, direction);
         }
 
-        CompoundTag compoundTag = itemStack.getTag();
-        if (compoundTag != null) {
-            EntityType.updateCustomEntityTag(level, player, hangingEntity, compoundTag);
+        CustomData customData = itemStack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
+        if (!customData.isEmpty()) {
+            EntityType.updateCustomEntityTag(level, player, hangingEntity, customData);
         }
 
         if (hangingEntity.survives()) {
@@ -85,17 +85,14 @@ public class HangingEntityItem extends Item {
         return !direction.getAxis().isVertical() && player.mayUseItemAt(pos, direction, hangingEntityStack);
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
         if (this.type == EntityType.PAINTING) {
-            CompoundTag compoundTag = stack.getTag();
-            if (compoundTag != null && compoundTag.contains("EntityTag", 10)) {
-                CompoundTag compoundTag2 = compoundTag.getCompound("EntityTag");
-                Painting.loadVariant(compoundTag2)
+            CustomData customData = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
+            if (!customData.isEmpty()) {
+                customData.read(Painting.VARIANT_MAP_CODEC)
+                    .result()
                     .ifPresentOrElse(
                         holder -> {
                             holder.unwrapKey()
@@ -119,7 +116,7 @@ public class HangingEntityItem extends Item {
                         },
                         () -> tooltipComponents.add(TOOLTIP_RANDOM_VARIANT)
                     );
-            } else if (isAdvanced.isCreative()) {
+            } else if (tooltipFlag.isCreative()) {
                 tooltipComponents.add(TOOLTIP_RANDOM_VARIANT);
             }
         }

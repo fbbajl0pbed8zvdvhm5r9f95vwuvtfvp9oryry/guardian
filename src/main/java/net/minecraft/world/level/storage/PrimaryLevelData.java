@@ -3,7 +3,6 @@ package net.minecraft.world.level.storage;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
@@ -24,7 +23,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -49,9 +47,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final WorldOptions worldOptions;
     private final PrimaryLevelData.SpecialWorldProperty specialWorldProperty;
     private final Lifecycle worldGenSettingsLifecycle;
-    private int xSpawn;
-    private int ySpawn;
-    private int zSpawn;
+    private BlockPos spawnPos;
     private float spawnAngle;
     private long gameTime;
     private long dayTime;
@@ -81,9 +77,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private PrimaryLevelData(
         @Nullable CompoundTag loadedPlayerTag,
         boolean wasModded,
-        int xSpawn,
-        int ySpawn,
-        int zSpawn,
+        BlockPos spawnPos,
         float spawnAngle,
         long gameTime,
         long dayTime,
@@ -98,7 +92,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         WorldBorder.Settings worldBorder,
         int wanderingTraderSpawnDelay,
         int wanderingTraderSpawnChance,
-        @Nullable UUID wanderTraderId,
+        @Nullable UUID wanderingTraderId,
         Set<String> knownServerBrands,
         Set<String> removedFeatureFlags,
         TimerQueue<MinecraftServer> scheduledEvents,
@@ -110,9 +104,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         Lifecycle worldGenSettingsLifecycle
     ) {
         this.wasModded = wasModded;
-        this.xSpawn = xSpawn;
-        this.ySpawn = ySpawn;
-        this.zSpawn = zSpawn;
+        this.spawnPos = spawnPos;
         this.spawnAngle = spawnAngle;
         this.gameTime = gameTime;
         this.dayTime = dayTime;
@@ -127,7 +119,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.worldBorder = worldBorder;
         this.wanderingTraderSpawnDelay = wanderingTraderSpawnDelay;
         this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
-        this.wanderingTraderId = wanderTraderId;
+        this.wanderingTraderId = wanderingTraderId;
         this.knownServerBrands = knownServerBrands;
         this.removedFeatureFlags = removedFeatureFlags;
         this.loadedPlayerTag = loadedPlayerTag;
@@ -146,9 +138,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this(
             null,
             false,
-            0,
-            0,
-            0,
+            BlockPos.ZERO,
             0.0F,
             0L,
             0L,
@@ -185,11 +175,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     ) {
         long l = tag.get("Time").asLong(0L);
         return new PrimaryLevelData(
-            CompoundTag.CODEC.parse(tag.get("Player").orElseEmptyMap()).result().orElse(null),
+            tag.get("Player").flatMap(CompoundTag.CODEC::parse).result().orElse(null),
             tag.get("WasModded").asBoolean(false),
-            tag.get("SpawnX").asInt(0),
-            tag.get("SpawnY").asInt(0),
-            tag.get("SpawnZ").asInt(0),
+            new BlockPos(tag.get("SpawnX").asInt(0), tag.get("SpawnY").asInt(0), tag.get("SpawnZ").asInt(0)),
             tag.get("SpawnAngle").asFloat(0.0F),
             l,
             tag.get("DayTime").asLong(l),
@@ -248,14 +236,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putString("Series", SharedConstants.getCurrentVersion().getDataVersion().getSeries());
         nbt.put("Version", compoundTag);
         NbtUtils.addCurrentDataVersion(nbt);
-        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, registry);
+        DynamicOps<Tag> dynamicOps = registry.createSerializationContext(NbtOps.INSTANCE);
         WorldGenSettings.encode(dynamicOps, this.worldOptions, registry)
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(worldOptionsTag -> nbt.put("WorldGenSettings", worldOptionsTag));
         nbt.putInt("GameType", this.settings.gameType().getId());
-        nbt.putInt("SpawnX", this.xSpawn);
-        nbt.putInt("SpawnY", this.ySpawn);
-        nbt.putInt("SpawnZ", this.zSpawn);
+        nbt.putInt("SpawnX", this.spawnPos.getX());
+        nbt.putInt("SpawnY", this.spawnPos.getY());
+        nbt.putInt("SpawnZ", this.spawnPos.getZ());
         nbt.putFloat("SpawnAngle", this.spawnAngle);
         nbt.putLong("Time", this.gameTime);
         nbt.putLong("DayTime", this.dayTime);
@@ -274,15 +262,15 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         nbt.putByte("Difficulty", (byte)this.settings.difficulty().getId());
         nbt.putBoolean("DifficultyLocked", this.difficultyLocked);
         nbt.put("GameRules", this.settings.gameRules().createTag());
-        nbt.put("DragonFight", Util.getOrThrow(EndDragonFight.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.endDragonFightData), IllegalStateException::new));
+        nbt.put("DragonFight", EndDragonFight.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.endDragonFightData).getOrThrow());
         if (playerNBT != null) {
             nbt.put("Player", playerNBT);
         }
 
-        DataResult<Tag> dataResult = WorldDataConfiguration.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.getDataConfiguration());
-        dataResult.get()
-            .ifLeft(dataConfigurationTag -> nbt.merge((CompoundTag)dataConfigurationTag))
-            .ifRight(partialResult -> LOGGER.warn("Failed to encode configuration {}", partialResult.message()));
+        WorldDataConfiguration.CODEC
+            .encodeStart(NbtOps.INSTANCE, this.settings.getDataConfiguration())
+            .ifSuccess(dataConfigurationTag -> nbt.merge((CompoundTag)dataConfigurationTag))
+            .ifError(error -> LOGGER.warn("Failed to encode configuration {}", error.message()));
         if (this.customBossEvents != null) {
             nbt.put("CustomBossEvents", this.customBossEvents);
         }
@@ -301,28 +289,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return listTag;
     }
 
-    /**
-     * Returns the x spawn position
-     */
     @Override
-    public int getXSpawn() {
-        return this.xSpawn;
-    }
-
-    /**
-     * Return the Y axis spawning point of the player.
-     */
-    @Override
-    public int getYSpawn() {
-        return this.ySpawn;
-    }
-
-    /**
-     * Returns the z spawn position
-     */
-    @Override
-    public int getZSpawn() {
-        return this.zSpawn;
+    public BlockPos getSpawnPos() {
+        return this.spawnPos;
     }
 
     @Override
@@ -349,35 +318,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return this.loadedPlayerTag;
     }
 
-    /**
-     * Set the x spawn position to the passed in value
-     */
-    @Override
-    public void setXSpawn(int x) {
-        this.xSpawn = x;
-    }
-
-    /**
-     * Sets the y spawn position
-     */
-    @Override
-    public void setYSpawn(int y) {
-        this.ySpawn = y;
-    }
-
-    /**
-     * Set the z spawn position to the passed in value
-     */
-    @Override
-    public void setZSpawn(int z) {
-        this.zSpawn = z;
-    }
-
-    @Override
-    public void setSpawnAngle(float angle) {
-        this.spawnAngle = angle;
-    }
-
     @Override
     public void setGameTime(long time) {
         this.gameTime = time;
@@ -393,9 +333,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
 
     @Override
     public void setSpawn(BlockPos spawnPoint, float angle) {
-        this.xSpawn = spawnPoint.getX();
-        this.ySpawn = spawnPoint.getY();
-        this.zSpawn = spawnPoint.getZ();
+        this.spawnPos = spawnPoint.immutable();
         this.spawnAngle = angle;
     }
 
@@ -507,11 +445,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return this.settings.hardcore();
     }
 
-    /**
-     * Returns {@code true} if commands are allowed on this World.
-     */
     @Override
-    public boolean getAllowCommands() {
+    public boolean isAllowCommands() {
         return this.settings.allowCommands();
     }
 

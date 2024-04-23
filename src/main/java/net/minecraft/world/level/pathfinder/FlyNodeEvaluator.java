@@ -2,21 +2,20 @@ package net.minecraft.world.level.pathfinder;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import java.util.EnumSet;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class FlyNodeEvaluator extends WalkNodeEvaluator {
-    private final Long2ObjectMap<BlockPathTypes> pathTypeByPosCache = new Long2ObjectOpenHashMap<>();
-    private static final float SMALL_MOB_INFLATED_START_NODE_BOUNDING_BOX = 1.5F;
+    private final Long2ObjectMap<PathType> pathTypeByPosCache = new Long2ObjectOpenHashMap<>();
+    private static final float SMALL_MOB_SIZE = 1.0F;
+    private static final float SMALL_MOB_INFLATED_START_NODE_BOUNDING_BOX = 1.1F;
     private static final int MAX_START_NODE_CANDIDATES = 10;
 
     @Override
@@ -43,9 +42,9 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             i = this.mob.getBlockY();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.mob.getX(), i, this.mob.getZ());
 
-            for (BlockState blockState = this.level.getBlockState(mutableBlockPos);
+            for (BlockState blockState = this.currentContext.getBlockState(mutableBlockPos);
                 blockState.is(Blocks.WATER);
-                blockState = this.level.getBlockState(mutableBlockPos)
+                blockState = this.currentContext.getBlockState(mutableBlockPos)
             ) {
                 mutableBlockPos.set(this.mob.getX(), ++i, this.mob.getZ());
             }
@@ -67,13 +66,13 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     protected boolean canStartAt(BlockPos pos) {
-        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, pos);
-        return this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F;
+        PathType pathType = this.getCachedPathType(pos.getX(), pos.getY(), pos.getZ());
+        return this.mob.getPathfindingMalus(pathType) >= 0.0F;
     }
 
     @Override
-    public Target getGoal(double x, double y, double z) {
-        return this.getTargetFromNode(this.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
+    public Target getTarget(double x, double y, double z) {
+        return this.getTargetNodeAt(x, y, z);
     }
 
     @Override
@@ -271,13 +270,13 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     @Nullable
     protected Node findAcceptedNode(int x, int y, int z) {
         Node node = null;
-        BlockPathTypes blockPathTypes = this.getCachedBlockPathType(x, y, z);
-        float f = this.mob.getPathfindingMalus(blockPathTypes);
+        PathType pathType = this.getCachedPathType(x, y, z);
+        float f = this.mob.getPathfindingMalus(pathType);
         if (f >= 0.0F) {
             node = this.getNode(x, y, z);
-            node.type = blockPathTypes;
+            node.type = pathType;
             node.costMalus = Math.max(node.costMalus, f);
-            if (blockPathTypes == BlockPathTypes.WALKABLE) {
+            if (pathType == PathType.WALKABLE) {
                 node.costMalus++;
             }
         }
@@ -285,72 +284,40 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         return node;
     }
 
-    private BlockPathTypes getCachedBlockPathType(int x, int y, int z) {
-        return this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), key -> this.getBlockPathType(this.level, x, y, z, this.mob));
+    @Override
+    protected PathType getCachedPathType(int x, int y, int z) {
+        return this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), l -> this.getPathTypeOfMob(this.currentContext, x, y, z, this.mob));
     }
 
     @Override
-    public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
-        EnumSet<BlockPathTypes> enumSet = EnumSet.noneOf(BlockPathTypes.class);
-        BlockPathTypes blockPathTypes = BlockPathTypes.BLOCKED;
-        BlockPos blockPos = mob.blockPosition();
-        blockPathTypes = super.getBlockPathTypes(level, x, y, z, enumSet, blockPathTypes, blockPos);
-        if (enumSet.contains(BlockPathTypes.FENCE)) {
-            return BlockPathTypes.FENCE;
-        }
-
-        BlockPathTypes blockPathTypes2 = BlockPathTypes.BLOCKED;
-
-        for (BlockPathTypes blockPathTypes3 : enumSet) {
-            if (mob.getPathfindingMalus(blockPathTypes3) < 0.0F) {
-                return blockPathTypes3;
-            }
-
-            if (mob.getPathfindingMalus(blockPathTypes3) >= mob.getPathfindingMalus(blockPathTypes2)) {
-                blockPathTypes2 = blockPathTypes3;
-            }
-        }
-
-        return blockPathTypes == BlockPathTypes.OPEN && mob.getPathfindingMalus(blockPathTypes2) == 0.0F ? BlockPathTypes.OPEN : blockPathTypes2;
-    }
-
-    /**
-     * Returns the node type at the specified postion taking the block below into account
-     */
-    @Override
-    public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockPathTypes blockPathTypes = getBlockPathTypeRaw(level, mutableBlockPos.set(x, y, z));
-        if (blockPathTypes == BlockPathTypes.OPEN && y >= level.getMinBuildHeight() + 1) {
-            BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(level, mutableBlockPos.set(x, y - 1, z));
-            if (blockPathTypes2 == BlockPathTypes.DAMAGE_FIRE || blockPathTypes2 == BlockPathTypes.LAVA) {
-                blockPathTypes = BlockPathTypes.DAMAGE_FIRE;
-            } else if (blockPathTypes2 == BlockPathTypes.DAMAGE_OTHER) {
-                blockPathTypes = BlockPathTypes.DAMAGE_OTHER;
-            } else if (blockPathTypes2 == BlockPathTypes.COCOA) {
-                blockPathTypes = BlockPathTypes.COCOA;
-            } else if (blockPathTypes2 == BlockPathTypes.FENCE) {
-                if (!mutableBlockPos.equals(this.mob.blockPosition())) {
-                    blockPathTypes = BlockPathTypes.FENCE;
+    public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+        PathType pathType = context.getPathTypeFromState(x, y, z);
+        if (pathType == PathType.OPEN && y >= context.level().getMinBuildHeight() + 1) {
+            BlockPos blockPos = new BlockPos(x, y - 1, z);
+            PathType pathType2 = context.getPathTypeFromState(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            if (pathType2 == PathType.DAMAGE_FIRE || pathType2 == PathType.LAVA) {
+                pathType = PathType.DAMAGE_FIRE;
+            } else if (pathType2 == PathType.DAMAGE_OTHER) {
+                pathType = PathType.DAMAGE_OTHER;
+            } else if (pathType2 == PathType.COCOA) {
+                pathType = PathType.COCOA;
+            } else if (pathType2 == PathType.FENCE) {
+                if (!blockPos.equals(context.mobPosition())) {
+                    pathType = PathType.FENCE;
                 }
             } else {
-                blockPathTypes = blockPathTypes2 != BlockPathTypes.WALKABLE
-                        && blockPathTypes2 != BlockPathTypes.OPEN
-                        && blockPathTypes2 != BlockPathTypes.WATER
-                    ? BlockPathTypes.WALKABLE
-                    : BlockPathTypes.OPEN;
+                pathType = pathType2 != PathType.WALKABLE && pathType2 != PathType.OPEN && pathType2 != PathType.WATER ? PathType.WALKABLE : PathType.OPEN;
             }
         }
 
-        if (blockPathTypes == BlockPathTypes.WALKABLE || blockPathTypes == BlockPathTypes.OPEN) {
-            blockPathTypes = checkNeighbourBlocks(level, mutableBlockPos.set(x, y, z), blockPathTypes);
+        if (pathType == PathType.WALKABLE || pathType == PathType.OPEN) {
+            pathType = checkNeighbourBlocks(context, x, y, z, pathType);
         }
 
-        return blockPathTypes;
+        return pathType;
     }
 
     private Iterable<BlockPos> iteratePathfindingStartNodeCandidatePositions(Mob mob) {
-        float f = 1.0F;
         AABB aABB = mob.getBoundingBox();
         boolean bl = aABB.getSize() < 1.0;
         if (!bl) {
@@ -362,10 +329,10 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             );
         }
 
-        double d = Math.max(0.0, (1.5 - aABB.getZsize()) / 2.0);
-        double e = Math.max(0.0, (1.5 - aABB.getXsize()) / 2.0);
-        double g = Math.max(0.0, (1.5 - aABB.getYsize()) / 2.0);
-        AABB aABB2 = aABB.inflate(e, g, d);
+        double d = Math.max(0.0, 1.1F - aABB.getZsize());
+        double e = Math.max(0.0, 1.1F - aABB.getXsize());
+        double f = Math.max(0.0, 1.1F - aABB.getYsize());
+        AABB aABB2 = aABB.inflate(e, f, d);
         return BlockPos.randomBetweenClosed(
             mob.getRandom(),
             10,

@@ -369,7 +369,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         private long currentSectionKey;
         private EntitySection<T> currentSection;
 
-        Callback(T entity, long currentSectionKey, EntitySection<T> currentSection) {
+        Callback(final T entity, final long currentSectionKey, final EntitySection<T> currentSection) {
             this.entity = entity;
             this.currentSectionKey = currentSectionKey;
             this.currentSection = currentSection;

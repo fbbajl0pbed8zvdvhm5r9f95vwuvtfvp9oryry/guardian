@@ -1,12 +1,17 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetEntityMotionPacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetEntityMotionPacket::write, ClientboundSetEntityMotionPacket::new
+    );
     private final int id;
     private final int xa;
     private final int ya;
@@ -27,7 +32,7 @@ public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacket
         this.za = (int)(g * 8000.0);
     }
 
-    public ClientboundSetEntityMotionPacket(FriendlyByteBuf buffer) {
+    private ClientboundSetEntityMotionPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readVarInt();
         this.xa = buffer.readShort();
         this.ya = buffer.readShort();
@@ -37,12 +42,16 @@ public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacket
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeShort(this.xa);
         buffer.writeShort(this.ya);
         buffer.writeShort(this.za);
+    }
+
+    @Override
+    public PacketType<ClientboundSetEntityMotionPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_ENTITY_MOTION;
     }
 
     /**

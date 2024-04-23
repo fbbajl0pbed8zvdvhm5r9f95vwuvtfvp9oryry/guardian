@@ -1,6 +1,6 @@
 package net.minecraft.world.level.storage.loot.predicates;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -11,8 +11,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
  * A LootItemCondition that inverts the output of another one.
  */
 public record InvertedLootItemCondition(LootItemCondition term) implements LootItemCondition {
-    public static final Codec<InvertedLootItemCondition> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(LootItemConditions.CODEC.fieldOf("term").forGetter(InvertedLootItemCondition::term))
+    public static final MapCodec<InvertedLootItemCondition> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(LootItemConditions.DIRECT_CODEC.fieldOf("term").forGetter(InvertedLootItemCondition::term))
             .apply(instance, InvertedLootItemCondition::new)
     );
 

@@ -41,7 +41,7 @@ public class DoublePlantBlock extends BushBlock {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         DoubleBlockHalf doubleBlockHalf = state.getValue(HALF);
         if (facing.getAxis() != Direction.Axis.Y
             || doubleBlockHalf == DoubleBlockHalf.LOWER != (facing == Direction.UP)
@@ -74,7 +74,7 @@ public class DoublePlantBlock extends BushBlock {
     }
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         if (state.getValue(HALF) != DoubleBlockHalf.UPPER) {
             return super.canSurvive(state, level, pos);
         }
@@ -136,7 +136,7 @@ public class DoublePlantBlock extends BushBlock {
      * Return a random long to be passed to {@link net.minecraft.client.resources.model.BakedModel#getQuads}, used for random model rotations
      */
     @Override
-    public long getSeed(BlockState state, BlockPos pos) {
+    protected long getSeed(BlockState state, BlockPos pos) {
         return Mth.getSeed(pos.getX(), pos.below(state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), pos.getZ());
     }
 }

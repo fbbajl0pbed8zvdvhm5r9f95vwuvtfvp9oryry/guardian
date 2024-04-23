@@ -2,11 +2,12 @@ package net.minecraft.world.item.crafting;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +45,7 @@ public class ShapelessRecipe implements CraftingRecipe {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
 
@@ -71,7 +72,7 @@ public class ShapelessRecipe implements CraftingRecipe {
         return i == this.ingredients.size() && stackedContents.canCraft(this, null);
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
         return this.result.copy();
     }
 
@@ -84,11 +85,11 @@ public class ShapelessRecipe implements CraftingRecipe {
     }
 
     public static class Serializer implements RecipeSerializer<ShapelessRecipe> {
-        private static final Codec<ShapelessRecipe> CODEC = RecordCodecBuilder.create(
+        private static final MapCodec<ShapelessRecipe> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(Codec.STRING, "group", "").forGetter(shapelessRecipe -> shapelessRecipe.group),
+                    Codec.STRING.optionalFieldOf("group", "").forGetter(shapelessRecipe -> shapelessRecipe.group),
                     CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(shapelessRecipe -> shapelessRecipe.category),
-                    ItemStack.ITEM_WITH_COUNT_CODEC.fieldOf("result").forGetter(shapelessRecipe -> shapelessRecipe.result),
+                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(shapelessRecipe -> shapelessRecipe.result),
                     Ingredient.CODEC_NONEMPTY
                         .listOf()
                         .fieldOf("ingredients")
@@ -109,36 +110,40 @@ public class ShapelessRecipe implements CraftingRecipe {
                 )
                 .apply(instance, ShapelessRecipe::new)
         );
+        public static final StreamCodec<RegistryFriendlyByteBuf, ShapelessRecipe> STREAM_CODEC = StreamCodec.of(
+            ShapelessRecipe.Serializer::toNetwork, ShapelessRecipe.Serializer::fromNetwork
+        );
 
         @Override
-        public Codec<ShapelessRecipe> codec() {
+        public MapCodec<ShapelessRecipe> codec() {
             return CODEC;
         }
 
-        public ShapelessRecipe fromNetwork(FriendlyByteBuf buffer) {
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, ShapelessRecipe> streamCodec() {
+            return STREAM_CODEC;
+        }
+
+        private static ShapelessRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
             String string = buffer.readUtf();
             CraftingBookCategory craftingBookCategory = buffer.readEnum(CraftingBookCategory.class);
             int i = buffer.readVarInt();
             NonNullList<Ingredient> nonNullList = NonNullList.withSize(i, Ingredient.EMPTY);
-
-            for (int j = 0; j < nonNullList.size(); j++) {
-                nonNullList.set(j, Ingredient.fromNetwork(buffer));
-            }
-
-            ItemStack itemStack = buffer.readItem();
+            nonNullList.replaceAll(ingredient -> Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
+            ItemStack itemStack = ItemStack.STREAM_CODEC.decode(buffer);
             return new ShapelessRecipe(string, craftingBookCategory, itemStack, nonNullList);
         }
 
-        public void toNetwork(FriendlyByteBuf buffer, ShapelessRecipe recipe) {
+        private static void toNetwork(RegistryFriendlyByteBuf buffer, ShapelessRecipe recipe) {
             buffer.writeUtf(recipe.group);
             buffer.writeEnum(recipe.category);
             buffer.writeVarInt(recipe.ingredients.size());
 
             for (Ingredient ingredient : recipe.ingredients) {
-                ingredient.toNetwork(buffer);
+                Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
             }
 
-            buffer.writeItem(recipe.result);
+            ItemStack.STREAM_CODEC.encode(buffer, recipe.result);
         }
     }
 }

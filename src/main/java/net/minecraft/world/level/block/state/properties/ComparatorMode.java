@@ -8,7 +8,7 @@ public enum ComparatorMode implements StringRepresentable {
 
     private final String name;
 
-    ComparatorMode(String name) {
+    ComparatorMode(final String name) {
         this.name = name;
     }
 

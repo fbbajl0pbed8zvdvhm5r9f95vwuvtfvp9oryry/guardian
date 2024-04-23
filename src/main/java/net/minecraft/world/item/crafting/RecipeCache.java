@@ -18,7 +18,7 @@ public class RecipeCache {
         this.entries = new RecipeCache.Entry[size];
     }
 
-    public Optional<CraftingRecipe> get(Level level, CraftingContainer container) {
+    public Optional<RecipeHolder<CraftingRecipe>> get(Level level, CraftingContainer container) {
         if (container.isEmpty()) {
             return Optional.empty();
         }
@@ -44,10 +44,10 @@ public class RecipeCache {
         }
     }
 
-    private Optional<CraftingRecipe> compute(CraftingContainer container, Level level) {
+    private Optional<RecipeHolder<CraftingRecipe>> compute(CraftingContainer container, Level level) {
         Optional<RecipeHolder<CraftingRecipe>> optional = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, container, level);
-        this.insert(container.getItems(), optional.map(RecipeHolder::value).orElse(null));
-        return optional.map(RecipeHolder::value);
+        this.insert(container.getItems(), optional.orElse(null));
+        return optional;
     }
 
     private void moveEntryToFront(int index) {
@@ -58,7 +58,7 @@ public class RecipeCache {
         }
     }
 
-    private void insert(List<ItemStack> items, @Nullable CraftingRecipe recipe) {
+    private void insert(List<ItemStack> items, @Nullable RecipeHolder<CraftingRecipe> recipe) {
         NonNullList<ItemStack> nonNullList = NonNullList.withSize(items.size(), ItemStack.EMPTY);
 
         for (int i = 0; i < items.size(); i++) {
@@ -69,14 +69,14 @@ public class RecipeCache {
         this.entries[0] = new RecipeCache.Entry(nonNullList, recipe);
     }
 
-    record Entry(NonNullList<ItemStack> key, @Nullable CraftingRecipe value) {
+    record Entry(NonNullList<ItemStack> key, @Nullable RecipeHolder<CraftingRecipe> value) {
         public boolean matches(List<ItemStack> key) {
             if (this.key.size() != key.size()) {
                 return false;
             }
 
             for (int i = 0; i < this.key.size(); i++) {
-                if (!ItemStack.isSameItemSameTags(this.key.get(i), key.get(i))) {
+                if (!ItemStack.isSameItemSameComponents(this.key.get(i), key.get(i))) {
                     return false;
                 }
             }

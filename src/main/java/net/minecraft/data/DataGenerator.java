@@ -70,7 +70,7 @@ public class DataGenerator {
         private final String providerPrefix;
         private final PackOutput output;
 
-        PackGenerator(boolean toRun, String providerPrefix, PackOutput output) {
+        PackGenerator(final boolean toRun, final String providerPrefix, final PackOutput output) {
             this.toRun = toRun;
             this.providerPrefix = providerPrefix;
             this.output = output;

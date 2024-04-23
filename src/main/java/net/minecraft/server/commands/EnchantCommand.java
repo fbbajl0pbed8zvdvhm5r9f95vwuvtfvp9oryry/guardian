@@ -81,7 +81,7 @@ public class EnchantCommand {
                 ItemStack itemStack = livingEntity.getMainHandItem();
                 if (!itemStack.isEmpty()) {
                     if (enchantment2.canEnchant(itemStack)
-                        && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantments(itemStack).keySet(), enchantment2)) {
+                        && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantmentsForCrafting(itemStack).keySet(), enchantment2)) {
                         itemStack.enchant(enchantment2, level);
                         i++;
                     } else if (targets.size() == 1) {

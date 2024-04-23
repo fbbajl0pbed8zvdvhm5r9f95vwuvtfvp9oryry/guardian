@@ -7,6 +7,8 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -28,17 +30,41 @@ public class PlaySoundCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         RequiredArgumentBuilder<CommandSourceStack, ResourceLocation> requiredArgumentBuilder = Commands.argument("sound", ResourceLocationArgument.id())
-            .suggests(SuggestionProviders.AVAILABLE_SOUNDS);
+            .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
+            .executes(
+                commandContext -> playSound(
+                    commandContext.getSource(),
+                    getCallingPlayerAsCollection(commandContext.getSource().getPlayer()),
+                    ResourceLocationArgument.getId(commandContext, "sound"),
+                    SoundSource.MASTER,
+                    commandContext.getSource().getPosition(),
+                    1.0F,
+                    1.0F,
+                    0.0F
+                )
+            );
 
         for (SoundSource soundSource : SoundSource.values()) {
             requiredArgumentBuilder.then(source(soundSource));
         }
 
-        dispatcher.register(Commands.literal("playsound").requires(source -> source.hasPermission(2)).then(requiredArgumentBuilder));
+        dispatcher.register(Commands.literal("playsound").requires(commandSourceStack -> commandSourceStack.hasPermission(2)).then(requiredArgumentBuilder));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> source(SoundSource category) {
         return Commands.literal(category.getName())
+            .executes(
+                context -> playSound(
+                    context.getSource(),
+                    getCallingPlayerAsCollection(context.getSource().getPlayer()),
+                    ResourceLocationArgument.getId(context, "sound"),
+                    category,
+                    context.getSource().getPosition(),
+                    1.0F,
+                    1.0F,
+                    0.0F
+                )
+            )
             .then(
                 Commands.argument("targets", EntityArgument.players())
                     .executes(
@@ -84,29 +110,29 @@ public class PlaySoundCommand {
                                     .then(
                                         Commands.argument("pitch", FloatArgumentType.floatArg(0.0F, 2.0F))
                                             .executes(
-                                                context -> playSound(
-                                                    context.getSource(),
-                                                    EntityArgument.getPlayers(context, "targets"),
-                                                    ResourceLocationArgument.getId(context, "sound"),
+                                                commandContext -> playSound(
+                                                    commandContext.getSource(),
+                                                    EntityArgument.getPlayers(commandContext, "targets"),
+                                                    ResourceLocationArgument.getId(commandContext, "sound"),
                                                     category,
-                                                    Vec3Argument.getVec3(context, "pos"),
-                                                    context.getArgument("volume", Float.class),
-                                                    context.getArgument("pitch", Float.class),
+                                                    Vec3Argument.getVec3(commandContext, "pos"),
+                                                    commandContext.getArgument("volume", Float.class),
+                                                    commandContext.getArgument("pitch", Float.class),
                                                     0.0F
                                                 )
                                             )
                                             .then(
                                                 Commands.argument("minVolume", FloatArgumentType.floatArg(0.0F, 1.0F))
                                                     .executes(
-                                                        context -> playSound(
-                                                            context.getSource(),
-                                                            EntityArgument.getPlayers(context, "targets"),
-                                                            ResourceLocationArgument.getId(context, "sound"),
+                                                        commandContext -> playSound(
+                                                            commandContext.getSource(),
+                                                            EntityArgument.getPlayers(commandContext, "targets"),
+                                                            ResourceLocationArgument.getId(commandContext, "sound"),
                                                             category,
-                                                            Vec3Argument.getVec3(context, "pos"),
-                                                            context.getArgument("volume", Float.class),
-                                                            context.getArgument("pitch", Float.class),
-                                                            context.getArgument("minVolume", Float.class)
+                                                            Vec3Argument.getVec3(commandContext, "pos"),
+                                                            commandContext.getArgument("volume", Float.class),
+                                                            commandContext.getArgument("pitch", Float.class),
+                                                            commandContext.getArgument("minVolume", Float.class)
                                                         )
                                                     )
                                             )
@@ -114,6 +140,10 @@ public class PlaySoundCommand {
                             )
                     )
             );
+    }
+
+    private static Collection<ServerPlayer> getCallingPlayerAsCollection(@Nullable ServerPlayer player) {
+        return player != null ? List.of(player) : List.of();
     }
 
     private static int playSound(

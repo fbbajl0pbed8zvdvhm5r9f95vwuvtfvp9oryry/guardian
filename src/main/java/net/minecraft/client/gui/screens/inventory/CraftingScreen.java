@@ -35,7 +35,6 @@ public class CraftingScreen extends AbstractContainerScreen<CraftingMenu> implem
             recipeButton.setPosition(this.leftPos + 5, this.height / 2 - 49);
         }));
         this.addWidget(this.recipeBookComponent);
-        this.setInitialFocus(this.recipeBookComponent);
         this.titleLabelX = 29;
     }
 
@@ -73,6 +72,33 @@ public class CraftingScreen extends AbstractContainerScreen<CraftingMenu> implem
         int i = this.leftPos;
         int j = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(CRAFTING_TABLE_LOCATION, i, j, 0, 0, this.imageWidth, this.imageHeight);
+    }
+
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return this.recipeBookComponent.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return this.recipeBookComponent.charTyped(codePoint, modifiers) ? true : super.charTyped(codePoint, modifiers);
     }
 
     @Override

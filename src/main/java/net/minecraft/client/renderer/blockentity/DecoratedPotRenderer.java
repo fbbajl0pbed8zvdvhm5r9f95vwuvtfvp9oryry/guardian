@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
+import net.minecraft.world.level.block.entity.PotDecorations;
 
 @Environment(EnvType.CLIENT)
 public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity> {
@@ -92,13 +94,15 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     }
 
     @Nullable
-    private static Material getMaterial(Item item) {
-        Material material = Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.getResourceKey(item));
-        if (material == null) {
-            material = Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.getResourceKey(Items.BRICK));
+    private static Material getMaterial(Optional<Item> item) {
+        if (item.isPresent()) {
+            Material material = Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.getResourceKey(item.get()));
+            if (material != null) {
+                return material;
+            }
         }
 
-        return material;
+        return Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.getResourceKey(Items.BRICK));
     }
 
     public void render(
@@ -132,17 +136,17 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         this.neck.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.top.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.bottom.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-        DecoratedPotBlockEntity.Decorations decorations = blockEntity.getDecorations();
-        this.renderSide(this.frontSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.front()));
-        this.renderSide(this.backSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.back()));
-        this.renderSide(this.leftSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.left()));
-        this.renderSide(this.rightSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(decorations.right()));
+        PotDecorations potDecorations = blockEntity.getDecorations();
+        this.renderSide(this.frontSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.front()));
+        this.renderSide(this.backSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.back()));
+        this.renderSide(this.leftSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.left()));
+        this.renderSide(this.rightSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.right()));
         poseStack.popPose();
     }
 
     private void renderSide(ModelPart modelPart, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, @Nullable Material material) {
         if (material == null) {
-            material = getMaterial(Items.BRICK);
+            material = getMaterial(Optional.empty());
         }
 
         if (material != null) {

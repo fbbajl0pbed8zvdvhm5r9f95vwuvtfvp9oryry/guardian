@@ -28,6 +28,7 @@ import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -59,6 +60,7 @@ import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
+import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -126,7 +128,7 @@ public abstract class PlayerList {
     protected final int maxPlayers;
     private int viewDistance;
     private int simulationDistance;
-    private boolean allowCheatsForAllPlayers;
+    private boolean allowCommandsForAllPlayers;
     private static final boolean ALLOW_LOGOUTIVATOR = false;
     private int sendAllPlayerInfoIn;
 
@@ -149,10 +151,11 @@ public abstract class PlayerList {
             string = gameProfile.getName();
         }
 
-        CompoundTag compoundTag = this.load(player);
-        ResourceKey<Level> resourceKey = compoundTag != null
-            ? DimensionType.parseLegacy(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Dimension"))).resultOrPartial(LOGGER::error).orElse(Level.OVERWORLD)
-            : Level.OVERWORLD;
+        Optional<CompoundTag> optional2 = this.load(player);
+        ResourceKey<Level> resourceKey = optional2.<ResourceKey<Level>>flatMap(
+                compoundTag -> DimensionType.parseLegacy(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Dimension"))).resultOrPartial(LOGGER::error)
+            )
+            .orElse(Level.OVERWORLD);
         ServerLevel serverLevel = this.server.getLevel(resourceKey);
         ServerLevel serverLevel2;
         if (serverLevel == null) {
@@ -174,8 +177,11 @@ public abstract class PlayerList {
             player.getZ()
         );
         LevelData levelData = serverLevel2.getLevelData();
-        player.loadGameTypes(compoundTag);
+        player.loadGameTypes(optional2.orElse(null));
         ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, player, cookie);
+        connection.setupInboundProtocol(
+            GameProtocols.SERVERBOUND.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())), serverGamePacketListenerImpl
+        );
         GameRules gameRules = serverLevel2.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
@@ -191,13 +197,14 @@ public abstract class PlayerList {
                 bl2,
                 !bl,
                 bl3,
-                player.createCommonSpawnInfo(serverLevel2)
+                player.createCommonSpawnInfo(serverLevel2),
+                this.server.enforceSecureProfile()
             )
         );
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
         serverGamePacketListenerImpl.send(new ClientboundSetCarriedItemPacket(player.getInventory().selected));
-        serverGamePacketListenerImpl.send(new ClientboundUpdateRecipesPacket(this.server.getRecipeManager().getRecipes()));
+        serverGamePacketListenerImpl.send(new ClientboundUpdateRecipesPacket(this.server.getRecipeManager().getOrderedRecipes()));
         this.sendPlayerPermissionLevel(player);
         player.getStats().markAllDirty();
         player.getRecipeBook().sendInitialRecipeBook(player);
@@ -213,7 +220,7 @@ public abstract class PlayerList {
         this.broadcastSystemMessage(mutableComponent.withStyle(ChatFormatting.YELLOW), false);
         serverGamePacketListenerImpl.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
         ServerStatus serverStatus = this.server.getStatus();
-        if (serverStatus != null) {
+        if (serverStatus != null && !cookie.transferred()) {
             player.sendServerStatus(serverStatus);
         }
 
@@ -226,18 +233,18 @@ public abstract class PlayerList {
         this.server.getCustomBossEvents().onPlayerConnect(player);
 
         for (MobEffectInstance mobEffectInstance : player.getActiveEffects()) {
-            serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(player.getId(), mobEffectInstance));
+            serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(player.getId(), mobEffectInstance, false));
         }
 
-        if (compoundTag != null && compoundTag.contains("RootVehicle", 10)) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("RootVehicle");
+        if (optional2.isPresent() && optional2.get().contains("RootVehicle", 10)) {
+            CompoundTag compoundTag = optional2.get().getCompound("RootVehicle");
             Entity entity = EntityType.loadEntityRecursive(
-                compoundTag2.getCompound("Entity"), serverLevel2, entityx -> !serverLevel2.addWithUUID(entityx) ? null : entityx
+                compoundTag.getCompound("Entity"), serverLevel2, entityx -> !serverLevel2.addWithUUID(entityx) ? null : entityx
             );
             if (entity != null) {
                 UUID uUID;
-                if (compoundTag2.hasUUID("Attach")) {
-                    uUID = compoundTag2.getUUID("Attach");
+                if (compoundTag.hasUUID("Attach")) {
+                    uUID = compoundTag.getUUID("Attach");
                 } else {
                     uUID = null;
                 }
@@ -323,22 +330,18 @@ public abstract class PlayerList {
         });
     }
 
-    /**
-     * Called during player login. Reads the player information from disk.
-     */
-    @Nullable
-    public CompoundTag load(ServerPlayer player) {
+    public Optional<CompoundTag> load(ServerPlayer player) {
         CompoundTag compoundTag = this.server.getWorldData().getLoadedPlayerTag();
-        CompoundTag compoundTag2;
+        Optional<CompoundTag> optional;
         if (this.server.isSingleplayerOwner(player.getGameProfile()) && compoundTag != null) {
-            compoundTag2 = compoundTag;
-            player.load(compoundTag2);
+            optional = Optional.of(compoundTag);
+            player.load(compoundTag);
             LOGGER.debug("loading single player");
         } else {
-            compoundTag2 = this.playerIo.load(player);
+            optional = this.playerIo.load(player);
         }
 
-        return compoundTag2;
+        return optional;
     }
 
     /**
@@ -369,7 +372,7 @@ public abstract class PlayerList {
             if (entity.hasExactlyOnePlayerPassenger()) {
                 LOGGER.debug("Removing player mount");
                 player.stopRiding();
-                entity.getPassengersAndSelf().forEach(passenger -> passenger.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER));
+                entity.getPassengersAndSelf().forEach(entityx -> entityx.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER));
             }
         }
 
@@ -647,8 +650,8 @@ public abstract class PlayerList {
 
     public boolean isOp(GameProfile profile) {
         return this.ops.contains(profile)
-            || this.server.isSingleplayerOwner(profile) && this.server.getWorldData().getAllowCommands()
-            || this.allowCheatsForAllPlayers;
+            || this.server.isSingleplayerOwner(profile) && this.server.getWorldData().isAllowCommands()
+            || this.allowCommandsForAllPlayers;
     }
 
     @Nullable
@@ -791,11 +794,8 @@ public abstract class PlayerList {
         return null;
     }
 
-    /**
-     * Sets whether all players are allowed to use commands (cheats) on the server.
-     */
-    public void setAllowCheatsForAllPlayers(boolean allowCheatsForAllPlayers) {
-        this.allowCheatsForAllPlayers = allowCheatsForAllPlayers;
+    public void setAllowCommandsForAllPlayers(boolean allowCommandsForAllPlayers) {
+        this.allowCommandsForAllPlayers = allowCommandsForAllPlayers;
     }
 
     /**
@@ -808,7 +808,7 @@ public abstract class PlayerList {
     }
 
     public void broadcastSystemMessage(Component message, boolean bypassHiddenChat) {
-        this.broadcastSystemMessage(message, player -> message, bypassHiddenChat);
+        this.broadcastSystemMessage(message, serverPlayer -> message, bypassHiddenChat);
     }
 
     public void broadcastSystemMessage(Component serverMessage, Function<ServerPlayer, Component> playerMessageFactory, boolean bypassHiddenChat) {
@@ -931,7 +931,7 @@ public abstract class PlayerList {
         }
 
         this.broadcastAll(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registries)));
-        ClientboundUpdateRecipesPacket clientboundUpdateRecipesPacket = new ClientboundUpdateRecipesPacket(this.server.getRecipeManager().getRecipes());
+        ClientboundUpdateRecipesPacket clientboundUpdateRecipesPacket = new ClientboundUpdateRecipesPacket(this.server.getRecipeManager().getOrderedRecipes());
 
         for (ServerPlayer serverPlayer : this.players) {
             serverPlayer.connection.send(clientboundUpdateRecipesPacket);
@@ -939,8 +939,8 @@ public abstract class PlayerList {
         }
     }
 
-    public boolean isAllowCheatsForAllPlayers() {
-        return this.allowCheatsForAllPlayers;
+    public boolean isAllowCommandsForAllPlayers() {
+        return this.allowCommandsForAllPlayers;
     }
 }
 

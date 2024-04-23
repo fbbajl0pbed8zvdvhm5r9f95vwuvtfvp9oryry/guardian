@@ -24,8 +24,8 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         if (!serverLevel.isClientSide()) {
             BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
             this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearLivingEntity(serverLevel, blockPos));
-            if (this.isSuccess() && item.hurt(1, serverLevel.getRandom(), null)) {
-                item.setCount(0);
+            if (this.isSuccess()) {
+                item.hurtAndBreak(1, serverLevel.getRandom(), null, () -> item.setCount(0));
             }
         }
 
@@ -35,7 +35,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
     private static boolean tryShearBeehive(ServerLevel level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         if (blockState.is(
-            BlockTags.BEEHIVES, blockStatex -> blockStatex.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStatex.getBlock() instanceof BeehiveBlock
+            BlockTags.BEEHIVES, blockStateBase -> blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStateBase.getBlock() instanceof BeehiveBlock
         )) {
             int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {

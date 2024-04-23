@@ -1,11 +1,13 @@
 package net.minecraft.world.item.crafting;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
@@ -43,7 +45,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return this.result;
     }
 
@@ -63,7 +65,7 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
+    public ItemStack assemble(Container craftingContainer, HolderLookup.Provider registries) {
         return this.result.copy();
     }
 
@@ -73,36 +75,38 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
 
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
         final SingleItemRecipe.Factory<T> factory;
-        private final Codec<T> codec;
+        private final MapCodec<T> codec;
+        private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
 
         protected Serializer(SingleItemRecipe.Factory<T> factory) {
             this.factory = factory;
-            this.codec = RecordCodecBuilder.create(
+            this.codec = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                        ExtraCodecs.strictOptionalField(Codec.STRING, "group", "").forGetter(singleItemRecipe -> singleItemRecipe.group),
+                        Codec.STRING.optionalFieldOf("group", "").forGetter(singleItemRecipe -> singleItemRecipe.group),
                         Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(singleItemRecipe -> singleItemRecipe.ingredient),
-                        ItemStack.RESULT_CODEC.forGetter(singleItemRecipe -> singleItemRecipe.result)
+                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(singleItemRecipe -> singleItemRecipe.result)
                     )
                     .apply(instance, factory::create)
+            );
+            this.streamCodec = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8,
+                singleItemRecipe -> singleItemRecipe.group,
+                Ingredient.CONTENTS_STREAM_CODEC,
+                singleItemRecipe -> singleItemRecipe.ingredient,
+                ItemStack.STREAM_CODEC,
+                singleItemRecipe -> singleItemRecipe.result,
+                factory::create
             );
         }
 
         @Override
-        public Codec<T> codec() {
+        public MapCodec<T> codec() {
             return this.codec;
         }
 
-        public T fromNetwork(FriendlyByteBuf buffer) {
-            String string = buffer.readUtf();
-            Ingredient ingredient = Ingredient.fromNetwork(buffer);
-            ItemStack itemStack = buffer.readItem();
-            return this.factory.create(string, ingredient, itemStack);
-        }
-
-        public void toNetwork(FriendlyByteBuf buffer, T recipe) {
-            buffer.writeUtf(recipe.group);
-            recipe.ingredient.toNetwork(buffer);
-            buffer.writeItem(recipe.result);
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, T> streamCodec() {
+            return this.streamCodec;
         }
     }
 }

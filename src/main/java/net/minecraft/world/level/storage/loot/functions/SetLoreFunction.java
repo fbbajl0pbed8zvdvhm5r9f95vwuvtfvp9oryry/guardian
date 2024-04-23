@@ -1,20 +1,18 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -24,30 +22,30 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * The Components for the lore tag are optionally resolved relative to a given {@link LootContext.EntityTarget} for entity-sensitive component data such as scoreboard scores.
  */
 public class SetLoreFunction extends LootItemConditionalFunction {
-    public static final Codec<SetLoreFunction> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<SetLoreFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(
                 instance.group(
-                    Codec.BOOL.fieldOf("replace").orElse(false).forGetter(setLoreFunction -> setLoreFunction.replace),
-                    ComponentSerialization.CODEC.listOf().fieldOf("lore").forGetter(setLoreFunction -> setLoreFunction.lore),
-                    ExtraCodecs.strictOptionalField(LootContext.EntityTarget.CODEC, "entity").forGetter(setLoreFunction -> setLoreFunction.resolutionContext)
+                    ComponentSerialization.CODEC.sizeLimitedListOf(256).fieldOf("lore").forGetter(setLoreFunction -> setLoreFunction.lore),
+                    ListOperation.codec(256).forGetter(setLoreFunction -> setLoreFunction.mode),
+                    LootContext.EntityTarget.CODEC.optionalFieldOf("entity").forGetter(setLoreFunction -> setLoreFunction.resolutionContext)
                 )
             )
             .apply(instance, SetLoreFunction::new)
     );
-    private final boolean replace;
     private final List<Component> lore;
+    private final ListOperation mode;
     private final Optional<LootContext.EntityTarget> resolutionContext;
 
-    public SetLoreFunction(List<LootItemCondition> conditions, boolean replace, List<Component> lore, Optional<LootContext.EntityTarget> resolutionContext) {
+    public SetLoreFunction(List<LootItemCondition> conditions, List<Component> lore, ListOperation mode, Optional<LootContext.EntityTarget> resolutionContext) {
         super(conditions);
-        this.replace = replace;
         this.lore = List.copyOf(lore);
+        this.mode = mode;
         this.resolutionContext = resolutionContext;
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<SetLoreFunction> getType() {
         return LootItemFunctions.SET_LORE;
     }
 
@@ -64,54 +62,18 @@ public class SetLoreFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        ListTag listTag = this.getLoreTag(stack, !this.lore.isEmpty());
-        if (listTag != null) {
-            if (this.replace) {
-                listTag.clear();
-            }
-
-            UnaryOperator<Component> unaryOperator = SetNameFunction.createResolver(context, this.resolutionContext.orElse(null));
-            this.lore.stream().map(unaryOperator).map(Component.Serializer::toJson).map(StringTag::valueOf).forEach(listTag::add);
-        }
-
+        stack.update(DataComponents.LORE, ItemLore.EMPTY, itemLore -> new ItemLore(this.updateLore(itemLore, context)));
         return stack;
     }
 
-    @Nullable
-    private ListTag getLoreTag(ItemStack stack, boolean createIfMissing) {
-        CompoundTag compoundTag;
-        if (stack.hasTag()) {
-            compoundTag = stack.getTag();
-        } else {
-            if (!createIfMissing) {
-                return null;
-            }
-
-            compoundTag = new CompoundTag();
-            stack.setTag(compoundTag);
+    private List<Component> updateLore(@Nullable ItemLore itemLore, LootContext context) {
+        if (itemLore == null && this.lore.isEmpty()) {
+            return List.of();
         }
 
-        CompoundTag compoundTag4;
-        if (compoundTag.contains("display", 10)) {
-            compoundTag4 = compoundTag.getCompound("display");
-        } else {
-            if (!createIfMissing) {
-                return null;
-            }
-
-            compoundTag4 = new CompoundTag();
-            compoundTag.put("display", compoundTag4);
-        }
-
-        if (compoundTag4.contains("Lore", 9)) {
-            return compoundTag4.getList("Lore", 8);
-        } else if (createIfMissing) {
-            ListTag listTag = new ListTag();
-            compoundTag4.put("Lore", listTag);
-            return listTag;
-        } else {
-            return null;
-        }
+        UnaryOperator<Component> unaryOperator = SetNameFunction.createResolver(context, this.resolutionContext.orElse(null));
+        List<Component> list = this.lore.stream().map(unaryOperator).toList();
+        return this.mode.apply(itemLore.lines(), list, 256);
     }
 
     public static SetLoreFunction.Builder setLore() {
@@ -119,12 +81,12 @@ public class SetLoreFunction extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetLoreFunction.Builder> {
-        private boolean replace;
         private Optional<LootContext.EntityTarget> resolutionContext = Optional.empty();
         private final ImmutableList.Builder<Component> lore = ImmutableList.builder();
+        private ListOperation mode = ListOperation.Append.INSTANCE;
 
-        public SetLoreFunction.Builder setReplace(boolean replace) {
-            this.replace = replace;
+        public SetLoreFunction.Builder setMode(ListOperation mode) {
+            this.mode = mode;
             return this;
         }
 
@@ -144,7 +106,7 @@ public class SetLoreFunction extends LootItemConditionalFunction {
 
         @Override
         public LootItemFunction build() {
-            return new SetLoreFunction(this.getConditions(), this.replace, this.lore.build(), this.resolutionContext);
+            return new SetLoreFunction(this.getConditions(), this.lore.build(), this.mode, this.resolutionContext);
         }
     }
 }

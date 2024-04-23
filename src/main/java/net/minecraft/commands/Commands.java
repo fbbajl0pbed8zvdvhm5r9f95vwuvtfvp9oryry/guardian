@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
@@ -122,6 +123,7 @@ import net.minecraft.server.commands.TellRawCommand;
 import net.minecraft.server.commands.TickCommand;
 import net.minecraft.server.commands.TimeCommand;
 import net.minecraft.server.commands.TitleCommand;
+import net.minecraft.server.commands.TransferCommand;
 import net.minecraft.server.commands.TriggerCommand;
 import net.minecraft.server.commands.WardenSpawnTrackerCommand;
 import net.minecraft.server.commands.WeatherCommand;
@@ -148,7 +150,7 @@ public class Commands {
         AdvancementCommands.register(this.dispatcher);
         AttributeCommand.register(this.dispatcher, context);
         ExecuteCommand.register(this.dispatcher, context);
-        BossBarCommands.register(this.dispatcher);
+        BossBarCommands.register(this.dispatcher, context);
         ClearInventoryCommands.register(this.dispatcher, context);
         CloneCommands.register(this.dispatcher, context);
         DamageCommand.register(this.dispatcher, context);
@@ -186,7 +188,7 @@ public class Commands {
         RideCommand.register(this.dispatcher);
         SayCommand.register(this.dispatcher);
         ScheduleCommand.register(this.dispatcher);
-        ScoreboardCommand.register(this.dispatcher);
+        ScoreboardCommand.register(this.dispatcher, context);
         SeedCommand.register(this.dispatcher, selection != Commands.CommandSelection.INTEGRATED);
         SetBlockCommand.register(this.dispatcher, context);
         SetSpawnCommand.register(this.dispatcher);
@@ -196,13 +198,13 @@ public class Commands {
         StopSoundCommand.register(this.dispatcher);
         SummonCommand.register(this.dispatcher, context);
         TagCommand.register(this.dispatcher);
-        TeamCommand.register(this.dispatcher);
+        TeamCommand.register(this.dispatcher, context);
         TeamMsgCommand.register(this.dispatcher);
         TeleportCommand.register(this.dispatcher);
-        TellRawCommand.register(this.dispatcher);
+        TellRawCommand.register(this.dispatcher, context);
         TickCommand.register(this.dispatcher);
         TimeCommand.register(this.dispatcher);
-        TitleCommand.register(this.dispatcher);
+        TitleCommand.register(this.dispatcher, context);
         TriggerCommand.register(this.dispatcher);
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
@@ -213,7 +215,7 @@ public class Commands {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             TestCommand.register(this.dispatcher);
             ResetChunksCommand.register(this.dispatcher);
-            RaidCommand.register(this.dispatcher);
+            RaidCommand.register(this.dispatcher, context);
             DebugPathCommand.register(this.dispatcher);
             DebugMobSpawningCommand.register(this.dispatcher);
             WardenSpawnTrackerCommand.register(this.dispatcher);
@@ -238,6 +240,7 @@ public class Commands {
             SaveOnCommand.register(this.dispatcher);
             SetPlayerIdleTimeoutCommand.register(this.dispatcher);
             StopCommand.register(this.dispatcher);
+            TransferCommand.register(this.dispatcher);
             WhitelistCommand.register(this.dispatcher);
         }
 
@@ -447,9 +450,22 @@ public class Commands {
     public static CommandBuildContext createValidationContext(final HolderLookup.Provider provider) {
         return new CommandBuildContext() {
             @Override
-            public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> registryResourceKey) {
-                final HolderLookup.RegistryLookup<T> registryLookup = provider.lookupOrThrow(registryResourceKey);
-                return new HolderLookup.Delegate<T>(registryLookup) {
+            public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
+                return provider.listRegistries();
+            }
+
+            @Override
+            public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+                return provider.lookup(registryKey).map(this::createLookup);
+            }
+
+            private <T> HolderLookup.RegistryLookup.Delegate<T> createLookup(final HolderLookup.RegistryLookup<T> registryLookup) {
+                return new HolderLookup.RegistryLookup.Delegate<T>() {
+                    @Override
+                    public HolderLookup.RegistryLookup<T> parent() {
+                        return registryLookup;
+                    }
+
                     @Override
                     public Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
                         return Optional.of(this.getOrThrow(tagKey));
@@ -457,8 +473,8 @@ public class Commands {
 
                     @Override
                     public HolderSet.Named<T> getOrThrow(TagKey<T> tagKey) {
-                        Optional<HolderSet.Named<T>> optional = registryLookup.get(tagKey);
-                        return optional.orElseGet(() -> HolderSet.emptyNamed(registryLookup, tagKey));
+                        Optional<HolderSet.Named<T>> optional = this.parent().get(tagKey);
+                        return optional.orElseGet(() -> HolderSet.emptyNamed(this.parent(), tagKey));
                     }
                 };
             }
@@ -498,7 +514,7 @@ public class Commands {
         final boolean includeIntegrated;
         final boolean includeDedicated;
 
-        CommandSelection(boolean includeIntegrated, boolean includeDedicated) {
+        CommandSelection(final boolean includeIntegrated, final boolean includeDedicated) {
             this.includeIntegrated = includeIntegrated;
             this.includeDedicated = includeDedicated;
         }

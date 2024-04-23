@@ -1,15 +1,18 @@
 package net.minecraft.world.item;
 
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownEgg;
 import net.minecraft.world.level.Level;
 
-public class EggItem extends Item {
+public class EggItem extends Item implements ProjectileItem {
     public EggItem(Item.Properties properties) {
         super(properties);
     }
@@ -38,11 +41,15 @@ public class EggItem extends Item {
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        if (!player.getAbilities().instabuild) {
-            itemStack.shrink(1);
-        }
-
+        itemStack.consume(1, player);
         return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
+        ThrownEgg thrownEgg = new ThrownEgg(level, pos.x(), pos.y(), pos.z());
+        thrownEgg.setItem(stack);
+        return thrownEgg;
     }
 }
 

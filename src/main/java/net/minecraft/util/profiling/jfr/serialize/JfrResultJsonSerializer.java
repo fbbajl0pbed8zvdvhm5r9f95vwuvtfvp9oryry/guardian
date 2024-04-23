@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.util.DoubleSummaryStatistics;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
@@ -20,14 +21,16 @@ import net.minecraft.Util;
 import net.minecraft.util.profiling.jfr.Percentiles;
 import net.minecraft.util.profiling.jfr.parse.JfrStatsResult;
 import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
+import net.minecraft.util.profiling.jfr.stats.ChunkIdentification;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
-import net.minecraft.util.profiling.jfr.stats.NetworkPacketSummary;
+import net.minecraft.util.profiling.jfr.stats.IoSummary;
+import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
 import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
 import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 import net.minecraft.util.profiling.jfr.stats.TimedStatSummary;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 public class JfrResultJsonSerializer {
     private static final String BYTES_PER_SECOND = "bytesPerSecond";
@@ -36,6 +39,18 @@ public class JfrResultJsonSerializer {
     private static final String TOTAL_BYTES = "totalBytes";
     private static final String COUNT_PER_SECOND = "countPerSecond";
     final Gson gson = new GsonBuilder().setPrettyPrinting().setLongSerializationPolicy(LongSerializationPolicy.DEFAULT).create();
+
+    private static void serializePacketId(PacketIdentification packetIdentification, JsonObject json) {
+        json.addProperty("protocolId", packetIdentification.protocolId());
+        json.addProperty("packetId", packetIdentification.packetId());
+    }
+
+    private static void serializeChunkId(ChunkIdentification chunkIndentification, JsonObject json) {
+        json.addProperty("level", chunkIndentification.level());
+        json.addProperty("dimension", chunkIndentification.dimension());
+        json.addProperty("x", chunkIndentification.x());
+        json.addProperty("z", chunkIndentification.z());
+    }
 
     public String format(JfrStatsResult result) {
         JsonObject jsonObject = new JsonObject();
@@ -129,6 +144,8 @@ public class JfrResultJsonSerializer {
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("write", this.fileIoSummary(result.fileWrites()));
         jsonObject.add("read", this.fileIoSummary(result.fileReads()));
+        jsonObject.add("chunksRead", this.ioSummary(result.readChunks(), JfrResultJsonSerializer::serializeChunkId));
+        jsonObject.add("chunksWritten", this.ioSummary(result.writtenChunks(), JfrResultJsonSerializer::serializeChunkId));
         return jsonObject;
     }
 
@@ -151,29 +168,28 @@ public class JfrResultJsonSerializer {
 
     private JsonElement network(JfrStatsResult result) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.add("sent", this.packets(result.sentPacketsSummary()));
-        jsonObject.add("received", this.packets(result.receivedPacketsSummary()));
+        jsonObject.add("sent", this.ioSummary(result.sentPacketsSummary(), JfrResultJsonSerializer::serializePacketId));
+        jsonObject.add("received", this.ioSummary(result.receivedPacketsSummary(), JfrResultJsonSerializer::serializePacketId));
         return jsonObject;
     }
 
-    private JsonElement packets(NetworkPacketSummary summary) {
+    private <T> JsonElement ioSummary(IoSummary<T> ioSummary, BiConsumer<T, JsonObject> serializer) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("totalBytes", summary.getTotalSize());
-        jsonObject.addProperty("count", summary.getTotalCount());
-        jsonObject.addProperty("bytesPerSecond", summary.getSizePerSecond());
-        jsonObject.addProperty("countPerSecond", summary.getCountsPerSecond());
+        jsonObject.addProperty("totalBytes", ioSummary.getTotalSize());
+        jsonObject.addProperty("count", ioSummary.getTotalCount());
+        jsonObject.addProperty("bytesPerSecond", ioSummary.getSizePerSecond());
+        jsonObject.addProperty("countPerSecond", ioSummary.getCountsPerSecond());
         JsonArray jsonArray = new JsonArray();
         jsonObject.add("topContributors", jsonArray);
-        summary.largestSizeContributors().forEach(pair -> {
+        ioSummary.largestSizeContributors().forEach(pair -> {
             JsonObject jsonObjectx = new JsonObject();
             jsonArray.add(jsonObjectx);
-            NetworkPacketSummary.PacketIdentification packetIdentification = pair.getFirst();
-            NetworkPacketSummary.PacketCountAndSize packetCountAndSize = pair.getSecond();
-            jsonObjectx.addProperty("protocolId", packetIdentification.protocolId());
-            jsonObjectx.addProperty("packetId", packetIdentification.packetId());
-            jsonObjectx.addProperty("packetName", packetIdentification.packetName());
-            jsonObjectx.addProperty("totalBytes", packetCountAndSize.totalSize());
-            jsonObjectx.addProperty("count", packetCountAndSize.totalCount());
+            T object = pair.getFirst();
+            IoSummary.CountAndSize countAndSize = pair.getSecond();
+            serializer.accept(object, jsonObjectx);
+            jsonObjectx.addProperty("totalBytes", countAndSize.totalSize());
+            jsonObjectx.addProperty("count", countAndSize.totalCount());
+            jsonObjectx.addProperty("averageSize", countAndSize.averageSize());
         });
         return jsonObject;
     }

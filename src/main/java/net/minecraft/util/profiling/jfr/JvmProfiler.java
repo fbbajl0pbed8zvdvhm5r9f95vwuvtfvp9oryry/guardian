@@ -5,10 +5,13 @@ import java.net.SocketAddress;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.storage.RegionFileVersion;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import org.slf4j.Logger;
 
 public interface JvmProfiler {
@@ -24,9 +27,13 @@ public interface JvmProfiler {
 
     void onServerTick(float currentAverageTickTime);
 
-    void onPacketReceived(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes);
+    void onPacketReceived(ConnectionProtocol protocol, PacketType<?> packetType, SocketAddress address, int size);
 
-    void onPacketSent(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes);
+    void onPacketSent(ConnectionProtocol protocol, PacketType<?> packetType, SocketAddress address, int size);
+
+    void onRegionFileRead(RegionStorageInfo regionStorageInfo, ChunkPos chunkPos, RegionFileVersion version, int bytes);
+
+    void onRegionFileWrite(RegionStorageInfo regionStorageInfo, ChunkPos chunkPos, RegionFileVersion version, int bytes);
 
     @Nullable
     ProfiledDuration onWorldLoadedStarted();
@@ -60,11 +67,19 @@ public interface JvmProfiler {
         }
 
         @Override
-        public void onPacketReceived(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes) {
+        public void onPacketReceived(ConnectionProtocol protocol, PacketType<?> packetType, SocketAddress address, int size) {
         }
 
         @Override
-        public void onPacketSent(ConnectionProtocol protocol, int packetId, SocketAddress remoteAddress, int bytes) {
+        public void onPacketSent(ConnectionProtocol protocol, PacketType<?> packetType, SocketAddress address, int size) {
+        }
+
+        @Override
+        public void onRegionFileRead(RegionStorageInfo regionStorageInfo, ChunkPos chunkPos, RegionFileVersion version, int bytes) {
+        }
+
+        @Override
+        public void onRegionFileWrite(RegionStorageInfo regionStorageInfo, ChunkPos chunkPos, RegionFileVersion version, int bytes) {
         }
 
         @Override

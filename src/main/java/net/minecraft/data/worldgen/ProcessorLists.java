@@ -29,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.AppendLoot;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 public class ProcessorLists {
     private static final ResourceKey<StructureProcessorList> EMPTY = createKey("empty");
@@ -75,11 +76,11 @@ public class ProcessorLists {
         return ResourceKey.create(Registries.PROCESSOR_LIST, new ResourceLocation(name));
     }
 
-    private static void register(BootstapContext<StructureProcessorList> context, ResourceKey<StructureProcessorList> key, List<StructureProcessor> processors) {
+    private static void register(BootstrapContext<StructureProcessorList> context, ResourceKey<StructureProcessorList> key, List<StructureProcessor> processors) {
         context.register(key, new StructureProcessorList(processors));
     }
 
-    public static void bootstrap(BootstapContext<StructureProcessorList> context) {
+    public static void bootstrap(BootstrapContext<StructureProcessorList> context) {
         HolderGetter<Block> holderGetter = context.lookup(Registries.BLOCK);
         ProcessorRule processorRule = new ProcessorRule(
             new RandomBlockMatchTest(Blocks.BLACKSTONE, 0.01F), AlwaysTrueTest.INSTANCE, Blocks.GILDED_BLACKSTONE.defaultBlockState()
@@ -768,7 +769,7 @@ public class ProcessorLists {
         register(context, TRAIL_RUINS_TOWER_TOP_ARCHAEOLOGY, List.of(trailsArchyLootProcessor(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON, 2)));
     }
 
-    private static CappedProcessor trailsArchyLootProcessor(ResourceLocation key, int value) {
+    private static CappedProcessor trailsArchyLootProcessor(ResourceKey<LootTable> lootTable, int limit) {
         return new CappedProcessor(
             new RuleProcessor(
                 List.of(
@@ -777,11 +778,11 @@ public class ProcessorLists {
                         AlwaysTrueTest.INSTANCE,
                         PosAlwaysTrueTest.INSTANCE,
                         Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(),
-                        new AppendLoot(key)
+                        new AppendLoot(lootTable)
                     )
                 )
             ),
-            ConstantInt.of(value)
+            ConstantInt.of(limit)
         );
     }
 }

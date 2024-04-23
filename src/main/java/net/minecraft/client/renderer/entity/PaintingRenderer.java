@@ -18,8 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.decoration.PaintingVariant;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PaintingRenderer extends EntityRenderer<Painting> {
@@ -65,8 +63,6 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
         TextureAtlasSprite backSprite
     ) {
         PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix4f = pose.pose();
-        Matrix3f matrix3f = pose.normal();
         float f = -width / 2.0F;
         float g = -height / 2.0F;
         float h = 0.5F;
@@ -118,54 +114,43 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
                 float hb = paintingSprite.getU((float)(d * (u - (w + 1))));
                 float ib = paintingSprite.getV((float)(e * (v - x)));
                 float jb = paintingSprite.getV((float)(e * (v - (x + 1))));
-                this.vertex(matrix4f, matrix3f, consumer, y, bb, hb, ib, -0.5F, 0, 0, -1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, bb, gb, ib, -0.5F, 0, 0, -1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, ab, gb, jb, -0.5F, 0, 0, -1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, ab, hb, jb, -0.5F, 0, 0, -1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, ab, j, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, ab, i, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, bb, i, l, 0.5F, 0, 0, 1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, bb, j, l, 0.5F, 0, 0, 1, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, ab, m, o, -0.5F, 0, 1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, ab, n, o, -0.5F, 0, 1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, ab, n, p, 0.5F, 0, 1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, ab, m, p, 0.5F, 0, 1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, bb, m, o, 0.5F, 0, -1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, bb, n, o, 0.5F, 0, -1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, bb, n, p, -0.5F, 0, -1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, bb, m, p, -0.5F, 0, -1, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, ab, r, s, 0.5F, -1, 0, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, bb, r, t, 0.5F, -1, 0, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, bb, q, t, -0.5F, -1, 0, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, y, ab, q, s, -0.5F, -1, 0, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, ab, r, s, -0.5F, 1, 0, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, bb, r, t, -0.5F, 1, 0, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, bb, q, t, 0.5F, 1, 0, 0, fb);
-                this.vertex(matrix4f, matrix3f, consumer, z, ab, q, s, 0.5F, 1, 0, 0, fb);
+                this.vertex(pose, consumer, y, bb, hb, ib, -0.5F, 0, 0, -1, fb);
+                this.vertex(pose, consumer, z, bb, gb, ib, -0.5F, 0, 0, -1, fb);
+                this.vertex(pose, consumer, z, ab, gb, jb, -0.5F, 0, 0, -1, fb);
+                this.vertex(pose, consumer, y, ab, hb, jb, -0.5F, 0, 0, -1, fb);
+                this.vertex(pose, consumer, y, ab, j, k, 0.5F, 0, 0, 1, fb);
+                this.vertex(pose, consumer, z, ab, i, k, 0.5F, 0, 0, 1, fb);
+                this.vertex(pose, consumer, z, bb, i, l, 0.5F, 0, 0, 1, fb);
+                this.vertex(pose, consumer, y, bb, j, l, 0.5F, 0, 0, 1, fb);
+                this.vertex(pose, consumer, y, ab, m, o, -0.5F, 0, 1, 0, fb);
+                this.vertex(pose, consumer, z, ab, n, o, -0.5F, 0, 1, 0, fb);
+                this.vertex(pose, consumer, z, ab, n, p, 0.5F, 0, 1, 0, fb);
+                this.vertex(pose, consumer, y, ab, m, p, 0.5F, 0, 1, 0, fb);
+                this.vertex(pose, consumer, y, bb, m, o, 0.5F, 0, -1, 0, fb);
+                this.vertex(pose, consumer, z, bb, n, o, 0.5F, 0, -1, 0, fb);
+                this.vertex(pose, consumer, z, bb, n, p, -0.5F, 0, -1, 0, fb);
+                this.vertex(pose, consumer, y, bb, m, p, -0.5F, 0, -1, 0, fb);
+                this.vertex(pose, consumer, y, ab, r, s, 0.5F, -1, 0, 0, fb);
+                this.vertex(pose, consumer, y, bb, r, t, 0.5F, -1, 0, 0, fb);
+                this.vertex(pose, consumer, y, bb, q, t, -0.5F, -1, 0, 0, fb);
+                this.vertex(pose, consumer, y, ab, q, s, -0.5F, -1, 0, 0, fb);
+                this.vertex(pose, consumer, z, ab, r, s, -0.5F, 1, 0, 0, fb);
+                this.vertex(pose, consumer, z, bb, r, t, -0.5F, 1, 0, 0, fb);
+                this.vertex(pose, consumer, z, bb, q, t, 0.5F, 1, 0, 0, fb);
+                this.vertex(pose, consumer, z, ab, q, s, 0.5F, 1, 0, 0, fb);
             }
         }
     }
 
     private void vertex(
-        Matrix4f pose,
-        Matrix3f normal,
-        VertexConsumer consumer,
-        float x,
-        float y,
-        float u,
-        float v,
-        float z,
-        int normalX,
-        int normalY,
-        int normalZ,
-        int lightmapUV
+        PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float u, float v, float z, int normalX, int normalY, int normalZ, int packedLight
     ) {
         consumer.vertex(pose, x, y, z)
             .color(255, 255, 255, 255)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(lightmapUV)
-            .normal(normal, normalX, normalY, normalZ)
+            .uv2(packedLight)
+            .normal(pose, normalX, normalY, normalZ)
             .endVertex();
     }
 }

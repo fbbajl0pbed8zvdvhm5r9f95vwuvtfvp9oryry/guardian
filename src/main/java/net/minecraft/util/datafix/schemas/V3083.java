@@ -12,25 +12,20 @@ public class V3083 extends NamespacedSchema {
         super(versionKey, parent);
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
-        schema.register(
-            map,
-            name,
-            () -> DSL.optionalFields(
-                "ArmorItems",
-                DSL.list(References.ITEM_STACK.in(schema)),
-                "HandItems",
-                DSL.list(References.ITEM_STACK.in(schema)),
-                "listener",
-                DSL.optionalFields("event", DSL.optionalFields("game_event", References.GAME_EVENT_NAME.in(schema)))
-            )
-        );
-    }
-
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        registerMob(schema, map, "minecraft:allay");
+        schema.register(
+            map,
+            "minecraft:allay",
+            () -> DSL.optionalFields(
+                "Inventory",
+                DSL.list(References.ITEM_STACK.in(schema)),
+                "listener",
+                DSL.optionalFields("event", DSL.optionalFields("game_event", References.GAME_EVENT_NAME.in(schema))),
+                V100.equipment(schema)
+            )
+        );
         return map;
     }
 }

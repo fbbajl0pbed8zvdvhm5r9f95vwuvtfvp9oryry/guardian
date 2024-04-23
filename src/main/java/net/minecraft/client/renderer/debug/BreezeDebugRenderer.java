@@ -103,12 +103,10 @@ public class BreezeDebugRenderer {
         PoseStack poseStack, MultiBufferSource buffer, double xOffset, double yOffset, double zOffset, Vec3 fromPos, Vec3 toPos, int color
     ) {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugLineStrip(2.0));
-        vertexConsumer.vertex(poseStack.last().pose(), (float)(fromPos.x - xOffset), (float)(fromPos.y - yOffset), (float)(fromPos.z - zOffset))
+        vertexConsumer.vertex(poseStack.last(), (float)(fromPos.x - xOffset), (float)(fromPos.y - yOffset), (float)(fromPos.z - zOffset))
             .color(color)
             .endVertex();
-        vertexConsumer.vertex(poseStack.last().pose(), (float)(toPos.x - xOffset), (float)(toPos.y - yOffset), (float)(toPos.z - zOffset))
-            .color(color)
-            .endVertex();
+        vertexConsumer.vertex(poseStack.last(), (float)(toPos.x - xOffset), (float)(toPos.y - yOffset), (float)(toPos.z - zOffset)).color(color).endVertex();
     }
 
     private static void drawCircle(Matrix4f pose, double xOffset, double yOffset, double zOffset, VertexConsumer consumer, Vec3 pos, float radius, int color) {

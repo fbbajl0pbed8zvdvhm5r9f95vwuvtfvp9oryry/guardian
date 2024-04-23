@@ -17,7 +17,6 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -68,13 +67,12 @@ public class ItemOverrides {
     @Nullable
     public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
         if (this.overrides.length != 0) {
-            Item item = stack.getItem();
             int i = this.properties.length;
             float[] fs = new float[i];
 
             for (int j = 0; j < i; j++) {
                 ResourceLocation resourceLocation = this.properties[j];
-                ItemPropertyFunction itemPropertyFunction = ItemProperties.getProperty(item, resourceLocation);
+                ItemPropertyFunction itemPropertyFunction = ItemProperties.getProperty(stack, resourceLocation);
                 if (itemPropertyFunction != null) {
                     fs[j] = itemPropertyFunction.call(stack, level, entity, seed);
                 } else {

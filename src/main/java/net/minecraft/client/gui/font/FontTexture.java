@@ -56,8 +56,8 @@ public class FontTexture extends AbstractTexture implements Dumpable {
                     (node.y - 0.01F + glyphInfo.getPixelHeight()) / 256.0F,
                     glyphInfo.getLeft(),
                     glyphInfo.getRight(),
-                    glyphInfo.getUp(),
-                    glyphInfo.getDown()
+                    glyphInfo.getTop(),
+                    glyphInfo.getBottom()
                 );
             } else {
                 return null;

@@ -33,9 +33,9 @@ public class PhantomRenderer extends MobRenderer<Phantom, PhantomModel<Phantom>>
         poseStack.translate(0.0F, 1.3125F, 0.1875F);
     }
 
-    protected void setupRotations(Phantom entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-        poseStack.mulPose(Axis.XP.rotationDegrees(entityLiving.getXRot()));
+    protected void setupRotations(Phantom entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+        poseStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
     }
 }
 

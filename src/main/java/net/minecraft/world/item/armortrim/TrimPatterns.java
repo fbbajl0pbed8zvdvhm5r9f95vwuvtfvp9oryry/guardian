@@ -3,10 +3,10 @@ package net.minecraft.world.item.armortrim;
 import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -31,8 +31,10 @@ public class TrimPatterns {
     public static final ResourceKey<TrimPattern> SILENCE = registryKey("silence");
     public static final ResourceKey<TrimPattern> RAISER = registryKey("raiser");
     public static final ResourceKey<TrimPattern> HOST = registryKey("host");
+    public static final ResourceKey<TrimPattern> FLOW = registryKey("flow");
+    public static final ResourceKey<TrimPattern> BOLT = registryKey("bolt");
 
-    public static void bootstrap(BootstapContext<TrimPattern> context) {
+    public static void bootstrap(BootstrapContext<TrimPattern> context) {
         register(context, Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, SENTRY);
         register(context, Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, DUNE);
         register(context, Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, COAST);
@@ -51,11 +53,11 @@ public class TrimPatterns {
         register(context, Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, HOST);
     }
 
-    public static Optional<Holder.Reference<TrimPattern>> getFromTemplate(RegistryAccess registry, ItemStack template) {
-        return registry.registryOrThrow(Registries.TRIM_PATTERN).holders().filter(reference -> template.is(reference.value().templateItem())).findFirst();
+    public static Optional<Holder.Reference<TrimPattern>> getFromTemplate(HolderLookup.Provider registries, ItemStack template) {
+        return registries.lookupOrThrow(Registries.TRIM_PATTERN).listElements().filter(reference -> template.is(reference.value().templateItem())).findFirst();
     }
 
-    private static void register(BootstapContext<TrimPattern> context, Item templateItem, ResourceKey<TrimPattern> trimPatternKey) {
+    public static void register(BootstrapContext<TrimPattern> context, Item templateItem, ResourceKey<TrimPattern> trimPatternKey) {
         TrimPattern trimPattern = new TrimPattern(
             trimPatternKey.location(),
             BuiltInRegistries.ITEM.wrapAsHolder(templateItem),

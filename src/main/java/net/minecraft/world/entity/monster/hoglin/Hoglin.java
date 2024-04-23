@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -22,7 +23,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
@@ -39,14 +39,12 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Vector3f;
 
 public class Hoglin extends Animal implements Enemy, HoglinBase {
     private static final EntityDataAccessor<Boolean> DATA_IMMUNE_TO_ZOMBIFICATION = SynchedEntityData.defineId(Hoglin.class, EntityDataSerializers.BOOLEAN);
@@ -114,7 +112,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
         this.attackAnimationRemainingTicks = 10;
         this.level().broadcastEntityEvent(this, (byte)4);
-        this.playSound(SoundEvents.HOGLIN_ATTACK, 1.0F, this.getVoicePitch());
+        this.makeSound(SoundEvents.HOGLIN_ATTACK);
         HoglinAi.onHitTarget(this, (LivingEntity)entity);
         return HoglinBase.hurtAndThrowTarget(this, (LivingEntity)entity);
     }
@@ -167,7 +165,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         if (this.isConverting()) {
             this.timeInOverworld++;
             if (this.timeInOverworld > 300) {
-                this.playSoundEvent(SoundEvents.HOGLIN_CONVERTED_TO_ZOMBIFIED);
+                this.makeSound(SoundEvents.HOGLIN_CONVERTED_TO_ZOMBIFIED);
                 this.finishConversion((ServerLevel)this.level());
             }
         } else {
@@ -205,13 +203,13 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         if (level.getRandom().nextFloat() < 0.2F) {
             this.setBaby(true);
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
@@ -226,11 +224,6 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         } else {
             return level.getBlockState(pos.below()).is(Blocks.CRIMSON_NYLIUM) ? 10.0F : 0.0F;
         }
-    }
-
-    @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-        return new Vector3f(0.0F, dimensions.height + 0.09375F * scale, 0.0F);
     }
 
     @Override
@@ -250,7 +243,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     public void handleEntityEvent(byte id) {
         if (id == 4) {
             this.attackAnimationRemainingTicks = 10;
-            this.playSound(SoundEvents.HOGLIN_ATTACK, 1.0F, this.getVoicePitch());
+            this.makeSound(SoundEvents.HOGLIN_ATTACK);
         } else {
             super.handleEntityEvent(id);
         }
@@ -286,7 +279,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(Items.CRIMSON_FUNGUS);
+        return stack.is(ItemTags.HOGLIN_FOOD);
     }
 
     public boolean isAdult() {
@@ -294,9 +287,9 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_IMMUNE_TO_ZOMBIFICATION, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_IMMUNE_TO_ZOMBIFICATION, false);
     }
 
     @Override
@@ -394,14 +387,19 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         this.playSound(SoundEvents.HOGLIN_STEP, 0.15F, 1.0F);
     }
 
-    protected void playSoundEvent(SoundEvent soundEvent) {
-        this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
-    }
-
     @Override
     protected void sendDebugPackets() {
         super.sendDebugPackets();
         DebugPackets.sendEntityBrain(this);
+    }
+
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
+    @Nullable
+    @Override
+    public LivingEntity getTarget() {
+        return this.getTargetFromBrain();
     }
 }
 

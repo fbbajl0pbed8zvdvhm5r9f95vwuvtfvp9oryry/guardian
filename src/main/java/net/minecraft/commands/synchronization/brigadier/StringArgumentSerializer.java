@@ -32,7 +32,7 @@ public class StringArgumentSerializer implements ArgumentTypeInfo<StringArgument
     public final class Template implements ArgumentTypeInfo.Template<StringArgumentType> {
         final StringType type;
 
-        public Template(StringType type) {
+        public Template(final StringType type) {
             this.type = type;
         }
 

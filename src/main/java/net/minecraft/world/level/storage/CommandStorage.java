@@ -3,6 +3,7 @@ package net.minecraft.world.level.storage;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.stream.Stream;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -25,7 +26,7 @@ public class CommandStorage {
 
     private SavedData.Factory<CommandStorage.Container> factory(String namespace) {
         return new SavedData.Factory<>(
-            () -> this.newStorage(namespace), compoundTag -> this.newStorage(namespace).load(compoundTag), DataFixTypes.SAVED_DATA_COMMAND_STORAGE
+            () -> this.newStorage(namespace), (compoundTag, provider) -> this.newStorage(namespace).load(compoundTag), DataFixTypes.SAVED_DATA_COMMAND_STORAGE
         );
     }
 
@@ -62,17 +63,12 @@ public class CommandStorage {
             return this;
         }
 
-        /**
-         * Used to save the {@code SavedData} to a {@code CompoundTag}
-         * 
-         * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-         */
         @Override
-        public CompoundTag save(CompoundTag compound) {
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
             CompoundTag compoundTag = new CompoundTag();
             this.storage.forEach((key, storageCompoundTag) -> compoundTag.put(key, storageCompoundTag.copy()));
-            compound.put("contents", compoundTag);
-            return compound;
+            tag.put("contents", compoundTag);
+            return tag;
         }
 
         public CompoundTag get(String id) {

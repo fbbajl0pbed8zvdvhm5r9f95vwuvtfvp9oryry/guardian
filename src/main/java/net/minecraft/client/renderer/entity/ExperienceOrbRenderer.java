@@ -12,8 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ExperienceOrb;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
@@ -52,35 +50,21 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
         poseStack.scale(0.3F, 0.3F, 0.3F);
         VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
         PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix4f = pose.pose();
-        Matrix3f matrix3f = pose.normal();
-        vertex(vertexConsumer, matrix4f, matrix3f, -0.5F, -0.25F, p, 255, r, f, j, packedLight);
-        vertex(vertexConsumer, matrix4f, matrix3f, 0.5F, -0.25F, p, 255, r, g, j, packedLight);
-        vertex(vertexConsumer, matrix4f, matrix3f, 0.5F, 0.75F, p, 255, r, g, h, packedLight);
-        vertex(vertexConsumer, matrix4f, matrix3f, -0.5F, 0.75F, p, 255, r, f, h, packedLight);
+        vertex(vertexConsumer, pose, -0.5F, -0.25F, p, 255, r, f, j, packedLight);
+        vertex(vertexConsumer, pose, 0.5F, -0.25F, p, 255, r, g, j, packedLight);
+        vertex(vertexConsumer, pose, 0.5F, 0.75F, p, 255, r, g, h, packedLight);
+        vertex(vertexConsumer, pose, -0.5F, 0.75F, p, 255, r, f, h, packedLight);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private static void vertex(
-        VertexConsumer consumer,
-        Matrix4f matrix,
-        Matrix3f matrixNormal,
-        float x,
-        float y,
-        int red,
-        int green,
-        int blue,
-        float texU,
-        float texV,
-        int packedLight
-    ) {
-        consumer.vertex(matrix, x, y, 0.0F)
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, int red, int green, int blue, float u, float v, int packedLight) {
+        consumer.vertex(pose, x, y, 0.0F)
             .color(red, green, blue, 128)
-            .uv(texU, texV)
+            .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(packedLight)
-            .normal(matrixNormal, 0.0F, 1.0F, 0.0F)
+            .normal(pose, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 

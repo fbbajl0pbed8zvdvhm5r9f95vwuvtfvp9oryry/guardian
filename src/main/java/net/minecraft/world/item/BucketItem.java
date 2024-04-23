@@ -96,7 +96,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
     }
 
     public static ItemStack getEmptySuccessItem(ItemStack bucketStack, Player player) {
-        return !player.getAbilities().instabuild ? new ItemStack(Items.BUCKET) : bucketStack;
+        return !player.hasInfiniteMaterials() ? new ItemStack(Items.BUCKET) : bucketStack;
     }
 
     @Override

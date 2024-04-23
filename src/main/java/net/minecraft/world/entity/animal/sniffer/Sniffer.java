@@ -1,11 +1,13 @@
 package net.minecraft.world.entity.animal.sniffer;
 
 import com.mojang.serialization.Dynamic;
+import io.netty.buffer.ByteBuf;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -13,6 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,13 +27,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -48,8 +52,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -57,7 +61,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class Sniffer extends Animal {
     private static final int DIGGING_PARTICLES_DELAY_TICKS = 1700;
@@ -66,7 +69,8 @@ public class Sniffer extends Animal {
     private static final int DIGGING_DROP_SEED_OFFSET_TICKS = 120;
     private static final int SNIFFER_BABY_AGE_TICKS = 48000;
     private static final float DIGGING_BB_HEIGHT_OFFSET = 0.4F;
-    private static final EntityDimensions DIGGING_DIMENSIONS = EntityDimensions.scalable(EntityType.SNIFFER.getWidth(), EntityType.SNIFFER.getHeight() - 0.4F);
+    private static final EntityDimensions DIGGING_DIMENSIONS = EntityDimensions.scalable(EntityType.SNIFFER.getWidth(), EntityType.SNIFFER.getHeight() - 0.4F)
+        .withEyeHeight(0.81F);
     private static final EntityDataAccessor<Sniffer.State> DATA_STATE = SynchedEntityData.defineId(Sniffer.class, EntityDataSerializers.SNIFFER_STATE);
     private static final EntityDataAccessor<Integer> DATA_DROP_SEED_AT_TICK = SynchedEntityData.defineId(Sniffer.class, EntityDataSerializers.INT);
     public final AnimationState feelingHappyAnimationState = new AnimationState();
@@ -81,37 +85,35 @@ public class Sniffer extends Animal {
 
     public Sniffer(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
-        this.entityData.define(DATA_STATE, Sniffer.State.IDLING);
-        this.entityData.define(DATA_DROP_SEED_AT_TICK, 0);
         this.getNavigation().setCanFloat(true);
-        this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
-        this.setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, -1.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_CAUTIOUS, -1.0F);
+        this.setPathfindingMalus(PathType.WATER, -1.0F);
+        this.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, -1.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_CAUTIOUS, -1.0F);
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return this.getDimensions(pose).height * 0.6F;
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_STATE, Sniffer.State.IDLING);
+        builder.define(DATA_DROP_SEED_AT_TICK, 0);
     }
 
     @Override
     public void onPathfindingStart() {
         super.onPathfindingStart();
         if (this.isOnFire() || this.isInWater()) {
-            this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+            this.setPathfindingMalus(PathType.WATER, 0.0F);
         }
     }
 
     @Override
     public void onPathfindingDone() {
-        this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
+        this.setPathfindingMalus(PathType.WATER, -1.0F);
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
-        return this.entityData.hasItem(DATA_STATE) && this.getState() == Sniffer.State.DIGGING
-            ? DIGGING_DIMENSIONS.scale(this.getScale())
-            : super.getDimensions(pose);
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return this.getState() == Sniffer.State.DIGGING ? DIGGING_DIMENSIONS.scale(this.getAgeScale()) : super.getDefaultDimensions(pose);
     }
 
     public boolean isSearching() {
@@ -154,20 +156,22 @@ public class Sniffer extends Animal {
             Sniffer.State state = this.getState();
             this.resetAnimations();
             switch (state) {
+                case FEELING_HAPPY:
+                    this.feelingHappyAnimationState.startIfStopped(this.tickCount);
+                    break;
                 case SCENTING:
                     this.scentingAnimationState.startIfStopped(this.tickCount);
                     break;
                 case SNIFFING:
                     this.sniffingAnimationState.startIfStopped(this.tickCount);
+                case SEARCHING:
+                default:
                     break;
                 case DIGGING:
                     this.diggingAnimationState.startIfStopped(this.tickCount);
                     break;
                 case RISING:
                     this.risingAnimationState.startIfStopped(this.tickCount);
-                    break;
-                case FEELING_HAPPY:
-                    this.feelingHappyAnimationState.startIfStopped(this.tickCount);
             }
 
             this.refreshDimensions();
@@ -186,6 +190,13 @@ public class Sniffer extends Animal {
 
     public Sniffer transitionTo(Sniffer.State state) {
         switch (state) {
+            case IDLING:
+                this.setState(Sniffer.State.IDLING);
+                break;
+            case FEELING_HAPPY:
+                this.playSound(SoundEvents.SNIFFER_HAPPY, 1.0F, 1.0F);
+                this.setState(Sniffer.State.FEELING_HAPPY);
+                break;
             case SCENTING:
                 this.setState(Sniffer.State.SCENTING).onScentingStart();
                 break;
@@ -193,22 +204,15 @@ public class Sniffer extends Animal {
                 this.playSound(SoundEvents.SNIFFER_SNIFFING, 1.0F, 1.0F);
                 this.setState(Sniffer.State.SNIFFING);
                 break;
+            case SEARCHING:
+                this.setState(Sniffer.State.SEARCHING);
+                break;
             case DIGGING:
                 this.setState(Sniffer.State.DIGGING).onDiggingStart();
                 break;
             case RISING:
                 this.playSound(SoundEvents.SNIFFER_DIGGING_STOP, 1.0F, 1.0F);
                 this.setState(Sniffer.State.RISING);
-                break;
-            case FEELING_HAPPY:
-                this.playSound(SoundEvents.SNIFFER_HAPPY, 1.0F, 1.0F);
-                this.setState(Sniffer.State.FEELING_HAPPY);
-                break;
-            case IDLING:
-                this.setState(Sniffer.State.IDLING);
-                break;
-            case SEARCHING:
-                this.setState(Sniffer.State.SEARCHING);
         }
 
         return this;
@@ -263,7 +267,7 @@ public class Sniffer extends Animal {
     private void dropSeed() {
         if (!this.level().isClientSide() && this.entityData.get(DATA_DROP_SEED_AT_TICK) == this.tickCount) {
             ServerLevel serverLevel = (ServerLevel)this.level();
-            LootTable lootTable = serverLevel.getServer().getLootData().getLootTable(BuiltInLootTables.SNIFFER_DIGGING);
+            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.SNIFFER_DIGGING);
             LootParams lootParams = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.ORIGIN, this.getHeadPosition())
                 .withParameter(LootContextParams.THIS_ENTITY, this)
@@ -359,11 +363,11 @@ public class Sniffer extends Animal {
     @Override
     public void tick() {
         switch (this.getState()) {
-            case DIGGING:
-                this.emitDiggingParticles(this.diggingAnimationState).dropSeed();
-                break;
             case SEARCHING:
                 this.playSearchingSound();
+                break;
+            case DIGGING:
+                this.emitDiggingParticles(this.diggingAnimationState).dropSeed();
         }
 
         super.tick();
@@ -379,16 +383,6 @@ public class Sniffer extends Animal {
         }
 
         return interactionResult;
-    }
-
-    @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-        return new Vector3f(0.0F, dimensions.height + 0.34375F * scale, 0.0F);
-    }
-
-    @Override
-    public float getNameTagOffsetY() {
-        return super.getNameTagOffsetY() + 0.3F;
     }
 
     private void playSearchingSound() {
@@ -501,13 +495,25 @@ public class Sniffer extends Animal {
     }
 
     public enum State {
-        IDLING,
-        FEELING_HAPPY,
-        SCENTING,
-        SNIFFING,
-        SEARCHING,
-        DIGGING,
-        RISING;
+        IDLING(0),
+        FEELING_HAPPY(1),
+        SCENTING(2),
+        SNIFFING(3),
+        SEARCHING(4),
+        DIGGING(5),
+        RISING(6);
+
+        public static final IntFunction<Sniffer.State> BY_ID = ByIdMap.continuous(Sniffer.State::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, Sniffer.State> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Sniffer.State::id);
+        private final int id;
+
+        State(final int id) {
+            this.id = id;
+        }
+
+        public int id() {
+            return this.id;
+        }
     }
 }
 

@@ -4,11 +4,10 @@ import com.mojang.logging.LogUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
-import io.netty.util.Attribute;
-import io.netty.util.AttributeKey;
 import java.io.IOException;
 import java.util.List;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import org.slf4j.Logger;
 
@@ -16,49 +15,44 @@ import org.slf4j.Logger;
  * Main netty packet decoder. Reads the packet ID as a VarInt and creates the corresponding packet
  * based on the current {@link ConnectionProtocol}.
  */
-public class PacketDecoder extends ByteToMessageDecoder implements ProtocolSwapHandler {
+public class PacketDecoder<T extends PacketListener> extends ByteToMessageDecoder implements ProtocolSwapHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final AttributeKey<ConnectionProtocol.CodecData<?>> codecKey;
+    private final ProtocolInfo<T> protocolInfo;
 
-    public PacketDecoder(AttributeKey<ConnectionProtocol.CodecData<?>> codecKey) {
-        this.codecKey = codecKey;
+    public PacketDecoder(ProtocolInfo<T> protocolInfo) {
+        this.protocolInfo = protocolInfo;
     }
 
     @Override
     protected void decode(ChannelHandlerContext context, ByteBuf in, List<Object> out) throws Exception {
         int i = in.readableBytes();
         if (i != 0) {
-            Attribute<ConnectionProtocol.CodecData<?>> attribute = context.channel().attr(this.codecKey);
-            ConnectionProtocol.CodecData<?> codecData = attribute.get();
-            FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(in);
-            int j = friendlyByteBuf.readVarInt();
-            Packet<?> packet = codecData.createPacket(j, friendlyByteBuf);
-            if (packet == null) {
-                throw new IOException("Bad packet id " + j);
-            }
-
-            JvmProfiler.INSTANCE.onPacketReceived(codecData.protocol(), j, context.channel().remoteAddress(), i);
-            if (friendlyByteBuf.readableBytes() > 0) {
+            Packet<? super T> packet = this.protocolInfo.codec().decode(in);
+            PacketType<? extends Packet<? super T>> packetType = packet.type();
+            JvmProfiler.INSTANCE.onPacketReceived(this.protocolInfo.id(), packetType, context.channel().remoteAddress(), i);
+            if (in.readableBytes() > 0) {
                 throw new IOException(
                     "Packet "
-                        + codecData.protocol().id()
+                        + this.protocolInfo.id().id()
                         + "/"
-                        + j
+                        + packetType
                         + " ("
                         + packet.getClass().getSimpleName()
                         + ") was larger than I expected, found "
-                        + friendlyByteBuf.readableBytes()
+                        + in.readableBytes()
                         + " bytes extra whilst reading packet "
-                        + j
+                        + packetType
                 );
             }
 
             out.add(packet);
             if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(Connection.PACKET_RECEIVED_MARKER, " IN: [{}:{}] {}", codecData.protocol().id(), j, packet.getClass().getName());
+                LOGGER.debug(
+                    Connection.PACKET_RECEIVED_MARKER, " IN: [{}:{}] {} -> {} bytes", this.protocolInfo.id().id(), packetType, packet.getClass().getName(), i
+                );
             }
 
-            ProtocolSwapHandler.swapProtocolIfNeeded(attribute, packet);
+            ProtocolSwapHandler.handleInboundTerminalPacket(context, packet);
         }
     }
 }

@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
@@ -42,7 +43,7 @@ public abstract class PatrollingMonster extends Monster {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         if (this.patrolTarget != null) {
-            compound.put("PatrolTarget", NbtUtils.writeBlockPos(this.patrolTarget));
+            compound.put("patrol_target", NbtUtils.writeBlockPos(this.patrolTarget));
         }
 
         compound.putBoolean("PatrolLeader", this.patrolLeader);
@@ -55,10 +56,7 @@ public abstract class PatrollingMonster extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("PatrolTarget")) {
-            this.patrolTarget = NbtUtils.readBlockPos(compound.getCompound("PatrolTarget"));
-        }
-
+        NbtUtils.readBlockPos(compound, "patrol_target").ifPresent(blockPos -> this.patrolTarget = blockPos);
         this.patrolLeader = compound.getBoolean("PatrolLeader");
         this.patrolling = compound.getBoolean("Patrolling");
     }
@@ -70,26 +68,26 @@ public abstract class PatrollingMonster extends Monster {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        if (reason != MobSpawnType.PATROL
-            && reason != MobSpawnType.EVENT
-            && reason != MobSpawnType.STRUCTURE
+        if (spawnType != MobSpawnType.PATROL
+            && spawnType != MobSpawnType.EVENT
+            && spawnType != MobSpawnType.STRUCTURE
             && level.getRandom().nextFloat() < 0.06F
             && this.canBeLeader()) {
             this.patrolLeader = true;
         }
 
         if (this.isPatrolLeader()) {
-            this.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance());
+            this.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance(this.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
             this.setDropChance(EquipmentSlot.HEAD, 2.0F);
         }
 
-        if (reason == MobSpawnType.PATROL) {
+        if (spawnType == MobSpawnType.PATROL) {
             this.patrolling = true;
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     public static boolean checkPatrollingMonsterSpawnRules(

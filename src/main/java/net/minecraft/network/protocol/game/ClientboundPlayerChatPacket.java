@@ -3,12 +3,16 @@ package net.minecraft.network.protocol.game;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.FilterMask;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.SignedMessageBody;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public record ClientboundPlayerChatPacket(
     UUID sender,
@@ -17,32 +21,37 @@ public record ClientboundPlayerChatPacket(
     SignedMessageBody.Packed body,
     @Nullable Component unsignedContent,
     FilterMask filterMask,
-    ChatType.BoundNetwork chatType
+    ChatType.Bound chatType
 ) implements Packet<ClientGamePacketListener> {
-    public ClientboundPlayerChatPacket(FriendlyByteBuf buffer) {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundPlayerChatPacket> STREAM_CODEC = Packet.codec(
+        ClientboundPlayerChatPacket::write, ClientboundPlayerChatPacket::new
+    );
+
+    private ClientboundPlayerChatPacket(RegistryFriendlyByteBuf buffer) {
         this(
             buffer.readUUID(),
             buffer.readVarInt(),
             buffer.readNullable(MessageSignature::read),
             new SignedMessageBody.Packed(buffer),
-            buffer.readNullable(FriendlyByteBuf::readComponentTrusted),
+            FriendlyByteBuf.readNullable(buffer, ComponentSerialization.TRUSTED_STREAM_CODEC),
             FilterMask.read(buffer),
-            new ChatType.BoundNetwork(buffer)
+            ChatType.Bound.STREAM_CODEC.decode(buffer)
         );
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeUUID(this.sender);
         buffer.writeVarInt(this.index);
         buffer.writeNullable(this.signature, MessageSignature::write);
         this.body.write(buffer);
-        buffer.writeNullable(this.unsignedContent, FriendlyByteBuf::writeComponent);
+        FriendlyByteBuf.writeNullable(buffer, this.unsignedContent, ComponentSerialization.TRUSTED_STREAM_CODEC);
         FilterMask.write(buffer, this.filterMask);
-        this.chatType.write(buffer);
+        ChatType.Bound.STREAM_CODEC.encode(buffer, this.chatType);
+    }
+
+    @Override
+    public PacketType<ClientboundPlayerChatPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_PLAYER_CHAT;
     }
 
     /**

@@ -35,5 +35,10 @@ public class RootedDirtBlock extends Block implements BonemealableBlock {
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         level.setBlockAndUpdate(pos.below(), Blocks.HANGING_ROOTS.defaultBlockState());
     }
+
+    @Override
+    public BlockPos getParticlePos(BlockPos pos) {
+        return pos.below();
+    }
 }
 

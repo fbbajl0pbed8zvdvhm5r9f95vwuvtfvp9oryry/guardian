@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
@@ -17,24 +16,29 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.VariantHolder;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.HorseArmorItem;
+import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
 
 public class Horse extends AbstractHorse implements VariantHolder<Variant> {
-    private static final UUID ARMOR_MODIFIER_UUID = UUID.fromString("556E1665-8B10-40C8-8F9D-CF9B1667F295");
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Horse.class, EntityDataSerializers.INT);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityType.HORSE
+        .getDimensions()
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.HORSE.getHeight() + 0.125F, 0.0F))
+        .scale(0.5F);
 
     public Horse(EntityType<? extends Horse> entityType, Level level) {
         super(entityType, level);
@@ -48,27 +52,15 @@ public class Horse extends AbstractHorse implements VariantHolder<Variant> {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ID_TYPE_VARIANT, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ID_TYPE_VARIANT, 0);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("Variant", this.getTypeVariant());
-        if (!this.inventory.getItem(1).isEmpty()) {
-            compound.put("ArmorItem", this.inventory.getItem(1).save(new CompoundTag()));
-        }
-    }
-
-    public ItemStack getArmor() {
-        return this.getItemBySlot(EquipmentSlot.CHEST);
-    }
-
-    private void setArmor(ItemStack stack) {
-        this.setItemSlot(EquipmentSlot.CHEST, stack);
-        this.setDropChance(EquipmentSlot.CHEST, 0.0F);
     }
 
     /**
@@ -78,14 +70,6 @@ public class Horse extends AbstractHorse implements VariantHolder<Variant> {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setTypeVariant(compound.getInt("Variant"));
-        if (compound.contains("ArmorItem", 10)) {
-            ItemStack itemStack = ItemStack.of(compound.getCompound("ArmorItem"));
-            if (!itemStack.isEmpty() && this.isArmor(itemStack)) {
-                this.inventory.setItem(1, itemStack);
-            }
-        }
-
-        this.updateContainerEquipment();
     }
 
     private void setTypeVariant(int typeVariant) {
@@ -112,38 +96,15 @@ public class Horse extends AbstractHorse implements VariantHolder<Variant> {
         return Markings.byId((this.getTypeVariant() & 0xFF00) >> 8);
     }
 
-    @Override
-    protected void updateContainerEquipment() {
-        if (!this.level().isClientSide) {
-            super.updateContainerEquipment();
-            this.setArmorEquipment(this.inventory.getItem(1));
-            this.setDropChance(EquipmentSlot.CHEST, 0.0F);
-        }
-    }
-
-    private void setArmorEquipment(ItemStack stack) {
-        this.setArmor(stack);
-        if (!this.level().isClientSide) {
-            this.getAttribute(Attributes.ARMOR).removeModifier(ARMOR_MODIFIER_UUID);
-            if (this.isArmor(stack)) {
-                int i = ((HorseArmorItem)stack.getItem()).getProtection();
-                if (i != 0) {
-                    this.getAttribute(Attributes.ARMOR)
-                        .addTransientModifier(new AttributeModifier(ARMOR_MODIFIER_UUID, "Horse armor bonus", i, AttributeModifier.Operation.ADDITION));
-                }
-            }
-        }
-    }
-
     /**
      * Called by {@code InventoryBasic.onInventoryChanged()} on an array that is never filled.
      */
     @Override
     public void containerChanged(Container invBasic) {
-        ItemStack itemStack = this.getArmor();
+        ItemStack itemStack = this.getBodyArmorItem();
         super.containerChanged(invBasic);
-        ItemStack itemStack2 = this.getArmor();
-        if (this.tickCount > 20 && this.isArmor(itemStack2) && itemStack != itemStack2) {
+        ItemStack itemStack2 = this.getBodyArmorItem();
+        if (this.tickCount > 20 && this.isBodyArmorItem(itemStack2) && itemStack != itemStack2) {
             this.playSound(SoundEvents.HORSE_ARMOR, 0.5F, 1.0F);
         }
     }
@@ -259,31 +220,36 @@ public class Horse extends AbstractHorse implements VariantHolder<Variant> {
     }
 
     @Override
-    public boolean canWearArmor() {
+    public boolean canWearBodyArmor() {
         return true;
     }
 
     @Override
-    public boolean isArmor(ItemStack stack) {
-        return stack.getItem() instanceof HorseArmorItem;
+    public boolean isBodyArmorItem(ItemStack stack) {
+        return stack.getItem() instanceof AnimalArmorItem animalArmorItem && animalArmorItem.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN;
     }
 
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
         Variant variant;
-        if (spawnData instanceof Horse.HorseGroupData) {
-            variant = ((Horse.HorseGroupData)spawnData).variant;
+        if (spawnGroupData instanceof Horse.HorseGroupData) {
+            variant = ((Horse.HorseGroupData)spawnGroupData).variant;
         } else {
             variant = Util.getRandom(Variant.values(), randomSource);
-            spawnData = new Horse.HorseGroupData(variant);
+            spawnGroupData = new Horse.HorseGroupData(variant);
         }
 
         this.setVariantAndMarkings(variant, Util.getRandom(Markings.values(), randomSource));
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     public static class HorseGroupData extends AgeableMob.AgeableMobGroupData {

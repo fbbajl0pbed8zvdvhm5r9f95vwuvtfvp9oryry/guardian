@@ -1,8 +1,7 @@
 package net.minecraft.world.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.block.DispenserBlock;
 public class ShieldItem extends Item implements Equipable {
     public static final int EFFECTIVE_BLOCK_DELAY = 5;
     public static final float MINIMUM_DURABILITY_DAMAGE = 3.0F;
-    public static final String TAG_BASE_COLOR = "Base";
 
     public ShieldItem(Item.Properties properties) {
         super(properties);
@@ -27,15 +25,13 @@ public class ShieldItem extends Item implements Equipable {
      */
     @Override
     public String getDescriptionId(ItemStack stack) {
-        return BlockItem.getBlockEntityData(stack) != null ? this.getDescriptionId() + "." + getColor(stack).getName() : super.getDescriptionId(stack);
+        DyeColor dyeColor = stack.get(DataComponents.BASE_COLOR);
+        return dyeColor != null ? this.getDescriptionId() + "." + dyeColor.getName() : super.getDescriptionId(stack);
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        BannerItem.appendHoverTextFromBannerBlockEntityTag(stack, tooltip);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        BannerItem.appendHoverTextFromBannerBlockEntityTag(stack, tooltipComponents);
     }
 
     /**
@@ -70,11 +66,6 @@ public class ShieldItem extends Item implements Equipable {
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
         return repair.is(ItemTags.PLANKS) || super.isValidRepairItem(toRepair, repair);
-    }
-
-    public static DyeColor getColor(ItemStack stack) {
-        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
-        return compoundTag != null ? DyeColor.byId(compoundTag.getInt("Base")) : DyeColor.WHITE;
     }
 
     @Override

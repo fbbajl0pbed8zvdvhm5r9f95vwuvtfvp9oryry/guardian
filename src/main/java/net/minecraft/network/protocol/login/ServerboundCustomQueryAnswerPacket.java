@@ -2,14 +2,19 @@ package net.minecraft.network.protocol.login;
 
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.network.protocol.login.custom.CustomQueryAnswerPayload;
 import net.minecraft.network.protocol.login.custom.DiscardedQueryAnswerPayload;
 
 public record ServerboundCustomQueryAnswerPacket(int transactionId, @Nullable CustomQueryAnswerPayload payload) implements Packet<ServerLoginPacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundCustomQueryAnswerPacket> STREAM_CODEC = Packet.codec(
+        ServerboundCustomQueryAnswerPacket::write, ServerboundCustomQueryAnswerPacket::read
+    );
     private static final int MAX_PAYLOAD_SIZE = 1048576;
 
-    public static ServerboundCustomQueryAnswerPacket read(FriendlyByteBuf buffer) {
+    private static ServerboundCustomQueryAnswerPacket read(FriendlyByteBuf buffer) {
         int i = buffer.readVarInt();
         return new ServerboundCustomQueryAnswerPacket(i, readPayload(i, buffer));
     }
@@ -28,13 +33,14 @@ public record ServerboundCustomQueryAnswerPacket(int transactionId, @Nullable Cu
         }
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.transactionId);
         buffer.writeNullable(this.payload, (friendlyByteBuf, customQueryAnswerPayload) -> customQueryAnswerPayload.write(friendlyByteBuf));
+    }
+
+    @Override
+    public PacketType<ServerboundCustomQueryAnswerPacket> type() {
+        return LoginPacketTypes.SERVERBOUND_CUSTOM_QUERY_ANSWER;
     }
 
     /**

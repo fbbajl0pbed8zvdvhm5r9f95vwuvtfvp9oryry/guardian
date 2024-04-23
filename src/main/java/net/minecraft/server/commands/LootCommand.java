@@ -15,14 +15,17 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.commands.arguments.SlotArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -35,8 +38,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootDataManager;
-import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -45,8 +46,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class LootCommand {
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLE = (context, builder) -> {
-        LootDataManager lootDataManager = context.getSource().getServer().getLootData();
-        return SharedSuggestionProvider.suggestResource(lootDataManager.getKeys(LootDataType.TABLE), builder);
+        ReloadableServerRegistries.Holder holder = context.getSource().getServer().reloadableRegistries();
+        return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.LOOT_TABLE), builder);
     };
     private static final DynamicCommandExceptionType ERROR_NO_HELD_ITEMS = new DynamicCommandExceptionType(
         target -> Component.translatableEscape("commands.drop.no_held_items", target)
@@ -62,14 +63,14 @@ public class LootCommand {
                 (argumentBuilder, dropConsumer) -> argumentBuilder.then(
                         Commands.literal("fish")
                             .then(
-                                Commands.argument("loot_table", ResourceLocationArgument.id())
+                                Commands.argument("loot_table", ResourceOrIdArgument.lootTable(context))
                                     .suggests(SUGGEST_LOOT_TABLE)
                                     .then(
                                         Commands.argument("pos", BlockPosArgument.blockPos())
                                             .executes(
                                                 contextx -> dropFishingLoot(
                                                     contextx,
-                                                    ResourceLocationArgument.getId(contextx, "loot_table"),
+                                                    ResourceOrIdArgument.getLootTable(contextx, "loot_table"),
                                                     BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
                                                     ItemStack.EMPTY,
                                                     dropConsumer
@@ -80,7 +81,7 @@ public class LootCommand {
                                                     .executes(
                                                         contextx -> dropFishingLoot(
                                                             contextx,
-                                                            ResourceLocationArgument.getId(contextx, "loot_table"),
+                                                            ResourceOrIdArgument.getLootTable(contextx, "loot_table"),
                                                             BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
                                                             ItemArgument.getItem(contextx, "tool").createItemStack(1, false),
                                                             dropConsumer
@@ -92,7 +93,7 @@ public class LootCommand {
                                                     .executes(
                                                         contextx -> dropFishingLoot(
                                                             contextx,
-                                                            ResourceLocationArgument.getId(contextx, "loot_table"),
+                                                            ResourceOrIdArgument.getLootTable(contextx, "loot_table"),
                                                             BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
                                                             getSourceHandItem((CommandSourceStack)contextx.getSource(), EquipmentSlot.MAINHAND),
                                                             dropConsumer
@@ -104,7 +105,7 @@ public class LootCommand {
                                                     .executes(
                                                         contextx -> dropFishingLoot(
                                                             contextx,
-                                                            ResourceLocationArgument.getId(contextx, "loot_table"),
+                                                            ResourceOrIdArgument.getLootTable(contextx, "loot_table"),
                                                             BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
                                                             getSourceHandItem((CommandSourceStack)contextx.getSource(), EquipmentSlot.OFFHAND),
                                                             dropConsumer
@@ -117,9 +118,9 @@ public class LootCommand {
                     .then(
                         Commands.literal("loot")
                             .then(
-                                Commands.argument("loot_table", ResourceLocationArgument.id())
+                                Commands.argument("loot_table", ResourceOrIdArgument.lootTable(context))
                                     .suggests(SUGGEST_LOOT_TABLE)
-                                    .executes(contextx -> dropChestLoot(contextx, ResourceLocationArgument.getId(contextx, "loot_table"), dropConsumer))
+                                    .executes(contextx -> dropChestLoot(contextx, ResourceOrIdArgument.getLootTable(contextx, "loot_table"), dropConsumer))
                             )
                     )
                     .then(
@@ -344,7 +345,7 @@ public class LootCommand {
     }
 
     private static boolean canMergeItems(ItemStack first, ItemStack second) {
-        return first.getCount() <= first.getMaxStackSize() && ItemStack.isSameItemSameTags(first, second);
+        return first.getCount() <= first.getMaxStackSize() && ItemStack.isSameItemSameComponents(first, second);
     }
 
     private static int playerGive(Collection<ServerPlayer> targets, List<ItemStack> items, LootCommand.Callback callback) throws CommandSyntaxException {
@@ -408,18 +409,18 @@ public class LootCommand {
         }
     }
 
-    private static void callback(CommandSourceStack source, List<ItemStack> items, ResourceLocation lootTable) {
+    private static void callback(CommandSourceStack source, List<ItemStack> items, ResourceKey<LootTable> lootTable) {
         if (items.size() == 1) {
             ItemStack itemStack = items.get(0);
             source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.drop.success.single_with_table", itemStack.getCount(), itemStack.getDisplayName(), Component.translationArg(lootTable)
+                    "commands.drop.success.single_with_table", itemStack.getCount(), itemStack.getDisplayName(), Component.translationArg(lootTable.location())
                 ),
                 false
             );
         } else {
             source.sendSuccess(
-                () -> Component.translatable("commands.drop.success.multiple_with_table", items.size(), Component.translationArg(lootTable)), false
+                () -> Component.translatable("commands.drop.success.multiple_with_table", items.size(), Component.translationArg(lootTable.location())), false
             );
         }
     }
@@ -453,7 +454,7 @@ public class LootCommand {
             throw ERROR_NO_LOOT_TABLE.create(entity.getDisplayName());
         }
 
-        ResourceLocation resourceLocation = ((LivingEntity)entity).getLootTable();
+        ResourceKey<LootTable> resourceKey = ((LivingEntity)entity).getLootTable();
         CommandSourceStack commandSourceStack = context.getSource();
         LootParams.Builder builder = new LootParams.Builder(commandSourceStack.getLevel());
         Entity entity2 = commandSourceStack.getEntity();
@@ -467,22 +468,22 @@ public class LootCommand {
         builder.withParameter(LootContextParams.THIS_ENTITY, entity);
         builder.withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition());
         LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
-        LootTable lootTable = commandSourceStack.getServer().getLootData().getLootTable(resourceLocation);
+        LootTable lootTable = commandSourceStack.getServer().reloadableRegistries().getLootTable(resourceKey);
         List<ItemStack> list = lootTable.getRandomItems(lootParams);
-        return dropConsumer.accept(context, list, itemsDropped -> callback(commandSourceStack, itemsDropped, resourceLocation));
+        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx, resourceKey));
     }
 
-    private static int dropChestLoot(CommandContext<CommandSourceStack> context, ResourceLocation lootTable, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
+    private static int dropChestLoot(CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, LootCommand.DropConsumer dropCOnsimer) throws CommandSyntaxException {
         CommandSourceStack commandSourceStack = context.getSource();
         LootParams lootParams = new LootParams.Builder(commandSourceStack.getLevel())
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition())
             .create(LootContextParamSets.CHEST);
-        return drop(context, lootTable, lootParams, dropConsumer);
+        return drop(context, lootTable, lootParams, dropCOnsimer);
     }
 
     private static int dropFishingLoot(
-        CommandContext<CommandSourceStack> context, ResourceLocation lootTable, BlockPos pos, ItemStack tool, LootCommand.DropConsumer dropConsumer
+        CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, BlockPos pos, ItemStack tool, LootCommand.DropConsumer dropConsumet
     ) throws CommandSyntaxException {
         CommandSourceStack commandSourceStack = context.getSource();
         LootParams lootParams = new LootParams.Builder(commandSourceStack.getLevel())
@@ -490,13 +491,12 @@ public class LootCommand {
             .withParameter(LootContextParams.TOOL, tool)
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .create(LootContextParamSets.FISHING);
-        return drop(context, lootTable, lootParams, dropConsumer);
+        return drop(context, lootTable, lootParams, dropConsumet);
     }
 
-    private static int drop(CommandContext<CommandSourceStack> context, ResourceLocation lootTable, LootParams params, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
+    private static int drop(CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, LootParams params, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
         CommandSourceStack commandSourceStack = context.getSource();
-        LootTable lootTable2 = commandSourceStack.getServer().getLootData().getLootTable(lootTable);
-        List<ItemStack> list = lootTable2.getRandomItems(params);
+        List<ItemStack> list = lootTable.value().getRandomItems(params);
         return dropConsumer.accept(context, list, itemsDropped -> callback(commandSourceStack, itemsDropped));
     }
 

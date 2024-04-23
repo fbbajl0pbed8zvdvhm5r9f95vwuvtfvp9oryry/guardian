@@ -5,12 +5,17 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSectionBlocksUpdatePacket> STREAM_CODEC = Packet.codec(
+        ClientboundSectionBlocksUpdatePacket::write, ClientboundSectionBlocksUpdatePacket::new
+    );
     private static final int POS_IN_SECTION_BITS = 12;
     private final SectionPos sectionPos;
     private final short[] positions;
@@ -30,7 +35,7 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
         }
     }
 
-    public ClientboundSectionBlocksUpdatePacket(FriendlyByteBuf buffer) {
+    private ClientboundSectionBlocksUpdatePacket(FriendlyByteBuf buffer) {
         this.sectionPos = SectionPos.of(buffer.readLong());
         int i = buffer.readVarInt();
         this.positions = new short[i];
@@ -46,14 +51,18 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeLong(this.sectionPos.asLong());
         buffer.writeVarInt(this.positions.length);
 
         for (int i = 0; i < this.positions.length; i++) {
             buffer.writeVarLong((long)Block.getId(this.states[i]) << 12 | this.positions[i]);
         }
+    }
+
+    @Override
+    public PacketType<ClientboundSectionBlocksUpdatePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SECTION_BLOCKS_UPDATE;
     }
 
     /**

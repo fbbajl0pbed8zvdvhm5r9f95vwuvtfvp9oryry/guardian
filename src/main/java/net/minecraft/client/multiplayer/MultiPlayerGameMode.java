@@ -38,6 +38,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.player.Player;
@@ -277,13 +278,6 @@ public class MultiPlayerGameMode {
         }
     }
 
-    /**
-     * Player reach distance = {@code 4F}
-     */
-    public float getPickRange() {
-        return Player.getPickRange(this.localPlayerMode.isCreative());
-    }
-
     public void tick() {
         this.ensureHasSentCarriedItem();
         if (this.connection.getConnection().isConnected()) {
@@ -295,7 +289,7 @@ public class MultiPlayerGameMode {
 
     private boolean sameDestroyTarget(BlockPos pos) {
         ItemStack itemStack = this.minecraft.player.getMainHandItem();
-        return pos.equals(this.destroyBlockPos) && ItemStack.isSameItemSameTags(itemStack, this.destroyingItem);
+        return pos.equals(this.destroyBlockPos) && ItemStack.isSameItemSameComponents(itemStack, this.destroyingItem);
     }
 
     /**
@@ -338,9 +332,16 @@ public class MultiPlayerGameMode {
                 return InteractionResult.FAIL;
             }
 
-            InteractionResult interactionResult = blockState.use(this.minecraft.level, player, hand, result);
-            if (interactionResult.consumesAction()) {
-                return interactionResult;
+            ItemInteractionResult itemInteractionResult = blockState.useItemOn(player.getItemInHand(hand), this.minecraft.level, player, hand, result);
+            if (itemInteractionResult.consumesAction()) {
+                return itemInteractionResult.result();
+            }
+
+            if (itemInteractionResult == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == InteractionHand.MAIN_HAND) {
+                InteractionResult interactionResult = blockState.useWithoutItem(this.minecraft.level, player, result);
+                if (interactionResult.consumesAction()) {
+                    return interactionResult;
+                }
             }
         }
 
@@ -518,13 +519,6 @@ public class MultiPlayerGameMode {
      * Returns {@code true} if player is in creative mode.
      */
     public boolean hasInfiniteItems() {
-        return this.localPlayerMode.isCreative();
-    }
-
-    /**
-     * true for hitting entities far away.
-     */
-    public boolean hasFarPickRange() {
         return this.localPlayerMode.isCreative();
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.world.item;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,13 +13,14 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.InstrumentTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.decoration.Painting;
@@ -29,10 +29,10 @@ import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -939,6 +939,10 @@ public class CreativeModeTabs {
                         output.accept(Items.END_ROD);
                         output.accept(Items.SEA_LANTERN);
                         output.accept(Items.REDSTONE_LAMP);
+                        output.accept(Items.COPPER_BULB);
+                        output.accept(Items.EXPOSED_COPPER_BULB);
+                        output.accept(Items.WEATHERED_COPPER_BULB);
+                        output.accept(Items.OXIDIZED_COPPER_BULB);
                         output.accept(Items.WAXED_COPPER_BULB);
                         output.accept(Items.WAXED_EXPOSED_COPPER_BULB);
                         output.accept(Items.WAXED_WEATHERED_COPPER_BULB);
@@ -1096,7 +1100,7 @@ public class CreativeModeTabs {
                         output.accept(Items.PURPLE_BANNER);
                         output.accept(Items.MAGENTA_BANNER);
                         output.accept(Items.PINK_BANNER);
-                        output.accept(Raid.getLeaderBannerInstance());
+                        output.accept(Raid.getLeaderBannerInstance(itemDisplayParameters.holders().lookupOrThrow(Registries.BANNER_PATTERN)));
                         output.accept(Items.SKELETON_SKULL);
                         output.accept(Items.WITHER_SKELETON_SKULL);
                         output.accept(Items.PLAYER_HEAD);
@@ -1107,6 +1111,7 @@ public class CreativeModeTabs {
                         output.accept(Items.DRAGON_EGG);
                         output.accept(Items.END_PORTAL_FRAME);
                         output.accept(Items.ENDER_EYE);
+                        output.accept(Items.VAULT);
                         output.accept(Items.INFESTED_STONE);
                         output.accept(Items.INFESTED_COBBLESTONE);
                         output.accept(Items.INFESTED_STONE_BRICKS);
@@ -1213,7 +1218,7 @@ public class CreativeModeTabs {
                 .title(Component.translatable("itemGroup.search"))
                 .icon(() -> new ItemStack(Items.COMPASS))
                 .displayItems((itemDisplayParameters, output) -> {
-                    Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
+                    Set<ItemStack> set = ItemStackLinkedSet.createTypeAndComponentsSet();
 
                     for (CreativeModeTab creativeModeTab : registry) {
                         if (creativeModeTab.getType() != CreativeModeTab.Type.SEARCH) {
@@ -1289,6 +1294,7 @@ public class CreativeModeTabs {
                         output.accept(Items.SPYGLASS);
                         output.accept(Items.MAP);
                         output.accept(Items.WRITABLE_BOOK);
+                        output.accept(Items.WIND_CHARGE);
                         output.accept(Items.ENDER_PEARL);
                         output.accept(Items.ENDER_EYE);
                         output.accept(Items.ELYTRA);
@@ -1371,6 +1377,7 @@ public class CreativeModeTabs {
                         output.accept(Items.DIAMOND_AXE);
                         output.accept(Items.NETHERITE_AXE);
                         output.accept(Items.TRIDENT);
+                        output.accept(Items.MACE);
                         output.accept(Items.SHIELD);
                         output.accept(Items.LEATHER_HELMET);
                         output.accept(Items.LEATHER_CHESTPLATE);
@@ -1401,11 +1408,13 @@ public class CreativeModeTabs {
                         output.accept(Items.IRON_HORSE_ARMOR);
                         output.accept(Items.GOLDEN_HORSE_ARMOR);
                         output.accept(Items.DIAMOND_HORSE_ARMOR);
+                        output.accept(Items.WOLF_ARMOR);
                         output.accept(Items.TOTEM_OF_UNDYING);
                         output.accept(Items.TNT);
                         output.accept(Items.END_CRYSTAL);
                         output.accept(Items.SNOWBALL);
                         output.accept(Items.EGG);
+                        output.accept(Items.WIND_CHARGE);
                         output.accept(Items.BOW);
                         output.accept(Items.CROSSBOW);
                         generateFireworksAllDurations(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
@@ -1415,7 +1424,11 @@ public class CreativeModeTabs {
                             .lookup(Registries.POTION)
                             .ifPresent(
                                 registryLookup -> generatePotionEffectTypes(
-                                    output, registryLookup, Items.TIPPED_ARROW, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                                    output,
+                                    registryLookup,
+                                    Items.TIPPED_ARROW,
+                                    CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS,
+                                    itemDisplayParameters.enabledFeatures()
                                 )
                             );
                     }
@@ -1428,55 +1441,80 @@ public class CreativeModeTabs {
             CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 2)
                 .title(Component.translatable("itemGroup.foodAndDrink"))
                 .icon(() -> new ItemStack(Items.GOLDEN_APPLE))
-                .displayItems((itemDisplayParameters, output) -> {
-                    output.accept(Items.APPLE);
-                    output.accept(Items.GOLDEN_APPLE);
-                    output.accept(Items.ENCHANTED_GOLDEN_APPLE);
-                    output.accept(Items.MELON_SLICE);
-                    output.accept(Items.SWEET_BERRIES);
-                    output.accept(Items.GLOW_BERRIES);
-                    output.accept(Items.CHORUS_FRUIT);
-                    output.accept(Items.CARROT);
-                    output.accept(Items.GOLDEN_CARROT);
-                    output.accept(Items.POTATO);
-                    output.accept(Items.BAKED_POTATO);
-                    output.accept(Items.POISONOUS_POTATO);
-                    output.accept(Items.BEETROOT);
-                    output.accept(Items.DRIED_KELP);
-                    output.accept(Items.BEEF);
-                    output.accept(Items.COOKED_BEEF);
-                    output.accept(Items.PORKCHOP);
-                    output.accept(Items.COOKED_PORKCHOP);
-                    output.accept(Items.MUTTON);
-                    output.accept(Items.COOKED_MUTTON);
-                    output.accept(Items.CHICKEN);
-                    output.accept(Items.COOKED_CHICKEN);
-                    output.accept(Items.RABBIT);
-                    output.accept(Items.COOKED_RABBIT);
-                    output.accept(Items.COD);
-                    output.accept(Items.COOKED_COD);
-                    output.accept(Items.SALMON);
-                    output.accept(Items.COOKED_SALMON);
-                    output.accept(Items.TROPICAL_FISH);
-                    output.accept(Items.PUFFERFISH);
-                    output.accept(Items.BREAD);
-                    output.accept(Items.COOKIE);
-                    output.accept(Items.CAKE);
-                    output.accept(Items.PUMPKIN_PIE);
-                    output.accept(Items.ROTTEN_FLESH);
-                    output.accept(Items.SPIDER_EYE);
-                    output.accept(Items.MUSHROOM_STEW);
-                    output.accept(Items.BEETROOT_SOUP);
-                    output.accept(Items.RABBIT_STEW);
-                    generateSuspiciousStews(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-                    output.accept(Items.MILK_BUCKET);
-                    output.accept(Items.HONEY_BOTTLE);
-                    itemDisplayParameters.holders().lookup(Registries.POTION).ifPresent(registryLookup -> {
-                        generatePotionEffectTypes(output, registryLookup, Items.POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-                        generatePotionEffectTypes(output, registryLookup, Items.SPLASH_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-                        generatePotionEffectTypes(output, registryLookup, Items.LINGERING_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-                    });
-                })
+                .displayItems(
+                    (itemDisplayParameters, output) -> {
+                        output.accept(Items.APPLE);
+                        output.accept(Items.GOLDEN_APPLE);
+                        output.accept(Items.ENCHANTED_GOLDEN_APPLE);
+                        output.accept(Items.MELON_SLICE);
+                        output.accept(Items.SWEET_BERRIES);
+                        output.accept(Items.GLOW_BERRIES);
+                        output.accept(Items.CHORUS_FRUIT);
+                        output.accept(Items.CARROT);
+                        output.accept(Items.GOLDEN_CARROT);
+                        output.accept(Items.POTATO);
+                        output.accept(Items.BAKED_POTATO);
+                        output.accept(Items.POISONOUS_POTATO);
+                        output.accept(Items.BEETROOT);
+                        output.accept(Items.DRIED_KELP);
+                        output.accept(Items.BEEF);
+                        output.accept(Items.COOKED_BEEF);
+                        output.accept(Items.PORKCHOP);
+                        output.accept(Items.COOKED_PORKCHOP);
+                        output.accept(Items.MUTTON);
+                        output.accept(Items.COOKED_MUTTON);
+                        output.accept(Items.CHICKEN);
+                        output.accept(Items.COOKED_CHICKEN);
+                        output.accept(Items.RABBIT);
+                        output.accept(Items.COOKED_RABBIT);
+                        output.accept(Items.COD);
+                        output.accept(Items.COOKED_COD);
+                        output.accept(Items.SALMON);
+                        output.accept(Items.COOKED_SALMON);
+                        output.accept(Items.TROPICAL_FISH);
+                        output.accept(Items.PUFFERFISH);
+                        output.accept(Items.BREAD);
+                        output.accept(Items.COOKIE);
+                        output.accept(Items.CAKE);
+                        output.accept(Items.PUMPKIN_PIE);
+                        output.accept(Items.ROTTEN_FLESH);
+                        output.accept(Items.SPIDER_EYE);
+                        output.accept(Items.MUSHROOM_STEW);
+                        output.accept(Items.BEETROOT_SOUP);
+                        output.accept(Items.RABBIT_STEW);
+                        generateSuspiciousStews(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                        output.accept(Items.MILK_BUCKET);
+                        output.accept(Items.HONEY_BOTTLE);
+                        generateOminousVials(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                        itemDisplayParameters.holders()
+                            .lookup(Registries.POTION)
+                            .ifPresent(
+                                registryLookup -> {
+                                    generatePotionEffectTypes(
+                                        output,
+                                        registryLookup,
+                                        Items.POTION,
+                                        CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS,
+                                        itemDisplayParameters.enabledFeatures()
+                                    );
+                                    generatePotionEffectTypes(
+                                        output,
+                                        registryLookup,
+                                        Items.SPLASH_POTION,
+                                        CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS,
+                                        itemDisplayParameters.enabledFeatures()
+                                    );
+                                    generatePotionEffectTypes(
+                                        output,
+                                        registryLookup,
+                                        Items.LINGERING_POTION,
+                                        CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS,
+                                        itemDisplayParameters.enabledFeatures()
+                                    );
+                                }
+                            );
+                    }
+                )
                 .build()
         );
         Registry.register(
@@ -1485,146 +1523,187 @@ public class CreativeModeTabs {
             CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 3)
                 .title(Component.translatable("itemGroup.ingredients"))
                 .icon(() -> new ItemStack(Items.IRON_INGOT))
-                .displayItems((itemDisplayParameters, output) -> {
-                    output.accept(Items.COAL);
-                    output.accept(Items.CHARCOAL);
-                    output.accept(Items.RAW_IRON);
-                    output.accept(Items.RAW_COPPER);
-                    output.accept(Items.RAW_GOLD);
-                    output.accept(Items.EMERALD);
-                    output.accept(Items.LAPIS_LAZULI);
-                    output.accept(Items.DIAMOND);
-                    output.accept(Items.ANCIENT_DEBRIS);
-                    output.accept(Items.QUARTZ);
-                    output.accept(Items.AMETHYST_SHARD);
-                    output.accept(Items.IRON_NUGGET);
-                    output.accept(Items.GOLD_NUGGET);
-                    output.accept(Items.IRON_INGOT);
-                    output.accept(Items.COPPER_INGOT);
-                    output.accept(Items.GOLD_INGOT);
-                    output.accept(Items.NETHERITE_SCRAP);
-                    output.accept(Items.NETHERITE_INGOT);
-                    output.accept(Items.STICK);
-                    output.accept(Items.FLINT);
-                    output.accept(Items.WHEAT);
-                    output.accept(Items.BONE);
-                    output.accept(Items.BONE_MEAL);
-                    output.accept(Items.STRING);
-                    output.accept(Items.FEATHER);
-                    output.accept(Items.SNOWBALL);
-                    output.accept(Items.EGG);
-                    output.accept(Items.LEATHER);
-                    output.accept(Items.RABBIT_HIDE);
-                    output.accept(Items.HONEYCOMB);
-                    output.accept(Items.INK_SAC);
-                    output.accept(Items.GLOW_INK_SAC);
-                    output.accept(Items.SCUTE);
-                    output.accept(Items.SLIME_BALL);
-                    output.accept(Items.CLAY_BALL);
-                    output.accept(Items.PRISMARINE_SHARD);
-                    output.accept(Items.PRISMARINE_CRYSTALS);
-                    output.accept(Items.NAUTILUS_SHELL);
-                    output.accept(Items.HEART_OF_THE_SEA);
-                    output.accept(Items.FIRE_CHARGE);
-                    output.accept(Items.BLAZE_ROD);
-                    output.accept(Items.NETHER_STAR);
-                    output.accept(Items.ENDER_PEARL);
-                    output.accept(Items.ENDER_EYE);
-                    output.accept(Items.SHULKER_SHELL);
-                    output.accept(Items.POPPED_CHORUS_FRUIT);
-                    output.accept(Items.ECHO_SHARD);
-                    output.accept(Items.DISC_FRAGMENT_5);
-                    output.accept(Items.WHITE_DYE);
-                    output.accept(Items.LIGHT_GRAY_DYE);
-                    output.accept(Items.GRAY_DYE);
-                    output.accept(Items.BLACK_DYE);
-                    output.accept(Items.BROWN_DYE);
-                    output.accept(Items.RED_DYE);
-                    output.accept(Items.ORANGE_DYE);
-                    output.accept(Items.YELLOW_DYE);
-                    output.accept(Items.LIME_DYE);
-                    output.accept(Items.GREEN_DYE);
-                    output.accept(Items.CYAN_DYE);
-                    output.accept(Items.LIGHT_BLUE_DYE);
-                    output.accept(Items.BLUE_DYE);
-                    output.accept(Items.PURPLE_DYE);
-                    output.accept(Items.MAGENTA_DYE);
-                    output.accept(Items.PINK_DYE);
-                    output.accept(Items.BOWL);
-                    output.accept(Items.BRICK);
-                    output.accept(Items.NETHER_BRICK);
-                    output.accept(Items.PAPER);
-                    output.accept(Items.BOOK);
-                    output.accept(Items.FIREWORK_STAR);
-                    output.accept(Items.GLASS_BOTTLE);
-                    output.accept(Items.NETHER_WART);
-                    output.accept(Items.REDSTONE);
-                    output.accept(Items.GLOWSTONE_DUST);
-                    output.accept(Items.GUNPOWDER);
-                    output.accept(Items.DRAGON_BREATH);
-                    output.accept(Items.FERMENTED_SPIDER_EYE);
-                    output.accept(Items.BLAZE_POWDER);
-                    output.accept(Items.SUGAR);
-                    output.accept(Items.RABBIT_FOOT);
-                    output.accept(Items.GLISTERING_MELON_SLICE);
-                    output.accept(Items.SPIDER_EYE);
-                    output.accept(Items.PUFFERFISH);
-                    output.accept(Items.MAGMA_CREAM);
-                    output.accept(Items.GOLDEN_CARROT);
-                    output.accept(Items.GHAST_TEAR);
-                    output.accept(Items.TURTLE_HELMET);
-                    output.accept(Items.PHANTOM_MEMBRANE);
-                    output.accept(Items.FLOWER_BANNER_PATTERN);
-                    output.accept(Items.CREEPER_BANNER_PATTERN);
-                    output.accept(Items.SKULL_BANNER_PATTERN);
-                    output.accept(Items.MOJANG_BANNER_PATTERN);
-                    output.accept(Items.GLOBE_BANNER_PATTERN);
-                    output.accept(Items.PIGLIN_BANNER_PATTERN);
-                    output.accept(Items.ANGLER_POTTERY_SHERD);
-                    output.accept(Items.ARCHER_POTTERY_SHERD);
-                    output.accept(Items.ARMS_UP_POTTERY_SHERD);
-                    output.accept(Items.BLADE_POTTERY_SHERD);
-                    output.accept(Items.BREWER_POTTERY_SHERD);
-                    output.accept(Items.BURN_POTTERY_SHERD);
-                    output.accept(Items.DANGER_POTTERY_SHERD);
-                    output.accept(Items.EXPLORER_POTTERY_SHERD);
-                    output.accept(Items.FRIEND_POTTERY_SHERD);
-                    output.accept(Items.HEART_POTTERY_SHERD);
-                    output.accept(Items.HEARTBREAK_POTTERY_SHERD);
-                    output.accept(Items.HOWL_POTTERY_SHERD);
-                    output.accept(Items.MINER_POTTERY_SHERD);
-                    output.accept(Items.MOURNER_POTTERY_SHERD);
-                    output.accept(Items.PLENTY_POTTERY_SHERD);
-                    output.accept(Items.PRIZE_POTTERY_SHERD);
-                    output.accept(Items.SHEAF_POTTERY_SHERD);
-                    output.accept(Items.SHELTER_POTTERY_SHERD);
-                    output.accept(Items.SKULL_POTTERY_SHERD);
-                    output.accept(Items.SNORT_POTTERY_SHERD);
-                    output.accept(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
-                    output.accept(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE);
-                    output.accept(Items.EXPERIENCE_BOTTLE);
-                    output.accept(Items.TRIAL_KEY);
-                    Set<EnchantmentCategory> set = EnumSet.allOf(EnchantmentCategory.class);
-                    itemDisplayParameters.holders().lookup(Registries.ENCHANTMENT).ifPresent(registryLookup -> {
-                        generateEnchantmentBookTypesOnlyMaxLevel(output, registryLookup, set, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-                        generateEnchantmentBookTypesAllLevels(output, registryLookup, set, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
-                    });
-                })
+                .displayItems(
+                    (itemDisplayParameters, output) -> {
+                        output.accept(Items.COAL);
+                        output.accept(Items.CHARCOAL);
+                        output.accept(Items.RAW_IRON);
+                        output.accept(Items.RAW_COPPER);
+                        output.accept(Items.RAW_GOLD);
+                        output.accept(Items.EMERALD);
+                        output.accept(Items.LAPIS_LAZULI);
+                        output.accept(Items.DIAMOND);
+                        output.accept(Items.ANCIENT_DEBRIS);
+                        output.accept(Items.QUARTZ);
+                        output.accept(Items.AMETHYST_SHARD);
+                        output.accept(Items.IRON_NUGGET);
+                        output.accept(Items.GOLD_NUGGET);
+                        output.accept(Items.IRON_INGOT);
+                        output.accept(Items.COPPER_INGOT);
+                        output.accept(Items.GOLD_INGOT);
+                        output.accept(Items.NETHERITE_SCRAP);
+                        output.accept(Items.NETHERITE_INGOT);
+                        output.accept(Items.STICK);
+                        output.accept(Items.FLINT);
+                        output.accept(Items.WHEAT);
+                        output.accept(Items.BONE);
+                        output.accept(Items.BONE_MEAL);
+                        output.accept(Items.STRING);
+                        output.accept(Items.FEATHER);
+                        output.accept(Items.SNOWBALL);
+                        output.accept(Items.EGG);
+                        output.accept(Items.LEATHER);
+                        output.accept(Items.RABBIT_HIDE);
+                        output.accept(Items.HONEYCOMB);
+                        output.accept(Items.INK_SAC);
+                        output.accept(Items.GLOW_INK_SAC);
+                        output.accept(Items.TURTLE_SCUTE);
+                        output.accept(Items.ARMADILLO_SCUTE);
+                        output.accept(Items.SLIME_BALL);
+                        output.accept(Items.CLAY_BALL);
+                        output.accept(Items.PRISMARINE_SHARD);
+                        output.accept(Items.PRISMARINE_CRYSTALS);
+                        output.accept(Items.NAUTILUS_SHELL);
+                        output.accept(Items.HEART_OF_THE_SEA);
+                        output.accept(Items.FIRE_CHARGE);
+                        output.accept(Items.BLAZE_ROD);
+                        output.accept(Items.BREEZE_ROD);
+                        output.accept(Items.HEAVY_CORE);
+                        output.accept(Items.NETHER_STAR);
+                        output.accept(Items.ENDER_PEARL);
+                        output.accept(Items.ENDER_EYE);
+                        output.accept(Items.SHULKER_SHELL);
+                        output.accept(Items.POPPED_CHORUS_FRUIT);
+                        output.accept(Items.ECHO_SHARD);
+                        output.accept(Items.DISC_FRAGMENT_5);
+                        output.accept(Items.WHITE_DYE);
+                        output.accept(Items.LIGHT_GRAY_DYE);
+                        output.accept(Items.GRAY_DYE);
+                        output.accept(Items.BLACK_DYE);
+                        output.accept(Items.BROWN_DYE);
+                        output.accept(Items.RED_DYE);
+                        output.accept(Items.ORANGE_DYE);
+                        output.accept(Items.YELLOW_DYE);
+                        output.accept(Items.LIME_DYE);
+                        output.accept(Items.GREEN_DYE);
+                        output.accept(Items.CYAN_DYE);
+                        output.accept(Items.LIGHT_BLUE_DYE);
+                        output.accept(Items.BLUE_DYE);
+                        output.accept(Items.PURPLE_DYE);
+                        output.accept(Items.MAGENTA_DYE);
+                        output.accept(Items.PINK_DYE);
+                        output.accept(Items.BOWL);
+                        output.accept(Items.BRICK);
+                        output.accept(Items.NETHER_BRICK);
+                        output.accept(Items.PAPER);
+                        output.accept(Items.BOOK);
+                        output.accept(Items.FIREWORK_STAR);
+                        output.accept(Items.GLASS_BOTTLE);
+                        output.accept(Items.NETHER_WART);
+                        output.accept(Items.REDSTONE);
+                        output.accept(Items.GLOWSTONE_DUST);
+                        output.accept(Items.GUNPOWDER);
+                        output.accept(Items.DRAGON_BREATH);
+                        output.accept(Items.FERMENTED_SPIDER_EYE);
+                        output.accept(Items.BLAZE_POWDER);
+                        output.accept(Items.SUGAR);
+                        output.accept(Items.RABBIT_FOOT);
+                        output.accept(Items.GLISTERING_MELON_SLICE);
+                        output.accept(Items.SPIDER_EYE);
+                        output.accept(Items.PUFFERFISH);
+                        output.accept(Items.MAGMA_CREAM);
+                        output.accept(Items.GOLDEN_CARROT);
+                        output.accept(Items.GHAST_TEAR);
+                        output.accept(Items.TURTLE_HELMET);
+                        output.accept(Items.PHANTOM_MEMBRANE);
+                        output.accept(Items.FLOWER_BANNER_PATTERN);
+                        output.accept(Items.CREEPER_BANNER_PATTERN);
+                        output.accept(Items.SKULL_BANNER_PATTERN);
+                        output.accept(Items.MOJANG_BANNER_PATTERN);
+                        output.accept(Items.GLOBE_BANNER_PATTERN);
+                        output.accept(Items.PIGLIN_BANNER_PATTERN);
+                        output.accept(Items.FLOW_BANNER_PATTERN);
+                        output.accept(Items.GUSTER_BANNER_PATTERN);
+                        output.accept(Items.ANGLER_POTTERY_SHERD);
+                        output.accept(Items.ARCHER_POTTERY_SHERD);
+                        output.accept(Items.ARMS_UP_POTTERY_SHERD);
+                        output.accept(Items.BLADE_POTTERY_SHERD);
+                        output.accept(Items.BREWER_POTTERY_SHERD);
+                        output.accept(Items.BURN_POTTERY_SHERD);
+                        output.accept(Items.DANGER_POTTERY_SHERD);
+                        output.accept(Items.FLOW_POTTERY_SHERD);
+                        output.accept(Items.EXPLORER_POTTERY_SHERD);
+                        output.accept(Items.FRIEND_POTTERY_SHERD);
+                        output.accept(Items.GUSTER_POTTERY_SHERD);
+                        output.accept(Items.HEART_POTTERY_SHERD);
+                        output.accept(Items.HEARTBREAK_POTTERY_SHERD);
+                        output.accept(Items.HOWL_POTTERY_SHERD);
+                        output.accept(Items.MINER_POTTERY_SHERD);
+                        output.accept(Items.MOURNER_POTTERY_SHERD);
+                        output.accept(Items.PLENTY_POTTERY_SHERD);
+                        output.accept(Items.PRIZE_POTTERY_SHERD);
+                        output.accept(Items.SCRAPE_POTTERY_SHERD);
+                        output.accept(Items.SHEAF_POTTERY_SHERD);
+                        output.accept(Items.SHELTER_POTTERY_SHERD);
+                        output.accept(Items.SKULL_POTTERY_SHERD);
+                        output.accept(Items.SNORT_POTTERY_SHERD);
+                        output.accept(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
+                        output.accept(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE);
+                        output.accept(Items.EXPERIENCE_BOTTLE);
+                        output.accept(Items.TRIAL_KEY);
+                        output.accept(Items.OMINOUS_TRIAL_KEY);
+                        Set<TagKey<Item>> set = Set.of(
+                            ItemTags.FOOT_ARMOR_ENCHANTABLE,
+                            ItemTags.LEG_ARMOR_ENCHANTABLE,
+                            ItemTags.CHEST_ARMOR_ENCHANTABLE,
+                            ItemTags.HEAD_ARMOR_ENCHANTABLE,
+                            ItemTags.ARMOR_ENCHANTABLE,
+                            ItemTags.SWORD_ENCHANTABLE,
+                            ItemTags.SHARP_WEAPON_ENCHANTABLE,
+                            ItemTags.MACE_ENCHANTABLE,
+                            ItemTags.FIRE_ASPECT_ENCHANTABLE,
+                            ItemTags.WEAPON_ENCHANTABLE,
+                            ItemTags.MINING_ENCHANTABLE,
+                            ItemTags.MINING_LOOT_ENCHANTABLE,
+                            ItemTags.FISHING_ENCHANTABLE,
+                            ItemTags.TRIDENT_ENCHANTABLE,
+                            ItemTags.DURABILITY_ENCHANTABLE,
+                            ItemTags.BOW_ENCHANTABLE,
+                            ItemTags.EQUIPPABLE_ENCHANTABLE,
+                            ItemTags.CROSSBOW_ENCHANTABLE,
+                            ItemTags.VANISHING_ENCHANTABLE
+                        );
+                        itemDisplayParameters.holders()
+                            .lookup(Registries.ENCHANTMENT)
+                            .ifPresent(
+                                registryLookup -> {
+                                    generateEnchantmentBookTypesOnlyMaxLevel(
+                                        output, registryLookup, set, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY, itemDisplayParameters.enabledFeatures()
+                                    );
+                                    generateEnchantmentBookTypesAllLevels(
+                                        output, registryLookup, set, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY, itemDisplayParameters.enabledFeatures()
+                                    );
+                                }
+                            );
+                    }
+                )
                 .build()
         );
         Registry.register(
@@ -1637,10 +1716,12 @@ public class CreativeModeTabs {
                     output.accept(Items.SPAWNER);
                     output.accept(Items.TRIAL_SPAWNER);
                     output.accept(Items.ALLAY_SPAWN_EGG);
+                    output.accept(Items.ARMADILLO_SPAWN_EGG);
                     output.accept(Items.AXOLOTL_SPAWN_EGG);
                     output.accept(Items.BAT_SPAWN_EGG);
                     output.accept(Items.BEE_SPAWN_EGG);
                     output.accept(Items.BLAZE_SPAWN_EGG);
+                    output.accept(Items.BOGGED_SPAWN_EGG);
                     output.accept(Items.BREEZE_SPAWN_EGG);
                     output.accept(Items.CAMEL_SPAWN_EGG);
                     output.accept(Items.CAT_SPAWN_EGG);
@@ -1787,30 +1868,40 @@ public class CreativeModeTabs {
     }
 
     private static void generatePotionEffectTypes(
-        CreativeModeTab.Output output, HolderLookup<Potion> potions, Item potionItem, CreativeModeTab.TabVisibility tabVisibility
+        CreativeModeTab.Output output, HolderLookup<Potion> potions, Item item, CreativeModeTab.TabVisibility tabVisibility, FeatureFlagSet requiredFeatures
     ) {
         potions.listElements()
-            .filter(reference -> !reference.is(Potions.EMPTY_ID))
-            .map(reference -> PotionUtils.setPotion(new ItemStack(potionItem), reference.value()))
+            .filter(reference -> reference.value().isEnabled(requiredFeatures))
+            .map(reference -> PotionContents.createItemStack(item, reference))
             .forEach(itemStack -> output.accept(itemStack, tabVisibility));
     }
 
     private static void generateEnchantmentBookTypesOnlyMaxLevel(
-        CreativeModeTab.Output output, HolderLookup<Enchantment> enchantments, Set<EnchantmentCategory> categories, CreativeModeTab.TabVisibility tabVisibility
+        CreativeModeTab.Output output,
+        HolderLookup<Enchantment> enchantments,
+        Set<TagKey<Item>> items,
+        CreativeModeTab.TabVisibility tabVisibility,
+        FeatureFlagSet requiredFeatures
     ) {
         enchantments.listElements()
             .map(Holder::value)
-            .filter(enchantment -> categories.contains(enchantment.category))
+            .filter(enchantment -> enchantment.isEnabled(requiredFeatures))
+            .filter(enchantment -> items.contains(enchantment.getSupportedItems()))
             .map(enchantment -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, enchantment.getMaxLevel())))
             .forEach(itemStack -> output.accept(itemStack, tabVisibility));
     }
 
     private static void generateEnchantmentBookTypesAllLevels(
-        CreativeModeTab.Output output, HolderLookup<Enchantment> enchantments, Set<EnchantmentCategory> categories, CreativeModeTab.TabVisibility tabVisibility
+        CreativeModeTab.Output output,
+        HolderLookup<Enchantment> enchantments,
+        Set<TagKey<Item>> items,
+        CreativeModeTab.TabVisibility tabVisibility,
+        FeatureFlagSet requiredFeatures
     ) {
         enchantments.listElements()
             .map(Holder::value)
-            .filter(enchantment -> categories.contains(enchantment.category))
+            .filter(enchantment -> enchantment.isEnabled(requiredFeatures))
+            .filter(enchantment -> items.contains(enchantment.getSupportedItems()))
             .flatMap(
                 enchantment -> IntStream.rangeClosed(enchantment.getMinLevel(), enchantment.getMaxLevel())
                     .mapToObj(i -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i)))
@@ -1835,21 +1926,29 @@ public class CreativeModeTabs {
 
     private static void generateSuspiciousStews(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
         List<SuspiciousEffectHolder> list = SuspiciousEffectHolder.getAllEffectHolders();
-        Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
+        Set<ItemStack> set = ItemStackLinkedSet.createTypeAndComponentsSet();
 
         for (SuspiciousEffectHolder suspiciousEffectHolder : list) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW);
-            SuspiciousStewItem.saveMobEffects(itemStack, suspiciousEffectHolder.getSuspiciousEffects());
+            itemStack.set(DataComponents.SUSPICIOUS_STEW_EFFECTS, suspiciousEffectHolder.getSuspiciousEffects());
             set.add(itemStack);
         }
 
         output.acceptAll(set, tabVisibility);
     }
 
+    private static void generateOminousVials(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
+        for (int i = 0; i <= 4; i++) {
+            ItemStack itemStack = new ItemStack(Items.OMINOUS_BOTTLE);
+            itemStack.set(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, i);
+            output.accept(itemStack, tabVisibility);
+        }
+    }
+
     private static void generateFireworksAllDurations(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
         for (byte b : FireworkRocketItem.CRAFTABLE_DURATIONS) {
             ItemStack itemStack = new ItemStack(Items.FIREWORK_ROCKET);
-            FireworkRocketItem.setDuration(itemStack, b);
+            itemStack.set(DataComponents.FIREWORKS, new Fireworks(b, List.of()));
             output.accept(itemStack, tabVisibility);
         }
     }
@@ -1860,12 +1959,20 @@ public class CreativeModeTabs {
         Predicate<Holder<PaintingVariant>> predicate,
         CreativeModeTab.TabVisibility tabVisibility
     ) {
-        paintingVariants.listElements().filter(predicate).sorted(PAINTING_COMPARATOR).forEach(reference -> {
-            ItemStack itemStack = new ItemStack(Items.PAINTING);
-            CompoundTag compoundTag = itemStack.getOrCreateTagElement("EntityTag");
-            Painting.storeVariant(compoundTag, reference);
-            output.accept(itemStack, tabVisibility);
-        });
+        paintingVariants.listElements()
+            .filter(predicate)
+            .sorted(PAINTING_COMPARATOR)
+            .forEach(
+                reference -> {
+                    CustomData customData = CustomData.EMPTY
+                        .update(Painting.VARIANT_MAP_CODEC, reference)
+                        .getOrThrow()
+                        .update(compoundTag -> compoundTag.putString("id", "minecraft:painting"));
+                    ItemStack itemStack = new ItemStack(Items.PAINTING);
+                    itemStack.set(DataComponents.ENTITY_DATA, customData);
+                    output.accept(itemStack, tabVisibility);
+                }
+            );
     }
 
     public static List<CreativeModeTab> tabs() {

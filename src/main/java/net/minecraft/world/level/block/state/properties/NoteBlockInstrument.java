@@ -34,7 +34,7 @@ public enum NoteBlockInstrument implements StringRepresentable {
     private final Holder<SoundEvent> soundEvent;
     private final NoteBlockInstrument.Type type;
 
-    NoteBlockInstrument(String name, Holder<SoundEvent> soundEvent, NoteBlockInstrument.Type type) {
+    NoteBlockInstrument(final String name, final Holder<SoundEvent> soundEvent, final NoteBlockInstrument.Type type) {
         this.name = name;
         this.soundEvent = soundEvent;
         this.type = type;

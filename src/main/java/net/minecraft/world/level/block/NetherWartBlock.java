@@ -38,7 +38,7 @@ public class NetherWartBlock extends BushBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE_BY_AGE[state.getValue(AGE)];
     }
 
@@ -47,11 +47,8 @@ public class NetherWartBlock extends BushBlock {
         return state.is(Blocks.SOUL_SAND);
     }
 
-    /**
-     * @return whether this block needs random ticking.
-     */
     @Override
-    public boolean isRandomlyTicking(BlockState state) {
+    protected boolean isRandomlyTicking(BlockState state) {
         return state.getValue(AGE) < 3;
     }
 
@@ -59,7 +56,7 @@ public class NetherWartBlock extends BushBlock {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int i = state.getValue(AGE);
         if (i < 3 && random.nextInt(10) == 0) {
             state = state.setValue(AGE, i + 1);

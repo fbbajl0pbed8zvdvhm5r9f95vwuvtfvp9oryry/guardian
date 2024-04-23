@@ -2,11 +2,16 @@ package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 
 public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundStopSoundPacket> STREAM_CODEC = Packet.codec(
+        ClientboundStopSoundPacket::write, ClientboundStopSoundPacket::new
+    );
     private static final int HAS_SOURCE = 1;
     private static final int HAS_SOUND = 2;
     @Nullable
@@ -19,7 +24,7 @@ public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListen
         this.source = source;
     }
 
-    public ClientboundStopSoundPacket(FriendlyByteBuf buffer) {
+    private ClientboundStopSoundPacket(FriendlyByteBuf buffer) {
         int i = buffer.readByte();
         if ((i & 1) > 0) {
             this.source = buffer.readEnum(SoundSource.class);
@@ -37,8 +42,7 @@ public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListen
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         if (this.source != null) {
             if (this.name != null) {
                 buffer.writeByte(3);
@@ -56,6 +60,18 @@ public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListen
         }
     }
 
+    @Override
+    public PacketType<ClientboundStopSoundPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_STOP_SOUND;
+    }
+
+    /**
+     * Passes this Packet on to the NetHandler for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleStopSoundEvent(this);
+    }
+
     @Nullable
     public ResourceLocation getName() {
         return this.name;
@@ -64,13 +80,6 @@ public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListen
     @Nullable
     public SoundSource getSource() {
         return this.source;
-    }
-
-    /**
-     * Passes this Packet on to the NetHandler for processing.
-     */
-    public void handle(ClientGamePacketListener handler) {
-        handler.handleStopSoundEvent(this);
     }
 }
 

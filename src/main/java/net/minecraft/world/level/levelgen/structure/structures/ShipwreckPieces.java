@@ -5,6 +5,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
@@ -25,8 +26,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnorePr
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 public class ShipwreckPieces {
+    private static final int NUMBER_OF_BLOCKS_ALLOWED_IN_WORLD_GEN_REGION = 32;
     static final BlockPos PIVOT = new BlockPos(4, 0, 15);
     private static final ResourceLocation[] STRUCTURE_LOCATION_BEACHED = new ResourceLocation[]{
         new ResourceLocation("shipwreck/with_mast"),
@@ -63,7 +66,7 @@ public class ShipwreckPieces {
         new ResourceLocation("shipwreck/rightsideup_fronthalf_degraded"),
         new ResourceLocation("shipwreck/rightsideup_backhalf_degraded")
     };
-    static final Map<String, ResourceLocation> MARKERS_TO_LOOT = Map.of(
+    static final Map<String, ResourceKey<LootTable>> MARKERS_TO_LOOT = Map.of(
         "map_chest",
         BuiltInLootTables.SHIPWRECK_MAP,
         "treasure_chest",
@@ -72,7 +75,7 @@ public class ShipwreckPieces {
         BuiltInLootTables.SHIPWRECK_SUPPLY
     );
 
-    public static void addPieces(
+    public static ShipwreckPieces.ShipwreckPiece addRandomPiece(
         StructureTemplateManager structureTemplateManager,
         BlockPos pos,
         Rotation rotation,
@@ -81,7 +84,9 @@ public class ShipwreckPieces {
         boolean isBeached
     ) {
         ResourceLocation resourceLocation = Util.getRandom(isBeached ? STRUCTURE_LOCATION_BEACHED : STRUCTURE_LOCATION_OCEAN, random);
-        pieces.addPiece(new ShipwreckPieces.ShipwreckPiece(structureTemplateManager, resourceLocation, pos, rotation, isBeached));
+        ShipwreckPieces.ShipwreckPiece shipwreckPiece = new ShipwreckPieces.ShipwreckPiece(structureTemplateManager, resourceLocation, pos, rotation, isBeached);
+        pieces.addPiece(shipwreckPiece);
+        return shipwreckPiece;
     }
 
     public static class ShipwreckPiece extends TemplateStructurePiece {
@@ -114,9 +119,9 @@ public class ShipwreckPieces {
 
         @Override
         protected void handleDataMarker(String name, BlockPos pos, ServerLevelAccessor level, RandomSource random, BoundingBox box) {
-            ResourceLocation resourceLocation = ShipwreckPieces.MARKERS_TO_LOOT.get(name);
-            if (resourceLocation != null) {
-                RandomizableContainer.setBlockEntityLootTable(level, random, pos.below(), resourceLocation);
+            ResourceKey<LootTable> resourceKey = ShipwreckPieces.MARKERS_TO_LOOT.get(name);
+            if (resourceKey != null) {
+                RandomizableContainer.setBlockEntityLootTable(level, random, pos.below(), resourceKey);
             }
         }
 
@@ -130,28 +135,44 @@ public class ShipwreckPieces {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            int i = level.getMaxBuildHeight();
-            int j = 0;
-            Vec3i vec3i = this.template.getSize();
-            Heightmap.Types types = this.isBeached ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.OCEAN_FLOOR_WG;
-            int k = vec3i.getX() * vec3i.getZ();
-            if (k == 0) {
-                j = level.getHeight(types, this.templatePosition.getX(), this.templatePosition.getZ());
+            if (this.isTooBigToFitInWorldGenRegion()) {
+                super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
             } else {
-                BlockPos blockPos = this.templatePosition.offset(vec3i.getX() - 1, 0, vec3i.getZ() - 1);
+                int i = level.getMaxBuildHeight();
+                int j = 0;
+                Vec3i vec3i = this.template.getSize();
+                Heightmap.Types types = this.isBeached ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.OCEAN_FLOOR_WG;
+                int k = vec3i.getX() * vec3i.getZ();
+                if (k == 0) {
+                    j = level.getHeight(types, this.templatePosition.getX(), this.templatePosition.getZ());
+                } else {
+                    BlockPos blockPos = this.templatePosition.offset(vec3i.getX() - 1, 0, vec3i.getZ() - 1);
 
-                for (BlockPos blockPos2 : BlockPos.betweenClosed(this.templatePosition, blockPos)) {
-                    int l = level.getHeight(types, blockPos2.getX(), blockPos2.getZ());
-                    j += l;
-                    i = Math.min(i, l);
+                    for (BlockPos blockPos2 : BlockPos.betweenClosed(this.templatePosition, blockPos)) {
+                        int l = level.getHeight(types, blockPos2.getX(), blockPos2.getZ());
+                        j += l;
+                        i = Math.min(i, l);
+                    }
+
+                    j /= k;
                 }
 
-                j /= k;
+                this.adjustPositionHeight(this.isBeached ? this.calculateBeachedPosition(i, random) : j);
+                super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
             }
+        }
 
-            int m = this.isBeached ? i - vec3i.getY() / 2 - random.nextInt(3) : j;
-            this.templatePosition = new BlockPos(this.templatePosition.getX(), m, this.templatePosition.getZ());
-            super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
+        public boolean isTooBigToFitInWorldGenRegion() {
+            Vec3i vec3i = this.template.getSize();
+            return vec3i.getX() > 32 || vec3i.getY() > 32;
+        }
+
+        public int calculateBeachedPosition(int maxHeight, RandomSource random) {
+            return maxHeight - this.template.getSize().getY() / 2 - random.nextInt(3);
+        }
+
+        public void adjustPositionHeight(int height) {
+            this.templatePosition = new BlockPos(this.templatePosition.getX(), height, this.templatePosition.getZ());
         }
     }
 }

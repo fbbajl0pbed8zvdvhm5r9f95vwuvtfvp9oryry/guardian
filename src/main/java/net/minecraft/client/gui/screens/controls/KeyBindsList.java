@@ -26,11 +26,12 @@ import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
 public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entry> {
+    private static final int ITEM_HEIGHT = 20;
     final KeyBindsScreen keyBindsScreen;
-    int maxNameWidth;
+    private int maxNameWidth;
 
     public KeyBindsList(KeyBindsScreen keyBindsScreen, Minecraft minecraft) {
-        super(minecraft, keyBindsScreen.width + 45, keyBindsScreen.height - 52, 20, 20);
+        super(minecraft, keyBindsScreen.width, keyBindsScreen.layout.getContentHeight(), keyBindsScreen.layout.getHeaderHeight(), 20);
         this.keyBindsScreen = keyBindsScreen;
         KeyMapping[] keyMappings = ArrayUtils.clone(minecraft.options.keyMappings);
         Arrays.sort(keyMappings);
@@ -63,13 +64,8 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
     }
 
     @Override
-    protected int getScrollbarPosition() {
-        return super.getScrollbarPosition() + 15;
-    }
-
-    @Override
     public int getRowWidth() {
-        return super.getRowWidth() + 32;
+        return 340;
     }
 
     @Environment(EnvType.CLIENT)
@@ -77,7 +73,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         final Component name;
         private final int width;
 
-        public CategoryEntry(Component name) {
+        public CategoryEntry(final Component name) {
             this.name = name;
             this.width = KeyBindsList.this.minecraft.font.width(this.name);
         }
@@ -86,14 +82,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            guiGraphics.drawString(
-                KeyBindsList.this.minecraft.font,
-                this.name,
-                KeyBindsList.this.minecraft.screen.width / 2 - this.width / 2,
-                top + height - 9 - 1,
-                16777215,
-                false
-            );
+            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, KeyBindsList.this.width / 2 - this.width / 2, top + height - 9 - 1, -1, false);
         }
 
         /**
@@ -144,6 +133,8 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
 
     @Environment(EnvType.CLIENT)
     public class KeyEntry extends KeyBindsList.Entry {
+        private static final Component RESET_BUTTON_TITLE = Component.translatable("controls.reset");
+        private static final int PADDING = 10;
         /**
          * The keybinding specified for this KeyEntry
          */
@@ -156,7 +147,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         private final Button resetButton;
         private boolean hasCollision = false;
 
-        KeyEntry(KeyMapping key, Component name) {
+        KeyEntry(final KeyMapping key, final Component name) {
             this.key = key;
             this.name = name;
             this.changeButton = Button.builder(name, button -> {
@@ -170,7 +161,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
                         : Component.translatable("narrator.controls.bound", name, supplier.get())
                 )
                 .build();
-            this.resetButton = Button.builder(Component.translatable("controls.reset"), button -> {
+            this.resetButton = Button.builder(RESET_BUTTON_TITLE, button -> {
                 KeyBindsList.this.minecraft.options.setKey(key, key.getDefaultKey());
                 KeyBindsList.this.resetMappingAndUpdateButtons();
             }).bounds(0, 0, 50, 20).createNarration(supplier -> Component.translatable("narrator.controls.reset", name)).build();
@@ -181,20 +172,19 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            int var10003 = left + 90 - KeyBindsList.this.maxNameWidth;
-            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, var10003, top + height / 2 - 9 / 2, 16777215, false);
-            this.resetButton.setX(left + 190);
-            this.resetButton.setY(top);
+            int i = KeyBindsList.this.getScrollbarPosition() - this.resetButton.getWidth() - 10;
+            int j = top - 2;
+            this.resetButton.setPosition(i, j);
             this.resetButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            this.changeButton.setX(left + 105);
-            this.changeButton.setY(top);
-            if (this.hasCollision) {
-                int i = 3;
-                int j = this.changeButton.getX() - 6;
-                guiGraphics.fill(j, top + 2, j + 3, top + height + 2, ChatFormatting.RED.getColor() | 0xFF000000);
-            }
-
+            int k = i - 5 - this.changeButton.getWidth();
+            this.changeButton.setPosition(k, j);
             this.changeButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, left, top + height / 2 - 9 / 2, -1);
+            if (this.hasCollision) {
+                int l = 3;
+                int m = this.changeButton.getX() - 6;
+                guiGraphics.fill(m, top - 1, m + 3, top + height, -65536);
+            }
         }
 
         /**

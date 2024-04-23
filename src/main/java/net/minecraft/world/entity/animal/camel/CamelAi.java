@@ -6,10 +6,10 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalMakeLove;
 import net.minecraft.world.entity.ai.behavior.AnimalPanic;
@@ -32,7 +32,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.ItemStack;
 
 public class CamelAi {
     private static final float SPEED_MULTIPLIER_WHEN_PANICKING = 4.0F;
@@ -97,7 +97,7 @@ public class CamelAi {
             Activity.IDLE,
             ImmutableList.of(
                 Pair.of(0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
-                Pair.of(1, new AnimalMakeLove(EntityType.CAMEL, 1.0F)),
+                Pair.of(1, new AnimalMakeLove(EntityType.CAMEL)),
                 Pair.of(
                     2,
                     new RunOne<>(
@@ -128,22 +128,18 @@ public class CamelAi {
         camel.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
     }
 
-    public static Ingredient getTemptations() {
-        return Camel.TEMPTATION_ITEM;
+    public static Predicate<ItemStack> getTemptations() {
+        return itemStack -> itemStack.is(ItemTags.CAMEL_FOOD);
     }
 
-    public static class CamelPanic extends AnimalPanic {
+    public static class CamelPanic extends AnimalPanic<Camel> {
         public CamelPanic(float f) {
             super(f);
         }
 
-        @Override
-        protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
-            if (entity instanceof Camel camel) {
-                camel.standUpInstantly();
-            }
-
-            super.start(level, entity, gameTime);
+        protected void start(ServerLevel serverLevel, Camel camel, long l) {
+            camel.standUpInstantly();
+            super.start(serverLevel, camel, l);
         }
     }
 

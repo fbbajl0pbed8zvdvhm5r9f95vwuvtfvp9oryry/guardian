@@ -1,13 +1,16 @@
 package net.minecraft.world.level.chunk.storage;
 
 import com.mojang.datafixers.DataFixer;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -26,9 +29,9 @@ public class ChunkStorage implements AutoCloseable {
     @Nullable
     private volatile LegacyStructureDataHandler legacyStructureHandler;
 
-    public ChunkStorage(Path regionFolder, DataFixer fixerUpper, boolean sync) {
+    public ChunkStorage(RegionStorageInfo info, Path folder, DataFixer fixerUpper, boolean sync) {
         this.fixerUpper = fixerUpper;
-        this.worker = new IOWorker(regionFolder, sync, "chunk");
+        this.worker = new IOWorker(info, folder, sync);
     }
 
     public boolean isOldChunkAround(ChunkPos pos, int radius) {
@@ -39,25 +42,33 @@ public class ChunkStorage implements AutoCloseable {
         ResourceKey<Level> levelKey,
         Supplier<DimensionDataStorage> storage,
         CompoundTag chunkData,
-        Optional<ResourceKey<Codec<? extends ChunkGenerator>>> chunkGeneratorKey
+        Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> chunkGeneratorKey
     ) {
         int i = getVersion(chunkData);
-        if (i < 1493) {
-            chunkData = DataFixTypes.CHUNK.update(this.fixerUpper, chunkData, i, 1493);
-            if (chunkData.getCompound("Level").getBoolean("hasLegacyStructureData")) {
-                LegacyStructureDataHandler legacyStructureDataHandler = this.getLegacyStructureHandler(levelKey, storage);
-                chunkData = legacyStructureDataHandler.updateFromLegacy(chunkData);
+
+        try {
+            if (i < 1493) {
+                chunkData = DataFixTypes.CHUNK.update(this.fixerUpper, chunkData, i, 1493);
+                if (chunkData.getCompound("Level").getBoolean("hasLegacyStructureData")) {
+                    LegacyStructureDataHandler legacyStructureDataHandler = this.getLegacyStructureHandler(levelKey, storage);
+                    chunkData = legacyStructureDataHandler.updateFromLegacy(chunkData);
+                }
             }
-        }
 
-        injectDatafixingContext(chunkData, levelKey, chunkGeneratorKey);
-        chunkData = DataFixTypes.CHUNK.updateToCurrentVersion(this.fixerUpper, chunkData, Math.max(1493, i));
-        if (i < SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
-            NbtUtils.addCurrentDataVersion(chunkData);
-        }
+            injectDatafixingContext(chunkData, levelKey, chunkGeneratorKey);
+            chunkData = DataFixTypes.CHUNK.updateToCurrentVersion(this.fixerUpper, chunkData, Math.max(1493, i));
+            if (i < SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
+                NbtUtils.addCurrentDataVersion(chunkData);
+            }
 
-        chunkData.remove("__context");
-        return chunkData;
+            chunkData.remove("__context");
+            return chunkData;
+        } catch (Exception exception) {
+            CrashReport crashReport = CrashReport.forThrowable(exception, "Updated chunk");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Updated chunk details");
+            crashReportCategory.setDetail("Data version", i);
+            throw new ReportedException(crashReport);
+        }
     }
 
     private LegacyStructureDataHandler getLegacyStructureHandler(ResourceKey<Level> level, Supplier<DimensionDataStorage> storage) {
@@ -75,7 +86,7 @@ public class ChunkStorage implements AutoCloseable {
     }
 
     public static void injectDatafixingContext(
-        CompoundTag chunkData, ResourceKey<Level> levelKey, Optional<ResourceKey<Codec<? extends ChunkGenerator>>> chunkGeneratorKey
+        CompoundTag chunkData, ResourceKey<Level> levelKey, Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> chunkGeneratorKey
     ) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("dimension", levelKey.location().toString());
@@ -91,8 +102,12 @@ public class ChunkStorage implements AutoCloseable {
         return this.worker.loadAsync(chunkPos);
     }
 
-    public void write(ChunkPos chunkPos, CompoundTag chunkData) {
-        this.worker.store(chunkPos, chunkData);
+    public CompletableFuture<Void> write(ChunkPos chunkPos, CompoundTag data) {
+        this.handleLegacyStructureIndex(chunkPos);
+        return this.worker.store(chunkPos, data);
+    }
+
+    protected void handleLegacyStructureIndex(ChunkPos chunkPos) {
         if (this.legacyStructureHandler != null) {
             this.legacyStructureHandler.removeIndex(chunkPos.toLong());
         }

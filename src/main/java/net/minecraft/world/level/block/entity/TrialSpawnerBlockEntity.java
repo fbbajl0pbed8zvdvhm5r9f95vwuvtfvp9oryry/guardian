@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -23,13 +24,19 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
 
     public TrialSpawnerBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.TRIAL_SPAWNER, pos, state);
-        PlayerDetector playerDetector = PlayerDetector.PLAYERS;
-        this.trialSpawner = new TrialSpawner(this, playerDetector);
+        PlayerDetector playerDetector = PlayerDetector.NO_CREATIVE_PLAYERS;
+        PlayerDetector.EntitySelector entitySelector = PlayerDetector.EntitySelector.SELECT_FROM_LEVEL;
+        this.trialSpawner = new TrialSpawner(this, playerDetector, entitySelector);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        if (tag.contains("normal_config")) {
+            CompoundTag compoundTag = tag.getCompound("normal_config").copy();
+            tag.put("ominous_config", compoundTag.merge(tag.getCompound("ominous_config")));
+        }
+
         this.trialSpawner.codec().parse(NbtOps.INSTANCE, tag).resultOrPartial(LOGGER::error).ifPresent(trialSpawner -> this.trialSpawner = trialSpawner);
         if (this.level != null) {
             this.markUpdated();
@@ -37,14 +44,13 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         this.trialSpawner
             .codec()
             .encodeStart(NbtOps.INSTANCE, this.trialSpawner)
-            .get()
-            .ifLeft(tagx -> tag.merge((CompoundTag)tagx))
-            .ifRight(partialResult -> LOGGER.warn("Failed to encode TrialSpawner {}", partialResult.message()));
+            .ifSuccess(tagx -> tag.merge((CompoundTag)tagx))
+            .ifError(error -> LOGGER.warn("Failed to encode TrialSpawner {}", error.message()));
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -52,7 +58,7 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.trialSpawner.getData().getUpdateTag(this.getBlockState().getValue(TrialSpawnerBlock.STATE));
     }
 

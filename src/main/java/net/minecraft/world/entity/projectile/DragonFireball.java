@@ -63,14 +63,6 @@ public class DragonFireball extends AbstractHurtingProjectile {
     }
 
     /**
-     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
-     */
-    @Override
-    public boolean isPickable() {
-        return false;
-    }
-
-    /**
      * Called when the entity is attacked.
      */
     @Override

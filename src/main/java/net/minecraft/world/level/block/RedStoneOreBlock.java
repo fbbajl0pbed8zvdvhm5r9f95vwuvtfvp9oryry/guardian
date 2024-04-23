@@ -7,7 +7,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -37,7 +37,7 @@ public class RedStoneOreBlock extends Block {
     }
 
     @Override
-    public void attack(BlockState state, Level level, BlockPos pos, Player player) {
+    protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
         interact(state, level, pos);
         super.attack(state, level, pos, player);
     }
@@ -52,17 +52,18 @@ public class RedStoneOreBlock extends Block {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected ItemInteractionResult useItemOn(
+        ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
         if (level.isClientSide) {
             spawnParticles(level, pos);
         } else {
             interact(state, level, pos);
         }
 
-        ItemStack itemStack = player.getItemInHand(hand);
-        return itemStack.getItem() instanceof BlockItem && new BlockPlaceContext(player, hand, itemStack, hit).canPlace()
-            ? InteractionResult.PASS
-            : InteractionResult.SUCCESS;
+        return stack.getItem() instanceof BlockItem && new BlockPlaceContext(player, hand, stack, hitResult).canPlace()
+            ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+            : ItemInteractionResult.SUCCESS;
     }
 
     private static void interact(BlockState state, Level level, BlockPos pos) {
@@ -72,11 +73,8 @@ public class RedStoneOreBlock extends Block {
         }
     }
 
-    /**
-     * @return whether this block needs random ticking.
-     */
     @Override
-    public boolean isRandomlyTicking(BlockState state) {
+    protected boolean isRandomlyTicking(BlockState state) {
         return state.getValue(LIT);
     }
 
@@ -84,7 +82,7 @@ public class RedStoneOreBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {
             level.setBlock(pos, state.setValue(LIT, false), 3);
         }
@@ -94,7 +92,7 @@ public class RedStoneOreBlock extends Block {
      * Perform side-effects from block dropping, such as creating silverfish
      */
     @Override
-    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
+    protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
         super.spawnAfterBreak(state, level, pos, stack, dropExperience);
         if (dropExperience && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, stack) == 0) {
             int i = 1 + level.random.nextInt(5);

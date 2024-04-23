@@ -9,8 +9,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -23,10 +26,14 @@ import net.minecraft.world.level.block.Blocks;
 public abstract class AbstractChestedHorse extends AbstractHorse {
     private static final EntityDataAccessor<Boolean> DATA_ID_CHEST = SynchedEntityData.defineId(AbstractChestedHorse.class, EntityDataSerializers.BOOLEAN);
     public static final int INV_CHEST_COUNT = 15;
+    private final EntityDimensions babyDimensions;
 
     protected AbstractChestedHorse(EntityType<? extends AbstractChestedHorse> entityType, Level level) {
         super(entityType, level);
         this.canGallop = false;
+        this.babyDimensions = entityType.getDimensions()
+            .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, entityType.getHeight() - 0.15625F, 0.0F))
+            .scale(0.5F);
     }
 
     @Override
@@ -35,9 +42,9 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ID_CHEST, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ID_CHEST, false);
     }
 
     public static AttributeSupplier.Builder createBaseChestedHorseAttributes() {
@@ -54,12 +61,12 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
 
     @Override
     protected int getInventorySize() {
-        return this.hasChest() ? 17 : super.getInventorySize();
+        return this.hasChest() ? 16 : super.getInventorySize();
     }
 
     @Override
-    protected float getPassengersRidingOffsetY(EntityDimensions dimensions, float scale) {
-        return dimensions.height - (this.isBaby() ? 0.15625F : 0.3875F) * scale;
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return this.isBaby() ? this.babyDimensions : super.getDefaultDimensions(pose);
     }
 
     @Override
@@ -81,13 +88,12 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
         if (this.hasChest()) {
             ListTag listTag = new ListTag();
 
-            for (int i = 2; i < this.inventory.getContainerSize(); i++) {
+            for (int i = 1; i < this.inventory.getContainerSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
                 if (!itemStack.isEmpty()) {
                     CompoundTag compoundTag = new CompoundTag();
-                    compoundTag.putByte("Slot", (byte)i);
-                    itemStack.save(compoundTag);
-                    listTag.add(compoundTag);
+                    compoundTag.putByte("Slot", (byte)(i - 1));
+                    listTag.add(itemStack.save(this.registryAccess(), compoundTag));
                 }
             }
 
@@ -109,13 +115,13 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag = listTag.getCompound(i);
                 int j = compoundTag.getByte("Slot") & 255;
-                if (j >= 2 && j < this.inventory.getContainerSize()) {
-                    this.inventory.setItem(j, ItemStack.of(compoundTag));
+                if (j < this.inventory.getContainerSize() - 1) {
+                    this.inventory.setItem(j + 1, ItemStack.parse(this.registryAccess(), compoundTag).orElse(ItemStack.EMPTY));
                 }
             }
         }
 
-        this.updateContainerEquipment();
+        this.syncSaddleToClients();
     }
 
     @Override
@@ -179,10 +185,7 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     private void equipChest(Player player, ItemStack chestStack) {
         this.setChest(true);
         this.playChestEquipsSound();
-        if (!player.getAbilities().instabuild) {
-            chestStack.shrink(1);
-        }
-
+        chestStack.consume(1, player);
         this.createInventory();
     }
 

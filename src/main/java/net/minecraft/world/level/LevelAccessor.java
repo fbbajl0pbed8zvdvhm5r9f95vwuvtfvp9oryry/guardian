@@ -3,7 +3,10 @@ package net.minecraft.world.level;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -115,18 +118,22 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
         this.levelEvent(null, type, pos, data);
     }
 
-    void gameEvent(GameEvent event, Vec3 position, GameEvent.Context context);
+    void gameEvent(Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context);
 
-    default void gameEvent(@Nullable Entity entity, GameEvent event, Vec3 position) {
-        this.gameEvent(event, position, new GameEvent.Context(entity, null));
+    default void gameEvent(@Nullable Entity entity, Holder<GameEvent> gameEvent, Vec3 pos) {
+        this.gameEvent(gameEvent, pos, new GameEvent.Context(entity, null));
     }
 
-    default void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {
-        this.gameEvent(event, pos, new GameEvent.Context(entity, null));
+    default void gameEvent(@Nullable Entity entity, Holder<GameEvent> gameEvent, BlockPos pos) {
+        this.gameEvent(gameEvent, pos, new GameEvent.Context(entity, null));
     }
 
-    default void gameEvent(GameEvent event, BlockPos pos, GameEvent.Context context) {
-        this.gameEvent(event, Vec3.atCenterOf(pos), context);
+    default void gameEvent(Holder<GameEvent> gameEvent, BlockPos pos, GameEvent.Context context) {
+        this.gameEvent(gameEvent, Vec3.atCenterOf(pos), context);
+    }
+
+    default void gameEvent(ResourceKey<GameEvent> gameEvent, BlockPos pos, GameEvent.Context context) {
+        this.gameEvent(this.registryAccess().registryOrThrow(Registries.GAME_EVENT).getHolderOrThrow(gameEvent), pos, context);
     }
 }
 

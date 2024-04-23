@@ -1,5 +1,7 @@
 package net.minecraft.world.item;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,11 +18,12 @@ public class NameTagItem extends Item {
      */
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-        if (stack.hasCustomHoverName() && !(target instanceof Player)) {
+        Component component = stack.get(DataComponents.CUSTOM_NAME);
+        if (component != null && !(target instanceof Player)) {
             if (!player.level().isClientSide && target.isAlive()) {
-                target.setCustomName(stack.getHoverName());
-                if (target instanceof Mob) {
-                    ((Mob)target).setPersistenceRequired();
+                target.setCustomName(component);
+                if (target instanceof Mob mob) {
+                    mob.setPersistenceRequired();
                 }
 
                 stack.shrink(1);

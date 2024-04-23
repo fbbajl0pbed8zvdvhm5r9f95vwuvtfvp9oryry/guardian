@@ -33,7 +33,14 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
     public SocialInteractionsPlayerList(SocialInteractionsScreen socialInteractionsScreen, Minecraft minecraft, int width, int height, int y, int itemHeight) {
         super(minecraft, width, height, y, itemHeight);
         this.socialInteractionsScreen = socialInteractionsScreen;
-        this.setRenderBackground(false);
+    }
+
+    @Override
+    protected void renderListBackground(GuiGraphics guiGraphics) {
+    }
+
+    @Override
+    protected void renderListSeparators(GuiGraphics guiGraphics) {
     }
 
     @Override

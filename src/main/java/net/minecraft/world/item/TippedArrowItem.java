@@ -1,11 +1,11 @@
 package net.minecraft.world.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.level.Level;
 
 public class TippedArrowItem extends ArrowItem {
     public TippedArrowItem(Item.Properties properties) {
@@ -14,15 +14,17 @@ public class TippedArrowItem extends ArrowItem {
 
     @Override
     public ItemStack getDefaultInstance() {
-        return PotionUtils.setPotion(super.getDefaultInstance(), Potions.POISON);
+        ItemStack itemStack = super.getDefaultInstance();
+        itemStack.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.POISON));
+        return itemStack;
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        PotionUtils.addPotionTooltip(stack, tooltip, 0.125F, level == null ? 20.0F : level.tickRateManager().tickrate());
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
+        if (potionContents != null) {
+            potionContents.addPotionTooltip(tooltipComponents::add, 0.125F, context.tickRate());
+        }
     }
 
     /**
@@ -30,7 +32,7 @@ public class TippedArrowItem extends ArrowItem {
      */
     @Override
     public String getDescriptionId(ItemStack stack) {
-        return PotionUtils.getPotion(stack).getName(this.getDescriptionId() + ".effect.");
+        return Potion.getName(stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion(), this.getDescriptionId() + ".effect.");
     }
 }
 

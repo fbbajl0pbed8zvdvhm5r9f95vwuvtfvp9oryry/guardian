@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.border.WorldBorder;
 
 public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundInitializeBorderPacket> STREAM_CODEC = Packet.codec(
+        ClientboundInitializeBorderPacket::write, ClientboundInitializeBorderPacket::new
+    );
     private final double newCenterX;
     private final double newCenterZ;
     private final double oldSize;
@@ -14,7 +19,7 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
     private final int warningBlocks;
     private final int warningTime;
 
-    public ClientboundInitializeBorderPacket(FriendlyByteBuf buffer) {
+    private ClientboundInitializeBorderPacket(FriendlyByteBuf buffer) {
         this.newCenterX = buffer.readDouble();
         this.newCenterZ = buffer.readDouble();
         this.oldSize = buffer.readDouble();
@@ -36,11 +41,7 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
         this.warningTime = worldBorder.getWarningTime();
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.newCenterX);
         buffer.writeDouble(this.newCenterZ);
         buffer.writeDouble(this.oldSize);
@@ -49,6 +50,11 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
         buffer.writeVarInt(this.newAbsoluteMaxSize);
         buffer.writeVarInt(this.warningBlocks);
         buffer.writeVarInt(this.warningTime);
+    }
+
+    @Override
+    public PacketType<ClientboundInitializeBorderPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_INITIALIZE_BORDER;
     }
 
     /**

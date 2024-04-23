@@ -357,7 +357,7 @@ public class StringSplitter {
         private int nextChar;
         private int offset;
 
-        public LineBreakFinder(float maxWidth) {
+        public LineBreakFinder(final float maxWidth) {
             this.maxWidth = Math.max(maxWidth, 1.0F);
         }
 
@@ -444,7 +444,7 @@ public class StringSplitter {
         private float maxWidth;
         private int position;
 
-        public WidthLimitedCharSink(float maxWidth) {
+        public WidthLimitedCharSink(final float maxWidth) {
             this.maxWidth = maxWidth;
         }
 

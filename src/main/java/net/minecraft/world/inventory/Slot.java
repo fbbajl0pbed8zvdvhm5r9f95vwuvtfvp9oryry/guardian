@@ -172,7 +172,7 @@ public class Slot {
             int i = Math.min(Math.min(increment, stack.getCount()), this.getMaxStackSize(stack) - itemStack.getCount());
             if (itemStack.isEmpty()) {
                 this.setByPlayer(stack.split(i));
-            } else if (ItemStack.isSameItemSameTags(itemStack, stack)) {
+            } else if (ItemStack.isSameItemSameComponents(itemStack, stack)) {
                 stack.shrink(i);
                 itemStack.grow(i);
                 this.setByPlayer(itemStack);

@@ -3,32 +3,49 @@ package net.minecraft.world.effect;
 import com.google.common.collect.ComparisonChain;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.slf4j.Logger;
 
 public class MobEffectInstance implements Comparable<MobEffectInstance> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int INFINITE_DURATION = -1;
-    private static final String TAG_ID = "id";
-    private static final String TAG_AMBIENT = "ambient";
-    private static final String TAG_HIDDEN_EFFECT = "hidden_effect";
-    private static final String TAG_AMPLIFIER = "amplifier";
-    private static final String TAG_DURATION = "duration";
-    private static final String TAG_SHOW_PARTICLES = "show_particles";
-    private static final String TAG_SHOW_ICON = "show_icon";
-    private static final String TAG_FACTOR_CALCULATION_DATA = "factor_calculation_data";
-    private final MobEffect effect;
+    public static final int MIN_AMPLIFIER = 0;
+    public static final int MAX_AMPLIFIER = 255;
+    public static final Codec<MobEffectInstance> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                BuiltInRegistries.MOB_EFFECT.holderByNameCodec().fieldOf("id").forGetter(MobEffectInstance::getEffect),
+                MobEffectInstance.Details.MAP_CODEC.forGetter(MobEffectInstance::asDetails)
+            )
+            .apply(instance, MobEffectInstance::new)
+    );
+    public static final StreamCodec<RegistryFriendlyByteBuf, MobEffectInstance> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT),
+        MobEffectInstance::getEffect,
+        MobEffectInstance.Details.STREAM_CODEC,
+        MobEffectInstance::asDetails,
+        MobEffectInstance::new
+    );
+    private final Holder<MobEffect> effect;
     private int duration;
     private int amplifier;
     private boolean ambient;
@@ -39,56 +56,74 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
      */
     @Nullable
     private MobEffectInstance hiddenEffect;
-    private final Optional<MobEffectInstance.FactorData> factorData;
+    private final MobEffectInstance.BlendState blendState = new MobEffectInstance.BlendState();
 
-    public MobEffectInstance(MobEffect effect) {
+    public MobEffectInstance(Holder<MobEffect> effect) {
         this(effect, 0, 0);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration) {
+    public MobEffectInstance(Holder<MobEffect> effect, int duration) {
         this(effect, duration, 0);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration, int amplifier) {
+    public MobEffectInstance(Holder<MobEffect> effect, int duration, int amplifier) {
         this(effect, duration, amplifier, false, true);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible) {
+    public MobEffectInstance(Holder<MobEffect> effect, int duration, int amplifier, boolean ambient, boolean visible) {
         this(effect, duration, amplifier, ambient, visible, visible);
     }
 
-    public MobEffectInstance(MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon) {
-        this(effect, duration, amplifier, ambient, visible, showIcon, null, effect.createFactorData());
+    public MobEffectInstance(Holder<MobEffect> effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon) {
+        this(effect, duration, amplifier, ambient, visible, showIcon, null);
     }
 
     public MobEffectInstance(
-        MobEffect effect,
-        int duration,
-        int amplifier,
-        boolean ambient,
-        boolean visible,
-        boolean showIcon,
-        @Nullable MobEffectInstance hiddenEffect,
-        Optional<MobEffectInstance.FactorData> factorData
+        Holder<MobEffect> effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon, @Nullable MobEffectInstance hiddenEffect
     ) {
         this.effect = effect;
         this.duration = duration;
-        this.amplifier = amplifier;
+        this.amplifier = Mth.clamp(amplifier, 0, 255);
         this.ambient = ambient;
         this.visible = visible;
         this.showIcon = showIcon;
         this.hiddenEffect = hiddenEffect;
-        this.factorData = factorData;
     }
 
     public MobEffectInstance(MobEffectInstance other) {
         this.effect = other.effect;
-        this.factorData = this.effect.createFactorData();
         this.setDetailsFrom(other);
     }
 
-    public Optional<MobEffectInstance.FactorData> getFactorData() {
-        return this.factorData;
+    private MobEffectInstance(Holder<MobEffect> effect, MobEffectInstance.Details details) {
+        this(
+            effect,
+            details.duration(),
+            details.amplifier(),
+            details.ambient(),
+            details.showParticles(),
+            details.showIcon(),
+            details.hiddenEffect().map(detailsx -> new MobEffectInstance(effect, detailsx)).orElse(null)
+        );
+    }
+
+    private MobEffectInstance.Details asDetails() {
+        return new MobEffectInstance.Details(
+            this.getAmplifier(),
+            this.getDuration(),
+            this.isAmbient(),
+            this.isVisible(),
+            this.showIcon(),
+            Optional.ofNullable(this.hiddenEffect).map(MobEffectInstance::asDetails)
+        );
+    }
+
+    public float getBlendFactor(LivingEntity entity, float delta) {
+        return this.blendState.getFactor(entity, delta);
+    }
+
+    public ParticleOptions getParticleOptions() {
+        return this.effect.value().createParticleOptions(this);
     }
 
     void setDetailsFrom(MobEffectInstance effectInstance) {
@@ -100,7 +135,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     }
 
     public boolean update(MobEffectInstance other) {
-        if (this.effect != other.effect) {
+        if (!this.effect.equals(other.effect)) {
             LOGGER.warn("This method should only be called for matching effects!");
         }
 
@@ -160,7 +195,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return !this.isInfiniteDuration() && this.duration != 0 ? mapper.applyAsInt(this.duration) : this.duration;
     }
 
-    public MobEffect getEffect() {
+    public Holder<MobEffect> getEffect() {
         return this.effect;
     }
 
@@ -193,8 +228,8 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     public boolean tick(LivingEntity entity, Runnable onExpirationRunnable) {
         if (this.hasRemainingDuration()) {
             int i = this.isInfiniteDuration() ? entity.tickCount : this.duration;
-            if (this.effect.shouldApplyEffectTickThisTick(i, this.amplifier)) {
-                this.effect.applyEffectTick(entity, this.amplifier);
+            if (this.effect.value().shouldApplyEffectTickThisTick(i, this.amplifier) && !this.effect.value().applyEffectTick(entity, this.amplifier)) {
+                entity.removeEffect(this.effect);
             }
 
             this.tickDownDuration();
@@ -205,7 +240,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             }
         }
 
-        this.factorData.ifPresent(factorData -> factorData.tick(this));
+        this.blendState.tick(this);
         return this.hasRemainingDuration();
     }
 
@@ -222,11 +257,19 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     }
 
     public void onEffectStarted(LivingEntity entity) {
-        this.effect.onEffectStarted(entity, this.amplifier);
+        this.effect.value().onEffectStarted(entity, this.amplifier);
+    }
+
+    public void onMobRemoved(LivingEntity livingEntity, Entity.RemovalReason reason) {
+        this.effect.value().onMobRemoved(livingEntity, this.amplifier, reason);
+    }
+
+    public void onMobHurt(LivingEntity livingEntity, DamageSource damageSource, float amount) {
+        this.effect.value().onMobHurt(livingEntity, this.amplifier, damageSource, amount);
     }
 
     public String getDescriptionId() {
-        return this.effect.getDescriptionId();
+        return this.effect.value().getDescriptionId();
     }
 
     @Override
@@ -275,35 +318,8 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return 31 * i + (this.ambient ? 1 : 0);
     }
 
-    /**
-     * Write a custom potion effect to a potion item's NBT data.
-     */
-    public CompoundTag save(CompoundTag nbt) {
-        ResourceLocation resourceLocation = BuiltInRegistries.MOB_EFFECT.getKey(this.effect);
-        nbt.putString("id", resourceLocation.toString());
-        this.writeDetailsTo(nbt);
-        return nbt;
-    }
-
-    private void writeDetailsTo(CompoundTag nbt) {
-        nbt.putByte("amplifier", (byte)this.getAmplifier());
-        nbt.putInt("duration", this.getDuration());
-        nbt.putBoolean("ambient", this.isAmbient());
-        nbt.putBoolean("show_particles", this.isVisible());
-        nbt.putBoolean("show_icon", this.showIcon());
-        if (this.hiddenEffect != null) {
-            CompoundTag compoundTag = new CompoundTag();
-            this.hiddenEffect.save(compoundTag);
-            nbt.put("hidden_effect", compoundTag);
-        }
-
-        this.factorData
-            .ifPresent(
-                factorData -> MobEffectInstance.FactorData.CODEC
-                    .encodeStart(NbtOps.INSTANCE, factorData)
-                    .resultOrPartial(LOGGER::error)
-                    .ifPresent(tag -> nbt.put("factor_calculation_data", tag))
-            );
+    public Tag save() {
+        return CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow();
     }
 
     /**
@@ -311,40 +327,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
      */
     @Nullable
     public static MobEffectInstance load(CompoundTag nbt) {
-        String string = nbt.getString("id");
-        MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.tryParse(string));
-        return mobEffect == null ? null : loadSpecifiedEffect(mobEffect, nbt);
-    }
-
-    private static MobEffectInstance loadSpecifiedEffect(MobEffect effect, CompoundTag nbt) {
-        int i = nbt.getByte("amplifier");
-        int j = nbt.getInt("duration");
-        boolean bl = nbt.getBoolean("ambient");
-        boolean bl2 = true;
-        if (nbt.contains("show_particles", 1)) {
-            bl2 = nbt.getBoolean("show_particles");
-        }
-
-        boolean bl3 = bl2;
-        if (nbt.contains("show_icon", 1)) {
-            bl3 = nbt.getBoolean("show_icon");
-        }
-
-        MobEffectInstance mobEffectInstance = null;
-        if (nbt.contains("hidden_effect", 10)) {
-            mobEffectInstance = loadSpecifiedEffect(effect, nbt.getCompound("hidden_effect"));
-        }
-
-        Optional<MobEffectInstance.FactorData> optional;
-        if (nbt.contains("factor_calculation_data", 10)) {
-            optional = MobEffectInstance.FactorData.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, nbt.getCompound("factor_calculation_data")))
-                .resultOrPartial(LOGGER::error);
-        } else {
-            optional = Optional.empty();
-        }
-
-        return new MobEffectInstance(effect, j, Math.max(i, 0), bl, bl2, bl3, mobEffectInstance, optional);
+        return CODEC.parse(NbtOps.INSTANCE, nbt).resultOrPartial(LOGGER::error).orElse(null);
     }
 
     public int compareTo(MobEffectInstance other) {
@@ -354,75 +337,113 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
                 .compareFalseFirst(this.isAmbient(), other.isAmbient())
                 .compareFalseFirst(this.isInfiniteDuration(), other.isInfiniteDuration())
                 .compare(this.getDuration(), other.getDuration())
-                .compare(this.getEffect().getColor(), other.getEffect().getColor())
+                .compare(this.getEffect().value().getColor(), other.getEffect().value().getColor())
                 .result()
-            : ComparisonChain.start().compare(this.isAmbient(), other.isAmbient()).compare(this.getEffect().getColor(), other.getEffect().getColor()).result();
+            : ComparisonChain.start()
+                .compare(this.isAmbient(), other.isAmbient())
+                .compare(this.getEffect().value().getColor(), other.getEffect().value().getColor())
+                .result();
     }
 
-    public static class FactorData {
-        public static final Codec<MobEffectInstance.FactorData> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("padding_duration").forGetter(factorData -> factorData.paddingDuration),
-                    Codec.FLOAT.fieldOf("factor_start").orElse(0.0F).forGetter(factorData -> factorData.factorStart),
-                    Codec.FLOAT.fieldOf("factor_target").orElse(1.0F).forGetter(factorData -> factorData.factorTarget),
-                    Codec.FLOAT.fieldOf("factor_current").orElse(0.0F).forGetter(factorData -> factorData.factorCurrent),
-                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("ticks_active").orElse(0).forGetter(factorData -> factorData.ticksActive),
-                    Codec.FLOAT.fieldOf("factor_previous_frame").orElse(0.0F).forGetter(factorData -> factorData.factorPreviousFrame),
-                    Codec.BOOL.fieldOf("had_effect_last_tick").orElse(false).forGetter(factorData -> factorData.hadEffectLastTick)
-                )
-                .apply(instance, MobEffectInstance.FactorData::new)
-        );
-        private final int paddingDuration;
-        private float factorStart;
-        private float factorTarget;
-        private float factorCurrent;
-        private int ticksActive;
-        private float factorPreviousFrame;
-        private boolean hadEffectLastTick;
+    public void onEffectAdded(LivingEntity livingEntity) {
+        this.effect.value().onEffectAdded(livingEntity, this.amplifier);
+    }
 
-        public FactorData(
-            int paddingDuration,
-            float factorStart,
-            float factorTarget,
-            float factorCurrent,
-            int effectChangedTimestamp,
-            float factorPreviousFrame,
-            boolean hadEffectLastTick
-        ) {
-            this.paddingDuration = paddingDuration;
-            this.factorStart = factorStart;
-            this.factorTarget = factorTarget;
-            this.factorCurrent = factorCurrent;
-            this.ticksActive = effectChangedTimestamp;
-            this.factorPreviousFrame = factorPreviousFrame;
-            this.hadEffectLastTick = hadEffectLastTick;
+    public boolean is(Holder<MobEffect> effect) {
+        return this.effect.equals(effect);
+    }
+
+    public void copyBlendState(MobEffectInstance effectInstance) {
+        this.blendState.copyFrom(effectInstance.blendState);
+    }
+
+    public void skipBlending() {
+        this.blendState.setImmediate(this);
+    }
+
+    static class BlendState {
+        private float factor;
+        private float factorPreviousFrame;
+
+        public void setImmediate(MobEffectInstance effectInstance) {
+            this.factor = computeTarget(effectInstance);
+            this.factorPreviousFrame = this.factor;
         }
 
-        public FactorData(int paddingDuration) {
-            this(paddingDuration, 0.0F, 1.0F, 0.0F, 0, 0.0F, false);
+        public void copyFrom(MobEffectInstance.BlendState blendState) {
+            this.factor = blendState.factor;
+            this.factorPreviousFrame = blendState.factorPreviousFrame;
         }
 
         public void tick(MobEffectInstance effect) {
-            this.factorPreviousFrame = this.factorCurrent;
-            boolean bl = !effect.endsWithin(this.paddingDuration);
-            this.ticksActive++;
-            if (this.hadEffectLastTick != bl) {
-                this.hadEffectLastTick = bl;
-                this.ticksActive = 0;
-                this.factorStart = this.factorCurrent;
-                this.factorTarget = bl ? 1.0F : 0.0F;
+            this.factorPreviousFrame = this.factor;
+            int i = getBlendDuration(effect);
+            if (i == 0) {
+                this.factor = 1.0F;
+            } else {
+                float f = computeTarget(effect);
+                if (this.factor != f) {
+                    float g = 1.0F / i;
+                    this.factor = this.factor + Mth.clamp(f - this.factor, -g, g);
+                }
             }
-
-            float f = Mth.clamp((float)this.ticksActive / this.paddingDuration, 0.0F, 1.0F);
-            this.factorCurrent = Mth.lerp(f, this.factorStart, this.factorTarget);
         }
 
-        public float getFactor(LivingEntity entity, float partialTick) {
+        private static float computeTarget(MobEffectInstance effect) {
+            boolean bl = !effect.endsWithin(getBlendDuration(effect));
+            return bl ? 1.0F : 0.0F;
+        }
+
+        private static int getBlendDuration(MobEffectInstance effect) {
+            return effect.getEffect().value().getBlendDurationTicks();
+        }
+
+        public float getFactor(LivingEntity entity, float delta) {
             if (entity.isRemoved()) {
-                this.factorPreviousFrame = this.factorCurrent;
+                this.factorPreviousFrame = this.factor;
             }
 
-            return Mth.lerp(partialTick, this.factorPreviousFrame, this.factorCurrent);
+            return Mth.lerp(delta, this.factorPreviousFrame, this.factor);
+        }
+    }
+
+    record Details(int amplifier, int duration, boolean ambient, boolean showParticles, boolean showIcon, Optional<MobEffectInstance.Details> hiddenEffect) {
+        public static final MapCodec<MobEffectInstance.Details> MAP_CODEC = MapCodec.recursive(
+            "MobEffectInstance.Details",
+            codec -> RecordCodecBuilder.mapCodec(
+                instance -> instance.group(
+                        ExtraCodecs.UNSIGNED_BYTE.optionalFieldOf("amplifier", 0).forGetter(MobEffectInstance.Details::amplifier),
+                        Codec.INT.optionalFieldOf("duration", 0).forGetter(MobEffectInstance.Details::duration),
+                        Codec.BOOL.optionalFieldOf("ambient", false).forGetter(MobEffectInstance.Details::ambient),
+                        Codec.BOOL.optionalFieldOf("show_particles", true).forGetter(MobEffectInstance.Details::showParticles),
+                        Codec.BOOL.optionalFieldOf("show_icon").forGetter(details -> Optional.of(details.showIcon())),
+                        codec.optionalFieldOf("hidden_effect").forGetter(MobEffectInstance.Details::hiddenEffect)
+                    )
+                    .apply(instance, MobEffectInstance.Details::create)
+            )
+        );
+        public static final StreamCodec<ByteBuf, MobEffectInstance.Details> STREAM_CODEC = StreamCodec.recursive(
+            streamCodec -> StreamCodec.composite(
+                ByteBufCodecs.VAR_INT,
+                MobEffectInstance.Details::amplifier,
+                ByteBufCodecs.VAR_INT,
+                MobEffectInstance.Details::duration,
+                ByteBufCodecs.BOOL,
+                MobEffectInstance.Details::ambient,
+                ByteBufCodecs.BOOL,
+                MobEffectInstance.Details::showParticles,
+                ByteBufCodecs.BOOL,
+                MobEffectInstance.Details::showIcon,
+                streamCodec.apply(ByteBufCodecs::optional),
+                MobEffectInstance.Details::hiddenEffect,
+                MobEffectInstance.Details::new
+            )
+        );
+
+        private static MobEffectInstance.Details create(
+            int amplifier, int duration, boolean ambient, boolean showParticles, Optional<Boolean> showIcon, Optional<MobEffectInstance.Details> hiddenEffect
+        ) {
+            return new MobEffectInstance.Details(amplifier, duration, ambient, showParticles, showIcon.orElse(showParticles), hiddenEffect);
         }
     }
 }

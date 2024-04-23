@@ -5,7 +5,6 @@ import com.google.common.base.Splitter;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -22,7 +21,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -62,76 +60,6 @@ public final class NbtUtils {
     private NbtUtils() {
     }
 
-    @Nullable
-    public static GameProfile readGameProfile(CompoundTag tag) {
-        UUID uUID = tag.hasUUID("Id") ? tag.getUUID("Id") : Util.NIL_UUID;
-        String string = tag.getString("Name");
-
-        try {
-            GameProfile gameProfile = new GameProfile(uUID, string);
-            if (tag.contains("Properties", 10)) {
-                CompoundTag compoundTag = tag.getCompound("Properties");
-
-                for (String string2 : compoundTag.getAllKeys()) {
-                    ListTag listTag = compoundTag.getList(string2, 10);
-
-                    for (int i = 0; i < listTag.size(); i++) {
-                        CompoundTag compoundTag2 = listTag.getCompound(i);
-                        String string3 = compoundTag2.getString("Value");
-                        if (compoundTag2.contains("Signature", 8)) {
-                            gameProfile.getProperties()
-                                .put(string2, new com.mojang.authlib.properties.Property(string2, string3, compoundTag2.getString("Signature")));
-                        } else {
-                            gameProfile.getProperties().put(string2, new com.mojang.authlib.properties.Property(string2, string3));
-                        }
-                    }
-                }
-            }
-
-            return gameProfile;
-        } catch (Throwable var11) {
-            return null;
-        }
-    }
-
-    /**
-     * Writes a {@code profile} to the given {@code tag}.
-     */
-    public static CompoundTag writeGameProfile(CompoundTag tag, GameProfile profile) {
-        if (!profile.getName().isEmpty()) {
-            tag.putString("Name", profile.getName());
-        }
-
-        if (!profile.getId().equals(Util.NIL_UUID)) {
-            tag.putUUID("Id", profile.getId());
-        }
-
-        if (!profile.getProperties().isEmpty()) {
-            CompoundTag compoundTag = new CompoundTag();
-
-            for (String string : profile.getProperties().keySet()) {
-                ListTag listTag = new ListTag();
-
-                for (com.mojang.authlib.properties.Property property : profile.getProperties().get(string)) {
-                    CompoundTag compoundTag2 = new CompoundTag();
-                    compoundTag2.putString("Value", property.value());
-                    String string2 = property.signature();
-                    if (string2 != null) {
-                        compoundTag2.putString("Signature", string2);
-                    }
-
-                    listTag.add(compoundTag2);
-                }
-
-                compoundTag.put(string, listTag);
-            }
-
-            tag.put("Properties", compoundTag);
-        }
-
-        return tag;
-    }
-
     @VisibleForTesting
     public static boolean compareNbt(@Nullable Tag tag, @Nullable Tag other, boolean compareListTag) {
         if (tag == other) {
@@ -152,6 +80,9 @@ public final class NbtUtils {
 
         if (tag instanceof CompoundTag compoundTag) {
             CompoundTag compoundTag2 = (CompoundTag)other;
+            if (compoundTag2.size() < compoundTag.size()) {
+                return false;
+            }
 
             for (String string : compoundTag.getAllKeys()) {
                 Tag tag2 = compoundTag.get(string);
@@ -165,6 +96,10 @@ public final class NbtUtils {
             ListTag listTag2 = (ListTag)other;
             if (listTag.isEmpty()) {
                 return listTag2.isEmpty();
+            }
+
+            if (listTag2.size() < listTag.size()) {
+                return false;
             }
 
             for (Tag tag3 : listTag) {
@@ -205,16 +140,13 @@ public final class NbtUtils {
         }
     }
 
-    public static BlockPos readBlockPos(CompoundTag tag) {
-        return new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
+    public static Optional<BlockPos> readBlockPos(CompoundTag tag, String key) {
+        int[] is = tag.getIntArray(key);
+        return is.length == 3 ? Optional.of(new BlockPos(is[0], is[1], is[2])) : Optional.empty();
     }
 
-    public static CompoundTag writeBlockPos(BlockPos pos) {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putInt("X", pos.getX());
-        compoundTag.putInt("Y", pos.getY());
-        compoundTag.putInt("Z", pos.getZ());
-        return compoundTag;
+    public static Tag writeBlockPos(BlockPos pos) {
+        return new IntArrayTag(new int[]{pos.getX(), pos.getY(), pos.getZ()});
     }
 
     public static BlockState readBlockState(HolderGetter<Block> blockGetter, CompoundTag tag) {
@@ -260,11 +192,11 @@ public final class NbtUtils {
     public static CompoundTag writeBlockState(BlockState state) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("Name", BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
-        ImmutableMap<Property<?>, Comparable<?>> immutableMap = state.getValues();
-        if (!immutableMap.isEmpty()) {
+        Map<Property<?>, Comparable<?>> map = state.getValues();
+        if (!map.isEmpty()) {
             CompoundTag compoundTag2 = new CompoundTag();
 
-            for (Entry<Property<?>, Comparable<?>> entry : immutableMap.entrySet()) {
+            for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
                 Property<?> property = entry.getKey();
                 compoundTag2.putString(property.getName(), getName(property, entry.getValue()));
             }
@@ -278,11 +210,11 @@ public final class NbtUtils {
     public static CompoundTag writeFluidState(FluidState state) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("Name", BuiltInRegistries.FLUID.getKey(state.getType()).toString());
-        ImmutableMap<Property<?>, Comparable<?>> immutableMap = state.getValues();
-        if (!immutableMap.isEmpty()) {
+        Map<Property<?>, Comparable<?>> map = state.getValues();
+        if (!map.isEmpty()) {
             CompoundTag compoundTag2 = new CompoundTag();
 
-            for (Entry<Property<?>, Comparable<?>> entry : immutableMap.entrySet()) {
+            for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
                 Property<?> property = entry.getKey();
                 compoundTag2.putString(property.getName(), getName(property, entry.getValue()));
             }
@@ -501,7 +433,7 @@ public final class NbtUtils {
     }
 
     public static Component toPrettyComponent(Tag tag) {
-        return new TextComponentTagVisitor("", 0).visit(tag);
+        return new TextComponentTagVisitor("").visit(tag);
     }
 
     public static String structureToSnbt(CompoundTag tag) {

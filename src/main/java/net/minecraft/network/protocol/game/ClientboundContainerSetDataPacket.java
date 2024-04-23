@@ -1,9 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundContainerSetDataPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundContainerSetDataPacket> STREAM_CODEC = Packet.codec(
+        ClientboundContainerSetDataPacket::write, ClientboundContainerSetDataPacket::new
+    );
     private final int containerId;
     private final int id;
     private final int value;
@@ -14,7 +19,7 @@ public class ClientboundContainerSetDataPacket implements Packet<ClientGamePacke
         this.value = value;
     }
 
-    public ClientboundContainerSetDataPacket(FriendlyByteBuf buffer) {
+    private ClientboundContainerSetDataPacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readUnsignedByte();
         this.id = buffer.readShort();
         this.value = buffer.readShort();
@@ -23,11 +28,15 @@ public class ClientboundContainerSetDataPacket implements Packet<ClientGamePacke
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
         buffer.writeShort(this.id);
         buffer.writeShort(this.value);
+    }
+
+    @Override
+    public PacketType<ClientboundContainerSetDataPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_CONTAINER_SET_DATA;
     }
 
     /**

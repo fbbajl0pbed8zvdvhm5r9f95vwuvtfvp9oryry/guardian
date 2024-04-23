@@ -129,7 +129,7 @@ public class ObjectiveCriteria {
             ObjectiveCriteria.RenderType::values
         );
 
-        RenderType(String id) {
+        RenderType(final String id) {
             this.id = id;
         }
 

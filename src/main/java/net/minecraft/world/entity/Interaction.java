@@ -43,10 +43,10 @@ public class Interaction extends Entity implements Attackable, Targeting {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_WIDTH_ID, 1.0F);
-        this.entityData.define(DATA_HEIGHT_ID, 1.0F);
-        this.entityData.define(DATA_RESPONSE_ID, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_WIDTH_ID, 1.0F);
+        builder.define(DATA_HEIGHT_ID, 1.0F);
+        builder.define(DATA_RESPONSE_ID, false);
     }
 
     /**
@@ -89,11 +89,11 @@ public class Interaction extends Entity implements Attackable, Targeting {
         compound.putFloat("width", this.getWidth());
         compound.putFloat("height", this.getHeight());
         if (this.attack != null) {
-            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.attack).result().ifPresent(tag -> compound.put("attack", tag));
+            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.attack).ifSuccess(tag -> compound.put("attack", tag));
         }
 
         if (this.interaction != null) {
-            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.interaction).result().ifPresent(tag -> compound.put("interaction", tag));
+            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.interaction).ifSuccess(tag -> compound.put("interaction", tag));
         }
 
         compound.putBoolean("response", this.getResponse());

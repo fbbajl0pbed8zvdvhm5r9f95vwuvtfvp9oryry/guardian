@@ -53,7 +53,7 @@ public record GuiMessageTag(int indicatorColor, @Nullable GuiMessageTag.Icon ico
         public final int width;
         public final int height;
 
-        Icon(ResourceLocation sprite, int width, int height) {
+        Icon(final ResourceLocation sprite, final int width, final int height) {
             this.sprite = sprite;
             this.width = width;
             this.height = height;

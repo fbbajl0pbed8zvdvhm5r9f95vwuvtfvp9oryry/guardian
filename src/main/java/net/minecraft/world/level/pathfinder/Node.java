@@ -35,7 +35,7 @@ public class Node {
      * The additional cost of the path point. If negative, the path point will be sorted out by NodeProcessors.
      */
     public float costMalus;
-    public BlockPathTypes type = BlockPathTypes.BLOCKED;
+    public PathType type = PathType.BLOCKED;
 
     public Node(int x, int y, int z) {
         this.x = x;
@@ -167,7 +167,7 @@ public class Node {
         node.walkedDistance = buffer.readFloat();
         node.costMalus = buffer.readFloat();
         node.closed = buffer.readBoolean();
-        node.type = buffer.readEnum(BlockPathTypes.class);
+        node.type = buffer.readEnum(PathType.class);
         node.f = buffer.readFloat();
     }
 }

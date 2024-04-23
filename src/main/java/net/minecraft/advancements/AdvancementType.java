@@ -17,7 +17,7 @@ public enum AdvancementType implements StringRepresentable {
     private final ChatFormatting chatColor;
     private final Component displayName;
 
-    AdvancementType(String name, ChatFormatting chatColor) {
+    AdvancementType(final String name, final ChatFormatting chatColor) {
         this.name = name;
         this.chatColor = chatColor;
         this.displayName = Component.translatable("advancements.toast." + name);

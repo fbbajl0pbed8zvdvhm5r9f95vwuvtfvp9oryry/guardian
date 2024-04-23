@@ -94,7 +94,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
             EntitySelector entitySelector = entitySelectorParser.parse();
             if (!this.multiple && entitySelector.getMaxResults() > 1) {
-                throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.create();
+                throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.createWithContext(reader);
             } else {
                 return new ScoreHolderArgument.SelectorResult(entitySelector);
             }
@@ -195,7 +195,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         public final class Template implements ArgumentTypeInfo.Template<ScoreHolderArgument> {
             final boolean multiple;
 
-            Template(boolean multiple) {
+            Template(final boolean multiple) {
                 this.multiple = multiple;
             }
 

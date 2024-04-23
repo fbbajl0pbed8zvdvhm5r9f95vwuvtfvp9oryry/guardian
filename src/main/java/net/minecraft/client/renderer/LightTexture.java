@@ -67,14 +67,8 @@ public class LightTexture implements AutoCloseable {
     }
 
     private float getDarknessGamma(float partialTick) {
-        if (this.minecraft.player.hasEffect(MobEffects.DARKNESS)) {
-            MobEffectInstance mobEffectInstance = this.minecraft.player.getEffect(MobEffects.DARKNESS);
-            if (mobEffectInstance != null && mobEffectInstance.getFactorData().isPresent()) {
-                return mobEffectInstance.getFactorData().get().getFactor(this.minecraft.player, partialTick);
-            }
-        }
-
-        return 0.0F;
+        MobEffectInstance mobEffectInstance = this.minecraft.player.getEffect(MobEffects.DARKNESS);
+        return mobEffectInstance != null ? mobEffectInstance.getBlendFactor(this.minecraft.player, partialTick) : 0.0F;
     }
 
     private float calculateDarknessScale(LivingEntity entity, float gamma, float partialTick) {

@@ -1,8 +1,9 @@
 package net.minecraft.network.protocol.common;
 
 import net.minecraft.network.ClientboundPacketListener;
+import net.minecraft.network.protocol.cookie.ClientCookiePacketListener;
 
-public interface ClientCommonPacketListener extends ClientboundPacketListener {
+public interface ClientCommonPacketListener extends ClientCookiePacketListener, ClientboundPacketListener {
     void handleKeepAlive(ClientboundKeepAlivePacket packet);
 
     void handlePing(ClientboundPingPacket packet);
@@ -16,5 +17,9 @@ public interface ClientCommonPacketListener extends ClientboundPacketListener {
     void handleResourcePackPop(ClientboundResourcePackPopPacket packet);
 
     void handleUpdateTags(ClientboundUpdateTagsPacket packet);
+
+    void handleStoreCookie(ClientboundStoreCookiePacket packet);
+
+    void handleTransfer(ClientboundTransferPacket packet);
 }
 

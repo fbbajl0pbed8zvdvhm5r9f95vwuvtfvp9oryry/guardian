@@ -75,7 +75,7 @@ public abstract class Team {
             return BY_NAME.get(name);
         }
 
-        CollisionRule(String name, int id) {
+        CollisionRule(final String name, final int id) {
             this.name = name;
             this.id = id;
         }
@@ -105,7 +105,7 @@ public abstract class Team {
             return BY_NAME.get(name);
         }
 
-        Visibility(String name, int id) {
+        Visibility(final String name, final int id) {
             this.name = name;
             this.id = id;
         }

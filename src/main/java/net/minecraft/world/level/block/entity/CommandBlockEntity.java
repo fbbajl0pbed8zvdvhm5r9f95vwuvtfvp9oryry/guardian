@@ -3,6 +3,9 @@ package net.minecraft.world.level.block.entity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BaseCommandBlock;
@@ -67,18 +70,18 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        this.commandBlock.save(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        this.commandBlock.save(tag, registries);
         tag.putBoolean("powered", this.isPowered());
         tag.putBoolean("conditionMet", this.wasConditionMet());
         tag.putBoolean("auto", this.isAutomatic());
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        this.commandBlock.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.commandBlock.load(tag, registries);
         this.powered = tag.getBoolean("powered");
         this.conditionMet = tag.getBoolean("conditionMet");
         this.setAutomatic(tag.getBoolean("auto"));
@@ -161,6 +164,24 @@ public class CommandBlockEntity extends BlockEntity {
     public boolean isConditional() {
         BlockState blockState = this.level.getBlockState(this.getBlockPos());
         return blockState.getBlock() instanceof CommandBlock ? blockState.getValue(CommandBlock.CONDITIONAL) : false;
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
+        super.applyImplicitComponents(componentInput);
+        this.commandBlock.setCustomName(componentInput.get(DataComponents.CUSTOM_NAME));
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, this.commandBlock.getCustomName());
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("CustomName");
     }
 
     public enum Mode {

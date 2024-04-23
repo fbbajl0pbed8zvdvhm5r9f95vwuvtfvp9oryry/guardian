@@ -3,7 +3,7 @@ package net.minecraft.data.worldgen;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class VillagePools {
-    public static void bootstrap(BootstapContext<StructureTemplatePool> context) {
+    public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
         PlainVillagePools.bootstrap(context);
         SnowyVillagePools.bootstrap(context);
         SavannaVillagePools.bootstrap(context);

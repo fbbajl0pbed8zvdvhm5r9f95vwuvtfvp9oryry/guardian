@@ -23,10 +23,10 @@ public class FoxRenderer extends MobRenderer<Fox, FoxModel<Fox>> {
         this.addLayer(new FoxHeldItemLayer(this, context.getItemInHandRenderer()));
     }
 
-    protected void setupRotations(Fox entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(entityLiving, poseStack, ageInTicks, rotationYaw, partialTicks);
-        if (entityLiving.isPouncing() || entityLiving.isFaceplanted()) {
-            float f = -Mth.lerp(partialTicks, entityLiving.xRotO, entityLiving.getXRot());
+    protected void setupRotations(Fox entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        super.setupRotations(entity, poseStack, bob, yBodyRot, partialTick, scale);
+        if (entity.isPouncing() || entity.isFaceplanted()) {
+            float f = -Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
             poseStack.mulPose(Axis.XP.rotationDegrees(f));
         }
     }

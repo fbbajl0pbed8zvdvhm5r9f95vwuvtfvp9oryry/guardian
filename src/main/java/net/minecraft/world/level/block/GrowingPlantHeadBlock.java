@@ -37,11 +37,8 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         return this.defaultBlockState().setValue(AGE, level.getRandom().nextInt(25));
     }
 
-    /**
-     * @return whether this block needs random ticking.
-     */
     @Override
-    public boolean isRandomlyTicking(BlockState state) {
+    protected boolean isRandomlyTicking(BlockState state) {
         return state.getValue(AGE) < 25;
     }
 
@@ -49,7 +46,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(AGE) < 25 && random.nextDouble() < this.growPerTickProbability) {
             BlockPos blockPos = pos.relative(this.growthDirection);
             if (this.canGrowInto(level.getBlockState(blockPos))) {
@@ -80,7 +77,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (facing == this.growthDirection.getOpposite() && !state.canSurvive(level, currentPos)) {
             level.scheduleTick(currentPos, this, 1);
         }

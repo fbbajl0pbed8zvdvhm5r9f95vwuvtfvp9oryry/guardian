@@ -8,25 +8,27 @@ import java.util.Optional;
 import net.minecraft.commands.CacheableFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
-public record AdvancementRewards(int experience, List<ResourceLocation> loot, List<ResourceLocation> recipes, Optional<CacheableFunction> function) {
+public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> loot, List<ResourceLocation> recipes, Optional<CacheableFunction> function) {
     public static final Codec<AdvancementRewards> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ExtraCodecs.strictOptionalField(Codec.INT, "experience", 0).forGetter(AdvancementRewards::experience),
-                ExtraCodecs.strictOptionalField(ResourceLocation.CODEC.listOf(), "loot", List.of()).forGetter(AdvancementRewards::loot),
-                ExtraCodecs.strictOptionalField(ResourceLocation.CODEC.listOf(), "recipes", List.of()).forGetter(AdvancementRewards::recipes),
-                ExtraCodecs.strictOptionalField(CacheableFunction.CODEC, "function").forGetter(AdvancementRewards::function)
+                Codec.INT.optionalFieldOf("experience", 0).forGetter(AdvancementRewards::experience),
+                ResourceKey.codec(Registries.LOOT_TABLE).listOf().optionalFieldOf("loot", List.of()).forGetter(AdvancementRewards::loot),
+                ResourceLocation.CODEC.listOf().optionalFieldOf("recipes", List.of()).forGetter(AdvancementRewards::recipes),
+                CacheableFunction.CODEC.optionalFieldOf("function").forGetter(AdvancementRewards::function)
             )
             .apply(instance, AdvancementRewards::new)
     );
@@ -40,8 +42,8 @@ public record AdvancementRewards(int experience, List<ResourceLocation> loot, Li
             .create(LootContextParamSets.ADVANCEMENT_REWARD);
         boolean bl = false;
 
-        for (ResourceLocation resourceLocation : this.loot) {
-            for (ItemStack itemStack : player.server.getLootData().getLootTable(resourceLocation).getRandomItems(lootParams)) {
+        for (ResourceKey<LootTable> resourceKey : this.loot) {
+            for (ItemStack itemStack : player.server.reloadableRegistries().getLootTable(resourceKey).getRandomItems(lootParams)) {
                 if (player.addItem(itemStack)) {
                     player.level()
                         .playSound(
@@ -84,7 +86,7 @@ public record AdvancementRewards(int experience, List<ResourceLocation> loot, Li
 
     public static class Builder {
         private int experience;
-        private final ImmutableList.Builder<ResourceLocation> loot = ImmutableList.builder();
+        private final ImmutableList.Builder<ResourceKey<LootTable>> loot = ImmutableList.builder();
         private final ImmutableList.Builder<ResourceLocation> recipes = ImmutableList.builder();
         private Optional<ResourceLocation> function = Optional.empty();
 
@@ -103,12 +105,12 @@ public record AdvancementRewards(int experience, List<ResourceLocation> loot, Li
             return this;
         }
 
-        public static AdvancementRewards.Builder loot(ResourceLocation lootTableId) {
-            return new AdvancementRewards.Builder().addLootTable(lootTableId);
+        public static AdvancementRewards.Builder loot(ResourceKey<LootTable> lootTable) {
+            return new AdvancementRewards.Builder().addLootTable(lootTable);
         }
 
-        public AdvancementRewards.Builder addLootTable(ResourceLocation lootTableId) {
-            this.loot.add(lootTableId);
+        public AdvancementRewards.Builder addLootTable(ResourceKey<LootTable> lootTable) {
+            this.loot.add(lootTable);
             return this;
         }
 

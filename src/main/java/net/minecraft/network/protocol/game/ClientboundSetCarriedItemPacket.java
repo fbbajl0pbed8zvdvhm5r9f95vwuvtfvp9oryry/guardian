@@ -1,25 +1,34 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundSetCarriedItemPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundSetCarriedItemPacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetCarriedItemPacket::write, ClientboundSetCarriedItemPacket::new
+    );
     private final int slot;
 
     public ClientboundSetCarriedItemPacket(int slot) {
         this.slot = slot;
     }
 
-    public ClientboundSetCarriedItemPacket(FriendlyByteBuf buffer) {
+    private ClientboundSetCarriedItemPacket(FriendlyByteBuf buffer) {
         this.slot = buffer.readByte();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.slot);
+    }
+
+    @Override
+    public PacketType<ClientboundSetCarriedItemPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_CARRIED_ITEM;
     }
 
     /**

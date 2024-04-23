@@ -5,6 +5,7 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -39,7 +40,6 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     public static final int OPENING_TICK_LENGTH = 10;
     public static final float MAX_LID_HEIGHT = 0.5F;
     public static final float MAX_LID_ROTATION = 270.0F;
-    public static final String ITEMS_TAG = "Items";
     private static final int[] SLOTS = IntStream.range(0, 27).toArray();
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(27, ItemStack.EMPTY);
     private int openCount;
@@ -83,6 +83,9 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
 
                 this.moveCollidedEntities(level, pos, state);
                 break;
+            case OPENED:
+                this.progress = 1.0F;
+                break;
             case CLOSING:
                 this.progress -= 0.1F;
                 if (this.progressOld == 1.0F) {
@@ -94,9 +97,6 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
                     this.progress = 0.0F;
                     doNeighborUpdates(level, pos, state);
                 }
-                break;
-            case OPENED:
-                this.progress = 1.0F;
         }
     }
 
@@ -105,13 +105,13 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     public AABB getBoundingBox(BlockState state) {
-        return Shulker.getProgressAabb(state.getValue(ShulkerBoxBlock.FACING), 0.5F * this.getProgress(1.0F));
+        return Shulker.getProgressAabb(1.0F, state.getValue(ShulkerBoxBlock.FACING), 0.5F * this.getProgress(1.0F));
     }
 
     private void moveCollidedEntities(Level level, BlockPos pos, BlockState state) {
         if (state.getBlock() instanceof ShulkerBoxBlock) {
             Direction direction = state.getValue(ShulkerBoxBlock.FACING);
-            AABB aABB = Shulker.getProgressDeltaAabb(direction, this.progressOld, this.progress).move(pos);
+            AABB aABB = Shulker.getProgressDeltaAabb(1.0F, direction, this.progressOld, this.progress).move(pos);
             List<Entity> list = level.getEntities(null, aABB);
             if (!list.isEmpty()) {
                 for (Entity entity : list) {
@@ -201,23 +201,23 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        this.loadFromTag(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        this.loadFromTag(tag, registries);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (!this.trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, this.itemStacks, false);
+            ContainerHelper.saveAllItems(tag, this.itemStacks, false, registries);
         }
     }
 
-    public void loadFromTag(CompoundTag tag) {
+    public void loadFromTag(CompoundTag tag, HolderLookup.Provider levelRegistry) {
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(tag) && tag.contains("Items", 9)) {
-            ContainerHelper.loadAllItems(tag, this.itemStacks);
+            ContainerHelper.loadAllItems(tag, this.itemStacks, levelRegistry);
         }
     }
 

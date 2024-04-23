@@ -11,12 +11,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -59,11 +57,6 @@ public class Squid extends WaterAnimal {
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return size.height * 0.5F;
-    }
-
-    @Override
     protected SoundEvent getAmbientSound() {
         return SoundEvents.SQUID_AMBIENT;
     }
@@ -98,6 +91,11 @@ public class Squid extends WaterAnimal {
     @Override
     protected Entity.MovementEmission getMovementEmission() {
         return Entity.MovementEmission.EVENTS;
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        return 0.08;
     }
 
     /**
@@ -156,8 +154,8 @@ public class Squid extends WaterAnimal {
                 double e = this.getDeltaMovement().y;
                 if (this.hasEffect(MobEffects.LEVITATION)) {
                     e = 0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1);
-                } else if (!this.isNoGravity()) {
-                    e -= 0.08;
+                } else {
+                    e -= this.getGravity();
                 }
 
                 this.setDeltaMovement(0.0, e * 0.98F, 0.0);
@@ -189,7 +187,7 @@ public class Squid extends WaterAnimal {
     }
 
     private void spawnInk() {
-        this.playSound(this.getSquirtSound(), this.getSoundVolume(), this.getVoicePitch());
+        this.makeSound(this.getSquirtSound());
         Vec3 vec3 = this.rotateVector(new Vec3(0.0, -1.0, 0.0)).add(this.getX(), this.getY(), this.getZ());
 
         for (int i = 0; i < 30; i++) {
@@ -302,7 +300,7 @@ public class Squid extends WaterAnimal {
     class SquidRandomMovementGoal extends Goal {
         private final Squid squid;
 
-        public SquidRandomMovementGoal(Squid squid) {
+        public SquidRandomMovementGoal(final Squid squid) {
             this.squid = squid;
         }
 

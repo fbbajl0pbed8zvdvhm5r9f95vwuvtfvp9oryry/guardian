@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import java.time.Duration;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -38,8 +39,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     protected float alpha = 1.0F;
     private int tabOrderGroup;
     private boolean focused;
-    @Nullable
-    private Tooltip tooltip;
+    private final WidgetTooltipHolder tooltip = new WidgetTooltipHolder();
 
     public AbstractWidget(int x, int y, int width, int height, Component message) {
         this.x = x;
@@ -65,27 +65,27 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Override
     public final void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
-            this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+            this.isHovered = guiGraphics.containsPointInScissor(mouseX, mouseY)
+                && mouseX >= this.getX()
+                && mouseY >= this.getY()
+                && mouseX < this.getX() + this.width
+                && mouseY < this.getY() + this.height;
             this.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
-            if (this.tooltip != null) {
-                this.tooltip.refreshTooltipForNextRenderPass(this.isHovered(), this.isFocused(), this.getRectangle());
-            }
+            this.tooltip.refreshTooltipForNextRenderPass(this.isHovered(), this.isFocused(), this.getRectangle());
         }
     }
 
     public void setTooltip(@Nullable Tooltip tooltip) {
-        this.tooltip = tooltip;
+        this.tooltip.set(tooltip);
     }
 
     @Nullable
     public Tooltip getTooltip() {
-        return this.tooltip;
+        return this.tooltip.get();
     }
 
-    public void setTooltipDelay(int tooltipMsDelay) {
-        if (this.tooltip != null) {
-            this.tooltip.setDelay(tooltipMsDelay);
-        }
+    public void setTooltipDelay(Duration tooltipDelay) {
+        this.tooltip.setDelay(tooltipDelay);
     }
 
     protected MutableComponent createNarrationMessage() {
@@ -336,9 +336,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Override
     public final void updateNarration(NarrationElementOutput narrationElementOutput) {
         this.updateWidgetNarration(narrationElementOutput);
-        if (this.tooltip != null) {
-            this.tooltip.updateNarration(narrationElementOutput);
-        }
+        this.tooltip.updateNarration(narrationElementOutput);
     }
 
     protected abstract void updateWidgetNarration(NarrationElementOutput narrationElementOutput);

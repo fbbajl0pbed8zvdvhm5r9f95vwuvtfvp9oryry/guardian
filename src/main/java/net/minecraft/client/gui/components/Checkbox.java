@@ -27,7 +27,7 @@ public class Checkbox extends AbstractButton {
     private final Checkbox.OnValueChange onValueChange;
 
     Checkbox(int x, int y, Component message, Font font, boolean selected, Checkbox.OnValueChange onValueChange) {
-        super(x, y, boxSize(font) + 4 + font.width(message), boxSize(font), message);
+        super(x, y, getBoxSize(font) + 4 + font.width(message), getBoxSize(font), message);
         this.selected = selected;
         this.onValueChange = onValueChange;
     }
@@ -36,7 +36,7 @@ public class Checkbox extends AbstractButton {
         return new Checkbox.Builder(message, font);
     }
 
-    private static int boxSize(Font font) {
+    public static int getBoxSize(Font font) {
         return 9 + 8;
     }
 
@@ -76,7 +76,7 @@ public class Checkbox extends AbstractButton {
             resourceLocation = this.isFocused() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
         }
 
-        int i = boxSize(font);
+        int i = getBoxSize(font);
         int j = this.getX() + i + 4;
         int k = this.getY() + (this.height >> 1) - (9 >> 1);
         guiGraphics.blitSprite(resourceLocation, this.getX(), this.getY(), i, i);

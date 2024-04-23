@@ -21,7 +21,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -148,40 +147,38 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         float l = 0.75F;
         float m = 0.0F;
         PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix4f = pose.pose();
-        Matrix3f matrix3f = pose.normal();
 
         for (int n = 1; n <= 8; n++) {
             float o = Mth.sin(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
             float p = Mth.cos(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
             float q = n / 8.0F;
-            vertexConsumer.vertex(matrix4f, k * 0.2F, l * 0.2F, 0.0F)
+            vertexConsumer.vertex(pose, k * 0.2F, l * 0.2F, 0.0F)
                 .color(0, 0, 0, 255)
                 .uv(m, h)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(packedLight)
-                .normal(matrix3f, 0.0F, -1.0F, 0.0F)
+                .normal(pose, 0.0F, -1.0F, 0.0F)
                 .endVertex();
-            vertexConsumer.vertex(matrix4f, k, l, g)
+            vertexConsumer.vertex(pose, k, l, g)
                 .color(255, 255, 255, 255)
                 .uv(m, i)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(packedLight)
-                .normal(matrix3f, 0.0F, -1.0F, 0.0F)
+                .normal(pose, 0.0F, -1.0F, 0.0F)
                 .endVertex();
-            vertexConsumer.vertex(matrix4f, o, p, g)
+            vertexConsumer.vertex(pose, o, p, g)
                 .color(255, 255, 255, 255)
                 .uv(q, i)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(packedLight)
-                .normal(matrix3f, 0.0F, -1.0F, 0.0F)
+                .normal(pose, 0.0F, -1.0F, 0.0F)
                 .endVertex();
-            vertexConsumer.vertex(matrix4f, o * 0.2F, p * 0.2F, 0.0F)
+            vertexConsumer.vertex(pose, o * 0.2F, p * 0.2F, 0.0F)
                 .color(0, 0, 0, 255)
                 .uv(q, h)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(packedLight)
-                .normal(matrix3f, 0.0F, -1.0F, 0.0F)
+                .normal(pose, 0.0F, -1.0F, 0.0F)
                 .endVertex();
             k = o;
             l = p;

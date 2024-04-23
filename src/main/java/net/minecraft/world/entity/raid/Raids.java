@@ -5,19 +5,16 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.GameRules;
@@ -34,7 +31,7 @@ public class Raids extends SavedData {
     private int tick;
 
     public static SavedData.Factory<Raids> factory(ServerLevel level) {
-        return new SavedData.Factory<>(() -> new Raids(level), compoundTag -> load(level, compoundTag), DataFixTypes.SAVED_DATA_RAIDS);
+        return new SavedData.Factory<>(() -> new Raids(level), (compoundTag, provider) -> load(level, compoundTag), DataFixTypes.SAVED_DATA_RAIDS);
     }
 
     public Raids(ServerLevel level) {
@@ -79,8 +76,8 @@ public class Raids extends SavedData {
     }
 
     @Nullable
-    public Raid createOrExtendRaid(ServerPlayer serverPlayer) {
-        if (serverPlayer.isSpectator()) {
+    public Raid createOrExtendRaid(ServerPlayer player, BlockPos pos) {
+        if (player.isSpectator()) {
             return null;
         }
 
@@ -88,55 +85,39 @@ public class Raids extends SavedData {
             return null;
         }
 
-        DimensionType dimensionType = serverPlayer.level().dimensionType();
+        DimensionType dimensionType = player.level().dimensionType();
         if (!dimensionType.hasRaids()) {
             return null;
         }
 
-        BlockPos blockPos = serverPlayer.blockPosition();
         List<PoiRecord> list = this.level
             .getPoiManager()
-            .getInRange(holder -> holder.is(PoiTypeTags.VILLAGE), blockPos, 64, PoiManager.Occupancy.IS_OCCUPIED)
+            .getInRange(holder -> holder.is(PoiTypeTags.VILLAGE), pos, 64, PoiManager.Occupancy.IS_OCCUPIED)
             .toList();
         int i = 0;
         Vec3 vec3 = Vec3.ZERO;
 
         for (PoiRecord poiRecord : list) {
-            BlockPos blockPos2 = poiRecord.getPos();
-            vec3 = vec3.add(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+            BlockPos blockPos = poiRecord.getPos();
+            vec3 = vec3.add(blockPos.getX(), blockPos.getY(), blockPos.getZ());
             i++;
         }
 
-        BlockPos blockPos3;
+        BlockPos blockPos2;
         if (i > 0) {
             vec3 = vec3.scale(1.0 / i);
-            blockPos3 = BlockPos.containing(vec3);
+            blockPos2 = BlockPos.containing(vec3);
         } else {
-            blockPos3 = blockPos;
+            blockPos2 = pos;
         }
 
-        Raid raid = this.getOrCreateRaid(serverPlayer.serverLevel(), blockPos3);
-        boolean bl = false;
-        if (!raid.isStarted()) {
-            if (!this.raidMap.containsKey(raid.getId())) {
-                this.raidMap.put(raid.getId(), raid);
-            }
-
-            bl = true;
-        } else if (raid.getBadOmenLevel() < raid.getMaxBadOmenLevel()) {
-            bl = true;
-        } else {
-            serverPlayer.removeEffect(MobEffects.BAD_OMEN);
-            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)43));
+        Raid raid = this.getOrCreateRaid(player.serverLevel(), blockPos2);
+        if (!raid.isStarted() && !this.raidMap.containsKey(raid.getId())) {
+            this.raidMap.put(raid.getId(), raid);
         }
 
-        if (bl) {
-            raid.absorbBadOmen(serverPlayer);
-            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)43));
-            if (!raid.hasFirstWaveSpawned()) {
-                serverPlayer.awardStat(Stats.RAID_TRIGGER);
-                CriteriaTriggers.BAD_OMEN.trigger(serverPlayer);
-            }
+        if (!raid.isStarted() || raid.getRaidOmenLevel() < raid.getMaxRaidOmenLevel()) {
+            raid.absorbRaidOmen(player);
         }
 
         this.setDirty();
@@ -163,15 +144,10 @@ public class Raids extends SavedData {
         return raids;
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        compound.putInt("NextAvailableID", this.nextAvailableID);
-        compound.putInt("Tick", this.tick);
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("NextAvailableID", this.nextAvailableID);
+        tag.putInt("Tick", this.tick);
         ListTag listTag = new ListTag();
 
         for (Raid raid : this.raidMap.values()) {
@@ -180,8 +156,8 @@ public class Raids extends SavedData {
             listTag.add(compoundTag);
         }
 
-        compound.put("Raids", listTag);
-        return compound;
+        tag.put("Raids", listTag);
+        return tag;
     }
 
     public static String getFileId(Holder<DimensionType> dimensionTypeHolder) {

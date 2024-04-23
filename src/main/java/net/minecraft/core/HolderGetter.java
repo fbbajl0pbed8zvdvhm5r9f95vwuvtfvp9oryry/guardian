@@ -23,6 +23,10 @@ public interface HolderGetter<T> {
         default <T> HolderGetter<T> lookupOrThrow(ResourceKey<? extends Registry<? extends T>> registryKey) {
             return this.lookup(registryKey).orElseThrow(() -> new IllegalStateException("Registry " + registryKey.location() + " not found"));
         }
+
+        default <T> Optional<Holder.Reference<T>> get(ResourceKey<? extends Registry<? extends T>> registryKey, ResourceKey<T> key) {
+            return this.lookup(registryKey).flatMap(holderGetter -> holderGetter.get(key));
+        }
     }
 }
 

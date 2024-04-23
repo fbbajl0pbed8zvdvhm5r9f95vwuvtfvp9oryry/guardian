@@ -30,15 +30,13 @@ public class VillagerRenderer extends MobRenderer<Villager, VillagerModel<Villag
     }
 
     protected void scale(Villager livingEntity, PoseStack poseStack, float partialTickTime) {
-        float f = 0.9375F;
-        if (livingEntity.isBaby()) {
-            f *= 0.5F;
-            this.shadowRadius = 0.25F;
-        } else {
-            this.shadowRadius = 0.5F;
-        }
-
+        float f = 0.9375F * livingEntity.getAgeScale();
         poseStack.scale(f, f, f);
+    }
+
+    protected float getShadowRadius(Villager entity) {
+        float f = super.getShadowRadius(entity);
+        return entity.isBaby() ? f * 0.5F : f;
     }
 }
 

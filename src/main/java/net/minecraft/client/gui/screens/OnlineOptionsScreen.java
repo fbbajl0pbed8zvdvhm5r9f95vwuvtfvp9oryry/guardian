@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.datafixers.util.Unit;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -13,15 +14,15 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
-import org.apache.commons.compress.utils.Lists;
 
 @Environment(EnvType.CLIENT)
 public class OnlineOptionsScreen extends SimpleOptionsSubScreen {
+    private static final Component TITLE = Component.translatable("options.online.title");
     @Nullable
     private final OptionInstance<Unit> difficultyDisplay;
 
     public static OnlineOptionsScreen createOnlineOptionsScreen(Minecraft minecraft, Screen lastScreen, Options smallOptions) {
-        List<OptionInstance<?>> list = Lists.newArrayList();
+        List<OptionInstance<?>> list = new ArrayList<>();
         list.add(smallOptions.realmsNotifications());
         list.add(smallOptions.allowServerListing());
         OptionInstance<Unit> optionInstance = Optionull.map(
@@ -46,7 +47,7 @@ public class OnlineOptionsScreen extends SimpleOptionsSubScreen {
     }
 
     private OnlineOptionsScreen(Screen lastScreen, Options options, OptionInstance<?>[] smallOptions, @Nullable OptionInstance<Unit> diffucultyDisplay) {
-        super(lastScreen, options, Component.translatable("options.online.title"), smallOptions);
+        super(lastScreen, options, TITLE, smallOptions);
         this.difficultyDisplay = diffucultyDisplay;
     }
 

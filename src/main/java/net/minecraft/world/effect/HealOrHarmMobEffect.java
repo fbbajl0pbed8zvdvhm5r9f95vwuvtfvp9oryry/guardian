@@ -13,13 +13,14 @@ class HealOrHarmMobEffect extends InstantenousMobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        super.applyEffectTick(livingEntity, amplifier);
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
         if (this.isHarm == livingEntity.isInvertedHealAndHarm()) {
             livingEntity.heal(Math.max(4 << amplifier, 0));
         } else {
             livingEntity.hurt(livingEntity.damageSources().magic(), 6 << amplifier);
         }
+
+        return true;
     }
 
     @Override

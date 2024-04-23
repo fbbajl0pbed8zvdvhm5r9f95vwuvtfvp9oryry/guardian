@@ -31,13 +31,11 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
-import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -48,10 +46,10 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component TITLE = Component.translatable("narrator.screen.title");
+    private static final Component COPYRIGHT_TEXT = Component.translatable("title.credits");
     private static final String DEMO_LEVEL_ID = "Demo_World";
-    public static final Component COPYRIGHT_TEXT = Component.translatable("title.credits");
-    public static final CubeMap CUBE_MAP = new CubeMap(new ResourceLocation("textures/gui/title/background/panorama"));
-    private static final ResourceLocation PANORAMA_OVERLAY = new ResourceLocation("textures/gui/title/background/panorama_overlay.png");
+    private static final float FADE_IN_TIME = 2000.0F;
     @Nullable
     private SplashRenderer splash;
     private Button resetDemoButton;
@@ -60,8 +58,8 @@ public class TitleScreen extends Screen {
      */
     @Nullable
     private RealmsNotificationsScreen realmsNotificationsScreen;
-    private final PanoramaRenderer panorama = new PanoramaRenderer(CUBE_MAP);
-    private final boolean fading;
+    private float panoramaFade = 1.0F;
+    private boolean fading;
     private long fadeInStart;
     @Nullable
     private TitleScreen.WarningLabel warningLabel;
@@ -76,7 +74,7 @@ public class TitleScreen extends Screen {
     }
 
     public TitleScreen(boolean fading, @Nullable LogoRenderer logoRenderer) {
-        super(Component.translatable("narrator.screen.title"));
+        super(TITLE);
         this.fading = fading;
         this.logoRenderer = Objects.requireNonNullElseGet(logoRenderer, () -> new LogoRenderer(false));
     }
@@ -93,15 +91,13 @@ public class TitleScreen extends Screen {
         if (this.realmsNotificationsEnabled()) {
             this.realmsNotificationsScreen.tick();
         }
-
-        this.minecraft.getRealms32BitWarningStatus().showRealms32BitWarningIfNeeded(this);
     }
 
     public static CompletableFuture<Void> preloadResources(TextureManager texMngr, Executor backgroundExecutor) {
         return CompletableFuture.allOf(
             texMngr.preload(LogoRenderer.MINECRAFT_LOGO, backgroundExecutor),
             texMngr.preload(LogoRenderer.MINECRAFT_EDITION, backgroundExecutor),
-            texMngr.preload(PANORAMA_OVERLAY, backgroundExecutor),
+            texMngr.preload(PanoramaRenderer.PANORAMA_OVERLAY, backgroundExecutor),
             CUBE_MAP.preload(texMngr, backgroundExecutor)
         );
     }
@@ -162,12 +158,6 @@ public class TitleScreen extends Screen {
         if (this.realmsNotificationsEnabled()) {
             this.realmsNotificationsScreen.init(this.minecraft, this.width, this.height);
         }
-
-        if (!this.minecraft.is64Bit()) {
-            this.warningLabel = new TitleScreen.WarningLabel(
-                this.font, MultiLineLabel.create(this.font, Component.translatable("title.32bit.deprecation"), 350, 2), this.width / 2, l - 24
-            );
-        }
     }
 
     /**
@@ -187,7 +177,7 @@ public class TitleScreen extends Screen {
             this.minecraft.setScreen(screen);
         }).bounds(this.width / 2 - 100, y + rowHeight * 1, 200, 20).tooltip(tooltip).build()).active = bl;
         this.addRenderableWidget(
-                Button.builder(Component.translatable("menu.online"), button -> this.realmsButtonClicked())
+                Button.builder(Component.translatable("menu.online"), button -> this.minecraft.setScreen(new RealmsMainScreen(this)))
                     .bounds(this.width / 2 - 100, y + rowHeight * 2, 200, 20)
                     .tooltip(tooltip)
                     .build()
@@ -223,7 +213,7 @@ public class TitleScreen extends Screen {
                     Component.translatable("menu.playdemo"),
                     button -> {
                         if (bl) {
-                            this.minecraft.createWorldOpenFlows().checkForBackupAndLoad("Demo_World", () -> this.minecraft.setScreen(this));
+                            this.minecraft.createWorldOpenFlows().openWorld("Demo_World", () -> this.minecraft.setScreen(this));
                         } else {
                             this.minecraft
                                 .createWorldOpenFlows()
@@ -277,10 +267,6 @@ public class TitleScreen extends Screen {
         }
     }
 
-    private void realmsButtonClicked() {
-        this.minecraft.setScreen(new RealmsMainScreen(this));
-    }
-
     /**
      * Renders the graphical user interface (GUI) element.
      * 
@@ -295,16 +281,26 @@ public class TitleScreen extends Screen {
             this.fadeInStart = Util.getMillis();
         }
 
-        float f = this.fading ? (float)(Util.getMillis() - this.fadeInStart) / 1000.0F : 1.0F;
-        this.panorama.render(partialTick, Mth.clamp(f, 0.0F, 1.0F));
-        RenderSystem.enableBlend();
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, this.fading ? Mth.ceil(Mth.clamp(f, 0.0F, 1.0F)) : 1.0F);
-        guiGraphics.blit(PANORAMA_OVERLAY, 0, 0, this.width, this.height, 0.0F, 0.0F, 16, 128, 16, 128);
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        float g = this.fading ? Mth.clamp(f - 1.0F, 0.0F, 1.0F) : 1.0F;
-        this.logoRenderer.renderLogo(guiGraphics, this.width, g);
-        int i = Mth.ceil(g * 255.0F) << 24;
+        float f = 1.0F;
+        if (this.fading) {
+            float g = (float)(Util.getMillis() - this.fadeInStart) / 2000.0F;
+            if (g > 1.0F) {
+                this.fading = false;
+                this.panoramaFade = 1.0F;
+            } else {
+                g = Mth.clamp(g, 0.0F, 1.0F);
+                f = Mth.clampedMap(g, 0.5F, 1.0F, 0.0F, 1.0F);
+                this.panoramaFade = Mth.clampedMap(g, 0.0F, 0.5F, 0.0F, 1.0F);
+            }
+
+            this.fadeWidgets(f);
+        }
+
+        this.renderPanorama(guiGraphics, partialTick);
+        int i = Mth.ceil(f * 255.0F) << 24;
         if ((i & -67108864) != 0) {
+            super.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.logoRenderer.renderLogo(guiGraphics, this.width, f);
             if (this.warningLabel != null) {
                 this.warningLabel.render(guiGraphics, i);
             }
@@ -325,23 +321,28 @@ public class TitleScreen extends Screen {
             }
 
             guiGraphics.drawString(this.font, string, 2, this.height - 10, 16777215 | i);
-
-            for (GuiEventListener guiEventListener : this.children()) {
-                if (guiEventListener instanceof AbstractWidget) {
-                    ((AbstractWidget)guiEventListener).setAlpha(g);
-                }
-            }
-
-            super.render(guiGraphics, mouseX, mouseY, partialTick);
-            if (this.realmsNotificationsEnabled() && g >= 1.0F) {
+            if (this.realmsNotificationsEnabled() && f >= 1.0F) {
                 RenderSystem.enableDepthTest();
                 this.realmsNotificationsScreen.render(guiGraphics, mouseX, mouseY, partialTick);
             }
         }
     }
 
+    private void fadeWidgets(float alpha) {
+        for (GuiEventListener guiEventListener : this.children()) {
+            if (guiEventListener instanceof AbstractWidget abstractWidget) {
+                abstractWidget.setAlpha(alpha);
+            }
+        }
+    }
+
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
+    protected void renderPanorama(GuiGraphics guiGraphics, float partialTick) {
+        PANORAMA.render(guiGraphics, this.width, this.height, this.panoramaFade, this.advancePanoramaTime());
     }
 
     /**

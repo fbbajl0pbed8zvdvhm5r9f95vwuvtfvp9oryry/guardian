@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.tooltip.BundleTooltip;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
+import org.apache.commons.lang3.math.Fraction;
 
 @Environment(EnvType.CLIENT)
 public class ClientBundleTooltip implements ClientTooltipComponent {
@@ -17,12 +17,10 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
     private static final int BORDER_WIDTH = 1;
     private static final int SLOT_SIZE_X = 18;
     private static final int SLOT_SIZE_Y = 20;
-    private final NonNullList<ItemStack> items;
-    private final int weight;
+    private final BundleContents contents;
 
-    public ClientBundleTooltip(BundleTooltip bundleTooltip) {
-        this.items = bundleTooltip.getItems();
-        this.weight = bundleTooltip.getWeight();
+    public ClientBundleTooltip(BundleContents contents) {
+        this.contents = contents;
     }
 
     @Override
@@ -48,7 +46,7 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         int i = this.gridSizeX();
         int j = this.gridSizeY();
         guiGraphics.blitSprite(BACKGROUND_SPRITE, x, y, this.backgroundWidth(), this.backgroundHeight());
-        boolean bl = this.weight >= 64;
+        boolean bl = this.contents.weight().compareTo(Fraction.ONE) >= 0;
         int k = 0;
 
         for (int l = 0; l < j; l++) {
@@ -61,10 +59,10 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
     }
 
     private void renderSlot(int x, int y, int itemIndex, boolean isBundleFull, GuiGraphics guiGraphics, Font font) {
-        if (itemIndex >= this.items.size()) {
+        if (itemIndex >= this.contents.size()) {
             this.blit(guiGraphics, x, y, isBundleFull ? ClientBundleTooltip.Texture.BLOCKED_SLOT : ClientBundleTooltip.Texture.SLOT);
         } else {
-            ItemStack itemStack = this.items.get(itemIndex);
+            ItemStack itemStack = this.contents.getItemUnsafe(itemIndex);
             this.blit(guiGraphics, x, y, ClientBundleTooltip.Texture.SLOT);
             guiGraphics.renderItem(itemStack, x + 1, y + 1, itemIndex);
             guiGraphics.renderItemDecorations(font, itemStack, x + 1, y + 1);
@@ -79,11 +77,11 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
     }
 
     private int gridSizeX() {
-        return Math.max(2, (int)Math.ceil(Math.sqrt(this.items.size() + 1.0)));
+        return Math.max(2, (int)Math.ceil(Math.sqrt(this.contents.size() + 1.0)));
     }
 
     private int gridSizeY() {
-        return (int)Math.ceil((this.items.size() + 1.0) / this.gridSizeX());
+        return (int)Math.ceil((this.contents.size() + 1.0) / this.gridSizeX());
     }
 
     @Environment(EnvType.CLIENT)
@@ -95,7 +93,7 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         public final int w;
         public final int h;
 
-        Texture(ResourceLocation sprite, int w, int h) {
+        Texture(final ResourceLocation sprite, final int w, final int h) {
             this.sprite = sprite;
             this.w = w;
             this.h = h;

@@ -70,5 +70,10 @@ public class NetherrackBlock extends Block implements BonemealableBlock {
             level.setBlock(pos, Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
         }
     }
+
+    @Override
+    public BonemealableBlock.Type getType() {
+        return BonemealableBlock.Type.NEIGHBOR_SPREADER;
+    }
 }
 

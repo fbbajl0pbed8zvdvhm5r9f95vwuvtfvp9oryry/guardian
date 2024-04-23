@@ -3,6 +3,7 @@ package net.minecraft.util.datafix.schemas;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
@@ -20,17 +21,12 @@ public class V1022 extends Schema {
             false,
             References.PLAYER,
             () -> DSL.optionalFields(
-                "RootVehicle",
-                DSL.optionalFields("Entity", References.ENTITY_TREE.in(schema)),
-                "Inventory",
-                DSL.list(References.ITEM_STACK.in(schema)),
-                "EnderItems",
-                DSL.list(References.ITEM_STACK.in(schema)),
-                DSL.optionalFields(
-                    "ShoulderEntityLeft",
-                    References.ENTITY_TREE.in(schema),
-                    "ShoulderEntityRight",
-                    References.ENTITY_TREE.in(schema),
+                Pair.of("RootVehicle", DSL.optionalFields("Entity", References.ENTITY_TREE.in(schema))),
+                Pair.of("Inventory", DSL.list(References.ITEM_STACK.in(schema))),
+                Pair.of("EnderItems", DSL.list(References.ITEM_STACK.in(schema))),
+                Pair.of("ShoulderEntityLeft", References.ENTITY_TREE.in(schema)),
+                Pair.of("ShoulderEntityRight", References.ENTITY_TREE.in(schema)),
+                Pair.of(
                     "recipeBook",
                     DSL.optionalFields("recipes", DSL.list(References.RECIPE.in(schema)), "toBeDisplayed", DSL.list(References.RECIPE.in(schema)))
                 )

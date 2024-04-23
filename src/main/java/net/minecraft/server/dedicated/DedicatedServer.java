@@ -44,6 +44,11 @@ import net.minecraft.server.rcon.RconConsoleSource;
 import net.minecraft.server.rcon.thread.QueryThreadGs4;
 import net.minecraft.server.rcon.thread.RconThread;
 import net.minecraft.util.Mth;
+import net.minecraft.util.debugchart.DebugSampleSubscriptionTracker;
+import net.minecraft.util.debugchart.RemoteDebugSampleType;
+import net.minecraft.util.debugchart.RemoteSampleLogger;
+import net.minecraft.util.debugchart.SampleLogger;
+import net.minecraft.util.debugchart.TpsDebugDimensions;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
@@ -68,6 +73,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private MinecraftServerGui gui;
     @Nullable
     private final TextFilterClient textFilterClient;
+    @Nullable
+    private RemoteSampleLogger tickTimeLogger;
+    @Nullable
+    private DebugSampleSubscriptionTracker debugSampleSubscriptionTracker;
 
     public DedicatedServer(
         Thread serverThread,
@@ -169,6 +178,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         }
 
         this.setPlayerList(new DedicatedPlayerList(this, this.registries(), this.playerDataStorage));
+        this.debugSampleSubscriptionTracker = new DebugSampleSubscriptionTracker(this.getPlayerList());
+        this.tickTimeLogger = new RemoteSampleLogger(TpsDebugDimensions.values().length, this.debugSampleSubscriptionTracker, RemoteDebugSampleType.TICK_TIME);
         long l = Util.getNanos();
         SkullBlockEntity.setup(this.services, this);
         GameProfileCache.setUsesAuthentication(this.usesAuthentication());
@@ -618,6 +629,32 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public Optional<MinecraftServer.ServerResourcePackInfo> getServerResourcePack() {
         return this.settings.getProperties().serverResourcePackInfo;
+    }
+
+    @Override
+    public void endMetricsRecordingTick() {
+        super.endMetricsRecordingTick();
+        this.debugSampleSubscriptionTracker.tick(this.getTickCount());
+    }
+
+    @Override
+    public SampleLogger getTickTimeLogger() {
+        return this.tickTimeLogger;
+    }
+
+    @Override
+    public boolean isTickTimeLoggingEnabled() {
+        return this.debugSampleSubscriptionTracker.shouldLogSamples(RemoteDebugSampleType.TICK_TIME);
+    }
+
+    @Override
+    public void subscribeToDebugSample(ServerPlayer player, RemoteDebugSampleType sampleType) {
+        this.debugSampleSubscriptionTracker.subscribe(player, sampleType);
+    }
+
+    @Override
+    public boolean acceptsTransfers() {
+        return this.settings.getProperties().acceptsTransfers;
     }
 }
 

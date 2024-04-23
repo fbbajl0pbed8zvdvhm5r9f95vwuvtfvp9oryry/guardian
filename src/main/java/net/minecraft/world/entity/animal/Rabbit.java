@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -51,8 +52,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -97,7 +96,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         this.goalSelector.addGoal(1, new ClimbOnTopOfPowderSnowGoal(this, this.level()));
         this.goalSelector.addGoal(1, new Rabbit.RabbitPanicGoal(this, 2.2));
         this.goalSelector.addGoal(2, new BreedGoal(this, 0.8));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Blocks.DANDELION), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, itemStack -> itemStack.is(ItemTags.RABBIT_FOOD), false));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Player.class, 8.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Wolf.class, 10.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Monster.class, 4.0F, 2.2, 2.2));
@@ -125,7 +124,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
             f = 0.2F;
         }
 
-        return f + this.getJumpBoostPower();
+        return super.getJumpPower(f / 0.42F);
     }
 
     /**
@@ -171,9 +170,9 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TYPE_ID, Rabbit.Variant.BROWN.id);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TYPE_ID, Rabbit.Variant.BROWN.id);
     }
 
     @Override
@@ -325,10 +324,6 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         return this.getVariant() == Rabbit.Variant.EVIL ? SoundSource.HOSTILE : SoundSource.NEUTRAL;
     }
 
-    private static boolean isTemptingItem(ItemStack stack) {
-        return stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT) || stack.is(Blocks.DANDELION.asItem());
-    }
-
     @Nullable
     public Rabbit getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Rabbit rabbit = EntityType.RABBIT.create(level);
@@ -353,7 +348,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return isTemptingItem(stack);
+        return stack.is(ItemTags.RABBIT_FOOD);
     }
 
     public Rabbit.Variant getVariant() {
@@ -378,17 +373,17 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         Rabbit.Variant variant = getRandomRabbitVariant(level, this.blockPosition());
-        if (spawnData instanceof Rabbit.RabbitGroupData) {
-            variant = ((Rabbit.RabbitGroupData)spawnData).variant;
+        if (spawnGroupData instanceof Rabbit.RabbitGroupData) {
+            variant = ((Rabbit.RabbitGroupData)spawnGroupData).variant;
         } else {
-            spawnData = new Rabbit.RabbitGroupData(variant);
+            spawnGroupData = new Rabbit.RabbitGroupData(variant);
         }
 
         this.setVariant(variant);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     private static Rabbit.Variant getRandomRabbitVariant(LevelAccessor level, BlockPos pos) {
@@ -646,7 +641,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         final int id;
         private final String name;
 
-        Variant(int id, String name) {
+        Variant(final int id, final String name) {
             this.id = id;
             this.name = name;
         }

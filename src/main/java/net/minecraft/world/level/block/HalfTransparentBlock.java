@@ -18,7 +18,7 @@ public class HalfTransparentBlock extends Block {
     }
 
     @Override
-    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
+    protected boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction side) {
         return adjacentBlockState.is(this) ? true : super.skipRendering(state, adjacentBlockState, side);
     }
 }

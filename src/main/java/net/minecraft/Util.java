@@ -1,6 +1,8 @@
 package net.minecraft;
 
 import com.google.common.base.Ticker;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.MoreExecutors;
@@ -12,7 +14,6 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.DataResult.PartialResult;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -72,6 +73,7 @@ import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
@@ -91,7 +93,7 @@ public class Util {
     private static final ExecutorService IO_POOL = makeIoExecutor("IO-Worker-", false);
     private static final ExecutorService DOWNLOAD_POOL = makeIoExecutor("Download-", true);
     private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
-    private static final int LINEAR_LOOKUP_THRESHOLD = 8;
+    public static final int LINEAR_LOOKUP_THRESHOLD = 8;
     public static final long NANOS_PER_MILLI = 1000000L;
     public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
     public static final Ticker TICKER = new Ticker() {
@@ -110,6 +112,10 @@ public class Util {
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
         return Collectors.toMap(Entry::getKey, Entry::getValue);
+    }
+
+    public static <T> Collector<T, ?, List<T>> toMutableList() {
+        return Collectors.toCollection(Lists::newArrayList);
     }
 
     public static <T extends Comparable<T>> String getPropertyName(Property<T> property, Object value) {
@@ -292,6 +298,49 @@ public class Util {
                 thread.setName(string2);
             }
         } : task;
+    }
+
+    public static <T> String getRegisteredName(Registry<T> registry, T value) {
+        ResourceLocation resourceLocation = registry.getKey(value);
+        return resourceLocation == null ? "[unregistered]" : resourceLocation.toString();
+    }
+
+    public static <T> Predicate<T> allOf(List<? extends Predicate<T>> predicates) {
+        List<Predicate<T>> list = List.copyOf(predicates);
+
+        return switch (list.size()) {
+            case 0 -> object -> true;
+            case 1 -> (Predicate)list.get(0);
+            case 2 -> list.get(0).and(list.get(1));
+            default -> object -> {
+                for (Predicate<T> predicate : list) {
+                    if (!predicate.test((T)object)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            };
+        };
+    }
+
+    public static <T> Predicate<T> anyOf(List<? extends Predicate<T>> predicates) {
+        List<Predicate<T>> list = List.copyOf(predicates);
+
+        return switch (list.size()) {
+            case 0 -> object -> false;
+            case 1 -> (Predicate)list.get(0);
+            case 2 -> list.get(0).or(list.get(1));
+            default -> object -> {
+                for (Predicate<T> predicate : list) {
+                    if (predicate.test((T)object)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            };
+        };
     }
 
     public static Util.OS getPlatform() {
@@ -829,31 +878,8 @@ public class Util {
         return reference2IntMap;
     }
 
-    public static <T, E extends Throwable> T getOrThrow(DataResult<T> dataResult, Function<String, E> exceptionGetter) throws E {
-        Optional<PartialResult<T>> optional = dataResult.error();
-        if (optional.isPresent()) {
-            throw exceptionGetter.apply(optional.get().message());
-        } else {
-            return dataResult.result().orElseThrow();
-        }
-    }
-
-    public static <T, E extends Throwable> T getPartialOrThrow(DataResult<T> dataResult, Function<String, E> exceptionGetter) throws E {
-        Optional<PartialResult<T>> optional = dataResult.error();
-        if (optional.isPresent()) {
-            Optional<T> optional2 = dataResult.resultOrPartial(string -> {});
-            if (optional2.isPresent()) {
-                return optional2.get();
-            } else {
-                throw exceptionGetter.apply(optional.get().message());
-            }
-        } else {
-            return dataResult.result().orElseThrow();
-        }
-    }
-
     public static <A, B> Typed<B> writeAndReadTypedOrThrow(Typed<A> typed, Type<B> type, UnaryOperator<Dynamic<?>> operator) {
-        Dynamic<?> dynamic = getOrThrow((DataResult<Dynamic<?>>)typed.write(), IllegalStateException::new);
+        Dynamic<?> dynamic = (Dynamic<?>)typed.write().getOrThrow();
         return readTypedOrThrow(type, operator.apply(dynamic), true);
     }
 
@@ -861,11 +887,11 @@ public class Util {
         return readTypedOrThrow(type, data, false);
     }
 
-    public static <T> Typed<T> readTypedOrThrow(Type<T> type, Dynamic<?> data, boolean bl) {
+    public static <T> Typed<T> readTypedOrThrow(Type<T> type, Dynamic<?> data, boolean partial) {
         DataResult<Typed<T>> dataResult = type.readTyped(data).map(Pair::getFirst);
 
         try {
-            return bl ? getPartialOrThrow(dataResult, IllegalStateException::new) : getOrThrow(dataResult, IllegalStateException::new);
+            return partial ? dataResult.getPartialOrThrow(IllegalStateException::new) : dataResult.getOrThrow(IllegalStateException::new);
         } catch (IllegalStateException illegalStateException) {
             CrashReport crashReport = CrashReport.forThrowable(illegalStateException, "Reading type");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Info");
@@ -875,12 +901,16 @@ public class Util {
         }
     }
 
-    public static boolean isWhitespace(int character) {
-        return Character.isWhitespace(character) || Character.isSpaceChar(character);
+    public static <T> List<T> copyAndAdd(List<T> list, T value) {
+        return ImmutableList.<T>builderWithExpectedSize(list.size() + 1).addAll(list).add(value).build();
     }
 
-    public static boolean isBlank(@Nullable String string) {
-        return string != null && string.length() != 0 ? string.chars().allMatch(Util::isWhitespace) : true;
+    public static <T> List<T> copyAndAdd(T value, List<T> list) {
+        return ImmutableList.<T>builderWithExpectedSize(list.size() + 1).add(value).addAll(list).build();
+    }
+
+    public static <K, V> Map<K, V> copyAndPut(Map<K, V> map, K key, V value) {
+        return ImmutableMap.<K, V>builderWithExpectedSize(map.size() + 1).putAll(map).put(key, value).buildKeepingLast();
     }
 
     public enum OS {
@@ -902,7 +932,7 @@ public class Util {
 
         private final String telemetryName;
 
-        OS(String telemetryName) {
+        OS(final String telemetryName) {
             this.telemetryName = telemetryName;
         }
 

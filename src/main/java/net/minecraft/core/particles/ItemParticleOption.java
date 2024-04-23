@@ -1,49 +1,32 @@
 package net.minecraft.core.particles;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
-import net.minecraft.commands.arguments.item.ItemInput;
-import net.minecraft.commands.arguments.item.ItemParser;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemParticleOption implements ParticleOptions {
-    public static final ParticleOptions.Deserializer<ItemParticleOption> DESERIALIZER = new ParticleOptions.Deserializer<ItemParticleOption>() {
-        public ItemParticleOption fromCommand(ParticleType<ItemParticleOption> particleType, StringReader stringReader) throws CommandSyntaxException {
-            stringReader.expect(' ');
-            ItemParser.ItemResult itemResult = ItemParser.parseForItem(BuiltInRegistries.ITEM.asLookup(), stringReader);
-            ItemStack itemStack = new ItemInput(itemResult.item(), itemResult.nbt()).createItemStack(1, false);
-            return new ItemParticleOption(particleType, itemStack);
-        }
-
-        public ItemParticleOption fromNetwork(ParticleType<ItemParticleOption> particleType, FriendlyByteBuf friendlyByteBuf) {
-            return new ItemParticleOption(particleType, friendlyByteBuf.readItem());
-        }
-    };
+    private static final Codec<ItemStack> ITEM_CODEC = Codec.withAlternative(ItemStack.SINGLE_ITEM_CODEC, ItemStack.ITEM_NON_AIR_CODEC, ItemStack::new);
     private final ParticleType<ItemParticleOption> type;
     private final ItemStack itemStack;
 
-    public static Codec<ItemParticleOption> codec(ParticleType<ItemParticleOption> type) {
-        return ItemStack.CODEC.xmap(itemStack -> new ItemParticleOption(type, itemStack), itemParticleOption -> itemParticleOption.itemStack);
+    public static MapCodec<ItemParticleOption> codec(ParticleType<ItemParticleOption> particleType) {
+        return ITEM_CODEC.xmap(itemStack -> new ItemParticleOption(particleType, itemStack), itemParticleOption -> itemParticleOption.itemStack)
+            .fieldOf("item");
+    }
+
+    public static StreamCodec<? super RegistryFriendlyByteBuf, ItemParticleOption> streamCodec(ParticleType<ItemParticleOption> particleType) {
+        return ItemStack.STREAM_CODEC.map(itemStack -> new ItemParticleOption(particleType, itemStack), itemParticleOption -> itemParticleOption.itemStack);
     }
 
     public ItemParticleOption(ParticleType<ItemParticleOption> type, ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            throw new IllegalArgumentException("Empty stacks are not allowed");
+        }
+
         this.type = type;
         this.itemStack = itemStack;
-    }
-
-    @Override
-    public void writeToNetwork(FriendlyByteBuf buffer) {
-        buffer.writeItem(this.itemStack);
-    }
-
-    @Override
-    public String writeToString() {
-        return BuiltInRegistries.PARTICLE_TYPE.getKey(this.getType())
-            + " "
-            + new ItemInput(this.itemStack.getItemHolder(), this.itemStack.getTag()).serialize();
     }
 
     @Override

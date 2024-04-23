@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -44,8 +45,12 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.name.setResponder(this::onNameChanged);
         this.name.setValue("");
         this.addWidget(this.name);
-        this.setInitialFocus(this.name);
         this.name.setEditable(this.menu.getSlot(0).hasItem());
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        this.setInitialFocus(this.name);
     }
 
     @Override
@@ -77,7 +82,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         Slot slot = this.menu.getSlot(0);
         if (slot.hasItem()) {
             String string = name;
-            if (!slot.getItem().hasCustomHoverName() && string.equals(slot.getItem().getHoverName().getString())) {
+            if (!slot.getItem().has(DataComponents.CUSTOM_NAME) && string.equals(slot.getItem().getHoverName().getString())) {
                 string = "";
             }
 

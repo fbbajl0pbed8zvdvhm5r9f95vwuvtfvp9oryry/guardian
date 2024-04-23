@@ -18,8 +18,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
@@ -109,38 +107,34 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
             float ob = j * 2.5F + nb;
             VertexConsumer vertexConsumer = buffer.getBuffer(BEAM_RENDER_TYPE);
             PoseStack.Pose pose = poseStack.last();
-            Matrix4f matrix4f = pose.pose();
-            Matrix3f matrix3f = pose.normal();
-            vertex(vertexConsumer, matrix4f, matrix3f, cb, kb, db, p, q, r, 0.4999F, ob);
-            vertex(vertexConsumer, matrix4f, matrix3f, cb, 0.0F, db, p, q, r, 0.4999F, nb);
-            vertex(vertexConsumer, matrix4f, matrix3f, eb, 0.0F, fb, p, q, r, 0.0F, nb);
-            vertex(vertexConsumer, matrix4f, matrix3f, eb, kb, fb, p, q, r, 0.0F, ob);
-            vertex(vertexConsumer, matrix4f, matrix3f, gb, kb, hb, p, q, r, 0.4999F, ob);
-            vertex(vertexConsumer, matrix4f, matrix3f, gb, 0.0F, hb, p, q, r, 0.4999F, nb);
-            vertex(vertexConsumer, matrix4f, matrix3f, ib, 0.0F, jb, p, q, r, 0.0F, nb);
-            vertex(vertexConsumer, matrix4f, matrix3f, ib, kb, jb, p, q, r, 0.0F, ob);
+            vertex(vertexConsumer, pose, cb, kb, db, p, q, r, 0.4999F, ob);
+            vertex(vertexConsumer, pose, cb, 0.0F, db, p, q, r, 0.4999F, nb);
+            vertex(vertexConsumer, pose, eb, 0.0F, fb, p, q, r, 0.0F, nb);
+            vertex(vertexConsumer, pose, eb, kb, fb, p, q, r, 0.0F, ob);
+            vertex(vertexConsumer, pose, gb, kb, hb, p, q, r, 0.4999F, ob);
+            vertex(vertexConsumer, pose, gb, 0.0F, hb, p, q, r, 0.4999F, nb);
+            vertex(vertexConsumer, pose, ib, 0.0F, jb, p, q, r, 0.0F, nb);
+            vertex(vertexConsumer, pose, ib, kb, jb, p, q, r, 0.0F, ob);
             float pb = 0.0F;
             if (entity.tickCount % 2 == 0) {
                 pb = 0.5F;
             }
 
-            vertex(vertexConsumer, matrix4f, matrix3f, u, kb, v, p, q, r, 0.5F, pb + 0.5F);
-            vertex(vertexConsumer, matrix4f, matrix3f, w, kb, x, p, q, r, 1.0F, pb + 0.5F);
-            vertex(vertexConsumer, matrix4f, matrix3f, ab, kb, bb, p, q, r, 1.0F, pb);
-            vertex(vertexConsumer, matrix4f, matrix3f, y, kb, z, p, q, r, 0.5F, pb);
+            vertex(vertexConsumer, pose, u, kb, v, p, q, r, 0.5F, pb + 0.5F);
+            vertex(vertexConsumer, pose, w, kb, x, p, q, r, 1.0F, pb + 0.5F);
+            vertex(vertexConsumer, pose, ab, kb, bb, p, q, r, 1.0F, pb);
+            vertex(vertexConsumer, pose, y, kb, z, p, q, r, 0.5F, pb);
             poseStack.popPose();
         }
     }
 
-    private static void vertex(
-        VertexConsumer consumer, Matrix4f pose, Matrix3f normal, float x, float y, float z, int red, int green, int blue, float u, float v
-    ) {
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, int red, int green, int blue, float u, float v) {
         consumer.vertex(pose, x, y, z)
             .color(red, green, blue, 255)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(15728880)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
+            .normal(pose, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 

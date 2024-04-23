@@ -85,7 +85,7 @@ public class ResultSlot extends Slot {
             if (!itemStack2.isEmpty()) {
                 if (itemStack.isEmpty()) {
                     this.craftSlots.setItem(i, itemStack2);
-                } else if (ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
+                } else if (ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
                     itemStack2.grow(itemStack.getCount());
                     this.craftSlots.setItem(i, itemStack2);
                 } else if (!this.player.getInventory().add(itemStack2)) {

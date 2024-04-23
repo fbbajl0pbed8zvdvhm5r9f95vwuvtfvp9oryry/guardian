@@ -11,6 +11,7 @@ import net.minecraft.advancements.critereon.ImpossibleTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeBuilder;
@@ -61,16 +62,17 @@ public class VanillaRecipeProvider extends RecipeProvider {
     private static final ImmutableList<ItemLike> REDSTONE_SMELTABLES = ImmutableList.of(Items.REDSTONE_ORE, Items.DEEPSLATE_REDSTONE_ORE);
     private static final ImmutableList<ItemLike> EMERALD_SMELTABLES = ImmutableList.of(Items.EMERALD_ORE, Items.DEEPSLATE_EMERALD_ORE);
 
-    public VanillaRecipeProvider(PackOutput packOutput) {
-        super(packOutput);
+    public VanillaRecipeProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
+        super(packOutput, completableFuture);
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput output) {
+    public CompletableFuture<?> run(CachedOutput output, HolderLookup.Provider registries) {
         return CompletableFuture.allOf(
-            super.run(output),
+            super.run(output, registries),
             this.buildAdvancement(
                 output,
+                registries,
                 Advancement.Builder.recipeAdvancement()
                     .addCriterion("impossible", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()))
                     .build(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT)
@@ -1798,10 +1800,17 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_string", has(Items.STRING))
             .save(recipeOutput);
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Items.TURTLE_HELMET)
-            .define('X', Items.SCUTE)
+            .define('X', Items.TURTLE_SCUTE)
             .pattern("XXX")
             .pattern("X X")
-            .unlockedBy("has_scute", has(Items.SCUTE))
+            .unlockedBy("has_turtle_scute", has(Items.TURTLE_SCUTE))
+            .save(recipeOutput);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, Items.WOLF_ARMOR)
+            .define('X', Items.ARMADILLO_SCUTE)
+            .pattern("X  ")
+            .pattern("XXX")
+            .pattern("X X")
+            .unlockedBy("has_armadillo_scute", has(Items.ARMADILLO_SCUTE))
             .save(recipeOutput);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.WHEAT, 9)
             .requires(Blocks.HAY_BLOCK)

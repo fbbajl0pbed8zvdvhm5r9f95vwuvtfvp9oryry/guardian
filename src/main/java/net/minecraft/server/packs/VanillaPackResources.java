@@ -22,12 +22,16 @@ import org.slf4j.Logger;
 
 public class VanillaPackResources implements PackResources {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private final PackLocationInfo location;
     private final BuiltInMetadata metadata;
     private final Set<String> namespaces;
     private final List<Path> rootPaths;
     private final Map<PackType, List<Path>> pathsForType;
 
-    VanillaPackResources(BuiltInMetadata metadata, Set<String> namespaces, List<Path> rootPaths, Map<PackType, List<Path>> pathsForType) {
+    VanillaPackResources(
+        PackLocationInfo location, BuiltInMetadata metadata, Set<String> namespaces, List<Path> rootPaths, Map<PackType, List<Path>> pathsForType
+    ) {
+        this.location = location;
         this.metadata = metadata;
         this.namespaces = namespaces;
         this.rootPaths = rootPaths;
@@ -51,19 +55,19 @@ public class VanillaPackResources implements PackResources {
     }
 
     public void listRawPaths(PackType packType, ResourceLocation packLocation, Consumer<Path> output) {
-        FileUtil.decomposePath(packLocation.getPath()).get().ifLeft(elements -> {
+        FileUtil.decomposePath(packLocation.getPath()).ifSuccess(elements -> {
             String string = packLocation.getNamespace();
 
             for (Path path : this.pathsForType.get(packType)) {
                 Path path2 = path.resolve(string);
                 output.accept(FileUtil.resolvePath(path2, (List<String>)elements));
             }
-        }).ifRight(result -> LOGGER.error("Invalid path {}: {}", packLocation, result.message()));
+        }).ifError(error -> LOGGER.error("Invalid path {}: {}", packLocation, error.message()));
     }
 
     @Override
     public void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
-        FileUtil.decomposePath(path).get().ifLeft(paths -> {
+        FileUtil.decomposePath(path).ifSuccess(paths -> {
             List<Path> list = this.pathsForType.get(packType);
             int i = list.size();
             if (i == 1) {
@@ -83,7 +87,7 @@ public class VanillaPackResources implements PackResources {
                     map.forEach(resourceOutput);
                 }
             }
-        }).ifRight(result -> LOGGER.error("Invalid path {}: {}", path, result.message()));
+        }).ifError(error -> LOGGER.error("Invalid path {}: {}", path, error.message()));
     }
 
     private static void getResources(PackResources.ResourceOutput resourceOutput, String namespace, Path root, List<String> paths) {
@@ -94,7 +98,7 @@ public class VanillaPackResources implements PackResources {
     @Nullable
     @Override
     public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
-        return FileUtil.decomposePath(location.getPath()).get().map(paths -> {
+        return FileUtil.decomposePath(location.getPath()).mapOrElse(paths -> {
             String string = location.getNamespace();
 
             for (Path path : this.pathsForType.get(packType)) {
@@ -105,8 +109,8 @@ public class VanillaPackResources implements PackResources {
             }
 
             return null;
-        }, result -> {
-            LOGGER.error("Invalid path {}: {}", location, result.message());
+        }, error -> {
+            LOGGER.error("Invalid path {}: {}", location, error.message());
             return null;
         });
     }
@@ -134,13 +138,8 @@ public class VanillaPackResources implements PackResources {
     }
 
     @Override
-    public String packId() {
-        return "vanilla";
-    }
-
-    @Override
-    public boolean isBuiltin() {
-        return true;
+    public PackLocationInfo location() {
+        return this.location;
     }
 
     @Override

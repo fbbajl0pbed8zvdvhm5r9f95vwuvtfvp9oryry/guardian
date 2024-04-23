@@ -122,9 +122,6 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
     }
 
-    /**
-     * @return whether this block needs random ticking.
-     */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
         return state.getValue(HALF) == DoubleBlockHalf.LOWER && !this.isMaxAge(state);

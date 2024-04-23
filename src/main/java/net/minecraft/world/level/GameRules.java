@@ -2,11 +2,13 @@ package net.minecraft.world.level;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicLike;
 import java.util.Comparator;
@@ -22,6 +24,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
@@ -193,6 +196,12 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanValue> RULE_ENDER_PEARLS_VANISH_ON_DEATH = register(
         "enderPearlsVanishOnDeath", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true)
     );
+    public static final GameRules.Key<GameRules.IntegerValue> RULE_SPAWN_CHUNK_RADIUS = register(
+        "spawnChunkRadius", GameRules.Category.MISC, GameRules.IntegerValue.create(2, 0, 32, (minecraftServer, integerValue) -> {
+            ServerLevel serverLevel = minecraftServer.overworld();
+            serverLevel.setDefaultSpawnPos(serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle());
+        })
+    );
     private final Map<GameRules.Key<?>, GameRules.Value<?>> rules;
 
     private static <T extends GameRules.Value<T>> GameRules.Key<T> register(String name, GameRules.Category category, GameRules.Type<T> type) {
@@ -232,7 +241,7 @@ public class GameRules {
     }
 
     private void loadFromTag(DynamicLike<?> dynamic) {
-        this.rules.forEach((key, value) -> dynamic.get(key.id).asString().result().ifPresent(value::deserialize));
+        this.rules.forEach((key, value) -> dynamic.get(key.id).asString().ifSuccess(value::deserialize));
     }
 
     public GameRules copy() {
@@ -339,7 +348,7 @@ public class GameRules {
 
         private final String descriptionId;
 
-        Category(String descriptionId) {
+        Category(final String descriptionId) {
             this.descriptionId = descriptionId;
         }
 
@@ -371,8 +380,19 @@ public class GameRules {
             );
         }
 
+        static GameRules.Type<GameRules.IntegerValue> create(
+            int defaultValue, int min, int max, BiConsumer<MinecraftServer, GameRules.IntegerValue> changeListener
+        ) {
+            return new GameRules.Type<>(
+                () -> IntegerArgumentType.integer(min, max),
+                type -> new GameRules.IntegerValue(type, defaultValue),
+                changeListener,
+                GameRules.GameRuleTypeVisitor::visitInteger
+            );
+        }
+
         static GameRules.Type<GameRules.IntegerValue> create(int defaultValue) {
-            return create(defaultValue, (key, value) -> {});
+            return create(defaultValue, (minecraftServer, integerValue) -> {});
         }
 
         public IntegerValue(GameRules.Type<GameRules.IntegerValue> type, int value) {
@@ -406,9 +426,10 @@ public class GameRules {
 
         public boolean tryDeserialize(String name) {
             try {
-                this.value = Integer.parseInt(name);
-                return true;
-            } catch (NumberFormatException var3) {
+                StringReader stringReader = new StringReader(name);
+                this.value = (Integer)this.type.argument.get().parse(stringReader);
+                return !stringReader.canRead();
+            } catch (CommandSyntaxException var3) {
                 return false;
             }
         }
@@ -482,7 +503,7 @@ public class GameRules {
     }
 
     public static class Type<T extends GameRules.Value<T>> {
-        private final Supplier<ArgumentType<?>> argument;
+        final Supplier<ArgumentType<?>> argument;
         private final Function<GameRules.Type<T>, T> constructor;
         final BiConsumer<MinecraftServer, T> callback;
         private final GameRules.VisitorCaller<T> visitorCaller;

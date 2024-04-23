@@ -1,9 +1,10 @@
 package net.minecraft.world.level.gameevent;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 
 public interface PositionSourceType<T extends PositionSource> {
     /**
@@ -15,27 +16,9 @@ public interface PositionSourceType<T extends PositionSource> {
      */
     PositionSourceType<EntityPositionSource> ENTITY = register("entity", new EntityPositionSource.Type());
 
-    /**
-     * Reads a PositionSource from the byte buffer.
-     * @return The PositionSource that was read.
-     * 
-     * @param byteBuf The byte buffer to read from.
-     */
-    T read(FriendlyByteBuf byteBuf);
+    MapCodec<T> codec();
 
-    /**
-     * Writes a PositionSource to a byte buffer.
-     * 
-     * @param byteBuf The byte buffer to write to.
-     * @param source The PositionSource to write.
-     */
-    void write(FriendlyByteBuf byteBuf, T source);
-
-    /**
-     * Gets a codec that can handle the serialization of PositionSources of this type.
-     * @return A codec that can serialize PositionSources of this type.
-     */
-    Codec<T> codec();
+    StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec();
 
     /**
      * Registers a new PositionSource type with the game registry.
@@ -47,31 +30,6 @@ public interface PositionSourceType<T extends PositionSource> {
      */
     static <S extends PositionSourceType<T>, T extends PositionSource> S register(String id, S type) {
         return Registry.register(BuiltInRegistries.POSITION_SOURCE_TYPE, id, type);
-    }
-
-    /**
-     * Reads a PositionSource from a byte buffer. This will first read the Id of the source type which will then be used to deserialize the source itself.
-     * 
-     * @param byteBuf The buffer to read the PositionSource from.
-     */
-    static PositionSource fromNetwork(FriendlyByteBuf byteBuf) {
-        PositionSourceType<?> positionSourceType = byteBuf.readById(BuiltInRegistries.POSITION_SOURCE_TYPE);
-        if (positionSourceType == null) {
-            throw new IllegalArgumentException("Unknown position source type");
-        } else {
-            return positionSourceType.read(byteBuf);
-        }
-    }
-
-    /**
-     * Writes a PositionSource to a network byte buffer. This will first write the Id of the source type and then write the source itself.
-     * 
-     * @param source The PositionSource to write.
-     * @param byteBuf The byte buffer to write to.
-     */
-    static <T extends PositionSource> void toNetwork(T source, FriendlyByteBuf byteBuf) {
-        byteBuf.writeId(BuiltInRegistries.POSITION_SOURCE_TYPE, source.getType());
-        ((PositionSourceType<T>)source.getType()).write(byteBuf, source);
     }
 }
 

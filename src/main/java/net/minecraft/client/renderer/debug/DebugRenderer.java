@@ -20,7 +20,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
@@ -226,7 +225,7 @@ public class DebugRenderer {
             double g = camera.getPosition().z;
             poseStack.pushPose();
             poseStack.translate((float)(x - d), (float)(y - e) + 0.07F, (float)(z - g));
-            poseStack.mulPoseMatrix(new Matrix4f().rotation(camera.rotation()));
+            poseStack.mulPose(camera.rotation());
             poseStack.scale(-scale, -scale, scale);
             float h = bl ? -font.width(text) / 2.0F : 0.0F;
             h -= f / scale;

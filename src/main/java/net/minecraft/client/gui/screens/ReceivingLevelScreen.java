@@ -1,11 +1,15 @@
 package net.minecraft.client.gui.screens;
 
 import java.util.function.BooleanSupplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
 public class ReceivingLevelScreen extends Screen {
@@ -13,10 +17,14 @@ public class ReceivingLevelScreen extends Screen {
     private static final long CHUNK_LOADING_START_WAIT_LIMIT_MS = 30000L;
     private final long createdAt;
     private final BooleanSupplier levelReceived;
+    private final ReceivingLevelScreen.Reason reason;
+    @Nullable
+    private TextureAtlasSprite cachedNetherPortalSprite;
 
-    public ReceivingLevelScreen(BooleanSupplier levelReceived) {
+    public ReceivingLevelScreen(BooleanSupplier levelReceived, ReceivingLevelScreen.Reason reason) {
         super(GameNarrator.NO_TITLE);
         this.levelReceived = levelReceived;
+        this.reason = reason;
         this.createdAt = System.currentTimeMillis();
     }
 
@@ -46,7 +54,27 @@ public class ReceivingLevelScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(guiGraphics);
+        switch (this.reason) {
+            case NETHER_PORTAL:
+                guiGraphics.blit(0, 0, -90, guiGraphics.guiWidth(), guiGraphics.guiHeight(), this.getNetherPortalSprite());
+                break;
+            case END_PORTAL:
+                guiGraphics.fillRenderType(RenderType.endPortal(), 0, 0, this.width, this.height, 0);
+                break;
+            case OTHER:
+                this.renderPanorama(guiGraphics, partialTick);
+                this.renderBlurredBackground(partialTick);
+                this.renderMenuBackground(guiGraphics);
+        }
+    }
+
+    private TextureAtlasSprite getNetherPortalSprite() {
+        if (this.cachedNetherPortalSprite != null) {
+            return this.cachedNetherPortalSprite;
+        }
+
+        this.cachedNetherPortalSprite = this.minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(Blocks.NETHER_PORTAL.defaultBlockState());
+        return this.cachedNetherPortalSprite;
     }
 
     @Override
@@ -65,6 +93,13 @@ public class ReceivingLevelScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Reason {
+        NETHER_PORTAL,
+        END_PORTAL,
+        OTHER;
     }
 }
 

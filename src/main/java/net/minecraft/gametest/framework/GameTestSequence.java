@@ -37,7 +37,7 @@ public class GameTestSequence {
     public GameTestSequence thenExecuteAfter(int tick, Runnable task) {
         this.events.add(GameTestEvent.create(() -> {
             if (this.parent.getTick() < this.lastTick + tick) {
-                throw new GameTestAssertException("Waiting");
+                throw new GameTestAssertException("Test timed out before sequence completed");
             }
 
             this.executeWithoutFail(task);
@@ -49,7 +49,7 @@ public class GameTestSequence {
         this.events.add(GameTestEvent.create(() -> {
             if (this.parent.getTick() < this.lastTick + tick) {
                 this.executeWithoutFail(task);
-                throw new GameTestAssertException("Waiting");
+                throw new GameTestAssertException("Test timed out before sequence completed");
             }
         }));
         return this;

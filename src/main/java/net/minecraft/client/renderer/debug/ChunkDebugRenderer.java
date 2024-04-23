@@ -87,7 +87,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         final Map<ChunkPos, String> clientData;
         final CompletableFuture<Map<ChunkPos, String>> serverData;
 
-        ChunkData(IntegratedServer integratedServer, double x, double z) {
+        ChunkData(final IntegratedServer integratedServer, final double x, final double z) {
             ClientLevel clientLevel = ChunkDebugRenderer.this.minecraft.level;
             ResourceKey<Level> resourceKey = clientLevel.dimension();
             int i = SectionPos.posToSectionCoord(x);

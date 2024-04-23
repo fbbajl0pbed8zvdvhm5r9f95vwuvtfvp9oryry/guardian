@@ -1,67 +1,42 @@
 package net.minecraft.core.particles;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Locale;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.level.gameevent.BlockPositionSource;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.PositionSource;
-import net.minecraft.world.level.gameevent.PositionSourceType;
-import net.minecraft.world.phys.Vec3;
 
 public class VibrationParticleOption implements ParticleOptions {
-    public static final Codec<VibrationParticleOption> CODEC = RecordCodecBuilder.create(
+    private static final Codec<PositionSource> SAFE_POSITION_SOURCE_CODEC = PositionSource.CODEC
+        .validate(
+            positionSource -> positionSource instanceof EntityPositionSource
+                ? DataResult.error(() -> "Entity position sources are not allowed")
+                : DataResult.success(positionSource)
+        );
+    public static final MapCodec<VibrationParticleOption> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                PositionSource.CODEC.fieldOf("destination").forGetter(vibrationOption -> vibrationOption.destination),
-                Codec.INT.fieldOf("arrival_in_ticks").forGetter(vibrationOption -> vibrationOption.arrivalInTicks)
+                SAFE_POSITION_SOURCE_CODEC.fieldOf("destination").forGetter(VibrationParticleOption::getDestination),
+                Codec.INT.fieldOf("arrival_in_ticks").forGetter(VibrationParticleOption::getArrivalInTicks)
             )
             .apply(instance, VibrationParticleOption::new)
     );
-    public static final ParticleOptions.Deserializer<VibrationParticleOption> DESERIALIZER = new ParticleOptions.Deserializer<VibrationParticleOption>() {
-        public VibrationParticleOption fromCommand(ParticleType<VibrationParticleOption> particleType, StringReader stringReader) throws CommandSyntaxException {
-            stringReader.expect(' ');
-            float f = (float)stringReader.readDouble();
-            stringReader.expect(' ');
-            float g = (float)stringReader.readDouble();
-            stringReader.expect(' ');
-            float h = (float)stringReader.readDouble();
-            stringReader.expect(' ');
-            int i = stringReader.readInt();
-            BlockPos blockPos = BlockPos.containing(f, g, h);
-            return new VibrationParticleOption(new BlockPositionSource(blockPos), i);
-        }
-
-        public VibrationParticleOption fromNetwork(ParticleType<VibrationParticleOption> particleType, FriendlyByteBuf friendlyByteBuf) {
-            PositionSource positionSource = PositionSourceType.fromNetwork(friendlyByteBuf);
-            int i = friendlyByteBuf.readVarInt();
-            return new VibrationParticleOption(positionSource, i);
-        }
-    };
+    public static final StreamCodec<RegistryFriendlyByteBuf, VibrationParticleOption> STREAM_CODEC = StreamCodec.composite(
+        PositionSource.STREAM_CODEC,
+        VibrationParticleOption::getDestination,
+        ByteBufCodecs.VAR_INT,
+        VibrationParticleOption::getArrivalInTicks,
+        VibrationParticleOption::new
+    );
     private final PositionSource destination;
     private final int arrivalInTicks;
 
     public VibrationParticleOption(PositionSource destination, int arrivalInTicks) {
         this.destination = destination;
         this.arrivalInTicks = arrivalInTicks;
-    }
-
-    @Override
-    public void writeToNetwork(FriendlyByteBuf buffer) {
-        PositionSourceType.toNetwork(this.destination, buffer);
-        buffer.writeVarInt(this.arrivalInTicks);
-    }
-
-    @Override
-    public String writeToString() {
-        Vec3 vec3 = this.destination.getPosition(null).get();
-        double d = vec3.x();
-        double e = vec3.y();
-        double f = vec3.z();
-        return String.format(Locale.ROOT, "%s %.2f %.2f %.2f %d", BuiltInRegistries.PARTICLE_TYPE.getKey(this.getType()), d, e, f, this.arrivalInTicks);
     }
 
     @Override

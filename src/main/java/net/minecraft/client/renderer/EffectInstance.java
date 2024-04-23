@@ -30,7 +30,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ChainedJsonException;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
@@ -57,10 +57,10 @@ public class EffectInstance implements Effect, AutoCloseable {
     private final EffectProgram vertexProgram;
     private final EffectProgram fragmentProgram;
 
-    public EffectInstance(ResourceManager resourceManager, String name) throws IOException {
+    public EffectInstance(ResourceProvider resourceProvider, String name) throws IOException {
         ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + ".json");
         this.name = name;
-        Resource resource = resourceManager.getResourceOrThrow(resourceLocation);
+        Resource resource = resourceProvider.getResourceOrThrow(resourceLocation);
 
         try (Reader reader = resource.openAsReader()) {
             JsonObject jsonObject = GsonHelper.parse(reader);
@@ -123,8 +123,8 @@ public class EffectInstance implements Effect, AutoCloseable {
             }
 
             this.blend = parseBlendNode(GsonHelper.getAsJsonObject(jsonObject, "blend", null));
-            this.vertexProgram = getOrCreate(resourceManager, Program.Type.VERTEX, string);
-            this.fragmentProgram = getOrCreate(resourceManager, Program.Type.FRAGMENT, string2);
+            this.vertexProgram = getOrCreate(resourceProvider, Program.Type.VERTEX, string);
+            this.fragmentProgram = getOrCreate(resourceProvider, Program.Type.FRAGMENT, string2);
             this.programId = ProgramManager.createProgram();
             ProgramManager.linkShader(this);
             this.updateLocations();
@@ -143,19 +143,19 @@ public class EffectInstance implements Effect, AutoCloseable {
         this.markDirty();
     }
 
-    public static EffectProgram getOrCreate(ResourceManager resourceManager, Program.Type programType, String name) throws IOException {
-        Program program = programType.getPrograms().get(name);
+    public static EffectProgram getOrCreate(ResourceProvider resourceProvider, Program.Type type, String name) throws IOException {
+        Program program = type.getPrograms().get(name);
         if (program != null && !(program instanceof EffectProgram)) {
             throw new InvalidClassException("Program is not of type EffectProgram");
         }
 
         EffectProgram effectProgram;
         if (program == null) {
-            ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + programType.getExtension());
-            Resource resource = resourceManager.getResourceOrThrow(resourceLocation);
+            ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + type.getExtension());
+            Resource resource = resourceProvider.getResourceOrThrow(resourceLocation);
 
             try (InputStream inputStream = resource.open()) {
-                effectProgram = EffectProgram.compileShader(programType, name, inputStream, resource.sourcePackId());
+                effectProgram = EffectProgram.compileShader(type, name, inputStream, resource.sourcePackId());
             }
         } else {
             effectProgram = (EffectProgram)program;

@@ -3,10 +3,14 @@ package net.minecraft.util;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class ParticleUtils {
@@ -67,6 +71,57 @@ public class ParticleUtils {
         double e = pos.getY() - 0.05;
         double f = pos.getZ() + random.nextDouble();
         level.addParticle(particle, d, e, f, 0.0, 0.0, 0.0);
+    }
+
+    public static void spawnParticleInBlock(LevelAccessor level, BlockPos pos, int count, ParticleOptions particle) {
+        double d = 0.5;
+        BlockState blockState = level.getBlockState(pos);
+        double e = blockState.isAir() ? 1.0 : blockState.getShape(level, pos).max(Direction.Axis.Y);
+        spawnParticles(level, pos, count, 0.5, e, true, particle);
+    }
+
+    public static void spawnParticles(
+        LevelAccessor level, BlockPos pos, int count, double xzSpread, double ySpread, boolean allowInAir, ParticleOptions particle
+    ) {
+        RandomSource randomSource = level.getRandom();
+
+        for (int i = 0; i < count; i++) {
+            double d = randomSource.nextGaussian() * 0.02;
+            double e = randomSource.nextGaussian() * 0.02;
+            double f = randomSource.nextGaussian() * 0.02;
+            double g = 0.5 - xzSpread;
+            double h = pos.getX() + g + randomSource.nextDouble() * xzSpread * 2.0;
+            double j = pos.getY() + randomSource.nextDouble() * ySpread;
+            double k = pos.getZ() + g + randomSource.nextDouble() * xzSpread * 2.0;
+            if (allowInAir || !level.getBlockState(BlockPos.containing(h, j, k).below()).isAir()) {
+                level.addParticle(particle, h, j, k, d, e, f);
+            }
+        }
+    }
+
+    public static void spawnSmashAttackParticles(LevelAccessor level, BlockPos pos, int power) {
+        Vec3 vec3 = pos.getCenter().add(0.0, 0.5, 0.0);
+        BlockParticleOption blockParticleOption = new BlockParticleOption(ParticleTypes.DUST_PILLAR, level.getBlockState(pos));
+
+        for (int i = 0; i < power / 3.0F; i++) {
+            double d = vec3.x + level.getRandom().nextGaussian() / 2.0;
+            double e = vec3.y;
+            double f = vec3.z + level.getRandom().nextGaussian() / 2.0;
+            double g = level.getRandom().nextGaussian() * 0.2F;
+            double h = level.getRandom().nextGaussian() * 0.2F;
+            double j = level.getRandom().nextGaussian() * 0.2F;
+            level.addParticle(blockParticleOption, d, e, f, g, h, j);
+        }
+
+        for (int k = 0; k < power / 1.5F; k++) {
+            double l = vec3.x + 3.5 * Math.cos(k) + level.getRandom().nextGaussian() / 2.0;
+            double m = vec3.y;
+            double n = vec3.z + 3.5 * Math.sin(k) + level.getRandom().nextGaussian() / 2.0;
+            double o = level.getRandom().nextGaussian() * 0.05F;
+            double p = level.getRandom().nextGaussian() * 0.05F;
+            double q = level.getRandom().nextGaussian() * 0.05F;
+            level.addParticle(blockParticleOption, l, m, n, o, p, q);
+        }
     }
 }
 

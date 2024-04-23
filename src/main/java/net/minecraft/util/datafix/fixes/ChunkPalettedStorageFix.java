@@ -559,7 +559,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         private final ChunkPalettedStorageFix.Direction.Axis axis;
         private final ChunkPalettedStorageFix.Direction.AxisDirection axisDirection;
 
-        Direction(ChunkPalettedStorageFix.Direction.AxisDirection axisDirection, ChunkPalettedStorageFix.Direction.Axis axis) {
+        Direction(final ChunkPalettedStorageFix.Direction.AxisDirection axisDirection, final ChunkPalettedStorageFix.Direction.Axis axis) {
             this.axis = axis;
             this.axisDirection = axisDirection;
         }
@@ -584,7 +584,7 @@ public class ChunkPalettedStorageFix extends DataFix {
 
             private final int step;
 
-            AxisDirection(int step) {
+            AxisDirection(final int step) {
                 this.step = step;
             }
 
@@ -718,7 +718,7 @@ public class ChunkPalettedStorageFix extends DataFix {
             this.level = level;
             this.x = level.get("xPos").asInt(0) << 4;
             this.z = level.get("zPos").asInt(0) << 4;
-            level.get("TileEntities").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamic -> {
+            level.get("TileEntities").asStreamOpt().ifSuccess(stream -> stream.forEach(dynamic -> {
                 int ix = dynamic.get("x").asInt(0) - this.x & 15;
                 int j = dynamic.get("y").asInt(0);
                 int k = dynamic.get("z").asInt(0) - this.z & 15;
@@ -728,7 +728,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                 }
             }));
             boolean bl = level.get("convertedFromAlphaFormat").asBoolean(false);
-            level.get("Sections").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamic -> {
+            level.get("Sections").asStreamOpt().ifSuccess(stream -> stream.forEach(dynamic -> {
                 ChunkPalettedStorageFix.Section sectionx = new ChunkPalettedStorageFix.Section((Dynamic<?>)dynamic);
                 this.sides = sectionx.upgrade(this.sides);
                 this.sections[sectionx.y] = sectionx;

@@ -83,10 +83,7 @@ public interface WorldData {
 
     void setGameType(GameType type);
 
-    /**
-     * Returns {@code true} if commands are allowed on this World.
-     */
-    boolean getAllowCommands();
+    boolean isAllowCommands();
 
     Difficulty getDifficulty();
 

@@ -12,6 +12,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -64,6 +65,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     int litDuration;
     int cookingProgress;
     int cookingTotalTime;
+    @Nullable
+    private static volatile Map<Item, Integer> fuelCache;
     protected final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
@@ -111,68 +114,78 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         this.quickCheck = RecipeManager.createCheck(recipeType);
     }
 
+    public static void invalidateCache() {
+        fuelCache = null;
+    }
+
     public static Map<Item, Integer> getFuel() {
-        Map<Item, Integer> map = Maps.newLinkedHashMap();
-        add(map, Items.LAVA_BUCKET, 20000);
-        add(map, Blocks.COAL_BLOCK, 16000);
-        add(map, Items.BLAZE_ROD, 2400);
-        add(map, Items.COAL, 1600);
-        add(map, Items.CHARCOAL, 1600);
-        add(map, ItemTags.LOGS, 300);
-        add(map, ItemTags.BAMBOO_BLOCKS, 300);
-        add(map, ItemTags.PLANKS, 300);
-        add(map, Blocks.BAMBOO_MOSAIC, 300);
-        add(map, ItemTags.WOODEN_STAIRS, 300);
-        add(map, Blocks.BAMBOO_MOSAIC_STAIRS, 300);
-        add(map, ItemTags.WOODEN_SLABS, 150);
-        add(map, Blocks.BAMBOO_MOSAIC_SLAB, 150);
-        add(map, ItemTags.WOODEN_TRAPDOORS, 300);
-        add(map, ItemTags.WOODEN_PRESSURE_PLATES, 300);
-        add(map, ItemTags.WOODEN_FENCES, 300);
-        add(map, ItemTags.FENCE_GATES, 300);
-        add(map, Blocks.NOTE_BLOCK, 300);
-        add(map, Blocks.BOOKSHELF, 300);
-        add(map, Blocks.CHISELED_BOOKSHELF, 300);
-        add(map, Blocks.LECTERN, 300);
-        add(map, Blocks.JUKEBOX, 300);
-        add(map, Blocks.CHEST, 300);
-        add(map, Blocks.TRAPPED_CHEST, 300);
-        add(map, Blocks.CRAFTING_TABLE, 300);
-        add(map, Blocks.DAYLIGHT_DETECTOR, 300);
-        add(map, ItemTags.BANNERS, 300);
-        add(map, Items.BOW, 300);
-        add(map, Items.FISHING_ROD, 300);
-        add(map, Blocks.LADDER, 300);
-        add(map, ItemTags.SIGNS, 200);
-        add(map, ItemTags.HANGING_SIGNS, 800);
-        add(map, Items.WOODEN_SHOVEL, 200);
-        add(map, Items.WOODEN_SWORD, 200);
-        add(map, Items.WOODEN_HOE, 200);
-        add(map, Items.WOODEN_AXE, 200);
-        add(map, Items.WOODEN_PICKAXE, 200);
-        add(map, ItemTags.WOODEN_DOORS, 200);
-        add(map, ItemTags.BOATS, 1200);
-        add(map, ItemTags.WOOL, 100);
-        add(map, ItemTags.WOODEN_BUTTONS, 100);
-        add(map, Items.STICK, 100);
-        add(map, ItemTags.SAPLINGS, 100);
-        add(map, Items.BOWL, 100);
-        add(map, ItemTags.WOOL_CARPETS, 67);
-        add(map, Blocks.DRIED_KELP_BLOCK, 4001);
-        add(map, Items.CROSSBOW, 300);
-        add(map, Blocks.BAMBOO, 50);
-        add(map, Blocks.DEAD_BUSH, 100);
-        add(map, Blocks.SCAFFOLDING, 50);
-        add(map, Blocks.LOOM, 300);
-        add(map, Blocks.BARREL, 300);
-        add(map, Blocks.CARTOGRAPHY_TABLE, 300);
-        add(map, Blocks.FLETCHING_TABLE, 300);
-        add(map, Blocks.SMITHING_TABLE, 300);
-        add(map, Blocks.COMPOSTER, 300);
-        add(map, Blocks.AZALEA, 100);
-        add(map, Blocks.FLOWERING_AZALEA, 100);
-        add(map, Blocks.MANGROVE_ROOTS, 300);
-        return map;
+        Map<Item, Integer> map = fuelCache;
+        if (map != null) {
+            return map;
+        }
+
+        Map<Item, Integer> map2 = Maps.newLinkedHashMap();
+        add(map2, Items.LAVA_BUCKET, 20000);
+        add(map2, Blocks.COAL_BLOCK, 16000);
+        add(map2, Items.BLAZE_ROD, 2400);
+        add(map2, Items.COAL, 1600);
+        add(map2, Items.CHARCOAL, 1600);
+        add(map2, ItemTags.LOGS, 300);
+        add(map2, ItemTags.BAMBOO_BLOCKS, 300);
+        add(map2, ItemTags.PLANKS, 300);
+        add(map2, Blocks.BAMBOO_MOSAIC, 300);
+        add(map2, ItemTags.WOODEN_STAIRS, 300);
+        add(map2, Blocks.BAMBOO_MOSAIC_STAIRS, 300);
+        add(map2, ItemTags.WOODEN_SLABS, 150);
+        add(map2, Blocks.BAMBOO_MOSAIC_SLAB, 150);
+        add(map2, ItemTags.WOODEN_TRAPDOORS, 300);
+        add(map2, ItemTags.WOODEN_PRESSURE_PLATES, 300);
+        add(map2, ItemTags.WOODEN_FENCES, 300);
+        add(map2, ItemTags.FENCE_GATES, 300);
+        add(map2, Blocks.NOTE_BLOCK, 300);
+        add(map2, Blocks.BOOKSHELF, 300);
+        add(map2, Blocks.CHISELED_BOOKSHELF, 300);
+        add(map2, Blocks.LECTERN, 300);
+        add(map2, Blocks.JUKEBOX, 300);
+        add(map2, Blocks.CHEST, 300);
+        add(map2, Blocks.TRAPPED_CHEST, 300);
+        add(map2, Blocks.CRAFTING_TABLE, 300);
+        add(map2, Blocks.DAYLIGHT_DETECTOR, 300);
+        add(map2, ItemTags.BANNERS, 300);
+        add(map2, Items.BOW, 300);
+        add(map2, Items.FISHING_ROD, 300);
+        add(map2, Blocks.LADDER, 300);
+        add(map2, ItemTags.SIGNS, 200);
+        add(map2, ItemTags.HANGING_SIGNS, 800);
+        add(map2, Items.WOODEN_SHOVEL, 200);
+        add(map2, Items.WOODEN_SWORD, 200);
+        add(map2, Items.WOODEN_HOE, 200);
+        add(map2, Items.WOODEN_AXE, 200);
+        add(map2, Items.WOODEN_PICKAXE, 200);
+        add(map2, ItemTags.WOODEN_DOORS, 200);
+        add(map2, ItemTags.BOATS, 1200);
+        add(map2, ItemTags.WOOL, 100);
+        add(map2, ItemTags.WOODEN_BUTTONS, 100);
+        add(map2, Items.STICK, 100);
+        add(map2, ItemTags.SAPLINGS, 100);
+        add(map2, Items.BOWL, 100);
+        add(map2, ItemTags.WOOL_CARPETS, 67);
+        add(map2, Blocks.DRIED_KELP_BLOCK, 4001);
+        add(map2, Items.CROSSBOW, 300);
+        add(map2, Blocks.BAMBOO, 50);
+        add(map2, Blocks.DEAD_BUSH, 100);
+        add(map2, Blocks.SCAFFOLDING, 50);
+        add(map2, Blocks.LOOM, 300);
+        add(map2, Blocks.BARREL, 300);
+        add(map2, Blocks.CARTOGRAPHY_TABLE, 300);
+        add(map2, Blocks.FLETCHING_TABLE, 300);
+        add(map2, Blocks.SMITHING_TABLE, 300);
+        add(map2, Blocks.COMPOSTER, 300);
+        add(map2, Blocks.AZALEA, 100);
+        add(map2, Blocks.FLOWERING_AZALEA, 100);
+        add(map2, Blocks.MANGROVE_ROOTS, 300);
+        fuelCache = map2;
+        return map2;
     }
 
     private static boolean isNeverAFurnaceFuel(Item item) {
@@ -207,10 +220,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, this.items);
+        ContainerHelper.loadAllItems(tag, this.items, registries);
         this.litTime = tag.getShort("BurnTime");
         this.cookingProgress = tag.getShort("CookTime");
         this.cookingTotalTime = tag.getShort("CookTimeTotal");
@@ -223,12 +236,12 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putShort("BurnTime", (short)this.litTime);
         tag.putShort("CookTime", (short)this.cookingProgress);
         tag.putShort("CookTimeTotal", (short)this.cookingTotalTime);
-        ContainerHelper.saveAllItems(tag, this.items);
+        ContainerHelper.saveAllItems(tag, this.items, registries);
         CompoundTag compoundTag = new CompoundTag();
         this.recipesUsed.forEach((id, index) -> compoundTag.putInt(id.toString(), index));
         tag.put("RecipesUsed", compoundTag);
@@ -307,7 +320,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 ItemStack itemStack2 = inventory.get(2);
                 if (itemStack2.isEmpty()) {
                     return true;
-                } else if (!ItemStack.isSameItem(itemStack2, itemStack)) {
+                } else if (!ItemStack.isSameItemSameComponents(itemStack2, itemStack)) {
                     return false;
                 } else {
                     return itemStack2.getCount() < maxStackSize && itemStack2.getCount() < itemStack2.getMaxStackSize()
@@ -327,7 +340,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             ItemStack itemStack3 = inventory.get(2);
             if (itemStack3.isEmpty()) {
                 inventory.set(2, itemStack2.copy());
-            } else if (itemStack3.is(itemStack2.getItem())) {
+            } else if (ItemStack.isSameItemSameComponents(itemStack3, itemStack2)) {
                 itemStack3.grow(1);
             }
 
@@ -393,38 +406,13 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    public boolean isEmpty() {
-        for (ItemStack itemStack : this.items) {
-            if (!itemStack.isEmpty()) {
-                return false;
-            }
-        }
-
-        return true;
+    protected NonNullList<ItemStack> getItems() {
+        return this.items;
     }
 
-    /**
-     * Returns the stack in the given slot.
-     */
     @Override
-    public ItemStack getItem(int index) {
-        return this.items.get(index);
-    }
-
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
-    @Override
-    public ItemStack removeItem(int index, int count) {
-        return ContainerHelper.removeItem(this.items, index, count);
-    }
-
-    /**
-     * Removes a stack from the given slot and returns it.
-     */
-    @Override
-    public ItemStack removeItemNoUpdate(int index) {
-        return ContainerHelper.takeItem(this.items, index);
+    protected void setItems(NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     /**
@@ -433,25 +421,14 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     @Override
     public void setItem(int index, ItemStack stack) {
         ItemStack itemStack = this.items.get(index);
-        boolean bl = !stack.isEmpty() && ItemStack.isSameItemSameTags(itemStack, stack);
+        boolean bl = !stack.isEmpty() && ItemStack.isSameItemSameComponents(itemStack, stack);
         this.items.set(index, stack);
-        if (stack.getCount() > this.getMaxStackSize()) {
-            stack.setCount(this.getMaxStackSize());
-        }
-
+        stack.limitSize(this.getMaxStackSize(stack));
         if (index == 0 && !bl) {
             this.cookingTotalTime = getTotalCookTime(this.level, this);
             this.cookingProgress = 0;
             this.setChanged();
         }
-    }
-
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
-    @Override
-    public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
     }
 
     /**
@@ -469,11 +446,6 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
 
         ItemStack itemStack = this.items.get(1);
         return isFuel(stack) || stack.is(Items.BUCKET) && !itemStack.is(Items.BUCKET);
-    }
-
-    @Override
-    public void clearContent() {
-        this.items.clear();
     }
 
     @Override

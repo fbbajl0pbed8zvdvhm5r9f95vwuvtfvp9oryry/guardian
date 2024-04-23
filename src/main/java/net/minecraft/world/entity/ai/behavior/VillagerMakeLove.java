@@ -18,8 +18,6 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.pathfinder.Path;
 
 public class VillagerMakeLove extends Behavior<Villager> {
-    private static final int INTERACT_DIST_SQR = 5;
-    private static final float SPEED_MODIFIER = 0.5F;
     private long birthTimestamp;
 
     public VillagerMakeLove() {
@@ -42,7 +40,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
 
     protected void start(ServerLevel level, Villager entity, long gameTime) {
         AgeableMob ageableMob = entity.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
-        BehaviorUtils.lockGazeAndWalkToEachOther(entity, ageableMob, 0.5F);
+        BehaviorUtils.lockGazeAndWalkToEachOther(entity, ageableMob, 0.5F, 2);
         level.broadcastEntityEvent(ageableMob, (byte)18);
         level.broadcastEntityEvent(entity, (byte)18);
         int i = 275 + entity.getRandom().nextInt(50);
@@ -52,7 +50,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
     protected void tick(ServerLevel level, Villager owner, long gameTime) {
         Villager villager = (Villager)owner.getBrain().getMemory(MemoryModuleType.BREED_TARGET).get();
         if (!(owner.distanceToSqr(villager) > 5.0)) {
-            BehaviorUtils.lockGazeAndWalkToEachOther(owner, villager, 0.5F);
+            BehaviorUtils.lockGazeAndWalkToEachOther(owner, villager, 0.5F, 2);
             if (gameTime >= this.birthTimestamp) {
                 owner.eatAndDigestFood();
                 villager.eatAndDigestFood();

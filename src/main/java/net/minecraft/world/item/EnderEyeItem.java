@@ -69,6 +69,14 @@ public class EnderEyeItem extends Item {
     }
 
     /**
+     * How long it takes to use or consume an item
+     */
+    @Override
+    public int getUseDuration(ItemStack stack) {
+        return 0;
+    }
+
+    /**
      * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
      */
     @Override
@@ -103,10 +111,7 @@ public class EnderEyeItem extends Item {
                     0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
                 );
                 level.levelEvent(null, 1003, player.blockPosition(), 0);
-                if (!player.getAbilities().instabuild) {
-                    itemStack.shrink(1);
-                }
-
+                itemStack.consume(1, player);
                 player.awardStat(Stats.ITEM_USED.get(this));
                 player.swing(hand, true);
                 return InteractionResultHolder.success(itemStack);

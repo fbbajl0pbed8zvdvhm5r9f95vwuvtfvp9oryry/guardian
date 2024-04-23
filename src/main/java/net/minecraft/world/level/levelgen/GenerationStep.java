@@ -14,7 +14,7 @@ public class GenerationStep {
         public static final Codec<GenerationStep.Carving> CODEC = StringRepresentable.fromEnum(GenerationStep.Carving::values);
         private final String name;
 
-        Carving(String name) {
+        Carving(final String name) {
             this.name = name;
         }
 
@@ -44,7 +44,7 @@ public class GenerationStep {
         public static final Codec<GenerationStep.Decoration> CODEC = StringRepresentable.fromEnum(GenerationStep.Decoration::values);
         private final String name;
 
-        Decoration(String name) {
+        Decoration(final String name) {
             this.name = name;
         }
 

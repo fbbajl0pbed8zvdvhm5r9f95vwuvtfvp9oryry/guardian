@@ -76,7 +76,7 @@ public class ConcretePowderBlock extends FallingBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return touchesLiquid(level, currentPos)
             ? this.concrete.defaultBlockState()
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);

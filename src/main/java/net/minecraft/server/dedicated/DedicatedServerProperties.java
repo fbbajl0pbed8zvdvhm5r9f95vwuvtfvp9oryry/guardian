@@ -87,6 +87,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean broadcastConsoleToOps = this.get("broadcast-console-to-ops", true);
     public final int maxWorldSize = this.get("max-world-size", property -> Mth.clamp(property, 1, 29999984), 29999984);
     public final boolean syncChunkWrites = this.get("sync-chunk-writes", true);
+    public final String regionFileComression = this.get("region-file-compression", "deflate");
     public final boolean enableJmxMonitoring = this.get("enable-jmx-monitoring", false);
     public final boolean enableStatus = this.get("enable-status", true);
     public final boolean hideOnlinePlayers = this.get("hide-online-players", false);
@@ -100,6 +101,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean logIPs = this.get("log-ips", true);
     private final DedicatedServerProperties.WorldDimensionData worldDimensionData;
     public final WorldOptions worldOptions;
+    public boolean acceptsTransfers = this.get("accepts-transfers", false);
 
     public DedicatedServerProperties(Properties properties) {
         super(properties);
@@ -137,7 +139,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     private static Component parseResourcePackPrompt(String json) {
         if (!Strings.isNullOrEmpty(json)) {
             try {
-                return Component.Serializer.fromJson(json);
+                return Component.Serializer.fromJson(json, RegistryAccess.EMPTY);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to parse resource pack prompt '{}'", json, exception);
             }
@@ -221,7 +223,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
                 });
             WorldDimensions worldDimensions = holder.value().createWorldDimensions();
             if (holder.is(WorldPresets.FLAT)) {
-                RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
+                RegistryOps<JsonElement> registryOps = registryAccess.createSerializationContext(JsonOps.INSTANCE);
                 Optional<FlatLevelGeneratorSettings> optional = FlatLevelGeneratorSettings.CODEC
                     .parse(new Dynamic<>(registryOps, this.generatorSettings()))
                     .resultOrPartial(DedicatedServerProperties.LOGGER::error);

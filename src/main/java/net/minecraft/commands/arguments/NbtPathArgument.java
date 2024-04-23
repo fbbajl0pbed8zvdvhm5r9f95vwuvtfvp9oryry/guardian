@@ -7,6 +7,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.ArrayList;
@@ -552,6 +554,18 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         private final String original;
         private final Object2IntMap<NbtPathArgument.Node> nodeToOriginalPosition;
         private final NbtPathArgument.Node[] nodes;
+        public static final Codec<NbtPathArgument.NbtPath> CODEC = Codec.STRING.comapFlatMap(string -> {
+            try {
+                NbtPathArgument.NbtPath nbtPath = new NbtPathArgument().parse(new StringReader(string));
+                return DataResult.success(nbtPath);
+            } catch (CommandSyntaxException commandSyntaxException) {
+                return DataResult.error(() -> "Failed to parse path " + string + ": " + commandSyntaxException.getMessage());
+            }
+        }, NbtPathArgument.NbtPath::asString);
+
+        public static NbtPathArgument.NbtPath of(String path) throws CommandSyntaxException {
+            return new NbtPathArgument().parse(new StringReader(path));
+        }
 
         public NbtPath(String original, NbtPathArgument.Node[] nodes, Object2IntMap<NbtPathArgument.Node> nodeToOriginPosition) {
             this.original = original;
@@ -607,7 +621,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         }
 
         private static int apply(List<Tag> tags, Function<Tag, Integer> function) {
-            return tags.stream().map(function).reduce(0, (a, b) -> a + b);
+            return tags.stream().map(function).reduce(0, (integer, integer2) -> integer + integer2);
         }
 
         public static boolean isTooDeep(Tag tag, int currentDepth) {
@@ -646,7 +660,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
             NbtPathArgument.Node node = this.nodes[this.nodes.length - 1];
             MutableBoolean mutableBoolean = new MutableBoolean(false);
-            return apply(list, listElementTag -> node.setTag(listElementTag, () -> {
+            return apply(list, tag2x -> node.setTag(tag2x, () -> {
                 if (mutableBoolean.isFalse()) {
                     mutableBoolean.setTrue();
                     return tag2;

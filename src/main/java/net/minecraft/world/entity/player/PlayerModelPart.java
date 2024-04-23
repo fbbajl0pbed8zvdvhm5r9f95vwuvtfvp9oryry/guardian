@@ -16,7 +16,7 @@ public enum PlayerModelPart {
     private final String id;
     private final Component name;
 
-    PlayerModelPart(int bit, String id) {
+    PlayerModelPart(final int bit, final String id) {
         this.bit = bit;
         this.mask = 1 << bit;
         this.id = id;

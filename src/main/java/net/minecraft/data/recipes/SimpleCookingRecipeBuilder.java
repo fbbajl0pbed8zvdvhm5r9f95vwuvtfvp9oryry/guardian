@@ -9,6 +9,7 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -118,7 +119,7 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     }
 
     private static CookingBookCategory determineSmeltingRecipeCategory(ItemLike result) {
-        if (result.asItem().isEdible()) {
+        if (result.asItem().components().has(DataComponents.FOOD)) {
             return CookingBookCategory.FOOD;
         } else {
             return result.asItem() instanceof BlockItem ? CookingBookCategory.BLOCKS : CookingBookCategory.MISC;

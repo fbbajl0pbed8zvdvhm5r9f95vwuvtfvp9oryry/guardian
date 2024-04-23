@@ -12,7 +12,7 @@ public enum PackCompatibility {
     private final Component description;
     private final Component confirmation;
 
-    PackCompatibility(String type) {
+    PackCompatibility(final String type) {
         this.description = Component.translatable("pack.incompatible." + type).withStyle(ChatFormatting.GRAY);
         this.confirmation = Component.translatable("pack.incompatible.confirm." + type);
     }

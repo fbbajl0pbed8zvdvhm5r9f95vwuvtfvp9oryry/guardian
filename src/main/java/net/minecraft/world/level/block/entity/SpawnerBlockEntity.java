@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -36,14 +37,14 @@ public class SpawnerBlockEntity extends BlockEntity implements Spawner {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.spawner.load(this.level, this.worldPosition, tag);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         this.spawner.save(tag);
     }
 
@@ -60,8 +61,8 @@ public class SpawnerBlockEntity extends BlockEntity implements Spawner {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag compoundTag = this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag compoundTag = this.saveCustomOnly(registries);
         compoundTag.remove("SpawnPotentials");
         return compoundTag;
     }

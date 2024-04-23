@@ -204,6 +204,14 @@ public class DamageSources {
         return this.source(DamageTypes.MOB_PROJECTILE, projectile, thrower);
     }
 
+    public DamageSource spit(Entity spit, @Nullable LivingEntity thrower) {
+        return this.source(DamageTypes.SPIT, spit, thrower);
+    }
+
+    public DamageSource windCharge(Entity windCharge, @Nullable LivingEntity thrower) {
+        return this.source(DamageTypes.WIND_CHARGE, windCharge, thrower);
+    }
+
     public DamageSource fireworks(FireworkRocketEntity firework, @Nullable Entity shooter) {
         return this.source(DamageTypes.FIREWORKS, firework, shooter);
     }

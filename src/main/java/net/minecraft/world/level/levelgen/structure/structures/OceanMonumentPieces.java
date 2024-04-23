@@ -1538,7 +1538,7 @@ public class OceanMonumentPieces {
                 if (elderGuardian != null) {
                     elderGuardian.heal(elderGuardian.getMaxHealth());
                     elderGuardian.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
-                    elderGuardian.finalizeSpawn(level, level.getCurrentDifficultyAt(elderGuardian.blockPosition()), MobSpawnType.STRUCTURE, null, null);
+                    elderGuardian.finalizeSpawn(level, level.getCurrentDifficultyAt(elderGuardian.blockPosition()), MobSpawnType.STRUCTURE, null);
                     level.addFreshEntityWithPassengers(elderGuardian);
                 }
             }

@@ -115,5 +115,9 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         consumer.vertex(matrix, u - k, v + j, w + l).color(r, s, t, 1.0F).uv2(p).endVertex();
         consumer.vertex(matrix, u + k, v + i - j, w - l).color(r, s, t, 1.0F).uv2(p).endVertex();
     }
+
+    protected float getShadowRadius(T entity) {
+        return super.getShadowRadius(entity) * entity.getAgeScale();
+    }
 }
 

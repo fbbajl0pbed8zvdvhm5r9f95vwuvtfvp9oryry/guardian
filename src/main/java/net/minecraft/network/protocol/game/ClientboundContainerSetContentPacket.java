@@ -2,11 +2,16 @@ package net.minecraft.network.protocol.game;
 
 import java.util.List;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.item.ItemStack;
 
 public class ClientboundContainerSetContentPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundContainerSetContentPacket> STREAM_CODEC = Packet.codec(
+        ClientboundContainerSetContentPacket::write, ClientboundContainerSetContentPacket::new
+    );
     private final int containerId;
     private final int stateId;
     private final List<ItemStack> items;
@@ -24,22 +29,23 @@ public class ClientboundContainerSetContentPacket implements Packet<ClientGamePa
         this.carriedItem = carriedItem.copy();
     }
 
-    public ClientboundContainerSetContentPacket(FriendlyByteBuf buffer) {
+    private ClientboundContainerSetContentPacket(RegistryFriendlyByteBuf buffer) {
         this.containerId = buffer.readUnsignedByte();
         this.stateId = buffer.readVarInt();
-        this.items = buffer.readCollection(NonNullList::createWithCapacity, FriendlyByteBuf::readItem);
-        this.carriedItem = buffer.readItem();
+        this.items = ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(buffer);
+        this.carriedItem = ItemStack.OPTIONAL_STREAM_CODEC.decode(buffer);
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
         buffer.writeVarInt(this.stateId);
-        buffer.writeCollection(this.items, FriendlyByteBuf::writeItem);
-        buffer.writeItem(this.carriedItem);
+        ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(buffer, this.items);
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(buffer, this.carriedItem);
+    }
+
+    @Override
+    public PacketType<ClientboundContainerSetContentPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_CONTAINER_SET_CONTENT;
     }
 
     /**

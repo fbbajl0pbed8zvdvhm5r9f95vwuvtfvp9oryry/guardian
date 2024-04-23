@@ -21,14 +21,13 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 
 public abstract class Animal extends AgeableMob {
     protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
@@ -38,8 +37,8 @@ public abstract class Animal extends AgeableMob {
 
     protected Animal(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
-        this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 16.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
     }
 
     @Override
@@ -73,16 +72,12 @@ public abstract class Animal extends AgeableMob {
     }
 
     /**
-     * Called when the entity is attacked.
+     * Deals damage to the entity. This will take the armor of the entity into consideration before damaging the health bar.
      */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        }
-
-        this.inLove = 0;
-        return super.hurt(source, amount);
+    protected void actuallyHurt(DamageSource damageSource, float damageAmount) {
+        this.resetLove();
+        super.actuallyHurt(damageSource, damageAmount);
     }
 
     @Override
@@ -141,9 +136,7 @@ public abstract class Animal extends AgeableMob {
     /**
      * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
      */
-    public boolean isFood(ItemStack stack) {
-        return stack.is(Items.WHEAT);
-    }
+    public abstract boolean isFood(ItemStack stack);
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -171,9 +164,7 @@ public abstract class Animal extends AgeableMob {
     }
 
     protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        stack.consume(1, player);
     }
 
     public boolean canFallInLove() {

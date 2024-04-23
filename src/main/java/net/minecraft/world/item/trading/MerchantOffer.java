@@ -1,109 +1,130 @@
 package net.minecraft.world.item.trading;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public class MerchantOffer {
+    public static final Codec<MerchantOffer> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ItemCost.CODEC.fieldOf("buy").forGetter(merchantOffer -> merchantOffer.baseCostA),
+                ItemCost.CODEC.lenientOptionalFieldOf("buyB").forGetter(merchantOffer -> merchantOffer.costB),
+                ItemStack.CODEC.fieldOf("sell").forGetter(merchantOffer -> merchantOffer.result),
+                Codec.INT.lenientOptionalFieldOf("uses", 0).forGetter(merchantOffer -> merchantOffer.uses),
+                Codec.INT.lenientOptionalFieldOf("maxUses", 4).forGetter(merchantOffer -> merchantOffer.maxUses),
+                Codec.BOOL.lenientOptionalFieldOf("rewardExp", true).forGetter(merchantOffer -> merchantOffer.rewardExp),
+                Codec.INT.lenientOptionalFieldOf("specialPrice", 0).forGetter(merchantOffer -> merchantOffer.specialPriceDiff),
+                Codec.INT.lenientOptionalFieldOf("demand", 0).forGetter(merchantOffer -> merchantOffer.demand),
+                Codec.FLOAT.lenientOptionalFieldOf("priceMultiplier", 0.0F).forGetter(merchantOffer -> merchantOffer.priceMultiplier),
+                Codec.INT.lenientOptionalFieldOf("xp", 1).forGetter(merchantOffer -> merchantOffer.xp)
+            )
+            .apply(instance, MerchantOffer::new)
+    );
+    public static final StreamCodec<RegistryFriendlyByteBuf, MerchantOffer> STREAM_CODEC = StreamCodec.of(
+        MerchantOffer::writeToStream, MerchantOffer::createFromStream
+    );
     /**
      * The first input for this offer.
      */
-    private final ItemStack baseCostA;
+    private final ItemCost baseCostA;
     /**
      * The second input for this offer.
      */
-    private final ItemStack costB;
+    private final Optional<ItemCost> costB;
     /**
      * The output of this offer.
      */
     private final ItemStack result;
     private int uses;
     private final int maxUses;
-    private boolean rewardExp = true;
+    private final boolean rewardExp;
     private int specialPriceDiff;
     private int demand;
-    private float priceMultiplier;
-    private int xp = 1;
+    private final float priceMultiplier;
+    private final int xp;
 
-    public MerchantOffer(CompoundTag compoundTag) {
-        this.baseCostA = ItemStack.of(compoundTag.getCompound("buy"));
-        this.costB = ItemStack.of(compoundTag.getCompound("buyB"));
-        this.result = ItemStack.of(compoundTag.getCompound("sell"));
-        this.uses = compoundTag.getInt("uses");
-        if (compoundTag.contains("maxUses", 99)) {
-            this.maxUses = compoundTag.getInt("maxUses");
-        } else {
-            this.maxUses = 4;
-        }
-
-        if (compoundTag.contains("rewardExp", 1)) {
-            this.rewardExp = compoundTag.getBoolean("rewardExp");
-        }
-
-        if (compoundTag.contains("xp", 3)) {
-            this.xp = compoundTag.getInt("xp");
-        }
-
-        if (compoundTag.contains("priceMultiplier", 5)) {
-            this.priceMultiplier = compoundTag.getFloat("priceMultiplier");
-        }
-
-        this.specialPriceDiff = compoundTag.getInt("specialPrice");
-        this.demand = compoundTag.getInt("demand");
-    }
-
-    public MerchantOffer(ItemStack baseCostA, ItemStack result, int maxUses, int xp, float priceMultiplier) {
-        this(baseCostA, ItemStack.EMPTY, result, maxUses, xp, priceMultiplier);
-    }
-
-    public MerchantOffer(ItemStack baseCostA, ItemStack costB, ItemStack result, int maxUses, int xp, float priceMultiplier) {
-        this(baseCostA, costB, result, 0, maxUses, xp, priceMultiplier);
-    }
-
-    public MerchantOffer(ItemStack baseCostA, ItemStack costB, ItemStack result, int uses, int maxUses, int xp, float priceMultiplier) {
-        this(baseCostA, costB, result, uses, maxUses, xp, priceMultiplier, 0);
-    }
-
-    public MerchantOffer(ItemStack baseCostA, ItemStack costB, ItemStack result, int uses, int maxUses, int xp, float priceMultiplier, int demand) {
+    private MerchantOffer(
+        ItemCost baseCostA,
+        Optional<ItemCost> costB,
+        ItemStack result,
+        int uses,
+        int maxUses,
+        boolean rewardExp,
+        int specialPriceDiff,
+        int demand,
+        float priceMultiplier,
+        int xp
+    ) {
         this.baseCostA = baseCostA;
         this.costB = costB;
         this.result = result;
         this.uses = uses;
         this.maxUses = maxUses;
-        this.xp = xp;
-        this.priceMultiplier = priceMultiplier;
+        this.rewardExp = rewardExp;
+        this.specialPriceDiff = specialPriceDiff;
         this.demand = demand;
+        this.priceMultiplier = priceMultiplier;
+        this.xp = xp;
+    }
+
+    public MerchantOffer(ItemCost baseCostA, ItemStack result, int maxUses, int xp, float priceMultiplier) {
+        this(baseCostA, Optional.empty(), result, maxUses, xp, priceMultiplier);
+    }
+
+    public MerchantOffer(ItemCost baseCostA, Optional<ItemCost> costB, ItemStack result, int maxUses, int xp, float priceMultiplier) {
+        this(baseCostA, costB, result, 0, maxUses, xp, priceMultiplier);
+    }
+
+    public MerchantOffer(ItemCost baseCostA, Optional<ItemCost> costB, ItemStack result, int uses, int maxUses, int xp, float priceMultiplier) {
+        this(baseCostA, costB, result, uses, maxUses, xp, priceMultiplier, 0);
+    }
+
+    public MerchantOffer(ItemCost baseCostA, Optional<ItemCost> costB, ItemStack result, int uses, int maxUses, int xp, float priceMultiplier, int demand) {
+        this(baseCostA, costB, result, uses, maxUses, true, 0, demand, priceMultiplier, xp);
     }
 
     private MerchantOffer(MerchantOffer other) {
-        this.baseCostA = other.baseCostA.copy();
-        this.costB = other.costB.copy();
-        this.result = other.result.copy();
-        this.uses = other.uses;
-        this.maxUses = other.maxUses;
-        this.rewardExp = other.rewardExp;
-        this.specialPriceDiff = other.specialPriceDiff;
-        this.demand = other.demand;
-        this.priceMultiplier = other.priceMultiplier;
-        this.xp = other.xp;
+        this(
+            other.baseCostA,
+            other.costB,
+            other.result.copy(),
+            other.uses,
+            other.maxUses,
+            other.rewardExp,
+            other.specialPriceDiff,
+            other.demand,
+            other.priceMultiplier,
+            other.xp
+        );
     }
 
     public ItemStack getBaseCostA() {
-        return this.baseCostA;
+        return this.baseCostA.itemStack();
     }
 
     public ItemStack getCostA() {
-        if (this.baseCostA.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
+        return this.baseCostA.itemStack().copyWithCount(this.getModifiedCostCount(this.baseCostA));
+    }
 
-        int i = this.baseCostA.getCount();
+    private int getModifiedCostCount(ItemCost itemCost) {
+        int i = itemCost.count();
         int j = Math.max(0, Mth.floor(i * this.demand * this.priceMultiplier));
-        return this.baseCostA.copyWithCount(Mth.clamp(i + j + this.specialPriceDiff, 1, this.baseCostA.getItem().getMaxStackSize()));
+        return Mth.clamp(i + j + this.specialPriceDiff, 1, itemCost.itemStack().getMaxStackSize());
     }
 
     public ItemStack getCostB() {
+        return this.costB.map(ItemCost::itemStack).orElse(ItemStack.EMPTY);
+    }
+
+    public ItemCost getItemCostA() {
+        return this.baseCostA;
+    }
+
+    public Optional<ItemCost> getItemCostB() {
         return this.costB;
     }
 
@@ -182,39 +203,14 @@ public class MerchantOffer {
         return this.rewardExp;
     }
 
-    public CompoundTag createTag() {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.put("buy", this.baseCostA.save(new CompoundTag()));
-        compoundTag.put("sell", this.result.save(new CompoundTag()));
-        compoundTag.put("buyB", this.costB.save(new CompoundTag()));
-        compoundTag.putInt("uses", this.uses);
-        compoundTag.putInt("maxUses", this.maxUses);
-        compoundTag.putBoolean("rewardExp", this.rewardExp);
-        compoundTag.putInt("xp", this.xp);
-        compoundTag.putFloat("priceMultiplier", this.priceMultiplier);
-        compoundTag.putInt("specialPrice", this.specialPriceDiff);
-        compoundTag.putInt("demand", this.demand);
-        return compoundTag;
-    }
-
     public boolean satisfiedBy(ItemStack playerOfferA, ItemStack playerOfferB) {
-        return this.isRequiredItem(playerOfferA, this.getCostA())
-            && playerOfferA.getCount() >= this.getCostA().getCount()
-            && this.isRequiredItem(playerOfferB, this.costB)
-            && playerOfferB.getCount() >= this.costB.getCount();
-    }
-
-    private boolean isRequiredItem(ItemStack offer, ItemStack cost) {
-        if (cost.isEmpty() && offer.isEmpty()) {
-            return true;
+        if (!this.baseCostA.test(playerOfferA) || playerOfferA.getCount() < this.getModifiedCostCount(this.baseCostA)) {
+            return false;
+        } else {
+            return !this.costB.isPresent()
+                ? playerOfferB.isEmpty()
+                : this.costB.get().test(playerOfferB) && playerOfferB.getCount() >= this.costB.get().count();
         }
-
-        ItemStack itemStack = offer.copy();
-        if (itemStack.getItem().canBeDepleted()) {
-            itemStack.setDamageValue(itemStack.getDamageValue());
-        }
-
-        return ItemStack.isSameItem(itemStack, cost) && (!cost.hasTag() || itemStack.hasTag() && NbtUtils.compareNbt(cost.getTag(), itemStack.getTag(), false));
     }
 
     public boolean take(ItemStack playerOfferA, ItemStack playerOfferB) {
@@ -232,6 +228,39 @@ public class MerchantOffer {
 
     public MerchantOffer copy() {
         return new MerchantOffer(this);
+    }
+
+    private static void writeToStream(RegistryFriendlyByteBuf buffer, MerchantOffer offer) {
+        ItemCost.STREAM_CODEC.encode(buffer, offer.getItemCostA());
+        ItemStack.STREAM_CODEC.encode(buffer, offer.getResult());
+        ItemCost.OPTIONAL_STREAM_CODEC.encode(buffer, offer.getItemCostB());
+        buffer.writeBoolean(offer.isOutOfStock());
+        buffer.writeInt(offer.getUses());
+        buffer.writeInt(offer.getMaxUses());
+        buffer.writeInt(offer.getXp());
+        buffer.writeInt(offer.getSpecialPriceDiff());
+        buffer.writeFloat(offer.getPriceMultiplier());
+        buffer.writeInt(offer.getDemand());
+    }
+
+    public static MerchantOffer createFromStream(RegistryFriendlyByteBuf buffer) {
+        ItemCost itemCost = ItemCost.STREAM_CODEC.decode(buffer);
+        ItemStack itemStack = ItemStack.STREAM_CODEC.decode(buffer);
+        Optional<ItemCost> optional = ItemCost.OPTIONAL_STREAM_CODEC.decode(buffer);
+        boolean bl = buffer.readBoolean();
+        int i = buffer.readInt();
+        int j = buffer.readInt();
+        int k = buffer.readInt();
+        int l = buffer.readInt();
+        float f = buffer.readFloat();
+        int m = buffer.readInt();
+        MerchantOffer merchantOffer = new MerchantOffer(itemCost, optional, itemStack, i, j, k, f, m);
+        if (bl) {
+            merchantOffer.setToOutOfStock();
+        }
+
+        merchantOffer.setSpecialPriceDiff(l);
+        return merchantOffer;
     }
 }
 

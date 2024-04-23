@@ -1,8 +1,9 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.LootTableSubProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -10,18 +11,21 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
 import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemDamageFunction;
+import net.minecraft.world.level.storage.loot.functions.SetOminousBottleAmplifierFunction;
 import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
-        output.accept(
+    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -30,7 +34,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 8.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_WATER_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -39,7 +43,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.WATER_BUCKET).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CHAMBER_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -94,7 +98,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_POT,
             LootTable.lootTable()
                 .withPool(
@@ -127,7 +131,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_SUPPLY,
             LootTable.lootTable()
                 .withPool(
@@ -176,7 +180,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.MILK_BUCKET).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_ENTRANCE,
             LootTable.lootTable()
                 .withPool(
@@ -189,7 +193,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(UniformGenerator.between(5.0F, 10.0F))).setWeight(10))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION,
             LootTable.lootTable()
                 .withPool(
@@ -221,7 +225,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.IRON_BLOCK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))).setWeight(20))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION_BARREL,
             LootTable.lootTable()
                 .withPool(
@@ -272,7 +276,7 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR,
             LootTable.lootTable()
                 .withPool(
@@ -312,86 +316,53 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.TUFF).apply(SetItemCountFunction.setCount(UniformGenerator.between(8.0F, 20.0F))).setWeight(3))
                 )
         );
-        output.accept(
-            BuiltInLootTables.TRIAL_CHAMBERS_REWARD,
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool()
-                        .setRolls(UniformGenerator.between(2.0F, 6.0F))
-                        .add(LootItem.lootTableItem(Items.EMERALD).setWeight(8).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))))
-                        .add(LootItem.lootTableItem(Items.IRON_HORSE_ARMOR).setWeight(8))
-                        .add(LootItem.lootTableItem(Items.SHIELD).setWeight(6).apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.15F, 0.8F))))
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.EMERALD).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))
+                        .add(LootItem.lootTableItem(Items.SHIELD).setWeight(3).apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.5F, 1.0F))))
                         .add(
-                            LootItem.lootTableItem(Items.IRON_BOOTS)
-                                .setWeight(6)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
-                        )
-                        .add(
-                            LootItem.lootTableItem(Items.IRON_CHESTPLATE)
-                                .setWeight(6)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
-                        )
-                        .add(
-                            LootItem.lootTableItem(Items.IRON_LEGGINGS)
-                                .setWeight(6)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
-                        )
-                        .add(
-                            LootItem.lootTableItem(Items.IRON_HELMET)
-                                .setWeight(6)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
-                        )
-                        .add(
-                            LootItem.lootTableItem(Items.IRON_AXE)
-                                .setWeight(6)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
-                        )
-                        .add(
-                            LootItem.lootTableItem(Items.IRON_PICKAXE)
-                                .setWeight(6)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
-                        )
-                        .add(
-                            LootItem.lootTableItem(Items.IRON_SHOVEL)
-                                .setWeight(6)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
-                        )
-                        .add(LootItem.lootTableItem(Items.SADDLE).setWeight(6))
-                        .add(LootItem.lootTableItem(Items.GOLDEN_HORSE_ARMOR).setWeight(6))
-                        .add(
-                            LootItem.lootTableItem(Items.DIAMOND_AXE)
+                            LootItem.lootTableItem(Items.BOW)
                                 .setWeight(3)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(5.0F, 15.0F)).allowTreasure())
                         )
                         .add(
                             LootItem.lootTableItem(Items.CROSSBOW)
-                                .setWeight(3)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
+                                .setWeight(2)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(5.0F, 20.0F)).allowTreasure())
                         )
                         .add(
-                            LootItem.lootTableItem(Items.DIAMOND_CHESTPLATE)
-                                .setWeight(3)
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
+                            LootItem.lootTableItem(Items.IRON_AXE)
+                                .setWeight(2)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(0.0F, 10.0F)).allowTreasure())
                         )
-                        .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR).setWeight(3))
-                        .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(3))
+                        .add(
+                            LootItem.lootTableItem(Items.IRON_CHESTPLATE)
+                                .setWeight(2)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(0.0F, 10.0F)).allowTreasure())
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.GOLDEN_CARROT).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
+                        )
                         .add(
                             LootItem.lootTableItem(Items.BOOK)
-                                .setWeight(12)
+                                .setWeight(2)
                                 .apply(
                                     new EnchantRandomlyFunction.Builder()
                                         .withEnchantment(Enchantments.SHARPNESS)
                                         .withEnchantment(Enchantments.BANE_OF_ARTHROPODS)
-                                        .withEnchantment(Enchantments.BLOCK_EFFICIENCY)
-                                        .withEnchantment(Enchantments.BLOCK_FORTUNE)
+                                        .withEnchantment(Enchantments.EFFICIENCY)
+                                        .withEnchantment(Enchantments.FORTUNE)
                                         .withEnchantment(Enchantments.SILK_TOUCH)
-                                        .withEnchantment(Enchantments.FALL_PROTECTION)
+                                        .withEnchantment(Enchantments.FEATHER_FALLING)
                                 )
                         )
-                        .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                         .add(
                             LootItem.lootTableItem(Items.BOOK)
-                                .setWeight(5)
+                                .setWeight(2)
                                 .apply(
                                     new EnchantRandomlyFunction.Builder()
                                         .withEnchantment(Enchantments.RIPTIDE)
@@ -401,27 +372,224 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                                         .withEnchantment(Enchantments.MENDING)
                                 )
                         )
+                        .add(
+                            LootItem.lootTableItem(Items.DIAMOND_CHESTPLATE)
+                                .setWeight(1)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(5.0F, 15.0F)).allowTreasure())
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.DIAMOND_AXE)
+                                .setWeight(1)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(5.0F, 15.0F)).allowTreasure())
+                        )
                 )
         );
-        output.accept(
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.ARROW).setWeight(4).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 8.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.TIPPED_ARROW)
+                                .setWeight(4)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 8.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.POISON))
+                        )
+                        .add(LootItem.lootTableItem(Items.EMERALD).setWeight(4).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))
+                        .add(LootItem.lootTableItem(Items.WIND_CHARGE).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                        .add(LootItem.lootTableItem(Items.IRON_INGOT).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
+                        .add(LootItem.lootTableItem(Items.HONEY_BOTTLE).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.OMINOUS_BOTTLE)
+                                .setWeight(2)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetOminousBottleAmplifierFunction.setAmplifier(UniformGenerator.between(0.0F, 1.0F)))
+                        )
+                        .add(LootItem.lootTableItem(Items.WIND_CHARGE).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 12.0F))))
+                        .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD_UNIQUE,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(6))
+                        .add(LootItem.lootTableItem(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(3))
+                        .add(LootItem.lootTableItem(Items.GUSTER_BANNER_PATTERN).setWeight(2))
+                        .add(LootItem.lootTableItem(Items.TRIDENT).setWeight(1))
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE).setWeight(8))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON).setWeight(2))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(UniformGenerator.between(1.0F, 3.0F))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(LootItemRandomChanceCondition.randomChance(0.25F))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_UNIQUE))
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.EMERALD_BLOCK).setWeight(6))
+                        .add(LootItem.lootTableItem(Items.IRON_BLOCK).setWeight(4))
+                        .add(
+                            LootItem.lootTableItem(Items.CROSSBOW)
+                                .setWeight(4)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(5.0F, 20.0F)).allowTreasure())
+                        )
+                        .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(4))
+                        .add(
+                            LootItem.lootTableItem(Items.DIAMOND_AXE)
+                                .setWeight(3)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.DIAMOND_CHESTPLATE)
+                                .setWeight(3)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(UniformGenerator.between(10.0F, 20.0F)).allowTreasure())
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.BOOK)
+                                .setWeight(2)
+                                .apply(
+                                    new EnchantRandomlyFunction.Builder()
+                                        .withEnchantment(Enchantments.KNOCKBACK)
+                                        .withEnchantment(Enchantments.PUNCH)
+                                        .withEnchantment(Enchantments.SMITE)
+                                        .withEnchantment(Enchantments.LOOTING)
+                                        .withEnchantment(Enchantments.MULTISHOT)
+                                )
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.BOOK)
+                                .setWeight(2)
+                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(Enchantments.BREACH).withEnchantment(Enchantments.DENSITY))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.BOOK)
+                                .setWeight(1)
+                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(Enchantments.WIND_BURST))
+                        )
+                        .add(LootItem.lootTableItem(Items.DIAMOND_BLOCK).setWeight(1))
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.EMERALD).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 10.0F))))
+                        .add(LootItem.lootTableItem(Items.WIND_CHARGE).setWeight(4).apply(SetItemCountFunction.setCount(UniformGenerator.between(8.0F, 12.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.TIPPED_ARROW)
+                                .setWeight(3)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 12.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.STRONG_SLOWNESS))
+                        )
+                        .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.OMINOUS_BOTTLE)
+                                .setWeight(1)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetOminousBottleAmplifierFunction.setAmplifier(UniformGenerator.between(2.0F, 4.0F)))
+                        )
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_UNIQUE,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(3))
+                        .add(LootItem.lootTableItem(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(3))
+                        .add(LootItem.lootTableItem(Items.FLOW_BANNER_PATTERN).setWeight(2))
+                        .add(LootItem.lootTableItem(Items.HEAVY_CORE).setWeight(1))
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE).setWeight(8))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON).setWeight(2))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(UniformGenerator.between(1.0F, 3.0F))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(LootItemRandomChanceCondition.randomChance(0.75F))
+                        .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_UNIQUE))
+                )
+        );
+        generator.accept(
             BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_KEY,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.TRIAL_KEY)))
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_CONSUMABLES,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(Items.EMERALD).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 6.0F))))
+                        .add(LootItem.lootTableItem(Items.COOKED_CHICKEN).setWeight(3).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(LootItem.lootTableItem(Items.BREAD).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                        .add(LootItem.lootTableItem(Items.BAKED_POTATO).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                         .add(
-                            LootItem.lootTableItem(Items.GOLDEN_CARROT).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+                            LootItem.lootTableItem(Items.POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.REGENERATION))
                         )
-                        .add(LootItem.lootTableItem(Items.BAKED_POTATO).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                         .add(
-                            LootItem.lootTableItem(Items.GLOW_BERRIES).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 10.0F)))
+                            LootItem.lootTableItem(Items.POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.SWIFTNESS))
                         )
-                        .add(LootItem.lootTableItem(Items.ENDER_PEARL).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.SPAWNER_OMINOUS_TRIAL_CHAMBER_KEY,
+            LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.OMINOUS_TRIAL_KEY)))
+        );
+        generator.accept(
+            BuiltInLootTables.SPAWNER_OMINOUS_TRIAL_CHAMBER_CONSUMABLES,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.COOKED_BEEF).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                        .add(LootItem.lootTableItem(Items.BAKED_POTATO).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.GOLDEN_CARROT).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
+                        )
                         .add(
                             LootItem.lootTableItem(Items.POTION)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
@@ -432,6 +600,68 @@ public class UpdateOneTwentyOneChestLoot implements LootTableSubProvider {
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
                                 .apply(SetPotionFunction.setPotion(Potions.STRENGTH))
                         )
+                        .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
+                )
+        );
+        generator.accept(
+            BuiltInLootTables.SPAWNER_TRIAL_ITEMS_TO_DROP_WHEN_OMINOUS,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(Items.LINGERING_POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.WIND_CHARGED))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.LINGERING_POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.OOZING))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.LINGERING_POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.WEAVING))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.LINGERING_POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.INFESTED))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.LINGERING_POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.STRENGTH))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.LINGERING_POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.SWIFTNESS))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.LINGERING_POTION)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.SLOW_FALLING))
+                        )
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.ARROW)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.POISON))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.ARROW)
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                                .apply(SetPotionFunction.setPotion(Potions.STRONG_SLOWNESS))
+                        )
+                        .add(LootItem.lootTableItem(Items.FIRE_CHARGE).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                        .add(LootItem.lootTableItem(Items.WIND_CHARGE).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                        .add(LootItem.lootTableItem(Items.EXPERIENCE_BOTTLE).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
     }

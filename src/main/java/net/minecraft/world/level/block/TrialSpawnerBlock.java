@@ -6,9 +6,9 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -20,11 +20,13 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 public class TrialSpawnerBlock extends BaseEntityBlock {
     public static final MapCodec<TrialSpawnerBlock> CODEC = simpleCodec(TrialSpawnerBlock::new);
     public static final EnumProperty<TrialSpawnerState> STATE = BlockStateProperties.TRIAL_SPAWNER_STATE;
+    public static final BooleanProperty OMINOUS = BlockStateProperties.OMINOUS;
 
     @Override
     public MapCodec<TrialSpawnerBlock> codec() {
@@ -33,16 +35,16 @@ public class TrialSpawnerBlock extends BaseEntityBlock {
 
     public TrialSpawnerBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(STATE, TrialSpawnerState.INACTIVE));
+        this.registerDefaultState(this.stateDefinition.any().setValue(STATE, TrialSpawnerState.INACTIVE).setValue(OMINOUS, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(STATE);
+        builder.add(STATE, OMINOUS);
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState state) {
+    protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
 
@@ -59,19 +61,21 @@ public class TrialSpawnerBlock extends BaseEntityBlock {
             ? createTickerHelper(
                 blockEntityType,
                 BlockEntityType.TRIAL_SPAWNER,
-                (levelx, blockPos, blockState, trialSpawnerBlockEntity) -> trialSpawnerBlockEntity.getTrialSpawner().tickServer(serverLevel, blockPos)
+                (levelx, blockPos, blockState, trialSpawnerBlockEntity) -> trialSpawnerBlockEntity.getTrialSpawner()
+                    .tickServer(serverLevel, blockPos, blockState.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
             )
             : createTickerHelper(
                 blockEntityType,
                 BlockEntityType.TRIAL_SPAWNER,
-                (levelx, blockPos, blockState, trialSpawnerBlockEntity) -> trialSpawnerBlockEntity.getTrialSpawner().tickClient(levelx, blockPos)
+                (levelx, blockPos, blockState, trialSpawnerBlockEntity) -> trialSpawnerBlockEntity.getTrialSpawner()
+                    .tickClient(levelx, blockPos, blockState.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
             );
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
-        Spawner.appendHoverText(stack, tooltip, "spawn_data");
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tootipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tootipComponents, tooltipFlag);
+        Spawner.appendHoverText(stack, tootipComponents, "spawn_data");
     }
 }
 

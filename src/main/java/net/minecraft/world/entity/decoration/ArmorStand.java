@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Rotations;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +29,8 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
@@ -51,8 +54,8 @@ public class ArmorStand extends LivingEntity {
     private static final Rotations DEFAULT_RIGHT_ARM_POSE = new Rotations(-15.0F, 0.0F, 10.0F);
     private static final Rotations DEFAULT_LEFT_LEG_POSE = new Rotations(-1.0F, 0.0F, -1.0F);
     private static final Rotations DEFAULT_RIGHT_LEG_POSE = new Rotations(1.0F, 0.0F, 1.0F);
-    private static final EntityDimensions MARKER_DIMENSIONS = new EntityDimensions(0.0F, 0.0F, true);
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.ARMOR_STAND.getDimensions().scale(0.5F);
+    private static final EntityDimensions MARKER_DIMENSIONS = EntityDimensions.fixed(0.0F, 0.0F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityType.ARMOR_STAND.getDimensions().scale(0.5F).withEyeHeight(0.9875F);
     private static final double FEET_OFFSET = 0.1;
     private static final double CHEST_OFFSET = 0.9;
     private static final double LEGS_OFFSET = 0.4;
@@ -89,12 +92,15 @@ public class ArmorStand extends LivingEntity {
 
     public ArmorStand(EntityType<? extends ArmorStand> entityType, Level level) {
         super(entityType, level);
-        this.setMaxUpStep(0.0F);
     }
 
     public ArmorStand(Level level, double x, double y, double z) {
         this(EntityType.ARMOR_STAND, level);
         this.setPos(x, y, z);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return createLivingAttributes().add(Attributes.STEP_HEIGHT, 0.0);
     }
 
     @Override
@@ -119,15 +125,15 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_CLIENT_FLAGS, (byte)0);
-        this.entityData.define(DATA_HEAD_POSE, DEFAULT_HEAD_POSE);
-        this.entityData.define(DATA_BODY_POSE, DEFAULT_BODY_POSE);
-        this.entityData.define(DATA_LEFT_ARM_POSE, DEFAULT_LEFT_ARM_POSE);
-        this.entityData.define(DATA_RIGHT_ARM_POSE, DEFAULT_RIGHT_ARM_POSE);
-        this.entityData.define(DATA_LEFT_LEG_POSE, DEFAULT_LEFT_LEG_POSE);
-        this.entityData.define(DATA_RIGHT_LEG_POSE, DEFAULT_RIGHT_LEG_POSE);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CLIENT_FLAGS, (byte)0);
+        builder.define(DATA_HEAD_POSE, DEFAULT_HEAD_POSE);
+        builder.define(DATA_BODY_POSE, DEFAULT_BODY_POSE);
+        builder.define(DATA_LEFT_ARM_POSE, DEFAULT_LEFT_ARM_POSE);
+        builder.define(DATA_RIGHT_ARM_POSE, DEFAULT_RIGHT_ARM_POSE);
+        builder.define(DATA_LEFT_LEG_POSE, DEFAULT_LEFT_LEG_POSE);
+        builder.define(DATA_RIGHT_LEG_POSE, DEFAULT_RIGHT_LEG_POSE);
     }
 
     @Override
@@ -150,6 +156,11 @@ public class ArmorStand extends LivingEntity {
             default:
                 return ItemStack.EMPTY;
         }
+    }
+
+    @Override
+    public boolean canUseSlot(EquipmentSlot slot) {
+        return slot != EquipmentSlot.BODY;
     }
 
     @Override
@@ -176,24 +187,14 @@ public class ArmorStand extends LivingEntity {
         ListTag listTag = new ListTag();
 
         for (ItemStack itemStack : this.armorItems) {
-            CompoundTag compoundTag = new CompoundTag();
-            if (!itemStack.isEmpty()) {
-                itemStack.save(compoundTag);
-            }
-
-            listTag.add(compoundTag);
+            listTag.add(itemStack.saveOptional(this.registryAccess()));
         }
 
         compound.put("ArmorItems", listTag);
         ListTag listTag2 = new ListTag();
 
         for (ItemStack itemStack2 : this.handItems) {
-            CompoundTag compoundTag2 = new CompoundTag();
-            if (!itemStack2.isEmpty()) {
-                itemStack2.save(compoundTag2);
-            }
-
-            listTag2.add(compoundTag2);
+            listTag2.add(itemStack2.saveOptional(this.registryAccess()));
         }
 
         compound.put("HandItems", listTag2);
@@ -219,7 +220,8 @@ public class ArmorStand extends LivingEntity {
             ListTag listTag = compound.getList("ArmorItems", 10);
 
             for (int i = 0; i < this.armorItems.size(); i++) {
-                this.armorItems.set(i, ItemStack.of(listTag.getCompound(i)));
+                CompoundTag compoundTag = listTag.getCompound(i);
+                this.armorItems.set(i, ItemStack.parseOptional(this.registryAccess(), compoundTag));
             }
         }
 
@@ -227,7 +229,8 @@ public class ArmorStand extends LivingEntity {
             ListTag listTag2 = compound.getList("HandItems", 10);
 
             for (int j = 0; j < this.handItems.size(); j++) {
-                this.handItems.set(j, ItemStack.of(listTag2.getCompound(j)));
+                CompoundTag compoundTag2 = listTag2.getCompound(j);
+                this.handItems.set(j, ItemStack.parseOptional(this.registryAccess(), compoundTag2));
             }
         }
 
@@ -238,8 +241,8 @@ public class ArmorStand extends LivingEntity {
         this.setNoBasePlate(compound.getBoolean("NoBasePlate"));
         this.setMarker(compound.getBoolean("Marker"));
         this.noPhysics = !this.hasPhysics();
-        CompoundTag compoundTag = compound.getCompound("Pose");
-        this.readPose(compoundTag);
+        CompoundTag compoundTag3 = compound.getCompound("Pose");
+        this.readPose(compoundTag3);
     }
 
     private void readPose(CompoundTag compound) {
@@ -352,7 +355,7 @@ public class ArmorStand extends LivingEntity {
     private EquipmentSlot getClickedSlot(Vec3 vector) {
         EquipmentSlot equipmentSlot = EquipmentSlot.MAINHAND;
         boolean bl = this.isSmall();
-        double d = bl ? vector.y * 2.0 : vector.y;
+        double d = vector.y / (this.getScale() * this.getAgeScale());
         EquipmentSlot equipmentSlot2 = EquipmentSlot.FEET;
         if (d >= 0.1 && d < 0.1 + (bl ? 0.8 : 0.45) && this.hasItemInSlot(equipmentSlot2)) {
             equipmentSlot = EquipmentSlot.FEET;
@@ -383,7 +386,7 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        if (player.getAbilities().instabuild && itemStack.isEmpty() && !stack.isEmpty()) {
+        if (player.hasInfiniteMaterials() && itemStack.isEmpty() && !stack.isEmpty()) {
             this.setItemSlot(slot, stack.copyWithCount(1));
             return true;
         }
@@ -430,7 +433,7 @@ public class ArmorStand extends LivingEntity {
             if (this.isOnFire()) {
                 this.causeDamage(source, 0.15F);
             } else {
-                this.setSecondsOnFire(5);
+                this.igniteForSeconds(5);
             }
 
             return false;
@@ -528,10 +531,7 @@ public class ArmorStand extends LivingEntity {
 
     private void brokenByPlayer(DamageSource damageSource) {
         ItemStack itemStack = new ItemStack(Items.ARMOR_STAND);
-        if (this.hasCustomName()) {
-            itemStack.setHoverName(this.getCustomName());
-        }
-
+        itemStack.set(DataComponents.CUSTOM_NAME, this.getCustomName());
         Block.popResource(this.level(), this.blockPosition(), itemStack);
         this.brokenByAnything(damageSource);
     }
@@ -566,11 +566,6 @@ public class ArmorStand extends LivingEntity {
         this.yBodyRotO = this.yRotO;
         this.yBodyRot = this.getYRot();
         return 0.0F;
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return size.height * (this.isBaby() ? 0.5F : 0.9F);
     }
 
     @Override
@@ -852,7 +847,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(Pose pose) {
         return this.getDimensionsMarker(this.isMarker());
     }
 

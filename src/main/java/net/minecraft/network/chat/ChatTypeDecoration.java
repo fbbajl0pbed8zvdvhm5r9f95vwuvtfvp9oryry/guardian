@@ -3,8 +3,6 @@ package net.minecraft.network.chat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.StringRepresentable;
 
@@ -58,21 +56,20 @@ public record ChatTypeDecoration(String translationKey, List<ChatTypeDecoration.
 
     public enum Parameter implements StringRepresentable {
         SENDER("sender", (content, boundChatType) -> boundChatType.name()),
-        TARGET("target", (content, boundChatType) -> boundChatType.targetName()),
+        TARGET("target", (content, boundChatType) -> boundChatType.targetName().orElse(CommonComponents.EMPTY)),
         CONTENT("content", (content, boundChatType) -> content);
 
         public static final Codec<ChatTypeDecoration.Parameter> CODEC = StringRepresentable.fromEnum(ChatTypeDecoration.Parameter::values);
         private final String name;
         private final ChatTypeDecoration.Parameter.Selector selector;
 
-        Parameter(String name, ChatTypeDecoration.Parameter.Selector selector) {
+        Parameter(final String name, final ChatTypeDecoration.Parameter.Selector selector) {
             this.name = name;
             this.selector = selector;
         }
 
         public Component select(Component content, ChatType.Bound boundChatType) {
-            Component component = this.selector.select(content, boundChatType);
-            return Objects.requireNonNullElse(component, CommonComponents.EMPTY);
+            return this.selector.select(content, boundChatType);
         }
 
         @Override
@@ -81,7 +78,6 @@ public record ChatTypeDecoration(String translationKey, List<ChatTypeDecoration.
         }
 
         public interface Selector {
-            @Nullable
             Component select(Component content, ChatType.Bound boundChatType);
         }
     }

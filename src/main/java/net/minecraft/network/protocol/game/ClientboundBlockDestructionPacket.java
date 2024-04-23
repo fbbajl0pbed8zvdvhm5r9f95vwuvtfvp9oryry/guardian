@@ -2,9 +2,14 @@ package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundBlockDestructionPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundBlockDestructionPacket> STREAM_CODEC = Packet.codec(
+        ClientboundBlockDestructionPacket::write, ClientboundBlockDestructionPacket::new
+    );
     private final int id;
     private final BlockPos pos;
     private final int progress;
@@ -15,7 +20,7 @@ public class ClientboundBlockDestructionPacket implements Packet<ClientGamePacke
         this.progress = progress;
     }
 
-    public ClientboundBlockDestructionPacket(FriendlyByteBuf buffer) {
+    private ClientboundBlockDestructionPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readVarInt();
         this.pos = buffer.readBlockPos();
         this.progress = buffer.readUnsignedByte();
@@ -24,11 +29,15 @@ public class ClientboundBlockDestructionPacket implements Packet<ClientGamePacke
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeBlockPos(this.pos);
         buffer.writeByte(this.progress);
+    }
+
+    @Override
+    public PacketType<ClientboundBlockDestructionPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_BLOCK_DESTRUCTION;
     }
 
     /**

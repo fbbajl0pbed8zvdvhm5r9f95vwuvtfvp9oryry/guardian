@@ -16,10 +16,10 @@ import java.util.stream.LongStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
-import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.FillBiomeCommand;
@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -41,6 +41,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -91,13 +92,17 @@ public class GameTestHelper {
         list.forEach(Entity::kill);
     }
 
-    public ItemEntity spawnItem(Item item, float x, float y, float z) {
+    public ItemEntity spawnItem(Item item, Vec3 pos) {
         ServerLevel serverLevel = this.getLevel();
-        Vec3 vec3 = this.absoluteVec(new Vec3(x, y, z));
+        Vec3 vec3 = this.absoluteVec(pos);
         ItemEntity itemEntity = new ItemEntity(serverLevel, vec3.x, vec3.y, vec3.z, new ItemStack(item, 1));
         itemEntity.setDeltaMovement(0.0, 0.0, 0.0);
         serverLevel.addFreshEntity(itemEntity);
         return itemEntity;
+    }
+
+    public ItemEntity spawnItem(Item item, float x, float y, float z) {
+        return this.spawnItem(item, new Vec3(x, y, z));
     }
 
     public ItemEntity spawnItem(Item item, BlockPos pos) {
@@ -123,6 +128,43 @@ public class GameTestHelper {
         entity.moveTo(vec3.x, vec3.y, vec3.z, entity.getYRot(), entity.getXRot());
         serverLevel.addFreshEntity(entity);
         return entity;
+    }
+
+    public <E extends Entity> E findOneEntity(EntityType<E> type) {
+        return this.findClosestEntity(type, 0, 0, 0, 2.147483647E9);
+    }
+
+    public <E extends Entity> E findClosestEntity(EntityType<E> type, int x, int y, int z, double radius) {
+        List<E> list = this.findEntities(type, x, y, z, radius);
+        if (list.isEmpty()) {
+            throw new GameTestAssertException("Expected " + type.toShortString() + " to exist around " + x + "," + y + "," + z);
+        }
+
+        if (list.size() > 1) {
+            throw new GameTestAssertException(
+                "Expected only one " + type.toShortString() + " to exist around " + x + "," + y + "," + z + ", but found " + list.size()
+            );
+        }
+
+        Vec3 vec3 = this.absoluteVec(new Vec3(x, y, z));
+        list.sort((entity, entity2) -> {
+            double d = entity.position().distanceTo(vec3);
+            double e = entity2.position().distanceTo(vec3);
+            return Double.compare(d, e);
+        });
+        return list.get(0);
+    }
+
+    public <E extends Entity> List<E> findEntities(EntityType<E> type, int x, int y, int z, double radius) {
+        return this.findEntities(type, Vec3.atBottomCenterOf(new BlockPos(x, y, z)), radius);
+    }
+
+    public <E extends Entity> List<E> findEntities(EntityType<E> type, Vec3 pos, double radius) {
+        ServerLevel serverLevel = this.getLevel();
+        Vec3 vec3 = this.absoluteVec(pos);
+        AABB aABB = this.testInfo.getStructureBounds();
+        AABB aABB2 = new AABB(vec3.add(-radius, -radius, -radius), vec3.add(radius, radius, radius));
+        return serverLevel.getEntities(type, aABB, entity -> entity.getBoundingBox().intersects(aABB2) && entity.isAlive());
     }
 
     public <E extends Entity> E spawn(EntityType<E> type, int x, int y, int z) {
@@ -153,6 +195,11 @@ public class GameTestHelper {
         return this.spawnWithNoFreeWill(type, new Vec3(x, y, z));
     }
 
+    public void moveTo(Mob mob, float x, float y, float z) {
+        Vec3 vec3 = this.absoluteVec(new Vec3(x, y, z));
+        mob.moveTo(vec3.x, vec3.y, vec3.z, mob.getYRot(), mob.getXRot());
+    }
+
     public GameTestSequence walkTo(Mob mob, BlockPos pos, float speed) {
         return this.startSequence().thenExecuteAfter(2, () -> {
             Path path = mob.getNavigation().createPath(this.absolutePos(pos), 0);
@@ -165,7 +212,7 @@ public class GameTestHelper {
     }
 
     public void pressButton(BlockPos pos) {
-        this.assertBlockState(pos, state -> state.is(BlockTags.BUTTONS), () -> "Expected button");
+        this.assertBlockState(pos, blockStatex -> blockStatex.is(BlockTags.BUTTONS), () -> "Expected button");
         BlockPos blockPos = this.absolutePos(pos);
         BlockState blockState = this.getLevel().getBlockState(blockPos);
         ButtonBlock buttonBlock = (ButtonBlock)blockState.getBlock();
@@ -173,7 +220,7 @@ public class GameTestHelper {
     }
 
     public void useBlock(BlockPos pos) {
-        this.useBlock(pos, this.makeMockPlayer());
+        this.useBlock(pos, this.makeMockPlayer(GameType.CREATIVE));
     }
 
     public void useBlock(BlockPos pos, Player player) {
@@ -184,10 +231,16 @@ public class GameTestHelper {
     public void useBlock(BlockPos pos, Player player, BlockHitResult result) {
         BlockPos blockPos = this.absolutePos(pos);
         BlockState blockState = this.getLevel().getBlockState(blockPos);
-        InteractionResult interactionResult = blockState.use(this.getLevel(), player, InteractionHand.MAIN_HAND, result);
-        if (!interactionResult.consumesAction()) {
-            UseOnContext useOnContext = new UseOnContext(player, InteractionHand.MAIN_HAND, result);
-            player.getItemInHand(InteractionHand.MAIN_HAND).useOn(useOnContext);
+        InteractionHand interactionHand = InteractionHand.MAIN_HAND;
+        ItemInteractionResult itemInteractionResult = blockState.useItemOn(
+            player.getItemInHand(interactionHand), this.getLevel(), player, interactionHand, result
+        );
+        if (!itemInteractionResult.consumesAction()) {
+            if (itemInteractionResult != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+                || !blockState.useWithoutItem(this.getLevel(), player, result).consumesAction()) {
+                UseOnContext useOnContext = new UseOnContext(player, interactionHand, result);
+                player.getItemInHand(interactionHand).useOn(useOnContext);
+            }
         }
     }
 
@@ -197,35 +250,21 @@ public class GameTestHelper {
         return entity;
     }
 
-    public Player makeMockSurvivalPlayer() {
-        return new Player(this.getLevel(), BlockPos.ZERO, 0.0F, new GameProfile(UUID.randomUUID(), "test-mock-player")) {
-            @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return false;
-            }
-        };
-    }
-
     public LivingEntity withLowHealth(LivingEntity entity) {
         entity.setHealth(0.25F);
         return entity;
     }
 
-    public Player makeMockPlayer() {
+    public Player makeMockPlayer(final GameType gameType) {
         return new Player(this.getLevel(), BlockPos.ZERO, 0.0F, new GameProfile(UUID.randomUUID(), "test-mock-player")) {
             @Override
             public boolean isSpectator() {
-                return false;
+                return gameType == GameType.SPECTATOR;
             }
 
             @Override
             public boolean isCreative() {
-                return true;
+                return gameType.isCreative();
             }
 
             @Override
@@ -237,7 +276,7 @@ public class GameTestHelper {
 
     @Deprecated(forRemoval = true)
     public ServerPlayer makeMockServerPlayerInLevel() {
-        CommonListenerCookie commonListenerCookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"));
+        CommonListenerCookie commonListenerCookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
         ServerPlayer serverPlayer = new ServerPlayer(
             this.getLevel().getServer(), this.getLevel(), commonListenerCookie.gameProfile(), commonListenerCookie.clientInformation()
         ) {
@@ -252,8 +291,7 @@ public class GameTestHelper {
             }
         };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        EmbeddedChannel embeddedChannel = new EmbeddedChannel(connection);
-        embeddedChannel.attr(Connection.ATTRIBUTE_SERVERBOUND_PROTOCOL).set(ConnectionProtocol.PLAY.codec(PacketFlow.SERVERBOUND));
+        new EmbeddedChannel(connection);
         this.getLevel().getServer().getPlayerList().placeNewPlayer(connection, serverPlayer, commonListenerCookie);
         return serverPlayer;
     }
@@ -310,7 +348,7 @@ public class GameTestHelper {
     public void assertBlockPresent(Block block, BlockPos pos) {
         BlockState blockState = this.getBlockState(pos);
         this.assertBlock(
-            pos, blockx -> blockState.is(block), "Expected " + block.getName().getString() + ", got " + blockState.getBlock().getName().getString()
+            pos, block2 -> blockState.is(block), "Expected " + block.getName().getString() + ", got " + blockState.getBlock().getName().getString()
         );
     }
 
@@ -319,7 +357,7 @@ public class GameTestHelper {
     }
 
     public void assertBlockNotPresent(Block block, BlockPos pos) {
-        this.assertBlock(pos, blockx -> !this.getBlockState(pos).is(block), "Did not expect " + block.getName().getString());
+        this.assertBlock(pos, block2 -> !this.getBlockState(pos).is(block), "Did not expect " + block.getName().getString());
     }
 
     public void succeedWhenBlockPresent(Block block, int x, int y, int z) {
@@ -335,13 +373,13 @@ public class GameTestHelper {
     }
 
     public void assertBlock(BlockPos pos, Predicate<Block> predicate, Supplier<String> exceptionMessage) {
-        this.assertBlockState(pos, state -> predicate.test(state.getBlock()), exceptionMessage);
+        this.assertBlockState(pos, blockState -> predicate.test(blockState.getBlock()), exceptionMessage);
     }
 
     public <T extends Comparable<T>> void assertBlockProperty(BlockPos pos, Property<T> property, T value) {
         BlockState blockState = this.getBlockState(pos);
         boolean bl = blockState.hasProperty(property);
-        if (!bl || !blockState.getValue(property).equals(value)) {
+        if (!bl || !blockState.<T>getValue(property).equals(value)) {
             String string = bl ? "was " + blockState.getValue(property) : "property " + property.getName() + " is missing";
             String string2 = String.format(Locale.ROOT, "Expected property %s to be %s, %s", property.getName(), value, string);
             throw new GameTestAssertPosException(string2, this.absolutePos(pos), pos, this.testInfo.getTick());
@@ -437,6 +475,10 @@ public class GameTestHelper {
         return this.getLevel().getEntities(entityType, new AABB(blockPos).inflate(radius), Entity::isAlive);
     }
 
+    public <T extends Entity> List<T> getEntities(EntityType<T> entityType) {
+        return this.getLevel().getEntities(entityType, this.getBounds(), Entity::isAlive);
+    }
+
     public void assertEntityInstancePresent(Entity entity, int x, int y, int z) {
         this.assertEntityInstancePresent(entity, new BlockPos(x, y, z));
     }
@@ -445,7 +487,7 @@ public class GameTestHelper {
         BlockPos blockPos = this.absolutePos(pos);
         List<? extends Entity> list = this.getLevel().getEntities(entity.getType(), new AABB(blockPos), Entity::isAlive);
         list.stream()
-            .filter(currentEntity -> currentEntity == entity)
+            .filter(entity2 -> entity2 == entity)
             .findFirst()
             .orElseThrow(() -> new GameTestAssertPosException("Expected " + entity.getType().toShortString(), blockPos, pos, this.testInfo.getTick()));
     }
@@ -532,6 +574,15 @@ public class GameTestHelper {
         }
     }
 
+    public void assertEntityNotPresent(EntityType<?> type, Vec3 from, Vec3 to) {
+        List<? extends Entity> list = this.getLevel().getEntities(type, new AABB(from, to), Entity::isAlive);
+        if (!list.isEmpty()) {
+            throw new GameTestAssertPosException(
+                "Did not expect " + type.toShortString() + " between ", BlockPos.containing(from), BlockPos.containing(to), this.testInfo.getTick()
+            );
+        }
+    }
+
     public void assertEntityTouching(EntityType<?> type, double x, double y, double z) {
         Vec3 vec3 = new Vec3(x, y, z);
         Vec3 vec32 = this.absoluteVec(vec3);
@@ -589,13 +640,13 @@ public class GameTestHelper {
 
     public <E extends Entity & InventoryCarrier> void assertEntityInventoryContains(BlockPos pos, EntityType<E> entityType, Item item) {
         BlockPos blockPos = this.absolutePos(pos);
-        List<E> list = this.getLevel().getEntities(entityType, new AABB(blockPos), entityx -> ((Entity)entityx).isAlive());
+        List<E> list = this.getLevel().getEntities(entityType, new AABB(blockPos), object -> object.isAlive());
         if (list.isEmpty()) {
             throw new GameTestAssertPosException("Expected " + entityType.toShortString() + " to exist", blockPos, pos, this.getTick());
         }
 
         for (E entity : list) {
-            if (entity.getInventory().hasAnyMatching(stack -> stack.is(item))) {
+            if (entity.getInventory().hasAnyMatching(itemStack -> itemStack.is(item))) {
                 return;
             }
         }
@@ -624,10 +675,15 @@ public class GameTestHelper {
     }
 
     public void assertSameBlockStates(BoundingBox boundingBox, BlockPos pos) {
-        BlockPos.betweenClosedStream(boundingBox).forEach(blockPos -> {
-            BlockPos blockPos3 = pos.offset(blockPos.getX() - boundingBox.minX(), blockPos.getY() - boundingBox.minY(), blockPos.getZ() - boundingBox.minZ());
-            this.assertSameBlockState(blockPos, blockPos3);
-        });
+        BlockPos.betweenClosedStream(boundingBox)
+            .forEach(
+                blockPos2 -> {
+                    BlockPos blockPos3 = pos.offset(
+                        blockPos2.getX() - boundingBox.minX(), blockPos2.getY() - boundingBox.minY(), blockPos2.getZ() - boundingBox.minZ()
+                    );
+                    this.assertSameBlockState(blockPos2, blockPos3);
+                }
+            );
     }
 
     public void assertSameBlockState(BlockPos testPos, BlockPos comparisonPos) {
@@ -663,11 +719,11 @@ public class GameTestHelper {
         }
     }
 
-    public void assertLivingEntityHasMobEffect(LivingEntity entity, MobEffect effect, int amplifier) {
+    public void assertLivingEntityHasMobEffect(LivingEntity entity, Holder<MobEffect> effect, int amplifier) {
         MobEffectInstance mobEffectInstance = entity.getEffect(effect);
         if (mobEffectInstance == null || mobEffectInstance.getAmplifier() != amplifier) {
             int i = amplifier + 1;
-            throw new GameTestAssertException("Entity " + entity + " failed has " + effect.getDescriptionId() + " x " + i + " test");
+            throw new GameTestAssertException("Entity " + entity + " failed has " + effect.value().getDescriptionId() + " x " + i + " test");
         }
     }
 
@@ -769,8 +825,7 @@ public class GameTestHelper {
     }
 
     public void failIfEver(Runnable criterion) {
-        LongStream.range(this.testInfo.getTick(), this.testInfo.getTimeoutTicks())
-            .forEach(timeoutTick -> this.testInfo.setRunAtTickTime(timeoutTick, criterion::run));
+        LongStream.range(this.testInfo.getTick(), this.testInfo.getTimeoutTicks()).forEach(l -> this.testInfo.setRunAtTickTime(l, criterion::run));
     }
 
     public GameTestSequence startSequence() {
@@ -806,6 +861,12 @@ public class GameTestHelper {
         }
     }
 
+    public <N> void assertValueEqual(N value1, N value2, String valueName) {
+        if (!value1.equals(value2)) {
+            throw new GameTestAssertException("Expected " + valueName + " to be " + value2 + ", but was " + value1);
+        }
+    }
+
     public void assertFalse(boolean condition, String failureMessage) {
         if (condition) {
             throw new GameTestAssertException(failureMessage);
@@ -826,13 +887,12 @@ public class GameTestHelper {
     }
 
     public void forEveryBlockInStructure(Consumer<BlockPos> consumer) {
-        AABB aABB = this.getRelativeBounds();
-        BlockPos.MutableBlockPos.betweenClosedStream(aABB.move(0.0, 1.0, 0.0)).forEach(consumer);
+        AABB aABB = this.getRelativeBounds().contract(1.0, 1.0, 1.0);
+        BlockPos.MutableBlockPos.betweenClosedStream(aABB).forEach(consumer);
     }
 
     public void onEachTick(Runnable task) {
-        LongStream.range(this.testInfo.getTick(), this.testInfo.getTimeoutTicks())
-            .forEach(timeoutTick -> this.testInfo.setRunAtTickTime(timeoutTick, task::run));
+        LongStream.range(this.testInfo.getTick(), this.testInfo.getTimeoutTicks()).forEach(l -> this.testInfo.setRunAtTickTime(l, task::run));
     }
 
     public void placeAt(Player player, ItemStack stack, BlockPos pos, Direction direction) {

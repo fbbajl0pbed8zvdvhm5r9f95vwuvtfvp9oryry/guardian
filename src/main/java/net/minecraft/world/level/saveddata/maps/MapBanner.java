@@ -1,122 +1,59 @@
 package net.minecraft.world.level.saveddata.maps;
 
-import java.util.Objects;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 
-public class MapBanner {
-    private final BlockPos pos;
-    private final DyeColor color;
-    @Nullable
-    private final Component name;
-
-    public MapBanner(BlockPos pos, DyeColor color, @Nullable Component name) {
-        this.pos = pos;
-        this.color = color;
-        this.name = name;
-    }
-
-    public static MapBanner load(CompoundTag compoundTag) {
-        BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("Pos"));
-        DyeColor dyeColor = DyeColor.byName(compoundTag.getString("Color"), DyeColor.WHITE);
-        Component component = compoundTag.contains("Name") ? Component.Serializer.fromJson(compoundTag.getString("Name")) : null;
-        return new MapBanner(blockPos, dyeColor, component);
-    }
+public record MapBanner(BlockPos pos, DyeColor color, Optional<Component> name) {
+    public static final Codec<MapBanner> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                BlockPos.CODEC.fieldOf("pos").forGetter(MapBanner::pos),
+                DyeColor.CODEC.lenientOptionalFieldOf("color", DyeColor.WHITE).forGetter(MapBanner::color),
+                ComponentSerialization.FLAT_CODEC.lenientOptionalFieldOf("name").forGetter(MapBanner::name)
+            )
+            .apply(instance, MapBanner::new)
+    );
+    public static final Codec<List<MapBanner>> LIST_CODEC = CODEC.listOf();
 
     @Nullable
     public static MapBanner fromWorld(BlockGetter level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof BannerBlockEntity bannerBlockEntity) {
             DyeColor dyeColor = bannerBlockEntity.getBaseColor();
-            Component component = bannerBlockEntity.hasCustomName() ? bannerBlockEntity.getCustomName() : null;
-            return new MapBanner(pos, dyeColor, component);
+            Optional<Component> optional = Optional.ofNullable(bannerBlockEntity.getCustomName());
+            return new MapBanner(pos, dyeColor, optional);
         } else {
             return null;
         }
     }
 
-    public BlockPos getPos() {
-        return this.pos;
-    }
-
-    public DyeColor getColor() {
-        return this.color;
-    }
-
-    public MapDecoration.Type getDecoration() {
-        switch (this.color) {
-            case WHITE:
-                return MapDecoration.Type.BANNER_WHITE;
-            case ORANGE:
-                return MapDecoration.Type.BANNER_ORANGE;
-            case MAGENTA:
-                return MapDecoration.Type.BANNER_MAGENTA;
-            case LIGHT_BLUE:
-                return MapDecoration.Type.BANNER_LIGHT_BLUE;
-            case YELLOW:
-                return MapDecoration.Type.BANNER_YELLOW;
-            case LIME:
-                return MapDecoration.Type.BANNER_LIME;
-            case PINK:
-                return MapDecoration.Type.BANNER_PINK;
-            case GRAY:
-                return MapDecoration.Type.BANNER_GRAY;
-            case LIGHT_GRAY:
-                return MapDecoration.Type.BANNER_LIGHT_GRAY;
-            case CYAN:
-                return MapDecoration.Type.BANNER_CYAN;
-            case PURPLE:
-                return MapDecoration.Type.BANNER_PURPLE;
-            case BLUE:
-                return MapDecoration.Type.BANNER_BLUE;
-            case BROWN:
-                return MapDecoration.Type.BANNER_BROWN;
-            case GREEN:
-                return MapDecoration.Type.BANNER_GREEN;
-            case RED:
-                return MapDecoration.Type.BANNER_RED;
-            case BLACK:
-            default:
-                return MapDecoration.Type.BANNER_BLACK;
-        }
-    }
-
-    @Nullable
-    public Component getName() {
-        return this.name;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else if (other != null && this.getClass() == other.getClass()) {
-            MapBanner mapBanner = (MapBanner)other;
-            return Objects.equals(this.pos, mapBanner.pos) && this.color == mapBanner.color && Objects.equals(this.name, mapBanner.name);
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.pos, this.color, this.name);
-    }
-
-    public CompoundTag save() {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.put("Pos", NbtUtils.writeBlockPos(this.pos));
-        compoundTag.putString("Color", this.color.getName());
-        if (this.name != null) {
-            compoundTag.putString("Name", Component.Serializer.toJson(this.name));
-        }
-
-        return compoundTag;
+    public Holder<MapDecorationType> getDecoration() {
+        return switch (this.color) {
+            case WHITE -> MapDecorationTypes.WHITE_BANNER;
+            case ORANGE -> MapDecorationTypes.ORANGE_BANNER;
+            case MAGENTA -> MapDecorationTypes.MAGENTA_BANNER;
+            case LIGHT_BLUE -> MapDecorationTypes.LIGHT_BLUE_BANNER;
+            case YELLOW -> MapDecorationTypes.YELLOW_BANNER;
+            case LIME -> MapDecorationTypes.LIME_BANNER;
+            case PINK -> MapDecorationTypes.PINK_BANNER;
+            case GRAY -> MapDecorationTypes.GRAY_BANNER;
+            case LIGHT_GRAY -> MapDecorationTypes.LIGHT_GRAY_BANNER;
+            case CYAN -> MapDecorationTypes.CYAN_BANNER;
+            case PURPLE -> MapDecorationTypes.PURPLE_BANNER;
+            case BLUE -> MapDecorationTypes.BLUE_BANNER;
+            case BROWN -> MapDecorationTypes.BROWN_BANNER;
+            case GREEN -> MapDecorationTypes.GREEN_BANNER;
+            case RED -> MapDecorationTypes.RED_BANNER;
+            case BLACK -> MapDecorationTypes.BLACK_BANNER;
+        };
     }
 
     public String getId() {

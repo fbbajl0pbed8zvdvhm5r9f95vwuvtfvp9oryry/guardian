@@ -4,7 +4,6 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
-import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
@@ -133,9 +132,9 @@ public abstract class DistanceManager {
                         throw new IllegalStateException();
                     }
 
-                    CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completableFuture = chunkHolder.getEntityTickingChunkFuture();
+                    CompletableFuture<ChunkResult<LevelChunk>> completableFuture = chunkHolder.getEntityTickingChunkFuture();
                     completableFuture.thenAccept(
-                        either -> this.mainThreadExecutor
+                        chunkResult -> this.mainThreadExecutor
                             .execute(() -> this.ticketThrottlerReleaser.tell(ChunkTaskPriorityQueueSorter.release(() -> {}, l, false)))
                     );
                 }
@@ -381,7 +380,7 @@ public abstract class DistanceManager {
         protected final Long2ByteMap chunks = new Long2ByteOpenHashMap();
         protected final int maxDistance;
 
-        protected FixedPlayerDistanceChunkTracker(int maxDistance) {
+        protected FixedPlayerDistanceChunkTracker(final int maxDistance) {
             super(maxDistance + 2, 16, 256);
             this.maxDistance = maxDistance;
             this.chunks.defaultReturnValue((byte)(maxDistance + 2));
@@ -444,7 +443,7 @@ public abstract class DistanceManager {
         private final Long2IntMap queueLevels = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
         private final LongSet toUpdate = new LongOpenHashSet();
 
-        protected PlayerTicketTracker(int maxDistance) {
+        protected PlayerTicketTracker(final int maxDistance) {
             super(maxDistance);
             this.viewDistance = 0;
             this.queueLevels.defaultReturnValue(maxDistance + 2);

@@ -4,6 +4,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,7 +33,7 @@ public class SpriteSources {
     public static Codec<SpriteSource> CODEC = TYPE_CODEC.dispatch(SpriteSource::type, SpriteSourceType::codec);
     public static Codec<List<SpriteSource>> FILE_CODEC = CODEC.listOf().fieldOf("sources").codec();
 
-    private static SpriteSourceType register(String name, Codec<? extends SpriteSource> codec) {
+    private static SpriteSourceType register(String name, MapCodec<? extends SpriteSource> codec) {
         SpriteSourceType spriteSourceType = new SpriteSourceType(codec);
         ResourceLocation resourceLocation = new ResourceLocation(name);
         SpriteSourceType spriteSourceType2 = TYPES.putIfAbsent(resourceLocation, spriteSourceType);

@@ -1,6 +1,6 @@
 package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -18,17 +18,17 @@ public class FoliagePlacerType<P extends FoliagePlacer> {
         "random_spread_foliage_placer", RandomSpreadFoliagePlacer.CODEC
     );
     public static final FoliagePlacerType<CherryFoliagePlacer> CHERRY_FOLIAGE_PLACER = register("cherry_foliage_placer", CherryFoliagePlacer.CODEC);
-    private final Codec<P> codec;
+    private final MapCodec<P> codec;
 
-    private static <P extends FoliagePlacer> FoliagePlacerType<P> register(String key, Codec<P> codec) {
-        return Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, key, new FoliagePlacerType<>(codec));
+    private static <P extends FoliagePlacer> FoliagePlacerType<P> register(String name, MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, name, new FoliagePlacerType<>(codec));
     }
 
-    private FoliagePlacerType(Codec<P> codec) {
+    private FoliagePlacerType(MapCodec<P> codec) {
         this.codec = codec;
     }
 
-    public Codec<P> codec() {
+    public MapCodec<P> codec() {
         return this.codec;
     }
 }

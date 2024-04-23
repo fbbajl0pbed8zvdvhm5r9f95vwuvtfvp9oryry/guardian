@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage.loot.providers.score;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -13,7 +14,7 @@ import net.minecraft.world.scores.ScoreHolder;
  * A {@link ScoreboardNameProvider} that provides the scoreboard name for an entity selected by a {@link LootContext.EntityTarget}.
  */
 public record ContextScoreboardNameProvider(LootContext.EntityTarget target) implements ScoreboardNameProvider {
-    public static final Codec<ContextScoreboardNameProvider> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<ContextScoreboardNameProvider> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(LootContext.EntityTarget.CODEC.fieldOf("target").forGetter(ContextScoreboardNameProvider::target))
             .apply(instance, ContextScoreboardNameProvider::new)
     );

@@ -183,7 +183,7 @@ public class EffectCommands {
 
         for (Entity entity : targets) {
             if (entity instanceof LivingEntity) {
-                MobEffectInstance mobEffectInstance = new MobEffectInstance(mobEffect, j, amplifier, false, showParticles);
+                MobEffectInstance mobEffectInstance = new MobEffectInstance(effect, j, amplifier, false, showParticles);
                 if (((LivingEntity)entity).addEffect(mobEffectInstance, source.getEntity())) {
                     i++;
                 }
@@ -237,7 +237,7 @@ public class EffectCommands {
         int i = 0;
 
         for (Entity entity : targets) {
-            if (entity instanceof LivingEntity && ((LivingEntity)entity).removeEffect(mobEffect)) {
+            if (entity instanceof LivingEntity && ((LivingEntity)entity).removeEffect(effect)) {
                 i++;
             }
         }

@@ -1,7 +1,7 @@
 package net.minecraft.world.level.storage.loot.entries;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -10,7 +10,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This container always succeeds.
  */
 public class EntryGroup extends CompositeEntryBase {
-    public static final Codec<EntryGroup> CODEC = createCodec(EntryGroup::new);
+    public static final MapCodec<EntryGroup> CODEC = createCodec(EntryGroup::new);
 
     EntryGroup(List<LootPoolEntryContainer> children, List<LootItemCondition> conditions) {
         super(children, conditions);

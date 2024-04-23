@@ -13,8 +13,12 @@ public class Swim extends Behavior<Mob> {
         this.chance = chance;
     }
 
+    public static boolean shouldSwim(Mob mob) {
+        return mob.isInWater() && mob.getFluidHeight(FluidTags.WATER) > mob.getFluidJumpThreshold() || mob.isInLava();
+    }
+
     protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {
-        return owner.isInWater() && owner.getFluidHeight(FluidTags.WATER) > owner.getFluidJumpThreshold() || owner.isInLava();
+        return shouldSwim(owner);
     }
 
     protected boolean canStillUse(ServerLevel level, Mob entity, long gameTime) {

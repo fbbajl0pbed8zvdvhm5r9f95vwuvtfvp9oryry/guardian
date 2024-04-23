@@ -4,15 +4,20 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
 public record ClientboundChunksBiomesPacket(List<ClientboundChunksBiomesPacket.ChunkBiomeData> chunkBiomeData) implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundChunksBiomesPacket> STREAM_CODEC = Packet.codec(
+        ClientboundChunksBiomesPacket::write, ClientboundChunksBiomesPacket::new
+    );
     private static final int TWO_MEGABYTES = 2097152;
 
-    public ClientboundChunksBiomesPacket(FriendlyByteBuf buffer) {
+    private ClientboundChunksBiomesPacket(FriendlyByteBuf buffer) {
         this(buffer.readList(ClientboundChunksBiomesPacket.ChunkBiomeData::new));
     }
 
@@ -20,12 +25,13 @@ public record ClientboundChunksBiomesPacket(List<ClientboundChunksBiomesPacket.C
         return new ClientboundChunksBiomesPacket(chunks.stream().map(ClientboundChunksBiomesPacket.ChunkBiomeData::new).toList());
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeCollection(this.chunkBiomeData, (friendlyByteBuf, chunkBiomeData) -> chunkBiomeData.write(friendlyByteBuf));
+    }
+
+    @Override
+    public PacketType<ClientboundChunksBiomesPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_CHUNKS_BIOMES;
     }
 
     /**

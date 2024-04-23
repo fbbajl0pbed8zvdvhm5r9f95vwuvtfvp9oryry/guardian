@@ -1,23 +1,8 @@
 package net.minecraft.world.item.enchantment;
 
-import net.minecraft.world.entity.EquipmentSlot;
-
 public class ArrowInfiniteEnchantment extends Enchantment {
-    public ArrowInfiniteEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.BOW, applicableSlots);
-    }
-
-    /**
-     * Returns the minimal value of enchantability needed on the enchantment level passed.
-     */
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return 20;
-    }
-
-    @Override
-    public int getMaxCost(int enchantmentLevel) {
-        return 50;
+    public ArrowInfiniteEnchantment(Enchantment.EnchantmentDefinition definition) {
+        super(definition);
     }
 
     /**

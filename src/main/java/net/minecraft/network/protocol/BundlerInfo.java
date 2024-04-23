@@ -9,26 +9,14 @@ import net.minecraft.network.PacketListener;
 
 public interface BundlerInfo {
     int BUNDLE_SIZE_LIMIT = 4096;
-    BundlerInfo EMPTY = new BundlerInfo() {
-        @Override
-        public void unbundlePacket(Packet<?> packet, Consumer<Packet<?>> consumer) {
-            consumer.accept(packet);
-        }
 
-        @Nullable
-        @Override
-        public BundlerInfo.Bundler startPacketBundling(Packet<?> packet) {
-            return null;
-        }
-    };
-
-    static <T extends PacketListener, P extends BundlePacket<T>> BundlerInfo createForPacket(
-        final Class<P> packetClass, final Function<Iterable<Packet<T>>, P> bundler, final BundleDelimiterPacket<T> packet
+    static <T extends PacketListener, P extends BundlePacket<? super T>> BundlerInfo createForPacket(
+        final PacketType<P> type, final Function<Iterable<Packet<? super T>>, P> bundler, final BundleDelimiterPacket<? super T> packet
     ) {
         return new BundlerInfo() {
             @Override
             public void unbundlePacket(Packet<?> packetx, Consumer<Packet<?>> consumer) {
-                if (packet.getClass() == packetClass) {
+                if (packet.type() == type) {
                     P bundlePacket = (P)packet;
                     consumer.accept(packet);
                     bundlePacket.subPackets().forEach(consumer);
@@ -42,7 +30,7 @@ public interface BundlerInfo {
             @Override
             public BundlerInfo.Bundler startPacketBundling(Packet<?> packetx) {
                 return packet == packet ? new BundlerInfo.Bundler() {
-                    private final List<Packet<T>> bundlePackets = new ArrayList<>();
+                    private final List<Packet<? super T>> bundlePackets = new ArrayList<>();
 
                     @Nullable
                     @Override
@@ -72,10 +60,6 @@ public interface BundlerInfo {
     interface Bundler {
         @Nullable
         Packet<?> addPacket(Packet<?> packet);
-    }
-
-    interface Provider {
-        BundlerInfo bundlerInfo();
     }
 }
 

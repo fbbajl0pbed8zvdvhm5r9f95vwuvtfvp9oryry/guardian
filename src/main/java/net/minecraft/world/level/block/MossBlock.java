@@ -40,5 +40,10 @@ public class MossBlock extends Block implements BonemealableBlock {
             .flatMap(registry -> registry.getHolder(CaveFeatures.MOSS_PATCH_BONEMEAL))
             .ifPresent(configuredFeature -> configuredFeature.value().place(level, level.getChunkSource().getGenerator(), random, pos.above()));
     }
+
+    @Override
+    public BonemealableBlock.Type getType() {
+        return BonemealableBlock.Type.NEIGHBOR_SPREADER;
+    }
 }
 

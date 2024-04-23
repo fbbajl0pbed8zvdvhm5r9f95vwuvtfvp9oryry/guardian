@@ -17,11 +17,11 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -189,6 +189,10 @@ public abstract class PathNavigation {
      */
     public boolean moveTo(double x, double y, double z, double speed) {
         return this.moveTo(this.createPath(x, y, z, 1), speed);
+    }
+
+    public boolean moveTo(double x, double y, double z, int accuracy, double speed) {
+        return this.moveTo(this.createPath(x, y, z, accuracy), speed);
     }
 
     /**
@@ -411,8 +415,8 @@ public abstract class PathNavigation {
         return false;
     }
 
-    public boolean canCutCorner(BlockPathTypes pathType) {
-        return pathType != BlockPathTypes.DANGER_FIRE && pathType != BlockPathTypes.DANGER_OTHER && pathType != BlockPathTypes.WALKABLE_DOOR;
+    public boolean canCutCorner(PathType pathType) {
+        return pathType != PathType.DANGER_FIRE && pathType != PathType.DANGER_OTHER && pathType != PathType.WALKABLE_DOOR;
     }
 
     protected static boolean isClearForMovementBetween(Mob mob, Vec3 pos1, Vec3 pos2, boolean allowSwimming) {

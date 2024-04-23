@@ -11,7 +11,7 @@ public enum TickPriority {
 
     private final int value;
 
-    TickPriority(int value) {
+    TickPriority(final int value) {
         this.value = value;
     }
 

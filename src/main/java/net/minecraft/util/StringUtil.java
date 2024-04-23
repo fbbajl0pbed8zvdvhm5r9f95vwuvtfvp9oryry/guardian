@@ -61,5 +61,39 @@ public class StringUtil {
     public static String trimChatMessage(String string) {
         return truncateStringIfNecessary(string, 256, false);
     }
+
+    public static boolean isAllowedChatCharacter(char character) {
+        return character != 167 && character >= ' ' && character != 127;
+    }
+
+    public static boolean isValidPlayerName(String playerName) {
+        return playerName.length() > 16 ? false : playerName.chars().filter(i -> i <= 32 || i >= 127).findAny().isEmpty();
+    }
+
+    public static String filterText(String text) {
+        return filterText(text, false);
+    }
+
+    public static String filterText(String text, boolean allowLineBreaks) {
+        StringBuilder stringBuilder = new StringBuilder();
+
+        for (char c : text.toCharArray()) {
+            if (isAllowedChatCharacter(c)) {
+                stringBuilder.append(c);
+            } else if (allowLineBreaks && c == '\n') {
+                stringBuilder.append(c);
+            }
+        }
+
+        return stringBuilder.toString();
+    }
+
+    public static boolean isWhitespace(int character) {
+        return Character.isWhitespace(character) || Character.isSpaceChar(character);
+    }
+
+    public static boolean isBlank(@Nullable String string) {
+        return string != null && string.length() != 0 ? string.chars().allMatch(StringUtil::isWhitespace) : true;
+    }
 }
 

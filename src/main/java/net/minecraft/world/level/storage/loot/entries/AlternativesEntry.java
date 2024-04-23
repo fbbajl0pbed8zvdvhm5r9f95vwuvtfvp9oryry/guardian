@@ -1,7 +1,7 @@
 package net.minecraft.world.level.storage.loot.entries;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This container succeeds if one of its children succeeds.
  */
 public class AlternativesEntry extends CompositeEntryBase {
-    public static final Codec<AlternativesEntry> CODEC = createCodec(AlternativesEntry::new);
+    public static final MapCodec<AlternativesEntry> CODEC = createCodec(AlternativesEntry::new);
 
     AlternativesEntry(List<LootPoolEntryContainer> children, List<LootItemCondition> conditions) {
         super(children, conditions);

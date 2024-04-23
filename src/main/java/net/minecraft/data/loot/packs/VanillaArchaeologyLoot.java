@@ -1,8 +1,9 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.LootTableSubProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -15,8 +16,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class VanillaArchaeologyLoot implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
-        output.accept(
+    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
+        generator.accept(
             BuiltInLootTables.DESERT_WELL_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(
@@ -41,7 +42,7 @@ public class VanillaArchaeologyLoot implements LootTableSubProvider {
                         )
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(
@@ -57,7 +58,7 @@ public class VanillaArchaeologyLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON,
             LootTable.lootTable()
                 .withPool(
@@ -96,7 +97,7 @@ public class VanillaArchaeologyLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.LEAD))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE,
             LootTable.lootTable()
                 .withPool(
@@ -116,7 +117,7 @@ public class VanillaArchaeologyLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.MUSIC_DISC_RELIC))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.OCEAN_RUIN_WARM_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(
@@ -134,7 +135,7 @@ public class VanillaArchaeologyLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET).setWeight(2))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY,
             LootTable.lootTable()
                 .withPool(

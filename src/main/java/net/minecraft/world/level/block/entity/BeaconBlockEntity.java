@@ -3,12 +3,18 @@ package net.minecraft.world.level.block.entity;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -44,13 +50,13 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     /**
      * A list of effects that beacons can apply.
      */
-    public static final MobEffect[][] BEACON_EFFECTS = new MobEffect[][]{
-        {MobEffects.MOVEMENT_SPEED, MobEffects.DIG_SPEED},
-        {MobEffects.DAMAGE_RESISTANCE, MobEffects.JUMP},
-        {MobEffects.DAMAGE_BOOST},
-        {MobEffects.REGENERATION}
-    };
-    private static final Set<MobEffect> VALID_EFFECTS = Arrays.stream(BEACON_EFFECTS).flatMap(Arrays::stream).collect(Collectors.toSet());
+    public static final List<List<Holder<MobEffect>>> BEACON_EFFECTS = List.of(
+        List.of(MobEffects.MOVEMENT_SPEED, MobEffects.DIG_SPEED),
+        List.of(MobEffects.DAMAGE_RESISTANCE, MobEffects.JUMP),
+        List.of(MobEffects.DAMAGE_BOOST),
+        List.of(MobEffects.REGENERATION)
+    );
+    private static final Set<Holder<MobEffect>> VALID_EFFECTS = BEACON_EFFECTS.stream().flatMap(Collection::stream).collect(Collectors.toSet());
     public static final int DATA_LEVELS = 0;
     public static final int DATA_PRIMARY = 1;
     public static final int DATA_SECONDARY = 2;
@@ -73,12 +79,12 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
      * The primary effect given by this beacon.
      */
     @Nullable
-    MobEffect primaryPower;
+    Holder<MobEffect> primaryPower;
     /**
      * The secondary effect given by this beacon.
      */
     @Nullable
-    MobEffect secondaryPower;
+    Holder<MobEffect> secondaryPower;
     /**
      * The custom name for this beacon.
      */
@@ -121,7 +127,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     };
 
     @Nullable
-    static MobEffect filterEffect(@Nullable MobEffect effect) {
+    static Holder<MobEffect> filterEffect(@Nullable Holder<MobEffect> effect) {
         return VALID_EFFECTS.contains(effect) ? effect : null;
     }
 
@@ -251,25 +257,27 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         super.setRemoved();
     }
 
-    private static void applyEffects(Level level, BlockPos pos, int levels, @Nullable MobEffect primary, @Nullable MobEffect secondary) {
-        if (!level.isClientSide && primary != null) {
-            double d = levels * 10 + 10;
+    private static void applyEffects(
+        Level level, BlockPos pos, int beaconLevel, @Nullable Holder<MobEffect> primaryEffect, @Nullable Holder<MobEffect> secondaryEffect
+    ) {
+        if (!level.isClientSide && primaryEffect != null) {
+            double d = beaconLevel * 10 + 10;
             int i = 0;
-            if (levels >= 4 && primary == secondary) {
+            if (beaconLevel >= 4 && Objects.equals(primaryEffect, secondaryEffect)) {
                 i = 1;
             }
 
-            int j = (9 + levels * 2) * 20;
+            int j = (9 + beaconLevel * 2) * 20;
             AABB aABB = new AABB(pos).inflate(d).expandTowards(0.0, level.getHeight(), 0.0);
             List<Player> list = level.getEntitiesOfClass(Player.class, aABB);
 
             for (Player player : list) {
-                player.addEffect(new MobEffectInstance(primary, j, i, true, true));
+                player.addEffect(new MobEffectInstance(primaryEffect, j, i, true, true));
             }
 
-            if (levels >= 4 && primary != secondary && secondary != null) {
+            if (beaconLevel >= 4 && !Objects.equals(primaryEffect, secondaryEffect) && secondaryEffect != null) {
                 for (Player player2 : list) {
-                    player2.addEffect(new MobEffectInstance(secondary, j, 0, true, true));
+                    player2.addEffect(new MobEffectInstance(secondaryEffect, j, 0, true, true));
                 }
             }
         }
@@ -288,49 +296,46 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
-    private static void storeEffect(CompoundTag tag, String key, @Nullable MobEffect effect) {
+    private static void storeEffect(CompoundTag tag, String key, @Nullable Holder<MobEffect> effect) {
         if (effect != null) {
-            ResourceLocation resourceLocation = BuiltInRegistries.MOB_EFFECT.getKey(effect);
-            if (resourceLocation != null) {
-                tag.putString(key, resourceLocation.toString());
-            }
+            effect.unwrapKey().ifPresent(resourceKey -> tag.putString(key, resourceKey.location().toString()));
         }
     }
 
     @Nullable
-    private static MobEffect loadEffect(CompoundTag tag, String key) {
+    private static Holder<MobEffect> loadEffect(CompoundTag tag, String key) {
         if (tag.contains(key, 8)) {
             ResourceLocation resourceLocation = ResourceLocation.tryParse(tag.getString(key));
-            return filterEffect(BuiltInRegistries.MOB_EFFECT.get(resourceLocation));
+            return resourceLocation == null ? null : BuiltInRegistries.MOB_EFFECT.getHolder(resourceLocation).map(BeaconBlockEntity::filterEffect).orElse(null);
         } else {
             return null;
         }
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.primaryPower = loadEffect(tag, "primary_effect");
         this.secondaryPower = loadEffect(tag, "secondary_effect");
         if (tag.contains("CustomName", 8)) {
-            this.name = Component.Serializer.fromJson(tag.getString("CustomName"));
+            this.name = Component.Serializer.fromJson(tag.getString("CustomName"), registries);
         }
 
         this.lockKey = LockCode.fromTag(tag);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         storeEffect(tag, "primary_effect", this.primaryPower);
         storeEffect(tag, "secondary_effect", this.secondaryPower);
         tag.putInt("Levels", this.levels);
         if (this.name != null) {
-            tag.putString("CustomName", Component.Serializer.toJson(this.name));
+            tag.putString("CustomName", Component.Serializer.toJson(this.name, registries));
         }
 
         this.lockKey.addToTag(tag);
@@ -365,6 +370,28 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     @Override
     public Component getName() {
         return this.name != null ? this.name : DEFAULT_NAME;
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
+        super.applyImplicitComponents(componentInput);
+        this.name = componentInput.get(DataComponents.CUSTOM_NAME);
+        this.lockKey = componentInput.getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, this.name);
+        if (!this.lockKey.equals(LockCode.NO_LOCK)) {
+            components.set(DataComponents.LOCK, this.lockKey);
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("CustomName");
+        tag.remove("Lock");
     }
 
     @Override

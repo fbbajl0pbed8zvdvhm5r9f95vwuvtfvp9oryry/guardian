@@ -54,7 +54,9 @@ public class ExpirableValue<T> {
         return RecordCodecBuilder.create(
             instance -> instance.group(
                     valueCodec.fieldOf("value").forGetter(expirableValue -> expirableValue.value),
-                    Codec.LONG.optionalFieldOf("ttl").forGetter(expirable -> expirable.canExpire() ? Optional.of(expirable.timeToLive) : Optional.empty())
+                    Codec.LONG
+                        .lenientOptionalFieldOf("ttl")
+                        .forGetter(expirable -> expirable.canExpire() ? Optional.of(expirable.timeToLive) : Optional.empty())
                 )
                 .apply(instance, (value, timeToLive) -> new ExpirableValue<>(value, timeToLive.orElse(Long.MAX_VALUE)))
         );

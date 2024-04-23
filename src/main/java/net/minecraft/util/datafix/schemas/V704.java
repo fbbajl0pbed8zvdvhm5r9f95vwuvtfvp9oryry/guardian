@@ -9,6 +9,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import com.mojang.datafixers.types.templates.Hook.HookFunction;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
@@ -141,7 +142,7 @@ public class V704 extends Schema {
     protected static final HookFunction ADD_NAMES = new HookFunction() {
         @Override
         public <T> T apply(DynamicOps<T> ops, T value) {
-            return V99.addNames(new Dynamic<>(ops, value), V704.ITEM_TO_BLOCKENTITY, "ArmorStand");
+            return V99.addNames(new Dynamic<>(ops, value), V704.ITEM_TO_BLOCKENTITY, V99.ITEM_TO_ENTITY);
         }
     };
 
@@ -194,7 +195,13 @@ public class V704 extends Schema {
     @Override
     public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
         super.registerTypes(schema, entityTypes, blockEntityTypes);
-        schema.registerType(false, References.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", NamespacedSchema.namespacedString(), blockEntityTypes));
+        schema.registerType(
+            true,
+            References.BLOCK_ENTITY,
+            () -> DSL.optionalFields(
+                "components", References.DATA_COMPONENTS.in(schema), DSL.taggedChoiceLazy("id", NamespacedSchema.namespacedString(), blockEntityTypes)
+            )
+        );
         schema.registerType(
             true,
             References.ITEM_STACK,
@@ -204,16 +211,12 @@ public class V704 extends Schema {
                     References.ITEM_NAME.in(schema),
                     "tag",
                     DSL.optionalFields(
-                        "EntityTag",
-                        References.ENTITY_TREE.in(schema),
-                        "BlockEntityTag",
-                        References.BLOCK_ENTITY.in(schema),
-                        "CanDestroy",
-                        DSL.list(References.BLOCK_NAME.in(schema)),
-                        "CanPlaceOn",
-                        DSL.list(References.BLOCK_NAME.in(schema)),
-                        "Items",
-                        DSL.list(References.ITEM_STACK.in(schema))
+                        Pair.of("EntityTag", References.ENTITY_TREE.in(schema)),
+                        Pair.of("BlockEntityTag", References.BLOCK_ENTITY.in(schema)),
+                        Pair.of("CanDestroy", DSL.list(References.BLOCK_NAME.in(schema))),
+                        Pair.of("CanPlaceOn", DSL.list(References.BLOCK_NAME.in(schema))),
+                        Pair.of("Items", DSL.list(References.ITEM_STACK.in(schema))),
+                        Pair.of("ChargedProjectiles", DSL.list(References.ITEM_STACK.in(schema)))
                     )
                 ),
                 ADD_NAMES,

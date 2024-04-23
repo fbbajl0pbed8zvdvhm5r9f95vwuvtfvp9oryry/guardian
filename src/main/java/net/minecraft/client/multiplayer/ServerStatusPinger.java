@@ -28,11 +28,11 @@ import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
+import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
 import net.minecraft.network.protocol.status.ClientStatusPacketListener;
-import net.minecraft.network.protocol.status.ClientboundPongResponsePacket;
 import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
-import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
 import org.slf4j.Logger;
 
@@ -45,18 +45,17 @@ public class ServerStatusPinger {
      */
     private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public void pingServer(final ServerData server, final Runnable serverListUpdater) throws UnknownHostException {
-        final ServerAddress serverAddress = ServerAddress.parseString(server.ip);
+    public void pingServer(final ServerData serverData, final Runnable serverListUpdater, final Runnable stateUpdater) throws UnknownHostException {
+        final ServerAddress serverAddress = ServerAddress.parseString(serverData.ip);
         Optional<InetSocketAddress> optional = ServerNameResolver.DEFAULT.resolveAddress(serverAddress).map(ResolvedServerAddress::asInetSocketAddress);
         if (optional.isEmpty()) {
-            this.onPingFailed(ConnectScreen.UNKNOWN_HOST_MESSAGE, server);
+            this.onPingFailed(ConnectScreen.UNKNOWN_HOST_MESSAGE, serverData);
         } else {
             final InetSocketAddress inetSocketAddress = optional.get();
             final Connection connection = Connection.connectToServer(inetSocketAddress, false, null);
             this.connections.add(connection);
-            server.motd = Component.translatable("multiplayer.status.pinging");
-            server.ping = -1L;
-            server.playerList = Collections.emptyList();
+            serverData.motd = Component.translatable("multiplayer.status.pinging");
+            serverData.playerList = Collections.emptyList();
             ClientStatusPacketListener clientStatusPacketListener = new ClientStatusPacketListener() {
                 private boolean success;
                 private boolean receivedPing;
@@ -69,17 +68,17 @@ public class ServerStatusPinger {
                     } else {
                         this.receivedPing = true;
                         ServerStatus serverStatus = packet.status();
-                        server.motd = serverStatus.description();
+                        serverData.motd = serverStatus.description();
                         serverStatus.version().ifPresentOrElse(version -> {
-                            server.version = Component.literal(version.name());
-                            server.protocol = version.protocol();
+                            serverData.version = Component.literal(version.name());
+                            serverData.protocol = version.protocol();
                         }, () -> {
-                            server.version = Component.translatable("multiplayer.status.old");
-                            server.protocol = 0;
+                            serverData.version = Component.translatable("multiplayer.status.old");
+                            serverData.protocol = 0;
                         });
                         serverStatus.players().ifPresentOrElse(player -> {
-                            server.status = ServerStatusPinger.formatPlayerCount(player.online(), player.max());
-                            server.players = player;
+                            serverData.status = ServerStatusPinger.formatPlayerCount(player.online(), player.max());
+                            serverData.players = player;
                             if (!player.sample().isEmpty()) {
                                 List<Component> list = new ArrayList<>(player.sample().size());
 
@@ -91,14 +90,14 @@ public class ServerStatusPinger {
                                     list.add(Component.translatable("multiplayer.status.and_more", player.online() - player.sample().size()));
                                 }
 
-                                server.playerList = list;
+                                serverData.playerList = list;
                             } else {
-                                server.playerList = List.of();
+                                serverData.playerList = List.of();
                             }
-                        }, () -> server.status = Component.translatable("multiplayer.status.unknown").withStyle(ChatFormatting.DARK_GRAY));
+                        }, () -> serverData.status = Component.translatable("multiplayer.status.unknown").withStyle(ChatFormatting.DARK_GRAY));
                         serverStatus.favicon().ifPresent(favicon -> {
-                            if (!Arrays.equals(favicon.iconBytes(), server.getIconBytes())) {
-                                server.setIconBytes(ServerData.validateIcon(favicon.iconBytes()));
+                            if (!Arrays.equals(favicon.iconBytes(), serverData.getIconBytes())) {
+                                serverData.setIconBytes(ServerData.validateIcon(favicon.iconBytes()));
                                 serverListUpdater.run();
                             }
                         });
@@ -112,8 +111,9 @@ public class ServerStatusPinger {
                 public void handlePongResponse(ClientboundPongResponsePacket packet) {
                     long l = this.pingStart;
                     long m = Util.getMillis();
-                    server.ping = m - l;
+                    serverData.ping = m - l;
                     connection.disconnect(Component.translatable("multiplayer.status.finished"));
+                    stateUpdater.run();
                 }
 
                 /**
@@ -122,8 +122,8 @@ public class ServerStatusPinger {
                 @Override
                 public void onDisconnect(Component reason) {
                     if (!this.success) {
-                        ServerStatusPinger.this.onPingFailed(reason, server);
-                        ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, serverAddress, server);
+                        ServerStatusPinger.this.onPingFailed(reason, serverData);
+                        ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, serverAddress, serverData);
                     }
                 }
 
@@ -135,7 +135,7 @@ public class ServerStatusPinger {
 
             try {
                 connection.initiateServerboundStatusConnection(serverAddress.getHost(), serverAddress.getPort(), clientStatusPacketListener);
-                connection.send(new ServerboundStatusRequestPacket());
+                connection.send(ServerboundStatusRequestPacket.INSTANCE);
             } catch (Throwable throwable) {
                 LOGGER.error("Failed to ping server {}", serverAddress, throwable);
             }
@@ -158,7 +158,7 @@ public class ServerStatusPinger {
                 }
 
                 channel.pipeline().addLast(new LegacyServerPinger(serverAddress, (i, version, motd, players, capacity) -> {
-                    serverData.protocol = -1;
+                    serverData.setState(ServerData.State.INCOMPATIBLE);
                     serverData.version = Component.literal(version);
                     serverData.motd = Component.literal(motd);
                     serverData.status = ServerStatusPinger.formatPlayerCount(players, capacity);

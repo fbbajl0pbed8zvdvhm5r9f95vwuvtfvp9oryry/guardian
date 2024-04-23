@@ -1,7 +1,6 @@
 package net.minecraft.client.sounds;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.audio.OggAudioStream;
 import com.mojang.blaze3d.audio.SoundBuffer;
 import java.io.IOException;
 import java.io.InputStream;
@@ -41,14 +40,14 @@ public class SoundBufferLibrary {
         return this.cache.computeIfAbsent(soundID, resourceLocation -> CompletableFuture.supplyAsync(() -> {
             try (
                 InputStream inputStream = this.resourceManager.open(resourceLocation);
-                OggAudioStream oggAudioStream = new OggAudioStream(inputStream);
+                FiniteAudioStream finiteAudioStream = new JOrbisAudioStream(inputStream);
             ) {
-                ByteBuffer byteBuffer = oggAudioStream.readAll();
-                return new SoundBuffer(byteBuffer, oggAudioStream.getFormat());
+                ByteBuffer byteBuffer = finiteAudioStream.readAll();
+                return new SoundBuffer(byteBuffer, finiteAudioStream.getFormat());
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.backgroundExecutor()));
+        }, Util.nonCriticalIoPool()));
     }
 
     /**
@@ -61,11 +60,11 @@ public class SoundBufferLibrary {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 InputStream inputStream = this.resourceManager.open(resourceLocation);
-                return isWrapper ? new LoopingAudioStream(OggAudioStream::new, inputStream) : new OggAudioStream(inputStream);
+                return isWrapper ? new LoopingAudioStream(JOrbisAudioStream::new, inputStream) : new JOrbisAudioStream(inputStream);
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);
             }
-        }, Util.backgroundExecutor());
+        }, Util.nonCriticalIoPool());
     }
 
     /**

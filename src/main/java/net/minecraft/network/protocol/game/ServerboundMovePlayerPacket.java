@@ -1,7 +1,9 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePacketListener> {
     protected final double x;
@@ -23,6 +25,9 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
         this.hasPos = hasPos;
         this.hasRot = hasRot;
     }
+
+    @Override
+    public abstract PacketType<? extends ServerboundMovePlayerPacket> type();
 
     /**
      * Passes this Packet on to the NetHandler for processing.
@@ -64,11 +69,15 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
     }
 
     public static class Pos extends ServerboundMovePlayerPacket {
+        public static final StreamCodec<FriendlyByteBuf, ServerboundMovePlayerPacket.Pos> STREAM_CODEC = Packet.codec(
+            ServerboundMovePlayerPacket.Pos::write, ServerboundMovePlayerPacket.Pos::read
+        );
+
         public Pos(double x, double y, double z, boolean onGround) {
             super(x, y, z, 0.0F, 0.0F, onGround, true, false);
         }
 
-        public static ServerboundMovePlayerPacket.Pos read(FriendlyByteBuf buffer) {
+        private static ServerboundMovePlayerPacket.Pos read(FriendlyByteBuf buffer) {
             double d = buffer.readDouble();
             double e = buffer.readDouble();
             double f = buffer.readDouble();
@@ -79,21 +88,29 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
         /**
          * Writes the raw packet data to the data stream.
          */
-        @Override
-        public void write(FriendlyByteBuf buffer) {
+        private void write(FriendlyByteBuf buffer) {
             buffer.writeDouble(this.x);
             buffer.writeDouble(this.y);
             buffer.writeDouble(this.z);
             buffer.writeByte(this.onGround ? 1 : 0);
         }
+
+        @Override
+        public PacketType<ServerboundMovePlayerPacket.Pos> type() {
+            return GamePacketTypes.SERVERBOUND_MOVE_PLAYER_POS;
+        }
     }
 
     public static class PosRot extends ServerboundMovePlayerPacket {
+        public static final StreamCodec<FriendlyByteBuf, ServerboundMovePlayerPacket.PosRot> STREAM_CODEC = Packet.codec(
+            ServerboundMovePlayerPacket.PosRot::write, ServerboundMovePlayerPacket.PosRot::read
+        );
+
         public PosRot(double x, double y, double z, float yRot, float xRot, boolean onGround) {
             super(x, y, z, yRot, xRot, onGround, true, true);
         }
 
-        public static ServerboundMovePlayerPacket.PosRot read(FriendlyByteBuf buffer) {
+        private static ServerboundMovePlayerPacket.PosRot read(FriendlyByteBuf buffer) {
             double d = buffer.readDouble();
             double e = buffer.readDouble();
             double f = buffer.readDouble();
@@ -106,8 +123,7 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
         /**
          * Writes the raw packet data to the data stream.
          */
-        @Override
-        public void write(FriendlyByteBuf buffer) {
+        private void write(FriendlyByteBuf buffer) {
             buffer.writeDouble(this.x);
             buffer.writeDouble(this.y);
             buffer.writeDouble(this.z);
@@ -115,14 +131,23 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             buffer.writeFloat(this.xRot);
             buffer.writeByte(this.onGround ? 1 : 0);
         }
+
+        @Override
+        public PacketType<ServerboundMovePlayerPacket.PosRot> type() {
+            return GamePacketTypes.SERVERBOUND_MOVE_PLAYER_POS_ROT;
+        }
     }
 
     public static class Rot extends ServerboundMovePlayerPacket {
+        public static final StreamCodec<FriendlyByteBuf, ServerboundMovePlayerPacket.Rot> STREAM_CODEC = Packet.codec(
+            ServerboundMovePlayerPacket.Rot::write, ServerboundMovePlayerPacket.Rot::read
+        );
+
         public Rot(float yRot, float xRot, boolean onGround) {
             super(0.0, 0.0, 0.0, yRot, xRot, onGround, false, true);
         }
 
-        public static ServerboundMovePlayerPacket.Rot read(FriendlyByteBuf buffer) {
+        private static ServerboundMovePlayerPacket.Rot read(FriendlyByteBuf buffer) {
             float f = buffer.readFloat();
             float g = buffer.readFloat();
             boolean bl = buffer.readUnsignedByte() != 0;
@@ -132,30 +157,39 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
         /**
          * Writes the raw packet data to the data stream.
          */
-        @Override
-        public void write(FriendlyByteBuf buffer) {
+        private void write(FriendlyByteBuf buffer) {
             buffer.writeFloat(this.yRot);
             buffer.writeFloat(this.xRot);
             buffer.writeByte(this.onGround ? 1 : 0);
         }
+
+        @Override
+        public PacketType<ServerboundMovePlayerPacket.Rot> type() {
+            return GamePacketTypes.SERVERBOUND_MOVE_PLAYER_ROT;
+        }
     }
 
     public static class StatusOnly extends ServerboundMovePlayerPacket {
+        public static final StreamCodec<FriendlyByteBuf, ServerboundMovePlayerPacket.StatusOnly> STREAM_CODEC = Packet.codec(
+            ServerboundMovePlayerPacket.StatusOnly::write, ServerboundMovePlayerPacket.StatusOnly::read
+        );
+
         public StatusOnly(boolean onGround) {
             super(0.0, 0.0, 0.0, 0.0F, 0.0F, onGround, false, false);
         }
 
-        public static ServerboundMovePlayerPacket.StatusOnly read(FriendlyByteBuf buffer) {
+        private static ServerboundMovePlayerPacket.StatusOnly read(FriendlyByteBuf buffer) {
             boolean bl = buffer.readUnsignedByte() != 0;
             return new ServerboundMovePlayerPacket.StatusOnly(bl);
         }
 
-        /**
-         * Writes the raw packet data to the data stream.
-         */
-        @Override
-        public void write(FriendlyByteBuf buffer) {
+        private void write(FriendlyByteBuf buffer) {
             buffer.writeByte(this.onGround ? 1 : 0);
+        }
+
+        @Override
+        public PacketType<ServerboundMovePlayerPacket.StatusOnly> type() {
+            return GamePacketTypes.SERVERBOUND_MOVE_PLAYER_STATUS_ONLY;
         }
     }
 }

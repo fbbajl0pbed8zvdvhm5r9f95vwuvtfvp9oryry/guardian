@@ -3,7 +3,6 @@ package net.minecraft.world.entity.animal;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -107,16 +106,16 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-        if (spawnData == null) {
-            spawnData = new AbstractSchoolingFish.SchoolSpawnGroupData(this);
+        super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        if (spawnGroupData == null) {
+            spawnGroupData = new AbstractSchoolingFish.SchoolSpawnGroupData(this);
         } else {
-            this.startFollowing(((AbstractSchoolingFish.SchoolSpawnGroupData)spawnData).leader);
+            this.startFollowing(((AbstractSchoolingFish.SchoolSpawnGroupData)spawnGroupData).leader);
         }
 
-        return spawnData;
+        return spawnGroupData;
     }
 
     public static class SchoolSpawnGroupData implements SpawnGroupData {

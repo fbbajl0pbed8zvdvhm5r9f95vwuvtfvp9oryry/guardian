@@ -10,15 +10,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -47,6 +43,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class AbstractSkeleton extends Monster implements RangedAttackMob {
+    private static final int HARD_ATTACK_INTERVAL = 20;
+    private static final int NORMAL_ATTACK_INTERVAL = 40;
     private final RangedBowAttackGoal<AbstractSkeleton> bowGoal = new RangedBowAttackGoal<>(this, 1.0, 20, 15.0F);
     private final MeleeAttackGoal meleeGoal = new MeleeAttackGoal(this, 1.2, false) {
         @Override
@@ -92,11 +90,6 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
 
     abstract SoundEvent getStepSound();
 
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEAD;
-    }
-
     /**
      * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
@@ -118,7 +111,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
             }
 
             if (bl) {
-                this.setSecondsOnFire(8);
+                this.igniteForSeconds(8);
             }
         }
 
@@ -145,9 +138,9 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
         this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
@@ -163,7 +156,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
             }
         }
 
-        return spawnData;
+        return spawnGroupData;
     }
 
     /**
@@ -175,9 +168,9 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
             this.goalSelector.removeGoal(this.bowGoal);
             ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
             if (itemStack.is(Items.BOW)) {
-                int i = 20;
+                int i = this.getHardAttackInterval();
                 if (this.level().getDifficulty() != Difficulty.HARD) {
-                    i = 40;
+                    i = this.getAttackInterval();
                 }
 
                 this.bowGoal.setMinAttackInterval(i);
@@ -186,6 +179,14 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
                 this.goalSelector.addGoal(4, this.meleeGoal);
             }
         }
+    }
+
+    protected int getHardAttackInterval() {
+        return 20;
+    }
+
+    protected int getAttackInterval() {
+        return 40;
     }
 
     /**
@@ -231,16 +232,6 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         if (!this.level().isClientSide) {
             this.reassessWeaponGoal();
         }
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return 1.74F;
-    }
-
-    @Override
-    protected float ridingOffset(Entity entity) {
-        return -0.7F;
     }
 
     public boolean isShaking() {

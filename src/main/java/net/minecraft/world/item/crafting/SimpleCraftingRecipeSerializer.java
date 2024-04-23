@@ -1,33 +1,30 @@
 package net.minecraft.world.item.crafting;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 
 public class SimpleCraftingRecipeSerializer<T extends CraftingRecipe> implements RecipeSerializer<T> {
-    private final SimpleCraftingRecipeSerializer.Factory<T> constructor;
-    private final Codec<T> codec;
+    private final MapCodec<T> codec;
+    private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
 
     public SimpleCraftingRecipeSerializer(SimpleCraftingRecipeSerializer.Factory<T> constructor) {
-        this.constructor = constructor;
-        this.codec = RecordCodecBuilder.create(
+        this.codec = RecordCodecBuilder.mapCodec(
             instance -> instance.group(CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(CraftingRecipe::category))
                 .apply(instance, constructor::create)
         );
+        this.streamCodec = StreamCodec.composite(CraftingBookCategory.STREAM_CODEC, CraftingRecipe::category, constructor::create);
     }
 
     @Override
-    public Codec<T> codec() {
+    public MapCodec<T> codec() {
         return this.codec;
     }
 
-    public T fromNetwork(FriendlyByteBuf buffer) {
-        CraftingBookCategory craftingBookCategory = buffer.readEnum(CraftingBookCategory.class);
-        return this.constructor.create(craftingBookCategory);
-    }
-
-    public void toNetwork(FriendlyByteBuf buffer, T recipe) {
-        buffer.writeEnum(recipe.category());
+    @Override
+    public StreamCodec<RegistryFriendlyByteBuf, T> streamCodec() {
+        return this.streamCodec;
     }
 
     @FunctionalInterface

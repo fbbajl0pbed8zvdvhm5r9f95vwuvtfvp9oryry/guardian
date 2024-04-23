@@ -2,6 +2,7 @@ package net.minecraft.world.inventory;
 
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
@@ -142,26 +143,26 @@ public class BeaconMenu extends AbstractContainerMenu {
         return this.beaconData.get(0);
     }
 
-    public static int encodeEffect(@Nullable MobEffect effect) {
-        return effect == null ? 0 : BuiltInRegistries.MOB_EFFECT.getId(effect) + 1;
+    public static int encodeEffect(@Nullable Holder<MobEffect> effect) {
+        return effect == null ? 0 : BuiltInRegistries.MOB_EFFECT.asHolderIdMap().getId(effect) + 1;
     }
 
     @Nullable
-    public static MobEffect decodeEffect(int effect) {
-        return effect == 0 ? null : BuiltInRegistries.MOB_EFFECT.byId(effect - 1);
+    public static Holder<MobEffect> decodeEffect(int effectId) {
+        return effectId == 0 ? null : BuiltInRegistries.MOB_EFFECT.asHolderIdMap().byId(effectId - 1);
     }
 
     @Nullable
-    public MobEffect getPrimaryEffect() {
+    public Holder<MobEffect> getPrimaryEffect() {
         return decodeEffect(this.beaconData.get(1));
     }
 
     @Nullable
-    public MobEffect getSecondaryEffect() {
+    public Holder<MobEffect> getSecondaryEffect() {
         return decodeEffect(this.beaconData.get(2));
     }
 
-    public void updateEffects(Optional<MobEffect> primaryEffect, Optional<MobEffect> secondaryEffect) {
+    public void updateEffects(Optional<Holder<MobEffect>> primaryEffect, Optional<Holder<MobEffect>> secondaryEffect) {
         if (this.paymentSlot.hasItem()) {
             this.beaconData.set(1, encodeEffect(primaryEffect.orElse(null)));
             this.beaconData.set(2, encodeEffect(secondaryEffect.orElse(null)));
@@ -175,7 +176,7 @@ public class BeaconMenu extends AbstractContainerMenu {
     }
 
     class PaymentSlot extends Slot {
-        public PaymentSlot(Container container, int containerIndex, int xPosition, int yPosition) {
+        public PaymentSlot(final Container container, final int containerIndex, final int xPosition, final int yPosition) {
             super(container, containerIndex, xPosition, yPosition);
         }
 

@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
 public class BastionHoglinStablePools {
-    public static void bootstrap(BootstapContext<StructureTemplatePool> context) {
+    public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
         HolderGetter<StructureProcessorList> holderGetter = context.lookup(Registries.PROCESSOR_LIST);
         Holder<StructureProcessorList> holder = holderGetter.getOrThrow(ProcessorLists.STABLE_DEGRADATION);
         Holder<StructureProcessorList> holder2 = holderGetter.getOrThrow(ProcessorLists.SIDE_WALL_DEGRADATION);

@@ -57,11 +57,8 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AGE, 0));
     }
 
-    /**
-     * @return whether this block needs random ticking.
-     */
     @Override
-    public boolean isRandomlyTicking(BlockState state) {
+    protected boolean isRandomlyTicking(BlockState state) {
         return state.getValue(AGE) < 2;
     }
 
@@ -69,7 +66,7 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.random.nextInt(5) == 0) {
             int i = state.getValue(AGE);
             if (i < 2) {
@@ -79,13 +76,13 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
     }
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos.relative(state.getValue(FACING)));
         return blockState.is(BlockTags.JUNGLE_LOGS);
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int i = state.getValue(AGE);
         switch ((Direction)state.getValue(FACING)) {
             case SOUTH:
@@ -125,7 +122,7 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return facing == state.getValue(FACING) && !state.canSurvive(level, currentPos)
             ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
@@ -152,7 +149,7 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
     }
 
     @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
         return false;
     }
 }

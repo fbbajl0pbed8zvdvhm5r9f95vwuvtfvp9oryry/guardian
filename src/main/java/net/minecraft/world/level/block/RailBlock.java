@@ -42,7 +42,7 @@ public class RailBlock extends BaseRailBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rot) {
+    protected BlockState rotate(BlockState state, Rotation rot) {
         RailShape railShape = state.getValue(SHAPE);
 
         return state.setValue(SHAPE, switch (rot) {
@@ -69,7 +69,7 @@ public class RailBlock extends BaseRailBlock {
                     case NORTH_EAST:
                         yield RailShape.SOUTH_WEST;
                     default:
-                        throw new IncompatibleClassChangeError();
+                        throw new MatchException(null, null);
                 }
             }
             case COUNTERCLOCKWISE_90 -> {
@@ -95,7 +95,7 @@ public class RailBlock extends BaseRailBlock {
                     case NORTH_EAST:
                         yield RailShape.NORTH_WEST;
                     default:
-                        throw new IncompatibleClassChangeError();
+                        throw new MatchException(null, null);
                 }
             }
             case CLOCKWISE_90 -> {
@@ -121,7 +121,7 @@ public class RailBlock extends BaseRailBlock {
                     case NORTH_EAST:
                         yield RailShape.SOUTH_EAST;
                     default:
-                        throw new IncompatibleClassChangeError();
+                        throw new MatchException(null, null);
                 }
             }
             default -> railShape;
@@ -133,7 +133,7 @@ public class RailBlock extends BaseRailBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState mirror(BlockState state, Mirror mirror) {
+    protected BlockState mirror(BlockState state, Mirror mirror) {
         RailShape railShape = state.getValue(SHAPE);
         switch (mirror) {
             case LEFT_RIGHT:

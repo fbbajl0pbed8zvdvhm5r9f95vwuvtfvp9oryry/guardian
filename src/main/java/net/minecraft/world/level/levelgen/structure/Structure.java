@@ -48,8 +48,8 @@ public abstract class Structure {
         return Structure.StructureSettings.CODEC.forGetter(structure -> structure.settings);
     }
 
-    public static <S extends Structure> Codec<S> simpleCodec(Function<Structure.StructureSettings, S> builder) {
-        return RecordCodecBuilder.create(instance -> instance.group(settingsCodec(instance)).apply(instance, builder));
+    public static <S extends Structure> MapCodec<S> simpleCodec(Function<Structure.StructureSettings, S> factory) {
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(settingsCodec(instance)).apply(instance, factory));
     }
 
     protected Structure(Structure.StructureSettings settings) {
@@ -149,6 +149,11 @@ public abstract class Structure {
             chunkGenerator.getFirstOccupiedHeight(minX + maxX, minZ, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState),
             chunkGenerator.getFirstOccupiedHeight(minX + maxX, minZ + maxZ, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState)
         };
+    }
+
+    public static int getMeanFirstOccupiedHeight(Structure.GenerationContext context, int minX, int maxX, int minZ, int maxZ) {
+        int[] is = getCornerHeights(context, minX, maxX, minZ, maxZ);
+        return (is[0] + is[1] + is[2] + is[3]) / 4;
     }
 
     protected static int getLowestY(Structure.GenerationContext context, int maxX, int maxZ) {

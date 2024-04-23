@@ -1,28 +1,26 @@
 package net.minecraft.network.protocol.game;
 
-import java.time.Instant;
-import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.LastSeenMessages;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public record ServerboundChatCommandPacket(
-    String command, Instant timeStamp, long salt, ArgumentSignatures argumentSignatures, LastSeenMessages.Update lastSeenMessages
-) implements Packet<ServerGamePacketListener> {
-    public ServerboundChatCommandPacket(FriendlyByteBuf buffer) {
-        this(buffer.readUtf(256), buffer.readInstant(), buffer.readLong(), new ArgumentSignatures(buffer), new LastSeenMessages.Update(buffer));
+public record ServerboundChatCommandPacket(String command) implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundChatCommandPacket> STREAM_CODEC = Packet.codec(
+        ServerboundChatCommandPacket::write, ServerboundChatCommandPacket::new
+    );
+
+    private ServerboundChatCommandPacket(FriendlyByteBuf buffer) {
+        this(buffer.readUtf());
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
+    private void write(FriendlyByteBuf buffer) {
+        buffer.writeUtf(this.command);
+    }
+
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeUtf(this.command, 256);
-        buffer.writeInstant(this.timeStamp);
-        buffer.writeLong(this.salt);
-        this.argumentSignatures.write(buffer);
-        this.lastSeenMessages.write(buffer);
+    public PacketType<ServerboundChatCommandPacket> type() {
+        return GamePacketTypes.SERVERBOUND_CHAT_COMMAND;
     }
 
     /**

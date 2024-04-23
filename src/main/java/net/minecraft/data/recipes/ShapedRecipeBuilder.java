@@ -132,9 +132,9 @@ public class ShapedRecipeBuilder implements RecipeBuilder {
         recipeOutput.accept(id, shapedRecipe, builder.build(id.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private ShapedRecipePattern ensureValid(ResourceLocation location) {
+    private ShapedRecipePattern ensureValid(ResourceLocation loaction) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + location);
+            throw new IllegalStateException("No way of obtaining recipe " + loaction);
         } else {
             return ShapedRecipePattern.of(this.key, this.rows);
         }

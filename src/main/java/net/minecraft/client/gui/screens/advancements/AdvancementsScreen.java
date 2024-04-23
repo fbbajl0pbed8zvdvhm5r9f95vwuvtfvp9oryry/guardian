@@ -9,11 +9,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementProgress;
-import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -37,6 +40,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private static final Component VERY_SAD_LABEL = Component.translatable("advancements.sad_label");
     private static final Component NO_ADVANCEMENTS_LABEL = Component.translatable("advancements.empty");
     private static final Component TITLE = Component.translatable("gui.advancements");
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    @Nullable
+    private final Screen lastScreen;
     private final ClientAdvancements advancements;
     private final Map<AdvancementHolder, AdvancementTab> tabs = Maps.newLinkedHashMap();
     @Nullable
@@ -44,12 +50,18 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     private boolean isScrolling;
 
     public AdvancementsScreen(ClientAdvancements advancements) {
-        super(GameNarrator.NO_TITLE);
+        this(advancements, null);
+    }
+
+    public AdvancementsScreen(ClientAdvancements advancements, @Nullable Screen lastScreen) {
+        super(TITLE);
         this.advancements = advancements;
+        this.lastScreen = lastScreen;
     }
 
     @Override
     protected void init() {
+        this.layout.addTitleHeader(TITLE, this.font);
         this.tabs.clear();
         this.selectedTab = null;
         this.advancements.setListener(this);
@@ -59,6 +71,22 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         } else {
             this.advancements.setSelectedTab(this.selectedTab == null ? null : this.selectedTab.getRootNode().holder(), true);
         }
+
+        this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
+        this.layout.visitWidgets(guiEventListener -> {
+            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        });
+        this.repositionElements();
+    }
+
+    @Override
+    protected void repositionElements() {
+        this.layout.arrangeElements();
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
     }
 
     @Override
@@ -126,9 +154,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = (this.width - 252) / 2;
         int j = (this.height - 140) / 2;
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         this.renderInside(guiGraphics, mouseX, mouseY, i, j);
         this.renderWindow(guiGraphics, i, j);
         this.renderTooltips(guiGraphics, mouseX, mouseY, i, j);
@@ -196,7 +224,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             }
         }
 
-        guiGraphics.drawString(this.font, TITLE, offsetX + 8, offsetY + 6, 4210752, false);
+        guiGraphics.drawString(this.font, this.selectedTab != null ? this.selectedTab.getTitle() : TITLE, offsetX + 8, offsetY + 6, 4210752, false);
     }
 
     private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY, int offsetX, int offsetY) {

@@ -110,8 +110,8 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_START_POS, BlockPos.ZERO);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_START_POS, BlockPos.ZERO);
     }
 
     /**
@@ -120,6 +120,11 @@ public class FallingBlockEntity extends Entity {
     @Override
     public boolean isPickable() {
         return !this.isRemoved();
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        return 0.04;
     }
 
     /**
@@ -132,10 +137,7 @@ public class FallingBlockEntity extends Entity {
         } else {
             Block block = this.blockState.getBlock();
             this.time++;
-            if (!this.isNoGravity()) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
-            }
-
+            this.applyGravity();
             this.move(MoverType.SELF, this.getDeltaMovement());
             if (!this.level().isClientSide) {
                 BlockPos blockPos = this.blockPosition();
@@ -184,14 +186,14 @@ public class FallingBlockEntity extends Entity {
                                     if (this.blockData != null && this.blockState.hasBlockEntity()) {
                                         BlockEntity blockEntity = this.level().getBlockEntity(blockPos);
                                         if (blockEntity != null) {
-                                            CompoundTag compoundTag = blockEntity.saveWithoutMetadata();
+                                            CompoundTag compoundTag = blockEntity.saveWithoutMetadata(this.level().registryAccess());
 
                                             for (String string : this.blockData.getAllKeys()) {
                                                 compoundTag.put(string, this.blockData.get(string).copy());
                                             }
 
                                             try {
-                                                blockEntity.load(compoundTag);
+                                                blockEntity.loadWithComponents(compoundTag, this.level().registryAccess());
                                             } catch (Exception exception) {
                                                 LOGGER.error("Failed to load block entity from falling block", exception);
                                             }

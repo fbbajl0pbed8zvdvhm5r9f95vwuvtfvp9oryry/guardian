@@ -59,7 +59,7 @@ public class LockIconButton extends Button {
 
         final ResourceLocation sprite;
 
-        Icon(ResourceLocation sprite) {
+        Icon(final ResourceLocation sprite) {
             this.sprite = sprite;
         }
     }

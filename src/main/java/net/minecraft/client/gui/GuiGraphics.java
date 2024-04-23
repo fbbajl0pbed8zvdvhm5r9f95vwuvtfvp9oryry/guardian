@@ -23,6 +23,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
@@ -231,6 +232,10 @@ public class GuiGraphics {
         this.applyScissor(this.scissorStack.pop());
     }
 
+    public boolean containsPointInScissor(int x, int y) {
+        return this.scissorStack.containsPoint(x, y);
+    }
+
     /**
      * Applies scissoring based on the provided screen rectangle.
      * 
@@ -418,6 +423,16 @@ public class GuiGraphics {
         consumer.vertex(matrix4f, x1, y2, z).color(k, l, m, j).endVertex();
         consumer.vertex(matrix4f, x2, y2, z).color(k, l, m, j).endVertex();
         consumer.vertex(matrix4f, x2, y1, z).color(g, h, i, f).endVertex();
+    }
+
+    public void fillRenderType(RenderType renderType, int x1, int y1, int x2, int y2, int z) {
+        Matrix4f matrix4f = this.pose.last().pose();
+        VertexConsumer vertexConsumer = this.bufferSource.getBuffer(renderType);
+        vertexConsumer.vertex(matrix4f, x1, y1, z).endVertex();
+        vertexConsumer.vertex(matrix4f, x1, y2, z).endVertex();
+        vertexConsumer.vertex(matrix4f, x2, y2, z).endVertex();
+        vertexConsumer.vertex(matrix4f, x2, y1, z).endVertex();
+        this.flushIfUnmanaged();
     }
 
     /**
@@ -1111,8 +1126,7 @@ public class GuiGraphics {
             this.pose.translate(x + 8, y + 8, 150 + (bakedModel.isGui3d() ? guiOffset : 0));
 
             try {
-                this.pose.mulPoseMatrix(new Matrix4f().scaling(1.0F, -1.0F, 1.0F));
-                this.pose.scale(16.0F, 16.0F, 16.0F);
+                this.pose.scale(16.0F, -16.0F, 16.0F);
                 boolean bl = !bakedModel.usesBlockLight();
                 if (bl) {
                     Lighting.setupForFlatItems();
@@ -1129,8 +1143,7 @@ public class GuiGraphics {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
                 crashReportCategory.setDetail("Item Type", () -> String.valueOf(stack.getItem()));
-                crashReportCategory.setDetail("Item Damage", () -> String.valueOf(stack.getDamageValue()));
-                crashReportCategory.setDetail("Item NBT", () -> String.valueOf(stack.getTag()));
+                crashReportCategory.setDetail("Item Components", () -> String.valueOf(stack.getComponents()));
                 crashReportCategory.setDetail("Item Foil", () -> String.valueOf(stack.hasFoil()));
                 throw new ReportedException(crashReport);
             }
@@ -1215,8 +1228,8 @@ public class GuiGraphics {
         List<ClientTooltipComponent> list = tooltipLines.stream()
             .map(Component::getVisualOrderText)
             .map(ClientTooltipComponent::create)
-            .collect(Collectors.toList());
-        visualTooltipComponent.ifPresent(component -> list.add(1, ClientTooltipComponent.create(component)));
+            .collect(Util.toMutableList());
+        visualTooltipComponent.ifPresent(tooltipComponent -> list.add(list.isEmpty() ? 0 : 1, ClientTooltipComponent.create(tooltipComponent)));
         this.renderTooltipInternal(font, list, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE);
     }
 
@@ -1395,6 +1408,10 @@ public class GuiGraphics {
 
             this.stack.removeLast();
             return this.stack.peekLast();
+        }
+
+        public boolean containsPoint(int x, int y) {
+            return this.stack.isEmpty() ? true : this.stack.peek().containsPoint(x, y);
         }
     }
 }

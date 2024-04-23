@@ -42,7 +42,7 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
 
     public ResourceOrTagArgument(CommandBuildContext context, ResourceKey<? extends Registry<T>> registryKey) {
         this.registryKey = registryKey;
-        this.registryLookup = context.holderLookup(registryKey);
+        this.registryLookup = context.lookupOrThrow(registryKey);
     }
 
     public static <T> ResourceOrTagArgument<T> resourceOrTag(CommandBuildContext context, ResourceKey<? extends Registry<T>> registryKey) {
@@ -73,7 +73,7 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
                 TagKey<T> tagKey = TagKey.create(this.registryKey, resourceLocation);
                 HolderSet.Named<T> named = this.registryLookup
                     .get(tagKey)
-                    .orElseThrow(() -> ERROR_UNKNOWN_TAG.create(resourceLocation, this.registryKey.location()));
+                    .orElseThrow(() -> ERROR_UNKNOWN_TAG.createWithContext(reader, resourceLocation, this.registryKey.location()));
                 return new ResourceOrTagArgument.TagResult<>(named);
             } catch (CommandSyntaxException commandSyntaxException) {
                 reader.setCursor(i);
@@ -84,7 +84,7 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
             ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, resourceLocation2);
             Holder.Reference<T> reference = this.registryLookup
                 .get(resourceKey)
-                .orElseThrow(() -> ResourceArgument.ERROR_UNKNOWN_RESOURCE.create(resourceLocation2, this.registryKey.location()));
+                .orElseThrow(() -> ResourceArgument.ERROR_UNKNOWN_RESOURCE.createWithContext(reader, resourceLocation2, this.registryKey.location()));
             return new ResourceOrTagArgument.ResourceResult<>(reference);
         }
     }
@@ -120,7 +120,7 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
         public final class Template implements ArgumentTypeInfo.Template<ResourceOrTagArgument<T>> {
             final ResourceKey<? extends Registry<T>> registryKey;
 
-            Template(ResourceKey<? extends Registry<T>> registryKey) {
+            Template(final ResourceKey<? extends Registry<T>> registryKey) {
                 this.registryKey = registryKey;
             }
 

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
@@ -26,9 +27,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.CommonComponents;
@@ -96,11 +100,15 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -157,6 +165,13 @@ public class ServerPlayer extends Player {
     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_Y = 10;
     private static final int FLY_STAT_RECORDING_SPEED = 25;
+    public static final double INTERACTION_DISTANCE_VERIFICATION_BUFFER = 1.0;
+    private static final AttributeModifier CREATIVE_BLOCK_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
+        UUID.fromString("736565d2-e1a7-403d-a3f8-1aeb3e302542"), "Creative block interaction range modifier", 0.5, AttributeModifier.Operation.ADD_VALUE
+    );
+    private static final AttributeModifier CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
+        UUID.fromString("98491ef6-97b1-4584-ae82-71a8cc85cf73"), "Creative entity interaction range modifier", 2.0, AttributeModifier.Operation.ADD_VALUE
+    );
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
     public final ServerPlayerGameMode gameMode;
@@ -212,7 +227,10 @@ public class ServerPlayer extends Player {
     private final TextFilter textFilter;
     private boolean textFilteringEnabled;
     private boolean allowsListing;
+    private boolean spawnExtraParticlesOnFall;
     private WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker(0, 0, 0);
+    @Nullable
+    private BlockPos raidOmenPosition;
     private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
         @Override
         public void sendInitialData(AbstractContainerMenu container, NonNullList<ItemStack> items, ItemStack carriedItem, int[] initialData) {
@@ -260,6 +278,8 @@ public class ServerPlayer extends Player {
     };
     @Nullable
     private RemoteChatSession chatSession;
+    @Nullable
+    public final Object object;
     private int containerCounter;
     public boolean wonGame;
 
@@ -270,9 +290,9 @@ public class ServerPlayer extends Player {
         this.server = server;
         this.stats = server.getPlayerList().getPlayerStats(this);
         this.advancements = server.getPlayerList().getPlayerAdvancements(this);
-        this.setMaxUpStep(1.0F);
         this.fudgeSpawnLocation(level);
         this.updateOptions(clientInformation);
+        this.object = null;
     }
 
     private void fudgeSpawnLocation(ServerLevel level) {
@@ -357,6 +377,12 @@ public class ServerPlayer extends Player {
                     .orElse(Level.OVERWORLD);
             }
         }
+
+        this.spawnExtraParticlesOnFall = compound.getBoolean("spawn_extra_particles_on_fall");
+        Tag tag = compound.get("raid_omen_position");
+        if (tag != null) {
+            BlockPos.CODEC.parse(NbtOps.INSTANCE, tag).resultOrPartial(LOGGER::error).ifPresent(raidOmenPosition -> this.raidOmenPosition = raidOmenPosition);
+        }
     }
 
     @Override
@@ -399,6 +425,14 @@ public class ServerPlayer extends Player {
                 .encodeStart(NbtOps.INSTANCE, this.respawnDimension.location())
                 .resultOrPartial(LOGGER::error)
                 .ifPresent(tag -> compound.put("SpawnDimension", tag));
+        }
+
+        compound.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
+        if (this.raidOmenPosition != null) {
+            BlockPos.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.raidOmenPosition)
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(tag -> compound.put("raid_omen_position", tag));
         }
     }
 
@@ -444,7 +478,7 @@ public class ServerPlayer extends Player {
     @Override
     public void onEnterCombat() {
         super.onEnterCombat();
-        this.connection.send(new ClientboundPlayerCombatEnterPacket());
+        this.connection.send(ClientboundPlayerCombatEnterPacket.INSTANCE);
     }
 
     /**
@@ -504,7 +538,28 @@ public class ServerPlayer extends Player {
 
         this.trackStartFallingPosition();
         this.trackEnteredOrExitedLavaOnVehicle();
+        this.updatePlayerAttributes();
         this.advancements.flushDirty(this);
+    }
+
+    private void updatePlayerAttributes() {
+        AttributeInstance attributeInstance = this.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
+        if (attributeInstance != null) {
+            if (this.isCreative()) {
+                attributeInstance.addOrUpdateTransientModifier(CREATIVE_BLOCK_INTERACTION_RANGE_MODIFIER);
+            } else {
+                attributeInstance.removeModifier(CREATIVE_BLOCK_INTERACTION_RANGE_MODIFIER);
+            }
+        }
+
+        AttributeInstance attributeInstance2 = this.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
+        if (attributeInstance2 != null) {
+            if (this.isCreative()) {
+                attributeInstance2.addOrUpdateTransientModifier(CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER);
+            } else {
+                attributeInstance2.removeModifier(CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER);
+            }
+        }
     }
 
     public void doTick() {
@@ -591,6 +646,9 @@ public class ServerPlayer extends Player {
     public void trackStartFallingPosition() {
         if (this.fallDistance > 0.0F && this.startingToFallPosition == null) {
             this.startingToFallPosition = this.position();
+            if (this.currentImpulseImpactPos != null) {
+                CriteriaTriggers.FALL_AFTER_EXPLOSION.trigger(this, this.currentImpulseImpactPos, this.currentExplosionCause);
+            }
         }
     }
 
@@ -609,7 +667,7 @@ public class ServerPlayer extends Player {
     }
 
     private void updateScoreForCriteria(ObjectiveCriteria criteria, int points) {
-        this.getScoreboard().forAllObjectives(criteria, this, score -> score.set(points));
+        this.getScoreboard().forAllObjectives(criteria, this, scoreAccess -> scoreAccess.set(points));
     }
 
     /**
@@ -809,7 +867,7 @@ public class ServerPlayer extends Player {
                 playerList.sendAllPlayerInfo(this);
 
                 for (MobEffectInstance mobEffectInstance : this.getActiveEffects()) {
-                    this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
+                    this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance, false));
                 }
 
                 this.connection.send(new ClientboundLevelEventPacket(1032, BlockPos.ZERO, 0, false));
@@ -997,8 +1055,24 @@ public class ServerPlayer extends Player {
         if (!this.touchingUnloadedChunk()) {
             this.checkSupportingBlock(onGround, new Vec3(movementX, movementY, movementZ));
             BlockPos blockPos = this.getOnPosLegacy();
-            super.checkFallDamage(movementY, onGround, this.level().getBlockState(blockPos), blockPos);
+            BlockState blockState = this.level().getBlockState(blockPos);
+            if (this.spawnExtraParticlesOnFall && onGround && this.fallDistance > 0.0F) {
+                Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
+                int i = (int)(50.0F * this.fallDistance);
+                this.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y, vec3.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
+                this.spawnExtraParticlesOnFall = false;
+            }
+
+            super.checkFallDamage(movementY, onGround, blockState, blockPos);
         }
+    }
+
+    @Override
+    public void onExplosionHit(@Nullable Entity entity) {
+        super.onExplosionHit(entity);
+        this.currentImpulseImpactPos = this.position();
+        this.currentExplosionCause = entity;
+        this.ignoreFallDamageFromCurrentImpulse = entity != null && entity.getType() == EntityType.WIND_CHARGE;
     }
 
     @Override
@@ -1077,7 +1151,7 @@ public class ServerPlayer extends Player {
 
     @Override
     public void openCommandBlock(CommandBlockEntity commandBlock) {
-        this.connection.send(ClientboundBlockEntityDataPacket.create(commandBlock, BlockEntity::saveWithoutMetadata));
+        this.connection.send(ClientboundBlockEntityDataPacket.create(commandBlock, BlockEntity::saveCustomOnly));
     }
 
     /**
@@ -1338,8 +1412,8 @@ public class ServerPlayer extends Player {
     @Override
     protected void onEffectAdded(MobEffectInstance effectInstance, @Nullable Entity entity) {
         super.onEffectAdded(effectInstance, entity);
-        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstance));
-        if (effectInstance.getEffect() == MobEffects.LEVITATION) {
+        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstance, true));
+        if (effectInstance.is(MobEffects.LEVITATION)) {
             this.levitationStartTime = this.tickCount;
             this.levitationStartPos = this.position();
         }
@@ -1350,7 +1424,7 @@ public class ServerPlayer extends Player {
     @Override
     protected void onEffectUpdated(MobEffectInstance effectInstance, boolean forced, @Nullable Entity entity) {
         super.onEffectUpdated(effectInstance, forced, entity);
-        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstance));
+        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstance, false));
         CriteriaTriggers.EFFECTS_CHANGED.trigger(this, entity);
     }
 
@@ -1358,7 +1432,7 @@ public class ServerPlayer extends Player {
     protected void onEffectRemoved(MobEffectInstance effect) {
         super.onEffectRemoved(effect);
         this.connection.send(new ClientboundRemoveMobEffectPacket(this.getId(), effect.getEffect()));
-        if (effect.getEffect() == MobEffects.LEVITATION) {
+        if (effect.is(MobEffects.LEVITATION)) {
             this.levitationStartPos = null;
         }
 
@@ -1545,12 +1619,7 @@ public class ServerPlayer extends Player {
     }
 
     public void sendServerStatus(ServerStatus serverStatus) {
-        this.connection
-            .send(
-                new ClientboundServerDataPacket(
-                    serverStatus.description(), serverStatus.favicon().map(ServerStatus.Favicon::iconBytes), serverStatus.enforcesSecureChat()
-                )
-            );
+        this.connection.send(new ClientboundServerDataPacket(serverStatus.description(), serverStatus.favicon().map(ServerStatus.Favicon::iconBytes)));
     }
 
     @Override
@@ -1839,6 +1908,10 @@ public class ServerPlayer extends Player {
         return Optional.of(this.wardenSpawnTracker);
     }
 
+    public void setSpawnExtraParticlesOnFall(boolean spawnExtraParticlesOnFall) {
+        this.spawnExtraParticlesOnFall = spawnExtraParticlesOnFall;
+    }
+
     @Override
     public void onItemPickup(ItemEntity itemEntity) {
         super.onItemPickup(itemEntity);
@@ -1873,7 +1946,7 @@ public class ServerPlayer extends Player {
         this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
         if (vehicle instanceof LivingEntity livingEntity) {
             for (MobEffectInstance mobEffectInstance : livingEntity.getActiveEffects()) {
-                this.connection.send(new ClientboundUpdateMobEffectPacket(vehicle.getId(), mobEffectInstance));
+                this.connection.send(new ClientboundUpdateMobEffectPacket(vehicle.getId(), mobEffectInstance, false));
             }
         }
 
@@ -1896,7 +1969,7 @@ public class ServerPlayer extends Player {
 
     public CommonPlayerSpawnInfo createCommonSpawnInfo(ServerLevel level) {
         return new CommonPlayerSpawnInfo(
-            level.dimensionTypeId(),
+            level.dimensionTypeRegistration(),
             level.dimension(),
             BiomeManager.obfuscateSeed(level.getSeed()),
             this.gameMode.getGameModeForPlayer(),
@@ -1906,6 +1979,19 @@ public class ServerPlayer extends Player {
             this.getLastDeathLocation(),
             this.getPortalCooldown()
         );
+    }
+
+    public void setRaidOmenPosition(BlockPos raidOmenPosition) {
+        this.raidOmenPosition = raidOmenPosition;
+    }
+
+    public void clearRaidOmenPosition() {
+        this.raidOmenPosition = null;
+    }
+
+    @Nullable
+    public BlockPos getRaidOmenPosition() {
+        return this.raidOmenPosition;
     }
 }
 

@@ -24,10 +24,10 @@ public class SheetedDecalTextureGenerator extends DefaultedVertexConsumer {
     private float ny;
     private float nz;
 
-    public SheetedDecalTextureGenerator(VertexConsumer delegate, Matrix4f cameraPose, Matrix3f normalPose, float textureScale) {
+    public SheetedDecalTextureGenerator(VertexConsumer delegate, PoseStack.Pose pose, float textureScale) {
         this.delegate = delegate;
-        this.cameraInversePose = new Matrix4f(cameraPose).invert();
-        this.normalInversePose = new Matrix3f(normalPose).invert();
+        this.cameraInversePose = new Matrix4f(pose.pose()).invert();
+        this.normalInversePose = new Matrix3f(pose.normal()).invert();
         this.textureScale = textureScale;
         this.resetState();
     }

@@ -109,17 +109,17 @@ public class TraderLlama extends Llama {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        if (reason == MobSpawnType.EVENT) {
+        if (spawnType == MobSpawnType.EVENT) {
             this.setAge(0);
         }
 
-        if (spawnData == null) {
-            spawnData = new AgeableMob.AgeableMobGroupData(false);
+        if (spawnGroupData == null) {
+            spawnGroupData = new AgeableMob.AgeableMobGroupData(false);
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     protected static class TraderLlamaDefendWanderingTraderGoal extends TargetGoal {

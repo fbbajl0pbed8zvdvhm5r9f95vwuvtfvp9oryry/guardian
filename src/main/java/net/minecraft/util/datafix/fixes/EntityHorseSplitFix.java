@@ -16,8 +16,8 @@ public class EntityHorseSplitFix extends EntityRenameFix {
 
     @Override
     protected Pair<String, Typed<?>> fix(String entityName, Typed<?> typed) {
-        Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
         if (Objects.equals("EntityHorse", entityName)) {
+            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
             int i = dynamic.get("Type").asInt(0);
 
             String string = switch (i) {
@@ -27,9 +27,8 @@ public class EntityHorseSplitFix extends EntityRenameFix {
                 case 4 -> "SkeletonHorse";
                 default -> "Horse";
             };
-            dynamic.remove("Type");
             Type<?> type = this.getOutputSchema().findChoiceType(References.ENTITY).types().get(string);
-            return Pair.of(string, Util.writeAndReadTypedOrThrow(typed, type, dynamicx -> dynamicx));
+            return Pair.of(string, Util.writeAndReadTypedOrThrow(typed, type, dynamicx -> dynamicx.remove("Type")));
         } else {
             return Pair.of(entityName, typed);
         }

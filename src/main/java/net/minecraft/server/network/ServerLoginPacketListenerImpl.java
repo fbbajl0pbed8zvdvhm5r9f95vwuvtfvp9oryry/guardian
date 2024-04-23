@@ -22,6 +22,8 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
+import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
 import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket;
@@ -36,7 +38,7 @@ import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
@@ -44,7 +46,6 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TICKS_BEFORE_LOGIN = 600;
-    private static final Component DISCONNECT_UNEXPECTED_QUERY = Component.translatable("multiplayer.disconnect.unexpected_query_response");
     private final byte[] challenge;
     final MinecraftServer server;
     final Connection connection;
@@ -58,11 +59,13 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     @Nullable
     private GameProfile authenticatedProfile;
     private final String serverId = "";
+    private final boolean transferred;
 
-    public ServerLoginPacketListenerImpl(MinecraftServer server, Connection connection) {
+    public ServerLoginPacketListenerImpl(MinecraftServer server, Connection connection, boolean transferred) {
         this.server = server;
         this.connection = connection;
         this.challenge = Ints.toByteArray(RandomSource.create().nextInt());
+        this.transferred = transferred;
     }
 
     @Override
@@ -116,7 +119,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     @Override
     public void handleHello(ServerboundHelloPacket packet) {
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.HELLO, "Unexpected hello packet");
-        Validate.validState(Player.isValidUsername(packet.name()), "Invalid characters in username");
+        Validate.validState(StringUtil.isValidPlayerName(packet.name()), "Invalid characters in username");
         this.requestedUsername = packet.name();
         GameProfile gameProfile = this.server.getSingleplayerProfile();
         if (gameProfile != null && this.requestedUsername.equalsIgnoreCase(gameProfile.getName())) {
@@ -124,7 +127,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         } else {
             if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
                 this.state = ServerLoginPacketListenerImpl.State.KEY;
-                this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.challenge));
+                this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.challenge, true));
             } else {
                 this.startClientVerification(UUIDUtil.createOfflineProfile(this.requestedUsername));
             }
@@ -161,7 +164,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
 
     private void finishLoginAndWaitForClient(GameProfile profile) {
         this.state = ServerLoginPacketListenerImpl.State.PROTOCOL_SWITCHING;
-        this.connection.send(new ClientboundGameProfilePacket(profile));
+        this.connection.send(new ClientboundGameProfilePacket(profile, true));
     }
 
     @Override
@@ -230,17 +233,18 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
 
     @Override
     public void handleCustomQueryPacket(ServerboundCustomQueryAnswerPacket packet) {
-        this.disconnect(DISCONNECT_UNEXPECTED_QUERY);
+        this.disconnect(ServerCommonPacketListenerImpl.DISCONNECT_UNEXPECTED_QUERY);
     }
 
     @Override
     public void handleLoginAcknowledgement(ServerboundLoginAcknowledgedPacket packet) {
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.PROTOCOL_SWITCHING, "Unexpected login acknowledgement packet");
-        CommonListenerCookie commonListenerCookie = CommonListenerCookie.createInitial(Objects.requireNonNull(this.authenticatedProfile));
+        this.connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
+        CommonListenerCookie commonListenerCookie = CommonListenerCookie.createInitial(Objects.requireNonNull(this.authenticatedProfile), this.transferred);
         ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl = new ServerConfigurationPacketListenerImpl(
             this.server, this.connection, commonListenerCookie
         );
-        this.connection.setListener(serverConfigurationPacketListenerImpl);
+        this.connection.setupInboundProtocol(ConfigurationProtocols.SERVERBOUND, serverConfigurationPacketListenerImpl);
         serverConfigurationPacketListenerImpl.startConfiguration();
         this.state = ServerLoginPacketListenerImpl.State.ACCEPTED;
     }
@@ -248,6 +252,11 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     @Override
     public void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Login phase", () -> this.state.toString());
+    }
+
+    @Override
+    public void handleCookieResponse(ServerboundCookieResponsePacket packet) {
+        this.disconnect(ServerCommonPacketListenerImpl.DISCONNECT_UNEXPECTED_QUERY);
     }
 
     enum State {

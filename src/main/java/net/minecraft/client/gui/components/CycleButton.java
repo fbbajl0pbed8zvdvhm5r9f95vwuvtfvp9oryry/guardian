@@ -227,6 +227,10 @@ public class CycleButton<T> extends AbstractButton {
             return this;
         }
 
+        public CycleButton<T> create(Component message, CycleButton.OnValueChange<T> onValueChange) {
+            return this.create(0, 0, 150, 20, message, onValueChange);
+        }
+
         public CycleButton<T> create(int x, int y, int width, int height, Component name) {
             return this.create(x, y, width, height, name, (cycleButton, value) -> {});
         }

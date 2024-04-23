@@ -118,8 +118,7 @@ public class MobSpawnSettings {
     }
 
     public static class SpawnerData extends WeightedEntry.IntrusiveBase {
-        public static final Codec<MobSpawnSettings.SpawnerData> CODEC = ExtraCodecs.validate(
-            RecordCodecBuilder.create(
+        public static final Codec<MobSpawnSettings.SpawnerData> CODEC = RecordCodecBuilder.<MobSpawnSettings.SpawnerData>create(
                 codec -> codec.group(
                         BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(data -> data.type),
                         Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight),
@@ -127,11 +126,12 @@ public class MobSpawnSettings {
                         ExtraCodecs.POSITIVE_INT.fieldOf("maxCount").forGetter(data -> data.maxCount)
                     )
                     .apply(codec, MobSpawnSettings.SpawnerData::new)
-            ),
-            spawnerData -> spawnerData.minCount > spawnerData.maxCount
-                ? DataResult.error(() -> "minCount needs to be smaller or equal to maxCount")
-                : DataResult.success(spawnerData)
-        );
+            )
+            .validate(
+                spawnerData -> spawnerData.minCount > spawnerData.maxCount
+                    ? DataResult.error(() -> "minCount needs to be smaller or equal to maxCount")
+                    : DataResult.success(spawnerData)
+            );
         public final EntityType<?> type;
         public final int minCount;
         public final int maxCount;

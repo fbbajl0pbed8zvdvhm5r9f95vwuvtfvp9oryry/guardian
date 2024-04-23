@@ -3,13 +3,16 @@ package net.minecraft.world.level.pathfinder;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class NodeEvaluator {
-    protected PathNavigationRegion level;
+    protected PathfindingContext currentContext;
     protected Mob mob;
     protected final Int2ObjectMap<Node> nodes = new Int2ObjectOpenHashMap<>();
     protected int entityWidth;
@@ -21,7 +24,7 @@ public abstract class NodeEvaluator {
     protected boolean canWalkOverFences;
 
     public void prepare(PathNavigationRegion level, Mob mob) {
-        this.level = level;
+        this.currentContext = new PathfindingContext(level, mob);
         this.mob = mob;
         this.nodes.clear();
         this.entityWidth = Mth.floor(mob.getBbWidth() + 1.0F);
@@ -33,7 +36,7 @@ public abstract class NodeEvaluator {
      * This method is called when all nodes have been processed and PathEntity is created.
      */
     public void done() {
-        this.level = null;
+        this.currentContext = null;
         this.mob = null;
     }
 
@@ -50,20 +53,21 @@ public abstract class NodeEvaluator {
 
     public abstract Node getStart();
 
-    public abstract Target getGoal(double x, double y, double z);
+    public abstract Target getTarget(double x, double y, double z);
 
-    protected Target getTargetFromNode(Node node) {
-        return new Target(node);
+    protected Target getTargetNodeAt(double x, double y, double z) {
+        return new Target(this.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }
 
     public abstract int getNeighbors(Node[] outputArray, Node node);
 
-    public abstract BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob);
+    public abstract PathType getPathTypeOfMob(PathfindingContext context, int x, int y, int z, Mob mob);
 
-    /**
-     * Returns the node type at the specified postion taking the block below into account
-     */
-    public abstract BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z);
+    public abstract PathType getPathType(PathfindingContext context, int x, int y, int z);
+
+    public PathType getPathType(Mob mob, BlockPos pos) {
+        return this.getPathType(new PathfindingContext(mob.level(), mob), pos.getX(), pos.getY(), pos.getZ());
+    }
 
     public void setCanPassDoors(boolean canEnterDoors) {
         this.canPassDoors = canEnterDoors;
@@ -95,6 +99,14 @@ public abstract class NodeEvaluator {
 
     public boolean canWalkOverFences() {
         return this.canWalkOverFences;
+    }
+
+    public static boolean isBurningBlock(BlockState state) {
+        return state.is(BlockTags.FIRE)
+            || state.is(Blocks.LAVA)
+            || state.is(Blocks.MAGMA_BLOCK)
+            || CampfireBlock.isLitCampfire(state)
+            || state.is(Blocks.LAVA_CAULDRON);
     }
 }
 

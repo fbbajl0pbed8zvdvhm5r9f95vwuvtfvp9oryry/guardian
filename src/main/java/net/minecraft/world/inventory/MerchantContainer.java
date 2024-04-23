@@ -88,10 +88,7 @@ public class MerchantContainer implements Container {
     @Override
     public void setItem(int index, ItemStack stack) {
         this.itemStacks.set(index, stack);
-        if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {
-            stack.setCount(this.getMaxStackSize());
-        }
-
+        stack.limitSize(this.getMaxStackSize(stack));
         if (this.isPaymentSlot(index)) {
             this.updateSellItem();
         }

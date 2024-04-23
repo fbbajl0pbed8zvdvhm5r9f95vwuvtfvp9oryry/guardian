@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -9,8 +10,10 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -85,32 +88,31 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        DynamicOps<Tag> dynamicOps = registries.createSerializationContext(NbtOps.INSTANCE);
         SignText.DIRECT_CODEC
-            .encodeStart(NbtOps.INSTANCE, this.frontText)
+            .encodeStart(dynamicOps, this.frontText)
             .resultOrPartial(LOGGER::error)
             .ifPresent(frontTextTag -> tag.put("front_text", frontTextTag));
-        SignText.DIRECT_CODEC
-            .encodeStart(NbtOps.INSTANCE, this.backText)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(backTextTag -> tag.put("back_text", backTextTag));
+        SignText.DIRECT_CODEC.encodeStart(dynamicOps, this.backText).resultOrPartial(LOGGER::error).ifPresent(backTextTag -> tag.put("back_text", backTextTag));
         tag.putBoolean("is_waxed", this.isWaxed);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        DynamicOps<Tag> dynamicOps = registries.createSerializationContext(NbtOps.INSTANCE);
         if (tag.contains("front_text")) {
             SignText.DIRECT_CODEC
-                .parse(NbtOps.INSTANCE, tag.getCompound("front_text"))
+                .parse(dynamicOps, tag.getCompound("front_text"))
                 .resultOrPartial(LOGGER::error)
                 .ifPresent(signText -> this.frontText = this.loadLines(signText));
         }
 
         if (tag.contains("back_text")) {
             SignText.DIRECT_CODEC
-                .parse(NbtOps.INSTANCE, tag.getCompound("back_text"))
+                .parse(dynamicOps, tag.getCompound("back_text"))
                 .resultOrPartial(LOGGER::error)
                 .ifPresent(signText -> this.backText = this.loadLines(signText));
         }
@@ -224,8 +226,8 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return this.saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
     @Override
@@ -263,7 +265,7 @@ public class SignBlockEntity extends BlockEntity {
 
     public boolean playerIsTooFarAwayToEdit(UUID uuid) {
         Player player = this.level.getPlayerByUUID(uuid);
-        return player == null || player.distanceToSqr(this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ()) > 64.0;
+        return player == null || !player.canInteractWithBlock(this.getBlockPos(), 4.0);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, SignBlockEntity sign) {

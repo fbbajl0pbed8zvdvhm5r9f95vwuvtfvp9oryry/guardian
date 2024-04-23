@@ -2,6 +2,7 @@ package com.mojang.realmsclient.gui.screens;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
+import com.mojang.realmsclient.util.task.RealmCreationTask;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -28,32 +29,35 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     public static final Component TITLE = Component.translatable("mco.upload.select.world.title");
     private static final Component UNABLE_TO_LOAD_WORLD = Component.translatable("selectWorld.unable_to_load");
     static final Component WORLD_TEXT = Component.translatable("selectWorld.world");
-    static final Component HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withColor(-65536);
-    static final Component CHEATS_TEXT = Component.translatable("selectWorld.cheats");
+    private static final Component HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withColor(-65536);
+    private static final Component COMMANDS_TEXT = Component.translatable("selectWorld.commands");
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
+    @Nullable
+    private final RealmCreationTask realmCreationTask;
     private final RealmsResetWorldScreen lastScreen;
-    private final long worldId;
+    private final long realmId;
     private final int slotId;
     Button uploadButton;
     List<LevelSummary> levelList = Lists.newArrayList();
     int selectedWorld = -1;
     RealmsSelectFileToUploadScreen.WorldSelectionList worldSelectionList;
 
-    public RealmsSelectFileToUploadScreen(long worldId, int slotId, RealmsResetWorldScreen lastScreen) {
+    public RealmsSelectFileToUploadScreen(@Nullable RealmCreationTask realmCreationTask, long realmId, int slotId, RealmsResetWorldScreen lastScreen) {
         super(TITLE);
+        this.realmCreationTask = realmCreationTask;
         this.lastScreen = lastScreen;
-        this.worldId = worldId;
+        this.realmId = realmId;
         this.slotId = slotId;
     }
 
-    private void loadLevelList() throws Exception {
+    private void loadLevelList() {
         LevelStorageSource.LevelCandidates levelCandidates = this.minecraft.getLevelSource().findLevelCandidates();
         this.levelList = this.minecraft
             .getLevelSource()
             .loadLevelSummaries(levelCandidates)
             .join()
             .stream()
-            .filter(levelSummaryx -> !levelSummaryx.requiresManualConversion() && !levelSummaryx.isLocked())
+            .filter(LevelSummary::canUpload)
             .collect(Collectors.toList());
 
         for (LevelSummary levelSummary : this.levelList) {
@@ -98,7 +102,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private void upload() {
         if (this.selectedWorld != -1 && !this.levelList.get(this.selectedWorld).isHardcore()) {
             LevelSummary levelSummary = this.levelList.get(this.selectedWorld);
-            this.minecraft.setScreen(new RealmsUploadScreen(this.worldId, this.slotId, this.lastScreen, levelSummary));
+            this.minecraft.setScreen(new RealmsUploadScreen(this.realmCreationTask, this.realmId, this.slotId, this.lastScreen, levelSummary));
         }
     }
 
@@ -141,22 +145,11 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         private final Component id;
         private final Component info;
 
-        public Entry(LevelSummary levelSummary) {
+        public Entry(final LevelSummary levelSummary) {
             this.levelSummary = levelSummary;
             this.name = levelSummary.getLevelName();
             this.id = Component.translatable("mco.upload.entry.id", levelSummary.getLevelId(), RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary));
-            Component component;
-            if (levelSummary.isHardcore()) {
-                component = RealmsSelectFileToUploadScreen.HARDCORE_TEXT;
-            } else {
-                component = RealmsSelectFileToUploadScreen.gameModeName(levelSummary);
-            }
-
-            if (levelSummary.hasCheats()) {
-                component = Component.translatable("mco.upload.entry.cheats", component.getString(), RealmsSelectFileToUploadScreen.CHEATS_TEXT);
-            }
-
-            this.info = component;
+            this.info = levelSummary.getInfo();
         }
 
         @Override
@@ -178,7 +171,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RealmsSelectFileToUploadScreen.this.worldSelectionList.selectItem(RealmsSelectFileToUploadScreen.this.levelList.indexOf(this.levelSummary));
-            return true;
+            return super.mouseClicked(mouseX, mouseY, button);
         }
 
         protected void renderItem(GuiGraphics guiGraphics, int index, int x, int y) {

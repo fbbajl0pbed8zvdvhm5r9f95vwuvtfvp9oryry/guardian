@@ -1,12 +1,10 @@
 package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -16,7 +14,6 @@ import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -30,23 +27,21 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     private static final String ENTITIES_TAG = "Entities";
     private static final String POSITION_TAG = "Position";
     private final ServerLevel level;
-    private final IOWorker worker;
+    private final SimpleRegionStorage simpleRegionStorage;
     private final LongSet emptyChunks = new LongOpenHashSet();
     private final ProcessorMailbox<Runnable> entityDeserializerQueue;
-    protected final DataFixer fixerUpper;
 
-    public EntityStorage(ServerLevel level, Path folder, DataFixer fixerUpper, boolean sync, Executor mainThreadExecutor) {
+    public EntityStorage(SimpleRegionStorage simpleRegionStorage, ServerLevel level, Executor executor) {
+        this.simpleRegionStorage = simpleRegionStorage;
         this.level = level;
-        this.fixerUpper = fixerUpper;
-        this.entityDeserializerQueue = ProcessorMailbox.create(mainThreadExecutor, "entity-deserializer");
-        this.worker = new IOWorker(folder, sync, "entities");
+        this.entityDeserializerQueue = ProcessorMailbox.create(executor, "entity-deserializer");
     }
 
     @Override
     public CompletableFuture<ChunkEntities<Entity>> loadEntities(ChunkPos pos) {
         return this.emptyChunks.contains(pos.toLong())
             ? CompletableFuture.completedFuture(emptyChunk(pos))
-            : this.worker.loadAsync(pos).thenApplyAsync(entitiesTag -> {
+            : this.simpleRegionStorage.read(pos).thenApplyAsync(entitiesTag -> {
                 if (entitiesTag.isEmpty()) {
                     this.emptyChunks.add(pos.toLong());
                     return emptyChunk(pos);
@@ -61,7 +56,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
                     LOGGER.warn("Failed to parse chunk {} position info", pos, exception);
                 }
 
-                CompoundTag compoundTag = this.upgradeChunkTag(entitiesTag.get());
+                CompoundTag compoundTag = this.simpleRegionStorage.upgradeChunkTag(entitiesTag.get(), -1);
                 ListTag listTag = compoundTag.getList("Entities", 10);
                 List<Entity> list = EntityType.loadEntitiesRecursive(listTag, this.level).collect(ImmutableList.toImmutableList());
                 return new ChunkEntities<>(pos, list);
@@ -86,7 +81,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
         ChunkPos chunkPos = entities.getPos();
         if (entities.isEmpty()) {
             if (this.emptyChunks.add(chunkPos.toLong())) {
-                this.worker.store(chunkPos, null);
+                this.simpleRegionStorage.write(chunkPos, null);
             }
         } else {
             ListTag listTag = new ListTag();
@@ -99,7 +94,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
             CompoundTag compoundTag = NbtUtils.addCurrentDataVersion(new CompoundTag());
             compoundTag.put("Entities", listTag);
             writeChunkPos(compoundTag, chunkPos);
-            this.worker.store(chunkPos, compoundTag).exceptionally(exception -> {
+            this.simpleRegionStorage.write(chunkPos, compoundTag).exceptionally(exception -> {
                 LOGGER.error("Failed to store chunk {}", chunkPos, exception);
                 return null;
             });
@@ -109,18 +104,13 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
 
     @Override
     public void flush(boolean synchronize) {
-        this.worker.synchronize(synchronize).join();
+        this.simpleRegionStorage.synchronize(synchronize).join();
         this.entityDeserializerQueue.runAll();
-    }
-
-    private CompoundTag upgradeChunkTag(CompoundTag tag) {
-        int i = NbtUtils.getDataVersion(tag, -1);
-        return DataFixTypes.ENTITY_CHUNK.updateToCurrentVersion(this.fixerUpper, tag, i);
     }
 
     @Override
     public void close() throws IOException {
-        this.worker.close();
+        this.simpleRegionStorage.close();
     }
 }
 

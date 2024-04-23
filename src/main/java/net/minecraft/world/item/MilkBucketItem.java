@@ -26,10 +26,7 @@ public class MilkBucketItem extends Item {
             serverPlayer.awardStat(Stats.ITEM_USED.get(this));
         }
 
-        if (entityLiving instanceof Player && !((Player)entityLiving).getAbilities().instabuild) {
-            stack.shrink(1);
-        }
-
+        stack.consume(1, entityLiving);
         if (!level.isClientSide) {
             entityLiving.removeAllEffects();
         }

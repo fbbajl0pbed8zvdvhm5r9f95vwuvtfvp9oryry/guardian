@@ -1,15 +1,14 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ShieldModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.TridentModel;
@@ -22,8 +21,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.BlockItem;
@@ -32,7 +30,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -41,7 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
-import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -49,7 +47,6 @@ import net.minecraft.world.level.block.entity.ConduitBlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -92,10 +89,16 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
         if (item instanceof BlockItem) {
             Block block = ((BlockItem)item).getBlock();
             if (block instanceof AbstractSkullBlock abstractSkullBlock) {
-                CompoundTag compoundTag = stack.getTag();
-                GameProfile gameProfile = compoundTag != null ? SkullBlockEntity.getOrResolveGameProfile(compoundTag) : null;
+                ResolvableProfile resolvableProfile = stack.get(DataComponents.PROFILE);
+                if (resolvableProfile != null && !resolvableProfile.isResolved()) {
+                    stack.remove(DataComponents.PROFILE);
+                    resolvableProfile.resolve()
+                        .thenAcceptAsync(resolvableProfilex -> stack.set(DataComponents.PROFILE, resolvableProfilex), Minecraft.getInstance());
+                    resolvableProfile = null;
+                }
+
                 SkullModelBase skullModelBase = this.skullModels.get(abstractSkullBlock.getType());
-                RenderType renderType = SkullBlockRenderer.getRenderType(abstractSkullBlock.getType(), gameProfile);
+                RenderType renderType = SkullBlockRenderer.getRenderType(abstractSkullBlock.getType(), resolvableProfile);
                 SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, buffer, packedLight, skullModelBase, renderType);
             } else {
                 BlockState blockState = block.defaultBlockState();
@@ -134,7 +137,9 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
             }
         } else {
             if (stack.is(Items.SHIELD)) {
-                boolean bl = BlockItem.getBlockEntityData(stack) != null;
+                BannerPatternLayers bannerPatternLayers = stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+                DyeColor dyeColor2 = stack.get(DataComponents.BASE_COLOR);
+                boolean bl = !bannerPatternLayers.layers().isEmpty() || dyeColor2 != null;
                 poseStack.pushPose();
                 poseStack.scale(1.0F, -1.0F, -1.0F);
                 Material material = bl ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
@@ -142,11 +147,17 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
                     .wrap(ItemRenderer.getFoilBufferDirect(buffer, this.shieldModel.renderType(material.atlasLocation()), true, stack.hasFoil()));
                 this.shieldModel.handle().render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
                 if (bl) {
-                    List<Pair<Holder<BannerPattern>, DyeColor>> list = BannerBlockEntity.createPatterns(
-                        ShieldItem.getColor(stack), BannerBlockEntity.getItemPatterns(stack)
-                    );
                     BannerRenderer.renderPatterns(
-                        poseStack, buffer, packedLight, packedOverlay, this.shieldModel.plate(), material, false, list, stack.hasFoil()
+                        poseStack,
+                        buffer,
+                        packedLight,
+                        packedOverlay,
+                        this.shieldModel.plate(),
+                        material,
+                        false,
+                        Objects.requireNonNullElse(dyeColor2, DyeColor.WHITE),
+                        bannerPatternLayers,
+                        stack.hasFoil()
                     );
                 } else {
                     this.shieldModel.plate().render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);

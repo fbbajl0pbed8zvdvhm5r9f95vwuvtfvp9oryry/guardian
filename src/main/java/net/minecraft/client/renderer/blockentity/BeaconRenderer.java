@@ -13,8 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
@@ -142,17 +140,14 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         float maxV
     ) {
         PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix4f = pose.pose();
-        Matrix3f matrix3f = pose.normal();
-        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x0, z0, x1, z1, minU, maxU, minV, maxV);
-        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x3, z3, x2, z2, minU, maxU, minV, maxV);
-        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x1, z1, x3, z3, minU, maxU, minV, maxV);
-        renderQuad(matrix4f, matrix3f, consumer, red, green, blue, alpha, minY, maxY, x2, z2, x0, z0, minU, maxU, minV, maxV);
+        renderQuad(pose, consumer, red, green, blue, alpha, minY, maxY, x0, z0, x1, z1, minU, maxU, minV, maxV);
+        renderQuad(pose, consumer, red, green, blue, alpha, minY, maxY, x3, z3, x2, z2, minU, maxU, minV, maxV);
+        renderQuad(pose, consumer, red, green, blue, alpha, minY, maxY, x1, z1, x3, z3, minU, maxU, minV, maxV);
+        renderQuad(pose, consumer, red, green, blue, alpha, minY, maxY, x2, z2, x0, z0, minU, maxU, minV, maxV);
     }
 
     private static void renderQuad(
-        Matrix4f pose,
-        Matrix3f normal,
+        PoseStack.Pose pose,
         VertexConsumer consumer,
         float red,
         float green,
@@ -169,21 +164,21 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         float minV,
         float maxV
     ) {
-        addVertex(pose, normal, consumer, red, green, blue, alpha, maxY, minX, minZ, maxU, minV);
-        addVertex(pose, normal, consumer, red, green, blue, alpha, minY, minX, minZ, maxU, maxV);
-        addVertex(pose, normal, consumer, red, green, blue, alpha, minY, maxX, maxZ, minU, maxV);
-        addVertex(pose, normal, consumer, red, green, blue, alpha, maxY, maxX, maxZ, minU, minV);
+        addVertex(pose, consumer, red, green, blue, alpha, maxY, minX, minZ, maxU, minV);
+        addVertex(pose, consumer, red, green, blue, alpha, minY, minX, minZ, maxU, maxV);
+        addVertex(pose, consumer, red, green, blue, alpha, minY, maxX, maxZ, minU, maxV);
+        addVertex(pose, consumer, red, green, blue, alpha, maxY, maxX, maxZ, minU, minV);
     }
 
     private static void addVertex(
-        Matrix4f pose, Matrix3f normal, VertexConsumer consumer, float red, float green, float blue, float alpha, int y, float x, float z, float u, float v
+        PoseStack.Pose pose, VertexConsumer consumer, float red, float green, float blue, float alpha, int y, float x, float z, float u, float v
     ) {
         consumer.vertex(pose, x, y, z)
             .color(red, green, blue, alpha)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(15728880)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
+            .normal(pose, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 

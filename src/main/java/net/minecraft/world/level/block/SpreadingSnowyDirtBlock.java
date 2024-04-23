@@ -43,7 +43,7 @@ public abstract class SpreadingSnowyDirtBlock extends SnowyDirtBlock {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!canBeGrass(state, level, pos)) {
             level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
         } else {

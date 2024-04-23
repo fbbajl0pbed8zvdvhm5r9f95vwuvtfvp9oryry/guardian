@@ -13,5 +13,21 @@ public interface BonemealableBlock {
     boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state);
 
     void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state);
+
+    default BlockPos getParticlePos(BlockPos pos) {
+        return switch (this.getType()) {
+            case NEIGHBOR_SPREADER -> pos.above();
+            case GROWER -> pos;
+        };
+    }
+
+    default BonemealableBlock.Type getType() {
+        return BonemealableBlock.Type.GROWER;
+    }
+
+    enum Type {
+        NEIGHBOR_SPREADER,
+        GROWER;
+    }
 }
 

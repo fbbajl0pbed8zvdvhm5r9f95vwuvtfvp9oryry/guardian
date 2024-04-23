@@ -67,7 +67,7 @@ public abstract class ThrowableProjectile extends Projectile {
         }
 
         if (hitResult.getType() != HitResult.Type.MISS && !bl) {
-            this.onHit(hitResult);
+            this.hitTargetOrDeflectSelf(hitResult);
         }
 
         this.checkInsideBlocks();
@@ -89,19 +89,13 @@ public abstract class ThrowableProjectile extends Projectile {
         }
 
         this.setDeltaMovement(vec3.scale(h));
-        if (!this.isNoGravity()) {
-            Vec3 vec32 = this.getDeltaMovement();
-            this.setDeltaMovement(vec32.x, vec32.y - this.getGravity(), vec32.z);
-        }
-
+        this.applyGravity();
         this.setPos(d, e, f);
     }
 
-    /**
-     * Gets the amount of gravity to apply to the thrown entity with each tick.
-     */
-    protected float getGravity() {
-        return 0.03F;
+    @Override
+    protected double getDefaultGravity() {
+        return 0.03;
     }
 }
 

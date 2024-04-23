@@ -80,13 +80,17 @@ public abstract class StructurePlacement {
     }
 
     public boolean isStructureChunk(ChunkGeneratorStructureState structureState, int x, int z) {
-        if (!this.isPlacementChunk(structureState, x, z)) {
-            return false;
-        } else {
-            return this.frequency < 1.0F && !this.frequencyReductionMethod.shouldGenerate(structureState.getLevelSeed(), this.salt, x, z, this.frequency)
-                ? false
-                : !this.exclusionZone.isPresent() || !this.exclusionZone.get().isPlacementForbidden(structureState, x, z);
-        }
+        return this.isPlacementChunk(structureState, x, z)
+            && this.applyAdditionalChunkRestrictions(x, z, structureState.getLevelSeed())
+            && this.applyInteractionsWithOtherStructures(structureState, x, z);
+    }
+
+    public boolean applyAdditionalChunkRestrictions(int regionX, int regionZ, long levelSeed) {
+        return !(this.frequency < 1.0F) || this.frequencyReductionMethod.shouldGenerate(levelSeed, this.salt, regionX, regionZ, this.frequency);
+    }
+
+    public boolean applyInteractionsWithOtherStructures(ChunkGeneratorStructureState structureState, int x, int z) {
+        return !this.exclusionZone.isPresent() || !this.exclusionZone.get().isPlacementForbidden(structureState, x, z);
     }
 
     protected abstract boolean isPlacementChunk(ChunkGeneratorStructureState structureState, int x, int z);
@@ -103,23 +107,23 @@ public abstract class StructurePlacement {
         return worldgenRandom.nextFloat() < probability;
     }
 
-    private static boolean legacyProbabilityReducerWithDouble(long baseSeed, int i, int chunkX, int chunkZ, float probability) {
+    private static boolean legacyProbabilityReducerWithDouble(long baseSeed, int salt, int chunkX, int chunkZ, float probability) {
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
         worldgenRandom.setLargeFeatureSeed(baseSeed, chunkX, chunkZ);
         return worldgenRandom.nextDouble() < probability;
     }
 
-    private static boolean legacyArbitrarySaltProbabilityReducer(long levelSeed, int i, int regionX, int regionZ, float probability) {
+    private static boolean legacyArbitrarySaltProbabilityReducer(long levelSeed, int salt, int regionX, int regionZ, float probability) {
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
         worldgenRandom.setLargeFeatureWithSalt(levelSeed, regionX, regionZ, 10387320);
         return worldgenRandom.nextFloat() < probability;
     }
 
-    private static boolean legacyPillagerOutpostReducer(long levelSeed, int i, int regionX, int regionZ, float probability) {
-        int j = regionX >> 4;
-        int k = regionZ >> 4;
+    private static boolean legacyPillagerOutpostReducer(long levelSeed, int salt, int regionX, int regionZ, float probability) {
+        int i = regionX >> 4;
+        int j = regionZ >> 4;
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setSeed(j ^ k << 4 ^ levelSeed);
+        worldgenRandom.setSeed(i ^ j << 4 ^ levelSeed);
         worldgenRandom.nextInt();
         return worldgenRandom.nextInt((int)(1.0F / probability)) == 0;
     }
@@ -143,7 +147,7 @@ public abstract class StructurePlacement {
 
     @FunctionalInterface
     public interface FrequencyReducer {
-        boolean shouldGenerate(long levelSeed, int i, int regionX, int regionZ, float probability);
+        boolean shouldGenerate(long levelSeed, int salt, int regionX, int regionZ, float probability);
     }
 
     public enum FrequencyReductionMethod implements StringRepresentable {
@@ -158,13 +162,13 @@ public abstract class StructurePlacement {
         private final String name;
         private final StructurePlacement.FrequencyReducer reducer;
 
-        FrequencyReductionMethod(String name, StructurePlacement.FrequencyReducer reducer) {
+        FrequencyReductionMethod(final String name, final StructurePlacement.FrequencyReducer reducer) {
             this.name = name;
             this.reducer = reducer;
         }
 
-        public boolean shouldGenerate(long levelSeed, int i, int regionX, int regionZ, float probability) {
-            return this.reducer.shouldGenerate(levelSeed, i, regionX, regionZ, probability);
+        public boolean shouldGenerate(long levelSeed, int salt, int regionX, int regionZ, float probability) {
+            return this.reducer.shouldGenerate(levelSeed, salt, regionX, regionZ, probability);
         }
 
         @Override

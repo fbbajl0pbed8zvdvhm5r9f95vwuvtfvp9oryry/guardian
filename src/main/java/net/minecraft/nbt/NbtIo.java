@@ -28,8 +28,11 @@ public class NbtIo {
     };
 
     public static CompoundTag readCompressed(Path path, NbtAccounter accounter) throws IOException {
-        try (InputStream inputStream = Files.newInputStream(path)) {
-            return readCompressed(inputStream, accounter);
+        try (
+            InputStream inputStream = Files.newInputStream(path);
+            InputStream inputStream2 = new FastBufferedInputStream(inputStream);
+        ) {
+            return readCompressed(inputStream2, accounter);
         }
     }
 
@@ -48,8 +51,11 @@ public class NbtIo {
     }
 
     public static void parseCompressed(Path path, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
-        try (InputStream inputStream = Files.newInputStream(path)) {
-            parseCompressed(inputStream, visitor, accounter);
+        try (
+            InputStream inputStream = Files.newInputStream(path);
+            InputStream inputStream2 = new FastBufferedInputStream(inputStream);
+        ) {
+            parseCompressed(inputStream2, visitor, accounter);
         }
     }
 

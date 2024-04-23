@@ -17,6 +17,8 @@ import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.ToIntFunction;
 import net.minecraft.Util;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
@@ -36,8 +38,9 @@ public interface DataProvider {
      */
     String getName();
 
-    static <T> CompletableFuture<?> saveStable(CachedOutput output, Codec<T> codec, T value, Path path) {
-        JsonElement jsonElement = Util.getOrThrow(codec.encodeStart(JsonOps.INSTANCE, value), IllegalStateException::new);
+    static <T> CompletableFuture<?> saveStable(CachedOutput output, HolderLookup.Provider registries, Codec<T> codec, T value, Path path) {
+        RegistryOps<JsonElement> registryOps = registries.createSerializationContext(JsonOps.INSTANCE);
+        JsonElement jsonElement = codec.encodeStart(registryOps, value).getOrThrow();
         return saveStable(output, jsonElement, path);
     }
 

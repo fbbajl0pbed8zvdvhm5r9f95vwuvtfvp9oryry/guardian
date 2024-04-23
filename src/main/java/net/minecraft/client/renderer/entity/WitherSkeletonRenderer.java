@@ -5,10 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.WitherSkeleton;
 
 @Environment(EnvType.CLIENT)
-public class WitherSkeletonRenderer extends SkeletonRenderer {
+public class WitherSkeletonRenderer extends SkeletonRenderer<WitherSkeleton> {
     private static final ResourceLocation WITHER_SKELETON_LOCATION = new ResourceLocation("textures/entity/skeleton/wither_skeleton.png");
 
     public WitherSkeletonRenderer(EntityRendererProvider.Context context) {
@@ -18,12 +18,11 @@ public class WitherSkeletonRenderer extends SkeletonRenderer {
     /**
      * Returns the location of an entity's texture.
      */
-    @Override
-    public ResourceLocation getTextureLocation(AbstractSkeleton entity) {
+    public ResourceLocation getTextureLocation(WitherSkeleton entity) {
         return WITHER_SKELETON_LOCATION;
     }
 
-    protected void scale(AbstractSkeleton livingEntity, PoseStack poseStack, float partialTickTime) {
+    protected void scale(WitherSkeleton livingEntity, PoseStack poseStack, float partialTickTime) {
         poseStack.scale(1.2F, 1.2F, 1.2F);
     }
 }

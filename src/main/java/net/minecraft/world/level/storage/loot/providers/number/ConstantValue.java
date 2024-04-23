@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot.providers.number;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.storage.loot.LootContext;
 
@@ -8,7 +9,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
  * A {@link NumberProvider} that provides a constant value.
  */
 public record ConstantValue(float value) implements NumberProvider {
-    public static final Codec<ConstantValue> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<ConstantValue> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.FLOAT.fieldOf("value").forGetter(ConstantValue::value)).apply(instance, ConstantValue::new)
     );
     public static final Codec<ConstantValue> INLINE_CODEC = Codec.FLOAT.xmap(ConstantValue::new, ConstantValue::value);

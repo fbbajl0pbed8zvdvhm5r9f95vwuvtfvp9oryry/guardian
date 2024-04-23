@@ -44,7 +44,7 @@ public class NetherPortalBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         switch ((Direction.Axis)state.getValue(AXIS)) {
             case Z:
                 return Z_AXIS_AABB;
@@ -58,7 +58,7 @@ public class NetherPortalBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.dimensionType().natural()
             && level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
             && random.nextInt(2000) < level.getDifficulty().getId()) {
@@ -81,7 +81,7 @@ public class NetherPortalBlock extends Block {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         Direction.Axis axis = facing.getAxis();
         Direction.Axis axis2 = state.getValue(AXIS);
         boolean bl = axis2 != axis && axis.isHorizontal();
@@ -91,7 +91,7 @@ public class NetherPortalBlock extends Block {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (entity.canChangeDimensions()) {
             entity.handleInsidePortal(pos);
         }
@@ -145,7 +145,7 @@ public class NetherPortalBlock extends Block {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rot) {
+    protected BlockState rotate(BlockState state, Rotation rot) {
         switch (rot) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:

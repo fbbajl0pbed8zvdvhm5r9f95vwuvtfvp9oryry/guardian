@@ -3,19 +3,21 @@ package net.minecraft.network.chat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 
 public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
-    public static final Codec<ChatType> CODEC = RecordCodecBuilder.create(
+    public static final Codec<ChatType> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ChatTypeDecoration.CODEC.fieldOf("chat").forGetter(ChatType::chat),
                 ChatTypeDecoration.CODEC.fieldOf("narration").forGetter(ChatType::narration)
@@ -35,28 +37,30 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
         return ResourceKey.create(Registries.CHAT_TYPE, new ResourceLocation(key));
     }
 
-    public static void bootstrap(BootstapContext<ChatType> context) {
-        context.register(CHAT, new ChatType(DEFAULT_CHAT_DECORATION, ChatTypeDecoration.withSender("chat.type.text.narrate")));
-        context.register(
+    public static void bootstrap(BootstrapContext<ChatType> bootstrapContext) {
+        bootstrapContext.register(CHAT, new ChatType(DEFAULT_CHAT_DECORATION, ChatTypeDecoration.withSender("chat.type.text.narrate")));
+        bootstrapContext.register(
             SAY_COMMAND, new ChatType(ChatTypeDecoration.withSender("chat.type.announcement"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        context.register(
+        bootstrapContext.register(
             MSG_COMMAND_INCOMING,
             new ChatType(ChatTypeDecoration.incomingDirectMessage("commands.message.display.incoming"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        context.register(
+        bootstrapContext.register(
             MSG_COMMAND_OUTGOING,
             new ChatType(ChatTypeDecoration.outgoingDirectMessage("commands.message.display.outgoing"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        context.register(
+        bootstrapContext.register(
             TEAM_MSG_COMMAND_INCOMING,
             new ChatType(ChatTypeDecoration.teamMessage("chat.type.team.text"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        context.register(
+        bootstrapContext.register(
             TEAM_MSG_COMMAND_OUTGOING,
             new ChatType(ChatTypeDecoration.teamMessage("chat.type.team.sent"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        context.register(EMOTE_COMMAND, new ChatType(ChatTypeDecoration.withSender("chat.type.emote"), ChatTypeDecoration.withSender("chat.type.emote")));
+        bootstrapContext.register(
+            EMOTE_COMMAND, new ChatType(ChatTypeDecoration.withSender("chat.type.emote"), ChatTypeDecoration.withSender("chat.type.emote"))
+        );
     }
 
     public static ChatType.Bound bind(ResourceKey<ChatType> chatTypeKey, Entity entity) {
@@ -69,51 +73,34 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
 
     public static ChatType.Bound bind(ResourceKey<ChatType> chatTypeKey, RegistryAccess registryAccess, Component name) {
         Registry<ChatType> registry = registryAccess.registryOrThrow(Registries.CHAT_TYPE);
-        return registry.getOrThrow(chatTypeKey).bind(name);
+        return new ChatType.Bound(registry.getHolderOrThrow(chatTypeKey), name);
     }
 
-    public ChatType.Bound bind(Component name) {
-        return new ChatType.Bound(this, name);
-    }
+    public record Bound(Holder<ChatType> chatType, Component name, Optional<Component> targetName) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, ChatType.Bound> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.holderRegistry(Registries.CHAT_TYPE),
+            ChatType.Bound::chatType,
+            ComponentSerialization.TRUSTED_STREAM_CODEC,
+            ChatType.Bound::name,
+            ComponentSerialization.TRUSTED_OPTIONAL_STREAM_CODEC,
+            ChatType.Bound::targetName,
+            ChatType.Bound::new
+        );
 
-    public record Bound(ChatType chatType, Component name, @Nullable Component targetName) {
-        Bound(ChatType chatType, Component name) {
-            this(chatType, name, null);
+        Bound(Holder<ChatType> holder, Component component) {
+            this(holder, component, Optional.empty());
         }
 
         public Component decorate(Component content) {
-            return this.chatType.chat().decorate(content, this);
+            return this.chatType.value().chat().decorate(content, this);
         }
 
         public Component decorateNarration(Component content) {
-            return this.chatType.narration().decorate(content, this);
+            return this.chatType.value().narration().decorate(content, this);
         }
 
         public ChatType.Bound withTargetName(Component targetName) {
-            return new ChatType.Bound(this.chatType, this.name, targetName);
-        }
-
-        public ChatType.BoundNetwork toNetwork(RegistryAccess registryAccess) {
-            Registry<ChatType> registry = registryAccess.registryOrThrow(Registries.CHAT_TYPE);
-            return new ChatType.BoundNetwork(registry.getId(this.chatType), this.name, this.targetName);
-        }
-    }
-
-    public record BoundNetwork(int chatType, Component name, @Nullable Component targetName) {
-        public BoundNetwork(FriendlyByteBuf buffer) {
-            this(buffer.readVarInt(), buffer.readComponentTrusted(), buffer.readNullable(FriendlyByteBuf::readComponentTrusted));
-        }
-
-        public void write(FriendlyByteBuf buffer) {
-            buffer.writeVarInt(this.chatType);
-            buffer.writeComponent(this.name);
-            buffer.writeNullable(this.targetName, FriendlyByteBuf::writeComponent);
-        }
-
-        public Optional<ChatType.Bound> resolve(RegistryAccess registryAccess) {
-            Registry<ChatType> registry = registryAccess.registryOrThrow(Registries.CHAT_TYPE);
-            ChatType chatType = registry.byId(this.chatType);
-            return Optional.ofNullable(chatType).map(chatTypex -> new ChatType.Bound(chatTypex, this.name, this.targetName));
+            return new ChatType.Bound(this.chatType, this.name, Optional.of(targetName));
         }
     }
 }

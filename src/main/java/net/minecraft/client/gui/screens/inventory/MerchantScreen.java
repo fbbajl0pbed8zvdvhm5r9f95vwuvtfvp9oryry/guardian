@@ -323,7 +323,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     class TradeOfferButton extends Button {
         final int index;
 
-        public TradeOfferButton(int x, int y, int index, Button.OnPress onPress) {
+        public TradeOfferButton(final int x, final int y, final int index, final Button.OnPress onPress) {
             super(x, y, 88, 20, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
             this.index = index;
             this.visible = false;

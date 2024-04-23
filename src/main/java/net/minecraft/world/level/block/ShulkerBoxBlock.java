@@ -11,25 +11,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -57,6 +53,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
             )
             .apply(instance, (optional, properties) -> new ShulkerBoxBlock(optional.orElse(null), properties))
     );
+    private static final Component UNKNOWN_CONTENTS = Component.translatable("container.shulkerBox.unknownContents");
     private static final float OPEN_AABB_SIZE = 1.0F;
     private static final VoxelShape UP_OPEN_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape DOWN_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
@@ -104,12 +101,12 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public RenderShape getRenderShape(BlockState state) {
+    protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
@@ -136,7 +133,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
             return true;
         }
 
-        AABB aABB = Shulker.getProgressDeltaAabb(state.getValue(FACING), 0.0F, 0.5F).move(pos).deflate(1.0E-6);
+        AABB aABB = Shulker.getProgressDeltaAabb(1.0F, state.getValue(FACING), 0.0F, 0.5F).move(pos).deflate(1.0E-6);
         return level.noCollision(aABB);
     }
 
@@ -156,11 +153,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
             if (!level.isClientSide && player.isCreative() && !shulkerBoxBlockEntity.isEmpty()) {
                 ItemStack itemStack = getColoredItemStack(this.getColor());
-                blockEntity.saveToItem(itemStack);
-                if (shulkerBoxBlockEntity.hasCustomName()) {
-                    itemStack.setHoverName(shulkerBoxBlockEntity.getCustomName());
-                }
-
+                itemStack.applyComponents(blockEntity.collectComponents());
                 ItemEntity itemEntity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, itemStack);
                 itemEntity.setDefaultPickUpDelay();
                 level.addFreshEntity(itemEntity);
@@ -173,7 +166,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
             params = params.withDynamicDrop(CONTENTS, consumer -> {
@@ -186,21 +179,8 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         return super.getDrops(state, params);
     }
 
-    /**
-     * Called by BlockItem after this block has been placed.
-     */
     @Override
-    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (stack.hasCustomHoverName()) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof ShulkerBoxBlockEntity) {
-                ((ShulkerBoxBlockEntity)blockEntity).setCustomName(stack.getHoverName());
-            }
-        }
-    }
-
-    @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof ShulkerBoxBlockEntity) {
@@ -212,57 +192,51 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, level, tooltip, flag);
-        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
-        if (compoundTag != null) {
-            if (compoundTag.contains("LootTable", 8)) {
-                tooltip.add(Component.translatable("container.shulkerBox.unknownContents"));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tootipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tootipComponents, tooltipFlag);
+        if (stack.has(DataComponents.CONTAINER_LOOT)) {
+            tootipComponents.add(UNKNOWN_CONTENTS);
+        }
+
+        int i = 0;
+        int j = 0;
+
+        for (ItemStack itemStack : stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) {
+            j++;
+            if (i <= 4) {
+                i++;
+                tootipComponents.add(Component.translatable("container.shulkerBox.itemCount", itemStack.getHoverName(), itemStack.getCount()));
             }
+        }
 
-            if (compoundTag.contains("Items", 9)) {
-                NonNullList<ItemStack> nonNullList = NonNullList.withSize(27, ItemStack.EMPTY);
-                ContainerHelper.loadAllItems(compoundTag, nonNullList);
-                int i = 0;
-                int j = 0;
-
-                for (ItemStack itemStack : nonNullList) {
-                    if (!itemStack.isEmpty()) {
-                        j++;
-                        if (i <= 4) {
-                            i++;
-                            tooltip.add(
-                                Component.translatable("container.shulkerBox.itemCount", itemStack.getHoverName(), String.valueOf(itemStack.getCount()))
-                            );
-                        }
-                    }
-                }
-
-                if (j - i > 0) {
-                    tooltip.add(Component.translatable("container.shulkerBox.more", j - i).withStyle(ChatFormatting.ITALIC));
-                }
-            }
+        if (j - i > 0) {
+            tootipComponents.add(Component.translatable("container.shulkerBox.more", j - i).withStyle(ChatFormatting.ITALIC));
         }
     }
 
     @Override
-    public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity && !shulkerBoxBlockEntity.isClosed()
             ? OPEN_SHAPE_BY_DIRECTION.get(state.getValue(FACING).getOpposite())
             : Shapes.block();
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof ShulkerBoxBlockEntity ? Shapes.create(((ShulkerBoxBlockEntity)blockEntity).getBoundingBox(state)) : Shapes.block();
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return false;
     }
 
     /**
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public boolean hasAnalogOutputSignal(BlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
@@ -272,14 +246,15 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack itemStack = super.getCloneItemStack(level, pos, state);
-        level.getBlockEntity(pos, BlockEntityType.SHULKER_BOX).ifPresent(shulkerBoxBlockEntity -> shulkerBoxBlockEntity.saveToItem(itemStack));
+        level.getBlockEntity(pos, BlockEntityType.SHULKER_BOX)
+            .ifPresent(shulkerBoxBlockEntity -> shulkerBoxBlockEntity.saveToItem(itemStack, level.registryAccess()));
         return itemStack;
     }
 
@@ -298,41 +273,24 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
             return Blocks.SHULKER_BOX;
         }
 
-        switch (color) {
-            case WHITE:
-                return Blocks.WHITE_SHULKER_BOX;
-            case ORANGE:
-                return Blocks.ORANGE_SHULKER_BOX;
-            case MAGENTA:
-                return Blocks.MAGENTA_SHULKER_BOX;
-            case LIGHT_BLUE:
-                return Blocks.LIGHT_BLUE_SHULKER_BOX;
-            case YELLOW:
-                return Blocks.YELLOW_SHULKER_BOX;
-            case LIME:
-                return Blocks.LIME_SHULKER_BOX;
-            case PINK:
-                return Blocks.PINK_SHULKER_BOX;
-            case GRAY:
-                return Blocks.GRAY_SHULKER_BOX;
-            case LIGHT_GRAY:
-                return Blocks.LIGHT_GRAY_SHULKER_BOX;
-            case CYAN:
-                return Blocks.CYAN_SHULKER_BOX;
-            case PURPLE:
-            default:
-                return Blocks.PURPLE_SHULKER_BOX;
-            case BLUE:
-                return Blocks.BLUE_SHULKER_BOX;
-            case BROWN:
-                return Blocks.BROWN_SHULKER_BOX;
-            case GREEN:
-                return Blocks.GREEN_SHULKER_BOX;
-            case RED:
-                return Blocks.RED_SHULKER_BOX;
-            case BLACK:
-                return Blocks.BLACK_SHULKER_BOX;
-        }
+        return switch (color) {
+            case WHITE -> Blocks.WHITE_SHULKER_BOX;
+            case ORANGE -> Blocks.ORANGE_SHULKER_BOX;
+            case MAGENTA -> Blocks.MAGENTA_SHULKER_BOX;
+            case LIGHT_BLUE -> Blocks.LIGHT_BLUE_SHULKER_BOX;
+            case YELLOW -> Blocks.YELLOW_SHULKER_BOX;
+            case LIME -> Blocks.LIME_SHULKER_BOX;
+            case PINK -> Blocks.PINK_SHULKER_BOX;
+            case GRAY -> Blocks.GRAY_SHULKER_BOX;
+            case LIGHT_GRAY -> Blocks.LIGHT_GRAY_SHULKER_BOX;
+            case CYAN -> Blocks.CYAN_SHULKER_BOX;
+            case BLUE -> Blocks.BLUE_SHULKER_BOX;
+            case BROWN -> Blocks.BROWN_SHULKER_BOX;
+            case GREEN -> Blocks.GREEN_SHULKER_BOX;
+            case RED -> Blocks.RED_SHULKER_BOX;
+            case BLACK -> Blocks.BLACK_SHULKER_BOX;
+            case PURPLE -> Blocks.PURPLE_SHULKER_BOX;
+        };
     }
 
     @Nullable
@@ -349,7 +307,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState rotate(BlockState state, Rotation rot) {
+    protected BlockState rotate(BlockState state, Rotation rot) {
         return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
@@ -358,7 +316,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public BlockState mirror(BlockState state, Mirror mirror) {
+    protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 }

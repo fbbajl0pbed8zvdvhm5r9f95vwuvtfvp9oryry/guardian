@@ -2,7 +2,6 @@ package net.minecraft.core.registries;
 
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
@@ -10,13 +9,20 @@ import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.critereon.EntitySubPredicate;
+import net.minecraft.advancements.critereon.EntitySubPredicates;
+import net.minecraft.advancements.critereon.ItemSubPredicate;
+import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.DefaultedMappedRegistry;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.numbers.NumberFormatType;
@@ -48,6 +54,8 @@ import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Instrument;
@@ -65,13 +73,11 @@ import net.minecraft.world.level.biome.BiomeSources;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BlockTypes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BannerPattern;
-import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGenerators;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSourceType;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -100,6 +106,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.RuleBlockEntityModifierType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
@@ -121,19 +129,17 @@ public class BuiltInRegistries {
     private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry<>(
         ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable()
     );
-    public static final DefaultedRegistry<GameEvent> GAME_EVENT = registerDefaultedWithIntrusiveHolders(
-        Registries.GAME_EVENT, "step", registry -> GameEvent.STEP
-    );
+    public static final DefaultedRegistry<GameEvent> GAME_EVENT = registerDefaulted(Registries.GAME_EVENT, "step", GameEvent::bootstrap);
     public static final Registry<SoundEvent> SOUND_EVENT = registerSimple(Registries.SOUND_EVENT, registry -> SoundEvents.ITEM_PICKUP);
     public static final DefaultedRegistry<Fluid> FLUID = registerDefaultedWithIntrusiveHolders(Registries.FLUID, "empty", registry -> Fluids.EMPTY);
-    public static final Registry<MobEffect> MOB_EFFECT = registerSimpleWithIntrusiveHolders(Registries.MOB_EFFECT, registry -> MobEffects.LUCK);
+    public static final Registry<MobEffect> MOB_EFFECT = registerSimple(Registries.MOB_EFFECT, MobEffects::bootstrap);
     public static final DefaultedRegistry<Block> BLOCK = registerDefaultedWithIntrusiveHolders(Registries.BLOCK, "air", registry -> Blocks.AIR);
-    public static final Registry<Enchantment> ENCHANTMENT = registerSimpleWithIntrusiveHolders(Registries.ENCHANTMENT, registry -> Enchantments.BLOCK_FORTUNE);
+    public static final Registry<Enchantment> ENCHANTMENT = registerSimpleWithIntrusiveHolders(Registries.ENCHANTMENT, registry -> Enchantments.FORTUNE);
     public static final DefaultedRegistry<EntityType<?>> ENTITY_TYPE = registerDefaultedWithIntrusiveHolders(
         Registries.ENTITY_TYPE, "pig", registry -> EntityType.PIG
     );
     public static final DefaultedRegistry<Item> ITEM = registerDefaultedWithIntrusiveHolders(Registries.ITEM, "air", registry -> Items.AIR);
-    public static final DefaultedRegistry<Potion> POTION = registerDefaultedWithIntrusiveHolders(Registries.POTION, "empty", registry -> Potions.EMPTY);
+    public static final Registry<Potion> POTION = registerSimple(Registries.POTION, Potions::bootstrap);
     public static final Registry<ParticleType<?>> PARTICLE_TYPE = registerSimple(Registries.PARTICLE_TYPE, registry -> ParticleTypes.BLOCK);
     public static final Registry<BlockEntityType<?>> BLOCK_ENTITY_TYPE = registerSimpleWithIntrusiveHolders(
         Registries.BLOCK_ENTITY_TYPE, registry -> BlockEntityType.FURNACE
@@ -153,7 +159,7 @@ public class BuiltInRegistries {
     public static final Registry<RecipeSerializer<?>> RECIPE_SERIALIZER = registerSimple(
         Registries.RECIPE_SERIALIZER, registry -> RecipeSerializer.SHAPELESS_RECIPE
     );
-    public static final Registry<Attribute> ATTRIBUTE = registerSimple(Registries.ATTRIBUTE, registry -> Attributes.LUCK);
+    public static final Registry<Attribute> ATTRIBUTE = registerSimple(Registries.ATTRIBUTE, Attributes::bootstrap);
     public static final Registry<PositionSourceType<?>> POSITION_SOURCE_TYPE = registerSimple(
         Registries.POSITION_SOURCE_TYPE, registry -> PositionSourceType.BLOCK
     );
@@ -171,7 +177,7 @@ public class BuiltInRegistries {
     public static final Registry<Schedule> SCHEDULE = registerSimple(Registries.SCHEDULE, registry -> Schedule.EMPTY);
     public static final Registry<Activity> ACTIVITY = registerSimple(Registries.ACTIVITY, registry -> Activity.IDLE);
     public static final Registry<LootPoolEntryType> LOOT_POOL_ENTRY_TYPE = registerSimple(Registries.LOOT_POOL_ENTRY_TYPE, registry -> LootPoolEntries.EMPTY);
-    public static final Registry<LootItemFunctionType> LOOT_FUNCTION_TYPE = registerSimple(
+    public static final Registry<LootItemFunctionType<?>> LOOT_FUNCTION_TYPE = registerSimple(
         Registries.LOOT_FUNCTION_TYPE, registry -> LootItemFunctions.SET_COUNT
     );
     public static final Registry<LootItemConditionType> LOOT_CONDITION_TYPE = registerSimple(
@@ -226,19 +232,15 @@ public class BuiltInRegistries {
     public static final Registry<FeatureSizeType<?>> FEATURE_SIZE_TYPE = registerSimple(
         Registries.FEATURE_SIZE_TYPE, registry -> FeatureSizeType.TWO_LAYERS_FEATURE_SIZE
     );
-    public static final Registry<Codec<? extends BiomeSource>> BIOME_SOURCE = registerSimple(
-        Registries.BIOME_SOURCE, Lifecycle.stable(), BiomeSources::bootstrap
-    );
-    public static final Registry<Codec<? extends ChunkGenerator>> CHUNK_GENERATOR = registerSimple(
-        Registries.CHUNK_GENERATOR, Lifecycle.stable(), ChunkGenerators::bootstrap
-    );
-    public static final Registry<Codec<? extends SurfaceRules.ConditionSource>> MATERIAL_CONDITION = registerSimple(
+    public static final Registry<MapCodec<? extends BiomeSource>> BIOME_SOURCE = registerSimple(Registries.BIOME_SOURCE, BiomeSources::bootstrap);
+    public static final Registry<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATOR = registerSimple(Registries.CHUNK_GENERATOR, ChunkGenerators::bootstrap);
+    public static final Registry<MapCodec<? extends SurfaceRules.ConditionSource>> MATERIAL_CONDITION = registerSimple(
         Registries.MATERIAL_CONDITION, SurfaceRules.ConditionSource::bootstrap
     );
-    public static final Registry<Codec<? extends SurfaceRules.RuleSource>> MATERIAL_RULE = registerSimple(
+    public static final Registry<MapCodec<? extends SurfaceRules.RuleSource>> MATERIAL_RULE = registerSimple(
         Registries.MATERIAL_RULE, SurfaceRules.RuleSource::bootstrap
     );
-    public static final Registry<Codec<? extends DensityFunction>> DENSITY_FUNCTION_TYPE = registerSimple(
+    public static final Registry<MapCodec<? extends DensityFunction>> DENSITY_FUNCTION_TYPE = registerSimple(
         Registries.DENSITY_FUNCTION_TYPE, DensityFunctions::bootstrap
     );
     public static final Registry<MapCodec<? extends Block>> BLOCK_TYPE = registerSimple(Registries.BLOCK_TYPE, BlockTypes::bootstrap);
@@ -248,62 +250,54 @@ public class BuiltInRegistries {
     public static final Registry<StructurePoolElementType<?>> STRUCTURE_POOL_ELEMENT = registerSimple(
         Registries.STRUCTURE_POOL_ELEMENT, registry -> StructurePoolElementType.EMPTY
     );
-    public static final Registry<Codec<? extends PoolAliasBinding>> POOL_ALIAS_BINDING_TYPE = registerSimple(
+    public static final Registry<MapCodec<? extends PoolAliasBinding>> POOL_ALIAS_BINDING_TYPE = registerSimple(
         Registries.POOL_ALIAS_BINDING, PoolAliasBindings::bootstrap
     );
     public static final Registry<CatVariant> CAT_VARIANT = registerSimple(Registries.CAT_VARIANT, CatVariant::bootstrap);
-    public static final Registry<FrogVariant> FROG_VARIANT = registerSimple(Registries.FROG_VARIANT, registry -> FrogVariant.TEMPERATE);
-    public static final Registry<BannerPattern> BANNER_PATTERN = registerSimple(Registries.BANNER_PATTERN, BannerPatterns::bootstrap);
+    public static final Registry<FrogVariant> FROG_VARIANT = registerSimple(Registries.FROG_VARIANT, FrogVariant::bootstrap);
     public static final Registry<Instrument> INSTRUMENT = registerSimple(Registries.INSTRUMENT, Instruments::bootstrap);
     public static final Registry<String> DECORATED_POT_PATTERNS = registerSimple(Registries.DECORATED_POT_PATTERNS, DecoratedPotPatterns::bootstrap);
     public static final Registry<CreativeModeTab> CREATIVE_MODE_TAB = registerSimple(Registries.CREATIVE_MODE_TAB, CreativeModeTabs::bootstrap);
     public static final Registry<CriterionTrigger<?>> TRIGGER_TYPES = registerSimple(Registries.TRIGGER_TYPE, CriteriaTriggers::bootstrap);
     public static final Registry<NumberFormatType<?>> NUMBER_FORMAT_TYPE = registerSimple(Registries.NUMBER_FORMAT_TYPE, NumberFormatTypes::bootstrap);
+    public static final Registry<ArmorMaterial> ARMOR_MATERIAL = registerSimple(Registries.ARMOR_MATERIAL, ArmorMaterials::bootstrap);
+    public static final Registry<DataComponentType<?>> DATA_COMPONENT_TYPE = registerSimple(Registries.DATA_COMPONENT_TYPE, DataComponents::bootstrap);
+    public static final Registry<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATE_TYPE = registerSimple(
+        Registries.ENTITY_SUB_PREDICATE_TYPE, EntitySubPredicates::bootstrap
+    );
+    public static final Registry<ItemSubPredicate.Type<?>> ITEM_SUB_PREDICATE_TYPE = registerSimple(
+        Registries.ITEM_SUB_PREDICATE_TYPE, ItemSubPredicates::bootstrap
+    );
+    public static final Registry<MapDecorationType> MAP_DECORATION_TYPE = registerSimple(Registries.MAP_DECORATION_TYPE, MapDecorationTypes::bootstrap);
     public static final Registry<? extends Registry<?>> REGISTRY = WRITABLE_REGISTRY;
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> key, BuiltInRegistries.RegistryBootstrap<T> bootstrap) {
-        return registerSimple(key, Lifecycle.stable(), bootstrap);
+        return internalRegister(key, new MappedRegistry<>(key, Lifecycle.stable(), false), bootstrap);
     }
 
     private static <T> Registry<T> registerSimpleWithIntrusiveHolders(ResourceKey<? extends Registry<T>> key, BuiltInRegistries.RegistryBootstrap<T> bootstrap) {
-        return internalRegister(key, new MappedRegistry<>(key, Lifecycle.stable(), true), bootstrap, Lifecycle.stable());
+        return internalRegister(key, new MappedRegistry<>(key, Lifecycle.stable(), true), bootstrap);
     }
 
     private static <T> DefaultedRegistry<T> registerDefaulted(
         ResourceKey<? extends Registry<T>> key, String defaultKey, BuiltInRegistries.RegistryBootstrap<T> bootstrap
     ) {
-        return registerDefaulted(key, defaultKey, Lifecycle.stable(), bootstrap);
+        return internalRegister(key, new DefaultedMappedRegistry<>(defaultKey, key, Lifecycle.stable(), false), bootstrap);
     }
 
     private static <T> DefaultedRegistry<T> registerDefaultedWithIntrusiveHolders(
         ResourceKey<? extends Registry<T>> key, String defaultKey, BuiltInRegistries.RegistryBootstrap<T> bootstrap
     ) {
-        return registerDefaultedWithIntrusiveHolders(key, defaultKey, Lifecycle.stable(), bootstrap);
-    }
-
-    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> key, Lifecycle lifecycle, BuiltInRegistries.RegistryBootstrap<T> bootstrap) {
-        return internalRegister(key, new MappedRegistry<>(key, lifecycle, false), bootstrap, lifecycle);
-    }
-
-    private static <T> DefaultedRegistry<T> registerDefaulted(
-        ResourceKey<? extends Registry<T>> key, String defaultKey, Lifecycle lifecycle, BuiltInRegistries.RegistryBootstrap<T> bootstrap
-    ) {
-        return internalRegister(key, new DefaultedMappedRegistry<>(defaultKey, key, lifecycle, false), bootstrap, lifecycle);
-    }
-
-    private static <T> DefaultedRegistry<T> registerDefaultedWithIntrusiveHolders(
-        ResourceKey<? extends Registry<T>> key, String defaultKey, Lifecycle lifecycle, BuiltInRegistries.RegistryBootstrap<T> bootstrap
-    ) {
-        return internalRegister(key, new DefaultedMappedRegistry<>(defaultKey, key, lifecycle, true), bootstrap, lifecycle);
+        return internalRegister(key, new DefaultedMappedRegistry<>(defaultKey, key, Lifecycle.stable(), true), bootstrap);
     }
 
     private static <T, R extends WritableRegistry<T>> R internalRegister(
-        ResourceKey<? extends Registry<T>> key, R registry, BuiltInRegistries.RegistryBootstrap<T> bootstrap, Lifecycle lifecycle
+        ResourceKey<? extends Registry<T>> key, R registry, BuiltInRegistries.RegistryBootstrap<T> bootstrap
     ) {
         Bootstrap.checkBootstrapCalled(() -> "registry " + key);
         ResourceLocation resourceLocation = key.location();
         LOADERS.put(resourceLocation, () -> bootstrap.run(registry));
-        WRITABLE_REGISTRY.register((ResourceKey<WritableRegistry<?>>)key, registry, lifecycle);
+        WRITABLE_REGISTRY.register((ResourceKey<WritableRegistry<?>>)key, registry, RegistrationInfo.BUILT_IN);
         return registry;
     }
 
@@ -314,9 +308,9 @@ public class BuiltInRegistries {
     }
 
     private static void createContents() {
-        LOADERS.forEach((path, loader) -> {
-            if (loader.get() == null) {
-                LOGGER.error("Unable to bootstrap registry '{}'", path);
+        LOADERS.forEach((resourceLocation, supplier) -> {
+            if (supplier.get() == null) {
+                LOGGER.error("Unable to bootstrap registry '{}'", resourceLocation);
             }
         });
     }
@@ -330,21 +324,21 @@ public class BuiltInRegistries {
     }
 
     private static <T extends Registry<?>> void validate(Registry<T> registry) {
-        registry.forEach(value -> {
-            if (value.keySet().isEmpty()) {
-                Util.logAndPauseIfInIde("Registry '" + registry.getKey((T)value) + "' was empty after loading");
+        registry.forEach(registry2 -> {
+            if (registry2.keySet().isEmpty()) {
+                Util.logAndPauseIfInIde("Registry '" + registry.getKey((T)registry2) + "' was empty after loading");
             }
 
-            if (value instanceof DefaultedRegistry) {
-                ResourceLocation resourceLocation = ((DefaultedRegistry)value).getDefaultKey();
-                Validate.notNull(value.get(resourceLocation), "Missing default of DefaultedMappedRegistry: " + resourceLocation);
+            if (registry2 instanceof DefaultedRegistry) {
+                ResourceLocation resourceLocation = ((DefaultedRegistry)registry2).getDefaultKey();
+                Validate.notNull(registry2.get(resourceLocation), "Missing default of DefaultedMappedRegistry: " + resourceLocation);
             }
         });
     }
 
     @FunctionalInterface
     interface RegistryBootstrap<T> {
-        T run(Registry<T> registry);
+        Object run(Registry<T> registry);
     }
 }
 

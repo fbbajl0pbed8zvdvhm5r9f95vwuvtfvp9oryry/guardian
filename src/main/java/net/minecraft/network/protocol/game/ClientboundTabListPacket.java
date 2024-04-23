@@ -1,30 +1,24 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public class ClientboundTabListPacket implements Packet<ClientGamePacketListener> {
-    private final Component header;
-    private final Component footer;
+public record ClientboundTabListPacket(Component header, Component footer) implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundTabListPacket> STREAM_CODEC = StreamCodec.composite(
+        ComponentSerialization.TRUSTED_STREAM_CODEC,
+        ClientboundTabListPacket::header,
+        ComponentSerialization.TRUSTED_STREAM_CODEC,
+        ClientboundTabListPacket::footer,
+        ClientboundTabListPacket::new
+    );
 
-    public ClientboundTabListPacket(Component header, Component footer) {
-        this.header = header;
-        this.footer = footer;
-    }
-
-    public ClientboundTabListPacket(FriendlyByteBuf buffer) {
-        this.header = buffer.readComponentTrusted();
-        this.footer = buffer.readComponentTrusted();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeComponent(this.header);
-        buffer.writeComponent(this.footer);
+    public PacketType<ClientboundTabListPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_TAB_LIST;
     }
 
     /**
@@ -32,14 +26,6 @@ public class ClientboundTabListPacket implements Packet<ClientGamePacketListener
      */
     public void handle(ClientGamePacketListener handler) {
         handler.handleTabListCustomisation(this);
-    }
-
-    public Component getHeader() {
-        return this.header;
-    }
-
-    public Component getFooter() {
-        return this.footer;
     }
 }
 

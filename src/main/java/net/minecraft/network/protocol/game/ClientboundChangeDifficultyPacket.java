@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.Difficulty;
 
 public class ClientboundChangeDifficultyPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundChangeDifficultyPacket> STREAM_CODEC = Packet.codec(
+        ClientboundChangeDifficultyPacket::write, ClientboundChangeDifficultyPacket::new
+    );
     private final Difficulty difficulty;
     private final boolean locked;
 
@@ -13,7 +18,7 @@ public class ClientboundChangeDifficultyPacket implements Packet<ClientGamePacke
         this.locked = locked;
     }
 
-    public ClientboundChangeDifficultyPacket(FriendlyByteBuf buffer) {
+    private ClientboundChangeDifficultyPacket(FriendlyByteBuf buffer) {
         this.difficulty = Difficulty.byId(buffer.readUnsignedByte());
         this.locked = buffer.readBoolean();
     }
@@ -21,10 +26,14 @@ public class ClientboundChangeDifficultyPacket implements Packet<ClientGamePacke
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.difficulty.getId());
         buffer.writeBoolean(this.locked);
+    }
+
+    @Override
+    public PacketType<ClientboundChangeDifficultyPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_CHANGE_DIFFICULTY;
     }
 
     /**

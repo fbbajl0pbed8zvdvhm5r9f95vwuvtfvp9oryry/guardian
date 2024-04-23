@@ -20,7 +20,7 @@ public class UpdateOneTwentyOneProcessorLists {
         Registries.PROCESSOR_LIST, new ResourceLocation("trial_chambers_copper_bulb_degradation")
     );
 
-    public static void bootstrap(BootstapContext<StructureProcessorList> context) {
+    public static void bootstrap(BootstrapContext<StructureProcessorList> context) {
         register(
             context,
             TRIAL_CHAMBERS_COPPER_BULB_DEGRADATION,
@@ -30,17 +30,17 @@ public class UpdateOneTwentyOneProcessorLists {
                         new ProcessorRule(
                             new RandomBlockMatchTest(Blocks.WAXED_COPPER_BULB, 0.1F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.OXIDIZED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.WAXED_OXIDIZED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         ),
                         new ProcessorRule(
                             new RandomBlockMatchTest(Blocks.WAXED_COPPER_BULB, 0.33333334F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.WEATHERED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.WAXED_WEATHERED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         ),
                         new ProcessorRule(
                             new RandomBlockMatchTest(Blocks.WAXED_COPPER_BULB, 0.5F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.EXPOSED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.WAXED_EXPOSED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         )
                     )
                 ),
@@ -49,7 +49,7 @@ public class UpdateOneTwentyOneProcessorLists {
         );
     }
 
-    private static void register(BootstapContext<StructureProcessorList> context, ResourceKey<StructureProcessorList> key, List<StructureProcessor> processors) {
+    private static void register(BootstrapContext<StructureProcessorList> context, ResourceKey<StructureProcessorList> key, List<StructureProcessor> processors) {
         context.register(key, new StructureProcessorList(processors));
     }
 }

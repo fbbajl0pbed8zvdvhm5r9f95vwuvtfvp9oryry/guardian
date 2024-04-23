@@ -14,7 +14,7 @@ import java.util.function.IntSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -27,11 +27,13 @@ public class PostPass implements AutoCloseable {
     private final List<Integer> auxWidths = Lists.newArrayList();
     private final List<Integer> auxHeights = Lists.newArrayList();
     private Matrix4f shaderOrthoMatrix;
+    private final int filterMode;
 
-    public PostPass(ResourceManager resourceManager, String name, RenderTarget inTarget, RenderTarget outTarget) throws IOException {
-        this.effect = new EffectInstance(resourceManager, name);
+    public PostPass(ResourceProvider resourceProvider, String name, RenderTarget inTarget, RenderTarget outTarget, boolean useLinearFilter) throws IOException {
+        this.effect = new EffectInstance(resourceProvider, name);
         this.inTarget = inTarget;
         this.outTarget = outTarget;
+        this.filterMode = useLinearFilter ? 9729 : 9728;
     }
 
     @Override
@@ -97,6 +99,10 @@ public class PostPass implements AutoCloseable {
 
     public EffectInstance getEffect() {
         return this.effect;
+    }
+
+    public int getFilterMode() {
+        return this.filterMode;
     }
 }
 

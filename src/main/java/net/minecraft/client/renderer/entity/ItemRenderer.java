@@ -31,6 +31,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
@@ -137,8 +138,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl2);
                 VertexConsumer vertexConsumer;
                 if (hasAnimatedTexture(itemStack) && itemStack.hasFoil()) {
-                    poseStack.pushPose();
-                    PoseStack.Pose pose = poseStack.last();
+                    PoseStack.Pose pose = poseStack.last().copy();
                     if (displayContext == ItemDisplayContext.GUI) {
                         MatrixUtil.mulComponentWise(pose.pose(), 0.5F);
                     } else if (displayContext.firstPerson()) {
@@ -150,8 +150,6 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                     } else {
                         vertexConsumer = getCompassFoilBuffer(buffer, renderType, pose);
                     }
-
-                    poseStack.popPose();
                 } else if (bl2) {
                     vertexConsumer = getFoilBufferDirect(buffer, renderType, true, itemStack.hasFoil());
                 } else {
@@ -179,15 +177,13 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     public static VertexConsumer getCompassFoilBuffer(MultiBufferSource buffer, RenderType renderType, PoseStack.Pose matrixEntry) {
         return VertexMultiConsumer.create(
-            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glint()), matrixEntry.pose(), matrixEntry.normal(), 0.0078125F),
-            buffer.getBuffer(renderType)
+            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glint()), matrixEntry, 0.0078125F), buffer.getBuffer(renderType)
         );
     }
 
     public static VertexConsumer getCompassFoilBufferDirect(MultiBufferSource buffer, RenderType renderType, PoseStack.Pose matrixEntry) {
         return VertexMultiConsumer.create(
-            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glintDirect()), matrixEntry.pose(), matrixEntry.normal(), 0.0078125F),
-            buffer.getBuffer(renderType)
+            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glintDirect()), matrixEntry, 0.0078125F), buffer.getBuffer(renderType)
         );
     }
 
@@ -217,10 +213,11 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 i = this.itemColors.getColor(itemStack, bakedQuad.getTintIndex());
             }
 
-            float f = (i >> 16 & 0xFF) / 255.0F;
-            float g = (i >> 8 & 0xFF) / 255.0F;
-            float h = (i & 0xFF) / 255.0F;
-            buffer.putBulkData(pose, bakedQuad, f, g, h, combinedLight, combinedOverlay);
+            float f = FastColor.ARGB32.alpha(i) / 255.0F;
+            float g = FastColor.ARGB32.red(i) / 255.0F;
+            float h = FastColor.ARGB32.green(i) / 255.0F;
+            float j = FastColor.ARGB32.blue(i) / 255.0F;
+            buffer.putBulkData(pose, bakedQuad, g, h, j, f, combinedLight, combinedOverlay);
         }
     }
 

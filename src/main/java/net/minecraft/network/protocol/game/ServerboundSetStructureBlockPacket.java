@@ -3,7 +3,9 @@ package net.minecraft.network.protocol.game;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -11,6 +13,9 @@ import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 
 public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundSetStructureBlockPacket> STREAM_CODEC = Packet.codec(
+        ServerboundSetStructureBlockPacket::write, ServerboundSetStructureBlockPacket::new
+    );
     private static final int FLAG_IGNORE_ENTITIES = 1;
     private static final int FLAG_SHOW_AIR = 2;
     private static final int FLAG_SHOW_BOUNDING_BOX = 4;
@@ -61,7 +66,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
         this.seed = seed;
     }
 
-    public ServerboundSetStructureBlockPacket(FriendlyByteBuf buffer) {
+    private ServerboundSetStructureBlockPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
         this.updateType = buffer.readEnum(StructureBlockEntity.UpdateType.class);
         this.mode = buffer.readEnum(StructureMode.class);
@@ -84,8 +89,7 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeEnum(this.updateType);
         buffer.writeEnum(this.mode);
@@ -115,6 +119,11 @@ public class ServerboundSetStructureBlockPacket implements Packet<ServerGamePack
         }
 
         buffer.writeByte(i);
+    }
+
+    @Override
+    public PacketType<ServerboundSetStructureBlockPacket> type() {
+        return GamePacketTypes.SERVERBOUND_SET_STRUCTURE_BLOCK;
     }
 
     /**

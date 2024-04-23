@@ -19,6 +19,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LogoRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
@@ -32,7 +33,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class WinScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
+    private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/credits_vignette.png");
     private static final Component SECTION_HEADING = Component.literal("============").withStyle(ChatFormatting.WHITE);
     private static final String NAME_PREFIX = "           ";
     private static final String OBFUSCATE_TOKEN = "" + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
@@ -251,8 +252,9 @@ public class WinScreen extends Screen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.scroll = Math.max(0.0F, this.scroll + partialTick * this.scrollSpeed);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.renderVignette(guiGraphics);
+        this.scroll = Math.max(0.0F, this.scroll + partialTick * this.scrollSpeed);
         int i = this.width / 2 - 128;
         int j = this.height + 50;
         float f = -this.scroll;
@@ -272,9 +274,9 @@ public class WinScreen extends Screen {
             if (k + f + 12.0F + 8.0F > 0.0F && k + f < this.height) {
                 FormattedCharSequence formattedCharSequence = this.lines.get(l);
                 if (this.centeredLines.contains(l)) {
-                    guiGraphics.drawCenteredString(this.font, formattedCharSequence, i + 128, k, 16777215);
+                    guiGraphics.drawCenteredString(this.font, formattedCharSequence, i + 128, k, -1);
                 } else {
-                    guiGraphics.drawString(this.font, formattedCharSequence, i, k, 16777215);
+                    guiGraphics.drawString(this.font, formattedCharSequence, i, k, -1);
                 }
             }
 
@@ -282,6 +284,9 @@ public class WinScreen extends Screen {
         }
 
         guiGraphics.pose().popPose();
+    }
+
+    private void renderVignette(GuiGraphics guiGraphics) {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
         guiGraphics.blit(VIGNETTE_LOCATION, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
@@ -291,26 +296,22 @@ public class WinScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        int i = this.width;
+        if (this.poem) {
+            guiGraphics.fillRenderType(RenderType.endPortal(), 0, 0, this.width, this.height, 0);
+        } else {
+            super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        }
+    }
+
+    @Override
+    protected void renderMenuBackground(GuiGraphics guiGraphics, int x, int y, int width, int height) {
         float f = this.scroll * 0.5F;
-        int j = 64;
-        float g = this.scroll / this.unmodifiedScrollSpeed;
-        float h = g * 0.02F;
-        float k = (this.totalScrollLength + this.height + this.height + 24) / this.unmodifiedScrollSpeed;
-        float l = (k - 20.0F - g) * 0.005F;
-        if (l < h) {
-            h = l;
-        }
+        Screen.renderMenuBackgroundTexture(guiGraphics, Screen.MENU_BACKGROUND, 0, 0, 0.0F, f, width, height);
+    }
 
-        if (h > 1.0F) {
-            h = 1.0F;
-        }
-
-        h *= h;
-        h = h * 96.0F / 255.0F;
-        guiGraphics.setColor(h, h, h, 1.0F);
-        guiGraphics.blit(BACKGROUND_LOCATION, 0, 0, 0, 0.0F, f, i, this.height, 64, 64);
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+    @Override
+    public boolean isPauseScreen() {
+        return !this.poem;
     }
 
     @Override

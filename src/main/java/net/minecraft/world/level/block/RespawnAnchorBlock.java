@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -72,44 +73,45 @@ public class RespawnAnchorBlock extends Block {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (hand == InteractionHand.MAIN_HAND && !isRespawnFuel(itemStack) && isRespawnFuel(player.getItemInHand(InteractionHand.OFF_HAND))) {
+    protected ItemInteractionResult useItemOn(
+        ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
+        if (isRespawnFuel(stack) && canBeCharged(state)) {
+            charge(player, level, pos, state);
+            stack.consume(1, player);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        } else {
+            return hand == InteractionHand.MAIN_HAND && isRespawnFuel(player.getItemInHand(InteractionHand.OFF_HAND)) && canBeCharged(state)
+                ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (state.getValue(CHARGE) == 0) {
             return InteractionResult.PASS;
         }
 
-        if (isRespawnFuel(itemStack) && canBeCharged(state)) {
-            charge(player, level, pos, state);
-            if (!player.getAbilities().instabuild) {
-                itemStack.shrink(1);
+        if (!canSetSpawn(level)) {
+            if (!level.isClientSide) {
+                this.explode(state, level, pos);
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
-            if (state.getValue(CHARGE) == 0) {
-                return InteractionResult.PASS;
+            if (!level.isClientSide) {
+                ServerPlayer serverPlayer = (ServerPlayer)player;
+                if (serverPlayer.getRespawnDimension() != level.dimension() || !pos.equals(serverPlayer.getRespawnPosition())) {
+                    serverPlayer.setRespawnPosition(level.dimension(), pos, 0.0F, false, true);
+                    level.playSound(
+                        null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
+                    );
+                    return InteractionResult.SUCCESS;
+                }
             }
 
-            if (!canSetSpawn(level)) {
-                if (!level.isClientSide) {
-                    this.explode(state, level, pos);
-                }
-
-                return InteractionResult.sidedSuccess(level.isClientSide);
-            } else {
-                if (!level.isClientSide) {
-                    ServerPlayer serverPlayer = (ServerPlayer)player;
-                    if (serverPlayer.getRespawnDimension() != level.dimension() || !pos.equals(serverPlayer.getRespawnPosition())) {
-                        serverPlayer.setRespawnPosition(level.dimension(), pos, 0.0F, false, true);
-                        level.playSound(
-                            null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
-                        );
-                        return InteractionResult.SUCCESS;
-                    }
-                }
-
-                return InteractionResult.CONSUME;
-            }
+            return InteractionResult.CONSUME;
         }
     }
 
@@ -174,7 +176,7 @@ public class RespawnAnchorBlock extends Block {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(CHARGE) != 0) {
             if (random.nextInt(100) == 0) {
-                level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playLocalSound(pos, SoundEvents.RESPAWN_ANCHOR_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
             double d = pos.getX() + 0.5 + (0.5 - random.nextDouble());
@@ -194,7 +196,7 @@ public class RespawnAnchorBlock extends Block {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public boolean hasAnalogOutputSignal(BlockState state) {
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
@@ -208,7 +210,7 @@ public class RespawnAnchorBlock extends Block {
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return getScaledChargeLevel(blockState, 15);
     }
 
@@ -232,7 +234,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
         return false;
     }
 }

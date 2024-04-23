@@ -52,7 +52,7 @@ public class GoalUtils {
      * @return if the pathfinding malus exists
      */
     public static boolean hasMalus(PathfinderMob mob, BlockPos pos) {
-        return mob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(mob.level(), pos.mutable())) != 0.0F;
+        return mob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(mob, pos)) != 0.0F;
     }
 
     /**

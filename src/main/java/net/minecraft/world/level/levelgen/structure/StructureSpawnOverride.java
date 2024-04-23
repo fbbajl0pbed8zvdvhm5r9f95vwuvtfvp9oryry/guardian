@@ -22,7 +22,7 @@ public record StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType boun
         public static final Codec<StructureSpawnOverride.BoundingBoxType> CODEC = StringRepresentable.fromEnum(StructureSpawnOverride.BoundingBoxType::values);
         private final String id;
 
-        BoundingBoxType(String id) {
+        BoundingBoxType(final String id) {
             this.id = id;
         }
 

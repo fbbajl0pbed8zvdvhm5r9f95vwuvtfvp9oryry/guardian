@@ -1,17 +1,13 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.core.Holder;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.item.BlockItem;
+import java.util.stream.Stream;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.storage.loot.ContainerComponentManipulator;
+import net.minecraft.world.level.storage.loot.ContainerComponentManipulators;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -24,27 +20,27 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * The contents are based on a list of loot pools.
  */
 public class SetContainerContents extends LootItemConditionalFunction {
-    public static final Codec<SetContainerContents> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<SetContainerContents> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(
                 instance.group(
-                    BuiltInRegistries.BLOCK_ENTITY_TYPE.holderByNameCodec().fieldOf("type").forGetter(setContainerContents -> setContainerContents.type),
+                    ContainerComponentManipulators.CODEC.fieldOf("component").forGetter(setContainerContents -> setContainerContents.component),
                     LootPoolEntries.CODEC.listOf().fieldOf("entries").forGetter(setContainerContents -> setContainerContents.entries)
                 )
             )
             .apply(instance, SetContainerContents::new)
     );
-    private final Holder<BlockEntityType<?>> type;
+    private final ContainerComponentManipulator<?> component;
     private final List<LootPoolEntryContainer> entries;
 
-    SetContainerContents(List<LootItemCondition> conditions, Holder<BlockEntityType<?>> type, List<LootPoolEntryContainer> entries) {
+    SetContainerContents(List<LootItemCondition> conditions, ContainerComponentManipulator<?> component, List<LootPoolEntryContainer> entries) {
         super(conditions);
-        this.type = type;
+        this.component = component;
         this.entries = List.copyOf(entries);
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<SetContainerContents> getType() {
         return LootItemFunctions.SET_CONTENTS;
     }
 
@@ -57,23 +53,14 @@ public class SetContainerContents extends LootItemConditionalFunction {
             return stack;
         }
 
-        NonNullList<ItemStack> nonNullList = NonNullList.create();
+        Stream.Builder<ItemStack> builder = Stream.builder();
         this.entries
             .forEach(
                 lootPoolEntryContainer -> lootPoolEntryContainer.expand(
-                    context, lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(context.getLevel(), nonNullList::add), context)
+                    context, lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(context.getLevel(), builder::add), context)
                 )
             );
-        CompoundTag compoundTag = new CompoundTag();
-        ContainerHelper.saveAllItems(compoundTag, nonNullList);
-        CompoundTag compoundTag2 = BlockItem.getBlockEntityData(stack);
-        if (compoundTag2 == null) {
-            compoundTag2 = compoundTag;
-        } else {
-            compoundTag2.merge(compoundTag);
-        }
-
-        BlockItem.setBlockEntityData(stack, this.type.value(), compoundTag2);
+        this.component.setContents(stack, builder.build());
         return stack;
     }
 
@@ -89,16 +76,16 @@ public class SetContainerContents extends LootItemConditionalFunction {
         }
     }
 
-    public static SetContainerContents.Builder setContents(BlockEntityType<?> type) {
-        return new SetContainerContents.Builder(type);
+    public static SetContainerContents.Builder setContents(ContainerComponentManipulator<?> component) {
+        return new SetContainerContents.Builder(component);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetContainerContents.Builder> {
         private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
-        private final BlockEntityType<?> type;
+        private final ContainerComponentManipulator<?> component;
 
-        public Builder(BlockEntityType<?> type) {
-            this.type = type;
+        public Builder(ContainerComponentManipulator<?> component) {
+            this.component = component;
         }
 
         protected SetContainerContents.Builder getThis() {
@@ -112,7 +99,7 @@ public class SetContainerContents extends LootItemConditionalFunction {
 
         @Override
         public LootItemFunction build() {
-            return new SetContainerContents(this.getConditions(), this.type.builtInRegistryHolder(), this.entries.build());
+            return new SetContainerContents(this.getConditions(), this.component, this.entries.build());
         }
     }
 }

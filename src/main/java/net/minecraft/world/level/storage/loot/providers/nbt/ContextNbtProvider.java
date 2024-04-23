@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage.loot.providers.nbt;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -22,7 +23,7 @@ public class ContextNbtProvider implements NbtProvider {
         @Override
         public Tag get(LootContext lootContext) {
             BlockEntity blockEntity = lootContext.getParamOrNull(LootContextParams.BLOCK_ENTITY);
-            return blockEntity != null ? blockEntity.saveWithFullMetadata() : null;
+            return blockEntity != null ? blockEntity.saveWithFullMetadata(blockEntity.getLevel().registryAccess()) : null;
         }
 
         @Override
@@ -44,7 +45,7 @@ public class ContextNbtProvider implements NbtProvider {
         LootContext.EntityTarget entityTarget = LootContext.EntityTarget.getByName(string);
         return forEntity(entityTarget);
     }, ContextNbtProvider.Getter::getId);
-    public static final Codec<ContextNbtProvider> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<ContextNbtProvider> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(GETTER_CODEC.fieldOf("target").forGetter(contextNbtProvider -> contextNbtProvider.getter))
             .apply(instance, ContextNbtProvider::new)
     );

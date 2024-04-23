@@ -507,7 +507,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         final DensityFunction noiseFiller;
         final double[] values;
 
-        CacheAllInCell(DensityFunction noiseFilter) {
+        CacheAllInCell(final DensityFunction noiseFilter) {
             this.noiseFiller = noiseFilter;
             this.values = new double[NoiseChunk.this.cellWidth * NoiseChunk.this.cellWidth * NoiseChunk.this.cellHeight];
             NoiseChunk.this.cellCaches.add(this);
@@ -555,7 +555,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         @Nullable
         private double[] lastArray;
 
-        CacheOnce(DensityFunction function) {
+        CacheOnce(final DensityFunction function) {
             this.function = function;
         }
 
@@ -610,7 +610,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         private final DensityFunction noiseFiller;
         final double[][] values;
 
-        FlatCache(DensityFunction noiseFiller, boolean computeValues) {
+        FlatCache(final DensityFunction noiseFiller, final boolean computeValues) {
             this.noiseFiller = noiseFiller;
             this.values = new double[NoiseChunk.this.noiseSizeXZ + 1][NoiseChunk.this.noiseSizeXZ + 1];
             if (computeValues) {
@@ -687,7 +687,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         private double valueZ1;
         private double value;
 
-        NoiseInterpolator(DensityFunction noiseFilter) {
+        NoiseInterpolator(final DensityFunction noiseFilter) {
             this.noiseFiller = noiseFilter;
             this.slice0 = this.allocateSlice(NoiseChunk.this.cellCountY, NoiseChunk.this.cellCountXZ);
             this.slice1 = this.allocateSlice(NoiseChunk.this.cellCountY, NoiseChunk.this.cellCountXZ);

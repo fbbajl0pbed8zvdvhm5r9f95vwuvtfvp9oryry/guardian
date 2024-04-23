@@ -158,7 +158,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         final PendingInvite pendingInvite;
         private final List<RowButton> rowButtons;
 
-        Entry(PendingInvite pendingInvite) {
+        Entry(final PendingInvite pendingInvite) {
             this.pendingInvite = pendingInvite;
             this.rowButtons = Arrays.asList(new RealmsPendingInvitesScreen.Entry.AcceptRowButton(), new RealmsPendingInvitesScreen.Entry.RejectRowButton());
         }
@@ -182,24 +182,24 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RowButton.rowButtonMouseClicked(RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, this, this.rowButtons, button, mouseX, mouseY);
-            return true;
+            return super.mouseClicked(mouseX, mouseY, button);
         }
 
         private void renderPendingInvitationItem(GuiGraphics guiGraphics, PendingInvite pendingInvite, int x, int y, int mouseX, int mouseY) {
-            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.worldName, x + 38, y + 1, -1, false);
-            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.worldOwnerName, x + 38, y + 12, 7105644, false);
+            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmName, x + 38, y + 1, -1, false);
+            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmOwnerName, x + 38, y + 12, 7105644, false);
             guiGraphics.drawString(
                 RealmsPendingInvitesScreen.this.font, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), x + 38, y + 24, 7105644, false
             );
             RowButton.drawButtonsInRow(guiGraphics, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, x, y, mouseX, mouseY);
-            RealmsUtil.renderPlayerFace(guiGraphics, x, y, 32, pendingInvite.worldOwnerUuid);
+            RealmsUtil.renderPlayerFace(guiGraphics, x, y, 32, pendingInvite.realmOwnerUuid);
         }
 
         @Override
         public Component getNarration() {
             Component component = CommonComponents.joinLines(
-                Component.literal(this.pendingInvite.worldName),
-                Component.literal(this.pendingInvite.worldOwnerName),
+                Component.literal(this.pendingInvite.realmName),
+                Component.literal(this.pendingInvite.realmOwnerName),
                 RealmsUtil.convertToAgePresentationFromInstant(this.pendingInvite.date)
             );
             return Component.translatable("narrator.select", component);

@@ -10,9 +10,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -50,50 +50,45 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
-     */
     @Override
-    public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+    protected ItemInteractionResult useItemOn(
+        ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
+        BlockState blockState = (stack.getItem() instanceof BlockItem blockItem ? POTTED_BY_CONTENT.getOrDefault(blockItem.getBlock(), Blocks.AIR) : Blocks.AIR)
+            .defaultBlockState();
+        if (blockState.isAir()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        if (!this.isEmpty()) {
+            return ItemInteractionResult.CONSUME;
+        }
+
+        level.setBlock(pos, blockState, 3);
+        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+        player.awardStat(Stats.POT_FLOWER);
+        stack.consume(1, player);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        Item item = itemStack.getItem();
-        BlockState blockState = (item instanceof BlockItem ? POTTED_BY_CONTENT.getOrDefault(((BlockItem)item).getBlock(), Blocks.AIR) : Blocks.AIR)
-            .defaultBlockState();
-        boolean bl = blockState.is(Blocks.AIR);
-        boolean bl2 = this.isEmpty();
-        if (bl != bl2) {
-            if (bl2) {
-                level.setBlock(pos, blockState, 3);
-                player.awardStat(Stats.POT_FLOWER);
-                if (!player.getAbilities().instabuild) {
-                    itemStack.shrink(1);
-                }
-            } else {
-                ItemStack itemStack2 = new ItemStack(this.potted);
-                if (itemStack.isEmpty()) {
-                    player.setItemInHand(hand, itemStack2);
-                } else if (!player.addItem(itemStack2)) {
-                    player.drop(itemStack2, false);
-                }
-
-                level.setBlock(pos, Blocks.FLOWER_POT.defaultBlockState(), 3);
-            }
-
-            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        } else {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        if (this.isEmpty()) {
             return InteractionResult.CONSUME;
         }
+
+        ItemStack itemStack = new ItemStack(this.potted);
+        if (!player.addItem(itemStack)) {
+            player.drop(itemStack, false);
+        }
+
+        level.setBlock(pos, Blocks.FLOWER_POT.defaultBlockState(), 3);
+        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -111,7 +106,7 @@ public class FlowerPotBlock extends Block {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return facing == Direction.DOWN && !state.canSurvive(level, currentPos)
             ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
@@ -122,7 +117,7 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
         return false;
     }
 }

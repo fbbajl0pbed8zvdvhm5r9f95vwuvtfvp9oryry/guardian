@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 
@@ -31,31 +32,34 @@ public class DataPackCommand {
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_DISABLED = new DynamicCommandExceptionType(
         pack -> Component.translatableEscape("commands.datapack.disable.failed", pack)
     );
+    private static final DynamicCommandExceptionType ERROR_CANNOT_DISABLE_FEATURE = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.datapack.disable.failed.feature", object)
+    );
     private static final Dynamic2CommandExceptionType ERROR_PACK_FEATURES_NOT_ENABLED = new Dynamic2CommandExceptionType(
-        (pack, requiredFlags) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", pack, requiredFlags)
+        (object, object2) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", object, object2)
     );
-    private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (context, builder) -> SharedSuggestionProvider.suggest(
-        context.getSource().getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), builder
+    private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+        commandContext.getSource().getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), suggestionsBuilder
     );
-    private static final SuggestionProvider<CommandSourceStack> UNSELECTED_PACKS = (context, builder) -> {
-        PackRepository packRepository = context.getSource().getServer().getPackRepository();
+    private static final SuggestionProvider<CommandSourceStack> UNSELECTED_PACKS = (commandContext, suggestionsBuilder) -> {
+        PackRepository packRepository = commandContext.getSource().getServer().getPackRepository();
         Collection<String> collection = packRepository.getSelectedIds();
-        FeatureFlagSet featureFlagSet = context.getSource().enabledFeatures();
+        FeatureFlagSet featureFlagSet = commandContext.getSource().enabledFeatures();
         return SharedSuggestionProvider.suggest(
             packRepository.getAvailablePacks()
                 .stream()
                 .filter(pack -> pack.getRequestedFeatures().isSubsetOf(featureFlagSet))
                 .map(Pack::getId)
-                .filter(packName -> !collection.contains(packName))
+                .filter(string -> !collection.contains(string))
                 .map(StringArgumentType::escapeIfRequired),
-            builder
+            suggestionsBuilder
         );
     };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("datapack")
-                .requires(source -> source.hasPermission(2))
+                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
                     Commands.literal("enable")
                         .then(
@@ -66,7 +70,7 @@ public class DataPackCommand {
                                         context.getSource(),
                                         getPack(context, "name", true),
                                         (enabledPacks, packToEnable) -> packToEnable.getDefaultPosition()
-                                            .insert(enabledPacks, packToEnable, pack -> pack, false)
+                                            .insert(enabledPacks, packToEnable, Pack::selectionConfig, false)
                                     )
                                 )
                                 .then(
@@ -232,7 +236,9 @@ public class DataPackCommand {
             } else {
                 FeatureFlagSet featureFlagSet = context.getSource().enabledFeatures();
                 FeatureFlagSet featureFlagSet2 = pack.getRequestedFeatures();
-                if (!featureFlagSet2.isSubsetOf(featureFlagSet)) {
+                if (!enabling && !featureFlagSet2.isEmpty() && pack.getPackSource() == PackSource.FEATURE) {
+                    throw ERROR_CANNOT_DISABLE_FEATURE.create(string);
+                } else if (!featureFlagSet2.isSubsetOf(featureFlagSet)) {
                     throw ERROR_PACK_FEATURES_NOT_ENABLED.create(string, FeatureFlags.printMissingFlags(featureFlagSet, featureFlagSet2));
                 } else {
                     return pack;

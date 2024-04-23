@@ -18,7 +18,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -26,6 +25,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -237,14 +237,12 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             int l = Math.min(this.centerButton(2, 3) + 80 - 11, this.width / 2 + i / 2 + k / 2 + 10);
             this.drawServerStatus(guiGraphics, l, 7, mouseX, mouseY);
             if (this.isMinigame()) {
-                guiGraphics.drawString(
-                    this.font,
-                    Component.translatable("mco.configure.world.minigame", this.serverData.getMinigameName()),
-                    this.leftX + 80 + 20 + 10,
-                    row(13),
-                    -1,
-                    false
-                );
+                String string2 = this.serverData.getMinigameName();
+                if (string2 != null) {
+                    guiGraphics.drawString(
+                        this.font, Component.translatable("mco.configure.world.minigame", string2), this.leftX + 80 + 20 + 10, row(13), -1, false
+                    );
+                }
             }
         }
     }
@@ -266,7 +264,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             RealmsClient realmsClient = RealmsClient.create();
 
             try {
-                RealmsServer realmsServer = realmsClient.getOwnWorld(serverId);
+                RealmsServer realmsServer = realmsClient.getOwnRealm(serverId);
                 this.minecraft.execute(() -> {
                     this.serverData = realmsServer;
                     this.disableButtons();
@@ -447,7 +445,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void saveSettings(String key, String value) {
-        String string = Util.isBlank(value) ? null : value;
+        String string = StringUtil.isBlank(value) ? null : value;
         RealmsClient realmsClient = RealmsClient.create();
 
         try {

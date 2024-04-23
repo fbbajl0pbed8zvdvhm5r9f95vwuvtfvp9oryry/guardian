@@ -1,5 +1,7 @@
 package net.minecraft.world.level.levelgen.presets;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
@@ -7,28 +9,22 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 
 public class WorldPreset {
-    public static final Codec<WorldPreset> DIRECT_CODEC = ExtraCodecs.validate(
-        RecordCodecBuilder.create(
+    public static final Codec<WorldPreset> DIRECT_CODEC = RecordCodecBuilder.<WorldPreset>create(
             instance -> instance.group(
                     Codec.unboundedMap(ResourceKey.codec(Registries.LEVEL_STEM), LevelStem.CODEC)
                         .fieldOf("dimensions")
                         .forGetter(worldPreset -> worldPreset.dimensions)
                 )
                 .apply(instance, WorldPreset::new)
-        ),
-        WorldPreset::requireOverworld
-    );
+        )
+        .validate(WorldPreset::requireOverworld);
     public static final Codec<Holder<WorldPreset>> CODEC = RegistryFileCodec.create(Registries.WORLD_PRESET, DIRECT_CODEC);
     private final Map<ResourceKey<LevelStem>, LevelStem> dimensions;
 
@@ -36,19 +32,19 @@ public class WorldPreset {
         this.dimensions = dimensions;
     }
 
-    private Registry<LevelStem> createRegistry() {
-        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.experimental());
+    private ImmutableMap<ResourceKey<LevelStem>, LevelStem> dimensionsInOrder() {
+        Builder<ResourceKey<LevelStem>, LevelStem> builder = ImmutableMap.builder();
         WorldDimensions.keysInOrder(this.dimensions.keySet().stream()).forEach(resourceKey -> {
             LevelStem levelStem = this.dimensions.get(resourceKey);
             if (levelStem != null) {
-                writableRegistry.register((ResourceKey<LevelStem>)resourceKey, levelStem, Lifecycle.stable());
+                builder.put((ResourceKey<LevelStem>)resourceKey, levelStem);
             }
         });
-        return writableRegistry.freeze();
+        return builder.build();
     }
 
     public WorldDimensions createWorldDimensions() {
-        return new WorldDimensions(this.createRegistry());
+        return new WorldDimensions(this.dimensionsInOrder());
     }
 
     public Optional<LevelStem> overworld() {

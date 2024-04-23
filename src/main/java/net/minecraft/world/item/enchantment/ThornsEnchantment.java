@@ -5,45 +5,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 public class ThornsEnchantment extends Enchantment {
     private static final float CHANCE_PER_LEVEL = 0.15F;
 
-    public ThornsEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.ARMOR_CHEST, applicableSlots);
-    }
-
-    /**
-     * Returns the minimal value of enchantability needed on the enchantment level passed.
-     */
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return 10 + 20 * (enchantmentLevel - 1);
-    }
-
-    @Override
-    public int getMaxCost(int enchantmentLevel) {
-        return super.getMinCost(enchantmentLevel) + 50;
-    }
-
-    /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 3;
-    }
-
-    /**
-     * Determines if this enchantment can be applied to a specific ItemStack.
-     * 
-     * @param stack The ItemStack to test.
-     */
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return stack.getItem() instanceof ArmorItem ? true : super.canEnchant(stack);
+    public ThornsEnchantment(Enchantment.EnchantmentDefinition definition) {
+        super(definition);
     }
 
     /**
@@ -63,7 +31,7 @@ public class ThornsEnchantment extends Enchantment {
             }
 
             if (entry != null) {
-                entry.getValue().hurtAndBreak(2, user, player -> player.broadcastBreakEvent(entry.getKey()));
+                entry.getValue().hurtAndBreak(2, user, entry.getKey());
             }
         }
     }

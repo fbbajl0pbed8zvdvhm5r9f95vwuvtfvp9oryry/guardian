@@ -2,10 +2,15 @@ package net.minecraft.network.protocol.game;
 
 import java.util.Set;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.RelativeMovement;
 
 public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundPlayerPositionPacket> STREAM_CODEC = Packet.codec(
+        ClientboundPlayerPositionPacket::write, ClientboundPlayerPositionPacket::new
+    );
     private final double x;
     private final double y;
     private final double z;
@@ -24,7 +29,7 @@ public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketL
         this.id = id;
     }
 
-    public ClientboundPlayerPositionPacket(FriendlyByteBuf buffer) {
+    private ClientboundPlayerPositionPacket(FriendlyByteBuf buffer) {
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
         this.z = buffer.readDouble();
@@ -37,8 +42,7 @@ public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketL
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
         buffer.writeDouble(this.z);
@@ -46,6 +50,11 @@ public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketL
         buffer.writeFloat(this.xRot);
         buffer.writeByte(RelativeMovement.pack(this.relativeArguments));
         buffer.writeVarInt(this.id);
+    }
+
+    @Override
+    public PacketType<ClientboundPlayerPositionPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_PLAYER_POSITION;
     }
 
     /**

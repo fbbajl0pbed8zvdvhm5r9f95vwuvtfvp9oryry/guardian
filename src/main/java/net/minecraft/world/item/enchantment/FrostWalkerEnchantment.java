@@ -2,7 +2,6 @@ package net.minecraft.world.item.enchantment;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -11,21 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class FrostWalkerEnchantment extends Enchantment {
-    public FrostWalkerEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
-        super(rarity, EnchantmentCategory.ARMOR_FEET, applicableSlots);
-    }
-
-    /**
-     * Returns the minimal value of enchantability needed on the enchantment level passed.
-     */
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return enchantmentLevel * 10;
-    }
-
-    @Override
-    public int getMaxCost(int enchantmentLevel) {
-        return this.getMinCost(enchantmentLevel) + 15;
+    public FrostWalkerEnchantment(Enchantment.EnchantmentDefinition definition) {
+        super(definition);
     }
 
     /**
@@ -35,14 +21,6 @@ public class FrostWalkerEnchantment extends Enchantment {
     @Override
     public boolean isTreasureOnly() {
         return true;
-    }
-
-    /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 2;
     }
 
     public static void onEntityMoved(LivingEntity living, Level level, BlockPos pos, int levelConflicting) {

@@ -23,7 +23,7 @@ public enum BanReason {
 
     private final Component title;
 
-    BanReason(String name) {
+    BanReason(final String name) {
         this.title = Component.translatable("gui.banned.reason." + name);
     }
 

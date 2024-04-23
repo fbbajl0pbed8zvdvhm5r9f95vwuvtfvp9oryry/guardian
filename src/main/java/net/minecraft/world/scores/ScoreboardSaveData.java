@@ -2,6 +2,7 @@ package net.minecraft.world.scores;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -22,26 +23,26 @@ public class ScoreboardSaveData extends SavedData {
         this.scoreboard = scoreboard;
     }
 
-    public ScoreboardSaveData load(CompoundTag tag) {
-        this.loadObjectives(tag.getList("Objectives", 10));
-        this.scoreboard.loadPlayerScores(tag.getList("PlayerScores", 10));
+    public ScoreboardSaveData load(CompoundTag tag, HolderLookup.Provider levelRegistry) {
+        this.loadObjectives(tag.getList("Objectives", 10), levelRegistry);
+        this.scoreboard.loadPlayerScores(tag.getList("PlayerScores", 10), levelRegistry);
         if (tag.contains("DisplaySlots", 10)) {
             this.loadDisplaySlots(tag.getCompound("DisplaySlots"));
         }
 
         if (tag.contains("Teams", 9)) {
-            this.loadTeams(tag.getList("Teams", 10));
+            this.loadTeams(tag.getList("Teams", 10), levelRegistry);
         }
 
         return this;
     }
 
-    private void loadTeams(ListTag tagList) {
-        for (int i = 0; i < tagList.size(); i++) {
-            CompoundTag compoundTag = tagList.getCompound(i);
+    private void loadTeams(ListTag tag, HolderLookup.Provider levelRegistry) {
+        for (int i = 0; i < tag.size(); i++) {
+            CompoundTag compoundTag = tag.getCompound(i);
             String string = compoundTag.getString("Name");
             PlayerTeam playerTeam = this.scoreboard.addPlayerTeam(string);
-            Component component = Component.Serializer.fromJson(compoundTag.getString("DisplayName"));
+            Component component = Component.Serializer.fromJson(compoundTag.getString("DisplayName"), levelRegistry);
             if (component != null) {
                 playerTeam.setDisplayName(component);
             }
@@ -59,14 +60,14 @@ public class ScoreboardSaveData extends SavedData {
             }
 
             if (compoundTag.contains("MemberNamePrefix", 8)) {
-                Component component2 = Component.Serializer.fromJson(compoundTag.getString("MemberNamePrefix"));
+                Component component2 = Component.Serializer.fromJson(compoundTag.getString("MemberNamePrefix"), levelRegistry);
                 if (component2 != null) {
                     playerTeam.setPlayerPrefix(component2);
                 }
             }
 
             if (compoundTag.contains("MemberNameSuffix", 8)) {
-                Component component3 = Component.Serializer.fromJson(compoundTag.getString("MemberNameSuffix"));
+                Component component3 = Component.Serializer.fromJson(compoundTag.getString("MemberNameSuffix"), levelRegistry);
                 if (component3 != null) {
                     playerTeam.setPlayerSuffix(component3);
                 }
@@ -114,7 +115,7 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
-    private void loadObjectives(ListTag tag) {
+    private void loadObjectives(ListTag tag, HolderLookup.Provider levelRegistry) {
         for (int i = 0; i < tag.size(); i++) {
             CompoundTag compoundTag = tag.getCompound(i);
             String string = compoundTag.getString("CriteriaName");
@@ -123,43 +124,41 @@ public class ScoreboardSaveData extends SavedData {
                 return ObjectiveCriteria.DUMMY;
             });
             String string2 = compoundTag.getString("Name");
-            Component component = Component.Serializer.fromJson(compoundTag.getString("DisplayName"));
+            Component component = Component.Serializer.fromJson(compoundTag.getString("DisplayName"), levelRegistry);
             ObjectiveCriteria.RenderType renderType = ObjectiveCriteria.RenderType.byId(compoundTag.getString("RenderType"));
             boolean bl = compoundTag.getBoolean("display_auto_update");
-            NumberFormat numberFormat = NumberFormatTypes.CODEC.parse(NbtOps.INSTANCE, compoundTag.get("format")).result().orElse(null);
+            NumberFormat numberFormat = NumberFormatTypes.CODEC
+                .parse(levelRegistry.createSerializationContext(NbtOps.INSTANCE), compoundTag.get("format"))
+                .result()
+                .orElse(null);
             this.scoreboard.addObjective(string2, objectiveCriteria, component, renderType, bl, numberFormat);
         }
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compound the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        compound.put("Objectives", this.saveObjectives());
-        compound.put("PlayerScores", this.scoreboard.savePlayerScores());
-        compound.put("Teams", this.saveTeams());
-        this.saveDisplaySlots(compound);
-        return compound;
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.put("Objectives", this.saveObjectives(registries));
+        tag.put("PlayerScores", this.scoreboard.savePlayerScores(registries));
+        tag.put("Teams", this.saveTeams(registries));
+        this.saveDisplaySlots(tag);
+        return tag;
     }
 
-    private ListTag saveTeams() {
+    private ListTag saveTeams(HolderLookup.Provider levelRegistry) {
         ListTag listTag = new ListTag();
 
         for (PlayerTeam playerTeam : this.scoreboard.getPlayerTeams()) {
             CompoundTag compoundTag = new CompoundTag();
             compoundTag.putString("Name", playerTeam.getName());
-            compoundTag.putString("DisplayName", Component.Serializer.toJson(playerTeam.getDisplayName()));
+            compoundTag.putString("DisplayName", Component.Serializer.toJson(playerTeam.getDisplayName(), levelRegistry));
             if (playerTeam.getColor().getId() >= 0) {
                 compoundTag.putString("TeamColor", playerTeam.getColor().getName());
             }
 
             compoundTag.putBoolean("AllowFriendlyFire", playerTeam.isAllowFriendlyFire());
             compoundTag.putBoolean("SeeFriendlyInvisibles", playerTeam.canSeeFriendlyInvisibles());
-            compoundTag.putString("MemberNamePrefix", Component.Serializer.toJson(playerTeam.getPlayerPrefix()));
-            compoundTag.putString("MemberNameSuffix", Component.Serializer.toJson(playerTeam.getPlayerSuffix()));
+            compoundTag.putString("MemberNamePrefix", Component.Serializer.toJson(playerTeam.getPlayerPrefix(), levelRegistry));
+            compoundTag.putString("MemberNameSuffix", Component.Serializer.toJson(playerTeam.getPlayerSuffix(), levelRegistry));
             compoundTag.putString("NameTagVisibility", playerTeam.getNameTagVisibility().name);
             compoundTag.putString("DeathMessageVisibility", playerTeam.getDeathMessageVisibility().name);
             compoundTag.putString("CollisionRule", playerTeam.getCollisionRule().name);
@@ -191,19 +190,21 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
-    private ListTag saveObjectives() {
+    private ListTag saveObjectives(HolderLookup.Provider levelRegistry) {
         ListTag listTag = new ListTag();
 
         for (Objective objective : this.scoreboard.getObjectives()) {
             CompoundTag compoundTag = new CompoundTag();
             compoundTag.putString("Name", objective.getName());
             compoundTag.putString("CriteriaName", objective.getCriteria().getName());
-            compoundTag.putString("DisplayName", Component.Serializer.toJson(objective.getDisplayName()));
+            compoundTag.putString("DisplayName", Component.Serializer.toJson(objective.getDisplayName(), levelRegistry));
             compoundTag.putString("RenderType", objective.getRenderType().getId());
             compoundTag.putBoolean("display_auto_update", objective.displayAutoUpdate());
             NumberFormat numberFormat = objective.numberFormat();
             if (numberFormat != null) {
-                NumberFormatTypes.CODEC.encodeStart(NbtOps.INSTANCE, numberFormat).result().ifPresent(tag -> compoundTag.put("format", tag));
+                NumberFormatTypes.CODEC
+                    .encodeStart(levelRegistry.createSerializationContext(NbtOps.INSTANCE), numberFormat)
+                    .ifSuccess(tag -> compoundTag.put("format", tag));
             }
 
             listTag.add(compoundTag);

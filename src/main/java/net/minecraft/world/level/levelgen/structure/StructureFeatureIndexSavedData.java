@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -27,20 +28,15 @@ public class StructureFeatureIndexSavedData extends SavedData {
         this(new LongOpenHashSet(), new LongOpenHashSet());
     }
 
-    public static StructureFeatureIndexSavedData load(CompoundTag tag) {
+    public static StructureFeatureIndexSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         return new StructureFeatureIndexSavedData(new LongOpenHashSet(tag.getLongArray("All")), new LongOpenHashSet(tag.getLongArray("Remaining")));
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compoundTag the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
-    public CompoundTag save(CompoundTag compoundTag) {
-        compoundTag.putLongArray("All", this.all.toLongArray());
-        compoundTag.putLongArray("Remaining", this.remaining.toLongArray());
-        return compoundTag;
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putLongArray("All", this.all.toLongArray());
+        tag.putLongArray("Remaining", this.remaining.toLongArray());
+        return tag;
     }
 
     public void addIndex(long index) {

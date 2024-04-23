@@ -7,25 +7,27 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 public record BrainDebugPayload(BrainDebugPayload.BrainDump brainDump) implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("debug/brain");
+    public static final StreamCodec<FriendlyByteBuf, BrainDebugPayload> STREAM_CODEC = CustomPacketPayload.codec(
+        BrainDebugPayload::write, BrainDebugPayload::new
+    );
+    public static final CustomPacketPayload.Type<BrainDebugPayload> TYPE = CustomPacketPayload.createType("debug/brain");
 
-    public BrainDebugPayload(FriendlyByteBuf buffer) {
+    private BrainDebugPayload(FriendlyByteBuf buffer) {
         this(new BrainDebugPayload.BrainDump(buffer));
     }
 
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         this.brainDump.write(buffer);
     }
 
     @Override
-    public ResourceLocation id() {
-        return ID;
+    public CustomPacketPayload.Type<BrainDebugPayload> type() {
+        return TYPE;
     }
 
     public record BrainDump(
@@ -66,8 +68,8 @@ public record BrainDebugPayload(BrainDebugPayload.BrainDump brainDump) implement
                 buffer.readList(FriendlyByteBuf::readUtf),
                 buffer.readList(FriendlyByteBuf::readUtf),
                 buffer.readList(FriendlyByteBuf::readUtf),
-                buffer.readCollection(HashSet::new, FriendlyByteBuf::readBlockPos),
-                buffer.readCollection(HashSet::new, FriendlyByteBuf::readBlockPos)
+                buffer.readCollection(HashSet::new, BlockPos.STREAM_CODEC),
+                buffer.readCollection(HashSet::new, BlockPos.STREAM_CODEC)
             );
         }
 
@@ -88,8 +90,8 @@ public record BrainDebugPayload(BrainDebugPayload.BrainDump brainDump) implement
             buffer.writeCollection(this.behaviors, FriendlyByteBuf::writeUtf);
             buffer.writeCollection(this.memories, FriendlyByteBuf::writeUtf);
             buffer.writeCollection(this.gossips, FriendlyByteBuf::writeUtf);
-            buffer.writeCollection(this.pois, FriendlyByteBuf::writeBlockPos);
-            buffer.writeCollection(this.potentialPois, FriendlyByteBuf::writeBlockPos);
+            buffer.writeCollection(this.pois, BlockPos.STREAM_CODEC);
+            buffer.writeCollection(this.potentialPois, BlockPos.STREAM_CODEC);
         }
 
         public boolean hasPoi(BlockPos pos) {

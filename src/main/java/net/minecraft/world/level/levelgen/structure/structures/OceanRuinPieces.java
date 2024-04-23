@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -49,6 +50,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.AppendLoot;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 public class OceanRuinPieces {
     static final StructureProcessor WARM_SUSPICIOUS_BLOCK_PROCESSOR = archyRuleProcessor(
@@ -122,12 +124,16 @@ public class OceanRuinPieces {
         new ResourceLocation("underwater_ruin/big_warm_7")
     };
 
-    private static StructureProcessor archyRuleProcessor(Block input, Block output, ResourceLocation lootTable) {
+    private static StructureProcessor archyRuleProcessor(Block block, Block suspiciousBlock, ResourceKey<LootTable> lootTable) {
         return new CappedProcessor(
             new RuleProcessor(
                 List.of(
                     new ProcessorRule(
-                        new BlockMatchTest(input), AlwaysTrueTest.INSTANCE, PosAlwaysTrueTest.INSTANCE, output.defaultBlockState(), new AppendLoot(lootTable)
+                        new BlockMatchTest(block),
+                        AlwaysTrueTest.INSTANCE,
+                        PosAlwaysTrueTest.INSTANCE,
+                        suspiciousBlock.defaultBlockState(),
+                        new AppendLoot(lootTable)
                     )
                 )
             ),
@@ -313,7 +319,7 @@ public class OceanRuinPieces {
                 if (drowned != null) {
                     drowned.setPersistenceRequired();
                     drowned.moveTo(pos, 0.0F, 0.0F);
-                    drowned.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null, null);
+                    drowned.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
                     level.addFreshEntityWithPassengers(drowned);
                     if (pos.getY() > level.getSeaLevel()) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);

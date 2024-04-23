@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage.loot.predicates;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.Function;
@@ -18,17 +19,17 @@ public abstract class CompositeLootItemCondition implements LootItemCondition {
         this.composedPredicate = composedPredicate;
     }
 
-    protected static <T extends CompositeLootItemCondition> Codec<T> createCodec(Function<List<LootItemCondition>, T> factory) {
-        return RecordCodecBuilder.create(
+    protected static <T extends CompositeLootItemCondition> MapCodec<T> createCodec(Function<List<LootItemCondition>, T> factory) {
+        return RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    LootItemConditions.CODEC.listOf().fieldOf("terms").forGetter(compositeLootItemCondition -> compositeLootItemCondition.terms)
+                    LootItemConditions.DIRECT_CODEC.listOf().fieldOf("terms").forGetter(compositeLootItemCondition -> compositeLootItemCondition.terms)
                 )
                 .apply(instance, factory)
         );
     }
 
     protected static <T extends CompositeLootItemCondition> Codec<T> createInlineCodec(Function<List<LootItemCondition>, T> factory) {
-        return LootItemConditions.CODEC.listOf().xmap(factory, compositeLootItemCondition -> compositeLootItemCondition.terms);
+        return LootItemConditions.DIRECT_CODEC.listOf().xmap(factory, compositeLootItemCondition -> compositeLootItemCondition.terms);
     }
 
     public final boolean test(LootContext context) {

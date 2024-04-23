@@ -2,36 +2,55 @@ package net.minecraft.client.multiplayer;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import java.util.List;
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
+import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener;
 import net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ClientboundRegistryDataPacket;
+import net.minecraft.network.protocol.configuration.ClientboundResetChatPacket;
+import net.minecraft.network.protocol.configuration.ClientboundSelectKnownPacks;
 import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeaturesPacket;
 import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
+import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
+import net.minecraft.network.protocol.game.GameProtocols;
+import net.minecraft.server.packs.repository.KnownPack;
+import net.minecraft.server.packs.resources.CloseableResourceManager;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketListenerImpl implements TickablePacketListener, ClientConfigurationPacketListener {
+public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketListenerImpl implements ClientConfigurationPacketListener, TickablePacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final GameProfile localGameProfile;
-    private RegistryAccess.Frozen receivedRegistries;
     private FeatureFlagSet enabledFeatures;
+    private final RegistryAccess.Frozen receivedRegistries;
+    private final RegistryDataCollector registryDataCollector = new RegistryDataCollector();
+    @Nullable
+    private KnownPacksManager knownPacks;
+    @Nullable
+    protected ChatComponent.State chatState;
 
     public ClientConfigurationPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         super(minecraft, connection, commonListenerCookie);
         this.localGameProfile = commonListenerCookie.localGameProfile();
         this.receivedRegistries = commonListenerCookie.receivedRegistries();
         this.enabledFeatures = commonListenerCookie.enabledFeatures();
+        this.chatState = commonListenerCookie.chatState();
     }
 
     @Override
@@ -40,30 +59,24 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     }
 
     @Override
-    protected RegistryAccess.Frozen registryAccess() {
-        return this.receivedRegistries;
-    }
-
-    @Override
     protected void handleCustomPayload(CustomPacketPayload payload) {
         this.handleUnknownCustomPayload(payload);
     }
 
     private void handleUnknownCustomPayload(CustomPacketPayload payload) {
-        LOGGER.warn("Unknown custom packet payload: {}", payload.id());
+        LOGGER.warn("Unknown custom packet payload: {}", payload.type().id());
     }
 
     @Override
     public void handleRegistryData(ClientboundRegistryDataPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        RegistryAccess.Frozen frozen = ClientRegistryLayer.createRegistryAccess()
-            .replaceFrom(ClientRegistryLayer.REMOTE, packet.registryHolder())
-            .compositeAccess();
-        if (!this.connection.isMemoryConnection()) {
-            frozen.registries().forEach(holder -> holder.value().resetTags());
-        }
+        this.registryDataCollector.appendContents(packet.registry(), packet.entries());
+    }
 
-        this.receivedRegistries = frozen;
+    @Override
+    public void handleUpdateTags(ClientboundUpdateTagsPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.registryDataCollector.appendTags(packet.getTags());
     }
 
     @Override
@@ -72,27 +85,60 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     }
 
     @Override
-    public void handleConfigurationFinished(ClientboundFinishConfigurationPacket packet) {
-        this.connection.suspendInboundAfterProtocolChange();
+    public void handleSelectKnownPacks(ClientboundSelectKnownPacks packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        if (this.knownPacks == null) {
+            this.knownPacks = new KnownPacksManager();
+        }
+
+        List<KnownPack> list = this.knownPacks.trySelectingPacks(packet.knownPacks());
+        this.send(new ServerboundSelectKnownPacks(list));
+    }
+
+    @Override
+    public void handleResetChat(ClientboundResetChatPacket packet) {
+        this.chatState = null;
+    }
+
+    private <T> T runWithResources(Function<ResourceProvider, T> resources) {
+        if (this.knownPacks == null) {
+            return resources.apply(ResourceProvider.EMPTY);
+        }
+
+        try (CloseableResourceManager closeableResourceManager = this.knownPacks.createResourceManager()) {
+            return resources.apply(closeableResourceManager);
+        }
+    }
+
+    @Override
+    public void handleConfigurationFinished(ClientboundFinishConfigurationPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        RegistryAccess.Frozen frozen = this.runWithResources(
+            resourceProvider -> this.registryDataCollector
+                .collectGameRegistries(resourceProvider, this.receivedRegistries, this.connection.isMemoryConnection())
+        );
         this.connection
-            .setListener(
+            .setupInboundProtocol(
+                GameProtocols.CLIENTBOUND.bind(RegistryFriendlyByteBuf.decorator(frozen)),
                 new ClientPacketListener(
                     this.minecraft,
                     this.connection,
                     new CommonListenerCookie(
                         this.localGameProfile,
                         this.telemetryManager,
-                        this.receivedRegistries,
+                        frozen,
                         this.enabledFeatures,
                         this.serverBrand,
                         this.serverData,
-                        this.postDisconnectScreen
+                        this.postDisconnectScreen,
+                        this.serverCookies,
+                        this.chatState,
+                        this.strictErrorHandling
                     )
                 )
             );
-        this.connection.resumeInboundAfterProtocolChange();
-        this.connection.send(new ServerboundFinishConfigurationPacket());
+        this.connection.send(ServerboundFinishConfigurationPacket.INSTANCE);
+        this.connection.setupOutboundProtocol(GameProtocols.SERVERBOUND.bind(RegistryFriendlyByteBuf.decorator(frozen)));
     }
 
     @Override

@@ -1,31 +1,25 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.item.Item;
 
-public class ClientboundCooldownPacket implements Packet<ClientGamePacketListener> {
-    private final Item item;
-    private final int duration;
+public record ClientboundCooldownPacket(Item item, int duration) implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundCooldownPacket> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.registry(Registries.ITEM),
+        ClientboundCooldownPacket::item,
+        ByteBufCodecs.VAR_INT,
+        ClientboundCooldownPacket::duration,
+        ClientboundCooldownPacket::new
+    );
 
-    public ClientboundCooldownPacket(Item item, int duration) {
-        this.item = item;
-        this.duration = duration;
-    }
-
-    public ClientboundCooldownPacket(FriendlyByteBuf buffer) {
-        this.item = buffer.readById(BuiltInRegistries.ITEM);
-        this.duration = buffer.readVarInt();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeId(BuiltInRegistries.ITEM, this.item);
-        buffer.writeVarInt(this.duration);
+    public PacketType<ClientboundCooldownPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_COOLDOWN;
     }
 
     /**
@@ -33,14 +27,6 @@ public class ClientboundCooldownPacket implements Packet<ClientGamePacketListene
      */
     public void handle(ClientGamePacketListener handler) {
         handler.handleItemCooldown(this);
-    }
-
-    public Item getItem() {
-        return this.item;
-    }
-
-    public int getDuration() {
-        return this.duration;
     }
 }
 

@@ -15,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -417,20 +416,21 @@ public class GlStateManager {
 
     public static void setupLevelDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2, Matrix4f matrix) {
         RenderSystem.assertOnRenderThread();
-        Vector4f vector4f = matrix.transform(new Vector4f(lightingVector1, 1.0F));
-        Vector4f vector4f2 = matrix.transform(new Vector4f(lightingVector2, 1.0F));
-        RenderSystem.setShaderLights(new Vector3f(vector4f.x(), vector4f.y(), vector4f.z()), new Vector3f(vector4f2.x(), vector4f2.y(), vector4f2.z()));
+        RenderSystem.setShaderLights(matrix.transformDirection(lightingVector1, new Vector3f()), matrix.transformDirection(lightingVector2, new Vector3f()));
     }
 
     public static void setupGuiFlatDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2) {
         RenderSystem.assertOnRenderThread();
-        Matrix4f matrix4f = new Matrix4f().scaling(1.0F, -1.0F, 1.0F).rotateY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
+        Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
         setupLevelDiffuseLighting(lightingVector1, lightingVector2, matrix4f);
     }
 
     public static void setupGui3DDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2) {
         RenderSystem.assertOnRenderThread();
-        Matrix4f matrix4f = new Matrix4f().rotationYXZ(1.0821041F, 3.2375858F, 0.0F).rotateYXZ((float) (-Math.PI / 8), (float) (Math.PI * 3.0 / 4.0), 0.0F);
+        Matrix4f matrix4f = new Matrix4f()
+            .scaling(1.0F, -1.0F, 1.0F)
+            .rotateYXZ(1.0821041F, 3.2375858F, 0.0F)
+            .rotateYXZ((float) (-Math.PI / 8), (float) (Math.PI * 3.0 / 4.0), 0.0F);
         setupLevelDiffuseLighting(lightingVector1, lightingVector2, matrix4f);
     }
 
@@ -820,7 +820,7 @@ public class GlStateManager {
 
         public final int value;
 
-        DestFactor(int value) {
+        DestFactor(final int value) {
             this.value = value;
         }
     }
@@ -846,7 +846,7 @@ public class GlStateManager {
 
         public final int value;
 
-        LogicOp(int value) {
+        LogicOp(final int value) {
             this.value = value;
         }
     }
@@ -885,7 +885,7 @@ public class GlStateManager {
 
         public final int value;
 
-        SourceFactor(int value) {
+        SourceFactor(final int value) {
             this.value = value;
         }
     }

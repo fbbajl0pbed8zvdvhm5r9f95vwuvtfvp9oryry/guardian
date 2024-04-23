@@ -1,9 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ServerboundCommandSuggestionPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundCommandSuggestionPacket> STREAM_CODEC = Packet.codec(
+        ServerboundCommandSuggestionPacket::write, ServerboundCommandSuggestionPacket::new
+    );
     private final int id;
     private final String command;
 
@@ -12,7 +17,7 @@ public class ServerboundCommandSuggestionPacket implements Packet<ServerGamePack
         this.command = command;
     }
 
-    public ServerboundCommandSuggestionPacket(FriendlyByteBuf buffer) {
+    private ServerboundCommandSuggestionPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readVarInt();
         this.command = buffer.readUtf(32500);
     }
@@ -20,10 +25,14 @@ public class ServerboundCommandSuggestionPacket implements Packet<ServerGamePack
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeUtf(this.command, 32500);
+    }
+
+    @Override
+    public PacketType<ServerboundCommandSuggestionPacket> type() {
+        return GamePacketTypes.SERVERBOUND_COMMAND_SUGGESTION;
     }
 
     /**

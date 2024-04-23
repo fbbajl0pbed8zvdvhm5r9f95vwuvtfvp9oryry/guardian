@@ -19,6 +19,7 @@ import net.minecraft.advancements.critereon.EnterBlockTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.block.Blocks;
 public abstract class RecipeProvider implements DataProvider {
     final PackOutput.PathProvider recipePathProvider;
     final PackOutput.PathProvider advancementPathProvider;
+    private final CompletableFuture<HolderLookup.Provider> registries;
     private static final Map<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>> SHAPE_BUILDERS = ImmutableMap.<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>>builder()
         .put(BlockFamily.Variant.BUTTON, (itemLike, itemLike2) -> buttonBuilder(itemLike, Ingredient.of(itemLike2)))
         .put(BlockFamily.Variant.CHISELED, (itemLike, itemLike2) -> chiseledBuilder(RecipeCategory.BUILDING_BLOCKS, itemLike, Ingredient.of(itemLike2)))
@@ -64,13 +66,18 @@ public abstract class RecipeProvider implements DataProvider {
         .put(BlockFamily.Variant.WALL, (itemLike, itemLike2) -> wallBuilder(RecipeCategory.DECORATIONS, itemLike, Ingredient.of(itemLike2)))
         .build();
 
-    public RecipeProvider(PackOutput output) {
+    public RecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         this.recipePathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipes");
         this.advancementPathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "advancements");
+        this.registries = registries;
     }
 
     @Override
-    public CompletableFuture<?> run(final CachedOutput output) {
+    public final CompletableFuture<?> run(CachedOutput output) {
+        return this.registries.thenCompose(provider -> this.run(output, provider));
+    }
+
+    protected CompletableFuture<?> run(final CachedOutput output, final HolderLookup.Provider registries) {
         final Set<ResourceLocation> set = Sets.newHashSet();
         final List<CompletableFuture<?>> list = new ArrayList<>();
         this.buildRecipes(
@@ -81,11 +88,11 @@ public abstract class RecipeProvider implements DataProvider {
                         throw new IllegalStateException("Duplicate recipe " + location);
                     }
 
-                    list.add(DataProvider.saveStable(output, Recipe.CODEC, recipe, RecipeProvider.this.recipePathProvider.json(location)));
+                    list.add(DataProvider.saveStable(output, registries, Recipe.CODEC, recipe, RecipeProvider.this.recipePathProvider.json(location)));
                     if (advancement != null) {
                         list.add(
                             DataProvider.saveStable(
-                                output, Advancement.CODEC, advancement.value(), RecipeProvider.this.advancementPathProvider.json(advancement.id())
+                                output, registries, Advancement.CODEC, advancement.value(), RecipeProvider.this.advancementPathProvider.json(advancement.id())
                             )
                         );
                     }
@@ -100,8 +107,8 @@ public abstract class RecipeProvider implements DataProvider {
         return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
     }
 
-    protected CompletableFuture<?> buildAdvancement(CachedOutput output, AdvancementHolder advancementBuilder) {
-        return DataProvider.saveStable(output, Advancement.CODEC, advancementBuilder.value(), this.advancementPathProvider.json(advancementBuilder.id()));
+    protected CompletableFuture<?> buildAdvancement(CachedOutput output, HolderLookup.Provider registries, AdvancementHolder advancement) {
+        return DataProvider.saveStable(output, registries, Advancement.CODEC, advancement.value(), this.advancementPathProvider.json(advancement.id()));
     }
 
     protected abstract void buildRecipes(RecipeOutput recipeOutput);

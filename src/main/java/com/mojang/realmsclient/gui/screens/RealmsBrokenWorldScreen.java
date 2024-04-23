@@ -173,7 +173,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             RealmsClient realmsClient = RealmsClient.create();
 
             try {
-                this.serverData = realmsClient.getOwnWorld(serverId);
+                this.serverData = realmsClient.getOwnRealm(serverId);
                 this.addButtons();
             } catch (RealmsServiceException realmsServiceException) {
                 LOGGER.error("Couldn't get own world", realmsServiceException);
@@ -194,7 +194,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                             );
                     } else {
                         try {
-                            RealmsServer realmsServer = realmsClient.getOwnWorld(this.serverId);
+                            RealmsServer realmsServer = realmsClient.getOwnRealm(this.serverId);
                             this.minecraft.execute(() -> RealmsMainScreen.play(realmsServer, this));
                         } catch (RealmsServiceException realmsServiceException) {
                             LOGGER.error("Couldn't get own world", realmsServiceException);

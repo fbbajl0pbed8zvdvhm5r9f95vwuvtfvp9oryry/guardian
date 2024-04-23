@@ -4,17 +4,22 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundExplodePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundExplodePacket> STREAM_CODEC = Packet.codec(
+        ClientboundExplodePacket::write, ClientboundExplodePacket::new
+    );
     private final double x;
     private final double y;
     private final double z;
@@ -26,7 +31,7 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
     private final ParticleOptions smallExplosionParticles;
     private final ParticleOptions largeExplosionParticles;
     private final Explosion.BlockInteraction blockInteraction;
-    private final SoundEvent explosionSound;
+    private final Holder<SoundEvent> explosionSound;
 
     public ClientboundExplodePacket(
         double x,
@@ -38,7 +43,7 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
         Explosion.BlockInteraction blockInteraction,
         ParticleOptions smallExplosionParticles,
         ParticleOptions largeExplosionParticles,
-        SoundEvent explosionSound
+        Holder<SoundEvent> explosionSound
     ) {
         this.x = x;
         this.y = y;
@@ -61,7 +66,7 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
         this.largeExplosionParticles = largeExplosionParticles;
     }
 
-    public ClientboundExplodePacket(FriendlyByteBuf buffer) {
+    private ClientboundExplodePacket(RegistryFriendlyByteBuf buffer) {
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
         this.z = buffer.readDouble();
@@ -79,25 +84,12 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
         this.knockbackY = buffer.readFloat();
         this.knockbackZ = buffer.readFloat();
         this.blockInteraction = buffer.readEnum(Explosion.BlockInteraction.class);
-        this.smallExplosionParticles = this.readParticle(buffer, buffer.readById(BuiltInRegistries.PARTICLE_TYPE));
-        this.largeExplosionParticles = this.readParticle(buffer, buffer.readById(BuiltInRegistries.PARTICLE_TYPE));
-        this.explosionSound = SoundEvent.readFromNetwork(buffer);
+        this.smallExplosionParticles = ParticleTypes.STREAM_CODEC.decode(buffer);
+        this.largeExplosionParticles = ParticleTypes.STREAM_CODEC.decode(buffer);
+        this.explosionSound = SoundEvent.STREAM_CODEC.decode(buffer);
     }
 
-    public void writeParticle(FriendlyByteBuf friendlyByteBuf, ParticleOptions particleOptions) {
-        friendlyByteBuf.writeId(BuiltInRegistries.PARTICLE_TYPE, particleOptions.getType());
-        particleOptions.writeToNetwork(friendlyByteBuf);
-    }
-
-    private <T extends ParticleOptions> T readParticle(FriendlyByteBuf particleType, ParticleType<T> particleType2) {
-        return particleType2.getDeserializer().fromNetwork(particleType2, particleType);
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
         buffer.writeDouble(this.z);
@@ -117,9 +109,14 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
         buffer.writeFloat(this.knockbackY);
         buffer.writeFloat(this.knockbackZ);
         buffer.writeEnum(this.blockInteraction);
-        this.writeParticle(buffer, this.smallExplosionParticles);
-        this.writeParticle(buffer, this.largeExplosionParticles);
-        this.explosionSound.writeToNetwork(buffer);
+        ParticleTypes.STREAM_CODEC.encode(buffer, this.smallExplosionParticles);
+        ParticleTypes.STREAM_CODEC.encode(buffer, this.largeExplosionParticles);
+        SoundEvent.STREAM_CODEC.encode(buffer, this.explosionSound);
+    }
+
+    @Override
+    public PacketType<ClientboundExplodePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_EXPLODE;
     }
 
     /**
@@ -173,7 +170,7 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
         return this.largeExplosionParticles;
     }
 
-    public SoundEvent getExplosionSound() {
+    public Holder<SoundEvent> getExplosionSound() {
         return this.explosionSound;
     }
 }

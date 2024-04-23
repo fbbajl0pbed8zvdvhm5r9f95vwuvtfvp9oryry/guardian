@@ -17,7 +17,7 @@ public enum AngerLevel {
     private final SoundEvent ambientSound;
     private final SoundEvent listeningSound;
 
-    AngerLevel(int minimumAnger, SoundEvent ambientSound, SoundEvent listeningSound) {
+    AngerLevel(final int minimumAnger, final SoundEvent ambientSound, final SoundEvent listeningSound) {
         this.minimumAnger = minimumAnger;
         this.ambientSound = ambientSound;
         this.listeningSound = listeningSound;

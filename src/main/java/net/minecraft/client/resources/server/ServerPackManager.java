@@ -294,15 +294,15 @@ public class ServerPackManager {
 
                         for (ServerPackManager.ServerPackData serverPackData : ServerPackManager.this.packs) {
                             switch (serverPackData.activationStatus) {
-                                case ACTIVE:
-                                    list.add(serverPackData);
+                                case INACTIVE:
+                                    serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DISCARDED);
                                     break;
                                 case PENDING:
                                     serverPackData.activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
                                     serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.ACTIVATION_FAILED);
                                     break;
-                                case INACTIVE:
-                                    serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DISCARDED);
+                                case ACTIVE:
+                                    list.add(serverPackData);
                             }
                         }
 
@@ -357,7 +357,7 @@ public class ServerPackManager {
         @Nullable
         final PackLoadFeedback.FinalResult serverResponse;
 
-        RemovalReason(@Nullable PackLoadFeedback.FinalResult serverResponse) {
+        RemovalReason(@Nullable final PackLoadFeedback.FinalResult serverResponse) {
             this.serverResponse = serverResponse;
         }
     }

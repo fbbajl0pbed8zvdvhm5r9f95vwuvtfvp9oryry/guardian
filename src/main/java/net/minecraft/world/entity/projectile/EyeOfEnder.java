@@ -34,24 +34,21 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     }
 
     public void setItem(ItemStack stack) {
-        if (!stack.is(Items.ENDER_EYE) || stack.hasTag()) {
+        if (stack.isEmpty()) {
+            this.getEntityData().set(DATA_ITEM_STACK, this.getDefaultItem());
+        } else {
             this.getEntityData().set(DATA_ITEM_STACK, stack.copyWithCount(1));
         }
     }
 
-    private ItemStack getItemRaw() {
+    @Override
+    public ItemStack getItem() {
         return this.getEntityData().get(DATA_ITEM_STACK);
     }
 
     @Override
-    public ItemStack getItem() {
-        ItemStack itemStack = this.getItemRaw();
-        return itemStack.isEmpty() ? new ItemStack(Items.ENDER_EYE) : itemStack;
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_ITEM_STACK, ItemStack.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ITEM_STACK, this.getDefaultItem());
     }
 
     /**
@@ -171,10 +168,7 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
-        ItemStack itemStack = this.getItemRaw();
-        if (!itemStack.isEmpty()) {
-            compound.put("Item", itemStack.save(new CompoundTag()));
-        }
+        compound.put("Item", this.getItem().save(this.registryAccess()));
     }
 
     /**
@@ -182,8 +176,15 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        ItemStack itemStack = ItemStack.of(compound.getCompound("Item"));
-        this.setItem(itemStack);
+        if (compound.contains("Item", 10)) {
+            this.setItem(ItemStack.parse(this.registryAccess(), compound.getCompound("Item")).orElse(this.getDefaultItem()));
+        } else {
+            this.setItem(this.getDefaultItem());
+        }
+    }
+
+    private ItemStack getDefaultItem() {
+        return new ItemStack(Items.ENDER_EYE);
     }
 
     @Override

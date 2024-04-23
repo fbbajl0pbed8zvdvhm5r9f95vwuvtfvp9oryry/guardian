@@ -90,7 +90,7 @@ public class SummonCommand {
         }
 
         if (randomizeProperties && entity instanceof Mob) {
-            ((Mob)entity).finalizeSpawn(source.getLevel(), source.getLevel().getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.COMMAND, null, null);
+            ((Mob)entity).finalizeSpawn(source.getLevel(), source.getLevel().getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.COMMAND, null);
         }
 
         if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {

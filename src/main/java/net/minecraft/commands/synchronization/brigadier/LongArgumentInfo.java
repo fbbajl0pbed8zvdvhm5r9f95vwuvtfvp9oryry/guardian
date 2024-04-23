@@ -46,7 +46,7 @@ public class LongArgumentInfo implements ArgumentTypeInfo<LongArgumentType, Long
         final long min;
         final long max;
 
-        Template(long min, long max) {
+        Template(final long min, final long max) {
             this.min = min;
             this.max = max;
         }

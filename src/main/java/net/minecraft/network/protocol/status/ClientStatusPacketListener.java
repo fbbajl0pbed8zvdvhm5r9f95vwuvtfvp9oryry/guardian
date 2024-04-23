@@ -1,8 +1,8 @@
 package net.minecraft.network.protocol.status;
 
-import net.minecraft.network.ClientPongPacketListener;
 import net.minecraft.network.ClientboundPacketListener;
 import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.protocol.ping.ClientPongPacketListener;
 
 /**
  * PacketListener for the client side of the STATUS protocol.

@@ -16,7 +16,7 @@ public enum HumanoidArm implements OptionEnum, StringRepresentable {
     private final String name;
     private final String translationKey;
 
-    HumanoidArm(int id, String name, String translationKey) {
+    HumanoidArm(final int id, final String name, final String translationKey) {
         this.id = id;
         this.name = name;
         this.translationKey = translationKey;

@@ -2,32 +2,27 @@ package net.minecraft.network.chat.numbers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 public class NumberFormatTypes {
     public static final MapCodec<NumberFormat> MAP_CODEC = BuiltInRegistries.NUMBER_FORMAT_TYPE
         .byNameCodec()
-        .dispatchMap(NumberFormat::type, format -> (Codec<? extends NumberFormat>)format.mapCodec().codec());
+        .dispatchMap(NumberFormat::type, NumberFormatType::mapCodec);
     public static final Codec<NumberFormat> CODEC = MAP_CODEC.codec();
+    public static final StreamCodec<RegistryFriendlyByteBuf, NumberFormat> STREAM_CODEC = ByteBufCodecs.registry(Registries.NUMBER_FORMAT_TYPE)
+        .dispatch(NumberFormat::type, NumberFormatType::streamCodec);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Optional<NumberFormat>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
 
     public static NumberFormatType<?> bootstrap(Registry<NumberFormatType<?>> regsitry) {
-        NumberFormatType<?> numberFormatType = Registry.register(regsitry, "blank", BlankFormat.TYPE);
+        Registry.register(regsitry, "blank", BlankFormat.TYPE);
         Registry.register(regsitry, "styled", StyledFormat.TYPE);
-        Registry.register(regsitry, "fixed", FixedFormat.TYPE);
-        return numberFormatType;
-    }
-
-    public static <T extends NumberFormat> void writeToStream(FriendlyByteBuf buffer, T value) {
-        NumberFormatType<T> numberFormatType = (NumberFormatType<T>)value.type();
-        buffer.writeId(BuiltInRegistries.NUMBER_FORMAT_TYPE, numberFormatType);
-        numberFormatType.writeToStream(buffer, value);
-    }
-
-    public static NumberFormat readFromStream(FriendlyByteBuf buffer) {
-        NumberFormatType<?> numberFormatType = buffer.readById(BuiltInRegistries.NUMBER_FORMAT_TYPE);
-        return numberFormatType.readFromStream(buffer);
+        return Registry.register(regsitry, "fixed", FixedFormat.TYPE);
     }
 }
 

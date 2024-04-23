@@ -1,9 +1,8 @@
 package net.minecraft.world.entity.ai.attributes;
 
-import com.google.common.collect.Maps;
-import com.google.common.collect.Multimap;
-import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
@@ -20,8 +19,8 @@ import org.slf4j.Logger;
 
 public class AttributeMap {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Map<Attribute, AttributeInstance> attributes = Maps.newHashMap();
-    private final Set<AttributeInstance> dirtyAttributes = Sets.newHashSet();
+    private final Map<Holder<Attribute>, AttributeInstance> attributes = new Object2ObjectOpenHashMap<>();
+    private final Set<AttributeInstance> dirtyAttributes = new ObjectOpenHashSet<>();
     private final AttributeSupplier supplier;
 
     public AttributeMap(AttributeSupplier supplier) {
@@ -29,7 +28,7 @@ public class AttributeMap {
     }
 
     private void onAttributeModified(AttributeInstance instance) {
-        if (instance.getAttribute().isClientSyncable()) {
+        if (instance.getAttribute().value().isClientSyncable()) {
             this.dirtyAttributes.add(instance);
         }
     }
@@ -39,72 +38,36 @@ public class AttributeMap {
     }
 
     public Collection<AttributeInstance> getSyncableAttributes() {
-        return this.attributes.values().stream().filter(instance -> instance.getAttribute().isClientSyncable()).collect(Collectors.toList());
-    }
-
-    @Nullable
-    public AttributeInstance getInstance(Attribute attribute) {
-        return this.attributes.computeIfAbsent(attribute, attributeIn -> this.supplier.createInstance(this::onAttributeModified, attributeIn));
+        return this.attributes.values().stream().filter(instance -> instance.getAttribute().value().isClientSyncable()).collect(Collectors.toList());
     }
 
     @Nullable
     public AttributeInstance getInstance(Holder<Attribute> attribute) {
-        return this.getInstance(attribute.value());
-    }
-
-    public boolean hasAttribute(Attribute attribute) {
-        return this.attributes.get(attribute) != null || this.supplier.hasAttribute(attribute);
+        return this.attributes.computeIfAbsent(attribute, holder -> this.supplier.createInstance(this::onAttributeModified, (Holder<Attribute>)holder));
     }
 
     public boolean hasAttribute(Holder<Attribute> attribute) {
-        return this.hasAttribute(attribute.value());
+        return this.attributes.get(attribute) != null || this.supplier.hasAttribute(attribute);
     }
 
-    public boolean hasModifier(Attribute attribute, UUID uuid) {
+    public boolean hasModifier(Holder<Attribute> attribute, UUID uuid) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
         return attributeInstance != null ? attributeInstance.getModifier(uuid) != null : this.supplier.hasModifier(attribute, uuid);
     }
 
-    public boolean hasModifier(Holder<Attribute> attribute, UUID uuid) {
-        return this.hasModifier(attribute.value(), uuid);
-    }
-
-    public double getValue(Attribute attribute) {
+    public double getValue(Holder<Attribute> attribute) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
         return attributeInstance != null ? attributeInstance.getValue() : this.supplier.getValue(attribute);
     }
 
-    public double getBaseValue(Attribute attribute) {
+    public double getBaseValue(Holder<Attribute> attribute) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
         return attributeInstance != null ? attributeInstance.getBaseValue() : this.supplier.getBaseValue(attribute);
     }
 
-    public double getModifierValue(Attribute attribute, UUID uuid) {
-        AttributeInstance attributeInstance = this.attributes.get(attribute);
-        return attributeInstance != null ? attributeInstance.getModifier(uuid).getAmount() : this.supplier.getModifierValue(attribute, uuid);
-    }
-
     public double getModifierValue(Holder<Attribute> attribute, UUID uuid) {
-        return this.getModifierValue(attribute.value(), uuid);
-    }
-
-    public void removeAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {
-        map.asMap().forEach((attribute, collection) -> {
-            AttributeInstance attributeInstance = this.attributes.get(attribute);
-            if (attributeInstance != null) {
-                collection.forEach(attributeModifier -> attributeInstance.removeModifier(attributeModifier.getId()));
-            }
-        });
-    }
-
-    public void addTransientAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {
-        map.forEach((attribute, attributeModifier) -> {
-            AttributeInstance attributeInstance = this.getInstance(attribute);
-            if (attributeInstance != null) {
-                attributeInstance.removeModifier(attributeModifier.getId());
-                attributeInstance.addTransientModifier(attributeModifier);
-            }
-        });
+        AttributeInstance attributeInstance = this.attributes.get(attribute);
+        return attributeInstance != null ? attributeInstance.getModifier(uuid).amount() : this.supplier.getModifierValue(attribute, uuid);
     }
 
     public void assignValues(AttributeMap manager) {
@@ -130,12 +93,17 @@ public class AttributeMap {
         for (int i = 0; i < nbt.size(); i++) {
             CompoundTag compoundTag = nbt.getCompound(i);
             String string = compoundTag.getString("Name");
-            Util.ifElse(BuiltInRegistries.ATTRIBUTE.getOptional(ResourceLocation.tryParse(string)), attribute -> {
-                AttributeInstance attributeInstance = this.getInstance(attribute);
-                if (attributeInstance != null) {
-                    attributeInstance.load(compoundTag);
-                }
-            }, () -> LOGGER.warn("Ignoring unknown attribute '{}'", string));
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
+            if (resourceLocation != null) {
+                Util.ifElse(BuiltInRegistries.ATTRIBUTE.getHolder(resourceLocation), reference -> {
+                    AttributeInstance attributeInstance = this.getInstance(reference);
+                    if (attributeInstance != null) {
+                        attributeInstance.load(compoundTag);
+                    }
+                }, () -> LOGGER.warn("Ignoring unknown attribute '{}'", resourceLocation));
+            } else {
+                LOGGER.warn("Ignoring malformed attribute '{}'", string);
+            }
         }
     }
 }

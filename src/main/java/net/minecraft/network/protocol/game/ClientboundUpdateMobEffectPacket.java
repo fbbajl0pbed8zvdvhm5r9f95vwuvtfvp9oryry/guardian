@@ -1,69 +1,73 @@
 package net.minecraft.network.protocol.game;
 
-import javax.annotation.Nullable;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundUpdateMobEffectPacket> STREAM_CODEC = Packet.codec(
+        ClientboundUpdateMobEffectPacket::write, ClientboundUpdateMobEffectPacket::new
+    );
     private static final int FLAG_AMBIENT = 1;
     private static final int FLAG_VISIBLE = 2;
     private static final int FLAG_SHOW_ICON = 4;
+    private static final int FLAG_BLEND = 8;
     private final int entityId;
-    private final MobEffect effect;
-    private final byte effectAmplifier;
+    private final Holder<MobEffect> effect;
+    private final int effectAmplifier;
     private final int effectDurationTicks;
     private final byte flags;
-    @Nullable
-    private final MobEffectInstance.FactorData factorData;
 
-    public ClientboundUpdateMobEffectPacket(int entityId, MobEffectInstance effectInstance) {
+    public ClientboundUpdateMobEffectPacket(int entityId, MobEffectInstance effect, boolean blend) {
         this.entityId = entityId;
-        this.effect = effectInstance.getEffect();
-        this.effectAmplifier = (byte)(effectInstance.getAmplifier() & 0xFF);
-        this.effectDurationTicks = effectInstance.getDuration();
+        this.effect = effect.getEffect();
+        this.effectAmplifier = effect.getAmplifier();
+        this.effectDurationTicks = effect.getDuration();
         byte b = 0;
-        if (effectInstance.isAmbient()) {
+        if (effect.isAmbient()) {
             b = (byte)(b | 1);
         }
 
-        if (effectInstance.isVisible()) {
+        if (effect.isVisible()) {
             b = (byte)(b | 2);
         }
 
-        if (effectInstance.showIcon()) {
+        if (effect.showIcon()) {
             b = (byte)(b | 4);
         }
 
+        if (blend) {
+            b = (byte)(b | 8);
+        }
+
         this.flags = b;
-        this.factorData = effectInstance.getFactorData().orElse(null);
     }
 
-    public ClientboundUpdateMobEffectPacket(FriendlyByteBuf buffer) {
+    private ClientboundUpdateMobEffectPacket(RegistryFriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
-        this.effect = buffer.readById(BuiltInRegistries.MOB_EFFECT);
-        this.effectAmplifier = buffer.readByte();
+        this.effect = ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT).decode(buffer);
+        this.effectAmplifier = buffer.readVarInt();
         this.effectDurationTicks = buffer.readVarInt();
         this.flags = buffer.readByte();
-        this.factorData = buffer.readNullable(friendlyByteBuf -> friendlyByteBuf.readWithCodecTrusted(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC));
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
-        buffer.writeId(BuiltInRegistries.MOB_EFFECT, this.effect);
-        buffer.writeByte(this.effectAmplifier);
+        ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT).encode(buffer, this.effect);
+        buffer.writeVarInt(this.effectAmplifier);
         buffer.writeVarInt(this.effectDurationTicks);
         buffer.writeByte(this.flags);
-        buffer.writeNullable(
-            this.factorData, (friendlyByteBuf, factorData) -> friendlyByteBuf.writeWithCodec(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC, factorData)
-        );
+    }
+
+    @Override
+    public PacketType<ClientboundUpdateMobEffectPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_UPDATE_MOB_EFFECT;
     }
 
     /**
@@ -77,11 +81,11 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         return this.entityId;
     }
 
-    public MobEffect getEffect() {
+    public Holder<MobEffect> getEffect() {
         return this.effect;
     }
 
-    public byte getEffectAmplifier() {
+    public int getEffectAmplifier() {
         return this.effectAmplifier;
     }
 
@@ -90,20 +94,19 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
     }
 
     public boolean isEffectVisible() {
-        return (this.flags & 2) == 2;
+        return (this.flags & 2) != 0;
     }
 
     public boolean isEffectAmbient() {
-        return (this.flags & 1) == 1;
+        return (this.flags & 1) != 0;
     }
 
     public boolean effectShowsIcon() {
-        return (this.flags & 4) == 4;
+        return (this.flags & 4) != 0;
     }
 
-    @Nullable
-    public MobEffectInstance.FactorData getFactorData() {
-        return this.factorData;
+    public boolean shouldBlend() {
+        return (this.flags & 8) != 0;
     }
 }
 

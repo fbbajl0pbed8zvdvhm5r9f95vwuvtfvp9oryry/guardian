@@ -210,7 +210,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
         private final boolean isCraftable;
         protected final List<OverlayRecipeComponent.OverlayRecipeButton.Pos> ingredientPos = Lists.newArrayList();
 
-        public OverlayRecipeButton(int x, int y, RecipeHolder<?> recipe, boolean isCraftable) {
+        public OverlayRecipeButton(final int x, final int y, final RecipeHolder<?> recipe, final boolean isCraftable) {
             super(x, y, 200, 20, CommonComponents.EMPTY);
             this.width = 24;
             this.height = 24;
@@ -284,7 +284,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
             public final int x;
             public final int y;
 
-            public Pos(int x, int y, ItemStack[] ingredients) {
+            public Pos(final int x, final int y, final ItemStack[] ingredients) {
                 this.x = x;
                 this.y = y;
                 this.ingredients = ingredients;
@@ -294,7 +294,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
     @Environment(EnvType.CLIENT)
     class OverlaySmeltingRecipeButton extends OverlayRecipeComponent.OverlayRecipeButton {
-        public OverlaySmeltingRecipeButton(int i, int j, RecipeHolder<?> recipeHolder, boolean bl) {
+        public OverlaySmeltingRecipeButton(final int i, final int j, final RecipeHolder<?> recipeHolder, final boolean bl) {
             super(i, j, recipeHolder, bl);
         }
 

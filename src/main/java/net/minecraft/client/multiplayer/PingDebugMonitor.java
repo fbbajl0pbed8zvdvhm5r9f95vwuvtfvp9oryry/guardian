@@ -3,16 +3,16 @@ package net.minecraft.client.multiplayer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.network.protocol.status.ClientboundPongResponsePacket;
-import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
-import net.minecraft.util.SampleLogger;
+import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
+import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
+import net.minecraft.util.debugchart.LocalSampleLogger;
 
 @Environment(EnvType.CLIENT)
 public class PingDebugMonitor {
     private final ClientPacketListener connection;
-    private final SampleLogger delayTimer;
+    private final LocalSampleLogger delayTimer;
 
-    public PingDebugMonitor(ClientPacketListener connection, SampleLogger delayTimer) {
+    public PingDebugMonitor(ClientPacketListener connection, LocalSampleLogger delayTimer) {
         this.connection = connection;
         this.delayTimer = delayTimer;
     }
@@ -22,7 +22,7 @@ public class PingDebugMonitor {
     }
 
     public void onPongReceived(ClientboundPongResponsePacket packet) {
-        this.delayTimer.logSample(Util.getMillis() - packet.getTime());
+        this.delayTimer.logSample(Util.getMillis() - packet.time());
     }
 }
 

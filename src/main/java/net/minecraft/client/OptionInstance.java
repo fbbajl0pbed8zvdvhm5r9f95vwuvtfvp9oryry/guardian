@@ -20,13 +20,14 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractOptionSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.OptionEnum;
 import org.slf4j.Logger;
@@ -117,6 +118,10 @@ public final class OptionInstance<T> {
         return (caption, optionEnum) -> optionEnum.getCaption();
     }
 
+    public AbstractWidget createButton(Options options) {
+        return this.createButton(options, 0, 0, 150);
+    }
+
     public AbstractWidget createButton(Options options, int x, int y, int width) {
         return this.createButton(options, x, y, width, value -> {});
     }
@@ -192,15 +197,15 @@ public final class OptionInstance<T> {
 
         @Override
         public Codec<Integer> codec() {
-            return ExtraCodecs.validate(
-                Codec.INT,
-                integer -> {
-                    int i = this.encodableMaxInclusive + 1;
-                    return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0
-                        ? DataResult.success(integer)
-                        : DataResult.error(() -> "Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]", integer);
-                }
-            );
+            return Codec.INT
+                .validate(
+                    integer -> {
+                        int i = this.encodableMaxInclusive + 1;
+                        return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0
+                            ? DataResult.success(integer)
+                            : DataResult.error(() -> "Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]", integer);
+                    }
+                );
         }
 
         @Override
@@ -257,9 +262,13 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    public record IntRange(int minInclusive, int maxInclusive) implements OptionInstance.IntRangeBase {
-        public Optional<Integer> validateValue(Integer integer) {
-            return integer.compareTo(this.minInclusive()) >= 0 && integer.compareTo(this.maxInclusive()) <= 0 ? Optional.of(integer) : Optional.empty();
+    public record IntRange(int minInclusive, int maxInclusive, boolean applyValueImmediately) implements OptionInstance.IntRangeBase {
+        public IntRange(int minInclusive, int maxInclusive) {
+            this(minInclusive, maxInclusive, true);
+        }
+
+        public Optional<Integer> validateValue(Integer value) {
+            return value.compareTo(this.minInclusive()) >= 0 && value.compareTo(this.maxInclusive()) <= 0 ? Optional.of(value) : Optional.empty();
         }
 
         @Override
@@ -275,11 +284,19 @@ public final class OptionInstance<T> {
         int maxInclusive();
 
         default double toSliderValue(Integer value) {
-            return Mth.map(value.intValue(), this.minInclusive(), this.maxInclusive(), 0.0F, 1.0F);
+            if (value == this.minInclusive()) {
+                return 0.0;
+            } else {
+                return value == this.maxInclusive() ? 1.0 : Mth.map(value.intValue() + 0.5, this.minInclusive(), this.maxInclusive() + 1.0, 0.0, 1.0);
+            }
         }
 
         default Integer fromSliderValue(double value) {
-            return Mth.floor(Mth.map(value, 0.0, 1.0, this.minInclusive(), this.maxInclusive()));
+            if (value >= 1.0) {
+                value = 0.99999F;
+            }
+
+            return Mth.floor(Mth.map(value, 0.0, 1.0, this.minInclusive(), this.maxInclusive() + 1.0));
         }
 
         default <R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> to, final ToIntFunction<? super R> from) {
@@ -321,11 +338,14 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    static final class OptionInstanceSliderButton<N> extends AbstractOptionSliderButton {
+    public static final class OptionInstanceSliderButton<N> extends AbstractOptionSliderButton {
         private final OptionInstance<N> instance;
         private final OptionInstance.SliderableValueSet<N> values;
         private final OptionInstance.TooltipSupplier<N> tooltipSupplier;
         private final Consumer<N> onValueChanged;
+        @Nullable
+        private Long delayedApplyAt;
+        private final boolean applyValueImmediately;
 
         OptionInstanceSliderButton(
             Options options,
@@ -336,27 +356,49 @@ public final class OptionInstance<T> {
             OptionInstance<N> instance,
             OptionInstance.SliderableValueSet<N> values,
             OptionInstance.TooltipSupplier<N> tooltipSupplier,
-            Consumer<N> onValueChanged
+            Consumer<N> onValueChanged,
+            boolean applyValueImmediately
         ) {
             super(options, x, y, width, height, values.toSliderValue(instance.get()));
             this.instance = instance;
             this.values = values;
             this.tooltipSupplier = tooltipSupplier;
             this.onValueChanged = onValueChanged;
+            this.applyValueImmediately = applyValueImmediately;
             this.updateMessage();
         }
 
         @Override
         protected void updateMessage() {
-            this.setMessage(this.instance.toString.apply(this.instance.get()));
+            this.setMessage(this.instance.toString.apply(this.values.fromSliderValue(this.value)));
             this.setTooltip(this.tooltipSupplier.apply(this.values.fromSliderValue(this.value)));
         }
 
         @Override
         protected void applyValue() {
-            this.instance.set(this.values.fromSliderValue(this.value));
-            this.options.save();
-            this.onValueChanged.accept(this.instance.get());
+            if (this.applyValueImmediately) {
+                this.applyUnsavedValue();
+            } else {
+                this.delayedApplyAt = Util.getMillis() + 600L;
+            }
+        }
+
+        public void applyUnsavedValue() {
+            N object = this.values.fromSliderValue(this.value);
+            if (!Objects.equals(object, this.instance.get())) {
+                this.instance.set(object);
+                this.options.save();
+                this.onValueChanged.accept(this.instance.get());
+            }
+        }
+
+        @Override
+        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+            if (this.delayedApplyAt != null && Util.getMillis() >= this.delayedApplyAt) {
+                this.delayedApplyAt = null;
+                this.applyUnsavedValue();
+            }
         }
     }
 
@@ -380,11 +422,17 @@ public final class OptionInstance<T> {
 
         T fromSliderValue(double value);
 
+        default boolean applyValueImmediately() {
+            return true;
+        }
+
         @Override
         default Function<OptionInstance<T>, AbstractWidget> createButton(
             OptionInstance.TooltipSupplier<T> tooltipSupplier, Options options, int x, int y, int width, Consumer<T> onValueChanged
         ) {
-            return instance -> new OptionInstance.OptionInstanceSliderButton<>(options, x, y, width, 20, instance, this, tooltipSupplier, onValueChanged);
+            return instance -> new OptionInstance.OptionInstanceSliderButton<>(
+                options, x, y, width, 20, instance, this, tooltipSupplier, onValueChanged, this.applyValueImmediately()
+            );
         }
     }
 
@@ -399,47 +447,45 @@ public final class OptionInstance<T> {
     public enum UnitDouble implements OptionInstance.SliderableValueSet<Double> {
         INSTANCE;
 
-        public Optional<Double> validateValue(Double double_) {
-            return double_ >= 0.0 && double_ <= 1.0 ? Optional.of(double_) : Optional.empty();
+        public Optional<Double> validateValue(Double value) {
+            return value >= 0.0 && value <= 1.0 ? Optional.of(value) : Optional.empty();
         }
 
-        public double toSliderValue(Double double_) {
-            return double_;
+        public double toSliderValue(Double value) {
+            return value;
         }
 
-        public Double fromSliderValue(double d) {
-            return d;
+        public Double fromSliderValue(double value) {
+            return value;
         }
 
-        public <R> OptionInstance.SliderableValueSet<R> xmap(
-            final DoubleFunction<? extends R> doubleFunction, final ToDoubleFunction<? super R> toDoubleFunction
-        ) {
+        public <R> OptionInstance.SliderableValueSet<R> xmap(final DoubleFunction<? extends R> encoder, final ToDoubleFunction<? super R> decoder) {
             return new OptionInstance.SliderableValueSet<R>() {
                 @Override
                 public Optional<R> validateValue(R value) {
-                    return UnitDouble.this.validateValue(toDoubleFunction.applyAsDouble(value)).map(doubleFunction::apply);
+                    return UnitDouble.this.validateValue(decoder.applyAsDouble(value)).map(encoder::apply);
                 }
 
                 @Override
                 public double toSliderValue(R value) {
-                    return UnitDouble.this.toSliderValue(toDoubleFunction.applyAsDouble(value));
+                    return UnitDouble.this.toSliderValue(decoder.applyAsDouble(value));
                 }
 
                 @Override
                 public R fromSliderValue(double value) {
-                    return (R)doubleFunction.apply(UnitDouble.this.fromSliderValue(value));
+                    return (R)encoder.apply(UnitDouble.this.fromSliderValue(value));
                 }
 
                 @Override
                 public Codec<R> codec() {
-                    return UnitDouble.this.codec().xmap(doubleFunction::apply, toDoubleFunction::applyAsDouble);
+                    return UnitDouble.this.codec().xmap(encoder::apply, decoder::applyAsDouble);
                 }
             };
         }
 
         @Override
         public Codec<Double> codec() {
-            return ExtraCodecs.withAlternative(Codec.doubleRange(0.0, 1.0), Codec.BOOL, boolean_ -> boolean_ ? 1.0 : 0.0);
+            return Codec.withAlternative(Codec.doubleRange(0.0, 1.0), Codec.BOOL, boolean_ -> boolean_ ? 1.0 : 0.0);
         }
     }
 

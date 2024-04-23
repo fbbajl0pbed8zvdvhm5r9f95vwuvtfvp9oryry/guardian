@@ -3,36 +3,14 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
 public class ProtectionEnchantment extends Enchantment {
     public final ProtectionEnchantment.Type type;
 
-    public ProtectionEnchantment(Enchantment.Rarity rarity, ProtectionEnchantment.Type type, EquipmentSlot... applicableSlots) {
-        super(rarity, type == ProtectionEnchantment.Type.FALL ? EnchantmentCategory.ARMOR_FEET : EnchantmentCategory.ARMOR, applicableSlots);
+    public ProtectionEnchantment(Enchantment.EnchantmentDefinition definition, ProtectionEnchantment.Type type) {
+        super(definition);
         this.type = type;
-    }
-
-    /**
-     * Returns the minimal value of enchantability needed on the enchantment level passed.
-     */
-    @Override
-    public int getMinCost(int enchantmentLevel) {
-        return this.type.getMinCost() + (enchantmentLevel - 1) * this.type.getLevelCost();
-    }
-
-    @Override
-    public int getMaxCost(int enchantmentLevel) {
-        return this.getMinCost(enchantmentLevel) + this.type.getLevelCost();
-    }
-
-    /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 4;
     }
 
     /**
@@ -96,27 +74,11 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     public enum Type {
-        ALL(1, 11),
-        FIRE(10, 8),
-        FALL(5, 6),
-        EXPLOSION(5, 8),
-        PROJECTILE(3, 6);
-
-        private final int minCost;
-        private final int levelCost;
-
-        Type(int minCost, int levelCost) {
-            this.minCost = minCost;
-            this.levelCost = levelCost;
-        }
-
-        public int getMinCost() {
-            return this.minCost;
-        }
-
-        public int getLevelCost() {
-            return this.levelCost;
-        }
+        ALL,
+        FIRE,
+        FALL,
+        EXPLOSION,
+        PROJECTILE;
     }
 }
 

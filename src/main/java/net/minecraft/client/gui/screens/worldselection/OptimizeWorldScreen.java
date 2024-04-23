@@ -13,9 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -26,7 +24,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
@@ -34,11 +31,11 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ToIntFunction<ResourceKey<Level>> DIMENSION_COLORS = Util.make(new Reference2IntOpenHashMap<>(), reference2IntOpenHashMap -> {
-        reference2IntOpenHashMap.put(Level.OVERWORLD, -13408734);
-        reference2IntOpenHashMap.put(Level.NETHER, -10075085);
-        reference2IntOpenHashMap.put(Level.END, -8943531);
-        reference2IntOpenHashMap.defaultReturnValue(-2236963);
+    private static final ToIntFunction<ResourceKey<Level>> DIMENSION_COLORS = Util.make(new Reference2IntOpenHashMap<>(), map -> {
+        map.put(Level.OVERWORLD, -13408734);
+        map.put(Level.NETHER, -10075085);
+        map.put(Level.END, -8943531);
+        map.defaultReturnValue(-2236963);
     });
     private final BooleanConsumer callback;
     private final WorldUpgrader upgrader;
@@ -55,9 +52,7 @@ public class OptimizeWorldScreen extends Screen {
                 WorldData worldData = worldStem.worldData();
                 RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
                 levelStorage.saveDataTag(frozen, worldData);
-                return new OptimizeWorldScreen(
-                    callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, frozen.registryOrThrow(Registries.LEVEL_STEM)
-                );
+                return new OptimizeWorldScreen(callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, frozen);
             }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
@@ -71,11 +66,11 @@ public class OptimizeWorldScreen extends Screen {
         LevelStorageSource.LevelStorageAccess levelStorage,
         LevelSettings levelSettings,
         boolean eraseCache,
-        Registry<LevelStem> dimensions
+        RegistryAccess registryAccess
     ) {
         super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
         this.callback = callback;
-        this.upgrader = new WorldUpgrader(levelStorage, dataFixer, dimensions, eraseCache);
+        this.upgrader = new WorldUpgrader(levelStorage, dataFixer, registryAccess, eraseCache, false);
     }
 
     @Override

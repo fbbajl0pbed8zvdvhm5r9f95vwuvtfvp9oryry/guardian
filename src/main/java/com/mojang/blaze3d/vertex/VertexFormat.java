@@ -125,7 +125,7 @@ public class VertexFormat {
         public final int asGLType;
         public final int bytes;
 
-        IndexType(int asGLType, int bytes) {
+        IndexType(final int asGLType, final int bytes) {
             this.asGLType = asGLType;
             this.bytes = bytes;
         }
@@ -151,7 +151,7 @@ public class VertexFormat {
         public final int primitiveStride;
         public final boolean connectedPrimitives;
 
-        Mode(int asGLMode, int primitiveLength, int primitiveStride, boolean connectedPrimitives) {
+        Mode(final int asGLMode, final int primitiveLength, final int primitiveStride, final boolean connectedPrimitives) {
             this.asGLMode = asGLMode;
             this.primitiveLength = primitiveLength;
             this.primitiveStride = primitiveStride;
@@ -160,8 +160,8 @@ public class VertexFormat {
 
         public int indexCount(int vertices) {
             return switch (this) {
-                case LINE_STRIP, DEBUG_LINES, DEBUG_LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> vertices;
                 case LINES, QUADS -> vertices / 4 * 6;
+                case LINE_STRIP, DEBUG_LINES, DEBUG_LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> vertices;
                 default -> 0;
             };
         }

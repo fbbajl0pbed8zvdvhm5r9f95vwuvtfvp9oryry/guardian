@@ -44,23 +44,23 @@ public class WeatherCommand {
     }
 
     private static int getDuration(CommandSourceStack source, int time, IntProvider timeProvider) {
-        return time == -1 ? timeProvider.sample(source.getLevel().getRandom()) : time;
+        return time == -1 ? timeProvider.sample(source.getServer().overworld().getRandom()) : time;
     }
 
     private static int setClear(CommandSourceStack source, int time) {
-        source.getLevel().setWeatherParameters(getDuration(source, time, ServerLevel.RAIN_DELAY), 0, false, false);
+        source.getServer().overworld().setWeatherParameters(getDuration(source, time, ServerLevel.RAIN_DELAY), 0, false, false);
         source.sendSuccess(() -> Component.translatable("commands.weather.set.clear"), true);
         return time;
     }
 
     private static int setRain(CommandSourceStack source, int time) {
-        source.getLevel().setWeatherParameters(0, getDuration(source, time, ServerLevel.RAIN_DURATION), true, false);
+        source.getServer().overworld().setWeatherParameters(0, getDuration(source, time, ServerLevel.RAIN_DURATION), true, false);
         source.sendSuccess(() -> Component.translatable("commands.weather.set.rain"), true);
         return time;
     }
 
     private static int setThunder(CommandSourceStack source, int time) {
-        source.getLevel().setWeatherParameters(0, getDuration(source, time, ServerLevel.THUNDER_DURATION), true, true);
+        source.getServer().overworld().setWeatherParameters(0, getDuration(source, time, ServerLevel.THUNDER_DURATION), true, true);
         source.sendSuccess(() -> Component.translatable("commands.weather.set.thunder"), true);
         return time;
     }

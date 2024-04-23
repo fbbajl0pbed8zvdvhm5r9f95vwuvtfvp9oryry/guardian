@@ -150,5 +150,13 @@ public class MatrixUtil {
         Vector3f vector3f = new Vector3f(matrix3f6.m00, matrix3f6.m11, matrix3f6.m22);
         return Triple.of(quaternionf2, vector3f, quaternionf.conjugate());
     }
+
+    public static boolean isPureTranslation(Matrix4f matrix) {
+        return (matrix.properties() & 8) != 0;
+    }
+
+    public static boolean isOrthonormal(Matrix4f matrix) {
+        return (matrix.properties() & 16) != 0;
+    }
 }
 

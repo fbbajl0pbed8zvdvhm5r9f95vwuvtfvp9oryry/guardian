@@ -2,11 +2,16 @@ package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 
 public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundSetJigsawBlockPacket> STREAM_CODEC = Packet.codec(
+        ServerboundSetJigsawBlockPacket::write, ServerboundSetJigsawBlockPacket::new
+    );
     private final BlockPos pos;
     private final ResourceLocation name;
     private final ResourceLocation target;
@@ -36,7 +41,7 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         this.placementPriority = placementPriority;
     }
 
-    public ServerboundSetJigsawBlockPacket(FriendlyByteBuf buffer) {
+    private ServerboundSetJigsawBlockPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
         this.name = buffer.readResourceLocation();
         this.target = buffer.readResourceLocation();
@@ -50,8 +55,7 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeResourceLocation(this.name);
         buffer.writeResourceLocation(this.target);
@@ -60,6 +64,11 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         buffer.writeUtf(this.joint.getSerializedName());
         buffer.writeVarInt(this.selectionPriority);
         buffer.writeVarInt(this.placementPriority);
+    }
+
+    @Override
+    public PacketType<ServerboundSetJigsawBlockPacket> type() {
+        return GamePacketTypes.SERVERBOUND_SET_JIGSAW_BLOCK;
     }
 
     /**

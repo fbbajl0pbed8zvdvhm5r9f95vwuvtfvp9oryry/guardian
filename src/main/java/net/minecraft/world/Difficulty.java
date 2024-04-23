@@ -17,7 +17,7 @@ public enum Difficulty implements StringRepresentable {
     private final int id;
     private final String key;
 
-    Difficulty(int id, String key) {
+    Difficulty(final int id, final String key) {
         this.id = id;
         this.key = key;
     }

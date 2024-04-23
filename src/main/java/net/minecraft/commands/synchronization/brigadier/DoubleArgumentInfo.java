@@ -46,7 +46,7 @@ public class DoubleArgumentInfo implements ArgumentTypeInfo<DoubleArgumentType, 
         final double min;
         final double max;
 
-        Template(double min, double max) {
+        Template(final double min, final double max) {
             this.min = min;
             this.max = max;
         }

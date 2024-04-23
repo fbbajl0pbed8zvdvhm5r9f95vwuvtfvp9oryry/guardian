@@ -4,6 +4,8 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +21,8 @@ import net.minecraft.world.inventory.LecternMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.WrittenBookItem;
+import net.minecraft.world.item.component.WritableBookContent;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
@@ -157,7 +161,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     public void setBook(ItemStack stack, @Nullable Player player) {
         this.book = this.resolveBook(stack, player);
         this.page = 0;
-        this.pageCount = WrittenBookItem.getPageCount(this.book);
+        this.pageCount = getPageCount(this.book);
         this.setChanged();
     }
 
@@ -214,23 +218,23 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         if (tag.contains("Book", 10)) {
-            this.book = this.resolveBook(ItemStack.of(tag.getCompound("Book")), null);
+            this.book = this.resolveBook(ItemStack.parse(registries, tag.getCompound("Book")).orElse(ItemStack.EMPTY), null);
         } else {
             this.book = ItemStack.EMPTY;
         }
 
-        this.pageCount = WrittenBookItem.getPageCount(this.book);
+        this.pageCount = getPageCount(this.book);
         this.page = Mth.clamp(tag.getInt("Page"), 0, this.pageCount - 1);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (!this.getBook().isEmpty()) {
-            tag.put("Book", this.getBook().save(new CompoundTag()));
+            tag.put("Book", this.getBook().save(registries));
             tag.putInt("Page", this.page);
         }
     }
@@ -248,6 +252,16 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     @Override
     public Component getDisplayName() {
         return Component.translatable("container.lectern");
+    }
+
+    private static int getPageCount(ItemStack stack) {
+        WrittenBookContent writtenBookContent = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        if (writtenBookContent != null) {
+            return writtenBookContent.pages().size();
+        }
+
+        WritableBookContent writableBookContent = stack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+        return writableBookContent != null ? writableBookContent.pages().size() : 0;
     }
 }
 

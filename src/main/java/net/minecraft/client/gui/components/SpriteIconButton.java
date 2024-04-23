@@ -14,8 +14,17 @@ public abstract class SpriteIconButton extends Button {
     protected final int spriteWidth;
     protected final int spriteHeight;
 
-    SpriteIconButton(int width, int height, Component message, int spriteWidth, int spriteHeight, ResourceLocation sprite, Button.OnPress onPress) {
-        super(0, 0, width, height, message, onPress, DEFAULT_NARRATION);
+    SpriteIconButton(
+        int width,
+        int height,
+        Component message,
+        int spriteWidth,
+        int spriteHeight,
+        ResourceLocation sprite,
+        Button.OnPress onPress,
+        @Nullable Button.CreateNarration createNarration
+    ) {
+        super(0, 0, width, height, message, onPress, createNarration == null ? DEFAULT_NARRATION : createNarration);
         this.spriteWidth = spriteWidth;
         this.spriteHeight = spriteHeight;
         this.sprite = sprite;
@@ -36,6 +45,8 @@ public abstract class SpriteIconButton extends Button {
         private ResourceLocation sprite;
         private int spriteWidth;
         private int spriteHeight;
+        @Nullable
+        Button.CreateNarration narration;
 
         public Builder(Component message, Button.OnPress onPress, boolean iconOnly) {
             this.message = message;
@@ -61,21 +72,39 @@ public abstract class SpriteIconButton extends Button {
             return this;
         }
 
+        public SpriteIconButton.Builder narration(Button.CreateNarration narration) {
+            this.narration = narration;
+            return this;
+        }
+
         public SpriteIconButton build() {
             if (this.sprite == null) {
                 throw new IllegalStateException("Sprite not set");
             } else {
                 return this.iconOnly
-                    ? new SpriteIconButton.CenteredIcon(this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress)
-                    : new SpriteIconButton.TextAndIcon(this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress);
+                    ? new SpriteIconButton.CenteredIcon(
+                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
+                    )
+                    : new SpriteIconButton.TextAndIcon(
+                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
+                    );
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class CenteredIcon extends SpriteIconButton {
-        protected CenteredIcon(int i, int j, Component component, int k, int l, ResourceLocation resourceLocation, Button.OnPress onPress) {
-            super(i, j, component, k, l, resourceLocation, onPress);
+        protected CenteredIcon(
+            int i,
+            int j,
+            Component component,
+            int k,
+            int l,
+            ResourceLocation resourceLocation,
+            Button.OnPress onPress,
+            @Nullable Button.CreateNarration createNarration
+        ) {
+            super(i, j, component, k, l, resourceLocation, onPress, createNarration);
         }
 
         @Override
@@ -93,8 +122,17 @@ public abstract class SpriteIconButton extends Button {
 
     @Environment(EnvType.CLIENT)
     public static class TextAndIcon extends SpriteIconButton {
-        protected TextAndIcon(int i, int j, Component component, int k, int l, ResourceLocation resourceLocation, Button.OnPress onPress) {
-            super(i, j, component, k, l, resourceLocation, onPress);
+        protected TextAndIcon(
+            int i,
+            int j,
+            Component component,
+            int k,
+            int l,
+            ResourceLocation resourceLocation,
+            Button.OnPress onPress,
+            @Nullable Button.CreateNarration createNarration
+        ) {
+            super(i, j, component, k, l, resourceLocation, onPress, createNarration);
         }
 
         @Override

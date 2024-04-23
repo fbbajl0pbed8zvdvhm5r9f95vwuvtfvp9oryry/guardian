@@ -1,44 +1,41 @@
 package net.minecraft.world.entity.ai.attributes;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceKey;
 
 public class AttributeInstance {
     /**
      * The Attribute this is an instance of
      */
-    private final Attribute attribute;
-    private final Map<AttributeModifier.Operation, Set<AttributeModifier>> modifiersByOperation = Maps.newEnumMap(AttributeModifier.Operation.class);
+    private final Holder<Attribute> attribute;
+    private final Map<AttributeModifier.Operation, Map<UUID, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(AttributeModifier.Operation.class);
     private final Map<UUID, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
-    private final Set<AttributeModifier> permanentModifiers = new ObjectArraySet<>();
+    private final Map<UUID, AttributeModifier> permanentModifiers = new Object2ObjectArrayMap<>();
     private double baseValue;
     private boolean dirty = true;
     private double cachedValue;
     private final Consumer<AttributeInstance> onDirty;
 
-    public AttributeInstance(Attribute attribute, Consumer<AttributeInstance> onDirty) {
+    public AttributeInstance(Holder<Attribute> attribute, Consumer<AttributeInstance> onDirty) {
         this.attribute = attribute;
         this.onDirty = onDirty;
-        this.baseValue = attribute.getDefaultValue();
+        this.baseValue = attribute.value().getDefaultValue();
     }
 
-    /**
-     * Get the Attribute this is an instance of
-     */
-    public Attribute getAttribute() {
+    public Holder<Attribute> getAttribute() {
         return this.attribute;
     }
 
@@ -53,8 +50,9 @@ public class AttributeInstance {
         }
     }
 
-    public Set<AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
-        return this.modifiersByOperation.computeIfAbsent(operation, op -> Sets.newHashSet());
+    @VisibleForTesting
+    Map<UUID, AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
+        return this.modifiersByOperation.computeIfAbsent(operation, operationx -> new Object2ObjectOpenHashMap<>());
     }
 
     public Set<AttributeModifier> getModifiers() {
@@ -70,17 +68,25 @@ public class AttributeInstance {
     }
 
     public boolean hasModifier(AttributeModifier modifier) {
-        return this.modifierById.get(modifier.getId()) != null;
+        return this.modifierById.get(modifier.id()) != null;
     }
 
     private void addModifier(AttributeModifier modifier) {
-        AttributeModifier attributeModifier = this.modifierById.putIfAbsent(modifier.getId(), modifier);
+        AttributeModifier attributeModifier = this.modifierById.putIfAbsent(modifier.id(), modifier);
         if (attributeModifier != null) {
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");
         }
 
-        this.getModifiers(modifier.getOperation()).add(modifier);
+        this.getModifiers(modifier.operation()).put(modifier.id(), modifier);
         this.setDirty();
+    }
+
+    public void addOrUpdateTransientModifier(AttributeModifier modifier) {
+        AttributeModifier attributeModifier = this.modifierById.put(modifier.id(), modifier);
+        if (modifier != attributeModifier) {
+            this.getModifiers(modifier.operation()).put(modifier.id(), modifier);
+            this.setDirty();
+        }
     }
 
     public void addTransientModifier(AttributeModifier modifier) {
@@ -89,7 +95,7 @@ public class AttributeInstance {
 
     public void addPermanentModifier(AttributeModifier modifier) {
         this.addModifier(modifier);
-        this.permanentModifiers.add(modifier);
+        this.permanentModifiers.put(modifier.id(), modifier);
     }
 
     protected void setDirty() {
@@ -97,28 +103,29 @@ public class AttributeInstance {
         this.onDirty.accept(this);
     }
 
-    private void removeModifier(AttributeModifier modifier) {
-        this.getModifiers(modifier.getOperation()).remove(modifier);
-        this.modifierById.remove(modifier.getId());
-        this.permanentModifiers.remove(modifier);
-        this.setDirty();
+    public void removeModifier(AttributeModifier modifier) {
+        this.removeModifier(modifier.id());
     }
 
     public void removeModifier(UUID identifier) {
-        AttributeModifier attributeModifier = this.getModifier(identifier);
+        AttributeModifier attributeModifier = this.modifierById.remove(identifier);
         if (attributeModifier != null) {
-            this.removeModifier(attributeModifier);
+            this.getModifiers(attributeModifier.operation()).remove(identifier);
+            this.permanentModifiers.remove(identifier);
+            this.setDirty();
         }
     }
 
     public boolean removePermanentModifier(UUID identifier) {
-        AttributeModifier attributeModifier = this.getModifier(identifier);
-        if (attributeModifier != null && this.permanentModifiers.contains(attributeModifier)) {
-            this.removeModifier(attributeModifier);
-            return true;
-        } else {
+        AttributeModifier attributeModifier = this.permanentModifiers.remove(identifier);
+        if (attributeModifier == null) {
             return false;
         }
+
+        this.getModifiers(attributeModifier.operation()).remove(attributeModifier.id());
+        this.modifierById.remove(identifier);
+        this.setDirty();
+        return true;
     }
 
     public void removeModifiers() {
@@ -139,25 +146,25 @@ public class AttributeInstance {
     private double calculateValue() {
         double d = this.getBaseValue();
 
-        for (AttributeModifier attributeModifier : this.getModifiersOrEmpty(AttributeModifier.Operation.ADDITION)) {
-            d += attributeModifier.getAmount();
+        for (AttributeModifier attributeModifier : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_VALUE)) {
+            d += attributeModifier.amount();
         }
 
         double e = d;
 
-        for (AttributeModifier attributeModifier2 : this.getModifiersOrEmpty(AttributeModifier.Operation.MULTIPLY_BASE)) {
-            e += d * attributeModifier2.getAmount();
+        for (AttributeModifier attributeModifier2 : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_MULTIPLIED_BASE)) {
+            e += d * attributeModifier2.amount();
         }
 
-        for (AttributeModifier attributeModifier3 : this.getModifiersOrEmpty(AttributeModifier.Operation.MULTIPLY_TOTAL)) {
-            e *= 1.0 + attributeModifier3.getAmount();
+        for (AttributeModifier attributeModifier3 : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)) {
+            e *= 1.0 + attributeModifier3.amount();
         }
 
-        return this.attribute.sanitizeValue(e);
+        return this.attribute.value().sanitizeValue(e);
     }
 
     private Collection<AttributeModifier> getModifiersOrEmpty(AttributeModifier.Operation operation) {
-        return this.modifiersByOperation.getOrDefault(operation, Collections.emptySet());
+        return this.modifiersByOperation.getOrDefault(operation, Map.of()).values();
     }
 
     public void replaceFrom(AttributeInstance instance) {
@@ -165,21 +172,23 @@ public class AttributeInstance {
         this.modifierById.clear();
         this.modifierById.putAll(instance.modifierById);
         this.permanentModifiers.clear();
-        this.permanentModifiers.addAll(instance.permanentModifiers);
+        this.permanentModifiers.putAll(instance.permanentModifiers);
         this.modifiersByOperation.clear();
-        instance.modifiersByOperation
-            .forEach((operation, modifiers) -> this.getModifiers(operation).addAll((Collection<? extends AttributeModifier>)modifiers));
+        instance.modifiersByOperation.forEach((operation, map) -> this.getModifiers(operation).putAll((Map<? extends UUID, ? extends AttributeModifier>)map));
         this.setDirty();
     }
 
     public CompoundTag save() {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("Name", BuiltInRegistries.ATTRIBUTE.getKey(this.attribute).toString());
+        ResourceKey<Attribute> resourceKey = this.attribute
+            .unwrapKey()
+            .orElseThrow(() -> new IllegalStateException("Tried to serialize unregistered attribute"));
+        compoundTag.putString("Name", resourceKey.location().toString());
         compoundTag.putDouble("Base", this.baseValue);
         if (!this.permanentModifiers.isEmpty()) {
             ListTag listTag = new ListTag();
 
-            for (AttributeModifier attributeModifier : this.permanentModifiers) {
+            for (AttributeModifier attributeModifier : this.permanentModifiers.values()) {
                 listTag.add(attributeModifier.save());
             }
 
@@ -197,9 +206,9 @@ public class AttributeInstance {
             for (int i = 0; i < listTag.size(); i++) {
                 AttributeModifier attributeModifier = AttributeModifier.load(listTag.getCompound(i));
                 if (attributeModifier != null) {
-                    this.modifierById.put(attributeModifier.getId(), attributeModifier);
-                    this.getModifiers(attributeModifier.getOperation()).add(attributeModifier);
-                    this.permanentModifiers.add(attributeModifier);
+                    this.modifierById.put(attributeModifier.id(), attributeModifier);
+                    this.getModifiers(attributeModifier.operation()).put(attributeModifier.id(), attributeModifier);
+                    this.permanentModifiers.put(attributeModifier.id(), attributeModifier);
                 }
             }
         }

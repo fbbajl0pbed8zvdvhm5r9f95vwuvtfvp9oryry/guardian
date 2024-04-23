@@ -17,8 +17,8 @@ public interface ClientTooltipComponent {
     }
 
     static ClientTooltipComponent create(TooltipComponent visualTooltipComponent) {
-        if (visualTooltipComponent instanceof BundleTooltip) {
-            return new ClientBundleTooltip((BundleTooltip)visualTooltipComponent);
+        if (visualTooltipComponent instanceof BundleTooltip bundleTooltip) {
+            return new ClientBundleTooltip(bundleTooltip.contents());
         } else {
             throw new IllegalArgumentException("Unknown TooltipComponent");
         }

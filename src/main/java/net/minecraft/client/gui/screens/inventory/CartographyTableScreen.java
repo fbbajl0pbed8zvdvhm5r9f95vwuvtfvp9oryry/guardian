@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,6 +12,7 @@ import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 @Environment(EnvType.CLIENT)
@@ -51,12 +53,11 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         boolean bl2 = itemStack.is(Items.PAPER);
         boolean bl3 = itemStack.is(Items.GLASS_PANE);
         ItemStack itemStack2 = this.menu.getSlot(0).getItem();
+        MapId mapId = itemStack2.get(DataComponents.MAP_ID);
         boolean bl4 = false;
-        Integer integer;
         MapItemSavedData mapItemSavedData;
-        if (itemStack2.is(Items.FILLED_MAP)) {
-            integer = MapItem.getMapId(itemStack2);
-            mapItemSavedData = MapItem.getSavedData(integer, this.minecraft.level);
+        if (mapId != null) {
+            mapItemSavedData = MapItem.getSavedData(mapId, this.minecraft.level);
             if (mapItemSavedData != null) {
                 if (mapItemSavedData.locked) {
                     bl4 = true;
@@ -71,16 +72,15 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
                 }
             }
         } else {
-            integer = null;
             mapItemSavedData = null;
         }
 
-        this.renderResultingMap(guiGraphics, integer, mapItemSavedData, bl, bl2, bl3, bl4);
+        this.renderResultingMap(guiGraphics, mapId, mapItemSavedData, bl, bl2, bl3, bl4);
     }
 
     private void renderResultingMap(
         GuiGraphics guiGraphics,
-        @Nullable Integer mapId,
+        @Nullable MapId mapId,
         @Nullable MapItemSavedData mapData,
         boolean hasMap,
         boolean hasPaper,
@@ -113,7 +113,7 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         }
     }
 
-    private void renderMap(GuiGraphics guiGraphics, @Nullable Integer mapId, @Nullable MapItemSavedData mapData, int x, int y, float scale) {
+    private void renderMap(GuiGraphics guiGraphics, @Nullable MapId mapId, @Nullable MapItemSavedData mapData, int x, int y, float scale) {
         if (mapId != null && mapData != null) {
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(x, y, 1.0F);

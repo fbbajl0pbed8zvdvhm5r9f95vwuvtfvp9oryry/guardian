@@ -1,6 +1,8 @@
 package net.minecraft.world.entity.monster.breeze;
 
 import com.mojang.serialization.Dynamic;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -20,11 +22,14 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
 public class Breeze extends Monster {
@@ -35,25 +40,34 @@ public class Breeze extends Monster {
     private static final int JUMP_TRAIL_DURATION_TICKS = 5;
     private static final int JUMP_CIRCLE_DISTANCE_Y = 10;
     private static final float FALL_DISTANCE_SOUND_TRIGGER_THRESHOLD = 3.0F;
+    private static final int WHIRL_SOUND_FREQUENCY_MIN = 1;
+    private static final int WHIRL_SOUND_FREQUENCY_MAX = 80;
     public AnimationState idle = new AnimationState();
     public AnimationState slide = new AnimationState();
+    public AnimationState slideBack = new AnimationState();
     public AnimationState longJump = new AnimationState();
     public AnimationState shoot = new AnimationState();
     public AnimationState inhale = new AnimationState();
     private int jumpTrailStartedTick = 0;
+    private int soundTick = 0;
+    private static final ProjectileDeflection PROJECTILE_DEFLECTION = (projectile, entity, randomSource) -> {
+        entity.level().playLocalSound(entity, SoundEvents.BREEZE_DEFLECT, entity.getSoundSource(), 1.0F, 1.0F);
+        ProjectileDeflection.REVERSE.deflect(projectile, entity, randomSource);
+    };
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-            .add(Attributes.MOVEMENT_SPEED, 0.6F)
+            .add(Attributes.MOVEMENT_SPEED, 0.63F)
             .add(Attributes.MAX_HEALTH, 30.0)
             .add(Attributes.FOLLOW_RANGE, 24.0)
-            .add(Attributes.ATTACK_DAMAGE, 2.0);
+            .add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
     public Breeze(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
-        this.setPathfindingMalus(BlockPathTypes.DANGER_TRAPDOOR, -1.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
+        this.setPathfindingMalus(PathType.DANGER_TRAPDOOR, -1.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.xpReward = 10;
     }
 
     @Override
@@ -69,11 +83,6 @@ public class Breeze extends Monster {
     @Override
     protected Brain.Provider<Breeze> brainProvider() {
         return Brain.provider(BreezeAi.MEMORY_TYPES, BreezeAi.SENSOR_TYPES);
-    }
-
-    @Override
-    public boolean canAttack(LivingEntity target) {
-        return target.getType() != EntityType.BREEZE && super.canAttack(target);
     }
 
     @Override
@@ -101,7 +110,6 @@ public class Breeze extends Monster {
         this.idle.stop();
         this.inhale.stop();
         this.longJump.stop();
-        this.slide.stop();
     }
 
     /**
@@ -109,7 +117,8 @@ public class Breeze extends Monster {
      */
     @Override
     public void tick() {
-        switch (this.getPose()) {
+        Pose pose = this.getPose();
+        switch (pose) {
             case SHOOTING:
             case INHALING:
             case STANDING:
@@ -122,6 +131,16 @@ public class Breeze extends Monster {
                 this.emitJumpTrailParticles();
         }
 
+        if (pose != Pose.SLIDING && this.slide.isStarted()) {
+            this.slideBack.start(this.tickCount);
+            this.slide.stop();
+        }
+
+        this.soundTick = this.soundTick == 0 ? this.random.nextIntBetweenInclusive(1, 80) : this.soundTick - 1;
+        if (this.soundTick == 0) {
+            this.playWhirlSound();
+        }
+
         super.tick();
     }
 
@@ -130,19 +149,9 @@ public class Breeze extends Monster {
         return this;
     }
 
-    public Breeze emitJumpDustParticles() {
-        Vec3 vec3 = this.position().add(0.0, 0.1F, 0.0);
-
-        for (int i = 0; i < 20; i++) {
-            this.level().addParticle(ParticleTypes.GUST_DUST, vec3.x, vec3.y, vec3.z, 0.0, 0.0, 0.0);
-        }
-
-        return this;
-    }
-
     public void emitJumpTrailParticles() {
         if (++this.jumpTrailStartedTick <= 5) {
-            BlockState blockState = this.level().getBlockState(this.blockPosition().below());
+            BlockState blockState = !this.getInBlockState().isAir() ? this.getInBlockState() : this.getBlockStateOn();
             Vec3 vec3 = this.getDeltaMovement();
             Vec3 vec32 = this.position().add(vec3).add(0.0, 0.1F, 0.0);
 
@@ -153,12 +162,14 @@ public class Breeze extends Monster {
     }
 
     public void emitGroundParticles(int count) {
-        Vec3 vec3 = this.getBoundingBox().getCenter();
-        Vec3 vec32 = new Vec3(vec3.x, this.position().y, vec3.z);
-        BlockState blockState = this.level().getBlockState(this.blockPosition().below());
-        if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
-            for (int i = 0; i < count; i++) {
-                this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec32.x, vec32.y, vec32.z, 0.0, 0.0, 0.0);
+        if (!this.isPassenger()) {
+            Vec3 vec3 = this.getBoundingBox().getCenter();
+            Vec3 vec32 = new Vec3(vec3.x, this.position().y, vec3.z);
+            BlockState blockState = !this.getInBlockState().isAir() ? this.getInBlockState() : this.getBlockStateOn();
+            if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
+                for (int i = 0; i < count; i++) {
+                    this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec32.x, vec32.y, vec32.z, 0.0, 0.0, 0.0);
+                }
             }
         }
     }
@@ -168,7 +179,22 @@ public class Breeze extends Monster {
      */
     @Override
     public void playAmbientSound() {
-        this.level().playLocalSound(this, this.getAmbientSound(), this.getSoundSource(), 1.0F, 1.0F);
+        if (this.getTarget() == null || !this.onGround()) {
+            this.level().playLocalSound(this, this.getAmbientSound(), this.getSoundSource(), 1.0F, 1.0F);
+        }
+    }
+
+    public void playWhirlSound() {
+        float f = 0.7F + 0.4F * this.random.nextFloat();
+        float g = 0.8F + 0.2F * this.random.nextFloat();
+        this.level().playLocalSound(this, SoundEvents.BREEZE_WHIRL, this.getSoundSource(), g, f);
+    }
+
+    @Override
+    public ProjectileDeflection deflection(Projectile projectile) {
+        return projectile.getType() != EntityType.BREEZE_WIND_CHARGE && projectile.getType() != EntityType.WIND_CHARGE
+            ? PROJECTILE_DEFLECTION
+            : ProjectileDeflection.NONE;
     }
 
     @Override
@@ -191,14 +217,12 @@ public class Breeze extends Monster {
         return this.onGround() ? SoundEvents.BREEZE_IDLE_GROUND : SoundEvents.BREEZE_IDLE_AIR;
     }
 
-    public boolean withinOuterCircleRange(Vec3 pos) {
-        Vec3 vec3 = this.blockPosition().getCenter();
-        return pos.closerThan(vec3, 20.0, 10.0) && !pos.closerThan(vec3, 8.0, 10.0);
-    }
-
-    public boolean withinMiddleCircleRange(Vec3 pos) {
-        Vec3 vec3 = this.blockPosition().getCenter();
-        return pos.closerThan(vec3, 8.0, 10.0) && !pos.closerThan(vec3, 4.0, 10.0);
+    public Optional<LivingEntity> getHurtBy() {
+        return this.getBrain()
+            .getMemory(MemoryModuleType.HURT_BY)
+            .map(DamageSource::getEntity)
+            .filter(entity -> entity instanceof LivingEntity)
+            .map(entity -> (LivingEntity)entity);
     }
 
     public boolean withinInnerCircleRange(Vec3 pos) {
@@ -211,6 +235,7 @@ public class Breeze extends Monster {
         this.level().getProfiler().push("breezeBrain");
         this.getBrain().tick((ServerLevel)this.level(), this);
         this.level().getProfiler().popPush("breezeActivityUpdate");
+        BreezeAi.updateActivity(this);
         this.level().getProfiler().pop();
         super.customServerAiStep();
     }
@@ -224,7 +249,7 @@ public class Breeze extends Monster {
 
     @Override
     public boolean canAttackType(EntityType<?> type) {
-        return type == EntityType.PLAYER;
+        return type == EntityType.PLAYER || type == EntityType.IRON_GOLEM;
     }
 
     @Override
@@ -266,6 +291,15 @@ public class Breeze extends Monster {
     @Override
     protected Entity.MovementEmission getMovementEmission() {
         return Entity.MovementEmission.EVENTS;
+    }
+
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
+    @Nullable
+    @Override
+    public LivingEntity getTarget() {
+        return this.getTargetFromBrain();
     }
 }
 

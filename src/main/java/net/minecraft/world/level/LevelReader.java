@@ -17,14 +17,14 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 public interface LevelReader extends BlockAndTintGetter, CollisionGetter, SignalGetter, BiomeManager.NoiseBiomeSource {
     @Nullable
-    ChunkAccess getChunk(int x, int z, ChunkStatus requiredStatus, boolean nonnull);
+    ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk);
 
     @Deprecated
     boolean hasChunk(int chunkX, int chunkZ);
@@ -133,8 +133,8 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         return this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, true);
     }
 
-    default ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus) {
-        return this.getChunk(chunkX, chunkZ, requiredStatus, true);
+    default ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus chunkStatus) {
+        return this.getChunk(chunkX, chunkZ, chunkStatus, true);
     }
 
     @Nullable

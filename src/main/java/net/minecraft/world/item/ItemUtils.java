@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.stream.Stream;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -14,7 +13,7 @@ public class ItemUtils {
     }
 
     public static ItemStack createFilledResult(ItemStack emptyStack, Player player, ItemStack filledStack, boolean preventDuplicates) {
-        boolean bl = player.getAbilities().instabuild;
+        boolean bl = player.hasInfiniteMaterials();
         if (preventDuplicates && bl) {
             if (!player.getInventory().contains(filledStack)) {
                 player.getInventory().add(filledStack);
@@ -22,10 +21,7 @@ public class ItemUtils {
 
             return emptyStack;
         } else {
-            if (!bl) {
-                emptyStack.shrink(1);
-            }
-
+            emptyStack.consume(1, player);
             if (emptyStack.isEmpty()) {
                 return filledStack;
             }
@@ -42,12 +38,10 @@ public class ItemUtils {
         return createFilledResult(emptyStack, player, filledStack, true);
     }
 
-    public static void onContainerDestroyed(ItemEntity itemEntity, Stream<ItemStack> containerContents) {
-        Level level = itemEntity.level();
+    public static void onContainerDestroyed(ItemEntity container, Iterable<ItemStack> contents) {
+        Level level = container.level();
         if (!level.isClientSide) {
-            containerContents.forEach(
-                itemStack -> level.addFreshEntity(new ItemEntity(level, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), itemStack))
-            );
+            contents.forEach(itemStack -> level.addFreshEntity(new ItemEntity(level, container.getX(), container.getY(), container.getZ(), itemStack)));
         }
     }
 }

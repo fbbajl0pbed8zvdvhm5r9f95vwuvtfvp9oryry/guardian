@@ -110,7 +110,7 @@ public class Sound implements Weighted<Sound> {
 
         private final String name;
 
-        Type(String name) {
+        Type(final String name) {
             this.name = name;
         }
 

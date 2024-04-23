@@ -5,6 +5,7 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import com.mojang.datafixers.types.templates.Hook.HookFunction;
+import com.mojang.datafixers.util.Pair;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
@@ -25,7 +26,7 @@ public class V1460 extends NamespacedSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
-        schema.registerSimple(map, "minecraft:area_effect_cloud");
+        schema.register(map, "minecraft:area_effect_cloud", string -> DSL.optionalFields("Particle", References.PARTICLE.in(schema)));
         registerMob(schema, map, "minecraft:armor_stand");
         schema.register(map, "minecraft:arrow", string -> DSL.optionalFields("inBlockState", References.BLOCK_STATE.in(schema)));
         registerMob(schema, map, "minecraft:bat");
@@ -145,14 +146,7 @@ public class V1460 extends NamespacedSchema {
                 "Inventory",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields(
-                    "Recipes",
-                    DSL.list(
-                        DSL.optionalFields(
-                            "buy", References.ITEM_STACK.in(schema), "buyB", References.ITEM_STACK.in(schema), "sell", References.ITEM_STACK.in(schema)
-                        )
-                    )
-                ),
+                DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))),
                 V100.equipment(schema)
             )
         );
@@ -168,7 +162,11 @@ public class V1460 extends NamespacedSchema {
         registerMob(schema, map, "minecraft:zombie");
         schema.register(map, "minecraft:zombie_horse", string -> DSL.optionalFields("SaddleItem", References.ITEM_STACK.in(schema), V100.equipment(schema)));
         registerMob(schema, map, "minecraft:zombie_pigman");
-        registerMob(schema, map, "minecraft:zombie_villager");
+        schema.register(
+            map,
+            "minecraft:zombie_villager",
+            string -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))), V100.equipment(schema))
+        );
         return map;
     }
 
@@ -210,17 +208,12 @@ public class V1460 extends NamespacedSchema {
             false,
             References.PLAYER,
             () -> DSL.optionalFields(
-                "RootVehicle",
-                DSL.optionalFields("Entity", References.ENTITY_TREE.in(schema)),
-                "Inventory",
-                DSL.list(References.ITEM_STACK.in(schema)),
-                "EnderItems",
-                DSL.list(References.ITEM_STACK.in(schema)),
-                DSL.optionalFields(
-                    "ShoulderEntityLeft",
-                    References.ENTITY_TREE.in(schema),
-                    "ShoulderEntityRight",
-                    References.ENTITY_TREE.in(schema),
+                Pair.of("RootVehicle", DSL.optionalFields("Entity", References.ENTITY_TREE.in(schema))),
+                Pair.of("Inventory", DSL.list(References.ITEM_STACK.in(schema))),
+                Pair.of("EnderItems", DSL.list(References.ITEM_STACK.in(schema))),
+                Pair.of("ShoulderEntityLeft", References.ENTITY_TREE.in(schema)),
+                Pair.of("ShoulderEntityRight", References.ENTITY_TREE.in(schema)),
+                Pair.of(
                     "recipeBook",
                     DSL.optionalFields("recipes", DSL.list(References.RECIPE.in(schema)), "toBeDisplayed", DSL.list(References.RECIPE.in(schema)))
                 )
@@ -243,7 +236,11 @@ public class V1460 extends NamespacedSchema {
                 )
             )
         );
-        schema.registerType(true, References.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), blockEntityTypes));
+        schema.registerType(
+            true,
+            References.BLOCK_ENTITY,
+            () -> DSL.optionalFields("components", References.DATA_COMPONENTS.in(schema), DSL.taggedChoiceLazy("id", namespacedString(), blockEntityTypes))
+        );
         schema.registerType(
             true, References.ENTITY_TREE, () -> DSL.optionalFields("Passengers", DSL.list(References.ENTITY_TREE.in(schema)), References.ENTITY.in(schema))
         );
@@ -257,16 +254,12 @@ public class V1460 extends NamespacedSchema {
                     References.ITEM_NAME.in(schema),
                     "tag",
                     DSL.optionalFields(
-                        "EntityTag",
-                        References.ENTITY_TREE.in(schema),
-                        "BlockEntityTag",
-                        References.BLOCK_ENTITY.in(schema),
-                        "CanDestroy",
-                        DSL.list(References.BLOCK_NAME.in(schema)),
-                        "CanPlaceOn",
-                        DSL.list(References.BLOCK_NAME.in(schema)),
-                        "Items",
-                        DSL.list(References.ITEM_STACK.in(schema))
+                        Pair.of("EntityTag", References.ENTITY_TREE.in(schema)),
+                        Pair.of("BlockEntityTag", References.BLOCK_ENTITY.in(schema)),
+                        Pair.of("CanDestroy", DSL.list(References.BLOCK_NAME.in(schema))),
+                        Pair.of("CanPlaceOn", DSL.list(References.BLOCK_NAME.in(schema))),
+                        Pair.of("Items", DSL.list(References.ITEM_STACK.in(schema))),
+                        Pair.of("ChargedProjectiles", DSL.list(References.ITEM_STACK.in(schema)))
                     )
                 ),
                 V705.ADD_NAMES,
@@ -290,6 +283,7 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(false, References.BLOCK_NAME, () -> DSL.constType(namespacedString()));
         schema.registerType(false, References.ITEM_NAME, () -> DSL.constType(namespacedString()));
         schema.registerType(false, References.BLOCK_STATE, DSL::remainder);
+        schema.registerType(false, References.FLAT_BLOCK_STATE, DSL::remainder);
         Supplier<TypeTemplate> supplier = () -> DSL.compoundList(References.ITEM_NAME.in(schema), DSL.constType(DSL.intType()));
         schema.registerType(
             false,
@@ -297,26 +291,15 @@ public class V1460 extends NamespacedSchema {
             () -> DSL.optionalFields(
                 "stats",
                 DSL.optionalFields(
-                    "minecraft:mined",
-                    DSL.compoundList(References.BLOCK_NAME.in(schema), DSL.constType(DSL.intType())),
-                    "minecraft:crafted",
-                    supplier.get(),
-                    "minecraft:used",
-                    supplier.get(),
-                    "minecraft:broken",
-                    supplier.get(),
-                    "minecraft:picked_up",
-                    supplier.get(),
-                    DSL.optionalFields(
-                        "minecraft:dropped",
-                        supplier.get(),
-                        "minecraft:killed",
-                        DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
-                        "minecraft:killed_by",
-                        DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
-                        "minecraft:custom",
-                        DSL.compoundList(DSL.constType(namespacedString()), DSL.constType(DSL.intType()))
-                    )
+                    Pair.of("minecraft:mined", DSL.compoundList(References.BLOCK_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:crafted", supplier.get()),
+                    Pair.of("minecraft:used", supplier.get()),
+                    Pair.of("minecraft:broken", supplier.get()),
+                    Pair.of("minecraft:picked_up", supplier.get()),
+                    Pair.of("minecraft:dropped", supplier.get()),
+                    Pair.of("minecraft:killed", DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:killed_by", DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:custom", DSL.compoundList(DSL.constType(namespacedString()), DSL.constType(DSL.intType())))
                 )
             )
         );
@@ -374,6 +357,15 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(false, References.POI_CHUNK, DSL::remainder);
         schema.registerType(false, References.WORLD_GEN_SETTINGS, DSL::remainder);
         schema.registerType(false, References.ENTITY_CHUNK, () -> DSL.optionalFields("Entities", DSL.list(References.ENTITY_TREE.in(schema))));
+        schema.registerType(true, References.DATA_COMPONENTS, DSL::remainder);
+        schema.registerType(
+            true,
+            References.VILLAGER_TRADE,
+            () -> DSL.optionalFields(
+                "buy", References.ITEM_STACK.in(schema), "buyB", References.ITEM_STACK.in(schema), "sell", References.ITEM_STACK.in(schema)
+            )
+        );
+        schema.registerType(true, References.PARTICLE, () -> DSL.constType(DSL.string()));
     }
 }
 

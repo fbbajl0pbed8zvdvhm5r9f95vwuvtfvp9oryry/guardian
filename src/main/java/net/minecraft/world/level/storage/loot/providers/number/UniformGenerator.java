@@ -1,7 +1,7 @@
 package net.minecraft.world.level.storage.loot.providers.number;
 
 import com.google.common.collect.Sets;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.minecraft.util.Mth;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
  * Minimum and maximum are themselves NumberProviders.
  */
 public record UniformGenerator(NumberProvider min, NumberProvider max) implements NumberProvider {
-    public static final Codec<UniformGenerator> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<UniformGenerator> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 NumberProviders.CODEC.fieldOf("min").forGetter(UniformGenerator::min), NumberProviders.CODEC.fieldOf("max").forGetter(UniformGenerator::max)
             )

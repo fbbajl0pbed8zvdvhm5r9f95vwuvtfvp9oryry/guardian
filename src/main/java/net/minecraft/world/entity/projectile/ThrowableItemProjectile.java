@@ -28,35 +28,25 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
     }
 
     public void setItem(ItemStack stack) {
-        if (!stack.is(this.getDefaultItem()) || stack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, stack.copyWithCount(1));
-        }
+        this.getEntityData().set(DATA_ITEM_STACK, stack.copyWithCount(1));
     }
 
     protected abstract Item getDefaultItem();
 
-    protected ItemStack getItemRaw() {
+    @Override
+    public ItemStack getItem() {
         return this.getEntityData().get(DATA_ITEM_STACK);
     }
 
     @Override
-    public ItemStack getItem() {
-        ItemStack itemStack = this.getItemRaw();
-        return itemStack.isEmpty() ? new ItemStack(this.getDefaultItem()) : itemStack;
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_ITEM_STACK, ItemStack.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ITEM_STACK, new ItemStack(this.getDefaultItem()));
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        ItemStack itemStack = this.getItemRaw();
-        if (!itemStack.isEmpty()) {
-            compound.put("Item", itemStack.save(new CompoundTag()));
-        }
+        compound.put("Item", this.getItem().save(this.registryAccess()));
     }
 
     /**
@@ -65,8 +55,11 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        ItemStack itemStack = ItemStack.of(compound.getCompound("Item"));
-        this.setItem(itemStack);
+        if (compound.contains("Item", 10)) {
+            this.setItem(ItemStack.parse(this.registryAccess(), compound.getCompound("Item")).orElseGet(() -> new ItemStack(this.getDefaultItem())));
+        } else {
+            this.setItem(new ItemStack(this.getDefaultItem()));
+        }
     }
 }
 

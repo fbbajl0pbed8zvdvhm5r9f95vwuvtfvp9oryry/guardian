@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 
 public class MultipleTestTracker {
     private static final char NOT_STARTED_TEST_CHAR = ' ';
@@ -13,7 +12,6 @@ public class MultipleTestTracker {
     private static final char FAILED_OPTIONAL_TEST_CHAR = 'x';
     private static final char FAILED_REQUIRED_TEST_CHAR = 'X';
     private final Collection<GameTestInfo> tests = Lists.newArrayList();
-    @Nullable
     private final Collection<GameTestListener> listeners = Lists.newArrayList();
 
     public MultipleTestTracker() {
@@ -40,12 +38,16 @@ public class MultipleTestTracker {
             }
 
             @Override
-            public void testPassed(GameTestInfo testInfo) {
+            public void testPassed(GameTestInfo test, GameTestRunner runner) {
             }
 
             @Override
-            public void testFailed(GameTestInfo testInfo) {
-                onFail.accept(testInfo);
+            public void testFailed(GameTestInfo test, GameTestRunner runner) {
+                onFail.accept(test);
+            }
+
+            @Override
+            public void testAddedForRerun(GameTestInfo oldTest, GameTestInfo newTest, GameTestRunner runner) {
             }
         });
     }
@@ -107,6 +109,10 @@ public class MultipleTestTracker {
     @Override
     public String toString() {
         return this.getProgressBar();
+    }
+
+    public void remove(GameTestInfo gameTestInfo) {
+        this.tests.remove(gameTestInfo);
     }
 }
 

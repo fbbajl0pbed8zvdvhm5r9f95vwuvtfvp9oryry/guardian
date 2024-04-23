@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -50,11 +51,8 @@ public class ShulkerBullet extends Projectile {
     public ShulkerBullet(Level level, LivingEntity shooter, Entity finalTarget, Direction.Axis axis) {
         this(EntityType.SHULKER_BULLET, level);
         this.setOwner(shooter);
-        BlockPos blockPos = shooter.blockPosition();
-        double d = blockPos.getX() + 0.5;
-        double e = blockPos.getY() + 0.5;
-        double f = blockPos.getZ() + 0.5;
-        this.moveTo(d, e, f, this.getYRot(), this.getXRot());
+        Vec3 vec3 = shooter.getBoundingBox().getCenter();
+        this.moveTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
         this.finalTarget = finalTarget;
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(axis);
@@ -102,7 +100,7 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
 
     @Nullable
@@ -198,6 +196,11 @@ public class ShulkerBullet extends Projectile {
         }
     }
 
+    @Override
+    protected double getDefaultGravity() {
+        return 0.04;
+    }
+
     /**
      * Called to update the entity's position/logic.
      */
@@ -213,9 +216,7 @@ public class ShulkerBullet extends Projectile {
             }
 
             if (this.finalTarget == null || !this.finalTarget.isAlive() || this.finalTarget instanceof Player && this.finalTarget.isSpectator()) {
-                if (!this.isNoGravity()) {
-                    this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
-                }
+                this.applyGravity();
             } else {
                 this.targetDeltaX = Mth.clamp(this.targetDeltaX * 1.025, -1.0, 1.0);
                 this.targetDeltaY = Mth.clamp(this.targetDeltaY * 1.025, -1.0, 1.0);
@@ -226,7 +227,7 @@ public class ShulkerBullet extends Projectile {
 
             HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             if (hitResult.getType() != HitResult.Type.MISS) {
-                this.onHit(hitResult);
+                this.hitTargetOrDeflectSelf(hitResult);
             }
         }
 

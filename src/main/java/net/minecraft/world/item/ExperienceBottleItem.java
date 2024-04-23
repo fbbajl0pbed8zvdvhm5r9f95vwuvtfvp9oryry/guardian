@@ -1,27 +1,20 @@
 package net.minecraft.world.item;
 
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
 import net.minecraft.world.level.Level;
 
-public class ExperienceBottleItem extends Item {
+public class ExperienceBottleItem extends Item implements ProjectileItem {
     public ExperienceBottleItem(Item.Properties properties) {
         super(properties);
-    }
-
-    /**
-     * Returns {@code true} if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
-     * 
-     * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
-     */
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return true;
     }
 
     /**
@@ -48,11 +41,23 @@ public class ExperienceBottleItem extends Item {
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        if (!player.getAbilities().instabuild) {
-            itemStack.shrink(1);
-        }
-
+        itemStack.consume(1, player);
         return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
+        ThrownExperienceBottle thrownExperienceBottle = new ThrownExperienceBottle(level, pos.x(), pos.y(), pos.z());
+        thrownExperienceBottle.setItem(stack);
+        return thrownExperienceBottle;
+    }
+
+    @Override
+    public ProjectileItem.DispenseConfig createDispenseConfig() {
+        return ProjectileItem.DispenseConfig.builder()
+            .uncertainty(ProjectileItem.DispenseConfig.DEFAULT.uncertainty() * 0.5F)
+            .power(ProjectileItem.DispenseConfig.DEFAULT.power() * 1.25F)
+            .build();
     }
 }
 

@@ -46,7 +46,7 @@ public class FloatArgumentInfo implements ArgumentTypeInfo<FloatArgumentType, Fl
         final float min;
         final float max;
 
-        Template(float min, float max) {
+        Template(final float min, final float max) {
             this.min = min;
             this.max = max;
         }

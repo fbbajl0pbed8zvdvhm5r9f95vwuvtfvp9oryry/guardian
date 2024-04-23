@@ -6,11 +6,18 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.scores.PlayerTeam;
 
 public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSetPlayerTeamPacket> STREAM_CODEC = Packet.codec(
+        ClientboundSetPlayerTeamPacket::write, ClientboundSetPlayerTeamPacket::new
+    );
     private static final int METHOD_ADD = 0;
     private static final int METHOD_REMOVE = 1;
     private static final int METHOD_CHANGE = 2;
@@ -46,7 +53,7 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         );
     }
 
-    public ClientboundSetPlayerTeamPacket(FriendlyByteBuf buffer) {
+    private ClientboundSetPlayerTeamPacket(RegistryFriendlyByteBuf buffer) {
         this.name = buffer.readUtf();
         this.method = buffer.readByte();
         if (shouldHaveParameters(this.method)) {
@@ -62,11 +69,7 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         }
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeUtf(this.name);
         buffer.writeByte(this.method);
         if (shouldHaveParameters(this.method)) {
@@ -88,29 +91,25 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
 
     @Nullable
     public ClientboundSetPlayerTeamPacket.Action getPlayerAction() {
-        switch (this.method) {
-            case 0:
-            case 3:
-                return ClientboundSetPlayerTeamPacket.Action.ADD;
-            case 1:
-            case 2:
-            default:
-                return null;
-            case 4:
-                return ClientboundSetPlayerTeamPacket.Action.REMOVE;
-        }
+        return switch (this.method) {
+            case 0, 3 -> ClientboundSetPlayerTeamPacket.Action.ADD;
+            default -> null;
+            case 4 -> ClientboundSetPlayerTeamPacket.Action.REMOVE;
+        };
     }
 
     @Nullable
     public ClientboundSetPlayerTeamPacket.Action getTeamAction() {
-        switch (this.method) {
-            case 0:
-                return ClientboundSetPlayerTeamPacket.Action.ADD;
-            case 1:
-                return ClientboundSetPlayerTeamPacket.Action.REMOVE;
-            default:
-                return null;
-        }
+        return switch (this.method) {
+            case 0 -> ClientboundSetPlayerTeamPacket.Action.ADD;
+            case 1 -> ClientboundSetPlayerTeamPacket.Action.REMOVE;
+            default -> null;
+        };
+    }
+
+    @Override
+    public PacketType<ClientboundSetPlayerTeamPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_SET_PLAYER_TEAM;
     }
 
     /**
@@ -156,14 +155,14 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
             this.playerSuffix = team.getPlayerSuffix();
         }
 
-        public Parameters(FriendlyByteBuf buffer) {
-            this.displayName = buffer.readComponentTrusted();
+        public Parameters(RegistryFriendlyByteBuf buffer) {
+            this.displayName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer);
             this.options = buffer.readByte();
             this.nametagVisibility = buffer.readUtf(40);
             this.collisionRule = buffer.readUtf(40);
             this.color = buffer.readEnum(ChatFormatting.class);
-            this.playerPrefix = buffer.readComponentTrusted();
-            this.playerSuffix = buffer.readComponentTrusted();
+            this.playerPrefix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer);
+            this.playerSuffix = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer);
         }
 
         public Component getDisplayName() {
@@ -194,14 +193,14 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
             return this.playerSuffix;
         }
 
-        public void write(FriendlyByteBuf buffer) {
-            buffer.writeComponent(this.displayName);
+        public void write(RegistryFriendlyByteBuf buffer) {
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, this.displayName);
             buffer.writeByte(this.options);
             buffer.writeUtf(this.nametagVisibility);
             buffer.writeUtf(this.collisionRule);
             buffer.writeEnum(this.color);
-            buffer.writeComponent(this.playerPrefix);
-            buffer.writeComponent(this.playerSuffix);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, this.playerPrefix);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, this.playerSuffix);
         }
     }
 }

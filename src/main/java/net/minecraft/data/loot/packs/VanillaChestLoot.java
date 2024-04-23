@@ -1,9 +1,10 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.InstrumentTags;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.effect.MobEffects;
@@ -11,7 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -31,8 +32,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class VanillaChestLoot implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
-        output.accept(
+    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
+        generator.accept(
             BuiltInLootTables.ABANDONED_MINESHAFT,
             LootTable.lootTable()
                 .withPool(
@@ -90,11 +91,11 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Blocks.TORCH).setWeight(15).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 16.0F))))
                 )
         );
-        output.accept(BuiltInLootTables.BASTION_BRIDGE, bastionBridgeLootTable());
-        output.accept(BuiltInLootTables.BASTION_HOGLIN_STABLE, bastionHoglinStableLootTable());
-        output.accept(BuiltInLootTables.BASTION_OTHER, bastionOtherLootTable());
-        output.accept(BuiltInLootTables.BASTION_TREASURE, bastionTreasureLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.BASTION_BRIDGE, bastionBridgeLootTable());
+        generator.accept(BuiltInLootTables.BASTION_HOGLIN_STABLE, bastionHoglinStableLootTable());
+        generator.accept(BuiltInLootTables.BASTION_OTHER, bastionOtherLootTable());
+        generator.accept(BuiltInLootTables.BASTION_TREASURE, bastionTreasureLootTable());
+        generator.accept(
             BuiltInLootTables.BURIED_TREASURE,
             LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.HEART_OF_THE_SEA)))
@@ -135,8 +136,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .apply(SetPotionFunction.setPotion(Potions.WATER_BREATHING))
                 )
         );
-        output.accept(BuiltInLootTables.ANCIENT_CITY, ancientCityLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.ANCIENT_CITY, ancientCityLootTable());
+        generator.accept(
             BuiltInLootTables.ANCIENT_CITY_ICE_BOX,
             LootTable.lootTable()
                 .withPool(
@@ -164,9 +165,9 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.SNOWBALL).setWeight(4).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))))
                 )
         );
-        output.accept(BuiltInLootTables.DESERT_PYRAMID, desertPyramidLootTable());
-        output.accept(BuiltInLootTables.END_CITY_TREASURE, endCityTreasureLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.DESERT_PYRAMID, desertPyramidLootTable());
+        generator.accept(BuiltInLootTables.END_CITY_TREASURE, endCityTreasureLootTable());
+        generator.accept(
             BuiltInLootTables.IGLOO_CHEST,
             LootTable.lootTable()
                 .withPool(
@@ -182,8 +183,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                 )
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.GOLDEN_APPLE)))
         );
-        output.accept(BuiltInLootTables.JUNGLE_TEMPLE, jungleTempleLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.JUNGLE_TEMPLE, jungleTempleLootTable());
+        generator.accept(
             BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -192,12 +193,12 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.ARROW).setWeight(30).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 7.0F))))
                 )
         );
-        output.accept(BuiltInLootTables.NETHER_BRIDGE, netherBridgeLootTable());
-        output.accept(BuiltInLootTables.PILLAGER_OUTPOST, pillagerOutpostLootTable());
-        output.accept(BuiltInLootTables.SHIPWRECK_MAP, shipwreckMapLootTable());
-        output.accept(BuiltInLootTables.SHIPWRECK_SUPPLY, shipwreckSupplyLootTable());
-        output.accept(BuiltInLootTables.SHIPWRECK_TREASURE, shipwreckTreasureLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.NETHER_BRIDGE, netherBridgeLootTable());
+        generator.accept(BuiltInLootTables.PILLAGER_OUTPOST, pillagerOutpostLootTable());
+        generator.accept(BuiltInLootTables.SHIPWRECK_MAP, shipwreckMapLootTable());
+        generator.accept(BuiltInLootTables.SHIPWRECK_SUPPLY, shipwreckSupplyLootTable());
+        generator.accept(BuiltInLootTables.SHIPWRECK_TREASURE, shipwreckTreasureLootTable());
+        generator.accept(
             BuiltInLootTables.SIMPLE_DUNGEON,
             LootTable.lootTable()
                 .withPool(
@@ -248,7 +249,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STRING).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.SPAWN_BONUS_CHEST,
             LootTable.lootTable()
                 .withPool(
@@ -290,8 +291,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        output.accept(BuiltInLootTables.STRONGHOLD_CORRIDOR, strongholdCorridorLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.STRONGHOLD_CORRIDOR, strongholdCorridorLootTable());
+        generator.accept(
             BuiltInLootTables.STRONGHOLD_CROSSING,
             LootTable.lootTable()
                 .withPool(
@@ -309,8 +310,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         )
                 )
         );
-        output.accept(BuiltInLootTables.STRONGHOLD_LIBRARY, strongholdLibraryLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.STRONGHOLD_LIBRARY, strongholdLibraryLootTable());
+        generator.accept(
             BuiltInLootTables.UNDERWATER_RUIN_BIG,
             LootTable.lootTable()
                 .withPool(
@@ -335,15 +336,15 @@ public class VanillaChestLoot implements LootTableSubProvider {
                                 .apply(
                                     ExplorationMapFunction.makeExplorationMap()
                                         .setDestination(StructureTags.ON_TREASURE_MAPS)
-                                        .setMapDecoration(MapDecoration.Type.RED_X)
+                                        .setMapDecoration(MapDecorationTypes.RED_X)
                                         .setZoom((byte)1)
                                         .setSkipKnownStructures(false)
                                 )
-                                .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure")))
+                                .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure"), SetNameFunction.Target.ITEM_NAME))
                         )
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.UNDERWATER_RUIN_SMALL,
             LootTable.lootTable()
                 .withPool(
@@ -367,15 +368,15 @@ public class VanillaChestLoot implements LootTableSubProvider {
                                 .apply(
                                     ExplorationMapFunction.makeExplorationMap()
                                         .setDestination(StructureTags.ON_TREASURE_MAPS)
-                                        .setMapDecoration(MapDecoration.Type.RED_X)
+                                        .setMapDecoration(MapDecorationTypes.RED_X)
                                         .setZoom((byte)1)
                                         .setSkipKnownStructures(false)
                                 )
-                                .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure")))
+                                .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure"), SetNameFunction.Target.ITEM_NAME))
                         )
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_WEAPONSMITH,
             LootTable.lootTable()
                 .withPool(
@@ -400,7 +401,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_TOOLSMITH,
             LootTable.lootTable()
                 .withPool(
@@ -416,7 +417,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.IRON_SHOVEL).setWeight(5))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_CARTOGRAPHER,
             LootTable.lootTable()
                 .withPool(
@@ -429,7 +430,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STICK).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_MASON,
             LootTable.lootTable()
                 .withPool(
@@ -445,7 +446,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_ARMORER,
             LootTable.lootTable()
                 .withPool(
@@ -457,7 +458,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_SHEPHERD,
             LootTable.lootTable()
                 .withPool(
@@ -477,7 +478,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 6.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_BUTCHER,
             LootTable.lootTable()
                 .withPool(
@@ -491,7 +492,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_FLETCHER,
             LootTable.lootTable()
                 .withPool(
@@ -505,7 +506,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STICK).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_FISHER,
             LootTable.lootTable()
                 .withPool(
@@ -520,7 +521,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_TANNERY,
             LootTable.lootTable()
                 .withPool(
@@ -536,7 +537,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_TEMPLE,
             LootTable.lootTable()
                 .withPool(
@@ -550,7 +551,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_PLAINS_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -568,7 +569,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Blocks.OAK_SAPLING).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_TAIGA_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -596,7 +597,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.SPRUCE_LOG).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_SAVANNA_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -618,7 +619,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.BUCKET).setWeight(1))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_SNOWY_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -640,7 +641,7 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
         );
-        output.accept(
+        generator.accept(
             BuiltInLootTables.VILLAGE_DESERT_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -656,8 +657,8 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        output.accept(BuiltInLootTables.WOODLAND_MANSION, woodlandMansionLootTable());
-        output.accept(
+        generator.accept(BuiltInLootTables.WOODLAND_MANSION, woodlandMansionLootTable());
+        generator.accept(
             BuiltInLootTables.RUINED_PORTAL,
             LootTable.lootTable()
                 .withPool(
@@ -702,22 +703,32 @@ public class VanillaChestLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.GOLD_BLOCK).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_SUPPLY, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_ENTRANCE, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION_BARREL, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_CHAMBER_DISPENSER, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_DISPENSER, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_WATER_DISPENSER, LootTable.lootTable());
-        output.accept(BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_POT, LootTable.lootTable());
-        spawnerLootTables(output);
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_UNIQUE, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_UNIQUE, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_SUPPLY, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_ENTRANCE, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION_BARREL, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_CHAMBER_DISPENSER, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_DISPENSER, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_WATER_DISPENSER, LootTable.lootTable());
+        generator.accept(BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_POT, LootTable.lootTable());
+        spawnerLootTables(generator);
     }
 
-    public static void spawnerLootTables(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+    public static void spawnerLootTables(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
         output.accept(BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_KEY, LootTable.lootTable());
         output.accept(BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_CONSUMABLES, LootTable.lootTable());
+        output.accept(BuiltInLootTables.SPAWNER_OMINOUS_TRIAL_CHAMBER_KEY, LootTable.lootTable());
+        output.accept(BuiltInLootTables.SPAWNER_OMINOUS_TRIAL_CHAMBER_CONSUMABLES, LootTable.lootTable());
+        output.accept(BuiltInLootTables.SPAWNER_TRIAL_ITEMS_TO_DROP_WHEN_OMINOUS, LootTable.lootTable());
     }
 
     public static LootTable.Builder shipwreckSupplyLootTable() {
@@ -777,11 +788,11 @@ public class VanillaChestLoot implements LootTableSubProvider {
                             .apply(
                                 ExplorationMapFunction.makeExplorationMap()
                                     .setDestination(StructureTags.ON_TREASURE_MAPS)
-                                    .setMapDecoration(MapDecoration.Type.RED_X)
+                                    .setMapDecoration(MapDecorationTypes.RED_X)
                                     .setZoom((byte)1)
                                     .setSkipKnownStructures(false)
                             )
-                            .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure")))
+                            .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure"), SetNameFunction.Target.ITEM_NAME))
                     )
             )
             .withPool(

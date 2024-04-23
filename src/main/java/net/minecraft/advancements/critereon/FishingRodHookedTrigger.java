@@ -7,7 +7,6 @@ import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -31,10 +30,10 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
     ) implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<FishingRodHookedTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(FishingRodHookedTrigger.TriggerInstance::player),
-                    ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "rod").forGetter(FishingRodHookedTrigger.TriggerInstance::rod),
-                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "entity").forGetter(FishingRodHookedTrigger.TriggerInstance::entity),
-                    ExtraCodecs.strictOptionalField(ItemPredicate.CODEC, "item").forGetter(FishingRodHookedTrigger.TriggerInstance::item)
+                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(FishingRodHookedTrigger.TriggerInstance::player),
+                    ItemPredicate.CODEC.optionalFieldOf("rod").forGetter(FishingRodHookedTrigger.TriggerInstance::rod),
+                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("entity").forGetter(FishingRodHookedTrigger.TriggerInstance::entity),
+                    ItemPredicate.CODEC.optionalFieldOf("item").forGetter(FishingRodHookedTrigger.TriggerInstance::item)
                 )
                 .apply(instance, FishingRodHookedTrigger.TriggerInstance::new)
         );
@@ -47,7 +46,7 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
         }
 
         public boolean matches(ItemStack rod, LootContext context, Collection<ItemStack> stacks) {
-            if (this.rod.isPresent() && !this.rod.get().matches(rod)) {
+            if (this.rod.isPresent() && !this.rod.get().test(rod)) {
                 return false;
             }
 
@@ -58,12 +57,12 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
             if (this.item.isPresent()) {
                 boolean bl = false;
                 Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-                if (entity instanceof ItemEntity itemEntity && this.item.get().matches(itemEntity.getItem())) {
+                if (entity instanceof ItemEntity itemEntity && this.item.get().test(itemEntity.getItem())) {
                     bl = true;
                 }
 
                 for (ItemStack itemStack : stacks) {
-                    if (this.item.get().matches(itemStack)) {
+                    if (this.item.get().test(itemStack)) {
                         bl = true;
                         break;
                     }

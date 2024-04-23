@@ -17,8 +17,6 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class FishingHookRenderer extends EntityRenderer<FishingHook> {
@@ -39,61 +37,25 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             PoseStack.Pose pose = poseStack.last();
-            Matrix4f matrix4f = pose.pose();
-            Matrix3f matrix3f = pose.normal();
             VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
-            vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 0.0F, 0, 0, 1);
-            vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 1.0F, 0, 1, 1);
-            vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 1.0F, 1, 1, 0);
-            vertex(vertexConsumer, matrix4f, matrix3f, packedLight, 0.0F, 1, 0, 0);
+            vertex(vertexConsumer, pose, packedLight, 0.0F, 0, 0, 1);
+            vertex(vertexConsumer, pose, packedLight, 1.0F, 0, 1, 1);
+            vertex(vertexConsumer, pose, packedLight, 1.0F, 1, 1, 0);
+            vertex(vertexConsumer, pose, packedLight, 0.0F, 1, 0, 0);
             poseStack.popPose();
-            int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-            ItemStack itemStack = player.getMainHandItem();
-            if (!itemStack.is(Items.FISHING_ROD)) {
-                i = -i;
-            }
-
             float f = player.getAttackAnim(partialTicks);
             float g = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
-            float h = Mth.lerp(partialTicks, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
-            double d = Mth.sin(h);
-            double e = Mth.cos(h);
-            double j = i * 0.35;
-            double k = 0.8;
-            double q;
-            double r;
-            double s;
-            float t;
-            if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson())
-                && player == Minecraft.getInstance().player) {
-                double p = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
-                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(i * 0.525F, -0.1F);
-                vec3 = vec3.scale(p);
-                vec3 = vec3.yRot(g * 0.5F);
-                vec3 = vec3.xRot(-g * 0.7F);
-                q = Mth.lerp(partialTicks, player.xo, player.getX()) + vec3.x;
-                r = Mth.lerp(partialTicks, player.yo, player.getY()) + vec3.y;
-                s = Mth.lerp(partialTicks, player.zo, player.getZ()) + vec3.z;
-                t = player.getEyeHeight();
-            } else {
-                q = Mth.lerp(partialTicks, player.xo, player.getX()) - e * j - d * 0.8;
-                r = player.yo + player.getEyeHeight() + (player.getY() - player.yo) * partialTicks - 0.45;
-                s = Mth.lerp(partialTicks, player.zo, player.getZ()) - d * j + e * 0.8;
-                t = player.isCrouching() ? -0.1875F : 0.0F;
-            }
-
-            double u = Mth.lerp(partialTicks, entity.xo, entity.getX());
-            double v = Mth.lerp(partialTicks, entity.yo, entity.getY()) + 0.25;
-            double w = Mth.lerp(partialTicks, entity.zo, entity.getZ());
-            float x = (float)(q - u);
-            float y = (float)(r - v) + t;
-            float z = (float)(s - w);
+            Vec3 vec3 = this.getPlayerHandPos(player, g, partialTicks);
+            Vec3 vec32 = entity.getPosition(partialTicks).add(0.0, 0.25, 0.0);
+            float h = (float)(vec3.x - vec32.x);
+            float i = (float)(vec3.y - vec32.y);
+            float j = (float)(vec3.z - vec32.z);
             VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.lineStrip());
             PoseStack.Pose pose2 = poseStack.last();
-            int ab = 16;
+            int k = 16;
 
-            for (int bb = 0; bb <= 16; bb++) {
-                stringVertex(x, y, z, vertexConsumer2, pose2, fraction(bb, 16), fraction(bb + 1, 16));
+            for (int l = 0; l <= 16; l++) {
+                stringVertex(h, i, j, vertexConsumer2, pose2, fraction(l, 16), fraction(l + 1, 16));
             }
 
             poseStack.popPose();
@@ -101,32 +63,55 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         }
     }
 
+    private Vec3 getPlayerHandPos(Player player, float f, float partialTick) {
+        int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+        ItemStack itemStack = player.getMainHandItem();
+        if (!itemStack.is(Items.FISHING_ROD)) {
+            i = -i;
+        }
+
+        if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
+            double m = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
+            Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(i * 0.525F, -0.1F).scale(m).yRot(f * 0.5F).xRot(-f * 0.7F);
+            return player.getEyePosition(partialTick).add(vec3);
+        } else {
+            float g = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
+            double d = Mth.sin(g);
+            double e = Mth.cos(g);
+            float h = player.getScale();
+            double j = i * 0.35 * h;
+            double k = 0.8 * h;
+            float l = player.isCrouching() ? -0.1875F : 0.0F;
+            return player.getEyePosition(partialTick).add(-e * j - d * k, l - 0.45 * h, -d * j + e * k);
+        }
+    }
+
     private static float fraction(int numerator, int denominator) {
         return (float)numerator / denominator;
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, int lightmapUV, float x, int y, int u, int v) {
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, int packedLight, float x, int y, int u, int v) {
         consumer.vertex(pose, x - 0.5F, y - 0.5F, 0.0F)
             .color(255, 255, 255, 255)
             .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(lightmapUV)
-            .normal(normal, 0.0F, 1.0F, 0.0F)
+            .uv2(packedLight)
+            .normal(pose, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 
-    private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float f, float g) {
-        float h = x * f;
-        float i = y * (f * f + f) * 0.5F + 0.25F;
-        float j = z * f;
-        float k = x * g - h;
-        float l = y * (g * g + g) * 0.5F + 0.25F - i;
-        float m = z * g - j;
-        float n = Mth.sqrt(k * k + l * l + m * m);
-        k /= n;
-        l /= n;
-        m /= n;
-        consumer.vertex(pose.pose(), h, i, j).color(0, 0, 0, 255).normal(pose.normal(), k, l, m).endVertex();
+    private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction) {
+        float f = x * stringFraction;
+        float g = y * (stringFraction * stringFraction + stringFraction) * 0.5F + 0.25F;
+        float h = z * stringFraction;
+        float i = x * nextStringFraction - f;
+        float j = y * (nextStringFraction * nextStringFraction + nextStringFraction) * 0.5F + 0.25F - g;
+        float k = z * nextStringFraction - h;
+        float l = Mth.sqrt(i * i + j * j + k * k);
+        i /= l;
+        j /= l;
+        k /= l;
+        consumer.vertex(pose, f, g, h).color(0, 0, 0, 255).normal(pose, i, j, k).endVertex();
     }
 
     /**

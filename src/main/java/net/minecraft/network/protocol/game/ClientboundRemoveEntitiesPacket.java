@@ -3,9 +3,14 @@ package net.minecraft.network.protocol.game;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundRemoveEntitiesPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundRemoveEntitiesPacket> STREAM_CODEC = Packet.codec(
+        ClientboundRemoveEntitiesPacket::write, ClientboundRemoveEntitiesPacket::new
+    );
     private final IntList entityIds;
 
     public ClientboundRemoveEntitiesPacket(IntList entityIds) {
@@ -16,16 +21,17 @@ public class ClientboundRemoveEntitiesPacket implements Packet<ClientGamePacketL
         this.entityIds = new IntArrayList(entityIds);
     }
 
-    public ClientboundRemoveEntitiesPacket(FriendlyByteBuf buffer) {
+    private ClientboundRemoveEntitiesPacket(FriendlyByteBuf buffer) {
         this.entityIds = buffer.readIntIdList();
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeIntIdList(this.entityIds);
+    }
+
+    @Override
+    public PacketType<ClientboundRemoveEntitiesPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_REMOVE_ENTITIES;
     }
 
     /**

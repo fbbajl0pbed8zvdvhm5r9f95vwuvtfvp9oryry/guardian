@@ -14,12 +14,12 @@ import org.slf4j.Logger;
 public class SwitchMinigameTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component TITLE = Component.translatable("mco.minigame.world.starting.screen.title");
-    private final long worldId;
+    private final long realmId;
     private final WorldTemplate worldTemplate;
     private final RealmsConfigureWorldScreen lastScreen;
 
     public SwitchMinigameTask(long worldId, WorldTemplate worldTemplate, RealmsConfigureWorldScreen lastScreen) {
-        this.worldId = worldId;
+        this.realmId = worldId;
         this.worldTemplate = worldTemplate;
         this.lastScreen = lastScreen;
     }
@@ -34,7 +34,7 @@ public class SwitchMinigameTask extends LongRunningTask {
                     return;
                 }
 
-                if (realmsClient.putIntoMinigameMode(this.worldId, this.worldTemplate.id)) {
+                if (realmsClient.putIntoMinigameMode(this.realmId, this.worldTemplate.id)) {
                     setScreen(this.lastScreen);
                     break;
                 }

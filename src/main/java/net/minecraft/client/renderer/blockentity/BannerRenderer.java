@@ -2,9 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Axis;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -20,14 +18,12 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
-import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 
@@ -60,7 +56,6 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
     }
 
     public void render(BannerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        List<Pair<Holder<BannerPattern>, DyeColor>> list = blockEntity.getPatterns();
         float f = 0.6666667F;
         boolean bl = blockEntity.getLevel() == null;
         poseStack.pushPose();
@@ -95,7 +90,9 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         float i = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + partialTick) / 100.0F;
         this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * i)) * (float) Math.PI;
         this.flag.y = -32.0F;
-        renderPatterns(poseStack, buffer, packedLight, packedOverlay, this.flag, ModelBakery.BANNER_BASE, true, list);
+        renderPatterns(
+            poseStack, buffer, packedLight, packedOverlay, this.flag, ModelBakery.BANNER_BASE, true, blockEntity.getBaseColor(), blockEntity.getPatterns()
+        );
         poseStack.popPose();
         poseStack.popPose();
     }
@@ -105,15 +102,16 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
      */
     public static void renderPatterns(
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        MultiBufferSource buffer,
         int packedLight,
         int packedOverlay,
         ModelPart flagPart,
         Material flagMaterial,
         boolean banner,
-        List<Pair<Holder<BannerPattern>, DyeColor>> patterns
+        DyeColor baseColor,
+        BannerPatternLayers patterns
     ) {
-        renderPatterns(poseStack, bufferSource, packedLight, packedOverlay, flagPart, flagMaterial, banner, patterns, false);
+        renderPatterns(poseStack, buffer, packedLight, packedOverlay, flagPart, flagMaterial, banner, baseColor, patterns, false);
     }
 
     /**
@@ -121,33 +119,31 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
      */
     public static void renderPatterns(
         PoseStack poseStack,
-        MultiBufferSource bufferSource,
+        MultiBufferSource buffer,
         int packedLight,
         int packedOverlay,
         ModelPart flagPart,
         Material flagMaterial,
         boolean banner,
-        List<Pair<Holder<BannerPattern>, DyeColor>> patterns,
+        DyeColor baseColor,
+        BannerPatternLayers patterns,
         boolean glint
     ) {
-        flagPart.render(poseStack, flagMaterial.buffer(bufferSource, RenderType::entitySolid, glint), packedLight, packedOverlay);
+        flagPart.render(poseStack, flagMaterial.buffer(buffer, RenderType::entitySolid, glint), packedLight, packedOverlay);
+        renderPatternLayer(poseStack, buffer, packedLight, packedOverlay, flagPart, banner ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, baseColor);
 
-        for (int i = 0; i < 17 && i < patterns.size(); i++) {
-            Pair<Holder<BannerPattern>, DyeColor> pair = patterns.get(i);
-            float[] fs = pair.getSecond().getTextureDiffuseColors();
-            pair.getFirst()
-                .unwrapKey()
-                .map(
-                    bannerPattern -> banner
-                        ? Sheets.getBannerMaterial((ResourceKey<BannerPattern>)bannerPattern)
-                        : Sheets.getShieldMaterial((ResourceKey<BannerPattern>)bannerPattern)
-                )
-                .ifPresent(
-                    material -> flagPart.render(
-                        poseStack, material.buffer(bufferSource, RenderType::entityNoOutline), packedLight, packedOverlay, fs[0], fs[1], fs[2], 1.0F
-                    )
-                );
+        for (int i = 0; i < 16 && i < patterns.layers().size(); i++) {
+            BannerPatternLayers.Layer layer = patterns.layers().get(i);
+            Material material = banner ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
+            renderPatternLayer(poseStack, buffer, packedLight, packedOverlay, flagPart, material, layer.color());
         }
+    }
+
+    private static void renderPatternLayer(
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, ModelPart flagPart, Material material, DyeColor color
+    ) {
+        float[] fs = color.getTextureDiffuseColors();
+        flagPart.render(poseStack, material.buffer(buffer, RenderType::entityNoOutline), packedLight, packedOverlay, fs[0], fs[1], fs[2], 1.0F);
     }
 }
 

@@ -3,26 +3,29 @@ package net.minecraft.advancements;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public class DisplayInfo {
     public static final Codec<DisplayInfo> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ItemStack.ADVANCEMENT_ICON_CODEC.fieldOf("icon").forGetter(DisplayInfo::getIcon),
+                ItemStack.STRICT_CODEC.fieldOf("icon").forGetter(DisplayInfo::getIcon),
                 ComponentSerialization.CODEC.fieldOf("title").forGetter(DisplayInfo::getTitle),
                 ComponentSerialization.CODEC.fieldOf("description").forGetter(DisplayInfo::getDescription),
-                ExtraCodecs.strictOptionalField(ResourceLocation.CODEC, "background").forGetter(DisplayInfo::getBackground),
-                ExtraCodecs.strictOptionalField(AdvancementType.CODEC, "frame", AdvancementType.TASK).forGetter(DisplayInfo::getType),
-                ExtraCodecs.strictOptionalField(Codec.BOOL, "show_toast", true).forGetter(DisplayInfo::shouldShowToast),
-                ExtraCodecs.strictOptionalField(Codec.BOOL, "announce_to_chat", true).forGetter(DisplayInfo::shouldAnnounceChat),
-                ExtraCodecs.strictOptionalField(Codec.BOOL, "hidden", false).forGetter(DisplayInfo::isHidden)
+                ResourceLocation.CODEC.optionalFieldOf("background").forGetter(DisplayInfo::getBackground),
+                AdvancementType.CODEC.optionalFieldOf("frame", AdvancementType.TASK).forGetter(DisplayInfo::getType),
+                Codec.BOOL.optionalFieldOf("show_toast", true).forGetter(DisplayInfo::shouldShowToast),
+                Codec.BOOL.optionalFieldOf("announce_to_chat", true).forGetter(DisplayInfo::shouldAnnounceChat),
+                Codec.BOOL.optionalFieldOf("hidden", false).forGetter(DisplayInfo::isHidden)
             )
             .apply(instance, DisplayInfo::new)
+    );
+    public static final StreamCodec<RegistryFriendlyByteBuf, DisplayInfo> STREAM_CODEC = StreamCodec.ofMember(
+        DisplayInfo::serializeToNetwork, DisplayInfo::fromNetwork
     );
     private final Component title;
     private final Component description;
@@ -100,10 +103,10 @@ public class DisplayInfo {
         return this.hidden;
     }
 
-    public void serializeToNetwork(FriendlyByteBuf buffer) {
-        buffer.writeComponent(this.title);
-        buffer.writeComponent(this.description);
-        buffer.writeItem(this.icon);
+    private void serializeToNetwork(RegistryFriendlyByteBuf buffer) {
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, this.title);
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buffer, this.description);
+        ItemStack.STREAM_CODEC.encode(buffer, this.icon);
         buffer.writeEnum(this.type);
         int i = 0;
         if (this.background.isPresent()) {
@@ -124,10 +127,10 @@ public class DisplayInfo {
         buffer.writeFloat(this.y);
     }
 
-    public static DisplayInfo fromNetwork(FriendlyByteBuf buffer) {
-        Component component = buffer.readComponentTrusted();
-        Component component2 = buffer.readComponentTrusted();
-        ItemStack itemStack = buffer.readItem();
+    private static DisplayInfo fromNetwork(RegistryFriendlyByteBuf buffer) {
+        Component component = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer);
+        Component component2 = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buffer);
+        ItemStack itemStack = ItemStack.STREAM_CODEC.decode(buffer);
         AdvancementType advancementType = buffer.readEnum(AdvancementType.class);
         int i = buffer.readInt();
         Optional<ResourceLocation> optional = (i & 1) != 0 ? Optional.of(buffer.readResourceLocation()) : Optional.empty();

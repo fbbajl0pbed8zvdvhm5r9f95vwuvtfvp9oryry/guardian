@@ -1,9 +1,12 @@
 package net.minecraft.world.item.alchemy;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -12,36 +15,24 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 public class PotionBrewing {
     public static final int BREWING_TIME_SECONDS = 20;
-    private static final List<PotionBrewing.Mix<Potion>> POTION_MIXES = Lists.newArrayList();
-    private static final List<PotionBrewing.Mix<Item>> CONTAINER_MIXES = Lists.newArrayList();
-    private static final List<Ingredient> ALLOWED_CONTAINERS = Lists.newArrayList();
-    private static final Predicate<ItemStack> ALLOWED_CONTAINER = input -> {
-        for (Ingredient ingredient : ALLOWED_CONTAINERS) {
-            if (ingredient.test(input)) {
-                return true;
-            }
-        }
+    public static final PotionBrewing EMPTY = new PotionBrewing(List.of(), List.of(), List.of());
+    private final List<Ingredient> containers;
+    private final List<PotionBrewing.Mix<Potion>> potionMixes;
+    private final List<PotionBrewing.Mix<Item>> containerMixes;
 
-        return false;
-    };
-
-    public static boolean isIngredient(ItemStack input) {
-        return isContainerIngredient(input) || isPotionIngredient(input);
+    PotionBrewing(List<Ingredient> containers, List<PotionBrewing.Mix<Potion>> potionMixes, List<PotionBrewing.Mix<Item>> containerMixes) {
+        this.containers = containers;
+        this.potionMixes = potionMixes;
+        this.containerMixes = containerMixes;
     }
 
-    protected static boolean isContainerIngredient(ItemStack input) {
-        for (PotionBrewing.Mix<Item> mix : CONTAINER_MIXES) {
-            if (mix.ingredient.test(input)) {
-                return true;
-            }
-        }
-
-        return false;
+    public boolean isIngredient(ItemStack stack) {
+        return this.isContainerIngredient(stack) || this.isPotionIngredient(stack);
     }
 
-    protected static boolean isPotionIngredient(ItemStack input) {
-        for (PotionBrewing.Mix<Potion> mix : POTION_MIXES) {
-            if (mix.ingredient.test(input)) {
+    private boolean isContainer(ItemStack stack) {
+        for (Ingredient ingredient : this.containers) {
+            if (ingredient.test(stack)) {
                 return true;
             }
         }
@@ -49,9 +40,9 @@ public class PotionBrewing {
         return false;
     }
 
-    public static boolean isBrewablePotion(Potion potion) {
-        for (PotionBrewing.Mix<Potion> mix : POTION_MIXES) {
-            if (mix.to == potion) {
+    public boolean isContainerIngredient(ItemStack stack) {
+        for (PotionBrewing.Mix<Item> mix : this.containerMixes) {
+            if (mix.ingredient.test(stack)) {
                 return true;
             }
         }
@@ -59,15 +50,9 @@ public class PotionBrewing {
         return false;
     }
 
-    public static boolean hasMix(ItemStack input, ItemStack reagent) {
-        return !ALLOWED_CONTAINER.test(input) ? false : hasContainerMix(input, reagent) || hasPotionMix(input, reagent);
-    }
-
-    protected static boolean hasContainerMix(ItemStack input, ItemStack reagent) {
-        Item item = input.getItem();
-
-        for (PotionBrewing.Mix<Item> mix : CONTAINER_MIXES) {
-            if (mix.from == item && mix.ingredient.test(reagent)) {
+    public boolean isPotionIngredient(ItemStack stack) {
+        for (PotionBrewing.Mix<Potion> mix : this.potionMixes) {
+            if (mix.ingredient.test(stack)) {
                 return true;
             }
         }
@@ -75,11 +60,9 @@ public class PotionBrewing {
         return false;
     }
 
-    protected static boolean hasPotionMix(ItemStack input, ItemStack reagent) {
-        Potion potion = PotionUtils.getPotion(input);
-
-        for (PotionBrewing.Mix<Potion> mix : POTION_MIXES) {
-            if (mix.from == potion && mix.ingredient.test(reagent)) {
+    public boolean isBrewablePotion(Holder<Potion> potion) {
+        for (PotionBrewing.Mix<Potion> mix : this.potionMixes) {
+            if (mix.to.is(potion)) {
                 return true;
             }
         }
@@ -87,124 +70,176 @@ public class PotionBrewing {
         return false;
     }
 
-    public static ItemStack mix(ItemStack reagent, ItemStack potion) {
-        if (!potion.isEmpty()) {
-            Potion potion2 = PotionUtils.getPotion(potion);
-            Item item = potion.getItem();
+    public boolean hasMix(ItemStack reagent, ItemStack potionItem) {
+        return !this.isContainer(reagent) ? false : this.hasContainerMix(reagent, potionItem) || this.hasPotionMix(reagent, potionItem);
+    }
 
-            for (PotionBrewing.Mix<Item> mix : CONTAINER_MIXES) {
-                if (mix.from == item && mix.ingredient.test(reagent)) {
-                    return PotionUtils.setPotion(new ItemStack(mix.to), potion2);
-                }
-            }
-
-            for (PotionBrewing.Mix<Potion> mix2 : POTION_MIXES) {
-                if (mix2.from == potion2 && mix2.ingredient.test(reagent)) {
-                    return PotionUtils.setPotion(new ItemStack(item), mix2.to);
-                }
+    public boolean hasContainerMix(ItemStack reagent, ItemStack potionItem) {
+        for (PotionBrewing.Mix<Item> mix : this.containerMixes) {
+            if (reagent.is(mix.from) && mix.ingredient.test(potionItem)) {
+                return true;
             }
         }
 
-        return potion;
+        return false;
     }
 
-    public static void bootStrap() {
-        addContainer(Items.POTION);
-        addContainer(Items.SPLASH_POTION);
-        addContainer(Items.LINGERING_POTION);
-        addContainerRecipe(Items.POTION, Items.GUNPOWDER, Items.SPLASH_POTION);
-        addContainerRecipe(Items.SPLASH_POTION, Items.DRAGON_BREATH, Items.LINGERING_POTION);
-        addMix(Potions.WATER, Items.GLISTERING_MELON_SLICE, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.GHAST_TEAR, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.RABBIT_FOOT, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.BLAZE_POWDER, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.SPIDER_EYE, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.SUGAR, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.MAGMA_CREAM, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.GLOWSTONE_DUST, Potions.THICK);
-        addMix(Potions.WATER, Items.REDSTONE, Potions.MUNDANE);
-        addMix(Potions.WATER, Items.NETHER_WART, Potions.AWKWARD);
-        addMix(Potions.AWKWARD, Items.GOLDEN_CARROT, Potions.NIGHT_VISION);
-        addMix(Potions.NIGHT_VISION, Items.REDSTONE, Potions.LONG_NIGHT_VISION);
-        addMix(Potions.NIGHT_VISION, Items.FERMENTED_SPIDER_EYE, Potions.INVISIBILITY);
-        addMix(Potions.LONG_NIGHT_VISION, Items.FERMENTED_SPIDER_EYE, Potions.LONG_INVISIBILITY);
-        addMix(Potions.INVISIBILITY, Items.REDSTONE, Potions.LONG_INVISIBILITY);
-        addMix(Potions.AWKWARD, Items.MAGMA_CREAM, Potions.FIRE_RESISTANCE);
-        addMix(Potions.FIRE_RESISTANCE, Items.REDSTONE, Potions.LONG_FIRE_RESISTANCE);
-        addMix(Potions.AWKWARD, Items.RABBIT_FOOT, Potions.LEAPING);
-        addMix(Potions.LEAPING, Items.REDSTONE, Potions.LONG_LEAPING);
-        addMix(Potions.LEAPING, Items.GLOWSTONE_DUST, Potions.STRONG_LEAPING);
-        addMix(Potions.LEAPING, Items.FERMENTED_SPIDER_EYE, Potions.SLOWNESS);
-        addMix(Potions.LONG_LEAPING, Items.FERMENTED_SPIDER_EYE, Potions.LONG_SLOWNESS);
-        addMix(Potions.SLOWNESS, Items.REDSTONE, Potions.LONG_SLOWNESS);
-        addMix(Potions.SLOWNESS, Items.GLOWSTONE_DUST, Potions.STRONG_SLOWNESS);
-        addMix(Potions.AWKWARD, Items.TURTLE_HELMET, Potions.TURTLE_MASTER);
-        addMix(Potions.TURTLE_MASTER, Items.REDSTONE, Potions.LONG_TURTLE_MASTER);
-        addMix(Potions.TURTLE_MASTER, Items.GLOWSTONE_DUST, Potions.STRONG_TURTLE_MASTER);
-        addMix(Potions.SWIFTNESS, Items.FERMENTED_SPIDER_EYE, Potions.SLOWNESS);
-        addMix(Potions.LONG_SWIFTNESS, Items.FERMENTED_SPIDER_EYE, Potions.LONG_SLOWNESS);
-        addMix(Potions.AWKWARD, Items.SUGAR, Potions.SWIFTNESS);
-        addMix(Potions.SWIFTNESS, Items.REDSTONE, Potions.LONG_SWIFTNESS);
-        addMix(Potions.SWIFTNESS, Items.GLOWSTONE_DUST, Potions.STRONG_SWIFTNESS);
-        addMix(Potions.AWKWARD, Items.PUFFERFISH, Potions.WATER_BREATHING);
-        addMix(Potions.WATER_BREATHING, Items.REDSTONE, Potions.LONG_WATER_BREATHING);
-        addMix(Potions.AWKWARD, Items.GLISTERING_MELON_SLICE, Potions.HEALING);
-        addMix(Potions.HEALING, Items.GLOWSTONE_DUST, Potions.STRONG_HEALING);
-        addMix(Potions.HEALING, Items.FERMENTED_SPIDER_EYE, Potions.HARMING);
-        addMix(Potions.STRONG_HEALING, Items.FERMENTED_SPIDER_EYE, Potions.STRONG_HARMING);
-        addMix(Potions.HARMING, Items.GLOWSTONE_DUST, Potions.STRONG_HARMING);
-        addMix(Potions.POISON, Items.FERMENTED_SPIDER_EYE, Potions.HARMING);
-        addMix(Potions.LONG_POISON, Items.FERMENTED_SPIDER_EYE, Potions.HARMING);
-        addMix(Potions.STRONG_POISON, Items.FERMENTED_SPIDER_EYE, Potions.STRONG_HARMING);
-        addMix(Potions.AWKWARD, Items.SPIDER_EYE, Potions.POISON);
-        addMix(Potions.POISON, Items.REDSTONE, Potions.LONG_POISON);
-        addMix(Potions.POISON, Items.GLOWSTONE_DUST, Potions.STRONG_POISON);
-        addMix(Potions.AWKWARD, Items.GHAST_TEAR, Potions.REGENERATION);
-        addMix(Potions.REGENERATION, Items.REDSTONE, Potions.LONG_REGENERATION);
-        addMix(Potions.REGENERATION, Items.GLOWSTONE_DUST, Potions.STRONG_REGENERATION);
-        addMix(Potions.AWKWARD, Items.BLAZE_POWDER, Potions.STRENGTH);
-        addMix(Potions.STRENGTH, Items.REDSTONE, Potions.LONG_STRENGTH);
-        addMix(Potions.STRENGTH, Items.GLOWSTONE_DUST, Potions.STRONG_STRENGTH);
-        addMix(Potions.WATER, Items.FERMENTED_SPIDER_EYE, Potions.WEAKNESS);
-        addMix(Potions.WEAKNESS, Items.REDSTONE, Potions.LONG_WEAKNESS);
-        addMix(Potions.AWKWARD, Items.PHANTOM_MEMBRANE, Potions.SLOW_FALLING);
-        addMix(Potions.SLOW_FALLING, Items.REDSTONE, Potions.LONG_SLOW_FALLING);
-    }
-
-    private static void addContainerRecipe(Item from, Item ingredient, Item to) {
-        if (!(from instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + BuiltInRegistries.ITEM.getKey(from));
+    public boolean hasPotionMix(ItemStack reagent, ItemStack potionItem) {
+        Optional<Holder<Potion>> optional = reagent.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
+        if (optional.isEmpty()) {
+            return false;
         }
 
-        if (!(to instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + BuiltInRegistries.ITEM.getKey(to));
+        for (PotionBrewing.Mix<Potion> mix : this.potionMixes) {
+            if (mix.from.is(optional.get()) && mix.ingredient.test(potionItem)) {
+                return true;
+            }
         }
 
-        CONTAINER_MIXES.add(new PotionBrewing.Mix<>(from, Ingredient.of(ingredient), to));
+        return false;
     }
 
-    private static void addContainer(Item container) {
-        if (!(container instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + BuiltInRegistries.ITEM.getKey(container));
+    public ItemStack mix(ItemStack potion, ItemStack potionItem) {
+        if (potionItem.isEmpty()) {
+            return potionItem;
         }
 
-        ALLOWED_CONTAINERS.add(Ingredient.of(container));
-    }
-
-    private static void addMix(Potion potionEntry, Item potionIngredient, Potion potionResult) {
-        POTION_MIXES.add(new PotionBrewing.Mix<>(potionEntry, Ingredient.of(potionIngredient), potionResult));
-    }
-
-    static class Mix<T> {
-        final T from;
-        final Ingredient ingredient;
-        final T to;
-
-        public Mix(T from, Ingredient ingredient, T to) {
-            this.from = from;
-            this.ingredient = ingredient;
-            this.to = to;
+        Optional<Holder<Potion>> optional = potionItem.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
+        if (optional.isEmpty()) {
+            return potionItem;
         }
+
+        for (PotionBrewing.Mix<Item> mix : this.containerMixes) {
+            if (potionItem.is(mix.from) && mix.ingredient.test(potion)) {
+                return PotionContents.createItemStack(mix.to.value(), optional.get());
+            }
+        }
+
+        for (PotionBrewing.Mix<Potion> mix2 : this.potionMixes) {
+            if (mix2.from.is(optional.get()) && mix2.ingredient.test(potion)) {
+                return PotionContents.createItemStack(potionItem.getItem(), mix2.to);
+            }
+        }
+
+        return potionItem;
+    }
+
+    public static PotionBrewing bootstrap(FeatureFlagSet enabledFeatures) {
+        PotionBrewing.Builder builder = new PotionBrewing.Builder(enabledFeatures);
+        addVanillaMixes(builder);
+        return builder.build();
+    }
+
+    public static void addVanillaMixes(PotionBrewing.Builder builder) {
+        builder.addContainer(Items.POTION);
+        builder.addContainer(Items.SPLASH_POTION);
+        builder.addContainer(Items.LINGERING_POTION);
+        builder.addContainerRecipe(Items.POTION, Items.GUNPOWDER, Items.SPLASH_POTION);
+        builder.addContainerRecipe(Items.SPLASH_POTION, Items.DRAGON_BREATH, Items.LINGERING_POTION);
+        builder.addMix(Potions.WATER, Items.GLOWSTONE_DUST, Potions.THICK);
+        builder.addMix(Potions.WATER, Items.REDSTONE, Potions.MUNDANE);
+        builder.addMix(Potions.WATER, Items.NETHER_WART, Potions.AWKWARD);
+        builder.addStartMix(Items.BREEZE_ROD, Potions.WIND_CHARGED);
+        builder.addStartMix(Items.SLIME_BLOCK, Potions.OOZING);
+        builder.addStartMix(Items.STONE, Potions.INFESTED);
+        builder.addStartMix(Items.COBWEB, Potions.WEAVING);
+        builder.addMix(Potions.AWKWARD, Items.GOLDEN_CARROT, Potions.NIGHT_VISION);
+        builder.addMix(Potions.NIGHT_VISION, Items.REDSTONE, Potions.LONG_NIGHT_VISION);
+        builder.addMix(Potions.NIGHT_VISION, Items.FERMENTED_SPIDER_EYE, Potions.INVISIBILITY);
+        builder.addMix(Potions.LONG_NIGHT_VISION, Items.FERMENTED_SPIDER_EYE, Potions.LONG_INVISIBILITY);
+        builder.addMix(Potions.INVISIBILITY, Items.REDSTONE, Potions.LONG_INVISIBILITY);
+        builder.addStartMix(Items.MAGMA_CREAM, Potions.FIRE_RESISTANCE);
+        builder.addMix(Potions.FIRE_RESISTANCE, Items.REDSTONE, Potions.LONG_FIRE_RESISTANCE);
+        builder.addStartMix(Items.RABBIT_FOOT, Potions.LEAPING);
+        builder.addMix(Potions.LEAPING, Items.REDSTONE, Potions.LONG_LEAPING);
+        builder.addMix(Potions.LEAPING, Items.GLOWSTONE_DUST, Potions.STRONG_LEAPING);
+        builder.addMix(Potions.LEAPING, Items.FERMENTED_SPIDER_EYE, Potions.SLOWNESS);
+        builder.addMix(Potions.LONG_LEAPING, Items.FERMENTED_SPIDER_EYE, Potions.LONG_SLOWNESS);
+        builder.addMix(Potions.SLOWNESS, Items.REDSTONE, Potions.LONG_SLOWNESS);
+        builder.addMix(Potions.SLOWNESS, Items.GLOWSTONE_DUST, Potions.STRONG_SLOWNESS);
+        builder.addMix(Potions.AWKWARD, Items.TURTLE_HELMET, Potions.TURTLE_MASTER);
+        builder.addMix(Potions.TURTLE_MASTER, Items.REDSTONE, Potions.LONG_TURTLE_MASTER);
+        builder.addMix(Potions.TURTLE_MASTER, Items.GLOWSTONE_DUST, Potions.STRONG_TURTLE_MASTER);
+        builder.addMix(Potions.SWIFTNESS, Items.FERMENTED_SPIDER_EYE, Potions.SLOWNESS);
+        builder.addMix(Potions.LONG_SWIFTNESS, Items.FERMENTED_SPIDER_EYE, Potions.LONG_SLOWNESS);
+        builder.addStartMix(Items.SUGAR, Potions.SWIFTNESS);
+        builder.addMix(Potions.SWIFTNESS, Items.REDSTONE, Potions.LONG_SWIFTNESS);
+        builder.addMix(Potions.SWIFTNESS, Items.GLOWSTONE_DUST, Potions.STRONG_SWIFTNESS);
+        builder.addMix(Potions.AWKWARD, Items.PUFFERFISH, Potions.WATER_BREATHING);
+        builder.addMix(Potions.WATER_BREATHING, Items.REDSTONE, Potions.LONG_WATER_BREATHING);
+        builder.addStartMix(Items.GLISTERING_MELON_SLICE, Potions.HEALING);
+        builder.addMix(Potions.HEALING, Items.GLOWSTONE_DUST, Potions.STRONG_HEALING);
+        builder.addMix(Potions.HEALING, Items.FERMENTED_SPIDER_EYE, Potions.HARMING);
+        builder.addMix(Potions.STRONG_HEALING, Items.FERMENTED_SPIDER_EYE, Potions.STRONG_HARMING);
+        builder.addMix(Potions.HARMING, Items.GLOWSTONE_DUST, Potions.STRONG_HARMING);
+        builder.addMix(Potions.POISON, Items.FERMENTED_SPIDER_EYE, Potions.HARMING);
+        builder.addMix(Potions.LONG_POISON, Items.FERMENTED_SPIDER_EYE, Potions.HARMING);
+        builder.addMix(Potions.STRONG_POISON, Items.FERMENTED_SPIDER_EYE, Potions.STRONG_HARMING);
+        builder.addStartMix(Items.SPIDER_EYE, Potions.POISON);
+        builder.addMix(Potions.POISON, Items.REDSTONE, Potions.LONG_POISON);
+        builder.addMix(Potions.POISON, Items.GLOWSTONE_DUST, Potions.STRONG_POISON);
+        builder.addStartMix(Items.GHAST_TEAR, Potions.REGENERATION);
+        builder.addMix(Potions.REGENERATION, Items.REDSTONE, Potions.LONG_REGENERATION);
+        builder.addMix(Potions.REGENERATION, Items.GLOWSTONE_DUST, Potions.STRONG_REGENERATION);
+        builder.addStartMix(Items.BLAZE_POWDER, Potions.STRENGTH);
+        builder.addMix(Potions.STRENGTH, Items.REDSTONE, Potions.LONG_STRENGTH);
+        builder.addMix(Potions.STRENGTH, Items.GLOWSTONE_DUST, Potions.STRONG_STRENGTH);
+        builder.addMix(Potions.WATER, Items.FERMENTED_SPIDER_EYE, Potions.WEAKNESS);
+        builder.addMix(Potions.WEAKNESS, Items.REDSTONE, Potions.LONG_WEAKNESS);
+        builder.addMix(Potions.AWKWARD, Items.PHANTOM_MEMBRANE, Potions.SLOW_FALLING);
+        builder.addMix(Potions.SLOW_FALLING, Items.REDSTONE, Potions.LONG_SLOW_FALLING);
+    }
+
+    public static class Builder {
+        private final List<Ingredient> containers = new ArrayList<>();
+        private final List<PotionBrewing.Mix<Potion>> potionMixes = new ArrayList<>();
+        private final List<PotionBrewing.Mix<Item>> containerMixes = new ArrayList<>();
+        private final FeatureFlagSet enabledFeatures;
+
+        public Builder(FeatureFlagSet enabledFeatures) {
+            this.enabledFeatures = enabledFeatures;
+        }
+
+        private static void expectPotion(Item item) {
+            if (!(item instanceof PotionItem)) {
+                throw new IllegalArgumentException("Expected a potion, got: " + BuiltInRegistries.ITEM.getKey(item));
+            }
+        }
+
+        public void addContainerRecipe(Item input, Item reagent, Item result) {
+            if (input.isEnabled(this.enabledFeatures) && reagent.isEnabled(this.enabledFeatures) && result.isEnabled(this.enabledFeatures)) {
+                expectPotion(input);
+                expectPotion(result);
+                this.containerMixes.add(new PotionBrewing.Mix<>(input.builtInRegistryHolder(), Ingredient.of(reagent), result.builtInRegistryHolder()));
+            }
+        }
+
+        public void addContainer(Item container) {
+            if (container.isEnabled(this.enabledFeatures)) {
+                expectPotion(container);
+                this.containers.add(Ingredient.of(container));
+            }
+        }
+
+        public void addMix(Holder<Potion> input, Item reagent, Holder<Potion> result) {
+            if (input.value().isEnabled(this.enabledFeatures) && reagent.isEnabled(this.enabledFeatures) && result.value().isEnabled(this.enabledFeatures)) {
+                this.potionMixes.add(new PotionBrewing.Mix<>(input, Ingredient.of(reagent), result));
+            }
+        }
+
+        public void addStartMix(Item reagent, Holder<Potion> result) {
+            if (result.value().isEnabled(this.enabledFeatures)) {
+                this.addMix(Potions.WATER, reagent, Potions.MUNDANE);
+                this.addMix(Potions.AWKWARD, reagent, result);
+            }
+        }
+
+        public PotionBrewing build() {
+            return new PotionBrewing(List.copyOf(this.containers), List.copyOf(this.potionMixes), List.copyOf(this.containerMixes));
+        }
+    }
+
+    record Mix<T>(Holder<T> from, Ingredient ingredient, Holder<T> to) {
     }
 }
 

@@ -98,12 +98,14 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
                 case NONE -> 0;
                 case BURY, BEARD_THIN -> p;
                 case BEARD_BOX -> Math.max(0, Math.max(o - j, j - boundingBox.maxY()));
+                case ENCAPSULATE -> Math.max(0, Math.max(boundingBox.minY() - j, j - boundingBox.maxY()));
             };
 
             d += switch (rigid.terrainAdjustment()) {
                 case NONE -> 0.0;
-                case BURY -> getBuryContribution(m, q, n);
+                case BURY -> getBuryContribution(m, q / 2.0, n);
                 case BEARD_THIN, BEARD_BOX -> getBeardContribution(m, q, n, p) * 0.8;
+                case ENCAPSULATE -> getBuryContribution(m / 2.0, q / 2.0, n / 2.0) * 0.8;
             };
         }
 
@@ -131,8 +133,8 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
         return Double.POSITIVE_INFINITY;
     }
 
-    private static double getBuryContribution(int x, int y, int z) {
-        double d = Mth.length(x, y / 2.0, z);
+    private static double getBuryContribution(double x, double y, double z) {
+        double d = Mth.length(x, y, z);
         return Mth.clampedMap(d, 0.0, 6.0, 1.0, 0.0);
     }
 

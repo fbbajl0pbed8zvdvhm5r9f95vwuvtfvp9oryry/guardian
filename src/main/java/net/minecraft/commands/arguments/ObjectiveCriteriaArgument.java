@@ -47,7 +47,7 @@ public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria
         String string = reader.getString().substring(i, reader.getCursor());
         return ObjectiveCriteria.byName(string).orElseThrow(() -> {
             reader.setCursor(i);
-            return ERROR_INVALID_VALUE.create(string);
+            return ERROR_INVALID_VALUE.createWithContext(reader, string);
         });
     }
 

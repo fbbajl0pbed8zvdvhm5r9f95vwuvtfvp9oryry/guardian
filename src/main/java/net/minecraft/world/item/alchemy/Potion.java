@@ -1,34 +1,26 @@
 package net.minecraft.world.item.alchemy;
 
-import com.google.common.collect.ImmutableList;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 
 /**
  * Defines a type of potion in the game. These are used to associate one or more effects with items such as the bottled potion or the tipped arrows.
  */
-public class Potion {
+public class Potion implements FeatureElement {
     /**
      * The base name for the potion type.
      */
     @Nullable
     private final String name;
-    private final ImmutableList<MobEffectInstance> effects;
-    private final Holder.Reference<Potion> builtInRegistryHolder = BuiltInRegistries.POTION.createIntrusiveHolder(this);
-
-    /**
-     * Attempts to find a {@code Potion} using a name. The name will be parsed as a namespaced identifier which will be used to look up the potion in the potion registry.
-     * @return The potion that was found in the registry.
-     * 
-     * @param name The name of the potion to search for. This name will be parsed as a namespaced identifier.
-     */
-    public static Potion byName(String name) {
-        return BuiltInRegistries.POTION.get(ResourceLocation.tryParse(name));
-    }
+    private final List<MobEffectInstance> effects;
+    private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
     public Potion(MobEffectInstance... effects) {
         this(null, effects);
@@ -36,17 +28,29 @@ public class Potion {
 
     public Potion(@Nullable String name, MobEffectInstance... effects) {
         this.name = name;
-        this.effects = ImmutableList.copyOf(effects);
+        this.effects = List.of(effects);
     }
 
-    /**
-     * Gets the prefixed potion name. This is often used to create a localization key for items like the tipped arrows or bottled potion.
-     * @return The prefixed potion name.
-     * 
-     * @param prefix The prefix to add on to the base name.
-     */
-    public String getName(String prefix) {
-        return prefix + (this.name == null ? BuiltInRegistries.POTION.getKey(this).getPath() : this.name);
+    public Potion requiredFeatures(FeatureFlag... requiredFeatures) {
+        this.requiredFeatures = FeatureFlags.REGISTRY.subset(requiredFeatures);
+        return this;
+    }
+
+    @Override
+    public FeatureFlagSet requiredFeatures() {
+        return this.requiredFeatures;
+    }
+
+    public static String getName(Optional<Holder<Potion>> potion, String descriptionId) {
+        if (potion.isPresent()) {
+            String string = potion.get().value().name;
+            if (string != null) {
+                return descriptionId + string;
+            }
+        }
+
+        String string2 = potion.flatMap(Holder::unwrapKey).map(resourceKey -> resourceKey.location().getPath()).orElse("empty");
+        return descriptionId + string2;
     }
 
     /**
@@ -64,18 +68,13 @@ public class Potion {
     public boolean hasInstantEffects() {
         if (!this.effects.isEmpty()) {
             for (MobEffectInstance mobEffectInstance : this.effects) {
-                if (mobEffectInstance.getEffect().isInstantenous()) {
+                if (mobEffectInstance.getEffect().value().isInstantenous()) {
                     return true;
                 }
             }
         }
 
         return false;
-    }
-
-    @Deprecated
-    public Holder.Reference<Potion> builtInRegistryHolder() {
-        return this.builtInRegistryHolder;
     }
 }
 

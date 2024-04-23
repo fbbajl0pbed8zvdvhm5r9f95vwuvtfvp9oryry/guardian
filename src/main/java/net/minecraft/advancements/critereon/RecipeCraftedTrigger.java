@@ -10,7 +10,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 
 public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTrigger.TriggerInstance> {
@@ -27,10 +26,9 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
         implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<RecipeCraftedTrigger.TriggerInstance> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(EntityPredicate.ADVANCEMENT_CODEC, "player").forGetter(RecipeCraftedTrigger.TriggerInstance::player),
+                    EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(RecipeCraftedTrigger.TriggerInstance::player),
                     ResourceLocation.CODEC.fieldOf("recipe_id").forGetter(RecipeCraftedTrigger.TriggerInstance::recipeId),
-                    ExtraCodecs.strictOptionalField(ItemPredicate.CODEC.listOf(), "ingredients", List.of())
-                        .forGetter(RecipeCraftedTrigger.TriggerInstance::ingredients)
+                    ItemPredicate.CODEC.listOf().optionalFieldOf("ingredients", List.of()).forGetter(RecipeCraftedTrigger.TriggerInstance::ingredients)
                 )
                 .apply(instance, RecipeCraftedTrigger.TriggerInstance::new)
         );
@@ -46,6 +44,10 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
             return CriteriaTriggers.RECIPE_CRAFTED.createCriterion(new RecipeCraftedTrigger.TriggerInstance(Optional.empty(), recipeId, List.of()));
         }
 
+        public static Criterion<RecipeCraftedTrigger.TriggerInstance> crafterCraftedItem(ResourceLocation recipeId) {
+            return CriteriaTriggers.CRAFTER_RECIPE_CRAFTED.createCriterion(new RecipeCraftedTrigger.TriggerInstance(Optional.empty(), recipeId, List.of()));
+        }
+
         boolean matches(ResourceLocation recipeId, List<ItemStack> items) {
             if (!recipeId.equals(this.recipeId)) {
                 return false;
@@ -58,7 +60,7 @@ public class RecipeCraftedTrigger extends SimpleCriterionTrigger<RecipeCraftedTr
                 Iterator<ItemStack> iterator = list.iterator();
 
                 while (iterator.hasNext()) {
-                    if (itemPredicate.matches(iterator.next())) {
+                    if (itemPredicate.test(iterator.next())) {
                         iterator.remove();
                         bl = true;
                         break;

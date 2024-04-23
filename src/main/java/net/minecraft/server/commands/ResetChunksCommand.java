@@ -21,9 +21,10 @@ import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.status.WorldGenContext;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -92,6 +93,9 @@ public class ResetChunksCommand {
         )) {
             long q = System.currentTimeMillis();
             CompletableFuture<Unit> completableFuture = CompletableFuture.supplyAsync(() -> Unit.INSTANCE, processorMailbox::tell);
+            WorldGenContext worldGenContext = new WorldGenContext(
+                serverLevel, serverChunkCache.getGenerator(), serverLevel.getStructureManager(), serverChunkCache.getLightEngine()
+            );
 
             for (int r = chunkPos.z - range; r <= chunkPos.z + range; r++) {
                 for (int s = chunkPos.x - range; s <= chunkPos.x + range; s++) {
@@ -117,27 +121,15 @@ public class ResetChunksCommand {
                             }
                         }
 
-                        completableFuture = completableFuture.thenComposeAsync(
-                            unit -> chunkStatus.generate(
-                                    processorMailbox::tell,
-                                    serverLevel,
-                                    serverChunkCache.getGenerator(),
-                                    serverLevel.getStructureManager(),
-                                    serverChunkCache.getLightEngine(),
-                                    chunk -> {
-                                        throw new UnsupportedOperationException("Not creating full chunks here");
-                                    },
-                                    list
-                                )
-                                .thenApply(generateResult -> {
-                                    if (chunkStatus == ChunkStatus.NOISE) {
-                                        generateResult.left().ifPresent(chunk -> Heightmap.primeHeightmaps(chunk, ChunkStatus.POST_FEATURES));
-                                    }
+                        completableFuture = completableFuture.thenComposeAsync(unit -> chunkStatus.generate(worldGenContext, processorMailbox::tell, chunk -> {
+                            throw new UnsupportedOperationException("Not creating full chunks here");
+                        }, list).thenApply(chunkAccessx -> {
+                            if (chunkStatus == ChunkStatus.NOISE) {
+                                Heightmap.primeHeightmaps(chunkAccessx, ChunkStatus.POST_FEATURES);
+                            }
 
-                                    return Unit.INSTANCE;
-                                }),
-                            processorMailbox::tell
-                        );
+                            return Unit.INSTANCE;
+                        }), processorMailbox::tell);
                     }
                 }
             }

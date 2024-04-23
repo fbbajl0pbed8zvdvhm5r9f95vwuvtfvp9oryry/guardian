@@ -110,7 +110,7 @@ public class PatrolSpawner implements CustomSpawner {
             }
 
             patrollingMonster.setPos(pos.getX(), pos.getY(), pos.getZ());
-            patrollingMonster.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.PATROL, null, null);
+            patrollingMonster.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.PATROL, null);
             level.addFreshEntityWithPassengers(patrollingMonster);
             return true;
         } else {

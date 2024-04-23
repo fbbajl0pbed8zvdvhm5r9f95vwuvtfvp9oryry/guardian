@@ -18,9 +18,9 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +28,8 @@ import net.minecraft.world.level.ItemLike;
 
 public final class Ingredient implements Predicate<ItemStack> {
     public static final Ingredient EMPTY = new Ingredient(Stream.empty());
+    public static final StreamCodec<RegistryFriendlyByteBuf, Ingredient> CONTENTS_STREAM_CODEC = ItemStack.LIST_STREAM_CODEC
+        .map(list -> fromValues(list.stream().map(Ingredient.ItemValue::new)), ingredient -> Arrays.asList(ingredient.getItems()));
     private final Ingredient.Value[] values;
     @Nullable
     private ItemStack[] itemStacks;
@@ -85,10 +87,6 @@ public final class Ingredient implements Predicate<ItemStack> {
         return this.stackingIds;
     }
 
-    public void toNetwork(FriendlyByteBuf buffer) {
-        buffer.writeCollection(Arrays.asList(this.getItems()), FriendlyByteBuf::writeItem);
-    }
-
     public boolean isEmpty() {
         return this.values.length == 0;
     }
@@ -116,15 +114,11 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient of(Stream<ItemStack> stacks) {
-        return fromValues(stacks.filter(stack -> !stack.isEmpty()).map(Ingredient.ItemValue::new));
+        return fromValues(stacks.filter(itemStack -> !itemStack.isEmpty()).map(Ingredient.ItemValue::new));
     }
 
     public static Ingredient of(TagKey<Item> tag) {
         return fromValues(Stream.of(new Ingredient.TagValue(tag)));
-    }
-
-    public static Ingredient fromNetwork(FriendlyByteBuf buffer) {
-        return fromValues(buffer.<ItemStack>readList(FriendlyByteBuf::readItem).stream().map(Ingredient.ItemValue::new));
     }
 
     private static Codec<Ingredient> codec(boolean allowEmpty) {
@@ -135,7 +129,7 @@ public final class Ingredient implements Predicate<ItemStack> {
                     : DataResult.success(list.toArray(new Ingredient.Value[0])),
                 List::of
             );
-        return ExtraCodecs.either(codec, Ingredient.Value.CODEC)
+        return Codec.either(codec, Ingredient.Value.CODEC)
             .flatComapMap(
                 either -> either.map(Ingredient::new, value -> new Ingredient(new Ingredient.Value[]{value})),
                 ingredient -> {
@@ -152,7 +146,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
     record ItemValue(ItemStack item) implements Ingredient.Value {
         static final Codec<Ingredient.ItemValue> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(ItemStack.SINGLE_ITEM_CODEC.fieldOf("item").forGetter(itemValue -> itemValue.item))
+            instance -> instance.group(ItemStack.SIMPLE_ITEM_CODEC.fieldOf("item").forGetter(itemValue -> itemValue.item))
                 .apply(instance, Ingredient.ItemValue::new)
         );
 
@@ -193,7 +187,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     interface Value {
-        Codec<Ingredient.Value> CODEC = ExtraCodecs.xor(Ingredient.ItemValue.CODEC, Ingredient.TagValue.CODEC)
+        Codec<Ingredient.Value> CODEC = Codec.xor(Ingredient.ItemValue.CODEC, Ingredient.TagValue.CODEC)
             .xmap(either -> either.map(itemValue -> itemValue, tagValue -> tagValue), value -> {
                 if (value instanceof Ingredient.TagValue tagValue) {
                     return Either.right(tagValue);

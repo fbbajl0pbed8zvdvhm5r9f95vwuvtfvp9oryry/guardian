@@ -7,8 +7,10 @@ import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 
 /**
  * A Style for {@link Component}.
@@ -598,20 +600,21 @@ public class Style {
     public static class Serializer {
         public static final MapCodec<Style> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(TextColor.CODEC, "color").forGetter(serializer -> Optional.ofNullable(serializer.color)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "bold").forGetter(serializer -> Optional.ofNullable(serializer.bold)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "italic").forGetter(serializer -> Optional.ofNullable(serializer.italic)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "underlined").forGetter(serializer -> Optional.ofNullable(serializer.underlined)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "strikethrough").forGetter(serializer -> Optional.ofNullable(serializer.strikethrough)),
-                    ExtraCodecs.strictOptionalField(Codec.BOOL, "obfuscated").forGetter(serializer -> Optional.ofNullable(serializer.obfuscated)),
-                    ExtraCodecs.strictOptionalField(ClickEvent.CODEC, "clickEvent").forGetter(serializer -> Optional.ofNullable(serializer.clickEvent)),
-                    ExtraCodecs.strictOptionalField(HoverEvent.CODEC, "hoverEvent").forGetter(serializer -> Optional.ofNullable(serializer.hoverEvent)),
-                    ExtraCodecs.strictOptionalField(Codec.STRING, "insertion").forGetter(serializer -> Optional.ofNullable(serializer.insertion)),
-                    ExtraCodecs.strictOptionalField(ResourceLocation.CODEC, "font").forGetter(serializer -> Optional.ofNullable(serializer.font))
+                    TextColor.CODEC.optionalFieldOf("color").forGetter(serializer -> Optional.ofNullable(serializer.color)),
+                    Codec.BOOL.optionalFieldOf("bold").forGetter(serializer -> Optional.ofNullable(serializer.bold)),
+                    Codec.BOOL.optionalFieldOf("italic").forGetter(serializer -> Optional.ofNullable(serializer.italic)),
+                    Codec.BOOL.optionalFieldOf("underlined").forGetter(serializer -> Optional.ofNullable(serializer.underlined)),
+                    Codec.BOOL.optionalFieldOf("strikethrough").forGetter(serializer -> Optional.ofNullable(serializer.strikethrough)),
+                    Codec.BOOL.optionalFieldOf("obfuscated").forGetter(serializer -> Optional.ofNullable(serializer.obfuscated)),
+                    ClickEvent.CODEC.optionalFieldOf("clickEvent").forGetter(serializer -> Optional.ofNullable(serializer.clickEvent)),
+                    HoverEvent.CODEC.optionalFieldOf("hoverEvent").forGetter(serializer -> Optional.ofNullable(serializer.hoverEvent)),
+                    Codec.STRING.optionalFieldOf("insertion").forGetter(serializer -> Optional.ofNullable(serializer.insertion)),
+                    ResourceLocation.CODEC.optionalFieldOf("font").forGetter(serializer -> Optional.ofNullable(serializer.font))
                 )
                 .apply(instance, Style::create)
         );
         public static final Codec<Style> CODEC = MAP_CODEC.codec();
+        public static final StreamCodec<RegistryFriendlyByteBuf, Style> TRUSTED_STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistriesTrusted(CODEC);
     }
 }
 

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
@@ -17,8 +18,8 @@ public class GameEventDispatcher {
         this.level = level;
     }
 
-    public void post(GameEvent event, Vec3 pos, GameEvent.Context context) {
-        int i = event.getNotificationRadius();
+    public void post(Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context) {
+        int i = gameEvent.value().notificationRadius();
         BlockPos blockPos = BlockPos.containing(pos);
         int j = SectionPos.blockToSectionCoord(blockPos.getX() - i);
         int k = SectionPos.blockToSectionCoord(blockPos.getY() - i);
@@ -29,9 +30,9 @@ public class GameEventDispatcher {
         List<GameEvent.ListenerInfo> list = new ArrayList<>();
         GameEventListenerRegistry.ListenerVisitor listenerVisitor = (gameEventListener, vec32) -> {
             if (gameEventListener.getDeliveryMode() == GameEventListener.DeliveryMode.BY_DISTANCE) {
-                list.add(new GameEvent.ListenerInfo(event, pos, context, gameEventListener, vec32));
+                list.add(new GameEvent.ListenerInfo(gameEvent, pos, context, gameEventListener, vec32));
             } else {
-                gameEventListener.handleGameEvent(this.level, event, context, pos);
+                gameEventListener.handleGameEvent(this.level, gameEvent, context, pos);
             }
         };
         boolean bl = false;
@@ -41,7 +42,7 @@ public class GameEventDispatcher {
                 ChunkAccess chunkAccess = this.level.getChunkSource().getChunkNow(p, q);
                 if (chunkAccess != null) {
                     for (int r = k; r <= n; r++) {
-                        bl |= chunkAccess.getListenerRegistry(r).visitInRangeListeners(event, pos, context, listenerVisitor);
+                        bl |= chunkAccess.getListenerRegistry(r).visitInRangeListeners(gameEvent, pos, context, listenerVisitor);
                     }
                 }
             }
@@ -52,7 +53,7 @@ public class GameEventDispatcher {
         }
 
         if (bl) {
-            DebugPackets.sendGameEventInfo(this.level, event, pos);
+            DebugPackets.sendGameEventInfo(this.level, gameEvent, pos);
         }
     }
 

@@ -2,9 +2,11 @@ package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +19,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that sets the stack's name by copying it from somewhere else, such as the killing player.
  */
 public class CopyNameFunction extends LootItemConditionalFunction {
-    public static final Codec<CopyNameFunction> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<CopyNameFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(CopyNameFunction.NameSource.CODEC.fieldOf("source").forGetter(copyNameFunction -> copyNameFunction.source))
             .apply(instance, CopyNameFunction::new)
@@ -30,7 +32,7 @@ public class CopyNameFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<CopyNameFunction> getType() {
         return LootItemFunctions.COPY_NAME;
     }
 
@@ -47,8 +49,8 @@ public class CopyNameFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        if (context.getParamOrNull(this.source.param) instanceof Nameable nameable && nameable.hasCustomName()) {
-            stack.setHoverName(nameable.getDisplayName());
+        if (context.getParamOrNull(this.source.param) instanceof Nameable nameable) {
+            stack.set(DataComponents.CUSTOM_NAME, nameable.getCustomName());
         }
 
         return stack;
@@ -68,7 +70,7 @@ public class CopyNameFunction extends LootItemConditionalFunction {
         private final String name;
         final LootContextParam<?> param;
 
-        NameSource(String name, LootContextParam<?> param) {
+        NameSource(final String name, final LootContextParam<?> param) {
             this.name = name;
             this.param = param;
         }

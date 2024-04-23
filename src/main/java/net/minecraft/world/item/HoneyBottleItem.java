@@ -38,7 +38,7 @@ public class HoneyBottleItem extends Item {
             return new ItemStack(Items.GLASS_BOTTLE);
         }
 
-        if (entityLiving instanceof Player player && !player.getAbilities().instabuild) {
+        if (entityLiving instanceof Player player && !player.hasInfiniteMaterials()) {
             ItemStack itemStack = new ItemStack(Items.GLASS_BOTTLE);
             if (!player.getInventory().add(itemStack)) {
                 player.drop(itemStack, false);

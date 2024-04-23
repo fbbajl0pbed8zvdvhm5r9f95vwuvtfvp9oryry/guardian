@@ -31,6 +31,7 @@ import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.LootTableTrigger;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.PlayerHurtEntityTrigger;
+import net.minecraft.advancements.critereon.PlayerInteractTrigger;
 import net.minecraft.advancements.critereon.PlayerPredicate;
 import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.advancements.critereon.RecipeCraftedTrigger;
@@ -44,8 +45,11 @@ import net.minecraft.advancements.critereon.TradeTrigger;
 import net.minecraft.advancements.critereon.UsedTotemTrigger;
 import net.minecraft.advancements.critereon.UsingItemTrigger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.advancements.AdvancementSubProvider;
 import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
 import net.minecraft.network.chat.Component;
@@ -65,7 +69,9 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
+import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.predicates.AllOfCondition;
 import net.minecraft.world.level.storage.loot.predicates.AnyOfCondition;
@@ -165,7 +171,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion("slept_in_bed", PlayerTrigger.TriggerInstance.sleptInBed())
             .save(writer, "adventure/sleep_in_bed");
-        createAdventuringTime(writer, advancementHolder2, MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD);
+        createAdventuringTime(registries, writer, advancementHolder2, MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD);
         AdvancementHolder advancementHolder3 = Advancement.Builder.advancement()
             .parent(advancementHolder)
             .display(
@@ -376,10 +382,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .rewards(AdvancementRewards.Builder.experience(85))
             .addCriterion("arbalistic", KilledByCrossbowTrigger.TriggerInstance.crossbowKilled(MinMaxBounds.Ints.exactly(5)))
             .save(writer, "adventure/arbalistic");
+        HolderLookup.RegistryLookup<BannerPattern> registryLookup = registries.lookupOrThrow(Registries.BANNER_PATTERN);
         AdvancementHolder advancementHolder8 = Advancement.Builder.advancement()
             .parent(advancementHolder)
             .display(
-                Raid.getLeaderBannerInstance(),
+                Raid.getLeaderBannerInstance(registryLookup),
                 Component.translatable("advancements.adventure.voluntary_exile.title"),
                 Component.translatable("advancements.adventure.voluntary_exile.description"),
                 null,
@@ -391,14 +398,14 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "voluntary_exile",
                 KilledTrigger.TriggerInstance.playerKilledEntity(
-                    EntityPredicate.Builder.entity().of(EntityTypeTags.RAIDERS).equipment(EntityEquipmentPredicate.CAPTAIN)
+                    EntityPredicate.Builder.entity().of(EntityTypeTags.RAIDERS).equipment(EntityEquipmentPredicate.captainPredicate(registryLookup))
                 )
             )
             .save(writer, "adventure/voluntary_exile");
         Advancement.Builder.advancement()
             .parent(advancementHolder8)
             .display(
-                Raid.getLeaderBannerInstance(),
+                Raid.getLeaderBannerInstance(registryLookup),
                 Component.translatable("advancements.adventure.hero_of_the_village.title"),
                 Component.translatable("advancements.adventure.hero_of_the_village.description"),
                 null,
@@ -523,7 +530,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "play_jukebox_in_meadows",
                 ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
-                    LocationPredicate.Builder.location().setBiome(Biomes.MEADOW).setBlock(BlockPredicate.Builder.block().of(Blocks.JUKEBOX)),
+                    LocationPredicate.Builder.location()
+                        .setBiomes(HolderSet.direct(registries.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.MEADOW)))
+                        .setBlock(BlockPredicate.Builder.block().of(Blocks.JUKEBOX)),
                     ItemPredicate.Builder.item().of(ItemTags.MUSIC_DISCS)
                 )
             )
@@ -608,7 +617,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .parent(advancementHolder11)
             .display(
                 DecoratedPotBlockEntity.createDecoratedPotItem(
-                    new DecoratedPotBlockEntity.Decorations(Items.BRICK, Items.HEART_POTTERY_SHERD, Items.BRICK, Items.EXPLORER_POTTERY_SHERD)
+                    new PotDecorations(Optional.empty(), Optional.of(Items.HEART_POTTERY_SHERD), Optional.empty(), Optional.of(Items.EXPLORER_POTTERY_SHERD))
                 ),
                 Component.translatable("advancements.adventure.craft_decorated_pot_using_only_sherds.title"),
                 Component.translatable("advancements.adventure.craft_decorated_pot_using_only_sherds.description"),
@@ -674,6 +683,25 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion("chiseled_bookshelf", placedBlockReadByComparator(Blocks.CHISELED_BOOKSHELF))
             .addCriterion("comparator", placedComparatorReadingBlock(Blocks.CHISELED_BOOKSHELF))
             .save(writer, "adventure/read_power_of_chiseled_bookshelf");
+        Advancement.Builder.advancement()
+            .parent(advancementHolder)
+            .display(
+                Items.ARMADILLO_SCUTE,
+                Component.translatable("advancements.adventure.brush_armadillo.title"),
+                Component.translatable("advancements.adventure.brush_armadillo.description"),
+                null,
+                AdvancementType.TASK,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "brush_armadillo",
+                PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
+                    ItemPredicate.Builder.item().of(Items.BRUSH), Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(EntityType.ARMADILLO)))
+                )
+            )
+            .save(writer, "adventure/brush_armadillo");
     }
 
     public static AdvancementHolder createMonsterHunterAdvancement(
@@ -785,10 +813,10 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
     }
 
     protected static void createAdventuringTime(
-        Consumer<AdvancementHolder> consumer, AdvancementHolder advancement, MultiNoiseBiomeSourceParameterList.Preset preset
+        HolderLookup.Provider levelRegistry, Consumer<AdvancementHolder> writer, AdvancementHolder parent, MultiNoiseBiomeSourceParameterList.Preset preset
     ) {
-        addBiomes(Advancement.Builder.advancement(), preset.usedBiomes().toList())
-            .parent(advancement)
+        addBiomes(Advancement.Builder.advancement(), levelRegistry, preset.usedBiomes().toList())
+            .parent(parent)
             .display(
                 Items.DIAMOND_BOOTS,
                 Component.translatable("advancements.adventure.adventuring_time.title"),
@@ -800,7 +828,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .rewards(AdvancementRewards.Builder.experience(500))
-            .save(consumer, "adventure/adventuring_time");
+            .save(writer, "adventure/adventuring_time");
     }
 
     private static Advancement.Builder addMobsToKill(Advancement.Builder builder, List<EntityType<?>> mobs) {
@@ -813,9 +841,14 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         return builder;
     }
 
-    protected static Advancement.Builder addBiomes(Advancement.Builder builder, List<ResourceKey<Biome>> biomes) {
+    protected static Advancement.Builder addBiomes(Advancement.Builder builder, HolderLookup.Provider levelRegistry, List<ResourceKey<Biome>> biomes) {
+        HolderGetter<Biome> holderGetter = levelRegistry.lookupOrThrow(Registries.BIOME);
+
         for (ResourceKey<Biome> resourceKey : biomes) {
-            builder.addCriterion(resourceKey.location().toString(), PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(resourceKey)));
+            builder.addCriterion(
+                resourceKey.location().toString(),
+                PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(holderGetter.getOrThrow(resourceKey)))
+            );
         }
 
         return builder;

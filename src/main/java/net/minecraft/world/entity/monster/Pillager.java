@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -15,13 +13,11 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -37,15 +33,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -55,7 +48,6 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     private static final EntityDataAccessor<Boolean> IS_CHARGING_CROSSBOW = SynchedEntityData.defineId(Pillager.class, EntityDataSerializers.BOOLEAN);
     private static final int INVENTORY_SIZE = 5;
     private static final int SLOT_OFFSET = 300;
-    private static final float CROSSBOW_POWER = 1.6F;
     private final SimpleContainer inventory = new SimpleContainer(5);
 
     public Pillager(EntityType<? extends Pillager> entityType, Level level) {
@@ -86,9 +78,9 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(IS_CHARGING_CROSSBOW, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(IS_CHARGING_CROSSBOW, false);
     }
 
     @Override
@@ -113,7 +105,7 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        this.writeInventoryToTag(compound);
+        this.writeInventoryToTag(compound, this.registryAccess());
     }
 
     @Override
@@ -133,7 +125,7 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.readInventoryFromTag(compound);
+        this.readInventoryFromTag(compound, this.registryAccess());
         this.setCanPickUpLoot(true);
     }
 
@@ -153,12 +145,12 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
         this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
@@ -172,25 +164,9 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
         if (random.nextInt(300) == 0) {
             ItemStack itemStack = this.getMainHandItem();
             if (itemStack.is(Items.CROSSBOW)) {
-                Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
-                map.putIfAbsent(Enchantments.PIERCING, 1);
-                EnchantmentHelper.setEnchantments(map, itemStack);
+                itemStack.enchant(Enchantments.PIERCING, 1);
                 this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
             }
-        }
-    }
-
-    /**
-     * Returns whether this Entity is on the same team as the given Entity.
-     */
-    @Override
-    public boolean isAlliedTo(Entity entity) {
-        if (super.isAlliedTo(entity)) {
-            return true;
-        } else {
-            return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() == MobType.ILLAGER
-                ? this.getTeam() == null && entity.getTeam() == null
-                : false;
         }
     }
 
@@ -215,11 +191,6 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     @Override
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
         this.performCrossbowAttack(this, 1.6F);
-    }
-
-    @Override
-    public void shootCrossbowProjectile(LivingEntity target, ItemStack crossbowStack, Projectile projectile, float projectileAngle) {
-        this.shootCrossbowProjectile(this, target, projectile, projectileAngle, 1.6F);
     }
 
     @Override
@@ -262,15 +233,13 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
         boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
         if (bl) {
             ItemStack itemStack = new ItemStack(Items.CROSSBOW);
-            Map<Enchantment, Integer> map = Maps.newHashMap();
             if (wave > raid.getNumGroups(Difficulty.NORMAL)) {
-                map.put(Enchantments.QUICK_CHARGE, 2);
+                itemStack.enchant(Enchantments.QUICK_CHARGE, 2);
             } else if (wave > raid.getNumGroups(Difficulty.EASY)) {
-                map.put(Enchantments.QUICK_CHARGE, 1);
+                itemStack.enchant(Enchantments.QUICK_CHARGE, 1);
             }
 
-            map.put(Enchantments.MULTISHOT, 1);
-            EnchantmentHelper.setEnchantments(map, itemStack);
+            itemStack.enchant(Enchantments.MULTISHOT, 1);
             this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
         }
     }

@@ -1,26 +1,38 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.function.Function;
-import javax.annotation.Nullable;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundBlockEntityDataPacket> STREAM_CODEC = StreamCodec.composite(
+        BlockPos.STREAM_CODEC,
+        ClientboundBlockEntityDataPacket::getPos,
+        ByteBufCodecs.registry(Registries.BLOCK_ENTITY_TYPE),
+        ClientboundBlockEntityDataPacket::getType,
+        ByteBufCodecs.TRUSTED_COMPOUND_TAG,
+        ClientboundBlockEntityDataPacket::getTag,
+        ClientboundBlockEntityDataPacket::new
+    );
     private final BlockPos pos;
     /**
      * Used only for vanilla block entities
      */
     private final BlockEntityType<?> type;
-    @Nullable
     private final CompoundTag tag;
 
-    public static ClientboundBlockEntityDataPacket create(BlockEntity blockEntity, Function<BlockEntity, CompoundTag> tagGetter) {
-        return new ClientboundBlockEntityDataPacket(blockEntity.getBlockPos(), blockEntity.getType(), tagGetter.apply(blockEntity));
+    public static ClientboundBlockEntityDataPacket create(BlockEntity blockEntity, BiFunction<BlockEntity, RegistryAccess, CompoundTag> dataGetter) {
+        RegistryAccess registryAccess = blockEntity.getLevel().registryAccess();
+        return new ClientboundBlockEntityDataPacket(blockEntity.getBlockPos(), blockEntity.getType(), dataGetter.apply(blockEntity, registryAccess));
     }
 
     public static ClientboundBlockEntityDataPacket create(BlockEntity blockEntity) {
@@ -30,23 +42,12 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
     private ClientboundBlockEntityDataPacket(BlockPos pos, BlockEntityType<?> type, CompoundTag tag) {
         this.pos = pos;
         this.type = type;
-        this.tag = tag.isEmpty() ? null : tag;
+        this.tag = tag;
     }
 
-    public ClientboundBlockEntityDataPacket(FriendlyByteBuf buffer) {
-        this.pos = buffer.readBlockPos();
-        this.type = buffer.readById(BuiltInRegistries.BLOCK_ENTITY_TYPE);
-        this.tag = buffer.readNbt();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeBlockPos(this.pos);
-        buffer.writeId(BuiltInRegistries.BLOCK_ENTITY_TYPE, this.type);
-        buffer.writeNbt(this.tag);
+    public PacketType<ClientboundBlockEntityDataPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_BLOCK_ENTITY_DATA;
     }
 
     /**
@@ -64,7 +65,6 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
         return this.type;
     }
 
-    @Nullable
     public CompoundTag getTag() {
         return this.tag;
     }

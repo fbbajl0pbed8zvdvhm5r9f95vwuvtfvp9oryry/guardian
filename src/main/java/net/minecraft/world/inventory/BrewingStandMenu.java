@@ -1,6 +1,9 @@
 package net.minecraft.world.inventory;
 
+import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -10,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 
 public class BrewingStandMenu extends AbstractContainerMenu {
     private static final int BOTTLE_SLOT_START = 0;
@@ -37,10 +40,11 @@ public class BrewingStandMenu extends AbstractContainerMenu {
         checkContainerDataCount(brewingStandData, 2);
         this.brewingStand = brewingStandContainer;
         this.brewingStandData = brewingStandData;
+        PotionBrewing potionBrewing = playerInventory.player.level().potionBrewing();
         this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 0, 56, 51));
         this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 1, 79, 58));
         this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 2, 102, 51));
-        this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(brewingStandContainer, 3, 79, 17));
+        this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(potionBrewing, brewingStandContainer, 3, 79, 17));
         this.addSlot(new BrewingStandMenu.FuelSlot(brewingStandContainer, 4, 17, 17));
         this.addDataSlots(brewingStandData);
 
@@ -83,7 +87,7 @@ public class BrewingStandMenu extends AbstractContainerMenu {
                     if (!this.moveItemStackTo(itemStack2, 3, 4, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (BrewingStandMenu.PotionSlot.mayPlaceItem(itemStack) && itemStack.getCount() == 1) {
+                } else if (BrewingStandMenu.PotionSlot.mayPlaceItem(itemStack)) {
                     if (!this.moveItemStackTo(itemStack2, 0, 3, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -149,19 +153,14 @@ public class BrewingStandMenu extends AbstractContainerMenu {
         public static boolean mayPlaceItem(ItemStack itemStack) {
             return itemStack.is(Items.BLAZE_POWDER);
         }
-
-        /**
-         * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
-         */
-        @Override
-        public int getMaxStackSize() {
-            return 64;
-        }
     }
 
     static class IngredientsSlot extends Slot {
-        public IngredientsSlot(Container container, int slot, int x, int y) {
+        private final PotionBrewing potionBrewing;
+
+        public IngredientsSlot(PotionBrewing potionBrewing, Container container, int slot, int x, int y) {
             super(container, slot, x, y);
+            this.potionBrewing = potionBrewing;
         }
 
         /**
@@ -169,15 +168,7 @@ public class BrewingStandMenu extends AbstractContainerMenu {
          */
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return PotionBrewing.isIngredient(stack);
-        }
-
-        /**
-         * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
-         */
-        @Override
-        public int getMaxStackSize() {
-            return 64;
+            return this.potionBrewing.isIngredient(stack);
         }
     }
 
@@ -204,9 +195,9 @@ public class BrewingStandMenu extends AbstractContainerMenu {
 
         @Override
         public void onTake(Player player, ItemStack stack) {
-            Potion potion = PotionUtils.getPotion(stack);
-            if (player instanceof ServerPlayer) {
-                CriteriaTriggers.BREWED_POTION.trigger((ServerPlayer)player, potion.builtInRegistryHolder());
+            Optional<Holder<Potion>> optional = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).potion();
+            if (optional.isPresent() && player instanceof ServerPlayer serverPlayer) {
+                CriteriaTriggers.BREWED_POTION.trigger(serverPlayer, optional.get());
             }
 
             super.onTake(player, stack);

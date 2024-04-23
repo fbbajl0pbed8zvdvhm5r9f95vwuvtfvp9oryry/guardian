@@ -1,8 +1,8 @@
 package net.minecraft.world.item;
 
-import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Interner;
+import com.google.common.collect.Interners;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Multimap;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Map;
@@ -13,23 +13,23 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureElement;
@@ -40,12 +40,16 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -53,22 +57,17 @@ import org.slf4j.Logger;
 public class Item implements FeatureElement, ItemLike {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
-    protected static final UUID BASE_ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
-    protected static final UUID BASE_ATTACK_SPEED_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
-    public static final int MAX_STACK_SIZE = 64;
-    public static final int EAT_DURATION = 32;
+    public static final UUID BASE_ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+    public static final UUID BASE_ATTACK_SPEED_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+    public static final int DEFAULT_MAX_STACK_SIZE = 64;
+    public static final int ABSOLUTE_MAX_STACK_SIZE = 99;
     public static final int MAX_BAR_WIDTH = 13;
     private final Holder.Reference<Item> builtInRegistryHolder = BuiltInRegistries.ITEM.createIntrusiveHolder(this);
-    private final Rarity rarity;
-    private final int maxStackSize;
-    private final int maxDamage;
-    private final boolean isFireResistant;
+    private final DataComponentMap components;
     @Nullable
     private final Item craftingRemainingItem;
     @Nullable
     private String descriptionId;
-    @Nullable
-    private final FoodProperties foodProperties;
     private final FeatureFlagSet requiredFeatures;
 
     public static int getId(Item item) {
@@ -85,12 +84,8 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     public Item(Item.Properties properties) {
-        this.rarity = properties.rarity;
+        this.components = properties.buildAndValidateComponents();
         this.craftingRemainingItem = properties.craftingRemainingItem;
-        this.maxDamage = properties.maxDamage;
-        this.maxStackSize = properties.maxStackSize;
-        this.foodProperties = properties.foodProperties;
-        this.isFireResistant = properties.isFireResistant;
         this.requiredFeatures = properties.requiredFeatures;
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             String string = this.getClass().getSimpleName();
@@ -105,6 +100,14 @@ public class Item implements FeatureElement, ItemLike {
         return this.builtInRegistryHolder;
     }
 
+    public DataComponentMap components() {
+        return this.components;
+    }
+
+    public int getDefaultMaxStackSize() {
+        return this.components.getOrDefault(DataComponents.MAX_STACK_SIZE, 1);
+    }
+
     /**
      * Called as the item is being used by an entity.
      */
@@ -114,7 +117,7 @@ public class Item implements FeatureElement, ItemLike {
     public void onDestroyed(ItemEntity itemEntity) {
     }
 
-    public void verifyTagAfterLoad(CompoundTag tag) {
+    public void verifyComponentsAfterLoad(ItemStack stack) {
     }
 
     public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
@@ -134,16 +137,18 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        return 1.0F;
+        Tool tool = stack.get(DataComponents.TOOL);
+        return tool != null ? tool.getMiningSpeed(state) : 1.0F;
     }
 
     /**
      * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn(net.minecraft.world.item.context.UseOnContext)}.
      */
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
-        if (this.isEdible()) {
-            ItemStack itemStack = player.getItemInHand(usedHand);
-            if (player.canEat(this.getFoodProperties().canAlwaysEat())) {
+        ItemStack itemStack = player.getItemInHand(usedHand);
+        FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
+        if (foodProperties != null) {
+            if (player.canEat(foodProperties.canAlwaysEat())) {
                 player.startUsingItem(usedHand);
                 return InteractionResultHolder.consume(itemStack);
             } else {
@@ -158,25 +163,7 @@ public class Item implements FeatureElement, ItemLike {
      * Called when the player finishes using this Item (E.g. finishes eating.). Not called when the player stops using the Item before the action is complete.
      */
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        return this.isEdible() ? livingEntity.eat(level, stack) : stack;
-    }
-
-    /**
-     * Returns the maximum size of the stack for a specific item.
-     */
-    public final int getMaxStackSize() {
-        return this.maxStackSize;
-    }
-
-    /**
-     * Returns the maximum damage an item can take.
-     */
-    public final int getMaxDamage() {
-        return this.maxDamage;
-    }
-
-    public boolean canBeDepleted() {
-        return this.maxDamage > 0;
+        return stack.has(DataComponents.FOOD) ? livingEntity.eat(level, stack) : stack;
     }
 
     public boolean isBarVisible(ItemStack stack) {
@@ -184,11 +171,12 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F - stack.getDamageValue() * 13.0F / this.maxDamage);
+        return Mth.clamp(Math.round(13.0F - stack.getDamageValue() * 13.0F / stack.getMaxDamage()), 0, 13);
     }
 
     public int getBarColor(ItemStack stack) {
-        float f = Math.max(0.0F, ((float)this.maxDamage - stack.getDamageValue()) / this.maxDamage);
+        int i = stack.getMaxDamage();
+        float f = Math.max(0.0F, ((float)i - stack.getDamageValue()) / i);
         return Mth.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
     }
 
@@ -198,6 +186,10 @@ public class Item implements FeatureElement, ItemLike {
 
     public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
         return false;
+    }
+
+    public float getAttackDamageBonus(Player player, float baseAttackDamage) {
+        return 0.0F;
     }
 
     /**
@@ -211,14 +203,21 @@ public class Item implements FeatureElement, ItemLike {
      * Called when a {@link net.minecraft.world.level.block.Block} is destroyed using this Item. Return {@code true} to trigger the "Use Item" statistic.
      */
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miningEntity) {
-        return false;
+        Tool tool = stack.get(DataComponents.TOOL);
+        if (tool == null) {
+            return false;
+        }
+
+        if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0.0F && tool.damagePerBlock() > 0) {
+            stack.hurtAndBreak(tool.damagePerBlock(), miningEntity, EquipmentSlot.MAINHAND);
+        }
+
+        return true;
     }
 
-    /**
-     * Check whether this Item can harvest the given Block
-     */
-    public boolean isCorrectToolForDrops(BlockState block) {
-        return false;
+    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+        Tool tool = stack.get(DataComponents.TOOL);
+        return tool != null && tool.isCorrectForDrops(state);
     }
 
     /**
@@ -257,13 +256,6 @@ public class Item implements FeatureElement, ItemLike {
      */
     public String getDescriptionId(ItemStack stack) {
         return this.getDescriptionId();
-    }
-
-    /**
-     * If this function returns true (or the item is damageable), the ItemStack's NBT tag will be sent to the client.
-     */
-    public boolean shouldOverrideMultiplayerNbt() {
-        return true;
     }
 
     @Nullable
@@ -305,18 +297,15 @@ public class Item implements FeatureElement, ItemLike {
      * Returns the action that specifies what animation to play when the item is being used.
      */
     public UseAnim getUseAnimation(ItemStack stack) {
-        return stack.getItem().isEdible() ? UseAnim.EAT : UseAnim.NONE;
+        return stack.has(DataComponents.FOOD) ? UseAnim.EAT : UseAnim.NONE;
     }
 
     /**
      * How long it takes to use or consume an item
      */
     public int getUseDuration(ItemStack stack) {
-        if (stack.getItem().isEdible()) {
-            return this.getFoodProperties().isFastFood() ? 16 : 32;
-        } else {
-            return 0;
-        }
+        FoodProperties foodProperties = stack.get(DataComponents.FOOD);
+        return foodProperties != null ? foodProperties.eatDurationTicks() : 0;
     }
 
     /**
@@ -325,10 +314,7 @@ public class Item implements FeatureElement, ItemLike {
     public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
     }
 
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
@@ -349,45 +335,15 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     /**
-     * Return an item rarity from EnumRarity
-     */
-    public Rarity getRarity(ItemStack stack) {
-        if (!stack.isEnchanted()) {
-            return this.rarity;
-        }
-
-        switch (this.rarity) {
-            case COMMON:
-            case UNCOMMON:
-                return Rarity.RARE;
-            case RARE:
-                return Rarity.EPIC;
-            case EPIC:
-            default:
-                return this.rarity;
-        }
-    }
-
-    /**
      * Checks isDamagable and if it cannot be stacked
      */
     public boolean isEnchantable(ItemStack stack) {
-        return this.getMaxStackSize() == 1 && this.canBeDepleted();
+        return stack.getMaxStackSize() == 1 && stack.has(DataComponents.MAX_DAMAGE);
     }
 
     protected static BlockHitResult getPlayerPOVHitResult(Level level, Player player, ClipContext.Fluid fluidMode) {
-        float f = player.getXRot();
-        float g = player.getYRot();
         Vec3 vec3 = player.getEyePosition();
-        float h = Mth.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float i = Mth.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float j = -Mth.cos(-f * (float) (Math.PI / 180.0));
-        float k = Mth.sin(-f * (float) (Math.PI / 180.0));
-        float l = i * j;
-        float m = k;
-        float n = h * j;
-        double d = 5.0;
-        Vec3 vec32 = vec3.add(l * 5.0, m * 5.0, n * 5.0);
+        Vec3 vec32 = vec3.add(player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange()));
         return level.clip(new ClipContext(vec3, vec32, ClipContext.Block.OUTLINE, fluidMode, player));
     }
 
@@ -405,11 +361,9 @@ public class Item implements FeatureElement, ItemLike {
         return false;
     }
 
-    /**
-     * Gets a map of item attribute modifiers, used by ItemSword to increase hit damage.
-     */
-    public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-        return ImmutableMultimap.of();
+    @Deprecated
+    public ItemAttributeModifiers getDefaultAttributeModifiers() {
+        return ItemAttributeModifiers.EMPTY;
     }
 
     /**
@@ -423,15 +377,6 @@ public class Item implements FeatureElement, ItemLike {
         return new ItemStack(this);
     }
 
-    public boolean isEdible() {
-        return this.foodProperties != null;
-    }
-
-    @Nullable
-    public FoodProperties getFoodProperties() {
-        return this.foodProperties;
-    }
-
     public SoundEvent getDrinkingSound() {
         return SoundEvents.GENERIC_DRINK;
     }
@@ -440,12 +385,8 @@ public class Item implements FeatureElement, ItemLike {
         return SoundEvents.GENERIC_EAT;
     }
 
-    public boolean isFireResistant() {
-        return this.isFireResistant;
-    }
-
-    public boolean canBeHurtBy(DamageSource damageSource) {
-        return !this.isFireResistant || !damageSource.is(DamageTypeTags.IS_FIRE);
+    public SoundEvent getBreakingSound() {
+        return SoundEvents.ITEM_BREAK;
     }
 
     public boolean canFitInsideContainerItems() {
@@ -458,40 +399,25 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     public static class Properties {
-        int maxStackSize = 64;
-        int maxDamage;
+        private static final Interner<DataComponentMap> COMPONENT_INTERNER = Interners.newStrongInterner();
+        @Nullable
+        private DataComponentMap.Builder components;
         @Nullable
         Item craftingRemainingItem;
-        Rarity rarity = Rarity.COMMON;
-        /**
-         * Sets food information to this item
-         */
-        @Nullable
-        FoodProperties foodProperties;
-        boolean isFireResistant;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
         public Item.Properties food(FoodProperties food) {
-            this.foodProperties = food;
-            return this;
+            return this.component(DataComponents.FOOD, food);
         }
 
         public Item.Properties stacksTo(int maxStackSize) {
-            if (this.maxDamage > 0) {
-                throw new RuntimeException("Unable to have damage AND stack.");
-            }
-
-            this.maxStackSize = maxStackSize;
-            return this;
-        }
-
-        public Item.Properties defaultDurability(int maxDamage) {
-            return this.maxDamage == 0 ? this.durability(maxDamage) : this;
+            return this.component(DataComponents.MAX_STACK_SIZE, maxStackSize);
         }
 
         public Item.Properties durability(int maxDamage) {
-            this.maxDamage = maxDamage;
-            this.maxStackSize = 1;
+            this.component(DataComponents.MAX_DAMAGE, maxDamage);
+            this.component(DataComponents.MAX_STACK_SIZE, 1);
+            this.component(DataComponents.DAMAGE, 0);
             return this;
         }
 
@@ -501,18 +427,110 @@ public class Item implements FeatureElement, ItemLike {
         }
 
         public Item.Properties rarity(Rarity rarity) {
-            this.rarity = rarity;
-            return this;
+            return this.component(DataComponents.RARITY, rarity);
         }
 
         public Item.Properties fireResistant() {
-            this.isFireResistant = true;
-            return this;
+            return this.component(DataComponents.FIRE_RESISTANT, Unit.INSTANCE);
         }
 
         public Item.Properties requiredFeatures(FeatureFlag... requiredFeatures) {
             this.requiredFeatures = FeatureFlags.REGISTRY.subset(requiredFeatures);
             return this;
+        }
+
+        public <T> Item.Properties component(DataComponentType<T> component, T value) {
+            if (this.components == null) {
+                this.components = DataComponentMap.builder().addAll(DataComponents.COMMON_ITEM_COMPONENTS);
+            }
+
+            this.components.set(component, value);
+            return this;
+        }
+
+        public Item.Properties attributes(ItemAttributeModifiers attributes) {
+            return this.component(DataComponents.ATTRIBUTE_MODIFIERS, attributes);
+        }
+
+        DataComponentMap buildAndValidateComponents() {
+            DataComponentMap dataComponentMap = this.buildComponents();
+            if (dataComponentMap.has(DataComponents.DAMAGE) && dataComponentMap.getOrDefault(DataComponents.MAX_STACK_SIZE, 1) > 1) {
+                throw new IllegalStateException("Item cannot have both durability and be stackable");
+            } else {
+                return dataComponentMap;
+            }
+        }
+
+        private DataComponentMap buildComponents() {
+            return this.components == null ? DataComponents.COMMON_ITEM_COMPONENTS : COMPONENT_INTERNER.intern(this.components.build());
+        }
+    }
+
+    public interface TooltipContext {
+        Item.TooltipContext EMPTY = new Item.TooltipContext() {
+            @Nullable
+            @Override
+            public HolderLookup.Provider registries() {
+                return null;
+            }
+
+            @Override
+            public float tickRate() {
+                return 20.0F;
+            }
+
+            @Nullable
+            @Override
+            public MapItemSavedData mapData(MapId mapId) {
+                return null;
+            }
+        };
+
+        @Nullable
+        HolderLookup.Provider registries();
+
+        float tickRate();
+
+        @Nullable
+        MapItemSavedData mapData(MapId mapId);
+
+        static Item.TooltipContext of(@Nullable final Level level) {
+            return level == null ? EMPTY : new Item.TooltipContext() {
+                @Override
+                public HolderLookup.Provider registries() {
+                    return level.registryAccess();
+                }
+
+                @Override
+                public float tickRate() {
+                    return level.tickRateManager().tickrate();
+                }
+
+                @Override
+                public MapItemSavedData mapData(MapId mapId) {
+                    return level.getMapData(mapId);
+                }
+            };
+        }
+
+        static Item.TooltipContext of(final HolderLookup.Provider registries) {
+            return new Item.TooltipContext() {
+                @Override
+                public HolderLookup.Provider registries() {
+                    return registries;
+                }
+
+                @Override
+                public float tickRate() {
+                    return 20.0F;
+                }
+
+                @Nullable
+                @Override
+                public MapItemSavedData mapData(MapId mapId) {
+                    return null;
+                }
+            };
         }
     }
 }

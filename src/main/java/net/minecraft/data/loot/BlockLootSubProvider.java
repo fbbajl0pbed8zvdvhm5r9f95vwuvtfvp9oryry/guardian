@@ -11,14 +11,18 @@ import java.util.function.Function;
 import java.util.stream.IntStream;
 import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
+import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
@@ -35,10 +39,8 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.PinkPetalsBlock;
-import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StemBlock;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -46,18 +48,15 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.entries.DynamicLoot;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.ApplyExplosionDecay;
 import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
-import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
-import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder;
 import net.minecraft.world.level.storage.loot.functions.LimitCount;
-import net.minecraft.world.level.storage.loot.functions.SetContainerContents;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
@@ -67,7 +66,6 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
-import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
@@ -75,7 +73,11 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public abstract class BlockLootSubProvider implements LootTableSubProvider {
     protected static final LootItemCondition.Builder HAS_SILK_TOUCH = MatchTool.toolMatches(
-        ItemPredicate.Builder.item().hasEnchantment(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1)))
+        ItemPredicate.Builder.item()
+            .withSubPredicate(
+                ItemSubPredicates.ENCHANTMENTS,
+                ItemEnchantmentsPredicate.enchantments(List.of(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))))
+            )
     );
     protected static final LootItemCondition.Builder HAS_NO_SILK_TOUCH = HAS_SILK_TOUCH.invert();
     protected static final LootItemCondition.Builder HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS));
@@ -83,7 +85,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     private static final LootItemCondition.Builder HAS_NO_SHEARS_OR_SILK_TOUCH = HAS_SHEARS_OR_SILK_TOUCH.invert();
     protected final Set<Item> explosionResistant;
     protected final FeatureFlagSet enabledFeatures;
-    protected final Map<ResourceLocation, LootTable.Builder> map;
+    protected final Map<ResourceKey<LootTable>, LootTable.Builder> map;
     protected static final float[] NORMAL_LEAVES_SAPLING_CHANCES = new float[]{0.05F, 0.0625F, 0.083333336F, 0.1F};
     private static final float[] NORMAL_LEAVES_STICK_CHANCES = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
 
@@ -91,7 +93,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
         this(explosionResistant, enabledFeatures, new HashMap<>());
     }
 
-    protected BlockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet enabledFeatures, Map<ResourceLocation, LootTable.Builder> map) {
+    protected BlockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet enabledFeatures, Map<ResourceKey<LootTable>, LootTable.Builder> map) {
         this.explosionResistant = explosionResistant;
         this.enabledFeatures = enabledFeatures;
         this.map = map;
@@ -232,7 +234,10 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                     block,
                     LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(block).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)))
+                        .add(
+                            LootItem.lootTableItem(block)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
+                        )
                 )
             );
     }
@@ -246,15 +251,12 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(
                             LootItem.lootTableItem(block)
-                                .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
                                 .apply(
-                                    CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
-                                        .copy("Lock", "BlockEntityTag.Lock")
-                                        .copy("LootTable", "BlockEntityTag.LootTable")
-                                        .copy("LootTableSeed", "BlockEntityTag.LootTableSeed")
-                                )
-                                .apply(
-                                    SetContainerContents.setContents(BlockEntityType.SHULKER_BOX).withEntry(DynamicLoot.dynamicEntry(ShulkerBoxBlock.CONTENTS))
+                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(DataComponents.CUSTOM_NAME)
+                                        .include(DataComponents.CONTAINER)
+                                        .include(DataComponents.LOCK)
+                                        .include(DataComponents.CONTAINER_LOOT)
                                 )
                         )
                 )
@@ -268,7 +270,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                 block,
                 LootItem.lootTableItem(Items.RAW_COPPER)
                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F)))
-                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))
+                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.FORTUNE))
             )
         );
     }
@@ -280,7 +282,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                 block,
                 LootItem.lootTableItem(Items.LAPIS_LAZULI)
                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F)))
-                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))
+                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.FORTUNE))
             )
         );
     }
@@ -292,7 +294,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                 block,
                 LootItem.lootTableItem(Items.REDSTONE)
                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 5.0F)))
-                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))
+                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.FORTUNE))
             )
         );
     }
@@ -306,8 +308,13 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(
                             LootItem.lootTableItem(block)
-                                .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
-                                .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Patterns", "BlockEntityTag.Patterns"))
+                                .apply(
+                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        .include(DataComponents.CUSTOM_NAME)
+                                        .include(DataComponents.ITEM_NAME)
+                                        .include(DataComponents.HIDE_ADDITIONAL_TOOLTIP)
+                                        .include(DataComponents.BANNER_PATTERNS)
+                                )
                         )
                 )
             );
@@ -321,7 +328,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                     .setRolls(ConstantValue.exactly(1.0F))
                     .add(
                         LootItem.lootTableItem(block)
-                            .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Bees", "BlockEntityTag.Bees"))
+                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.BEES))
                             .apply(CopyBlockState.copyState(block).copy(BeehiveBlock.HONEY_LEVEL))
                     )
             );
@@ -335,7 +342,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                     .add(
                         LootItem.lootTableItem(block)
                             .when(HAS_SILK_TOUCH)
-                            .apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Bees", "BlockEntityTag.Bees"))
+                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.BEES))
                             .apply(CopyBlockState.copyState(block).copy(BeehiveBlock.HONEY_LEVEL))
                             .otherwise(LootItem.lootTableItem(block))
                     )
@@ -358,7 +365,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
         return createSilkTouchDispatchTable(
             block,
             (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
-                block, LootItem.lootTableItem(item).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))
+                block, LootItem.lootTableItem(item).apply(ApplyBonusCount.addOreBonusCount(Enchantments.FORTUNE))
             )
         );
     }
@@ -382,7 +389,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                 block,
                 LootItem.lootTableItem(Items.WHEAT_SEEDS)
                     .when(LootItemRandomChanceCondition.randomChance(0.125F))
-                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE, 2))
+                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.FORTUNE, 2))
             )
         );
     }
@@ -460,7 +467,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
         return createSilkTouchOrShearsDispatchTable(
                 leavesBlock,
                 ((LootPoolSingletonContainer.Builder)this.applyExplosionCondition(leavesBlock, LootItem.lootTableItem(saplingBlock)))
-                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, chances))
+                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, chances))
             )
             .withPool(
                 LootPool.lootPool()
@@ -470,7 +477,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         ((LootPoolSingletonContainer.Builder)this.applyExplosionDecay(
                                 leavesBlock, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
                             ))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
+                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
                     )
             );
     }
@@ -486,9 +493,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                     .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
                     .add(
                         ((LootPoolSingletonContainer.Builder)this.applyExplosionCondition(oakLeavesBlock, LootItem.lootTableItem(Items.APPLE)))
-                            .when(
-                                BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.005F, 0.0055555557F, 0.00625F, 0.008333334F, 0.025F)
-                            )
+                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, 0.005F, 0.0055555557F, 0.00625F, 0.008333334F, 0.025F))
                     )
             );
     }
@@ -499,7 +504,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             ((LootPoolSingletonContainer.Builder)this.applyExplosionDecay(
                     Blocks.MANGROVE_LEAVES, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
                 ))
-                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
+                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
         );
     }
 
@@ -517,10 +522,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                 .withPool(
                     LootPool.lootPool()
                         .when(dropGrownCropCondition)
-                        .add(
-                            LootItem.lootTableItem(seedsItem)
-                                .apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3))
-                        )
+                        .add(LootItem.lootTableItem(seedsItem).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.FORTUNE, 0.5714286F, 3)))
                 )
         );
     }
@@ -640,22 +642,22 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     protected abstract void generate();
 
     @Override
-    public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
         this.generate();
-        Set<ResourceLocation> set = new HashSet<>();
+        Set<ResourceKey<LootTable>> set = new HashSet<>();
 
         for (Block block : BuiltInRegistries.BLOCK) {
             if (block.isEnabled(this.enabledFeatures)) {
-                ResourceLocation resourceLocation = block.getLootTable();
-                if (resourceLocation != BuiltInLootTables.EMPTY && set.add(resourceLocation)) {
-                    LootTable.Builder builder = this.map.remove(resourceLocation);
+                ResourceKey<LootTable> resourceKey = block.getLootTable();
+                if (resourceKey != BuiltInLootTables.EMPTY && set.add(resourceKey)) {
+                    LootTable.Builder builder = this.map.remove(resourceKey);
                     if (builder == null) {
                         throw new IllegalStateException(
-                            String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, BuiltInRegistries.BLOCK.getKey(block))
+                            String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceKey.location(), BuiltInRegistries.BLOCK.getKey(block))
                         );
                     }
 
-                    output.accept(resourceLocation, builder);
+                    generator.accept(resourceKey, builder);
                 }
             }
         }
@@ -667,7 +669,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
 
     protected void addNetherVinesDropTable(Block vines, Block plant) {
         LootTable.Builder builder = createSilkTouchOrShearsDispatchTable(
-            vines, LootItem.lootTableItem(vines).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.33F, 0.55F, 0.77F, 1.0F))
+            vines, LootItem.lootTableItem(vines).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, 0.33F, 0.55F, 0.77F, 1.0F))
         );
         this.add(vines, builder);
         this.add(plant, builder);

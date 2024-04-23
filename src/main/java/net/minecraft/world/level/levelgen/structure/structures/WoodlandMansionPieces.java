@@ -1324,7 +1324,7 @@ public class WoodlandMansionPieces {
                     if (mob != null) {
                         mob.setPersistenceRequired();
                         mob.moveTo(pos, 0.0F, 0.0F);
-                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.STRUCTURE, null, null);
+                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.STRUCTURE, null);
                         level.addFreshEntityWithPassengers(mob);
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                     }

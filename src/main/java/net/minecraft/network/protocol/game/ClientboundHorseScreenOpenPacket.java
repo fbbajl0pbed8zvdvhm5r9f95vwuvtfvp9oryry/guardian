@@ -1,9 +1,14 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundHorseScreenOpenPacket> STREAM_CODEC = Packet.codec(
+        ClientboundHorseScreenOpenPacket::write, ClientboundHorseScreenOpenPacket::new
+    );
     private final int containerId;
     private final int size;
     private final int entityId;
@@ -14,7 +19,7 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
         this.entityId = entityId;
     }
 
-    public ClientboundHorseScreenOpenPacket(FriendlyByteBuf buffer) {
+    private ClientboundHorseScreenOpenPacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readUnsignedByte();
         this.size = buffer.readVarInt();
         this.entityId = buffer.readInt();
@@ -23,11 +28,15 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
         buffer.writeVarInt(this.size);
         buffer.writeInt(this.entityId);
+    }
+
+    @Override
+    public PacketType<ClientboundHorseScreenOpenPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_HORSE_SCREEN_OPEN;
     }
 
     /**

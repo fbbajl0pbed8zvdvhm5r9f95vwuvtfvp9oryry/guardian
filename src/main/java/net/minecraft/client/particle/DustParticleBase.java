@@ -3,11 +3,11 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.DustParticleOptionsBase;
+import net.minecraft.core.particles.ScalableParticleOptionsBase;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class DustParticleBase<T extends DustParticleOptionsBase> extends TextureSheetParticle {
+public class DustParticleBase<T extends ScalableParticleOptionsBase> extends TextureSheetParticle {
     private final SpriteSet sprites;
 
     protected DustParticleBase(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, T options, SpriteSet sprites) {
@@ -18,10 +18,6 @@ public class DustParticleBase<T extends DustParticleOptionsBase> extends Texture
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        float f = this.random.nextFloat() * 0.4F + 0.6F;
-        this.rCol = this.randomizeColor(options.getColor().x(), f);
-        this.gCol = this.randomizeColor(options.getColor().y(), f);
-        this.bCol = this.randomizeColor(options.getColor().z(), f);
         this.quadSize = this.quadSize * (0.75F * options.getScale());
         int i = (int)(8.0 / (this.random.nextDouble() * 0.8 + 0.2));
         this.lifetime = (int)Math.max(i * options.getScale(), 1.0F);

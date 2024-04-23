@@ -3,6 +3,7 @@ package net.minecraft.world.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -37,9 +38,17 @@ public abstract class PathfinderMob extends Mob {
     }
 
     public boolean isPanicking() {
-        return this.brain.hasMemoryValue(MemoryModuleType.IS_PANICKING)
-            ? this.brain.getMemory(MemoryModuleType.IS_PANICKING).isPresent()
-            : this.goalSelector.getRunningGoals().anyMatch(wrappedGoal -> wrappedGoal.getGoal() instanceof PanicGoal);
+        if (this.brain.hasMemoryValue(MemoryModuleType.IS_PANICKING)) {
+            return this.brain.getMemory(MemoryModuleType.IS_PANICKING).isPresent();
+        }
+
+        for (WrappedGoal wrappedGoal : this.goalSelector.getAvailableGoals()) {
+            if (wrappedGoal.isRunning() && wrappedGoal.getGoal() instanceof PanicGoal) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

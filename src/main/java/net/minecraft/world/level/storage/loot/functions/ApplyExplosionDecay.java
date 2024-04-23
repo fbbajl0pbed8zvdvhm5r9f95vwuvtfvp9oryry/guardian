@@ -1,6 +1,6 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.util.RandomSource;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that reduces a stack's count based on the {@linkplain LootContextParams#EXPLOSION_RADIUS explosion radius}.
  */
 public class ApplyExplosionDecay extends LootItemConditionalFunction {
-    public static final Codec<ApplyExplosionDecay> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<ApplyExplosionDecay> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance).apply(instance, ApplyExplosionDecay::new)
     );
 
@@ -22,7 +22,7 @@ public class ApplyExplosionDecay extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<ApplyExplosionDecay> getType() {
         return LootItemFunctions.EXPLOSION_DECAY;
     }
 

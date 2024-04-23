@@ -28,7 +28,7 @@ public class Carvers {
         return ResourceKey.create(Registries.CONFIGURED_CARVER, new ResourceLocation(name));
     }
 
-    public static void bootstrap(BootstapContext<ConfiguredWorldCarver<?>> context) {
+    public static void bootstrap(BootstrapContext<ConfiguredWorldCarver<?>> context) {
         HolderGetter<Block> holderGetter = context.lookup(Registries.BLOCK);
         context.register(
             CAVE,

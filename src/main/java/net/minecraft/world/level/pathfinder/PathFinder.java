@@ -43,7 +43,7 @@ public class PathFinder {
         }
 
         Map<Target, BlockPos> map = targetPositions.stream()
-            .collect(Collectors.toMap(pos -> this.nodeEvaluator.getGoal(pos.getX(), pos.getY(), pos.getZ()), Function.identity()));
+            .collect(Collectors.toMap(pos -> this.nodeEvaluator.getTarget(pos.getX(), pos.getY(), pos.getZ()), Function.identity()));
         Path path = this.findPath(region.getProfiler(), node, map, maxRange, accuracy, searchDepthMultiplier);
         this.nodeEvaluator.done();
         return path;

@@ -4,13 +4,14 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ public class TrimMaterials {
     public static final ResourceKey<TrimMaterial> LAPIS = registryKey("lapis");
     public static final ResourceKey<TrimMaterial> AMETHYST = registryKey("amethyst");
 
-    public static void bootstrap(BootstapContext<TrimMaterial> context) {
+    public static void bootstrap(BootstrapContext<TrimMaterial> context) {
         register(context, QUARTZ, Items.QUARTZ, Style.EMPTY.withColor(14931140), 0.1F);
         register(context, IRON, Items.IRON_INGOT, Style.EMPTY.withColor(15527148), 0.2F, Map.of(ArmorMaterials.IRON, "iron_darker"));
         register(context, NETHERITE, Items.NETHERITE_INGOT, Style.EMPTY.withColor(6445145), 0.3F, Map.of(ArmorMaterials.NETHERITE, "netherite_darker"));
@@ -41,26 +42,23 @@ public class TrimMaterials {
         register(context, AMETHYST, Items.AMETHYST_SHARD, Style.EMPTY.withColor(10116294), 1.0F);
     }
 
-    public static Optional<Holder.Reference<TrimMaterial>> getFromIngredient(RegistryAccess registryAccess, ItemStack ingredient) {
-        return registryAccess.registryOrThrow(Registries.TRIM_MATERIAL)
-            .holders()
-            .filter(reference -> ingredient.is(reference.value().ingredient()))
-            .findFirst();
+    public static Optional<Holder.Reference<TrimMaterial>> getFromIngredient(HolderLookup.Provider regustries, ItemStack ingredient) {
+        return regustries.lookupOrThrow(Registries.TRIM_MATERIAL).listElements().filter(reference -> ingredient.is(reference.value().ingredient())).findFirst();
     }
 
     private static void register(
-        BootstapContext<TrimMaterial> context, ResourceKey<TrimMaterial> materialKey, Item ingredient, Style style, float itemModelIndex
+        BootstrapContext<TrimMaterial> context, ResourceKey<TrimMaterial> materialKey, Item ingredient, Style style, float itemModelIndex
     ) {
         register(context, materialKey, ingredient, style, itemModelIndex, Map.of());
     }
 
     private static void register(
-        BootstapContext<TrimMaterial> context,
+        BootstrapContext<TrimMaterial> context,
         ResourceKey<TrimMaterial> materialKey,
         Item ingredient,
         Style style,
         float itemModelIndex,
-        Map<ArmorMaterials, String> overrideArmorMaterials
+        Map<Holder<ArmorMaterial>, String> overrideArmorMaterials
     ) {
         TrimMaterial trimMaterial = TrimMaterial.create(
             materialKey.location().getPath(),

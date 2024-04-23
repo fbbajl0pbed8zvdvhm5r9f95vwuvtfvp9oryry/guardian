@@ -16,7 +16,7 @@ public enum Mirror implements StringRepresentable {
     private final Component symbol;
     private final OctahedralGroup rotation;
 
-    Mirror(String id, OctahedralGroup rotation) {
+    Mirror(final String id, final OctahedralGroup rotation) {
         this.id = id;
         this.symbol = Component.translatable("mirror." + id);
         this.rotation = rotation;
@@ -29,10 +29,10 @@ public enum Mirror implements StringRepresentable {
         int i = rotationCount / 2;
         int j = rotation > i ? rotation - rotationCount : rotation;
         switch (this) {
-            case FRONT_BACK:
-                return (rotationCount - j) % rotationCount;
             case LEFT_RIGHT:
                 return (i - j + rotationCount) % rotationCount;
+            case FRONT_BACK:
+                return (rotationCount - j) % rotationCount;
             default:
                 return rotation;
         }

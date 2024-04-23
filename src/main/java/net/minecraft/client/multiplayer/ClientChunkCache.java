@@ -21,9 +21,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkSource;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import org.slf4j.Logger;
 
@@ -68,22 +68,16 @@ public class ClientChunkCache extends ChunkSource {
         }
     }
 
-    /**
-     * Gets the chunk at the provided position, if it exists.
-     * Note: This method <strong>can deadlock</strong> when called from within an existing chunk load, as it will be stuck waiting for the current chunk to load!
-     * 
-     * @param load If this should force a chunk load. When {@code false}, this will return null if the chunk is not loaded.
-     */
     @Nullable
-    public LevelChunk getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus, boolean load) {
-        if (this.storage.inRange(chunkX, chunkZ)) {
-            LevelChunk levelChunk = this.storage.getChunk(this.storage.getIndex(chunkX, chunkZ));
-            if (isValidChunk(levelChunk, chunkX, chunkZ)) {
+    public LevelChunk getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk) {
+        if (this.storage.inRange(x, z)) {
+            LevelChunk levelChunk = this.storage.getChunk(this.storage.getIndex(x, z));
+            if (isValidChunk(levelChunk, x, z)) {
                 return levelChunk;
             }
         }
 
-        return load ? this.emptyChunk : null;
+        return requireChunk ? this.emptyChunk : null;
     }
 
     @Override
@@ -191,7 +185,7 @@ public class ClientChunkCache extends ChunkSource {
         volatile int viewCenterZ;
         int chunkCount;
 
-        Storage(int chunkRadius) {
+        Storage(final int chunkRadius) {
             this.chunkRadius = chunkRadius;
             this.viewRange = chunkRadius * 2 + 1;
             this.chunks = new AtomicReferenceArray<>(this.viewRange * this.viewRange);

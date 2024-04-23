@@ -6,12 +6,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.models.ItemModelGenerators;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -26,14 +23,16 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.armortrim.ArmorTrim;
-import net.minecraft.world.item.armortrim.TrimMaterial;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LightBlock;
 
 @Environment(EnvType.CLIENT)
 public class ItemProperties {
     private static final Map<ResourceLocation, ItemPropertyFunction> GENERIC_PROPERTIES = Maps.newHashMap();
-    private static final String TAG_CUSTOM_MODEL_DATA = "CustomModelData";
     private static final ResourceLocation DAMAGED = new ResourceLocation("damaged");
     private static final ResourceLocation DAMAGE = new ResourceLocation("damage");
     private static final ClampedItemPropertyFunction PROPERTY_DAMAGED = (stack, level, entity, seed) -> stack.isDamaged() ? 1.0F : 0.0F;
@@ -56,24 +55,24 @@ public class ItemProperties {
     }
 
     @Nullable
-    public static ItemPropertyFunction getProperty(Item item, ResourceLocation name) {
-        if (item.getMaxDamage() > 0) {
-            if (DAMAGE.equals(name)) {
+    public static ItemPropertyFunction getProperty(ItemStack stack, ResourceLocation location) {
+        if (stack.getMaxDamage() > 0) {
+            if (DAMAGE.equals(location)) {
                 return PROPERTY_DAMAGE;
             }
 
-            if (DAMAGED.equals(name)) {
+            if (DAMAGED.equals(location)) {
                 return PROPERTY_DAMAGED;
             }
         }
 
-        ItemPropertyFunction itemPropertyFunction = GENERIC_PROPERTIES.get(name);
+        ItemPropertyFunction itemPropertyFunction = GENERIC_PROPERTIES.get(location);
         if (itemPropertyFunction != null) {
             return itemPropertyFunction;
         }
 
-        Map<ResourceLocation, ItemPropertyFunction> map = PROPERTIES.get(item);
-        return map == null ? null : map.get(name);
+        Map<ResourceLocation, ItemPropertyFunction> map = PROPERTIES.get(stack.getItem());
+        return map == null ? null : map.get(location);
     }
 
     static {
@@ -85,20 +84,11 @@ public class ItemProperties {
             (stack, level, entity, seed) -> entity instanceof Player ? ((Player)entity).getCooldowns().getCooldownPercent(stack.getItem(), 0.0F) : 0.0F
         );
         ClampedItemPropertyFunction clampedItemPropertyFunction = (stack, level, entity, seed) -> {
-            if (!stack.is(ItemTags.TRIMMABLE_ARMOR)) {
-                return Float.NEGATIVE_INFINITY;
-            } else {
-                return level == null
-                    ? 0.0F
-                    : ArmorTrim.getTrim(level.registryAccess(), stack, true)
-                        .map(ArmorTrim::material)
-                        .map(Holder::value)
-                        .map(TrimMaterial::itemModelIndex)
-                        .orElse(0.0F);
-            }
+            ArmorTrim armorTrim = stack.get(DataComponents.TRIM);
+            return armorTrim != null ? armorTrim.material().value().itemModelIndex() : Float.NEGATIVE_INFINITY;
         };
         registerGeneric(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, clampedItemPropertyFunction);
-        registerCustomModelData((stack, level, entity, seed) -> stack.hasTag() ? stack.getTag().getInt("CustomModelData") : 0.0F);
+        registerCustomModelData((stack, level, entity, seed) -> stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).value());
         register(Items.BOW, new ResourceLocation("pull"), (stack, level, entity, seed) -> {
             if (entity == null) {
                 return 0.0F;
@@ -161,15 +151,10 @@ public class ItemProperties {
                 return this.rotation;
             }
         });
-        register(
-            Items.COMPASS,
-            new ResourceLocation("angle"),
-            new CompassItemPropertyFunction(
-                (level, stack, entity) -> CompassItem.isLodestoneCompass(stack)
-                    ? CompassItem.getLodestonePosition(stack.getOrCreateTag())
-                    : CompassItem.getSpawnPosition(level)
-            )
-        );
+        register(Items.COMPASS, new ResourceLocation("angle"), new CompassItemPropertyFunction((level, stack, entity) -> {
+            LodestoneTracker lodestoneTracker = stack.get(DataComponents.LODESTONE_TRACKER);
+            return lodestoneTracker != null ? lodestoneTracker.target().orElse(null) : CompassItem.getSpawnPosition(level);
+        }));
         register(
             Items.RECOVERY_COMPASS,
             new ResourceLocation("angle"),
@@ -196,11 +181,10 @@ public class ItemProperties {
                 : 0.0F
         );
         register(Items.CROSSBOW, new ResourceLocation("charged"), (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
-        register(
-            Items.CROSSBOW,
-            new ResourceLocation("firework"),
-            (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) && CrossbowItem.containsChargedProjectile(stack, Items.FIREWORK_ROCKET) ? 1.0F : 0.0F
-        );
+        register(Items.CROSSBOW, new ResourceLocation("firework"), (stack, level, entity, seed) -> {
+            ChargedProjectiles chargedProjectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
+            return chargedProjectiles != null && chargedProjectiles.contains(Items.FIREWORK_ROCKET) ? 1.0F : 0.0F;
+        });
         register(Items.ELYTRA, new ResourceLocation("broken"), (stack, level, entity, seed) -> ElytraItem.isFlyEnabled(stack) ? 0.0F : 1.0F);
         register(Items.FISHING_ROD, new ResourceLocation("cast"), (stack, level, entity, seed) -> {
             if (entity == null) {
@@ -226,19 +210,9 @@ public class ItemProperties {
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
         register(Items.LIGHT, new ResourceLocation("level"), (stack, level, entity, seed) -> {
-            CompoundTag compoundTag = stack.getTagElement("BlockStateTag");
-
-            try {
-                if (compoundTag != null) {
-                    Tag tag = compoundTag.get(LightBlock.LEVEL.getName());
-                    if (tag != null) {
-                        return Integer.parseInt(tag.getAsString()) / 16.0F;
-                    }
-                }
-            } catch (NumberFormatException var6) {
-            }
-
-            return 1.0F;
+            BlockItemStateProperties blockItemStateProperties = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+            Integer integer = blockItemStateProperties.get(LightBlock.LEVEL);
+            return integer != null ? integer.intValue() / 16.0F : 1.0F;
         });
         register(
             Items.GOAT_HORN,

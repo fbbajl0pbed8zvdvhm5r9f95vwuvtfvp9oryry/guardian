@@ -321,7 +321,7 @@ public class TextFilterClient implements AutoCloseable {
         private final GameProfile profile;
         private final Executor streamExecutor;
 
-        PlayerContext(GameProfile profile) {
+        PlayerContext(final GameProfile profile) {
             this.profile = profile;
             ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(TextFilterClient.this.workerPool, "chat stream for " + profile.getName());
             this.streamExecutor = processorMailbox::tell;

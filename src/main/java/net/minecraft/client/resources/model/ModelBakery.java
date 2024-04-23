@@ -482,7 +482,7 @@ public class ModelBakery {
     class ModelBakerImpl implements ModelBaker {
         private final Function<Material, TextureAtlasSprite> modelTextureGetter;
 
-        ModelBakerImpl(BiFunction<ResourceLocation, Material, TextureAtlasSprite> spriteGetter, ResourceLocation path) {
+        ModelBakerImpl(final BiFunction<ResourceLocation, Material, TextureAtlasSprite> spriteGetter, final ResourceLocation path) {
             this.modelTextureGetter = material -> spriteGetter.apply(path, material);
         }
 

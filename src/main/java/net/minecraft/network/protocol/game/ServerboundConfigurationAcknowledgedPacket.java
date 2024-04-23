@@ -1,31 +1,29 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.ConnectionProtocol;
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public record ServerboundConfigurationAcknowledgedPacket() implements Packet<ServerGamePacketListener> {
-    public ServerboundConfigurationAcknowledgedPacket(FriendlyByteBuf buffer) {
-        this();
-    }
+public class ServerboundConfigurationAcknowledgedPacket implements Packet<ServerGamePacketListener> {
+    public static final ServerboundConfigurationAcknowledgedPacket INSTANCE = new ServerboundConfigurationAcknowledgedPacket();
+    public static final StreamCodec<ByteBuf, ServerboundConfigurationAcknowledgedPacket> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
-    }
-
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ServerGamePacketListener handler) {
-        handler.handleConfigurationAcknowledged(this);
+    private ServerboundConfigurationAcknowledgedPacket() {
     }
 
     @Override
-    public ConnectionProtocol nextProtocol() {
-        return ConnectionProtocol.CONFIGURATION;
+    public PacketType<ServerboundConfigurationAcknowledgedPacket> type() {
+        return GamePacketTypes.SERVERBOUND_CONFIGURATION_ACKNOWLEDGED;
+    }
+
+    public void handle(ServerGamePacketListener serverGamePacketListener) {
+        serverGamePacketListener.handleConfigurationAcknowledged(this);
+    }
+
+    @Override
+    public boolean isTerminal() {
+        return true;
     }
 }
 

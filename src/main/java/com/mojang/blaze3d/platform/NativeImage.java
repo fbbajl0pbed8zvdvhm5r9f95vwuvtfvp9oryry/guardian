@@ -15,11 +15,13 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.providers.FreeTypeUtil;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.PngInfo;
 import org.apache.commons.io.IOUtils;
@@ -27,10 +29,12 @@ import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageResize;
 import org.lwjgl.stb.STBImageWrite;
-import org.lwjgl.stb.STBTTFontinfo;
-import org.lwjgl.stb.STBTruetype;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.util.freetype.FT_Bitmap;
+import org.lwjgl.util.freetype.FT_Face;
+import org.lwjgl.util.freetype.FT_GlyphSlot;
+import org.lwjgl.util.freetype.FreeType;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -503,23 +507,34 @@ public final class NativeImage implements AutoCloseable {
         this.writeToFile(file.toPath());
     }
 
-    /**
-     * Renders given glyph into this image
-     */
-    public void copyFromFont(STBTTFontinfo info, int glyphIndex, int width, int height, float scaleX, float scaleY, float shiftX, float shiftY, int x, int y) {
-        if (x < 0 || x + width > this.getWidth() || y < 0 || y + height > this.getHeight()) {
-            throw new IllegalArgumentException(
-                String.format(Locale.ROOT, "Out of bounds: start: (%s, %s) (size: %sx%s); size: %sx%s", x, y, width, height, this.getWidth(), this.getHeight())
-            );
-        }
-
+    public boolean copyFromFont(FT_Face face, int index) {
         if (this.format.components() != 1) {
             throw new IllegalArgumentException("Can only write fonts into 1-component images.");
+        } else if (FreeTypeUtil.checkError(FreeType.FT_Load_Glyph(face, index, 4), "Loading glyph")) {
+            return false;
+        } else {
+            FT_GlyphSlot fT_GlyphSlot = Objects.requireNonNull(face.glyph(), "Glyph not initialized");
+            FT_Bitmap fT_Bitmap = fT_GlyphSlot.bitmap();
+            if (fT_Bitmap.pixel_mode() != 2) {
+                throw new IllegalStateException("Rendered glyph was not 8-bit grayscale");
+            } else if (fT_Bitmap.width() == this.getWidth() && fT_Bitmap.rows() == this.getHeight()) {
+                int i = fT_Bitmap.width() * fT_Bitmap.rows();
+                ByteBuffer byteBuffer = Objects.requireNonNull(fT_Bitmap.buffer(i), "Glyph has no bitmap");
+                MemoryUtil.memCopy(MemoryUtil.memAddress(byteBuffer), this.pixels, i);
+                return true;
+            } else {
+                throw new IllegalArgumentException(
+                    String.format(
+                        Locale.ROOT,
+                        "Glyph bitmap of size %sx%s does not match image of size: %sx%s",
+                        fT_Bitmap.width(),
+                        fT_Bitmap.rows(),
+                        this.getWidth(),
+                        this.getHeight()
+                    )
+                );
+            }
         }
-
-        STBTruetype.nstbtt_MakeGlyphBitmapSubpixel(
-            info.address(), this.pixels + x + y * this.getWidth(), width, height, this.getWidth(), scaleX, scaleY, shiftX, shiftY, glyphIndex
-        );
     }
 
     public void writeToFile(Path path) throws IOException {
@@ -671,19 +686,19 @@ public final class NativeImage implements AutoCloseable {
         private final boolean supportedByStb;
 
         Format(
-            int components,
-            int glFormat,
-            boolean hasRed,
-            boolean hasGreen,
-            boolean hasBlue,
-            boolean hasLuminance,
-            boolean hasAlpha,
-            int redOffset,
-            int greenOffset,
-            int blueOffset,
-            int luminanceOffset,
-            int alphaOffset,
-            boolean supportedByStb
+            final int components,
+            final int glFormat,
+            final boolean hasRed,
+            final boolean hasGreen,
+            final boolean hasBlue,
+            final boolean hasLuminance,
+            final boolean hasAlpha,
+            final int redOffset,
+            final int greenOffset,
+            final int blueOffset,
+            final int luminanceOffset,
+            final int alphaOffset,
+            final boolean supportedByStb
         ) {
             this.components = components;
             this.glFormat = glFormat;
@@ -818,7 +833,7 @@ public final class NativeImage implements AutoCloseable {
 
         private final int glFormat;
 
-        InternalGlFormat(int glFormat) {
+        InternalGlFormat(final int glFormat) {
             this.glFormat = glFormat;
         }
 

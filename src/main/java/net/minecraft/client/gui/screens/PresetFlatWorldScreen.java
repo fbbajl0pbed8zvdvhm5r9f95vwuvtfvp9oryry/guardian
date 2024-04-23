@@ -249,7 +249,7 @@ public class PresetFlatWorldScreen extends Screen {
         guiGraphics.pose().translate(0.0F, 0.0F, 400.0F);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
         guiGraphics.drawString(this.font, this.shareText, 51, 30, 10526880);
-        guiGraphics.drawString(this.font, this.listText, 51, 70, 10526880);
+        guiGraphics.drawString(this.font, this.listText, 51, 68, 10526880);
         guiGraphics.pose().popPose();
         this.export.render(guiGraphics, mouseX, mouseY, partialTick);
     }
@@ -260,7 +260,7 @@ public class PresetFlatWorldScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class PresetsList extends ObjectSelectionList<PresetFlatWorldScreen.PresetsList.Entry> {
-        public PresetsList(RegistryAccess registryAccess, FeatureFlagSet flags) {
+        public PresetsList(final RegistryAccess registryAccess, final FeatureFlagSet flags) {
             super(PresetFlatWorldScreen.this.minecraft, PresetFlatWorldScreen.this.width, PresetFlatWorldScreen.this.height - 117, 80, 24);
 
             for (Holder<FlatLevelGeneratorPreset> holder : registryAccess.registryOrThrow(Registries.FLAT_LEVEL_GENERATOR_PRESET)
@@ -318,7 +318,7 @@ public class PresetFlatWorldScreen extends Screen {
             private final FlatLevelGeneratorPreset preset;
             private final Component name;
 
-            public Entry(Holder<FlatLevelGeneratorPreset> presetHolder) {
+            public Entry(final Holder<FlatLevelGeneratorPreset> presetHolder) {
                 this.preset = presetHolder.value();
                 this.name = presetHolder.unwrapKey()
                     .map(resourceKey -> Component.translatable(resourceKey.location().toLanguageKey("flat_world_preset")))
@@ -345,7 +345,7 @@ public class PresetFlatWorldScreen extends Screen {
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 this.select();
-                return true;
+                return super.mouseClicked(mouseX, mouseY, button);
             }
 
             void select() {

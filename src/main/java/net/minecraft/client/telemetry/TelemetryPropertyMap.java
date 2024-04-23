@@ -1,6 +1,5 @@
 package net.minecraft.client.telemetry;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapCodec;
@@ -27,52 +26,51 @@ public class TelemetryPropertyMap {
         return new TelemetryPropertyMap.Builder();
     }
 
-    public static Codec<TelemetryPropertyMap> createCodec(final List<TelemetryProperty<?>> properties) {
-        return (new MapCodec<TelemetryPropertyMap>() {
-                public <T> RecordBuilder<T> encode(TelemetryPropertyMap map, DynamicOps<T> ops, RecordBuilder<T> builder) {
-                    RecordBuilder<T> recordBuilder = builder;
+    public static MapCodec<TelemetryPropertyMap> createCodec(final List<TelemetryProperty<?>> properties) {
+        return new MapCodec<TelemetryPropertyMap>() {
+            public <T> RecordBuilder<T> encode(TelemetryPropertyMap map, DynamicOps<T> ops, RecordBuilder<T> builder) {
+                RecordBuilder<T> recordBuilder = builder;
 
-                    for (TelemetryProperty<?> telemetryProperty : properties) {
-                        recordBuilder = this.encodeProperty(map, recordBuilder, telemetryProperty);
-                    }
-
-                    return recordBuilder;
+                for (TelemetryProperty<?> telemetryProperty : properties) {
+                    recordBuilder = this.encodeProperty(map, recordBuilder, telemetryProperty);
                 }
 
-                private <T, V> RecordBuilder<T> encodeProperty(TelemetryPropertyMap map, RecordBuilder<T> builder, TelemetryProperty<V> key) {
-                    V object = map.get(key);
-                    return object != null ? builder.add(key.id(), object, key.codec()) : builder;
+                return recordBuilder;
+            }
+
+            private <T, V> RecordBuilder<T> encodeProperty(TelemetryPropertyMap map, RecordBuilder<T> builder, TelemetryProperty<V> key) {
+                V object = map.get(key);
+                return object != null ? builder.add(key.id(), object, key.codec()) : builder;
+            }
+
+            @Override
+            public <T> DataResult<TelemetryPropertyMap> decode(DynamicOps<T> ops, MapLike<T> value) {
+                DataResult<TelemetryPropertyMap.Builder> dataResult = DataResult.success(new TelemetryPropertyMap.Builder());
+
+                for (TelemetryProperty<?> telemetryProperty : properties) {
+                    dataResult = this.decodeProperty(dataResult, ops, value, telemetryProperty);
                 }
 
-                @Override
-                public <T> DataResult<TelemetryPropertyMap> decode(DynamicOps<T> ops, MapLike<T> mapLike) {
-                    DataResult<TelemetryPropertyMap.Builder> dataResult = DataResult.success(new TelemetryPropertyMap.Builder());
+                return dataResult.map(TelemetryPropertyMap.Builder::build);
+            }
 
-                    for (TelemetryProperty<?> telemetryProperty : properties) {
-                        dataResult = this.decodeProperty(dataResult, ops, mapLike, telemetryProperty);
-                    }
-
-                    return dataResult.map(TelemetryPropertyMap.Builder::build);
+            private <T, V> DataResult<TelemetryPropertyMap.Builder> decodeProperty(
+                DataResult<TelemetryPropertyMap.Builder> result, DynamicOps<T> ops, MapLike<T> value, TelemetryProperty<V> property
+            ) {
+                T object = value.get(property.id());
+                if (object != null) {
+                    DataResult<V> dataResult = property.codec().parse(ops, object);
+                    return result.apply2stable((builder, objectx) -> builder.put(property, (V)objectx), dataResult);
+                } else {
+                    return result;
                 }
+            }
 
-                private <T, V> DataResult<TelemetryPropertyMap.Builder> decodeProperty(
-                    DataResult<TelemetryPropertyMap.Builder> dataResult, DynamicOps<T> dynamicOps, MapLike<T> mapLike, TelemetryProperty<V> telemetryProperty
-                ) {
-                    T object = mapLike.get(telemetryProperty.id());
-                    if (object != null) {
-                        DataResult<V> dataResult2 = telemetryProperty.codec().parse(dynamicOps, object);
-                        return dataResult.apply2stable((builder, objectx) -> builder.put(telemetryProperty, (V)objectx), dataResult2);
-                    } else {
-                        return dataResult;
-                    }
-                }
-
-                @Override
-                public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
-                    return properties.stream().map(TelemetryProperty::id).map(dynamicOps::createString);
-                }
-            })
-            .codec();
+            @Override
+            public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
+                return properties.stream().map(TelemetryProperty::id).map(dynamicOps::createString);
+            }
+        };
     }
 
     @Nullable

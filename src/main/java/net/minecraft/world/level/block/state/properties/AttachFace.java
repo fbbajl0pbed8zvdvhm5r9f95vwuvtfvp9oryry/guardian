@@ -9,7 +9,7 @@ public enum AttachFace implements StringRepresentable {
 
     private final String name;
 
-    AttachFace(String name) {
+    AttachFace(final String name) {
         this.name = name;
     }
 

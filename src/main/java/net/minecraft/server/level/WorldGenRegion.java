@@ -8,6 +8,9 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,6 +18,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -29,7 +33,6 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -41,7 +44,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkSource;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkType;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -71,7 +75,6 @@ public class WorldGenRegion implements WorldGenLevel {
     private final BiomeManager biomeManager;
     private final ChunkPos firstPos;
     private final ChunkPos lastPos;
-    private final StructureManager structureManager;
     private final ChunkStatus generatingStatus;
     private final int writeRadiusCutoff;
     @Nullable
@@ -98,7 +101,6 @@ public class WorldGenRegion implements WorldGenLevel {
         this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed));
         this.firstPos = cache.get(0).getPos();
         this.lastPos = cache.get(cache.size() - 1).getPos();
-        this.structureManager = level.structureManager().forWorldGenRegion(this);
     }
 
     public boolean isOldChunkAround(ChunkPos pos, int radius) {
@@ -121,38 +123,33 @@ public class WorldGenRegion implements WorldGenLevel {
 
     @Nullable
     @Override
-    public ChunkAccess getChunk(int x, int z, ChunkStatus requiredStatus, boolean nonnull) {
+    public ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk) {
         ChunkAccess chunkAccess;
         if (this.hasChunk(x, z)) {
             int i = x - this.firstPos.x;
             int j = z - this.firstPos.z;
             chunkAccess = this.cache.get(i + j * this.size);
-            if (chunkAccess.getStatus().isOrAfter(requiredStatus)) {
+            if (chunkAccess.getStatus().isOrAfter(chunkStatus)) {
                 return chunkAccess;
             }
         } else {
             chunkAccess = null;
         }
 
-        if (!nonnull) {
-            return null;
-        } else {
-            LOGGER.error("Requested chunk : {} {}", x, z);
-            LOGGER.error("Region bounds : {} {} | {} {}", this.firstPos.x, this.firstPos.z, this.lastPos.x, this.lastPos.z);
-            if (chunkAccess != null) {
-                throw (RuntimeException)Util.pauseInIde(
-                    new RuntimeException(
-                        String.format(
-                            Locale.ROOT, "Chunk is not of correct status. Expecting %s, got %s | %s %s", requiredStatus, chunkAccess.getStatus(), x, z
-                        )
-                    )
-                );
-            } else {
-                throw (RuntimeException)Util.pauseInIde(
-                    new RuntimeException(String.format(Locale.ROOT, "We are asking a region for a chunk out of bound | %s %s", x, z))
-                );
-            }
-        }
+        CrashReport crashReport = CrashReport.forThrowable(
+            new IllegalStateException("Requested chunk unavailable during world generation"), "Exception generating new chunk"
+        );
+        CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk request details");
+        crashReportCategory.setDetail("Requested chunk", String.format(Locale.ROOT, "%d, %d", x, z));
+        crashReportCategory.setDetail("Requested status", () -> BuiltInRegistries.CHUNK_STATUS.getKey(chunkStatus).toString());
+        crashReportCategory.setDetail(
+            "Actual status", () -> chunkAccess == null ? "[out of region bounds]" : BuiltInRegistries.CHUNK_STATUS.getKey(chunkAccess.getStatus()).toString()
+        );
+        crashReportCategory.setDetail("loadOrGenerate", requireChunk);
+        crashReportCategory.setDetail("Generating chunk", () -> this.center.getPos().toString());
+        crashReportCategory.setDetail("Region start", this.firstPos);
+        crashReportCategory.setDetail("Region end", this.lastPos);
+        throw new ReportedException(crashReport);
     }
 
     @Override
@@ -235,7 +232,7 @@ public class WorldGenRegion implements WorldGenLevel {
 
                 blockEntity = ((EntityBlock)blockState.getBlock()).newBlockEntity(pos, blockState);
             } else {
-                blockEntity = BlockEntity.loadStatic(pos, blockState, compoundTag);
+                blockEntity = BlockEntity.loadStatic(pos, blockState, compoundTag, this.level.registryAccess());
             }
 
             if (blockEntity != null) {
@@ -296,7 +293,7 @@ public class WorldGenRegion implements WorldGenLevel {
         }
 
         if (state.hasBlockEntity()) {
-            if (chunkAccess.getStatus().getChunkType() == ChunkStatus.ChunkType.LEVELCHUNK) {
+            if (chunkAccess.getStatus().getChunkType() == ChunkType.LEVELCHUNK) {
                 BlockEntity blockEntity = ((EntityBlock)state.getBlock()).newBlockEntity(pos, state);
                 if (blockEntity != null) {
                     chunkAccess.setBlockEntity(blockEntity);
@@ -445,7 +442,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public void gameEvent(GameEvent event, Vec3 position, GameEvent.Context context) {
+    public void gameEvent(Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context) {
     }
 
     @Override

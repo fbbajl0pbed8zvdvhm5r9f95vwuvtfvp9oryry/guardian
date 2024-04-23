@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -25,6 +26,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -32,6 +35,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -53,16 +57,18 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class Panda extends Animal {
     private static final EntityDataAccessor<Integer> UNHAPPY_COUNTER = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.INT);
@@ -72,6 +78,10 @@ public class Panda extends Animal {
     private static final EntityDataAccessor<Byte> HIDDEN_GENE_ID = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
     static final TargetingConditions BREED_TARGETING = TargetingConditions.forNonCombat().range(8.0);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityType.PANDA
+        .getDimensions()
+        .scale(0.5F)
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, 0.40625F, 0.0F));
     private static final int FLAG_SNEEZE = 2;
     private static final int FLAG_ROLL = 4;
     private static final int FLAG_SIT = 8;
@@ -201,14 +211,14 @@ public class Panda extends Animal {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(UNHAPPY_COUNTER, 0);
-        this.entityData.define(SNEEZE_COUNTER, 0);
-        this.entityData.define(MAIN_GENE_ID, (byte)0);
-        this.entityData.define(HIDDEN_GENE_ID, (byte)0);
-        this.entityData.define(DATA_ID_FLAGS, (byte)0);
-        this.entityData.define(EAT_COUNTER, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(UNHAPPY_COUNTER, 0);
+        builder.define(SNEEZE_COUNTER, 0);
+        builder.define(MAIN_GENE_ID, (byte)0);
+        builder.define(HIDDEN_GENE_ID, (byte)0);
+        builder.define(DATA_ID_FLAGS, (byte)0);
+        builder.define(EAT_COUNTER, 0);
     }
 
     private boolean getFlag(int flag) {
@@ -262,7 +272,7 @@ public class Panda extends Animal {
         this.goalSelector.addGoal(2, new Panda.PandaPanicGoal(this, 2.0));
         this.goalSelector.addGoal(2, new Panda.PandaBreedGoal(this, 1.0));
         this.goalSelector.addGoal(3, new Panda.PandaAttackGoal(this, 1.2F, true));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0, Ingredient.of(Blocks.BAMBOO.asItem()), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0, itemStack -> itemStack.is(ItemTags.PANDA_FOOD), false));
         this.goalSelector.addGoal(6, new Panda.PandaAvoidGoal<>(this, Player.class, 8.0F, 2.0, 2.0));
         this.goalSelector.addGoal(6, new Panda.PandaAvoidGoal<>(this, Monster.class, 4.0F, 2.0, 2.0));
         this.goalSelector.addGoal(7, new Panda.PandaSitGoal());
@@ -503,26 +513,35 @@ public class Panda extends Animal {
 
     private void afterSneeze() {
         Vec3 vec3 = this.getDeltaMovement();
-        this.level()
-            .addParticle(
-                ParticleTypes.SNEEZE,
-                this.getX() - (this.getBbWidth() + 1.0F) * 0.5 * Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0)),
-                this.getEyeY() - 0.1F,
-                this.getZ() + (this.getBbWidth() + 1.0F) * 0.5 * Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0)),
-                vec3.x,
-                0.0,
-                vec3.z
-            );
+        Level level = this.level();
+        level.addParticle(
+            ParticleTypes.SNEEZE,
+            this.getX() - (this.getBbWidth() + 1.0F) * 0.5 * Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0)),
+            this.getEyeY() - 0.1F,
+            this.getZ() + (this.getBbWidth() + 1.0F) * 0.5 * Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0)),
+            vec3.x,
+            0.0,
+            vec3.z
+        );
         this.playSound(SoundEvents.PANDA_SNEEZE, 1.0F, 1.0F);
 
-        for (Panda panda : this.level().getEntitiesOfClass(Panda.class, this.getBoundingBox().inflate(10.0))) {
+        for (Panda panda : level.getEntitiesOfClass(Panda.class, this.getBoundingBox().inflate(10.0))) {
             if (!panda.isBaby() && panda.onGround() && !panda.isInWater() && panda.canPerformAction()) {
                 panda.jumpFromGround();
             }
         }
 
-        if (!this.level().isClientSide() && this.random.nextInt(700) == 0 && this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-            this.spawnAtLocation(Items.SLIME_BALL);
+        if (!level.isClientSide() && level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            ServerLevel serverLevel = (ServerLevel)level;
+            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.PANDA_SNEEZE);
+            LootParams lootParams = new LootParams.Builder(serverLevel)
+                .withParameter(LootContextParams.ORIGIN, this.position())
+                .withParameter(LootContextParams.THIS_ENTITY, this)
+                .create(LootContextParamSets.GIFT);
+
+            for (ItemStack itemStack : lootTable.getRandomItems(lootParams)) {
+                this.spawnAtLocation(itemStack);
+            }
         }
     }
 
@@ -556,17 +575,17 @@ public class Panda extends Animal {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
         this.setMainGene(Panda.Gene.getRandom(randomSource));
         this.setHiddenGene(Panda.Gene.getRandom(randomSource));
         this.setAttributes();
-        if (spawnData == null) {
-            spawnData = new AgeableMob.AgeableMobGroupData(0.2F);
+        if (spawnGroupData == null) {
+            spawnGroupData = new AgeableMob.AgeableMobGroupData(0.2F);
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     public void setGeneFromParents(Panda father, @Nullable Panda mother) {
@@ -648,7 +667,7 @@ public class Panda extends Animal {
                 this.tryToSit();
                 this.eat(true);
                 ItemStack itemStack2 = this.getItemBySlot(EquipmentSlot.MAINHAND);
-                if (!itemStack2.isEmpty() && !player.getAbilities().instabuild) {
+                if (!itemStack2.isEmpty() && !player.hasInfiniteMaterials()) {
                     this.spawnAtLocation(itemStack2);
                 }
 
@@ -682,7 +701,7 @@ public class Panda extends Animal {
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(Blocks.BAMBOO.asItem());
+        return stack.is(ItemTags.PANDA_FOOD);
     }
 
     private boolean isFoodOrCake(ItemStack stack) {
@@ -706,8 +725,8 @@ public class Panda extends Animal {
     }
 
     @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-        return new Vector3f(0.0F, dimensions.height - (this.isBaby() ? 0.4375F : 0.0F) * scale, 0.0F);
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     public enum Gene implements StringRepresentable {
@@ -726,7 +745,7 @@ public class Panda extends Animal {
         private final String name;
         private final boolean isRecessive;
 
-        Gene(int id, String name, boolean isRecessive) {
+        Gene(final int id, final String name, final boolean isRecessive) {
             this.id = id;
             this.name = name;
             this.isRecessive = isRecessive;

@@ -57,6 +57,7 @@ public class BossHealthOverlay {
 
     public void render(GuiGraphics guiGraphics) {
         if (!this.events.isEmpty()) {
+            this.minecraft.getProfiler().push("bossHealth");
             int i = guiGraphics.guiWidth();
             int j = 12;
 
@@ -74,6 +75,8 @@ public class BossHealthOverlay {
                     break;
                 }
             }
+
+            this.minecraft.getProfiler().pop();
         }
     }
 
@@ -94,12 +97,13 @@ public class BossHealthOverlay {
         ResourceLocation[] barProgressSprites,
         ResourceLocation[] overlayProgressSprites
     ) {
+        RenderSystem.enableBlend();
         guiGraphics.blitSprite(barProgressSprites[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, progress, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-            RenderSystem.enableBlend();
             guiGraphics.blitSprite(overlayProgressSprites[bossEvent.getOverlay().ordinal() - 1], 182, 5, 0, 0, x, y, progress, 5);
-            RenderSystem.disableBlend();
         }
+
+        RenderSystem.disableBlend();
     }
 
     public void update(ClientboundBossEventPacket packet) {

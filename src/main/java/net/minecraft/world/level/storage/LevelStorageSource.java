@@ -20,9 +20,6 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.SignStyle;
-import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -80,23 +77,12 @@ import org.slf4j.Logger;
 
 public class LevelStorageSource {
     static final Logger LOGGER = LogUtils.getLogger();
-    static final DateTimeFormatter FORMATTER = new DateTimeFormatterBuilder()
-        .appendValue(ChronoField.YEAR, 4, 10, SignStyle.EXCEEDS_PAD)
-        .appendLiteral('-')
-        .appendValue(ChronoField.MONTH_OF_YEAR, 2)
-        .appendLiteral('-')
-        .appendValue(ChronoField.DAY_OF_MONTH, 2)
-        .appendLiteral('_')
-        .appendValue(ChronoField.HOUR_OF_DAY, 2)
-        .appendLiteral('-')
-        .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
-        .appendLiteral('-')
-        .appendValue(ChronoField.SECOND_OF_MINUTE, 2)
-        .toFormatter();
+    static final DateTimeFormatter FORMATTER = FileNameDateFormatter.create();
     private static final String TAG_DATA = "Data";
     private static final PathMatcher NO_SYMLINKS_ALLOWED = path -> false;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
     private static final int UNCOMPRESSED_NBT_QUOTA = 104857600;
+    private static final int DISK_SPACE_WARNING_THRESHOLD = 67108864;
     private final Path baseDir;
     private final Path backupDir;
     final DataFixer fixerUpper;
@@ -144,9 +130,9 @@ public class LevelStorageSource {
     public static LevelDataAndDimensions getLevelDataAndDimensions(
         Dynamic<?> dynamic, WorldDataConfiguration dataConfiguration, Registry<LevelStem> levelStemRegistry, RegistryAccess.Frozen registry
     ) {
-        Dynamic<?> dynamic2 = wrapWithRegistryOps(dynamic, registry);
+        Dynamic<?> dynamic2 = RegistryOps.injectRegistryContext(dynamic, registry);
         Dynamic<?> dynamic3 = dynamic2.get("WorldGenSettings").orElseEmptyMap();
-        WorldGenSettings worldGenSettings = WorldGenSettings.CODEC.parse(dynamic3).getOrThrow(false, Util.prefix("WorldGenSettings: ", LOGGER::error));
+        WorldGenSettings worldGenSettings = WorldGenSettings.CODEC.parse(dynamic3).getOrThrow();
         LevelSettings levelSettings = LevelSettings.parse(dynamic2, dataConfiguration);
         WorldDimensions.Complete complete = worldGenSettings.dimensions().bake(levelStemRegistry);
         Lifecycle lifecycle = complete.lifecycle().add(registry.allRegistriesLifecycle());
@@ -154,11 +140,6 @@ public class LevelStorageSource {
             dynamic2, levelSettings, complete.specialWorldProperty(), worldGenSettings.options(), lifecycle
         );
         return new LevelDataAndDimensions(primaryLevelData, complete);
-    }
-
-    private static <T> Dynamic<T> wrapWithRegistryOps(Dynamic<T> dynamic, RegistryAccess.Frozen registry) {
-        RegistryOps<T> registryOps = RegistryOps.create(dynamic.getOps(), registry);
-        return new Dynamic<>(registryOps, dynamic.getValue());
     }
 
     public String getName() {
@@ -235,12 +216,8 @@ public class LevelStorageSource {
         CompoundTag compoundTag2 = compoundTag.getCompound("Data");
         int i = NbtUtils.getDataVersion(compoundTag2, -1);
         Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(dataFixer, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
-        Dynamic<?> dynamic2 = dynamic.get("Player").orElseEmptyMap();
-        Dynamic<?> dynamic3 = DataFixTypes.PLAYER.updateToCurrentVersion(dataFixer, dynamic2, i);
-        dynamic = dynamic.set("Player", dynamic3);
-        Dynamic<?> dynamic4 = dynamic.get("WorldGenSettings").orElseEmptyMap();
-        Dynamic<?> dynamic5 = DataFixTypes.WORLD_GEN_SETTINGS.updateToCurrentVersion(dataFixer, dynamic4, i);
-        return dynamic.set("WorldGenSettings", dynamic5);
+        dynamic = dynamic.update("Player", dynamicx -> DataFixTypes.PLAYER.updateToCurrentVersion(dataFixer, dynamicx, i));
+        return dynamic.update("WorldGenSettings", dynamicx -> DataFixTypes.WORLD_GEN_SETTINGS.updateToCurrentVersion(dataFixer, dynamicx, i));
     }
 
     private LevelSummary readLevelSummary(LevelStorageSource.LevelDirectory levelDirectory, boolean locked) {
@@ -429,10 +406,22 @@ public class LevelStorageSource {
         private final String levelId;
         private final Map<LevelResource, Path> resources = Maps.newHashMap();
 
-        LevelStorageAccess(String levelId, Path levelDir) throws IOException {
+        LevelStorageAccess(final String levelId, final Path levelDir) throws IOException {
             this.levelId = levelId;
             this.levelDirectory = new LevelStorageSource.LevelDirectory(levelDir);
             this.lock = DirectoryLock.create(levelDir);
+        }
+
+        public long estimateDiskSpace() {
+            try {
+                return Files.getFileStore(this.levelDirectory.path).getUsableSpace();
+            } catch (Exception exception) {
+                return Long.MAX_VALUE;
+            }
+        }
+
+        public boolean checkForLowDiskSpace() {
+            return this.estimateDiskSpace() < 67108864L;
         }
 
         public void safeClose() {

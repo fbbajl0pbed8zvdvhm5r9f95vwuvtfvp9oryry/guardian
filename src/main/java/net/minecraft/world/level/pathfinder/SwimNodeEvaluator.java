@@ -10,14 +10,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     private final boolean allowBreaching;
-    private final Long2ObjectMap<BlockPathTypes> pathTypesByPosCache = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<PathType> pathTypesByPosCache = new Long2ObjectOpenHashMap<>();
 
     public SwimNodeEvaluator(boolean allowBreaching) {
         this.allowBreaching = allowBreaching;
@@ -46,8 +45,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public Target getGoal(double x, double y, double z) {
-        return this.getTargetFromNode(this.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
+    public Target getTarget(double x, double y, double z) {
+        return this.getTargetNodeAt(x, y, z);
     }
 
     @Override
@@ -65,11 +64,13 @@ public class SwimNodeEvaluator extends NodeEvaluator {
 
         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
             Direction direction3 = direction2.getClockWise();
-            Node node3 = this.findAcceptedNode(
-                node.x + direction2.getStepX() + direction3.getStepX(), node.y, node.z + direction2.getStepZ() + direction3.getStepZ()
-            );
-            if (this.isDiagonalNodeValid(node3, map.get(direction2), map.get(direction3))) {
-                outputArray[i++] = node3;
+            if (hasMalus(map.get(direction2)) && hasMalus(map.get(direction3))) {
+                Node node3 = this.findAcceptedNode(
+                    node.x + direction2.getStepX() + direction3.getStepX(), node.y, node.z + direction2.getStepZ() + direction3.getStepZ()
+                );
+                if (this.isNodeValid(node3)) {
+                    outputArray[i++] = node3;
+                }
             }
         }
 
@@ -80,21 +81,21 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         return node != null && !node.closed;
     }
 
-    protected boolean isDiagonalNodeValid(@Nullable Node root, @Nullable Node horizontal, @Nullable Node clockwise) {
-        return this.isNodeValid(root) && horizontal != null && horizontal.costMalus >= 0.0F && clockwise != null && clockwise.costMalus >= 0.0F;
+    private static boolean hasMalus(@Nullable Node node) {
+        return node != null && node.costMalus >= 0.0F;
     }
 
     @Nullable
     protected Node findAcceptedNode(int x, int y, int z) {
         Node node = null;
-        BlockPathTypes blockPathTypes = this.getCachedBlockType(x, y, z);
-        if (this.allowBreaching && blockPathTypes == BlockPathTypes.BREACH || blockPathTypes == BlockPathTypes.WATER) {
-            float f = this.mob.getPathfindingMalus(blockPathTypes);
+        PathType pathType = this.getCachedBlockType(x, y, z);
+        if (this.allowBreaching && pathType == PathType.BREACH || pathType == PathType.WATER) {
+            float f = this.mob.getPathfindingMalus(pathType);
             if (f >= 0.0F) {
                 node = this.getNode(x, y, z);
-                node.type = blockPathTypes;
+                node.type = pathType;
                 node.costMalus = Math.max(node.costMalus, f);
-                if (this.level.getFluidState(new BlockPos(x, y, z)).isEmpty()) {
+                if (this.currentContext.level().getFluidState(new BlockPos(x, y, z)).isEmpty()) {
                     node.costMalus += 8.0F;
                 }
             }
@@ -103,40 +104,37 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         return node;
     }
 
-    protected BlockPathTypes getCachedBlockType(int x, int y, int z) {
-        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), key -> this.getBlockPathType(this.level, x, y, z));
-    }
-
-    /**
-     * Returns the node type at the specified postion taking the block below into account
-     */
-    @Override
-    public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
-        return this.getBlockPathType(level, x, y, z, this.mob);
+    protected PathType getCachedBlockType(int x, int y, int z) {
+        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), l -> this.getPathType(this.currentContext, x, y, z));
     }
 
     @Override
-    public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
+    public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+        return this.getPathTypeOfMob(context, x, y, z, this.mob);
+    }
+
+    @Override
+    public PathType getPathTypeOfMob(PathfindingContext context, int x, int y, int z, Mob mob) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = x; i < x + this.entityWidth; i++) {
             for (int j = y; j < y + this.entityHeight; j++) {
                 for (int k = z; k < z + this.entityDepth; k++) {
-                    FluidState fluidState = level.getFluidState(mutableBlockPos.set(i, j, k));
-                    BlockState blockState = level.getBlockState(mutableBlockPos.set(i, j, k));
-                    if (fluidState.isEmpty() && blockState.isPathfindable(level, mutableBlockPos.below(), PathComputationType.WATER) && blockState.isAir()) {
-                        return BlockPathTypes.BREACH;
+                    BlockState blockState = context.getBlockState(mutableBlockPos.set(i, j, k));
+                    FluidState fluidState = blockState.getFluidState();
+                    if (fluidState.isEmpty() && blockState.isPathfindable(PathComputationType.WATER) && blockState.isAir()) {
+                        return PathType.BREACH;
                     }
 
                     if (!fluidState.is(FluidTags.WATER)) {
-                        return BlockPathTypes.BLOCKED;
+                        return PathType.BLOCKED;
                     }
                 }
             }
         }
 
-        BlockState blockState2 = level.getBlockState(mutableBlockPos);
-        return blockState2.isPathfindable(level, mutableBlockPos, PathComputationType.WATER) ? BlockPathTypes.WATER : BlockPathTypes.BLOCKED;
+        BlockState blockState2 = context.getBlockState(mutableBlockPos);
+        return blockState2.isPathfindable(PathComputationType.WATER) ? PathType.WATER : PathType.BLOCKED;
     }
 }
 

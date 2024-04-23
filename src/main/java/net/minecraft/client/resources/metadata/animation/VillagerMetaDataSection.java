@@ -30,7 +30,7 @@ public class VillagerMetaDataSection {
             .collect(Collectors.toMap(VillagerMetaDataSection.Hat::getName, hat -> (VillagerMetaDataSection.Hat)hat));
         private final String name;
 
-        Hat(String name) {
+        Hat(final String name) {
             this.name = name;
         }
 

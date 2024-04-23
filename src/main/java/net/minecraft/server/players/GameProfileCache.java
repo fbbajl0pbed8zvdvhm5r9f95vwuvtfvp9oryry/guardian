@@ -39,7 +39,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.StringUtil;
 import org.slf4j.Logger;
 
 public class GameProfileCache {
@@ -77,7 +77,7 @@ public class GameProfileCache {
     }
 
     private static Optional<GameProfile> lookupGameProfile(GameProfileRepository profileRepo, String name) {
-        if (!Player.isValidUsername(name)) {
+        if (!StringUtil.isValidPlayerName(name)) {
             return createUnknownProfile(name);
         }
 

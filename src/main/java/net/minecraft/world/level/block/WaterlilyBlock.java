@@ -28,7 +28,7 @@ public class WaterlilyBlock extends BushBlock {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         super.entityInside(state, level, pos, entity);
         if (level instanceof ServerLevel && entity instanceof Boat) {
             level.destroyBlock(new BlockPos(pos), true, entity);
@@ -36,7 +36,7 @@ public class WaterlilyBlock extends BushBlock {
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return AABB;
     }
 

@@ -78,7 +78,7 @@ public class GhostRecipe {
         private final int x;
         private final int y;
 
-        public GhostIngredient(Ingredient ingredient, int x, int y) {
+        public GhostIngredient(final Ingredient ingredient, final int x, final int y) {
             this.ingredient = ingredient;
             this.x = x;
             this.y = y;

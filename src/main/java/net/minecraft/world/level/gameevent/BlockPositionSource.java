@@ -1,18 +1,22 @@
 package net.minecraft.world.level.gameevent;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class BlockPositionSource implements PositionSource {
-    public static final Codec<BlockPositionSource> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<BlockPositionSource> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(BlockPos.CODEC.fieldOf("pos").forGetter(positionSource -> positionSource.pos)).apply(instance, BlockPositionSource::new)
     );
-    final BlockPos pos;
+    public static final StreamCodec<ByteBuf, BlockPositionSource> STREAM_CODEC = StreamCodec.composite(
+        BlockPos.STREAM_CODEC, blockPositionSource -> blockPositionSource.pos, BlockPositionSource::new
+    );
+    private final BlockPos pos;
 
     public BlockPositionSource(BlockPos pos) {
         this.pos = pos;
@@ -24,22 +28,19 @@ public class BlockPositionSource implements PositionSource {
     }
 
     @Override
-    public PositionSourceType<?> getType() {
+    public PositionSourceType<BlockPositionSource> getType() {
         return PositionSourceType.BLOCK;
     }
 
     public static class Type implements PositionSourceType<BlockPositionSource> {
-        public BlockPositionSource read(FriendlyByteBuf friendlyByteBuf) {
-            return new BlockPositionSource(friendlyByteBuf.readBlockPos());
-        }
-
-        public void write(FriendlyByteBuf friendlyByteBuf, BlockPositionSource blockPositionSource) {
-            friendlyByteBuf.writeBlockPos(blockPositionSource.pos);
+        @Override
+        public MapCodec<BlockPositionSource> codec() {
+            return BlockPositionSource.CODEC;
         }
 
         @Override
-        public Codec<BlockPositionSource> codec() {
-            return BlockPositionSource.CODEC;
+        public StreamCodec<ByteBuf, BlockPositionSource> streamCodec() {
+            return BlockPositionSource.STREAM_CODEC;
         }
     }
 }

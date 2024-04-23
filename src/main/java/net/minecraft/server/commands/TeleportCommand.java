@@ -103,7 +103,7 @@ public class TeleportCommand {
                                                                 context.getSource().getLevel(),
                                                                 Vec3Argument.getCoordinates(context, "location"),
                                                                 null,
-                                                                new TeleportCommand.LookAt(
+                                                                new TeleportCommand.LookAtEntity(
                                                                     EntityArgument.getEntity(context, "facingEntity"), EntityAnchorArgument.Anchor.FEET
                                                                 )
                                                             )
@@ -117,7 +117,7 @@ public class TeleportCommand {
                                                                         context.getSource().getLevel(),
                                                                         Vec3Argument.getCoordinates(context, "location"),
                                                                         null,
-                                                                        new TeleportCommand.LookAt(
+                                                                        new TeleportCommand.LookAtEntity(
                                                                             EntityArgument.getEntity(context, "facingEntity"),
                                                                             EntityAnchorArgument.getAnchor(context, "facingAnchor")
                                                                         )
@@ -135,7 +135,7 @@ public class TeleportCommand {
                                                         context.getSource().getLevel(),
                                                         Vec3Argument.getCoordinates(context, "location"),
                                                         null,
-                                                        new TeleportCommand.LookAt(Vec3Argument.getVec3(context, "facingLocation"))
+                                                        new TeleportCommand.LookAtPosition(Vec3Argument.getVec3(context, "facingLocation"))
                                                     )
                                                 )
                                         )
@@ -290,33 +290,26 @@ public class TeleportCommand {
         }
     }
 
-    static class LookAt {
-        private final Vec3 position;
-        private final Entity entity;
-        private final EntityAnchorArgument.Anchor anchor;
+    @FunctionalInterface
+    interface LookAt {
+        void perform(CommandSourceStack source, Entity entity);
+    }
 
-        public LookAt(Entity entity, EntityAnchorArgument.Anchor anchor) {
-            this.entity = entity;
-            this.anchor = anchor;
-            this.position = anchor.apply(entity);
-        }
-
-        public LookAt(Vec3 position) {
-            this.entity = null;
-            this.position = position;
-            this.anchor = null;
-        }
-
+    record LookAtEntity(Entity entity, EntityAnchorArgument.Anchor anchor) implements TeleportCommand.LookAt {
+        @Override
         public void perform(CommandSourceStack source, Entity entity) {
-            if (this.entity != null) {
-                if (entity instanceof ServerPlayer) {
-                    ((ServerPlayer)entity).lookAt(source.getAnchor(), this.entity, this.anchor);
-                } else {
-                    entity.lookAt(source.getAnchor(), this.position);
-                }
+            if (entity instanceof ServerPlayer serverPlayer) {
+                serverPlayer.lookAt(source.getAnchor(), this.entity, this.anchor);
             } else {
-                entity.lookAt(source.getAnchor(), this.position);
+                entity.lookAt(source.getAnchor(), this.anchor.apply(this.entity));
             }
+        }
+    }
+
+    record LookAtPosition(Vec3 position) implements TeleportCommand.LookAt {
+        @Override
+        public void perform(CommandSourceStack source, Entity entity) {
+            entity.lookAt(source.getAnchor(), this.position);
         }
     }
 }

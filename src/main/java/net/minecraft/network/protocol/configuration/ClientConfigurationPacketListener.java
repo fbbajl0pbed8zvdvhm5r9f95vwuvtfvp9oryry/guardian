@@ -14,5 +14,9 @@ public interface ClientConfigurationPacketListener extends ClientCommonPacketLis
     void handleRegistryData(ClientboundRegistryDataPacket packet);
 
     void handleEnabledFeatures(ClientboundUpdateEnabledFeaturesPacket packet);
+
+    void handleSelectKnownPacks(ClientboundSelectKnownPacks packet);
+
+    void handleResetChat(ClientboundResetChatPacket packet);
 }
 

@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
@@ -22,6 +22,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.MapPostProcessing;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -31,15 +32,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapItem extends ComplexItem {
     public static final int IMAGE_WIDTH = 128;
     public static final int IMAGE_HEIGHT = 128;
-    private static final int DEFAULT_MAP_COLOR = -12173266;
-    private static final String TAG_MAP = "map";
-    public static final String MAP_SCALE_TAG = "map_scale_direction";
-    public static final String MAP_LOCK_TAG = "map_to_lock";
 
     public MapItem(Item.Properties properties) {
         super(properties);
@@ -47,49 +45,29 @@ public class MapItem extends ComplexItem {
 
     public static ItemStack create(Level level, int levelX, int levelZ, byte scale, boolean trackingPosition, boolean unlimitedTracking) {
         ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
-        createAndStoreSavedData(itemStack, level, levelX, levelZ, scale, trackingPosition, unlimitedTracking, level.dimension());
+        MapId mapId = createNewSavedData(level, levelX, levelZ, scale, trackingPosition, unlimitedTracking, level.dimension());
+        itemStack.set(DataComponents.MAP_ID, mapId);
         return itemStack;
     }
 
     @Nullable
-    public static MapItemSavedData getSavedData(@Nullable Integer mapId, Level level) {
-        return mapId == null ? null : level.getMapData(makeKey(mapId));
+    public static MapItemSavedData getSavedData(@Nullable MapId mapId, Level level) {
+        return mapId == null ? null : level.getMapData(mapId);
     }
 
     @Nullable
     public static MapItemSavedData getSavedData(ItemStack stack, Level level) {
-        Integer integer = getMapId(stack);
-        return getSavedData(integer, level);
+        MapId mapId = stack.get(DataComponents.MAP_ID);
+        return getSavedData(mapId, level);
     }
 
-    @Nullable
-    public static Integer getMapId(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTag();
-        return compoundTag != null && compoundTag.contains("map", 99) ? compoundTag.getInt("map") : null;
-    }
-
-    private static int createNewSavedData(
+    private static MapId createNewSavedData(
         Level level, int x, int z, int scale, boolean trackingPosition, boolean unlimitedTracking, ResourceKey<Level> dimension
     ) {
         MapItemSavedData mapItemSavedData = MapItemSavedData.createFresh(x, z, (byte)scale, trackingPosition, unlimitedTracking, dimension);
-        int i = level.getFreeMapId();
-        level.setMapData(makeKey(i), mapItemSavedData);
-        return i;
-    }
-
-    private static void storeMapData(ItemStack stack, int mapId) {
-        stack.getOrCreateTag().putInt("map", mapId);
-    }
-
-    private static void createAndStoreSavedData(
-        ItemStack stack, Level level, int x, int z, int scale, boolean trackingPosition, boolean unlimitedTracking, ResourceKey<Level> dimension
-    ) {
-        int i = createNewSavedData(level, x, z, scale, trackingPosition, unlimitedTracking, dimension);
-        storeMapData(stack, i);
-    }
-
-    public static String makeKey(int mapId) {
-        return "map_" + mapId;
+        MapId mapId = level.getFreeMapId();
+        level.setMapData(mapId, mapItemSavedData);
+        return mapId;
     }
 
     public void update(Level level, Entity viewer, MapItemSavedData data) {
@@ -313,96 +291,71 @@ public class MapItem extends ComplexItem {
     @Nullable
     @Override
     public Packet<?> getUpdatePacket(ItemStack stack, Level level, Player player) {
-        Integer integer = getMapId(stack);
-        MapItemSavedData mapItemSavedData = getSavedData(integer, level);
-        return mapItemSavedData != null ? mapItemSavedData.getUpdatePacket(integer, player) : null;
+        MapId mapId = stack.get(DataComponents.MAP_ID);
+        MapItemSavedData mapItemSavedData = getSavedData(mapId, level);
+        return mapItemSavedData != null ? mapItemSavedData.getUpdatePacket(mapId, player) : null;
     }
 
     @Override
     public void onCraftedPostProcess(ItemStack stack, Level level) {
-        CompoundTag compoundTag = stack.getTag();
-        if (compoundTag != null && compoundTag.contains("map_scale_direction", 99)) {
-            scaleMap(stack, level, compoundTag.getInt("map_scale_direction"));
-            compoundTag.remove("map_scale_direction");
-        } else if (compoundTag != null && compoundTag.contains("map_to_lock", 1) && compoundTag.getBoolean("map_to_lock")) {
-            lockMap(level, stack);
-            compoundTag.remove("map_to_lock");
+        MapPostProcessing mapPostProcessing = stack.remove(DataComponents.MAP_POST_PROCESSING);
+        if (mapPostProcessing != null) {
+            switch (mapPostProcessing) {
+                case LOCK:
+                    lockMap(level, stack);
+                    break;
+                case SCALE:
+                    scaleMap(stack, level);
+            }
         }
     }
 
-    private static void scaleMap(ItemStack stack, Level level, int scale) {
+    private static void scaleMap(ItemStack stack, Level level) {
         MapItemSavedData mapItemSavedData = getSavedData(stack, level);
         if (mapItemSavedData != null) {
-            int i = level.getFreeMapId();
-            level.setMapData(makeKey(i), mapItemSavedData.scaled(scale));
-            storeMapData(stack, i);
+            MapId mapId = level.getFreeMapId();
+            level.setMapData(mapId, mapItemSavedData.scaled());
+            stack.set(DataComponents.MAP_ID, mapId);
         }
     }
 
     public static void lockMap(Level level, ItemStack stack) {
         MapItemSavedData mapItemSavedData = getSavedData(stack, level);
         if (mapItemSavedData != null) {
-            int i = level.getFreeMapId();
-            String string = makeKey(i);
+            MapId mapId = level.getFreeMapId();
             MapItemSavedData mapItemSavedData2 = mapItemSavedData.locked();
-            level.setMapData(string, mapItemSavedData2);
-            storeMapData(stack, i);
+            level.setMapData(mapId, mapItemSavedData2);
+            stack.set(DataComponents.MAP_ID, mapId);
         }
     }
 
-    /**
-     * Allows items to add custom lines of information to the mouseover description.
-     */
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        Integer integer = getMapId(stack);
-        MapItemSavedData mapItemSavedData = level == null ? null : getSavedData(integer, level);
-        CompoundTag compoundTag = stack.getTag();
-        boolean bl;
-        byte b;
-        if (compoundTag != null) {
-            bl = compoundTag.getBoolean("map_to_lock");
-            b = compoundTag.getByte("map_scale_direction");
-        } else {
-            bl = false;
-            b = 0;
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        MapId mapId = stack.get(DataComponents.MAP_ID);
+        MapItemSavedData mapItemSavedData = mapId != null ? context.mapData(mapId) : null;
+        MapPostProcessing mapPostProcessing = stack.get(DataComponents.MAP_POST_PROCESSING);
+        if (mapItemSavedData != null && (mapItemSavedData.locked || mapPostProcessing == MapPostProcessing.LOCK)) {
+            tooltipComponents.add(Component.translatable("filled_map.locked", mapId.id()).withStyle(ChatFormatting.GRAY));
         }
 
-        if (mapItemSavedData != null && (mapItemSavedData.locked || bl)) {
-            tooltip.add(Component.translatable("filled_map.locked", integer).withStyle(ChatFormatting.GRAY));
-        }
-
-        if (flag.isAdvanced()) {
+        if (tooltipFlag.isAdvanced()) {
             if (mapItemSavedData != null) {
-                if (!bl && b == 0) {
-                    tooltip.add(getTooltipForId(integer));
+                if (mapPostProcessing == null) {
+                    tooltipComponents.add(getTooltipForId(mapId));
                 }
 
-                int i = Math.min(mapItemSavedData.scale + b, 4);
-                tooltip.add(Component.translatable("filled_map.scale", 1 << i).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("filled_map.level", i, 4).withStyle(ChatFormatting.GRAY));
+                int i = mapPostProcessing == MapPostProcessing.SCALE ? 1 : 0;
+                int j = Math.min(mapItemSavedData.scale + i, 4);
+                tooltipComponents.add(Component.translatable("filled_map.scale", 1 << j).withStyle(ChatFormatting.GRAY));
+                tooltipComponents.add(Component.translatable("filled_map.level", j, 4).withStyle(ChatFormatting.GRAY));
             } else {
-                tooltip.add(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
+                tooltipComponents.add(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
             }
         }
     }
 
-    private static Component getTooltipForId(int id) {
-        return Component.translatable("filled_map.id", id).withStyle(ChatFormatting.GRAY);
-    }
-
-    public static Component getTooltipForId(ItemStack stack) {
-        return getTooltipForId(getMapId(stack));
-    }
-
-    public static int getColor(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTagElement("display");
-        if (compoundTag != null && compoundTag.contains("MapColor", 99)) {
-            int i = compoundTag.getInt("MapColor");
-            return 0xFF000000 | i & 16777215;
-        } else {
-            return -12173266;
-        }
+    public static Component getTooltipForId(MapId mapId) {
+        return Component.translatable("filled_map.id", mapId.id()).withStyle(ChatFormatting.GRAY);
     }
 
     /**

@@ -1,6 +1,6 @@
 package net.minecraft.world.level.storage.loot.entries;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.Consumer;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * A loot pool entry that does not generate any items.
  */
 public class EmptyLootItem extends LootPoolSingletonContainer {
-    public static final Codec<EmptyLootItem> CODEC = RecordCodecBuilder.create(instance -> singletonFields(instance).apply(instance, EmptyLootItem::new));
+    public static final MapCodec<EmptyLootItem> CODEC = RecordCodecBuilder.mapCodec(instance -> singletonFields(instance).apply(instance, EmptyLootItem::new));
 
     private EmptyLootItem(int weight, int quality, List<LootItemCondition> conditions, List<LootItemFunction> functions) {
         super(weight, quality, conditions, functions);

@@ -51,8 +51,8 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Override
-    public boolean canStandOnFluid(FluidState fluidState, FluidState fluidState2) {
-        return this.canStandOnFluid.test(fluidState2) && !fluidState.getType().isSame(fluidState2.getType());
+    public boolean canStandOnFluid(FluidState fluid1, FluidState fluid2) {
+        return this.canStandOnFluid.test(fluid2) && !fluid1.getType().isSame(fluid2.getType());
     }
 
     @Override

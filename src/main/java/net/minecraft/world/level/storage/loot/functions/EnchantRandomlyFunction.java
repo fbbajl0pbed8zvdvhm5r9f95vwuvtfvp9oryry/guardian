@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage.loot.functions;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,14 +11,11 @@ import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.slf4j.Logger;
@@ -31,12 +29,9 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         .holderByNameCodec()
         .listOf()
         .xmap(HolderSet::direct, holderSet -> holderSet.stream().toList());
-    public static final Codec<EnchantRandomlyFunction> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<EnchantRandomlyFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
-            .and(
-                ExtraCodecs.strictOptionalField(ENCHANTMENT_SET_CODEC, "enchantments")
-                    .forGetter(enchantRandomlyFunction -> enchantRandomlyFunction.enchantments)
-            )
+            .and(ENCHANTMENT_SET_CODEC.optionalFieldOf("enchantments").forGetter(enchantRandomlyFunction -> enchantRandomlyFunction.enchantments))
             .apply(instance, EnchantRandomlyFunction::new)
     );
     private final Optional<HolderSet<Enchantment>> enchantments;
@@ -47,7 +42,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<EnchantRandomlyFunction> getType() {
         return LootItemFunctions.ENCHANT_RANDOMLY;
     }
 
@@ -64,6 +59,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
                     boolean bl = stack.is(Items.BOOK);
                     List<Holder.Reference<Enchantment>> list = BuiltInRegistries.ENCHANTMENT
                         .holders()
+                        .filter(reference -> reference.value().isEnabled(context.getLevel().enabledFeatures()))
                         .filter(reference -> reference.value().isDiscoverable())
                         .filter(reference -> bl || reference.value().canEnchant(stack))
                         .toList();
@@ -82,11 +78,9 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
         if (stack.is(Items.BOOK)) {
             stack = new ItemStack(Items.ENCHANTED_BOOK);
-            EnchantedBookItem.addEnchantment(stack, new EnchantmentInstance(enchantment, i));
-        } else {
-            stack.enchant(enchantment, i);
         }
 
+        stack.enchant(enchantment, i);
         return stack;
     }
 

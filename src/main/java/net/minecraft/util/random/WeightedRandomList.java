@@ -3,7 +3,9 @@ package net.minecraft.util.random;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.util.RandomSource;
 
 public class WeightedRandomList<E extends WeightedEntry> {
@@ -47,6 +49,23 @@ public class WeightedRandomList<E extends WeightedEntry> {
 
     public static <E extends WeightedEntry> Codec<WeightedRandomList<E>> codec(Codec<E> elementCodec) {
         return elementCodec.listOf().xmap(WeightedRandomList::create, WeightedRandomList::unwrap);
+    }
+
+    @Override
+    public boolean equals(@Nullable Object other) {
+        if (this == other) {
+            return true;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            WeightedRandomList<?> weightedRandomList = (WeightedRandomList<?>)other;
+            return this.totalWeight == weightedRandomList.totalWeight && Objects.equals(this.items, weightedRandomList.items);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.totalWeight, this.items);
     }
 }
 

@@ -21,7 +21,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -43,6 +42,8 @@ import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -54,8 +55,8 @@ import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.entity.LevelEntityGetter;
@@ -66,6 +67,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.redstone.CollectingNeighborUpdater;
 import net.minecraft.world.level.redstone.NeighborUpdater;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
@@ -104,7 +106,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public final RandomSource random = RandomSource.create();
     @Deprecated
     private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
-    private final ResourceKey<DimensionType> dimensionTypeId;
     private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
     private final Supplier<ProfilerFiller> profiler;
@@ -130,8 +131,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.profiler = profiler;
         this.levelData = levelData;
         this.dimensionTypeRegistration = dimensionTypeRegistration;
-        this.dimensionTypeId = dimensionTypeRegistration.unwrapKey()
-            .orElseThrow(() -> new IllegalArgumentException("Dimension must be registered, got " + dimensionTypeRegistration));
         final DimensionType dimensionType = dimensionTypeRegistration.value();
         this.dimension = dimension;
         this.isClientSide = isClientSide;
@@ -199,9 +198,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Nullable
     @Override
-    public ChunkAccess getChunk(int x, int z, ChunkStatus requiredStatus, boolean nonnull) {
-        ChunkAccess chunkAccess = this.getChunkSource().getChunk(x, z, requiredStatus, nonnull);
-        if (chunkAccess == null && nonnull) {
+    public ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk) {
+        ChunkAccess chunkAccess = this.getChunkSource().getChunk(x, z, chunkStatus, requireChunk);
+        if (chunkAccess == null && requireChunk) {
             throw new IllegalStateException("Should always be able to create a chunk!");
         } else {
             return chunkAccess;
@@ -620,7 +619,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         Level.ExplosionInteraction explosionInteraction,
         ParticleOptions smallExplosionParticles,
         ParticleOptions largeExplosionParticles,
-        SoundEvent explosionSound
+        Holder<SoundEvent> explosionSound
     ) {
         return this.explode(
             source,
@@ -652,7 +651,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         boolean spawnParticles,
         ParticleOptions smallExplosionParticles,
         ParticleOptions largeExplosionParticles,
-        SoundEvent explosionSound
+        Holder<SoundEvent> explosionSound
     ) {
         Explosion.BlockInteraction blockInteraction = switch (explosionInteraction) {
             case NONE -> Explosion.BlockInteraction.KEEP;
@@ -754,7 +753,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public BlockPos getSharedSpawnPos() {
-        BlockPos blockPos = new BlockPos(this.levelData.getXSpawn(), this.levelData.getYSpawn(), this.levelData.getZSpawn());
+        BlockPos blockPos = this.levelData.getSpawnPos();
         if (!this.getWorldBorder().isWithinBounds(blockPos)) {
             blockPos = this.getHeightmapPos(
                 Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
@@ -798,14 +797,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public List<Entity> getEntities(@Nullable Entity entity, AABB boundingBox, Predicate<? super Entity> predicate) {
         this.getProfiler().incrementCounter("getEntities");
         List<Entity> list = Lists.newArrayList();
-        this.getEntities().get(boundingBox, entityx -> {
-            if (entityx != entity && predicate.test(entityx)) {
-                list.add(entityx);
+        this.getEntities().get(boundingBox, entity2 -> {
+            if (entity2 != entity && predicate.test(entity2)) {
+                list.add(entity2);
             }
 
-            if (entityx instanceof EnderDragon) {
-                for (EnderDragonPart enderDragonPart : ((EnderDragon)entityx).getSubEntities()) {
-                    if (entityx != entity && predicate.test(enderDragonPart)) {
+            if (entity2 instanceof EnderDragon) {
+                for (EnderDragonPart enderDragonPart : ((EnderDragon)entity2).getSubEntities()) {
+                    if (entity2 != entity && predicate.test(enderDragonPart)) {
                         list.add(enderDragonPart);
                     }
                 }
@@ -982,11 +981,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     @Nullable
-    public abstract MapItemSavedData getMapData(String mapName);
+    public abstract MapItemSavedData getMapData(MapId mapId);
 
-    public abstract void setMapData(String mapName, MapItemSavedData data);
+    public abstract void setMapData(MapId mapId, MapItemSavedData mapData);
 
-    public abstract int getFreeMapId();
+    public abstract MapId getFreeMapId();
 
     public void globalLevelEvent(int id, BlockPos pos, int data) {
     }
@@ -1011,7 +1010,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int breakerId, BlockPos pos, int progress);
 
-    public void createFireworks(double x, double y, double z, double motionX, double motionY, double motionZ, @Nullable CompoundTag compound) {
+    public void createFireworks(double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, List<FireworkExplosion> explosions) {
     }
 
     public abstract Scoreboard getScoreboard();
@@ -1066,10 +1065,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Override
     public DimensionType dimensionType() {
         return this.dimensionTypeRegistration.value();
-    }
-
-    public ResourceKey<DimensionType> dimensionTypeId() {
-        return this.dimensionTypeId;
     }
 
     public Holder<DimensionType> dimensionTypeRegistration() {
@@ -1139,6 +1134,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public DamageSources damageSources() {
         return this.damageSources;
     }
+
+    public abstract PotionBrewing potionBrewing();
 
     public enum ExplosionInteraction {
         NONE,

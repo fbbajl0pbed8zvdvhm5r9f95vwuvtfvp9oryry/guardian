@@ -42,6 +42,9 @@ public class LootContextParamSets {
             .optional(LootContextParams.DIRECT_KILLER_ENTITY)
             .optional(LootContextParams.LAST_DAMAGE_PLAYER)
     );
+    public static final LootContextParamSet EQUIPMENT = register(
+        "equipment", builder -> builder.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY)
+    );
     public static final LootContextParamSet ARCHAEOLOGY = register(
         "archaeology", builder -> builder.required(LootContextParams.ORIGIN).optional(LootContextParams.THIS_ENTITY)
     );
@@ -49,6 +52,9 @@ public class LootContextParamSets {
         "gift", builder -> builder.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY)
     );
     public static final LootContextParamSet PIGLIN_BARTER = register("barter", builder -> builder.required(LootContextParams.THIS_ENTITY));
+    public static final LootContextParamSet VAULT = register(
+        "vault", builder -> builder.required(LootContextParams.ORIGIN).optional(LootContextParams.THIS_ENTITY)
+    );
     public static final LootContextParamSet ADVANCEMENT_REWARD = register(
         "advancement_reward", builder -> builder.required(LootContextParams.THIS_ENTITY).required(LootContextParams.ORIGIN)
     );
@@ -61,6 +67,9 @@ public class LootContextParamSets {
             .required(LootContextParams.ORIGIN)
             .required(LootContextParams.TOOL)
             .required(LootContextParams.BLOCK_STATE)
+    );
+    public static final LootContextParamSet BLOCK_USE = register(
+        "block_use", builder -> builder.required(LootContextParams.THIS_ENTITY).required(LootContextParams.ORIGIN).required(LootContextParams.BLOCK_STATE)
     );
     public static final LootContextParamSet ALL_PARAMS = register(
         "generic",
@@ -83,6 +92,9 @@ public class LootContextParamSets {
             .optional(LootContextParams.THIS_ENTITY)
             .optional(LootContextParams.BLOCK_ENTITY)
             .optional(LootContextParams.EXPLOSION_RADIUS)
+    );
+    public static final LootContextParamSet SHEARING = register(
+        "shearing", builder -> builder.required(LootContextParams.ORIGIN).optional(LootContextParams.THIS_ENTITY)
     );
 
     private static LootContextParamSet register(String registryName, Consumer<LootContextParamSet.Builder> builderConsumer) {

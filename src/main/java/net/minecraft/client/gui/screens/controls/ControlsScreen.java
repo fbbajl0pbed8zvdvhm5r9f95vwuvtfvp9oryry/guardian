@@ -1,64 +1,52 @@
 package net.minecraft.client.gui.screens.controls;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.gui.screens.MouseSettingsScreen;
 import net.minecraft.client.gui.screens.OptionsSubScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class ControlsScreen extends OptionsSubScreen {
-    private static final int ROW_SPACING = 24;
+    private static final Component TITLE = Component.translatable("controls.title");
+    @Nullable
+    private OptionsList list;
+
+    private static OptionInstance<?>[] options(Options options) {
+        return new OptionInstance[]{options.toggleCrouch(), options.toggleSprint(), options.autoJump(), options.operatorItemsTab()};
+    }
 
     public ControlsScreen(Screen lastScreen, Options options) {
-        super(lastScreen, options, Component.translatable("controls.title"));
+        super(lastScreen, options, TITLE);
     }
 
     @Override
     protected void init() {
+        this.list = this.addRenderableWidget(new OptionsList(this.minecraft, this.width, this.height, this));
+        this.list
+            .addSmall(
+                Button.builder(
+                        Component.translatable("options.mouse_settings"), button -> this.minecraft.setScreen(new MouseSettingsScreen(this, this.options))
+                    )
+                    .build(),
+                Button.builder(Component.translatable("controls.keybinds"), button -> this.minecraft.setScreen(new KeyBindsScreen(this, this.options))).build()
+            );
+        this.list.addSmall(options(this.options));
         super.init();
-        int i = this.width / 2 - 155;
-        int j = i + 160;
-        int k = this.height / 6 - 12;
-        this.addRenderableWidget(
-            Button.builder(Component.translatable("options.mouse_settings"), button -> this.minecraft.setScreen(new MouseSettingsScreen(this, this.options)))
-                .bounds(i, k, 150, 20)
-                .build()
-        );
-        this.addRenderableWidget(
-            Button.builder(Component.translatable("controls.keybinds"), button -> this.minecraft.setScreen(new KeyBindsScreen(this, this.options)))
-                .bounds(j, k, 150, 20)
-                .build()
-        );
-        k += 24;
-        this.addRenderableWidget(this.options.toggleCrouch().createButton(this.options, i, k, 150));
-        this.addRenderableWidget(this.options.toggleSprint().createButton(this.options, j, k, 150));
-        k += 24;
-        this.addRenderableWidget(this.options.autoJump().createButton(this.options, i, k, 150));
-        this.addRenderableWidget(this.options.operatorItemsTab().createButton(this.options, j, k, 150));
-        k += 24;
-        this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen)).bounds(this.width / 2 - 100, k, 200, 20).build()
-        );
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 15, 16777215);
+    protected void repositionElements() {
+        super.repositionElements();
+        if (this.list != null) {
+            this.list.updateSize(this.width, this.layout);
+        }
     }
 }
 

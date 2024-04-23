@@ -3,17 +3,19 @@ package net.minecraft.world.entity.animal.allay;
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -30,13 +32,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -53,6 +53,7 @@ import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
@@ -121,7 +122,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         this.vibrationData = new VibrationSystem.Data();
         this.dynamicVibrationListener = new DynamicGameEventListener<>(new VibrationSystem.Listener(this));
         this.dynamicJukeboxListener = new DynamicGameEventListener<>(
-            new Allay.JukeboxListener(this.vibrationUser.getPositionSource(), GameEvent.JUKEBOX_PLAY.getNotificationRadius())
+            new Allay.JukeboxListener(this.vibrationUser.getPositionSource(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
         );
     }
 
@@ -159,10 +160,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_DANCING, false);
-        this.entityData.define(DATA_CAN_DUPLICATE, true);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_DANCING, false);
+        builder.define(DATA_CAN_DUPLICATE, true);
     }
 
     @Override
@@ -184,11 +185,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
 
         this.calculateEntityAnimation(false);
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.6F;
     }
 
     /**
@@ -395,21 +391,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     private boolean hasNonMatchingPotion(ItemStack first, ItemStack second) {
-        CompoundTag compoundTag = first.getTag();
-        boolean bl = compoundTag != null && compoundTag.contains("Potion");
-        if (!bl) {
-            return false;
-        }
-
-        CompoundTag compoundTag2 = second.getTag();
-        boolean bl2 = compoundTag2 != null && compoundTag2.contains("Potion");
-        if (!bl2) {
-            return true;
-        }
-
-        Tag tag = compoundTag.get("Potion");
-        Tag tag2 = compoundTag2.get("Potion");
-        return tag != null && tag2 != null && !tag.equals(tag2);
+        PotionContents potionContents = first.get(DataComponents.POTION_CONTENTS);
+        PotionContents potionContents2 = second.get(DataComponents.POTION_CONTENTS);
+        return !Objects.equals(potionContents, potionContents2);
     }
 
     /**
@@ -451,7 +435,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
 
     private boolean shouldStopDancing() {
         return this.jukeboxPos == null
-            || !this.jukeboxPos.closerToCenterThan(this.position(), GameEvent.JUKEBOX_PLAY.getNotificationRadius())
+            || !this.jukeboxPos.closerToCenterThan(this.position(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
             || !this.level().getBlockState(this.jukeboxPos).is(Blocks.JUKEBOX);
     }
 
@@ -492,7 +476,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        this.writeInventoryToTag(compound);
+        this.writeInventoryToTag(compound, this.registryAccess());
         VibrationSystem.Data.CODEC
             .encodeStart(NbtOps.INSTANCE, this.vibrationData)
             .resultOrPartial(LOGGER::error)
@@ -507,7 +491,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.readInventoryFromTag(compound);
+        this.readInventoryFromTag(compound, this.registryAccess());
         if (compound.contains("listener", 10)) {
             VibrationSystem.Data.CODEC
                 .parse(new Dynamic<>(NbtOps.INSTANCE, compound.getCompound("listener")))
@@ -559,19 +543,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     private void removeInteractionItem(Player player, ItemStack stack) {
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
+        stack.consume(1, player);
     }
 
     @Override
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, this.getEyeHeight() * 0.6, this.getBbWidth() * 0.1);
-    }
-
-    @Override
-    protected float ridingOffset(Entity entity) {
-        return 0.04F;
     }
 
     /**
@@ -609,7 +586,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         private final PositionSource listenerSource;
         private final int listenerRadius;
 
-        public JukeboxListener(PositionSource listenerSource, int listenerRadius) {
+        public JukeboxListener(final PositionSource listenerSource, final int listenerRadius) {
             this.listenerSource = listenerSource;
             this.listenerRadius = listenerRadius;
         }
@@ -631,11 +608,11 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
 
         @Override
-        public boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
-            if (gameEvent == GameEvent.JUKEBOX_PLAY) {
+        public boolean handleGameEvent(ServerLevel level, Holder<GameEvent> gameEvent, GameEvent.Context context, Vec3 pos) {
+            if (gameEvent.is(GameEvent.JUKEBOX_PLAY)) {
                 Allay.this.setJukeboxPlaying(BlockPos.containing(pos), true);
                 return true;
-            } else if (gameEvent == GameEvent.JUKEBOX_STOP_PLAY) {
+            } else if (gameEvent.is(GameEvent.JUKEBOX_STOP_PLAY)) {
                 Allay.this.setJukeboxPlaying(BlockPos.containing(pos), false);
                 return true;
             } else {
@@ -659,7 +636,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
 
         @Override
-        public boolean canReceiveVibration(ServerLevel level, BlockPos pos, GameEvent gameEvent, GameEvent.Context context) {
+        public boolean canReceiveVibration(ServerLevel level, BlockPos pos, Holder<GameEvent> gameEvent, GameEvent.Context context) {
             if (Allay.this.isNoAi()) {
                 return false;
             }
@@ -675,9 +652,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
 
         @Override
         public void onReceiveVibration(
-            ServerLevel level, BlockPos pos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity playerEntity, float distance
+            ServerLevel level, BlockPos pos, Holder<GameEvent> gameEvent, @Nullable Entity entity, @Nullable Entity playerEntity, float distance
         ) {
-            if (gameEvent == GameEvent.NOTE_BLOCK_PLAY) {
+            if (gameEvent.is(GameEvent.NOTE_BLOCK_PLAY)) {
                 AllayAi.hearNoteblock(Allay.this, new BlockPos(pos));
             }
         }

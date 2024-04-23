@@ -12,7 +12,7 @@ public enum ReportType {
 
     private final String backendName;
 
-    ReportType(String name) {
+    ReportType(final String name) {
         this.backendName = name.toUpperCase(Locale.ROOT);
     }
 

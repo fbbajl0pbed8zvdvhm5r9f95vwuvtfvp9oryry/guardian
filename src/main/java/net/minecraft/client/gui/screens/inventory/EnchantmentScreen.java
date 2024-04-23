@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
@@ -117,20 +118,25 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             int n = m + 20;
             int o = this.menu.costs[l];
             if (o == 0) {
+                RenderSystem.enableBlend();
                 guiGraphics.blitSprite(ENCHANTMENT_SLOT_DISABLED_SPRITE, m, j + 14 + 19 * l, 108, 19);
+                RenderSystem.disableBlend();
             } else {
                 String string = o + "";
                 int p = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, p);
                 int q = 6839882;
                 if ((k < l + 1 || this.minecraft.player.experienceLevel < o) && !this.minecraft.player.getAbilities().instabuild) {
+                    RenderSystem.enableBlend();
                     guiGraphics.blitSprite(ENCHANTMENT_SLOT_DISABLED_SPRITE, m, j + 14 + 19 * l, 108, 19);
                     guiGraphics.blitSprite(DISABLED_LEVEL_SPRITES[l], m + 1, j + 15 + 19 * l, 16, 16);
+                    RenderSystem.disableBlend();
                     guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, (q & 16711422) >> 1);
                     q = 4226832;
                 } else {
                     int r = mouseX - (i + 60);
                     int s = mouseY - (j + 14 + 19 * l);
+                    RenderSystem.enableBlend();
                     if (r >= 0 && s >= 0 && r < 108 && s < 19) {
                         guiGraphics.blitSprite(ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, m, j + 14 + 19 * l, 108, 19);
                         q = 16777088;
@@ -139,6 +145,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                     }
 
                     guiGraphics.blitSprite(ENABLED_LEVEL_SPRITES[l], m + 1, j + 15 + 19 * l, 16, 16);
+                    RenderSystem.disableBlend();
                     guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, q);
                     q = 8453920;
                 }

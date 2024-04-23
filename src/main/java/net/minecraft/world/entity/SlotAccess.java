@@ -1,6 +1,8 @@
 package net.minecraft.world.entity;
 
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
@@ -16,6 +18,21 @@ public interface SlotAccess {
             return false;
         }
     };
+
+    static SlotAccess of(final Supplier<ItemStack> getter, final Consumer<ItemStack> setter) {
+        return new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return getter.get();
+            }
+
+            @Override
+            public boolean set(ItemStack carried) {
+                setter.accept(carried);
+                return true;
+            }
+        };
+    }
 
     static SlotAccess forContainer(final Container inventory, final int slot, final Predicate<ItemStack> stackFilter) {
         return new SlotAccess() {

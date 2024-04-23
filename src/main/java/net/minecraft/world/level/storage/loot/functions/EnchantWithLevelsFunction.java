@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot.functions;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Set;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
  * @see EnchantmentHelper#enchantItem
  */
 public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
-    public static final Codec<EnchantWithLevelsFunction> CODEC = RecordCodecBuilder.create(
+    public static final MapCodec<EnchantWithLevelsFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
             .and(
                 instance.group(
@@ -39,7 +40,7 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType getType() {
+    public LootItemFunctionType<EnchantWithLevelsFunction> getType() {
         return LootItemFunctions.ENCHANT_WITH_LEVELS;
     }
 
@@ -57,7 +58,7 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         RandomSource randomSource = context.getRandom();
-        return EnchantmentHelper.enchantItem(randomSource, stack, this.levels.getInt(context), this.treasure);
+        return EnchantmentHelper.enchantItem(context.getLevel().enabledFeatures(), randomSource, stack, this.levels.getInt(context), this.treasure);
     }
 
     public static EnchantWithLevelsFunction.Builder enchantWithLevels(NumberProvider levels) {

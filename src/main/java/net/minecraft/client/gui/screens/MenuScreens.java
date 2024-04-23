@@ -40,16 +40,12 @@ public class MenuScreens {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<MenuType<?>, MenuScreens.ScreenConstructor<?, ?>> SCREENS = Maps.newHashMap();
 
-    public static <T extends AbstractContainerMenu> void create(@Nullable MenuType<T> type, Minecraft mc, int windowId, Component title) {
-        if (type == null) {
-            LOGGER.warn("Trying to open invalid screen with name: {}", title.getString());
+    public static <T extends AbstractContainerMenu> void create(MenuType<T> type, Minecraft mc, int windowId, Component title) {
+        MenuScreens.ScreenConstructor<T, ?> screenConstructor = getConstructor(type);
+        if (screenConstructor == null) {
+            LOGGER.warn("Failed to create screen for menu type: {}", BuiltInRegistries.MENU.getKey(type));
         } else {
-            MenuScreens.ScreenConstructor<T, ?> screenConstructor = getConstructor(type);
-            if (screenConstructor == null) {
-                LOGGER.warn("Failed to create screen for menu type: {}", BuiltInRegistries.MENU.getKey(type));
-            } else {
-                screenConstructor.fromPacket(title, type, mc, windowId);
-            }
+            screenConstructor.fromPacket(title, type, mc, windowId);
         }
     }
 

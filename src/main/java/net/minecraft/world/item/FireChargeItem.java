@@ -1,22 +1,28 @@
 package net.minecraft.world.item;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CandleCakeBlock;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 
-public class FireChargeItem extends Item {
+public class FireChargeItem extends Item implements ProjectileItem {
     public FireChargeItem(Item.Properties properties) {
         super(properties);
     }
@@ -58,6 +64,31 @@ public class FireChargeItem extends Item {
         level.playSound(
             (Player)null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 1.0F, (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F
         );
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
+        RandomSource randomSource = level.getRandom();
+        double d = randomSource.triangle(direction.getStepX(), 0.11485000000000001);
+        double e = randomSource.triangle(direction.getStepY(), 0.11485000000000001);
+        double f = randomSource.triangle(direction.getStepZ(), 0.11485000000000001);
+        SmallFireball smallFireball = new SmallFireball(level, pos.x(), pos.y(), pos.z(), d, e, f);
+        smallFireball.setItem(stack);
+        return smallFireball;
+    }
+
+    @Override
+    public void shoot(Projectile projectile, double x, double y, double z, float velocity, float inaccuracy) {
+    }
+
+    @Override
+    public ProjectileItem.DispenseConfig createDispenseConfig() {
+        return ProjectileItem.DispenseConfig.builder()
+            .positionFunction((blockSource, direction) -> DispenserBlock.getDispensePosition(blockSource, 1.0, Vec3.ZERO))
+            .uncertainty(6.6666665F)
+            .power(1.0F)
+            .overrideDispenseEvent(1018)
+            .build();
     }
 }
 

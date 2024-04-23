@@ -33,8 +33,6 @@ public class RealmsWorldSlotButton extends Button {
     private final int slotIndex;
     @Nullable
     private RealmsWorldSlotButton.State state;
-    @Nullable
-    private Tooltip tooltip;
 
     public RealmsWorldSlotButton(int x, int y, int width, int height, int slotIndex, Button.OnPress onPress) {
         super(x, y, width, height, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
@@ -51,27 +49,22 @@ public class RealmsWorldSlotButton extends Button {
         this.setTooltipAndNarration(this.state, serverData.minigameName);
     }
 
-    private void setTooltipAndNarration(RealmsWorldSlotButton.State state, String minigameName) {
+    private void setTooltipAndNarration(RealmsWorldSlotButton.State state, @Nullable String minigameName) {
         Component component = switch (state.action) {
-            case JOIN -> SLOT_ACTIVE_TOOLTIP;
             case SWITCH_SLOT -> state.minigame ? SWITCH_TO_MINIGAME_SLOT_TOOLTIP : SWITCH_TO_WORLD_SLOT_TOOLTIP;
+            case JOIN -> SLOT_ACTIVE_TOOLTIP;
             default -> null;
         };
-        if (component == null) {
-            this.setMessage(Component.literal(state.slotName));
-        } else {
-            this.tooltip = Tooltip.create(component);
-            if (state.empty) {
-                this.setMessage(component);
-            } else {
-                MutableComponent mutableComponent = component.copy().append(CommonComponents.space()).append(Component.literal(state.slotName));
-                if (state.minigame) {
-                    mutableComponent = mutableComponent.append(CommonComponents.SPACE).append(minigameName);
-                }
-
-                this.setMessage(mutableComponent);
-            }
+        if (component != null) {
+            this.setTooltip(Tooltip.create(component));
         }
+
+        MutableComponent mutableComponent = Component.literal(state.slotName);
+        if (state.minigame && minigameName != null) {
+            mutableComponent = mutableComponent.append(CommonComponents.SPACE).append(minigameName);
+        }
+
+        this.setMessage(mutableComponent);
     }
 
     static RealmsWorldSlotButton.Action getAction(RealmsServer realmsServer, boolean isCurrentlyActiveSlot, boolean minigame) {
@@ -88,10 +81,6 @@ public class RealmsWorldSlotButton extends Button {
             int i = this.getX();
             int j = this.getY();
             boolean bl = this.isHoveredOrFocused();
-            if (this.tooltip != null) {
-                this.tooltip.refreshTooltipForNextRenderPass(this.isHovered(), this.isFocused(), this.getRectangle());
-            }
-
             ResourceLocation resourceLocation;
             if (this.state.minigame) {
                 resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);

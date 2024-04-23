@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -23,7 +24,9 @@ public class RandomSequences extends SavedData {
     private final Map<ResourceLocation, RandomSequence> sequences = new Object2ObjectOpenHashMap<>();
 
     public static SavedData.Factory<RandomSequences> factory(long seed) {
-        return new SavedData.Factory<>(() -> new RandomSequences(seed), compoundTag -> load(seed, compoundTag), DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES);
+        return new SavedData.Factory<>(
+            () -> new RandomSequences(seed), (compoundTag, provider) -> load(seed, compoundTag), DataFixTypes.SAVED_DATA_RANDOM_SEQUENCES
+        );
     }
 
     public RandomSequences(long seed) {
@@ -54,25 +57,20 @@ public class RandomSequences extends SavedData {
         this.includeSequenceId = includeSequenceId;
     }
 
-    /**
-     * Used to save the {@code SavedData} to a {@code CompoundTag}
-     * 
-     * @param compoundTag the {@code CompoundTag} to save the {@code SavedData} to
-     */
     @Override
-    public CompoundTag save(CompoundTag compoundTag) {
-        compoundTag.putInt("salt", this.salt);
-        compoundTag.putBoolean("include_world_seed", this.includeWorldSeed);
-        compoundTag.putBoolean("include_sequence_id", this.includeSequenceId);
-        CompoundTag compoundTag2 = new CompoundTag();
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putInt("salt", this.salt);
+        tag.putBoolean("include_world_seed", this.includeWorldSeed);
+        tag.putBoolean("include_sequence_id", this.includeSequenceId);
+        CompoundTag compoundTag = new CompoundTag();
         this.sequences
             .forEach(
-                (resourceLocation, randomSequence) -> compoundTag2.put(
+                (resourceLocation, randomSequence) -> compoundTag.put(
                     resourceLocation.toString(), RandomSequence.CODEC.encodeStart(NbtOps.INSTANCE, randomSequence).result().orElseThrow()
                 )
             );
-        compoundTag.put("sequences", compoundTag2);
-        return compoundTag;
+        tag.put("sequences", compoundTag);
+        return tag;
     }
 
     private static boolean getBooleanWithDefault(CompoundTag tag, String key, boolean defaultValue) {
@@ -115,7 +113,7 @@ public class RandomSequences extends SavedData {
     class DirtyMarkingRandomSource implements RandomSource {
         private final RandomSource random;
 
-        DirtyMarkingRandomSource(RandomSource random) {
+        DirtyMarkingRandomSource(final RandomSource random) {
             this.random = random;
         }
 

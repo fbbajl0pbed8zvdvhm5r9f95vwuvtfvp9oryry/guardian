@@ -411,7 +411,7 @@ public class CommandSuggestions {
         boolean tabCycles;
         private int lastNarratedEntry;
 
-        SuggestionsList(int xPos, int yPos, int width, List<Suggestion> suggestionList, boolean narrateFirstSuggestion) {
+        SuggestionsList(final int xPos, final int yPos, final int width, final List<Suggestion> suggestionList, final boolean narrateFirstSuggestion) {
             int i = xPos - (CommandSuggestions.this.input.isBordered() ? 0 : 1);
             int j = CommandSuggestions.this.anchorToBottom
                 ? yPos - 3 - Math.min(suggestionList.size(), CommandSuggestions.this.suggestionLineLimit) * 12

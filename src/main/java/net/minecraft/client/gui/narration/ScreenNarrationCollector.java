@@ -76,7 +76,7 @@ public class ScreenNarrationCollector {
     class Output implements NarrationElementOutput {
         private final int depth;
 
-        Output(int depth) {
+        Output(final int depth) {
             this.depth = depth;
         }
 

@@ -2,10 +2,15 @@ package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 
 public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundSetCommandBlockPacket> STREAM_CODEC = Packet.codec(
+        ServerboundSetCommandBlockPacket::write, ServerboundSetCommandBlockPacket::new
+    );
     private static final int FLAG_TRACK_OUTPUT = 1;
     private static final int FLAG_CONDITIONAL = 2;
     private static final int FLAG_AUTOMATIC = 4;
@@ -27,7 +32,7 @@ public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacket
         this.mode = mode;
     }
 
-    public ServerboundSetCommandBlockPacket(FriendlyByteBuf buffer) {
+    private ServerboundSetCommandBlockPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
         this.command = buffer.readUtf();
         this.mode = buffer.readEnum(CommandBlockEntity.Mode.class);
@@ -40,8 +45,7 @@ public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacket
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
         buffer.writeUtf(this.command);
         buffer.writeEnum(this.mode);
@@ -59,6 +63,11 @@ public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacket
         }
 
         buffer.writeByte(i);
+    }
+
+    @Override
+    public PacketType<ServerboundSetCommandBlockPacket> type() {
+        return GamePacketTypes.SERVERBOUND_SET_COMMAND_BLOCK;
     }
 
     /**

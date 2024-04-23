@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
@@ -72,7 +71,7 @@ public class MultilineTextField {
 
     public void insertText(String text) {
         if (!text.isEmpty() || this.hasSelection()) {
-            String string = this.truncateInsertionText(SharedConstants.filterText(text, true));
+            String string = this.truncateInsertionText(StringUtil.filterText(text, true));
             MultilineTextField.StringView stringView = this.getSelected();
             this.value = new StringBuilder(this.value).replace(stringView.beginIndex, stringView.endIndex, string).toString();
             this.cursor = stringView.beginIndex + string.length();

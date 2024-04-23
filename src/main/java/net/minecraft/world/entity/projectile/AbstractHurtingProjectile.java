@@ -8,6 +8,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -18,6 +19,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractHurtingProjectile extends Projectile {
+    public static final double ATTACK_DEFLECTION_SCALE = 0.1;
+    public static final double BOUNCE_DEFLECTION_SCALE = 0.05;
     public double xPower;
     public double yPower;
     public double zPower;
@@ -37,12 +40,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         this(entityType, level);
         this.moveTo(x, y, z, this.getYRot(), this.getXRot());
         this.reapplyPosition();
-        double d = Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ);
-        if (d != 0.0) {
-            this.xPower = offsetX / d * 0.1;
-            this.yPower = offsetY / d * 0.1;
-            this.zPower = offsetZ / d * 0.1;
-        }
+        this.assignPower(offsetX, offsetY, offsetZ);
     }
 
     public AbstractHurtingProjectile(
@@ -54,7 +52,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
 
     /**
@@ -84,12 +82,12 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         if (this.level().isClientSide || (entity == null || !entity.isRemoved()) && this.level().hasChunkAt(this.blockPosition())) {
             super.tick();
             if (this.shouldBurn()) {
-                this.setSecondsOnFire(1);
+                this.igniteForSeconds(1);
             }
 
             HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity, this.getClipType());
             if (hitResult.getType() != HitResult.Type.MISS) {
-                this.onHit(hitResult);
+                this.hitTargetOrDeflectSelf(hitResult);
             }
 
             this.checkInsideBlocks();
@@ -120,6 +118,14 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         } else {
             this.discard();
         }
+    }
+
+    /**
+     * Called when the entity is attacked.
+     */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return !this.isInvulnerableTo(source);
     }
 
     @Override
@@ -169,46 +175,6 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         }
     }
 
-    /**
-     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
-     */
-    @Override
-    public boolean isPickable() {
-        return true;
-    }
-
-    @Override
-    public float getPickRadius() {
-        return 1.0F;
-    }
-
-    /**
-     * Called when the entity is attacked.
-     */
-    @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        }
-
-        this.markHurt();
-        Entity entity = source.getEntity();
-        if (entity != null) {
-            if (!this.level().isClientSide) {
-                Vec3 vec3 = entity.getLookAngle();
-                this.setDeltaMovement(vec3);
-                this.xPower = vec3.x * 0.1;
-                this.yPower = vec3.y * 0.1;
-                this.zPower = vec3.z * 0.1;
-                this.setOwner(entity);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Override
     public float getLightLevelDependentMagicValue() {
         return 1.0F;
@@ -239,11 +205,29 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         double d = packet.getXa();
         double e = packet.getYa();
         double f = packet.getZa();
-        double g = Math.sqrt(d * d + e * e + f * f);
-        if (g != 0.0) {
-            this.xPower = d / g * 0.1;
-            this.yPower = e / g * 0.1;
-            this.zPower = f / g * 0.1;
+        this.assignPower(d, e, f);
+    }
+
+    private void assignPower(double x, double y, double z) {
+        double d = Math.sqrt(x * x + y * y + z * z);
+        if (d != 0.0) {
+            this.xPower = x / d * 0.1;
+            this.yPower = y / d * 0.1;
+            this.zPower = z / d * 0.1;
+        }
+    }
+
+    @Override
+    protected void onDeflection(@Nullable Entity entity, boolean bl) {
+        super.onDeflection(entity, bl);
+        if (bl) {
+            this.xPower = this.getDeltaMovement().x * 0.1;
+            this.yPower = this.getDeltaMovement().y * 0.1;
+            this.zPower = this.getDeltaMovement().z * 0.1;
+        } else {
+            this.xPower = this.getDeltaMovement().x * 0.05;
+            this.yPower = this.getDeltaMovement().y * 0.05;
+            this.zPower = this.getDeltaMovement().z * 0.05;
         }
     }
 }

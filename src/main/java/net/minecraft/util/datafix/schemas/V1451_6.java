@@ -25,8 +25,7 @@ public class V1451_6 extends NamespacedSchema {
             return DataFixUtils.orElse(
                     dynamic.get("CriteriaName")
                         .asString()
-                        .get()
-                        .left()
+                        .result()
                         .map(string -> {
                             int i = string.indexOf(58);
                             if (i < 0) {
@@ -65,12 +64,11 @@ public class V1451_6 extends NamespacedSchema {
             Dynamic<T> dynamic = new Dynamic<>(ops, value);
             Optional<Dynamic<T>> optional = dynamic.get("CriteriaType")
                 .get()
-                .get()
-                .left()
+                .result()
                 .flatMap(
                     dynamic2 -> {
-                        Optional<String> optionalx = dynamic2.get("type").asString().get().left();
-                        Optional<String> optional2 = dynamic2.get("id").asString().get().left();
+                        Optional<String> optionalx = dynamic2.get("type").asString().result();
+                        Optional<String> optional2 = dynamic2.get("id").asString().result();
                         if (optionalx.isPresent() && optional2.isPresent()) {
                             String string = optionalx.get();
                             return string.equals("_special")
@@ -101,26 +99,15 @@ public class V1451_6 extends NamespacedSchema {
             () -> DSL.optionalFields(
                 "stats",
                 DSL.optionalFields(
-                    "minecraft:mined",
-                    DSL.compoundList(References.BLOCK_NAME.in(schema), DSL.constType(DSL.intType())),
-                    "minecraft:crafted",
-                    supplier.get(),
-                    "minecraft:used",
-                    supplier.get(),
-                    "minecraft:broken",
-                    supplier.get(),
-                    "minecraft:picked_up",
-                    supplier.get(),
-                    DSL.optionalFields(
-                        "minecraft:dropped",
-                        supplier.get(),
-                        "minecraft:killed",
-                        DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
-                        "minecraft:killed_by",
-                        DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType())),
-                        "minecraft:custom",
-                        DSL.compoundList(DSL.constType(namespacedString()), DSL.constType(DSL.intType()))
-                    )
+                    Pair.of("minecraft:mined", DSL.compoundList(References.BLOCK_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:crafted", supplier.get()),
+                    Pair.of("minecraft:used", supplier.get()),
+                    Pair.of("minecraft:broken", supplier.get()),
+                    Pair.of("minecraft:picked_up", supplier.get()),
+                    Pair.of("minecraft:dropped", supplier.get()),
+                    Pair.of("minecraft:killed", DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:killed_by", DSL.compoundList(References.ENTITY_NAME.in(schema), DSL.constType(DSL.intType()))),
+                    Pair.of("minecraft:custom", DSL.compoundList(DSL.constType(namespacedString()), DSL.constType(DSL.intType())))
                 )
             )
         );

@@ -40,7 +40,7 @@ public class NyliumBlock extends Block implements BonemealableBlock {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!canBeNylium(state, level, pos)) {
             level.setBlockAndUpdate(pos, Blocks.NETHERRACK.defaultBlockState());
         }
@@ -82,6 +82,11 @@ public class NyliumBlock extends Block implements BonemealableBlock {
         BlockPos pos
     ) {
         featureRegistry.getHolder(featureKey).ifPresent(configuredFeature -> configuredFeature.value().place(level, chunkGenerator, random, pos));
+    }
+
+    @Override
+    public BonemealableBlock.Type getType() {
+        return BonemealableBlock.Type.NEIGHBOR_SPREADER;
     }
 }
 

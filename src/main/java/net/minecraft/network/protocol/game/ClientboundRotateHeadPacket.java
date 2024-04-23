@@ -1,11 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundRotateHeadPacket> STREAM_CODEC = Packet.codec(
+        ClientboundRotateHeadPacket::write, ClientboundRotateHeadPacket::new
+    );
     private final int entityId;
     private final byte yHeadRot;
 
@@ -14,7 +19,7 @@ public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListe
         this.yHeadRot = yHeadRot;
     }
 
-    public ClientboundRotateHeadPacket(FriendlyByteBuf buffer) {
+    private ClientboundRotateHeadPacket(FriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
         this.yHeadRot = buffer.readByte();
     }
@@ -22,10 +27,14 @@ public class ClientboundRotateHeadPacket implements Packet<ClientGamePacketListe
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
         buffer.writeByte(this.yHeadRot);
+    }
+
+    @Override
+    public PacketType<ClientboundRotateHeadPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_ROTATE_HEAD;
     }
 
     /**

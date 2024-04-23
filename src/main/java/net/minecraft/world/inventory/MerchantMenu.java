@@ -8,7 +8,9 @@ import net.minecraft.world.entity.npc.ClientSideMerchant;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.Merchant;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 
 public class MerchantMenu extends AbstractContainerMenu {
@@ -212,28 +214,25 @@ public class MerchantMenu extends AbstractContainerMenu {
             }
 
             if (this.tradeContainer.getItem(0).isEmpty() && this.tradeContainer.getItem(1).isEmpty()) {
-                ItemStack itemStack3 = this.getOffers().get(selectedMerchantRecipe).getCostA();
-                this.moveFromInventoryToPaymentSlot(0, itemStack3);
-                ItemStack itemStack4 = this.getOffers().get(selectedMerchantRecipe).getCostB();
-                this.moveFromInventoryToPaymentSlot(1, itemStack4);
+                MerchantOffer merchantOffer = this.getOffers().get(selectedMerchantRecipe);
+                this.moveFromInventoryToPaymentSlot(0, merchantOffer.getItemCostA());
+                merchantOffer.getItemCostB().ifPresent(itemCost -> this.moveFromInventoryToPaymentSlot(1, itemCost));
             }
         }
     }
 
-    private void moveFromInventoryToPaymentSlot(int paymentSlotIndex, ItemStack paymentSlot) {
-        if (!paymentSlot.isEmpty()) {
-            for (int i = 3; i < 39; i++) {
-                ItemStack itemStack = this.slots.get(i).getItem();
-                if (!itemStack.isEmpty() && ItemStack.isSameItemSameTags(paymentSlot, itemStack)) {
-                    ItemStack itemStack2 = this.tradeContainer.getItem(paymentSlotIndex);
-                    int j = itemStack2.isEmpty() ? 0 : itemStack2.getCount();
-                    int k = Math.min(paymentSlot.getMaxStackSize() - j, itemStack.getCount());
-                    ItemStack itemStack3 = itemStack.copy();
-                    int l = j + k;
+    private void moveFromInventoryToPaymentSlot(int paymentSlotIndex, ItemCost payment) {
+        for (int i = 3; i < 39; i++) {
+            ItemStack itemStack = this.slots.get(i).getItem();
+            if (!itemStack.isEmpty() && payment.test(itemStack)) {
+                ItemStack itemStack2 = this.tradeContainer.getItem(paymentSlotIndex);
+                if (itemStack2.isEmpty() || ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
+                    int j = itemStack.getMaxStackSize();
+                    int k = Math.min(j - itemStack2.getCount(), itemStack.getCount());
+                    ItemStack itemStack3 = itemStack.copyWithCount(itemStack2.getCount() + k);
                     itemStack.shrink(k);
-                    itemStack3.setCount(l);
                     this.tradeContainer.setItem(paymentSlotIndex, itemStack3);
-                    if (l >= paymentSlot.getMaxStackSize()) {
+                    if (itemStack3.getCount() >= j) {
                         break;
                     }
                 }

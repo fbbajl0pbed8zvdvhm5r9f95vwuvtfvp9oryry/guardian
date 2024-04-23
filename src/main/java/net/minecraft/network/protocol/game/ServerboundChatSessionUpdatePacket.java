@@ -2,19 +2,26 @@ package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.RemoteChatSession;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
 public record ServerboundChatSessionUpdatePacket(RemoteChatSession.Data chatSession) implements Packet<ServerGamePacketListener> {
-    public ServerboundChatSessionUpdatePacket(FriendlyByteBuf buffer) {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundChatSessionUpdatePacket> STREAM_CODEC = Packet.codec(
+        ServerboundChatSessionUpdatePacket::write, ServerboundChatSessionUpdatePacket::new
+    );
+
+    private ServerboundChatSessionUpdatePacket(FriendlyByteBuf buffer) {
         this(RemoteChatSession.Data.read(buffer));
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         RemoteChatSession.Data.write(buffer, this.chatSession);
+    }
+
+    @Override
+    public PacketType<ServerboundChatSessionUpdatePacket> type() {
+        return GamePacketTypes.SERVERBOUND_CHAT_SESSION_UPDATE;
     }
 
     /**

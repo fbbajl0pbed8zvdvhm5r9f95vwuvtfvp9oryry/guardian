@@ -110,8 +110,8 @@ public class LinearLayout implements Layout {
 
         public <T extends LayoutElement> T addChild(GridLayout layout, T element, int index, LayoutSettings layoutSettings) {
             return (T)(switch (this) {
-                case HORIZONTAL -> layout.addChild(element, 0, index, layoutSettings);
-                case VERTICAL -> layout.addChild(element, index, 0, layoutSettings);
+                case HORIZONTAL -> (LayoutElement)layout.addChild(element, 0, index, layoutSettings);
+                case VERTICAL -> (LayoutElement)layout.addChild(element, index, 0, layoutSettings);
             });
         }
     }

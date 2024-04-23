@@ -5,7 +5,8 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,8 +18,7 @@ import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractCandleBlock;
@@ -51,12 +51,9 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         return Items.SPLASH_POTION;
     }
 
-    /**
-     * Gets the amount of gravity to apply to the thrown entity with each tick.
-     */
     @Override
-    protected float getGravity() {
-        return 0.05F;
+    protected double getDefaultGravity() {
+        return 0.05;
     }
 
     @Override
@@ -64,13 +61,11 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         super.onHitBlock(result);
         if (!this.level().isClientSide) {
             ItemStack itemStack = this.getItem();
-            Potion potion = PotionUtils.getPotion(itemStack);
-            List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
-            boolean bl = potion == Potions.WATER && list.isEmpty();
             Direction direction = result.getDirection();
             BlockPos blockPos = result.getBlockPos();
             BlockPos blockPos2 = blockPos.relative(direction);
-            if (bl) {
+            PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+            if (potionContents.is(Potions.WATER)) {
                 this.dowseFire(blockPos2);
                 this.dowseFire(blockPos2.relative(direction.getOpposite()));
 
@@ -89,21 +84,19 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         super.onHit(result);
         if (!this.level().isClientSide) {
             ItemStack itemStack = this.getItem();
-            Potion potion = PotionUtils.getPotion(itemStack);
-            List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
-            boolean bl = potion == Potions.WATER && list.isEmpty();
-            if (bl) {
+            PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+            if (potionContents.is(Potions.WATER)) {
                 this.applyWater();
-            } else if (!list.isEmpty()) {
+            } else if (potionContents.hasEffects()) {
                 if (this.isLingering()) {
-                    this.makeAreaOfEffectCloud(itemStack, potion);
+                    this.makeAreaOfEffectCloud(potionContents);
                 } else {
-                    this.applySplash(list, result.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)result).getEntity() : null);
+                    this.applySplash(potionContents.getAllEffects(), result.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)result).getEntity() : null);
                 }
             }
 
-            int i = potion.hasInstantEffects() ? 2007 : 2002;
-            this.level().levelEvent(i, this.blockPosition(), PotionUtils.getColor(itemStack));
+            int i = potionContents.potion().isPresent() && potionContents.potion().get().value().hasInstantEffects() ? 2007 : 2002;
+            this.level().levelEvent(i, this.blockPosition(), potionContents.getColor());
             this.discard();
         }
     }
@@ -129,34 +122,34 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         }
     }
 
-    private void applySplash(List<MobEffectInstance> effectInstances, @Nullable Entity target) {
+    private void applySplash(Iterable<MobEffectInstance> effects, @Nullable Entity entity) {
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
         List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, aABB);
         if (!list.isEmpty()) {
-            Entity entity = this.getEffectSource();
+            Entity entity2 = this.getEffectSource();
 
             for (LivingEntity livingEntity : list) {
                 if (livingEntity.isAffectedByPotions()) {
                     double d = this.distanceToSqr(livingEntity);
                     if (d < 16.0) {
                         double e;
-                        if (livingEntity == target) {
+                        if (livingEntity == entity) {
                             e = 1.0;
                         } else {
                             e = 1.0 - Math.sqrt(d) / 4.0;
                         }
 
-                        for (MobEffectInstance mobEffectInstance : effectInstances) {
-                            MobEffect mobEffect = mobEffectInstance.getEffect();
-                            if (mobEffect.isInstantenous()) {
-                                mobEffect.applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
+                        for (MobEffectInstance mobEffectInstance : effects) {
+                            Holder<MobEffect> holder = mobEffectInstance.getEffect();
+                            if (holder.value().isInstantenous()) {
+                                holder.value().applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
                             } else {
                                 int i = mobEffectInstance.mapDuration(ix -> (int)(e * ix + 0.5));
                                 MobEffectInstance mobEffectInstance2 = new MobEffectInstance(
-                                    mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
+                                    holder, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
                                 );
                                 if (!mobEffectInstance2.endsWithin(20)) {
-                                    livingEntity.addEffect(mobEffectInstance2, entity);
+                                    livingEntity.addEffect(mobEffectInstance2, entity2);
                                 }
                             }
                         }
@@ -166,28 +159,17 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         }
     }
 
-    private void makeAreaOfEffectCloud(ItemStack stack, Potion potion) {
+    private void makeAreaOfEffectCloud(PotionContents potionContents) {
         AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
-        Entity entity = this.getOwner();
-        if (entity instanceof LivingEntity) {
-            areaEffectCloud.setOwner((LivingEntity)entity);
+        if (this.getOwner() instanceof LivingEntity livingEntity) {
+            areaEffectCloud.setOwner(livingEntity);
         }
 
         areaEffectCloud.setRadius(3.0F);
         areaEffectCloud.setRadiusOnUse(-0.5F);
         areaEffectCloud.setWaitTime(10);
         areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
-        areaEffectCloud.setPotion(potion);
-
-        for (MobEffectInstance mobEffectInstance : PotionUtils.getCustomEffects(stack)) {
-            areaEffectCloud.addEffect(new MobEffectInstance(mobEffectInstance));
-        }
-
-        CompoundTag compoundTag = stack.getTag();
-        if (compoundTag != null && compoundTag.contains("CustomPotionColor", 99)) {
-            areaEffectCloud.setFixedColor(compoundTag.getInt("CustomPotionColor"));
-        }
-
+        areaEffectCloud.setPotionContents(potionContents);
         this.level().addFreshEntity(areaEffectCloud);
     }
 

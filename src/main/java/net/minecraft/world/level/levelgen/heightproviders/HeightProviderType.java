@@ -1,6 +1,6 @@
 package net.minecraft.world.level.levelgen.heightproviders;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -12,10 +12,10 @@ public interface HeightProviderType<P extends HeightProvider> {
     HeightProviderType<TrapezoidHeight> TRAPEZOID = register("trapezoid", TrapezoidHeight.CODEC);
     HeightProviderType<WeightedListHeight> WEIGHTED_LIST = register("weighted_list", WeightedListHeight.CODEC);
 
-    Codec<P> codec();
+    MapCodec<P> codec();
 
-    private static <P extends HeightProvider> HeightProviderType<P> register(String key, Codec<P> codec) {
-        return Registry.register(BuiltInRegistries.HEIGHT_PROVIDER_TYPE, key, () -> codec);
+    private static <P extends HeightProvider> HeightProviderType<P> register(String name, MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.HEIGHT_PROVIDER_TYPE, name, () -> codec);
     }
 }
 

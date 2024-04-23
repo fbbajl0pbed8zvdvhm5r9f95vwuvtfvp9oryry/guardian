@@ -7,8 +7,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQuery;
-import net.minecraft.network.protocol.game.ServerboundEntityTagQuery;
+import net.minecraft.network.protocol.game.ServerboundBlockEntityTagQueryPacket;
+import net.minecraft.network.protocol.game.ServerboundEntityTagQueryPacket;
 
 @Environment(EnvType.CLIENT)
 public class DebugQueryHandler {
@@ -38,12 +38,12 @@ public class DebugQueryHandler {
 
     public void queryEntityTag(int entId, Consumer<CompoundTag> tag) {
         int i = this.startTransaction(tag);
-        this.connection.send(new ServerboundEntityTagQuery(i, entId));
+        this.connection.send(new ServerboundEntityTagQueryPacket(i, entId));
     }
 
     public void queryBlockEntityTag(BlockPos pos, Consumer<CompoundTag> tag) {
         int i = this.startTransaction(tag);
-        this.connection.send(new ServerboundBlockEntityTagQuery(i, pos));
+        this.connection.send(new ServerboundBlockEntityTagQueryPacket(i, pos));
     }
 }
 

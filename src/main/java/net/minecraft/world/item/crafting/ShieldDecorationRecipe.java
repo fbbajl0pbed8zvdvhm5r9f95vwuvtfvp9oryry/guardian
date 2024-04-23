@@ -1,14 +1,13 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.BannerItem;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 public class ShieldDecorationRecipe extends CustomRecipe {
     public ShieldDecorationRecipe(CraftingBookCategory category) {
@@ -40,7 +39,8 @@ public class ShieldDecorationRecipe extends CustomRecipe {
                         return false;
                     }
 
-                    if (BlockItem.getBlockEntityData(itemStack3) != null) {
+                    BannerPatternLayers bannerPatternLayers = itemStack3.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+                    if (!bannerPatternLayers.layers().isEmpty()) {
                         return false;
                     }
 
@@ -52,12 +52,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && !itemStack2.isEmpty();
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            ItemStack itemStack3 = container.getItem(i);
+        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
+            ItemStack itemStack3 = craftingContainer.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     itemStack = itemStack3;
@@ -71,10 +71,8 @@ public class ShieldDecorationRecipe extends CustomRecipe {
             return itemStack2;
         }
 
-        CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack);
-        CompoundTag compoundTag2 = compoundTag == null ? new CompoundTag() : compoundTag.copy();
-        compoundTag2.putInt("Base", ((BannerItem)itemStack.getItem()).getColor().getId());
-        BlockItem.setBlockEntityData(itemStack2, BlockEntityType.BANNER, compoundTag2);
+        itemStack2.set(DataComponents.BANNER_PATTERNS, itemStack.get(DataComponents.BANNER_PATTERNS));
+        itemStack2.set(DataComponents.BASE_COLOR, ((BannerItem)itemStack.getItem()).getColor());
         return itemStack2;
     }
 

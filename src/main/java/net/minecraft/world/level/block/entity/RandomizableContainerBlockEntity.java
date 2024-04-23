@@ -2,21 +2,23 @@ package net.minecraft.world.level.block.entity;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 public abstract class RandomizableContainerBlockEntity extends BaseContainerBlockEntity implements RandomizableContainer {
     @Nullable
-    protected ResourceLocation lootTable;
-    protected long lootTableSeed;
+    protected ResourceKey<LootTable> lootTable;
+    protected long lootTableSeed = 0L;
 
     protected RandomizableContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
@@ -24,12 +26,12 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
 
     @Nullable
     @Override
-    public ResourceLocation getLootTable() {
+    public ResourceKey<LootTable> getLootTable() {
         return this.lootTable;
     }
 
     @Override
-    public void setLootTable(@Nullable ResourceLocation lootTable) {
+    public void setLootTable(@Nullable ResourceKey<LootTable> lootTable) {
         this.lootTable = lootTable;
     }
 
@@ -46,7 +48,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     @Override
     public boolean isEmpty() {
         this.unpackLootTable(null);
-        return this.getItems().stream().allMatch(ItemStack::isEmpty);
+        return super.isEmpty();
     }
 
     /**
@@ -55,7 +57,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     @Override
     public ItemStack getItem(int index) {
         this.unpackLootTable(null);
-        return this.getItems().get(index);
+        return super.getItem(index);
     }
 
     /**
@@ -64,12 +66,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     @Override
     public ItemStack removeItem(int index, int count) {
         this.unpackLootTable(null);
-        ItemStack itemStack = ContainerHelper.removeItem(this.getItems(), index, count);
-        if (!itemStack.isEmpty()) {
-            this.setChanged();
-        }
-
-        return itemStack;
+        return super.removeItem(index, count);
     }
 
     /**
@@ -78,7 +75,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     @Override
     public ItemStack removeItemNoUpdate(int index) {
         this.unpackLootTable(null);
-        return ContainerHelper.takeItem(this.getItems(), index);
+        return super.removeItemNoUpdate(index);
     }
 
     /**
@@ -87,30 +84,8 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     @Override
     public void setItem(int index, ItemStack stack) {
         this.unpackLootTable(null);
-        this.getItems().set(index, stack);
-        if (stack.getCount() > this.getMaxStackSize()) {
-            stack.setCount(this.getMaxStackSize());
-        }
-
-        this.setChanged();
+        super.setItem(index, stack);
     }
-
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
-    @Override
-    public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
-    }
-
-    @Override
-    public void clearContent() {
-        this.getItems().clear();
-    }
-
-    protected abstract NonNullList<ItemStack> getItems();
-
-    protected abstract void setItems(NonNullList<ItemStack> itemStacks);
 
     @Override
     public boolean canOpen(Player player) {
@@ -126,6 +101,31 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         } else {
             return null;
         }
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
+        super.applyImplicitComponents(componentInput);
+        SeededContainerLoot seededContainerLoot = componentInput.get(DataComponents.CONTAINER_LOOT);
+        if (seededContainerLoot != null) {
+            this.lootTable = seededContainerLoot.lootTable();
+            this.lootTableSeed = seededContainerLoot.seed();
+        }
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (this.lootTable != null) {
+            components.set(DataComponents.CONTAINER_LOOT, new SeededContainerLoot(this.lootTable, this.lootTableSeed));
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        super.removeComponentsFromTag(tag);
+        tag.remove("LootTable");
+        tag.remove("LootTableSeed");
     }
 }
 

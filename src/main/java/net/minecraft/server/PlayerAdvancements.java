@@ -3,6 +3,7 @@ package net.minecraft.server;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
 import com.google.gson.JsonParseException;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
@@ -24,7 +25,6 @@ import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
@@ -114,12 +114,12 @@ public class PlayerAdvancements {
             try (JsonReader jsonReader = new JsonReader(Files.newBufferedReader(this.playerSavePath, StandardCharsets.UTF_8))) {
                 jsonReader.setLenient(false);
                 JsonElement jsonElement = Streams.parse(jsonReader);
-                PlayerAdvancements.Data data = Util.getOrThrow(this.codec.parse(JsonOps.INSTANCE, jsonElement), JsonParseException::new);
+                PlayerAdvancements.Data data = this.codec.parse(JsonOps.INSTANCE, jsonElement).getOrThrow(JsonParseException::new);
                 this.applyFrom(manager, data);
+            } catch (IOException | JsonIOException exception) {
+                LOGGER.error("Couldn't access player advancements in {}", this.playerSavePath, exception);
             } catch (JsonParseException jsonParseException) {
                 LOGGER.error("Couldn't parse player advancements in {}", this.playerSavePath, jsonParseException);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't access player advancements in {}", this.playerSavePath, iOException);
             }
         }
 
@@ -128,13 +128,13 @@ public class PlayerAdvancements {
     }
 
     public void save() {
-        JsonElement jsonElement = Util.getOrThrow(this.codec.encodeStart(JsonOps.INSTANCE, this.asData()), IllegalStateException::new);
+        JsonElement jsonElement = this.codec.encodeStart(JsonOps.INSTANCE, this.asData()).getOrThrow();
 
         try {
             FileUtil.createDirectoriesSafe(this.playerSavePath.getParent());
 
             try (Writer writer = Files.newBufferedWriter(this.playerSavePath, StandardCharsets.UTF_8)) {
-                GSON.toJson(jsonElement, writer);
+                GSON.toJson(jsonElement, GSON.newJsonWriter(writer));
             }
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save player advancements to {}", this.playerSavePath, iOException);

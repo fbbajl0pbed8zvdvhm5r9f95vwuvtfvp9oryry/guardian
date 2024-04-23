@@ -9,7 +9,6 @@ import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -35,30 +34,32 @@ public record EntityPredicate(
     Optional<EntityPredicate> vehicle,
     Optional<EntityPredicate> passenger,
     Optional<EntityPredicate> targetedEntity,
-    Optional<String> team
+    Optional<String> team,
+    Optional<SlotsPredicate> slots
 ) {
-    public static final Codec<EntityPredicate> CODEC = ExtraCodecs.recursive(
+    public static final Codec<EntityPredicate> CODEC = Codec.recursive(
         "EntityPredicate",
         codec -> RecordCodecBuilder.create(
             instance -> instance.group(
-                    ExtraCodecs.strictOptionalField(EntityTypePredicate.CODEC, "type").forGetter(EntityPredicate::entityType),
-                    ExtraCodecs.strictOptionalField(DistancePredicate.CODEC, "distance").forGetter(EntityPredicate::distanceToPlayer),
-                    ExtraCodecs.strictOptionalField(LocationPredicate.CODEC, "location").forGetter(EntityPredicate::location),
-                    ExtraCodecs.strictOptionalField(LocationPredicate.CODEC, "stepping_on").forGetter(EntityPredicate::steppingOnLocation),
-                    ExtraCodecs.strictOptionalField(MobEffectsPredicate.CODEC, "effects").forGetter(EntityPredicate::effects),
-                    ExtraCodecs.strictOptionalField(NbtPredicate.CODEC, "nbt").forGetter(EntityPredicate::nbt),
-                    ExtraCodecs.strictOptionalField(EntityFlagsPredicate.CODEC, "flags").forGetter(EntityPredicate::flags),
-                    ExtraCodecs.strictOptionalField(EntityEquipmentPredicate.CODEC, "equipment").forGetter(EntityPredicate::equipment),
-                    ExtraCodecs.strictOptionalField(EntitySubPredicate.CODEC, "type_specific").forGetter(EntityPredicate::subPredicate),
-                    ExtraCodecs.strictOptionalField(codec, "vehicle").forGetter(EntityPredicate::vehicle),
-                    ExtraCodecs.strictOptionalField(codec, "passenger").forGetter(EntityPredicate::passenger),
-                    ExtraCodecs.strictOptionalField(codec, "targeted_entity").forGetter(EntityPredicate::targetedEntity),
-                    ExtraCodecs.strictOptionalField(Codec.STRING, "team").forGetter(EntityPredicate::team)
+                    EntityTypePredicate.CODEC.optionalFieldOf("type").forGetter(EntityPredicate::entityType),
+                    DistancePredicate.CODEC.optionalFieldOf("distance").forGetter(EntityPredicate::distanceToPlayer),
+                    LocationPredicate.CODEC.optionalFieldOf("location").forGetter(EntityPredicate::location),
+                    LocationPredicate.CODEC.optionalFieldOf("stepping_on").forGetter(EntityPredicate::steppingOnLocation),
+                    MobEffectsPredicate.CODEC.optionalFieldOf("effects").forGetter(EntityPredicate::effects),
+                    NbtPredicate.CODEC.optionalFieldOf("nbt").forGetter(EntityPredicate::nbt),
+                    EntityFlagsPredicate.CODEC.optionalFieldOf("flags").forGetter(EntityPredicate::flags),
+                    EntityEquipmentPredicate.CODEC.optionalFieldOf("equipment").forGetter(EntityPredicate::equipment),
+                    EntitySubPredicate.CODEC.optionalFieldOf("type_specific").forGetter(EntityPredicate::subPredicate),
+                    codec.optionalFieldOf("vehicle").forGetter(EntityPredicate::vehicle),
+                    codec.optionalFieldOf("passenger").forGetter(EntityPredicate::passenger),
+                    codec.optionalFieldOf("targeted_entity").forGetter(EntityPredicate::targetedEntity),
+                    Codec.STRING.optionalFieldOf("team").forGetter(EntityPredicate::team),
+                    SlotsPredicate.CODEC.optionalFieldOf("slots").forGetter(EntityPredicate::slots)
                 )
                 .apply(instance, EntityPredicate::new)
         )
     );
-    public static final Codec<ContextAwarePredicate> ADVANCEMENT_CODEC = ExtraCodecs.withAlternative(ContextAwarePredicate.CODEC, CODEC, EntityPredicate::wrap);
+    public static final Codec<ContextAwarePredicate> ADVANCEMENT_CODEC = Codec.withAlternative(ContextAwarePredicate.CODEC, CODEC, EntityPredicate::wrap);
 
     public static ContextAwarePredicate wrap(EntityPredicate.Builder builder) {
         return wrap(builder.build());
@@ -114,10 +115,6 @@ public record EntityPredicate(
             return false;
         }
 
-        if (this.nbt.isPresent() && !this.nbt.get().matches(entity)) {
-            return false;
-        }
-
         if (this.flags.isPresent() && !this.flags.get().matches(entity)) {
             return false;
         }
@@ -149,7 +146,7 @@ public record EntityPredicate(
             }
         }
 
-        return true;
+        return this.slots.isPresent() && !this.slots.get().matches(entity) ? false : !this.nbt.isPresent() || this.nbt.get().matches(entity);
     }
 
     public static LootContext createContext(ServerPlayer player, Entity entity) {
@@ -174,6 +171,7 @@ public record EntityPredicate(
         private Optional<EntityPredicate> passenger = Optional.empty();
         private Optional<EntityPredicate> targetedEntity = Optional.empty();
         private Optional<String> team = Optional.empty();
+        private Optional<SlotsPredicate> slots = Optional.empty();
 
         public static EntityPredicate.Builder entity() {
             return new EntityPredicate.Builder();
@@ -259,6 +257,11 @@ public record EntityPredicate(
             return this;
         }
 
+        public EntityPredicate.Builder slots(SlotsPredicate slots) {
+            this.slots = Optional.of(slots);
+            return this;
+        }
+
         public EntityPredicate build() {
             return new EntityPredicate(
                 this.entityType,
@@ -273,7 +276,8 @@ public record EntityPredicate(
                 this.vehicle,
                 this.passenger,
                 this.targetedEntity,
-                this.team
+                this.team,
+                this.slots
             );
         }
     }

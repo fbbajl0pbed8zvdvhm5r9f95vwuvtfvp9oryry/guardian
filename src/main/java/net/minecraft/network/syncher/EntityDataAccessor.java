@@ -3,23 +3,7 @@ package net.minecraft.network.syncher;
 /**
  * A Key for {@link SynchedEntityData}.
  */
-public class EntityDataAccessor<T> {
-    private final int id;
-    private final EntityDataSerializer<T> serializer;
-
-    public EntityDataAccessor(int id, EntityDataSerializer<T> serializer) {
-        this.id = id;
-        this.serializer = serializer;
-    }
-
-    public int getId() {
-        return this.id;
-    }
-
-    public EntityDataSerializer<T> getSerializer() {
-        return this.serializer;
-    }
-
+public record EntityDataAccessor<T>(int id, EntityDataSerializer<T> serializer) {
     @Override
     public boolean equals(Object other) {
         if (this == other) {

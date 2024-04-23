@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
@@ -29,12 +29,9 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
         return Items.EXPERIENCE_BOTTLE;
     }
 
-    /**
-     * Gets the amount of gravity to apply to the thrown entity with each tick.
-     */
     @Override
-    protected float getGravity() {
-        return 0.07F;
+    protected double getDefaultGravity() {
+        return 0.07;
     }
 
     /**
@@ -44,7 +41,7 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (this.level() instanceof ServerLevel) {
-            this.level().levelEvent(2002, this.blockPosition(), PotionUtils.getColor(Potions.WATER));
+            this.level().levelEvent(2002, this.blockPosition(), PotionContents.getColor(Potions.WATER));
             int i = 3 + this.level().random.nextInt(5) + this.level().random.nextInt(5);
             ExperienceOrb.award((ServerLevel)this.level(), this.position(), i);
             this.discard();

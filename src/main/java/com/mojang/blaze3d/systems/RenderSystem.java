@@ -6,7 +6,6 @@ import com.mojang.blaze3d.pipeline.RenderCall;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.shaders.FogShape;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
@@ -35,8 +34,8 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeSource;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
@@ -74,12 +73,11 @@ public class RenderSystem {
         consumer.accept(index + 2);
         consumer.accept(index + 1);
     });
-    private static Matrix3f inverseViewRotationMatrix = new Matrix3f().zero();
     private static Matrix4f projectionMatrix = new Matrix4f();
     private static Matrix4f savedProjectionMatrix = new Matrix4f();
     private static VertexSorting vertexSorting = VertexSorting.DISTANCE_TO_ORIGIN;
     private static VertexSorting savedVertexSorting = VertexSorting.DISTANCE_TO_ORIGIN;
-    private static final PoseStack modelViewStack = new PoseStack();
+    private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
     private static Matrix4f modelViewMatrix = new Matrix4f();
     private static Matrix4f textureMatrix = new Matrix4f();
     private static final int[] shaderTextures = new int[12];
@@ -710,9 +708,9 @@ public class RenderSystem {
         setShaderTexture(1, 0);
     }
 
-    public static void setupLevelDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2, Matrix4f matrix) {
+    public static void setupLevelDiffuseLighting(Vector3f lightingVector0, Vector3f lightingVector1) {
         assertOnRenderThread();
-        GlStateManager.setupLevelDiffuseLighting(lightingVector1, lightingVector2, matrix);
+        setShaderLights(lightingVector0, lightingVector1);
     }
 
     public static void setupGuiFlatDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2) {
@@ -846,15 +844,6 @@ public class RenderSystem {
         }
     }
 
-    public static void setInverseViewRotationMatrix(Matrix3f rotationMatrix) {
-        Matrix3f matrix3f = new Matrix3f(rotationMatrix);
-        if (!isOnRenderThread()) {
-            recordRenderCall(() -> inverseViewRotationMatrix = matrix3f);
-        } else {
-            inverseViewRotationMatrix = matrix3f;
-        }
-    }
-
     public static void setTextureMatrix(Matrix4f textureMatrix) {
         Matrix4f matrix4f = new Matrix4f(textureMatrix);
         if (!isOnRenderThread()) {
@@ -873,7 +862,7 @@ public class RenderSystem {
     }
 
     public static void applyModelViewMatrix() {
-        Matrix4f matrix4f = new Matrix4f(modelViewStack.last().pose());
+        Matrix4f matrix4f = new Matrix4f(modelViewStack);
         if (!isOnRenderThread()) {
             recordRenderCall(() -> modelViewMatrix = matrix4f);
         } else {
@@ -912,17 +901,12 @@ public class RenderSystem {
         return projectionMatrix;
     }
 
-    public static Matrix3f getInverseViewRotationMatrix() {
-        assertOnRenderThread();
-        return inverseViewRotationMatrix;
-    }
-
     public static Matrix4f getModelViewMatrix() {
         assertOnRenderThread();
         return modelViewMatrix;
     }
 
-    public static PoseStack getModelViewStack() {
+    public static Matrix4fStack getModelViewStack() {
         return modelViewStack;
     }
 

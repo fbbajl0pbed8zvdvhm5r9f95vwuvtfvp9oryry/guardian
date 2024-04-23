@@ -2,28 +2,26 @@ package net.minecraft.world.entity;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.commands.arguments.ParticleArgument;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
 import org.slf4j.Logger;
@@ -32,7 +30,6 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TIME_BETWEEN_APPLICATIONS = 5;
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_WAITING = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ParticleOptions> DATA_PARTICLE = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.PARTICLE);
     private static final float MAX_RADIUS = 32.0F;
@@ -40,14 +37,11 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final float DEFAULT_RADIUS = 3.0F;
     public static final float DEFAULT_WIDTH = 6.0F;
     public static final float HEIGHT = 0.5F;
-    private static final String TAG_EFFECTS = "effects";
-    private Potion potion = Potions.EMPTY;
-    private final List<MobEffectInstance> effects = Lists.newArrayList();
+    private PotionContents potionContents = PotionContents.EMPTY;
     private final Map<Entity, Integer> victims = Maps.newHashMap();
     private int duration = 600;
     private int waitTime = 20;
     private int reapplicationDelay = 20;
-    private boolean fixedColor;
     private int durationOnUse;
     private float radiusOnUse;
     private float radiusPerTick;
@@ -67,11 +61,10 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_COLOR, 0);
-        this.getEntityData().define(DATA_RADIUS, 3.0F);
-        this.getEntityData().define(DATA_WAITING, false);
-        this.getEntityData().define(DATA_PARTICLE, ParticleTypes.ENTITY_EFFECT);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_RADIUS, 3.0F);
+        builder.define(DATA_WAITING, false);
+        builder.define(DATA_PARTICLE, ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1));
     }
 
     public void setRadius(float radius) {
@@ -93,35 +86,21 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         return this.getEntityData().get(DATA_RADIUS);
     }
 
-    public void setPotion(Potion potion) {
-        this.potion = potion;
-        if (!this.fixedColor) {
-            this.updateColor();
-        }
+    public void setPotionContents(PotionContents potionContents) {
+        this.potionContents = potionContents;
+        this.updateColor();
     }
 
     private void updateColor() {
-        if (this.potion == Potions.EMPTY && this.effects.isEmpty()) {
-            this.getEntityData().set(DATA_COLOR, 0);
-        } else {
-            this.getEntityData().set(DATA_COLOR, PotionUtils.getColor(PotionUtils.getAllEffects(this.potion, this.effects)));
+        ParticleOptions particleOptions = this.entityData.get(DATA_PARTICLE);
+        if (particleOptions instanceof ColorParticleOption colorParticleOption) {
+            int i = this.potionContents.equals(PotionContents.EMPTY) ? 0 : this.potionContents.getColor();
+            this.entityData.set(DATA_PARTICLE, ColorParticleOption.create(colorParticleOption.getType(), FastColor.ARGB32.opaque(i)));
         }
     }
 
     public void addEffect(MobEffectInstance effectInstance) {
-        this.effects.add(effectInstance);
-        if (!this.fixedColor) {
-            this.updateColor();
-        }
-    }
-
-    public int getColor() {
-        return this.getEntityData().get(DATA_COLOR);
-    }
-
-    public void setFixedColor(int color) {
-        this.fixedColor = true;
-        this.getEntityData().set(DATA_COLOR, color);
+        this.setPotionContents(this.potionContents.withEffectAdded(effectInstance));
     }
 
     public ParticleOptions getParticle() {
@@ -184,25 +163,20 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                 double d = this.getX() + Mth.cos(l) * m;
                 double e = this.getY();
                 double n = this.getZ() + Mth.sin(l) * m;
-                double p;
-                double q;
-                double r;
                 if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
-                    int o = bl && this.random.nextBoolean() ? 16777215 : this.getColor();
-                    p = (o >> 16 & 0xFF) / 255.0F;
-                    q = (o >> 8 & 0xFF) / 255.0F;
-                    r = (o & 0xFF) / 255.0F;
+                    if (bl && this.random.nextBoolean()) {
+                        this.level().addAlwaysVisibleParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
+                    } else {
+                        this.level().addAlwaysVisibleParticle(particleOptions, d, e, n, 0.0, 0.0, 0.0);
+                    }
                 } else if (bl) {
-                    p = 0.0;
-                    q = 0.0;
-                    r = 0.0;
+                    this.level().addAlwaysVisibleParticle(particleOptions, d, e, n, 0.0, 0.0, 0.0);
                 } else {
-                    p = (0.5 - this.random.nextDouble()) * 0.15;
-                    q = 0.01F;
-                    r = (0.5 - this.random.nextDouble()) * 0.15;
+                    this.level()
+                        .addAlwaysVisibleParticle(
+                            particleOptions, d, e, n, (0.5 - this.random.nextDouble()) * 0.15, 0.01F, (0.5 - this.random.nextDouble()) * 0.15
+                        );
                 }
-
-                this.level().addAlwaysVisibleParticle(particleOptions, d, e, n, p, q, r);
             }
         } else {
             if (this.tickCount >= this.waitTime + this.duration) {
@@ -231,37 +205,39 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
 
             if (this.tickCount % 5 == 0) {
                 this.victims.entrySet().removeIf(victim -> this.tickCount >= victim.getValue());
-                List<MobEffectInstance> list = Lists.newArrayList();
-
-                for (MobEffectInstance mobEffectInstance : this.potion.getEffects()) {
-                    list.add(
-                        new MobEffectInstance(
-                            mobEffectInstance.getEffect(),
-                            mobEffectInstance.mapDuration(i -> i / 4),
-                            mobEffectInstance.getAmplifier(),
-                            mobEffectInstance.isAmbient(),
-                            mobEffectInstance.isVisible()
-                        )
-                    );
-                }
-
-                list.addAll(this.effects);
-                if (list.isEmpty()) {
+                if (!this.potionContents.hasEffects()) {
                     this.victims.clear();
                 } else {
+                    List<MobEffectInstance> list = Lists.newArrayList();
+                    if (this.potionContents.potion().isPresent()) {
+                        for (MobEffectInstance mobEffectInstance : this.potionContents.potion().get().value().getEffects()) {
+                            list.add(
+                                new MobEffectInstance(
+                                    mobEffectInstance.getEffect(),
+                                    mobEffectInstance.mapDuration(i -> i / 4),
+                                    mobEffectInstance.getAmplifier(),
+                                    mobEffectInstance.isAmbient(),
+                                    mobEffectInstance.isVisible()
+                                )
+                            );
+                        }
+                    }
+
+                    list.addAll(this.potionContents.customEffects());
                     List<LivingEntity> list2 = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox());
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
                             if (!this.victims.containsKey(livingEntity) && livingEntity.isAffectedByPotions()) {
-                                double y = livingEntity.getX() - this.getX();
-                                double z = livingEntity.getZ() - this.getZ();
-                                double ab = y * y + z * z;
-                                if (ab <= f * f) {
+                                double o = livingEntity.getX() - this.getX();
+                                double p = livingEntity.getZ() - this.getZ();
+                                double q = o * o + p * p;
+                                if (q <= f * f) {
                                     this.victims.put(livingEntity, this.tickCount + this.reapplicationDelay);
 
                                     for (MobEffectInstance mobEffectInstance2 : list) {
-                                        if (mobEffectInstance2.getEffect().isInstantenous()) {
+                                        if (mobEffectInstance2.getEffect().value().isInstantenous()) {
                                             mobEffectInstance2.getEffect()
+                                                .value()
                                                 .applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance2.getAmplifier(), 0.5);
                                         } else {
                                             livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2), this);
@@ -360,32 +336,19 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
             this.ownerUUID = compound.getUUID("Owner");
         }
 
-        if (compound.contains("Particle", 8)) {
-            try {
-                this.setParticle(ParticleArgument.readParticle(new StringReader(compound.getString("Particle")), BuiltInRegistries.PARTICLE_TYPE.asLookup()));
-            } catch (CommandSyntaxException commandSyntaxException) {
-                LOGGER.warn("Couldn't load custom particle {}", compound.getString("Particle"), commandSyntaxException);
-            }
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        if (compound.contains("Particle", 10)) {
+            ParticleTypes.CODEC
+                .parse(registryOps, compound.get("Particle"))
+                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud particle options: '{}'", string))
+                .ifPresent(this::setParticle);
         }
 
-        if (compound.contains("Color", 99)) {
-            this.setFixedColor(compound.getInt("Color"));
-        }
-
-        if (compound.contains("Potion", 8)) {
-            this.setPotion(PotionUtils.getPotion(compound));
-        }
-
-        if (compound.contains("effects", 9)) {
-            ListTag listTag = compound.getList("effects", 10);
-            this.effects.clear();
-
-            for (int i = 0; i < listTag.size(); i++) {
-                MobEffectInstance mobEffectInstance = MobEffectInstance.load(listTag.getCompound(i));
-                if (mobEffectInstance != null) {
-                    this.addEffect(mobEffectInstance);
-                }
-            }
+        if (compound.contains("potion_contents")) {
+            PotionContents.CODEC
+                .parse(registryOps, compound.get("potion_contents"))
+                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud potions: '{}'", string))
+                .ifPresent(this::setPotionContents);
         }
     }
 
@@ -399,27 +362,15 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         compound.putFloat("RadiusOnUse", this.radiusOnUse);
         compound.putFloat("RadiusPerTick", this.radiusPerTick);
         compound.putFloat("Radius", this.getRadius());
-        compound.putString("Particle", this.getParticle().writeToString());
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        compound.put("Particle", ParticleTypes.CODEC.encodeStart(registryOps, this.getParticle()).getOrThrow());
         if (this.ownerUUID != null) {
             compound.putUUID("Owner", this.ownerUUID);
         }
 
-        if (this.fixedColor) {
-            compound.putInt("Color", this.getColor());
-        }
-
-        if (this.potion != Potions.EMPTY) {
-            compound.putString("Potion", BuiltInRegistries.POTION.getKey(this.potion).toString());
-        }
-
-        if (!this.effects.isEmpty()) {
-            ListTag listTag = new ListTag();
-
-            for (MobEffectInstance mobEffectInstance : this.effects) {
-                listTag.add(mobEffectInstance.save(new CompoundTag()));
-            }
-
-            compound.put("effects", listTag);
+        if (!this.potionContents.equals(PotionContents.EMPTY)) {
+            Tag tag = PotionContents.CODEC.encodeStart(registryOps, this.potionContents).getOrThrow();
+            compound.put("potion_contents", tag);
         }
     }
 
@@ -430,10 +381,6 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         }
 
         super.onSyncedDataUpdated(key);
-    }
-
-    public Potion getPotion() {
-        return this.potion;
     }
 
     @Override

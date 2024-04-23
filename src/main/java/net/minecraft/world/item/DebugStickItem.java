@@ -4,13 +4,14 @@ import java.util.Collection;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.DebugStickState;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -22,16 +23,6 @@ import net.minecraft.world.level.block.state.properties.Property;
 public class DebugStickItem extends Item {
     public DebugStickItem(Item.Properties properties) {
         super(properties);
-    }
-
-    /**
-     * Returns {@code true} if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
-     * 
-     * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
-     */
-    @Override
-    public boolean isFoil(ItemStack stack) {
-        return true;
     }
 
     @Override
@@ -67,18 +58,20 @@ public class DebugStickItem extends Item {
             return false;
         }
 
-        Block block = stateClicked.getBlock();
-        StateDefinition<Block, BlockState> stateDefinition = block.getStateDefinition();
+        Holder<Block> holder = stateClicked.getBlockHolder();
+        StateDefinition<Block, BlockState> stateDefinition = holder.value().getStateDefinition();
         Collection<Property<?>> collection = stateDefinition.getProperties();
-        String string = BuiltInRegistries.BLOCK.getKey(block).toString();
         if (collection.isEmpty()) {
-            message(player, Component.translatable(this.getDescriptionId() + ".empty", string));
+            message(player, Component.translatable(this.getDescriptionId() + ".empty", holder.getRegisteredName()));
             return false;
         }
 
-        CompoundTag compoundTag = debugStack.getOrCreateTagElement("DebugProperty");
-        String string2 = compoundTag.getString(string);
-        Property<?> property = stateDefinition.getProperty(string2);
+        DebugStickState debugStickState = debugStack.get(DataComponents.DEBUG_STICK_STATE);
+        if (debugStickState == null) {
+            return false;
+        }
+
+        Property<?> property = debugStickState.properties().get(holder);
         if (shouldCycleState) {
             if (property == null) {
                 property = collection.iterator().next();
@@ -89,9 +82,8 @@ public class DebugStickItem extends Item {
             message(player, Component.translatable(this.getDescriptionId() + ".update", property.getName(), getNameHelper(blockState, property)));
         } else {
             property = getRelative(collection, property, player.isSecondaryUseActive());
-            String string3 = property.getName();
-            compoundTag.putString(string, string3);
-            message(player, Component.translatable(this.getDescriptionId() + ".select", string3, getNameHelper(stateClicked, property)));
+            debugStack.set(DataComponents.DEBUG_STICK_STATE, debugStickState.withProperty(holder, property));
+            message(player, Component.translatable(this.getDescriptionId() + ".select", property.getName(), getNameHelper(stateClicked, property)));
         }
 
         return true;

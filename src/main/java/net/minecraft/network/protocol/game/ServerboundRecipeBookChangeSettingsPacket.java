@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.inventory.RecipeBookType;
 
 public class ServerboundRecipeBookChangeSettingsPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundRecipeBookChangeSettingsPacket> STREAM_CODEC = Packet.codec(
+        ServerboundRecipeBookChangeSettingsPacket::write, ServerboundRecipeBookChangeSettingsPacket::new
+    );
     private final RecipeBookType bookType;
     private final boolean isOpen;
     private final boolean isFiltering;
@@ -15,7 +20,7 @@ public class ServerboundRecipeBookChangeSettingsPacket implements Packet<ServerG
         this.isFiltering = isFiltering;
     }
 
-    public ServerboundRecipeBookChangeSettingsPacket(FriendlyByteBuf buffer) {
+    private ServerboundRecipeBookChangeSettingsPacket(FriendlyByteBuf buffer) {
         this.bookType = buffer.readEnum(RecipeBookType.class);
         this.isOpen = buffer.readBoolean();
         this.isFiltering = buffer.readBoolean();
@@ -24,11 +29,15 @@ public class ServerboundRecipeBookChangeSettingsPacket implements Packet<ServerG
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.bookType);
         buffer.writeBoolean(this.isOpen);
         buffer.writeBoolean(this.isFiltering);
+    }
+
+    @Override
+    public PacketType<ServerboundRecipeBookChangeSettingsPacket> type() {
+        return GamePacketTypes.SERVERBOUND_RECIPE_BOOK_CHANGE_SETTINGS;
     }
 
     /**

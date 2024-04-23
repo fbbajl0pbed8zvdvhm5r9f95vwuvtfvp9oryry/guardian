@@ -14,7 +14,7 @@ public enum RelativeMovement {
     public static final Set<RelativeMovement> ROTATION = Set.of(X_ROT, Y_ROT);
     private final int bit;
 
-    RelativeMovement(int bit) {
+    RelativeMovement(final int bit) {
         this.bit = bit;
     }
 

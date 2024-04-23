@@ -176,7 +176,7 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             final boolean single;
             final boolean playersOnly;
 
-            Template(boolean single, boolean playersOnly) {
+            Template(final boolean single, final boolean playersOnly) {
                 this.single = single;
                 this.playersOnly = playersOnly;
             }

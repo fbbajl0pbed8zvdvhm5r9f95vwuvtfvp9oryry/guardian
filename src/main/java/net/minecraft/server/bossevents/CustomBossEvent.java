@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -140,9 +141,9 @@ public class CustomBossEvent extends ServerBossEvent {
         return !set.isEmpty() || !set2.isEmpty();
     }
 
-    public CompoundTag save() {
+    public CompoundTag save(HolderLookup.Provider levelRegistry) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("Name", Component.Serializer.toJson(this.name));
+        compoundTag.putString("Name", Component.Serializer.toJson(this.name, levelRegistry));
         compoundTag.putBoolean("Visible", this.isVisible());
         compoundTag.putInt("Value", this.value);
         compoundTag.putInt("Max", this.max);
@@ -161,19 +162,19 @@ public class CustomBossEvent extends ServerBossEvent {
         return compoundTag;
     }
 
-    public static CustomBossEvent load(CompoundTag nbt, ResourceLocation id) {
-        CustomBossEvent customBossEvent = new CustomBossEvent(id, Component.Serializer.fromJson(nbt.getString("Name")));
-        customBossEvent.setVisible(nbt.getBoolean("Visible"));
-        customBossEvent.setValue(nbt.getInt("Value"));
-        customBossEvent.setMax(nbt.getInt("Max"));
-        customBossEvent.setColor(BossEvent.BossBarColor.byName(nbt.getString("Color")));
-        customBossEvent.setOverlay(BossEvent.BossBarOverlay.byName(nbt.getString("Overlay")));
-        customBossEvent.setDarkenScreen(nbt.getBoolean("DarkenScreen"));
-        customBossEvent.setPlayBossMusic(nbt.getBoolean("PlayBossMusic"));
-        customBossEvent.setCreateWorldFog(nbt.getBoolean("CreateWorldFog"));
+    public static CustomBossEvent load(CompoundTag tag, ResourceLocation id, HolderLookup.Provider levelRegistry) {
+        CustomBossEvent customBossEvent = new CustomBossEvent(id, Component.Serializer.fromJson(tag.getString("Name"), levelRegistry));
+        customBossEvent.setVisible(tag.getBoolean("Visible"));
+        customBossEvent.setValue(tag.getInt("Value"));
+        customBossEvent.setMax(tag.getInt("Max"));
+        customBossEvent.setColor(BossEvent.BossBarColor.byName(tag.getString("Color")));
+        customBossEvent.setOverlay(BossEvent.BossBarOverlay.byName(tag.getString("Overlay")));
+        customBossEvent.setDarkenScreen(tag.getBoolean("DarkenScreen"));
+        customBossEvent.setPlayBossMusic(tag.getBoolean("PlayBossMusic"));
+        customBossEvent.setCreateWorldFog(tag.getBoolean("CreateWorldFog"));
 
-        for (Tag tag : nbt.getList("Players", 11)) {
-            customBossEvent.addOfflinePlayer(NbtUtils.loadUUID(tag));
+        for (Tag tag2 : tag.getList("Players", 11)) {
+            customBossEvent.addOfflinePlayer(NbtUtils.loadUUID(tag2));
         }
 
         return customBossEvent;

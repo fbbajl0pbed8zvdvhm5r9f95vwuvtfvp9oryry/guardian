@@ -148,10 +148,6 @@ public class LocateCommand {
         }
     }
 
-    private static String getElementName(Pair<BlockPos, ? extends Holder<?>> resultWithPosition) {
-        return resultWithPosition.getSecond().unwrapKey().map(elementKey -> elementKey.location().toString()).orElse("[unregistered]");
-    }
-
     public static int showLocateResult(
         CommandSourceStack source,
         ResourceOrTagArgument.Result<?> result,
@@ -162,7 +158,7 @@ public class LocateCommand {
         Duration duration
     ) {
         String string = result.unwrap()
-            .map(locatedHolder -> result.asPrintable(), locatedHolderSet -> result.asPrintable() + " (" + getElementName(resultWithPosition) + ")");
+            .map(reference -> result.asPrintable(), named -> result.asPrintable() + " (" + resultWithPosition.getSecond().getRegisteredName() + ")");
         return showLocateResult(source, sourcePosition, resultWithPosition, translationKey, absoluteY, string, duration);
     }
 
@@ -177,8 +173,8 @@ public class LocateCommand {
     ) {
         String string = result.unwrap()
             .map(
-                locatedKey -> locatedKey.location().toString(),
-                locatedTagKey -> "#" + locatedTagKey.location() + " (" + getElementName(resultWithPosition) + ")"
+                resourceKey -> resourceKey.location().toString(),
+                tagKey -> "#" + tagKey.location() + " (" + resultWithPosition.getSecond().getRegisteredName() + ")"
             );
         return showLocateResult(source, sourcePosition, resultWithPosition, translationKey, absoluteY, string, duration);
     }

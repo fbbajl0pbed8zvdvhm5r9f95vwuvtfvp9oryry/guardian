@@ -6,6 +6,7 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import com.mojang.datafixers.types.templates.Hook.HookFunction;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
@@ -52,10 +53,11 @@ public class V99 extends Schema {
         hashMap.put("minecraft:end_gateway", "EndGateway");
         hashMap.put("minecraft:shield", "Banner");
     });
+    public static final Map<String, String> ITEM_TO_ENTITY = Map.of("minecraft:armor_stand", "ArmorStand", "minecraft:painting", "Painting");
     protected static final HookFunction ADD_NAMES = new HookFunction() {
         @Override
         public <T> T apply(DynamicOps<T> ops, T value) {
-            return V99.addNames(new Dynamic<>(ops, value), V99.ITEM_TO_BLOCKENTITY, "ArmorStand");
+            return V99.addNames(new Dynamic<>(ops, value), V99.ITEM_TO_BLOCKENTITY, V99.ITEM_TO_ENTITY);
         }
     };
 
@@ -182,20 +184,14 @@ public class V99 extends Schema {
                 "Inventory",
                 DSL.list(References.ITEM_STACK.in(schema)),
                 "Offers",
-                DSL.optionalFields(
-                    "Recipes",
-                    DSL.list(
-                        DSL.optionalFields(
-                            "buy", References.ITEM_STACK.in(schema), "buyB", References.ITEM_STACK.in(schema), "sell", References.ITEM_STACK.in(schema)
-                        )
-                    )
-                ),
+                DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))),
                 equipment(schema)
             )
         );
         schema.registerSimple(map, "EnderCrystal");
-        schema.registerSimple(map, "AreaEffectCloud");
+        schema.register(map, "AreaEffectCloud", string -> DSL.optionalFields("Particle", References.PARTICLE.in(schema)));
         schema.registerSimple(map, "ShulkerBullet");
+        schema.registerSimple(map, "DragonFireball");
         registerMob(schema, map, "Shulker");
         return map;
     }
@@ -252,7 +248,11 @@ public class V99 extends Schema {
                 )
             )
         );
-        schema.registerType(true, References.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.string(), map2));
+        schema.registerType(
+            true,
+            References.BLOCK_ENTITY,
+            () -> DSL.optionalFields("components", References.DATA_COMPONENTS.in(schema), DSL.taggedChoiceLazy("id", DSL.string(), map2))
+        );
         schema.registerType(true, References.ENTITY_TREE, () -> DSL.optionalFields("Riding", References.ENTITY_TREE.in(schema), References.ENTITY.in(schema)));
         schema.registerType(false, References.ENTITY_NAME, () -> DSL.constType(NamespacedSchema.namespacedString()));
         schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.string(), map));
@@ -265,16 +265,12 @@ public class V99 extends Schema {
                     DSL.or(DSL.constType(DSL.intType()), References.ITEM_NAME.in(schema)),
                     "tag",
                     DSL.optionalFields(
-                        "EntityTag",
-                        References.ENTITY_TREE.in(schema),
-                        "BlockEntityTag",
-                        References.BLOCK_ENTITY.in(schema),
-                        "CanDestroy",
-                        DSL.list(References.BLOCK_NAME.in(schema)),
-                        "CanPlaceOn",
-                        DSL.list(References.BLOCK_NAME.in(schema)),
-                        "Items",
-                        DSL.list(References.ITEM_STACK.in(schema))
+                        Pair.of("EntityTag", References.ENTITY_TREE.in(schema)),
+                        Pair.of("BlockEntityTag", References.BLOCK_ENTITY.in(schema)),
+                        Pair.of("CanDestroy", DSL.list(References.BLOCK_NAME.in(schema))),
+                        Pair.of("CanPlaceOn", DSL.list(References.BLOCK_NAME.in(schema))),
+                        Pair.of("Items", DSL.list(References.ITEM_STACK.in(schema))),
+                        Pair.of("ChargedProjectiles", DSL.list(References.ITEM_STACK.in(schema)))
                     )
                 ),
                 ADD_NAMES,
@@ -310,15 +306,24 @@ public class V99 extends Schema {
         schema.registerType(false, References.POI_CHUNK, DSL::remainder);
         schema.registerType(false, References.WORLD_GEN_SETTINGS, DSL::remainder);
         schema.registerType(false, References.ENTITY_CHUNK, () -> DSL.optionalFields("Entities", DSL.list(References.ENTITY_TREE.in(schema))));
+        schema.registerType(true, References.DATA_COMPONENTS, DSL::remainder);
+        schema.registerType(
+            true,
+            References.VILLAGER_TRADE,
+            () -> DSL.optionalFields(
+                "buy", References.ITEM_STACK.in(schema), "buyB", References.ITEM_STACK.in(schema), "sell", References.ITEM_STACK.in(schema)
+            )
+        );
+        schema.registerType(true, References.PARTICLE, () -> DSL.constType(DSL.string()));
     }
 
-    protected static <T> T addNames(Dynamic<T> dynamic, Map<String, String> renamer, String id) {
-        return dynamic.update("tag", dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
-            String string = dynamic.get("id").asString().result().map(NamespacedSchema::ensureNamespaced).orElse("minecraft:air");
+    protected static <T> T addNames(Dynamic<T> tag, Map<String, String> blockEntityRenames, Map<String, String> entityRenames) {
+        return tag.update("tag", dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
+            String string = tag.get("id").asString().result().map(NamespacedSchema::ensureNamespaced).orElse("minecraft:air");
             if (!"minecraft:air".equals(string)) {
-                String string2 = renamer.get(string);
+                String string2 = blockEntityRenames.get(string);
                 if (string2 != null) {
-                    return dynamic2x.set("id", dynamic.createString(string2));
+                    return dynamic2x.set("id", tag.createString(string2));
                 }
 
                 LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", string);
@@ -326,8 +331,9 @@ public class V99 extends Schema {
 
             return dynamic2x;
         }).update("EntityTag", dynamic2x -> {
-            String string2 = dynamic.get("id").asString("");
-            return "minecraft:armor_stand".equals(NamespacedSchema.ensureNamespaced(string2)) ? dynamic2x.set("id", dynamic.createString(id)) : dynamic2x;
+            String string = NamespacedSchema.ensureNamespaced(tag.get("id").asString(""));
+            String string2 = entityRenames.get(string);
+            return string2 != null ? dynamic2x.set("id", tag.createString(string2)) : dynamic2x;
         })).getValue();
     }
 }

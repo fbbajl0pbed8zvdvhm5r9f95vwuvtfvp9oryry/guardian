@@ -1,15 +1,20 @@
 package net.minecraft.network.protocol.login;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.network.protocol.login.custom.CustomQueryPayload;
 import net.minecraft.network.protocol.login.custom.DiscardedQueryPayload;
 import net.minecraft.resources.ResourceLocation;
 
 public record ClientboundCustomQueryPacket(int transactionId, CustomQueryPayload payload) implements Packet<ClientLoginPacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundCustomQueryPacket> STREAM_CODEC = Packet.codec(
+        ClientboundCustomQueryPacket::write, ClientboundCustomQueryPacket::new
+    );
     private static final int MAX_PAYLOAD_SIZE = 1048576;
 
-    public ClientboundCustomQueryPacket(FriendlyByteBuf buffer) {
+    private ClientboundCustomQueryPacket(FriendlyByteBuf buffer) {
         this(buffer.readVarInt(), readPayload(buffer.readResourceLocation(), buffer));
     }
 
@@ -30,11 +35,15 @@ public record ClientboundCustomQueryPacket(int transactionId, CustomQueryPayload
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.transactionId);
         buffer.writeResourceLocation(this.payload.id());
         this.payload.write(buffer);
+    }
+
+    @Override
+    public PacketType<ClientboundCustomQueryPacket> type() {
+        return LoginPacketTypes.CLIENTBOUND_CUSTOM_QUERY;
     }
 
     /**

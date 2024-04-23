@@ -26,13 +26,13 @@ public abstract class AgeableMob extends PathfinderMob {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
-        if (spawnData == null) {
-            spawnData = new AgeableMob.AgeableMobGroupData(true);
+        if (spawnGroupData == null) {
+            spawnGroupData = new AgeableMob.AgeableMobGroupData(true);
         }
 
-        AgeableMob.AgeableMobGroupData ageableMobGroupData = (AgeableMob.AgeableMobGroupData)spawnData;
+        AgeableMob.AgeableMobGroupData ageableMobGroupData = (AgeableMob.AgeableMobGroupData)spawnGroupData;
         if (ageableMobGroupData.isShouldSpawnBaby()
             && ageableMobGroupData.getGroupSize() > 0
             && level.getRandom().nextFloat() <= ageableMobGroupData.getBabySpawnChance()) {
@@ -40,16 +40,16 @@ public abstract class AgeableMob extends PathfinderMob {
         }
 
         ageableMobGroupData.increaseGroupSizeByOne();
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Nullable
     public abstract AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent);
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_BABY_ID, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_BABY_ID, false);
     }
 
     public boolean canBreed() {

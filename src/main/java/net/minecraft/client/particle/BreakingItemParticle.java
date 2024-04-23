@@ -59,6 +59,15 @@ public class BreakingItemParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class CobwebProvider implements ParticleProvider<SimpleParticleType> {
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+        ) {
+            return new BreakingItemParticle(clientLevel, d, e, f, new ItemStack(Items.COBWEB));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<ItemParticleOption> {
         public Particle createParticle(ItemParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
             return new BreakingItemParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, type.getItem());

@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.item.trading.MerchantOffers;
 
 public class ClientboundMerchantOffersPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundMerchantOffersPacket> STREAM_CODEC = Packet.codec(
+        ClientboundMerchantOffersPacket::write, ClientboundMerchantOffersPacket::new
+    );
     private final int containerId;
     private final MerchantOffers offers;
     private final int villagerLevel;
@@ -21,26 +26,27 @@ public class ClientboundMerchantOffersPacket implements Packet<ClientGamePacketL
         this.canRestock = canRestock;
     }
 
-    public ClientboundMerchantOffersPacket(FriendlyByteBuf buffer) {
+    private ClientboundMerchantOffersPacket(RegistryFriendlyByteBuf buffer) {
         this.containerId = buffer.readVarInt();
-        this.offers = MerchantOffers.createFromStream(buffer);
+        this.offers = MerchantOffers.STREAM_CODEC.decode(buffer);
         this.villagerLevel = buffer.readVarInt();
         this.villagerXp = buffer.readVarInt();
         this.showProgress = buffer.readBoolean();
         this.canRestock = buffer.readBoolean();
     }
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeVarInt(this.containerId);
-        this.offers.writeToStream(buffer);
+        MerchantOffers.STREAM_CODEC.encode(buffer, this.offers);
         buffer.writeVarInt(this.villagerLevel);
         buffer.writeVarInt(this.villagerXp);
         buffer.writeBoolean(this.showProgress);
         buffer.writeBoolean(this.canRestock);
+    }
+
+    @Override
+    public PacketType<ClientboundMerchantOffersPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_MERCHANT_OFFERS;
     }
 
     /**

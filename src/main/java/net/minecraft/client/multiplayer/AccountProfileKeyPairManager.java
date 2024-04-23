@@ -39,16 +39,12 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
     private static final Path PROFILE_KEY_PAIR_DIR = Path.of("profilekeys");
     private final UserApiService userApiService;
     private final Path profileKeyPairPath;
-    private CompletableFuture<Optional<ProfileKeyPair>> keyPair;
+    private CompletableFuture<Optional<ProfileKeyPair>> keyPair = CompletableFuture.completedFuture(Optional.empty());
     private Instant nextProfileKeyRefreshTime = Instant.EPOCH;
 
     public AccountProfileKeyPairManager(UserApiService userApiService, UUID uuid, Path gameDirectory) {
         this.userApiService = userApiService;
         this.profileKeyPairPath = gameDirectory.resolve(PROFILE_KEY_PAIR_DIR).resolve(uuid + ".json");
-        this.keyPair = CompletableFuture.<Optional<ProfileKeyPair>>supplyAsync(
-                () -> this.readProfileKeyPair().filter(profileKeyPair -> !profileKeyPair.publicKey().data().hasExpired()), Util.backgroundExecutor()
-            )
-            .thenCompose(this::readOrFetchProfileKeyPair);
     }
 
     @Override
@@ -77,14 +73,14 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
                 try {
                     ProfileKeyPair profileKeyPair = this.fetchProfileKeyPair(this.userApiService);
                     this.writeProfileKeyPair(profileKeyPair);
-                    return Optional.of(profileKeyPair);
+                    return Optional.ofNullable(profileKeyPair);
                 } catch (IOException | CryptException | MinecraftClientException exception) {
                     LOGGER.error("Failed to retrieve profile key pair", exception);
                     this.writeProfileKeyPair(null);
                     return pair;
                 }
             }
-        }, Util.backgroundExecutor());
+        }, Util.nonCriticalIoPool());
     }
 
     private Optional<ProfileKeyPair> readProfileKeyPair() {
@@ -109,10 +105,10 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
 
         if (profileKeyPair != null) {
             if (SharedConstants.IS_RUNNING_IN_IDE) {
-                ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).result().ifPresent(pairJson -> {
+                ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).ifSuccess(jsonElement -> {
                     try {
                         Files.createDirectories(this.profileKeyPairPath.getParent());
-                        Files.writeString(this.profileKeyPairPath, pairJson.toString());
+                        Files.writeString(this.profileKeyPairPath, jsonElement.toString());
                     } catch (Exception exception) {
                         LOGGER.error("Failed to write profile key pair file {}", this.profileKeyPairPath, exception);
                     }
@@ -121,6 +117,7 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
         }
     }
 
+    @Nullable
     private ProfileKeyPair fetchProfileKeyPair(UserApiService userApiService) throws CryptException, IOException {
         KeyPairResponse keyPairResponse = userApiService.getKeyPair();
         if (keyPairResponse != null) {
@@ -131,7 +128,7 @@ public class AccountProfileKeyPairManager implements ProfileKeyPairManager {
                 Instant.parse(keyPairResponse.refreshedAfter())
             );
         } else {
-            throw new IOException("Could not retrieve profile key pair");
+            return null;
         }
     }
 

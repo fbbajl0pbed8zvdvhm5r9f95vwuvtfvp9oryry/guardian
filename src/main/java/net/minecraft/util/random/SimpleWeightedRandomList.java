@@ -33,7 +33,7 @@ public class SimpleWeightedRandomList<E> extends WeightedRandomList<WeightedEntr
     }
 
     public Optional<E> getRandomValue(RandomSource random) {
-        return this.getRandom(random).map(WeightedEntry.Wrapper::getData);
+        return this.getRandom(random).map(WeightedEntry.Wrapper::data);
     }
 
     public static class Builder<E> {

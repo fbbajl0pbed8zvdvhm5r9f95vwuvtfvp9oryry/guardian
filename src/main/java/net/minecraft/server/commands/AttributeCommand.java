@@ -122,7 +122,7 @@ public class AttributeCommand {
                                                                 .then(
                                                                     Commands.argument("value", DoubleArgumentType.doubleArg())
                                                                         .then(
-                                                                            Commands.literal("add")
+                                                                            Commands.literal("add_value")
                                                                                 .executes(
                                                                                     contextx -> addModifier(
                                                                                         (CommandSourceStack)contextx.getSource(),
@@ -131,12 +131,12 @@ public class AttributeCommand {
                                                                                         UuidArgument.getUuid(contextx, "uuid"),
                                                                                         StringArgumentType.getString(contextx, "name"),
                                                                                         DoubleArgumentType.getDouble(contextx, "value"),
-                                                                                        AttributeModifier.Operation.ADDITION
+                                                                                        AttributeModifier.Operation.ADD_VALUE
                                                                                     )
                                                                                 )
                                                                         )
                                                                         .then(
-                                                                            Commands.literal("multiply")
+                                                                            Commands.literal("add_multiplied_base")
                                                                                 .executes(
                                                                                     contextx -> addModifier(
                                                                                         (CommandSourceStack)contextx.getSource(),
@@ -145,12 +145,12 @@ public class AttributeCommand {
                                                                                         UuidArgument.getUuid(contextx, "uuid"),
                                                                                         StringArgumentType.getString(contextx, "name"),
                                                                                         DoubleArgumentType.getDouble(contextx, "value"),
-                                                                                        AttributeModifier.Operation.MULTIPLY_TOTAL
+                                                                                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE
                                                                                     )
                                                                                 )
                                                                         )
                                                                         .then(
-                                                                            Commands.literal("multiply_base")
+                                                                            Commands.literal("add_multiplied_total")
                                                                                 .executes(
                                                                                     contextx -> addModifier(
                                                                                         (CommandSourceStack)contextx.getSource(),
@@ -159,7 +159,7 @@ public class AttributeCommand {
                                                                                         UuidArgument.getUuid(contextx, "uuid"),
                                                                                         StringArgumentType.getString(contextx, "name"),
                                                                                         DoubleArgumentType.getDouble(contextx, "value"),
-                                                                                        AttributeModifier.Operation.MULTIPLY_BASE
+                                                                                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
                                                                                     )
                                                                                 )
                                                                         )

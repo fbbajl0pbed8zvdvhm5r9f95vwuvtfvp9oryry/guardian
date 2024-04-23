@@ -9,6 +9,8 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.Component;
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
     private static final Component WARNING_LABEL = Component.translatable("options.languageAccuracyWarning").withStyle(ChatFormatting.GRAY);
+    private static final int FOOTER_HEIGHT = 53;
     /**
      * The List GuiSlot object reference.
      */
@@ -35,10 +38,26 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     @Override
     protected void init() {
         this.packSelectionList = this.addRenderableWidget(new LanguageSelectScreen.LanguageSelectionList(this.minecraft));
-        this.addRenderableWidget(this.options.forceUnicodeFont().createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
-        this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 155 + 160, this.height - 38, 150, 20).build()
+        this.layout.setFooterHeight(53);
+        super.init();
+    }
+
+    @Override
+    protected void repositionElements() {
+        super.repositionElements();
+        this.packSelectionList.updateSize(this.width, this.layout);
+    }
+
+    @Override
+    protected void addFooter() {
+        LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.vertical()).spacing(8);
+        linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        linearLayout.addChild(new StringWidget(WARNING_LABEL, this.font));
+        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(8));
+        linearLayout2.addChild(
+            Button.builder(Component.translatable("options.font"), button -> this.minecraft.setScreen(new FontOptionsScreen(this, this.options))).build()
         );
+        linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).build());
     }
 
     void onDone() {
@@ -47,50 +66,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             this.languageManager.setSelected(entry.code);
             this.options.languageCode = entry.code;
             this.minecraft.reloadResourcePacks();
-            this.options.save();
         }
 
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (CommonInputs.selected(keyCode)) {
-            LanguageSelectScreen.LanguageSelectionList.Entry entry = this.packSelectionList.getSelected();
-            if (entry != null) {
-                entry.select();
-                this.onDone();
-                return true;
-            }
-        }
-
-        return super.keyPressed(keyCode, scanCode, modifiers);
-    }
-
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 16777215);
-        guiGraphics.drawCenteredString(this.font, WARNING_LABEL, this.width / 2, this.height - 56, -8355712);
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(guiGraphics);
-    }
-
     @Environment(EnvType.CLIENT)
     class LanguageSelectionList extends ObjectSelectionList<LanguageSelectScreen.LanguageSelectionList.Entry> {
-        public LanguageSelectionList(Minecraft minecraft) {
-            super(minecraft, LanguageSelectScreen.this.width, LanguageSelectScreen.this.height - 93, 32, 18);
+        public LanguageSelectionList(final Minecraft minecraft) {
+            super(minecraft, LanguageSelectScreen.this.width, LanguageSelectScreen.this.height - 33 - 53, 33, 18);
             String string = LanguageSelectScreen.this.languageManager.getSelected();
             LanguageSelectScreen.this.languageManager.getLanguages().forEach((string2, languageInfo) -> {
                 LanguageSelectScreen.LanguageSelectionList.Entry entry = new LanguageSelectScreen.LanguageSelectionList.Entry(string2, languageInfo);
@@ -105,11 +89,6 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         }
 
         @Override
-        protected int getScrollbarPosition() {
-            return super.getScrollbarPosition() + 20;
-        }
-
-        @Override
         public int getRowWidth() {
             return super.getRowWidth() + 50;
         }
@@ -120,7 +99,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             private final Component language;
             private long lastClickTime;
 
-            public Entry(String code, LanguageInfo language) {
+            public Entry(final String code, final LanguageInfo language) {
                 this.code = code;
                 this.language = language.toComponent();
             }
@@ -129,7 +108,27 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             public void render(
                 GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                guiGraphics.drawCenteredString(LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, top + 1, 16777215);
+                guiGraphics.drawCenteredString(LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, top + 1, -1);
+            }
+
+            /**
+             * Called when a keyboard key is pressed within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param keyCode the key code of the pressed key.
+             * @param scanCode the scan code of the pressed key.
+             * @param modifiers the keyboard modifiers.
+             */
+            @Override
+            public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+                if (CommonInputs.selected(keyCode)) {
+                    this.select();
+                    LanguageSelectScreen.this.onDone();
+                    return true;
+                } else {
+                    return super.keyPressed(keyCode, scanCode, modifiers);
+                }
             }
 
             /**
@@ -149,10 +148,10 @@ public class LanguageSelectScreen extends OptionsSubScreen {
                 }
 
                 this.lastClickTime = Util.getMillis();
-                return true;
+                return super.mouseClicked(mouseX, mouseY, button);
             }
 
-            void select() {
+            private void select() {
                 LanguageSelectionList.this.setSelected(this);
             }
 

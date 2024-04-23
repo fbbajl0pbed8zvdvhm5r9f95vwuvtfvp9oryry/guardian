@@ -11,10 +11,12 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.item.DyeableHorseArmorItem;
-import net.minecraft.world.item.HorseArmorItem;
+import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 
 @Environment(EnvType.CLIENT)
 public class HorseArmorLayer extends RenderLayer<Horse, HorseModel<Horse>> {
@@ -37,27 +39,26 @@ public class HorseArmorLayer extends RenderLayer<Horse, HorseModel<Horse>> {
         float netHeadYaw,
         float headPitch
     ) {
-        ItemStack itemStack = livingEntity.getArmor();
-        if (itemStack.getItem() instanceof HorseArmorItem) {
-            HorseArmorItem horseArmorItem = (HorseArmorItem)itemStack.getItem();
+        ItemStack itemStack = livingEntity.getBodyArmorItem();
+        if (itemStack.getItem() instanceof AnimalArmorItem animalArmorItem && animalArmorItem.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN) {
             this.getParentModel().copyPropertiesTo(this.model);
             this.model.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTicks);
             this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            float f;
             float g;
             float h;
-            if (horseArmorItem instanceof DyeableHorseArmorItem) {
-                int i = ((DyeableHorseArmorItem)horseArmorItem).getColor(itemStack);
-                f = (i >> 16 & 0xFF) / 255.0F;
-                g = (i >> 8 & 0xFF) / 255.0F;
-                h = (i & 0xFF) / 255.0F;
+            float f;
+            if (itemStack.is(ItemTags.DYEABLE)) {
+                int i = DyedItemColor.getOrDefault(itemStack, -6265536);
+                f = FastColor.ARGB32.red(i) / 255.0F;
+                g = FastColor.ARGB32.green(i) / 255.0F;
+                h = FastColor.ARGB32.blue(i) / 255.0F;
             } else {
                 f = 1.0F;
                 g = 1.0F;
                 h = 1.0F;
             }
 
-            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(horseArmorItem.getTexture()));
+            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(animalArmorItem.getTexture()));
             this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
         }
     }

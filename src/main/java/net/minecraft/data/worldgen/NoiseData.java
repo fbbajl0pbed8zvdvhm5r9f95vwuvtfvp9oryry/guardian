@@ -8,7 +8,7 @@ public class NoiseData {
     @Deprecated
     public static final NormalNoise.NoiseParameters DEFAULT_SHIFT = new NormalNoise.NoiseParameters(-3, 1.0, 1.0, 1.0, 0.0);
 
-    public static void bootstrap(BootstapContext<NormalNoise.NoiseParameters> context) {
+    public static void bootstrap(BootstrapContext<NormalNoise.NoiseParameters> context) {
         registerBiomeNoises(context, 0, Noises.TEMPERATURE, Noises.VEGETATION, Noises.CONTINENTALNESS, Noises.EROSION);
         registerBiomeNoises(context, -2, Noises.TEMPERATURE_LARGE, Noises.VEGETATION_LARGE, Noises.CONTINENTALNESS_LARGE, Noises.EROSION_LARGE);
         register(context, Noises.RIDGE, -7, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0);
@@ -66,21 +66,21 @@ public class NoiseData {
     }
 
     private static void registerBiomeNoises(
-        BootstapContext<NormalNoise.NoiseParameters> context,
-        int firstOctaveOffset,
+        BootstrapContext<NormalNoise.NoiseParameters> context,
+        int firstOctave,
         ResourceKey<NormalNoise.NoiseParameters> temperature,
         ResourceKey<NormalNoise.NoiseParameters> vegetation,
         ResourceKey<NormalNoise.NoiseParameters> continentalness,
         ResourceKey<NormalNoise.NoiseParameters> erosion
     ) {
-        register(context, temperature, -10 + firstOctaveOffset, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
-        register(context, vegetation, -8 + firstOctaveOffset, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
-        register(context, continentalness, -9 + firstOctaveOffset, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0);
-        register(context, erosion, -9 + firstOctaveOffset, 1.0, 1.0, 0.0, 1.0, 1.0);
+        register(context, temperature, -10 + firstOctave, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
+        register(context, vegetation, -8 + firstOctave, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
+        register(context, continentalness, -9 + firstOctave, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0);
+        register(context, erosion, -9 + firstOctave, 1.0, 1.0, 0.0, 1.0, 1.0);
     }
 
     private static void register(
-        BootstapContext<NormalNoise.NoiseParameters> context,
+        BootstrapContext<NormalNoise.NoiseParameters> context,
         ResourceKey<NormalNoise.NoiseParameters> key,
         int firstOctave,
         double amplitude,

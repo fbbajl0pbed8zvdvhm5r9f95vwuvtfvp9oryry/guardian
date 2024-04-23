@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ColorArgument;
@@ -57,30 +58,30 @@ public class TeamCommand {
         Component.translatable("commands.team.option.collisionRule.unchanged")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("team")
                 .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("list")
-                        .executes(context -> listTeams(context.getSource()))
+                        .executes(contextx -> listTeams((CommandSourceStack)contextx.getSource()))
                         .then(
                             Commands.argument("team", TeamArgument.team())
-                                .executes(context -> listMembers(context.getSource(), TeamArgument.getTeam(context, "team")))
+                                .executes(contextx -> listMembers((CommandSourceStack)contextx.getSource(), TeamArgument.getTeam(contextx, "team")))
                         )
                 )
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("team", StringArgumentType.word())
-                                .executes(context -> createTeam(context.getSource(), StringArgumentType.getString(context, "team")))
+                                .executes(contextx -> createTeam((CommandSourceStack)contextx.getSource(), StringArgumentType.getString(contextx, "team")))
                                 .then(
-                                    Commands.argument("displayName", ComponentArgument.textComponent())
+                                    Commands.argument("displayName", ComponentArgument.textComponent(context))
                                         .executes(
-                                            context -> createTeam(
-                                                context.getSource(),
-                                                StringArgumentType.getString(context, "team"),
-                                                ComponentArgument.getComponent(context, "displayName")
+                                            contextx -> createTeam(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                StringArgumentType.getString(contextx, "team"),
+                                                ComponentArgument.getComponent(contextx, "displayName")
                                             )
                                         )
                                 )
@@ -90,14 +91,14 @@ public class TeamCommand {
                     Commands.literal("remove")
                         .then(
                             Commands.argument("team", TeamArgument.team())
-                                .executes(context -> deleteTeam(context.getSource(), TeamArgument.getTeam(context, "team")))
+                                .executes(contextx -> deleteTeam((CommandSourceStack)contextx.getSource(), TeamArgument.getTeam(contextx, "team")))
                         )
                 )
                 .then(
                     Commands.literal("empty")
                         .then(
                             Commands.argument("team", TeamArgument.team())
-                                .executes(context -> emptyTeam(context.getSource(), TeamArgument.getTeam(context, "team")))
+                                .executes(contextx -> emptyTeam((CommandSourceStack)contextx.getSource(), TeamArgument.getTeam(contextx, "team")))
                         )
                 )
                 .then(
@@ -105,20 +106,20 @@ public class TeamCommand {
                         .then(
                             Commands.argument("team", TeamArgument.team())
                                 .executes(
-                                    context -> joinTeam(
-                                        context.getSource(),
-                                        TeamArgument.getTeam(context, "team"),
-                                        Collections.singleton(context.getSource().getEntityOrException())
+                                    contextx -> joinTeam(
+                                        (CommandSourceStack)contextx.getSource(),
+                                        TeamArgument.getTeam(contextx, "team"),
+                                        Collections.singleton(((CommandSourceStack)contextx.getSource()).getEntityOrException())
                                     )
                                 )
                                 .then(
                                     Commands.argument("members", ScoreHolderArgument.scoreHolders())
                                         .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
                                         .executes(
-                                            context -> joinTeam(
-                                                context.getSource(),
-                                                TeamArgument.getTeam(context, "team"),
-                                                ScoreHolderArgument.getNamesWithDefaultWildcard(context, "members")
+                                            contextx -> joinTeam(
+                                                (CommandSourceStack)contextx.getSource(),
+                                                TeamArgument.getTeam(contextx, "team"),
+                                                ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "members")
                                             )
                                         )
                                 )
@@ -129,7 +130,11 @@ public class TeamCommand {
                         .then(
                             Commands.argument("members", ScoreHolderArgument.scoreHolders())
                                 .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
-                                .executes(context -> leaveTeam(context.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(context, "members")))
+                                .executes(
+                                    contextx -> leaveTeam(
+                                        (CommandSourceStack)contextx.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "members")
+                                    )
+                                )
                         )
                 )
                 .then(
@@ -139,12 +144,12 @@ public class TeamCommand {
                                 .then(
                                     Commands.literal("displayName")
                                         .then(
-                                            Commands.argument("displayName", ComponentArgument.textComponent())
+                                            Commands.argument("displayName", ComponentArgument.textComponent(context))
                                                 .executes(
-                                                    context -> setDisplayName(
-                                                        context.getSource(),
-                                                        TeamArgument.getTeam(context, "team"),
-                                                        ComponentArgument.getComponent(context, "displayName")
+                                                    contextx -> setDisplayName(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        ComponentArgument.getComponent(contextx, "displayName")
                                                     )
                                                 )
                                         )
@@ -154,8 +159,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("value", ColorArgument.color())
                                                 .executes(
-                                                    context -> setColor(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), ColorArgument.getColor(context, "value")
+                                                    contextx -> setColor(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        ColorArgument.getColor(contextx, "value")
                                                     )
                                                 )
                                         )
@@ -165,10 +172,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("allowed", BoolArgumentType.bool())
                                                 .executes(
-                                                    context -> setFriendlyFire(
-                                                        context.getSource(),
-                                                        TeamArgument.getTeam(context, "team"),
-                                                        BoolArgumentType.getBool(context, "allowed")
+                                                    contextx -> setFriendlyFire(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        BoolArgumentType.getBool(contextx, "allowed")
                                                     )
                                                 )
                                         )
@@ -178,10 +185,10 @@ public class TeamCommand {
                                         .then(
                                             Commands.argument("allowed", BoolArgumentType.bool())
                                                 .executes(
-                                                    context -> setFriendlySight(
-                                                        context.getSource(),
-                                                        TeamArgument.getTeam(context, "team"),
-                                                        BoolArgumentType.getBool(context, "allowed")
+                                                    contextx -> setFriendlySight(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        BoolArgumentType.getBool(contextx, "allowed")
                                                     )
                                                 )
                                         )
@@ -191,32 +198,38 @@ public class TeamCommand {
                                         .then(
                                             Commands.literal("never")
                                                 .executes(
-                                                    context -> setNametagVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.NEVER
+                                                    contextx -> setNametagVisibility(
+                                                        (CommandSourceStack)contextx.getSource(), TeamArgument.getTeam(contextx, "team"), Team.Visibility.NEVER
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOtherTeams")
                                                 .executes(
-                                                    context -> setNametagVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OTHER_TEAMS
+                                                    contextx -> setNametagVisibility(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.Visibility.HIDE_FOR_OTHER_TEAMS
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOwnTeam")
                                                 .executes(
-                                                    context -> setNametagVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OWN_TEAM
+                                                    contextx -> setNametagVisibility(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.Visibility.HIDE_FOR_OWN_TEAM
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("always")
                                                 .executes(
-                                                    context -> setNametagVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.ALWAYS
+                                                    contextx -> setNametagVisibility(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.Visibility.ALWAYS
                                                     )
                                                 )
                                         )
@@ -226,32 +239,38 @@ public class TeamCommand {
                                         .then(
                                             Commands.literal("never")
                                                 .executes(
-                                                    context -> setDeathMessageVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.NEVER
+                                                    contextx -> setDeathMessageVisibility(
+                                                        (CommandSourceStack)contextx.getSource(), TeamArgument.getTeam(contextx, "team"), Team.Visibility.NEVER
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOtherTeams")
                                                 .executes(
-                                                    context -> setDeathMessageVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OTHER_TEAMS
+                                                    contextx -> setDeathMessageVisibility(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.Visibility.HIDE_FOR_OTHER_TEAMS
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("hideForOwnTeam")
                                                 .executes(
-                                                    context -> setDeathMessageVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.HIDE_FOR_OWN_TEAM
+                                                    contextx -> setDeathMessageVisibility(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.Visibility.HIDE_FOR_OWN_TEAM
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("always")
                                                 .executes(
-                                                    context -> setDeathMessageVisibility(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.Visibility.ALWAYS
+                                                    contextx -> setDeathMessageVisibility(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.Visibility.ALWAYS
                                                     )
                                                 )
                                         )
@@ -261,32 +280,40 @@ public class TeamCommand {
                                         .then(
                                             Commands.literal("never")
                                                 .executes(
-                                                    context -> setCollision(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.NEVER
+                                                    contextx -> setCollision(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.CollisionRule.NEVER
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("pushOwnTeam")
                                                 .executes(
-                                                    context -> setCollision(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.PUSH_OWN_TEAM
+                                                    contextx -> setCollision(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.CollisionRule.PUSH_OWN_TEAM
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("pushOtherTeams")
                                                 .executes(
-                                                    context -> setCollision(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.PUSH_OTHER_TEAMS
+                                                    contextx -> setCollision(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.CollisionRule.PUSH_OTHER_TEAMS
                                                     )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("always")
                                                 .executes(
-                                                    context -> setCollision(
-                                                        context.getSource(), TeamArgument.getTeam(context, "team"), Team.CollisionRule.ALWAYS
+                                                    contextx -> setCollision(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        Team.CollisionRule.ALWAYS
                                                     )
                                                 )
                                         )
@@ -294,12 +321,12 @@ public class TeamCommand {
                                 .then(
                                     Commands.literal("prefix")
                                         .then(
-                                            Commands.argument("prefix", ComponentArgument.textComponent())
+                                            Commands.argument("prefix", ComponentArgument.textComponent(context))
                                                 .executes(
-                                                    context -> setPrefix(
-                                                        context.getSource(),
-                                                        TeamArgument.getTeam(context, "team"),
-                                                        ComponentArgument.getComponent(context, "prefix")
+                                                    contextx -> setPrefix(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        ComponentArgument.getComponent(contextx, "prefix")
                                                     )
                                                 )
                                         )
@@ -307,12 +334,12 @@ public class TeamCommand {
                                 .then(
                                     Commands.literal("suffix")
                                         .then(
-                                            Commands.argument("suffix", ComponentArgument.textComponent())
+                                            Commands.argument("suffix", ComponentArgument.textComponent(context))
                                                 .executes(
-                                                    context -> setSuffix(
-                                                        context.getSource(),
-                                                        TeamArgument.getTeam(context, "team"),
-                                                        ComponentArgument.getComponent(context, "suffix")
+                                                    contextx -> setSuffix(
+                                                        (CommandSourceStack)contextx.getSource(),
+                                                        TeamArgument.getTeam(contextx, "team"),
+                                                        ComponentArgument.getComponent(contextx, "suffix")
                                                     )
                                                 )
                                         )

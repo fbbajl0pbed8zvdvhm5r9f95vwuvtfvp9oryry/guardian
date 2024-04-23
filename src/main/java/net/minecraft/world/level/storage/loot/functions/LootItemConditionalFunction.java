@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -24,12 +24,17 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
 
     protected LootItemConditionalFunction(List<LootItemCondition> predicates) {
         this.predicates = predicates;
-        this.compositePredicates = LootItemConditions.andConditions(predicates);
+        this.compositePredicates = Util.allOf(predicates);
     }
+
+    @Override
+    public abstract LootItemFunctionType<? extends LootItemConditionalFunction> getType();
 
     protected static <T extends LootItemConditionalFunction> P1<Mu<T>, List<LootItemCondition>> commonFields(Instance<T> instance) {
         return instance.group(
-            ExtraCodecs.strictOptionalField(LootItemConditions.CODEC.listOf(), "conditions", List.of())
+            LootItemConditions.DIRECT_CODEC
+                .listOf()
+                .optionalFieldOf("conditions", List.of())
                 .forGetter(lootItemConditionalFunction -> lootItemConditionalFunction.predicates)
         );
     }

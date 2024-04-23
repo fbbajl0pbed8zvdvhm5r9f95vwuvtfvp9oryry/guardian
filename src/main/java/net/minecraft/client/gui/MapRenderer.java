@@ -11,38 +11,41 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.MapDecorationTextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class MapRenderer implements AutoCloseable {
-    private static final ResourceLocation MAP_ICONS_LOCATION = new ResourceLocation("textures/map/map_icons.png");
-    static final RenderType MAP_ICONS = RenderType.text(MAP_ICONS_LOCATION);
     private static final int WIDTH = 128;
     private static final int HEIGHT = 128;
     final TextureManager textureManager;
+    final MapDecorationTextureManager decorationTextures;
     private final Int2ObjectMap<MapRenderer.MapInstance> maps = new Int2ObjectOpenHashMap<>();
 
-    public MapRenderer(TextureManager textureManager) {
+    public MapRenderer(TextureManager textureManager, MapDecorationTextureManager decorationTextures) {
         this.textureManager = textureManager;
+        this.decorationTextures = decorationTextures;
     }
 
-    public void update(int mapId, MapItemSavedData mapData) {
+    public void update(MapId mapId, MapItemSavedData mapData) {
         this.getOrCreateMapInstance(mapId, mapData).forceUpload();
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int mapId, MapItemSavedData mapData, boolean active, int packedLight) {
-        this.getOrCreateMapInstance(mapId, mapData).draw(poseStack, bufferSource, active, packedLight);
+    public void render(PoseStack poseStack, MultiBufferSource buffer, MapId mapId, MapItemSavedData mapData, boolean active, int packedLight) {
+        this.getOrCreateMapInstance(mapId, mapData).draw(poseStack, buffer, active, packedLight);
     }
 
-    private MapRenderer.MapInstance getOrCreateMapInstance(int mapId, MapItemSavedData mapData) {
-        return this.maps.compute(mapId, (id, mapInstance) -> {
+    private MapRenderer.MapInstance getOrCreateMapInstance(MapId mapId, MapItemSavedData mapData) {
+        return this.maps.compute(mapId.id(), (id, mapInstance) -> {
             if (mapInstance == null) {
                 return new MapRenderer.MapInstance(id, mapData);
             }
@@ -75,7 +78,7 @@ public class MapRenderer implements AutoCloseable {
         private final RenderType renderType;
         private boolean requiresUpload = true;
 
-        MapInstance(int id, MapItemSavedData data) {
+        MapInstance(final int id, final MapItemSavedData data) {
             this.data = data;
             this.texture = new DynamicTexture(128, 128, true);
             ResourceLocation resourceLocation = MapRenderer.this.textureManager.register("map/" + id, this.texture);
@@ -130,22 +133,22 @@ public class MapRenderer implements AutoCloseable {
                     poseStack.mulPose(Axis.ZP.rotationDegrees(mapDecoration.rot() * 360 / 16.0F));
                     poseStack.scale(4.0F, 4.0F, 3.0F);
                     poseStack.translate(-0.125F, 0.125F, 0.0F);
-                    byte b = mapDecoration.getImage();
-                    float g = (b % 16 + 0) / 16.0F;
-                    float h = (b / 16 + 0) / 16.0F;
-                    float l = (b % 16 + 1) / 16.0F;
-                    float m = (b / 16 + 1) / 16.0F;
                     Matrix4f matrix4f2 = poseStack.last().pose();
-                    float n = -0.001F;
-                    VertexConsumer vertexConsumer2 = bufferSource.getBuffer(MapRenderer.MAP_ICONS);
-                    vertexConsumer2.vertex(matrix4f2, -1.0F, 1.0F, k * -0.001F).color(255, 255, 255, 255).uv(g, h).uv2(packedLight).endVertex();
-                    vertexConsumer2.vertex(matrix4f2, 1.0F, 1.0F, k * -0.001F).color(255, 255, 255, 255).uv(l, h).uv2(packedLight).endVertex();
-                    vertexConsumer2.vertex(matrix4f2, 1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(l, m).uv2(packedLight).endVertex();
-                    vertexConsumer2.vertex(matrix4f2, -1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(g, m).uv2(packedLight).endVertex();
+                    float g = -0.001F;
+                    TextureAtlasSprite textureAtlasSprite = MapRenderer.this.decorationTextures.get(mapDecoration);
+                    float h = textureAtlasSprite.getU0();
+                    float l = textureAtlasSprite.getV0();
+                    float m = textureAtlasSprite.getU1();
+                    float n = textureAtlasSprite.getV1();
+                    VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.text(textureAtlasSprite.atlasLocation()));
+                    vertexConsumer2.vertex(matrix4f2, -1.0F, 1.0F, k * -0.001F).color(255, 255, 255, 255).uv(h, l).uv2(packedLight).endVertex();
+                    vertexConsumer2.vertex(matrix4f2, 1.0F, 1.0F, k * -0.001F).color(255, 255, 255, 255).uv(m, l).uv2(packedLight).endVertex();
+                    vertexConsumer2.vertex(matrix4f2, 1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(m, n).uv2(packedLight).endVertex();
+                    vertexConsumer2.vertex(matrix4f2, -1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(h, n).uv2(packedLight).endVertex();
                     poseStack.popPose();
-                    if (mapDecoration.name() != null) {
+                    if (mapDecoration.name().isPresent()) {
                         Font font = Minecraft.getInstance().font;
-                        Component component = mapDecoration.name();
+                        Component component = mapDecoration.name().get();
                         float o = font.width(component);
                         float p = Mth.clamp(25.0F / o, 0.0F, 6.0F / 9.0F);
                         poseStack.pushPose();

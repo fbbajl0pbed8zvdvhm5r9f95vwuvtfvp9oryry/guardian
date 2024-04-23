@@ -2,13 +2,15 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
+import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -34,6 +37,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<? extends Mob>, SpawnEggItem> BY_ID = Maps.newIdentityHashMap();
+    private static final MapCodec<EntityType<?>> ENTITY_TYPE_FIELD_CODEC = BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("id");
     private final int backgroundColor;
     private final int highlightColor;
     private final EntityType<?> defaultType;
@@ -60,7 +64,7 @@ public class SpawnEggItem extends Item {
             Direction direction = context.getClickedFace();
             BlockState blockState = level.getBlockState(blockPos);
             if (level.getBlockEntity(blockPos) instanceof Spawner spawner) {
-                EntityType<?> entityType = this.getType(itemStack.getTag());
+                EntityType<?> entityType = this.getType(itemStack);
                 spawner.setEntityId(entityType, level.getRandom());
                 level.sendBlockUpdated(blockPos, blockState, blockState, 3);
                 level.gameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
@@ -74,7 +78,7 @@ public class SpawnEggItem extends Item {
                     blockPos2 = blockPos.relative(direction);
                 }
 
-                EntityType<?> entityType2 = this.getType(itemStack.getTag());
+                EntityType<?> entityType2 = this.getType(itemStack);
                 if (entityType2.spawn(
                         (ServerLevel)level,
                         itemStack,
@@ -116,16 +120,13 @@ public class SpawnEggItem extends Item {
         }
 
         if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, blockHitResult2.getDirection(), itemStack)) {
-            EntityType<?> entityType = this.getType(itemStack.getTag());
+            EntityType<?> entityType = this.getType(itemStack);
             Entity entity = entityType.spawn((ServerLevel)level, itemStack, player, blockPos, MobSpawnType.SPAWN_EGG, false, false);
             if (entity == null) {
                 return InteractionResultHolder.pass(itemStack);
             }
 
-            if (!player.getAbilities().instabuild) {
-                itemStack.shrink(1);
-            }
-
+            itemStack.consume(1, player);
             player.awardStat(Stats.ITEM_USED.get(this));
             level.gameEvent(player, GameEvent.ENTITY_PLACE, entity.position());
             return InteractionResultHolder.consume(itemStack);
@@ -134,8 +135,8 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    public boolean spawnsEntity(@Nullable CompoundTag nbt, EntityType<?> type) {
-        return Objects.equals(this.getType(nbt), type);
+    public boolean spawnsEntity(ItemStack stack, EntityType<?> entityType) {
+        return Objects.equals(this.getType(stack), entityType);
     }
 
     public int getColor(int tintIndex) {
@@ -151,15 +152,9 @@ public class SpawnEggItem extends Item {
         return Iterables.unmodifiableIterable(BY_ID.values());
     }
 
-    public EntityType<?> getType(@Nullable CompoundTag nbt) {
-        if (nbt != null && nbt.contains("EntityTag", 10)) {
-            CompoundTag compoundTag = nbt.getCompound("EntityTag");
-            if (compoundTag.contains("id", 8)) {
-                return EntityType.byString(compoundTag.getString("id")).orElse(this.defaultType);
-            }
-        }
-
-        return this.defaultType;
+    public EntityType<?> getType(ItemStack stack) {
+        CustomData customData = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
+        return !customData.isEmpty() ? customData.read(ENTITY_TYPE_FIELD_CODEC).result().orElse(this.defaultType) : this.defaultType;
     }
 
     @Override
@@ -170,7 +165,7 @@ public class SpawnEggItem extends Item {
     public Optional<Mob> spawnOffspringFromSpawnEgg(
         Player player, Mob mob, EntityType<? extends Mob> entityType, ServerLevel serverLevel, Vec3 pos, ItemStack stack
     ) {
-        if (!this.spawnsEntity(stack.getTag(), entityType)) {
+        if (!this.spawnsEntity(stack, entityType)) {
             return Optional.empty();
         }
 
@@ -192,14 +187,8 @@ public class SpawnEggItem extends Item {
 
         mob2.moveTo(pos.x(), pos.y(), pos.z(), 0.0F, 0.0F);
         serverLevel.addFreshEntityWithPassengers(mob2);
-        if (stack.hasCustomHoverName()) {
-            mob2.setCustomName(stack.getHoverName());
-        }
-
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
-
+        mob2.setCustomName(stack.get(DataComponents.CUSTOM_NAME));
+        stack.consume(1, player);
         return Optional.of(mob2);
     }
 }

@@ -108,14 +108,6 @@ public class WitherSkull extends AbstractHurtingProjectile {
     }
 
     /**
-     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
-     */
-    @Override
-    public boolean isPickable() {
-        return false;
-    }
-
-    /**
      * Called when the entity is attacked.
      */
     @Override
@@ -124,8 +116,8 @@ public class WitherSkull extends AbstractHurtingProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.entityData.define(DATA_DANGEROUS, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_DANGEROUS, false);
     }
 
     /**

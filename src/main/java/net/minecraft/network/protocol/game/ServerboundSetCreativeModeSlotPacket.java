@@ -1,16 +1,28 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.item.ItemStack;
 
-public class ServerboundSetCreativeModeSlotPacket implements Packet<ServerGamePacketListener> {
-    private final int slotNum;
-    private final ItemStack itemStack;
+public record ServerboundSetCreativeModeSlotPacket(short slotNum, ItemStack itemStack) implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundSetCreativeModeSlotPacket> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.SHORT,
+        ServerboundSetCreativeModeSlotPacket::slotNum,
+        ItemStack.validatedStreamCodec(ItemStack.OPTIONAL_STREAM_CODEC),
+        ServerboundSetCreativeModeSlotPacket::itemStack,
+        ServerboundSetCreativeModeSlotPacket::new
+    );
 
     public ServerboundSetCreativeModeSlotPacket(int slotNum, ItemStack itemStack) {
-        this.slotNum = slotNum;
-        this.itemStack = itemStack.copy();
+        this((short)slotNum, itemStack);
+    }
+
+    @Override
+    public PacketType<ServerboundSetCreativeModeSlotPacket> type() {
+        return GamePacketTypes.SERVERBOUND_SET_CREATIVE_MODE_SLOT;
     }
 
     /**
@@ -18,28 +30,6 @@ public class ServerboundSetCreativeModeSlotPacket implements Packet<ServerGamePa
      */
     public void handle(ServerGamePacketListener handler) {
         handler.handleSetCreativeModeSlot(this);
-    }
-
-    public ServerboundSetCreativeModeSlotPacket(FriendlyByteBuf buffer) {
-        this.slotNum = buffer.readShort();
-        this.itemStack = buffer.readItem();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeShort(this.slotNum);
-        buffer.writeItem(this.itemStack);
-    }
-
-    public int getSlotNum() {
-        return this.slotNum;
-    }
-
-    public ItemStack getItem() {
-        return this.itemStack;
     }
 }
 

@@ -6,7 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import org.slf4j.Logger;
 
 public class LoggerChunkProgressListener implements ChunkProgressListener {
@@ -16,9 +16,21 @@ public class LoggerChunkProgressListener implements ChunkProgressListener {
     private long startTime;
     private long nextTickTime = Long.MAX_VALUE;
 
-    public LoggerChunkProgressListener(int radius) {
-        int i = radius * 2 + 1;
-        this.maxCount = i * i;
+    private LoggerChunkProgressListener(int maxCount) {
+        this.maxCount = maxCount;
+    }
+
+    public static LoggerChunkProgressListener createFromGameruleRadius(int radius) {
+        return radius > 0 ? create(radius + 1) : createCompleted();
+    }
+
+    public static LoggerChunkProgressListener create(int radius) {
+        int i = ChunkProgressListener.calculateDiameter(radius);
+        return new LoggerChunkProgressListener(i * i);
+    }
+
+    public static LoggerChunkProgressListener createCompleted() {
+        return new LoggerChunkProgressListener(0);
     }
 
     @Override
@@ -28,8 +40,8 @@ public class LoggerChunkProgressListener implements ChunkProgressListener {
     }
 
     @Override
-    public void onStatusChange(ChunkPos chunkPosition, @Nullable ChunkStatus newStatus) {
-        if (newStatus == ChunkStatus.FULL) {
+    public void onStatusChange(ChunkPos chunkPos, @Nullable ChunkStatus chunkStatus) {
+        if (chunkStatus == ChunkStatus.FULL) {
             this.count++;
         }
 
@@ -51,7 +63,7 @@ public class LoggerChunkProgressListener implements ChunkProgressListener {
     }
 
     public int getProgress() {
-        return Mth.floor(this.count * 100.0F / this.maxCount);
+        return this.maxCount == 0 ? 100 : Mth.floor(this.count * 100.0F / this.maxCount);
     }
 }
 

@@ -3,23 +3,38 @@ package net.minecraft.server.level.progress;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 public class StoringChunkProgressListener implements ChunkProgressListener {
     private final LoggerChunkProgressListener delegate;
-    private final Long2ObjectOpenHashMap<ChunkStatus> statuses;
+    private final Long2ObjectOpenHashMap<ChunkStatus> statuses = new Long2ObjectOpenHashMap<>();
     private ChunkPos spawnPos = new ChunkPos(0, 0);
     private final int fullDiameter;
     private final int radius;
     private final int diameter;
     private boolean started;
 
-    public StoringChunkProgressListener(int radius) {
-        this.delegate = new LoggerChunkProgressListener(radius);
-        this.fullDiameter = radius * 2 + 1;
-        this.radius = radius + ChunkStatus.maxDistance();
-        this.diameter = this.radius * 2 + 1;
-        this.statuses = new Long2ObjectOpenHashMap<>();
+    private StoringChunkProgressListener(LoggerChunkProgressListener delegate, int fullDiameter, int radius, int diameter) {
+        this.delegate = delegate;
+        this.fullDiameter = fullDiameter;
+        this.radius = radius;
+        this.diameter = diameter;
+    }
+
+    public static StoringChunkProgressListener createFromGameruleRadius(int radius) {
+        return radius > 0 ? create(radius + 1) : createCompleted();
+    }
+
+    public static StoringChunkProgressListener create(int radius) {
+        LoggerChunkProgressListener loggerChunkProgressListener = LoggerChunkProgressListener.create(radius);
+        int i = ChunkProgressListener.calculateDiameter(radius);
+        int j = radius + ChunkStatus.maxDistance();
+        int k = ChunkProgressListener.calculateDiameter(j);
+        return new StoringChunkProgressListener(loggerChunkProgressListener, i, j, k);
+    }
+
+    public static StoringChunkProgressListener createCompleted() {
+        return new StoringChunkProgressListener(LoggerChunkProgressListener.createCompleted(), 0, 0, 0);
     }
 
     @Override
@@ -31,13 +46,13 @@ public class StoringChunkProgressListener implements ChunkProgressListener {
     }
 
     @Override
-    public void onStatusChange(ChunkPos chunkPosition, @Nullable ChunkStatus newStatus) {
+    public void onStatusChange(ChunkPos chunkPos, @Nullable ChunkStatus chunkStatus) {
         if (this.started) {
-            this.delegate.onStatusChange(chunkPosition, newStatus);
-            if (newStatus == null) {
-                this.statuses.remove(chunkPosition.toLong());
+            this.delegate.onStatusChange(chunkPos, chunkStatus);
+            if (chunkStatus == null) {
+                this.statuses.remove(chunkPos.toLong());
             } else {
-                this.statuses.put(chunkPosition.toLong(), newStatus);
+                this.statuses.put(chunkPos.toLong(), chunkStatus);
             }
         }
     }

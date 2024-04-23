@@ -2,6 +2,8 @@ package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.ImmutableSet;
 import java.util.Set;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 
@@ -11,14 +13,14 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 public class ValidationContext {
     private final ProblemReporter reporter;
     private final LootContextParamSet params;
-    private final LootDataResolver resolver;
-    private final Set<LootDataId<?>> visitedElements;
+    private final HolderGetter.Provider resolver;
+    private final Set<ResourceKey<?>> visitedElements;
 
-    public ValidationContext(ProblemReporter reporter, LootContextParamSet params, LootDataResolver resolver) {
+    public ValidationContext(ProblemReporter reporter, LootContextParamSet params, HolderGetter.Provider resolver) {
         this(reporter, params, resolver, Set.of());
     }
 
-    private ValidationContext(ProblemReporter reporter, LootContextParamSet params, LootDataResolver resolver, Set<LootDataId<?>> visitedElements) {
+    private ValidationContext(ProblemReporter reporter, LootContextParamSet params, HolderGetter.Provider resolver, Set<ResourceKey<?>> visitedElements) {
         this.reporter = reporter;
         this.params = params;
         this.resolver = resolver;
@@ -32,13 +34,13 @@ public class ValidationContext {
         return new ValidationContext(this.reporter.forChild(childName), this.params, this.resolver, this.visitedElements);
     }
 
-    public ValidationContext enterElement(String childName, LootDataId<?> element) {
-        ImmutableSet<LootDataId<?>> immutableSet = ImmutableSet.<LootDataId<?>>builder().addAll(this.visitedElements).add(element).build();
-        return new ValidationContext(this.reporter.forChild(childName), this.params, this.resolver, immutableSet);
+    public ValidationContext enterElement(String name, ResourceKey<?> key) {
+        Set<ResourceKey<?>> set = ImmutableSet.<ResourceKey<?>>builder().addAll(this.visitedElements).add(key).build();
+        return new ValidationContext(this.reporter.forChild(name), this.params, this.resolver, set);
     }
 
-    public boolean hasVisitedElement(LootDataId<?> element) {
-        return this.visitedElements.contains(element);
+    public boolean hasVisitedElement(ResourceKey<?> key) {
+        return this.visitedElements.contains(key);
     }
 
     /**
@@ -55,7 +57,7 @@ public class ValidationContext {
         this.params.validateUser(this, lootContextUser);
     }
 
-    public LootDataResolver resolver() {
+    public HolderGetter.Provider resolver() {
         return this.resolver;
     }
 

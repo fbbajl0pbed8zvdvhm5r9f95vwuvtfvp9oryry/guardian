@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.player.Abilities;
 
 public class ServerboundPlayerAbilitiesPacket implements Packet<ServerGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ServerboundPlayerAbilitiesPacket> STREAM_CODEC = Packet.codec(
+        ServerboundPlayerAbilitiesPacket::write, ServerboundPlayerAbilitiesPacket::new
+    );
     private static final int FLAG_FLYING = 2;
     private final boolean isFlying;
 
@@ -12,7 +17,7 @@ public class ServerboundPlayerAbilitiesPacket implements Packet<ServerGamePacket
         this.isFlying = abilities.flying;
     }
 
-    public ServerboundPlayerAbilitiesPacket(FriendlyByteBuf buffer) {
+    private ServerboundPlayerAbilitiesPacket(FriendlyByteBuf buffer) {
         byte b = buffer.readByte();
         this.isFlying = (b & 2) != 0;
     }
@@ -20,14 +25,18 @@ public class ServerboundPlayerAbilitiesPacket implements Packet<ServerGamePacket
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         byte b = 0;
         if (this.isFlying) {
             b = (byte)(b | 2);
         }
 
         buffer.writeByte(b);
+    }
+
+    @Override
+    public PacketType<ServerboundPlayerAbilitiesPacket> type() {
+        return GamePacketTypes.SERVERBOUND_PLAYER_ABILITIES;
     }
 
     /**

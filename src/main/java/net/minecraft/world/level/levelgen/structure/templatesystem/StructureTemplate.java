@@ -101,7 +101,7 @@ public class StructureTemplate {
                     BlockEntity blockEntity = level.getBlockEntity(blockPos4);
                     StructureTemplate.StructureBlockInfo structureBlockInfo;
                     if (blockEntity != null) {
-                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, blockEntity.saveWithId());
+                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, blockEntity.saveWithId(level.registryAccess()));
                     } else {
                         structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, null);
                     }
@@ -257,7 +257,7 @@ public class StructureTemplate {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                 }
 
-                                blockEntity2.load(structureBlockInfo.nbt);
+                                blockEntity2.loadWithComponents(structureBlockInfo.nbt, serverLevel.registryAccess());
                             }
                         }
 
@@ -360,20 +360,26 @@ public class StructureTemplate {
         }
     }
 
+    public static void updateShapeAtEdge(LevelAccessor level, int flags, DiscreteVoxelShape shape, BlockPos pos) {
+        updateShapeAtEdge(level, flags, shape, pos.getX(), pos.getY(), pos.getZ());
+    }
+
     public static void updateShapeAtEdge(LevelAccessor level, int flags, DiscreteVoxelShape shape, int x, int y, int z) {
-        shape.forAllFaces((direction, xx, yx, zx) -> {
-            BlockPos blockPos = new BlockPos(x + xx, y + yx, z + zx);
-            BlockPos blockPos2 = blockPos.relative(direction);
-            BlockState blockState = level.getBlockState(blockPos);
-            BlockState blockState2 = level.getBlockState(blockPos2);
-            BlockState blockState3 = blockState.updateShape(direction, blockState2, level, blockPos, blockPos2);
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
+        shape.forAllFaces((direction, m, n, o) -> {
+            mutableBlockPos.set(x + m, y + n, z + o);
+            mutableBlockPos2.setWithOffset(mutableBlockPos, direction);
+            BlockState blockState = level.getBlockState(mutableBlockPos);
+            BlockState blockState2 = level.getBlockState(mutableBlockPos2);
+            BlockState blockState3 = blockState.updateShape(direction, blockState2, level, mutableBlockPos, mutableBlockPos2);
             if (blockState != blockState3) {
-                level.setBlock(blockPos, blockState3, flags & -2);
+                level.setBlock(mutableBlockPos, blockState3, flags & -2);
             }
 
-            BlockState blockState4 = blockState2.updateShape(direction.getOpposite(), blockState3, level, blockPos2, blockPos);
+            BlockState blockState4 = blockState2.updateShape(direction.getOpposite(), blockState3, level, mutableBlockPos2, mutableBlockPos);
             if (blockState2 != blockState4) {
-                level.setBlock(blockPos2, blockState4, flags & -2);
+                level.setBlock(mutableBlockPos2, blockState4, flags & -2);
             }
         });
     }
@@ -429,22 +435,16 @@ public class StructureTemplate {
                 listTag.add(DoubleTag.valueOf(vec32.z));
                 compoundTag.put("Pos", listTag);
                 compoundTag.remove("UUID");
-                createEntityIgnoreException(serverLevel, compoundTag)
-                    .ifPresent(
-                        entity -> {
-                            float f = entity.rotate(rotation);
-                            f += entity.mirror(mirror) - entity.getYRot();
-                            entity.moveTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
-                            if (withEntities && entity instanceof Mob) {
-                                ((Mob)entity)
-                                    .finalizeSpawn(
-                                        serverLevel, serverLevel.getCurrentDifficultyAt(BlockPos.containing(vec32)), MobSpawnType.STRUCTURE, null, compoundTag
-                                    );
-                            }
+                createEntityIgnoreException(serverLevel, compoundTag).ifPresent(entity -> {
+                    float f = entity.rotate(rotation);
+                    f += entity.mirror(mirror) - entity.getYRot();
+                    entity.moveTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
+                    if (withEntities && entity instanceof Mob) {
+                        ((Mob)entity).finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(BlockPos.containing(vec32)), MobSpawnType.STRUCTURE, null);
+                    }
 
-                            serverLevel.addFreshEntityWithPassengers(entity);
-                        }
-                    );
+                    serverLevel.addFreshEntityWithPassengers(entity);
+                });
             }
         }
     }

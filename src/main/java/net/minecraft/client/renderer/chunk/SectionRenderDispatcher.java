@@ -55,7 +55,7 @@ import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -294,7 +294,7 @@ public class SectionRenderDispatcher {
         });
         private boolean playerChanged;
 
-        public RenderSection(int index, int originX, int originY, int originZ) {
+        public RenderSection(final int index, final int originX, final int originY, final int originZ) {
             this.index = index;
             this.setOrigin(originX, originY, originZ);
         }
@@ -473,7 +473,7 @@ public class SectionRenderDispatcher {
             protected final AtomicBoolean isCancelled = new AtomicBoolean(false);
             protected final boolean isHighPriority;
 
-            public CompileTask(double distAtCreation, boolean isHighPriority) {
+            public CompileTask(final double distAtCreation, final boolean isHighPriority) {
                 this.distAtCreation = distAtCreation;
                 this.isHighPriority = isHighPriority;
             }
@@ -494,7 +494,7 @@ public class SectionRenderDispatcher {
             @Nullable
             protected RenderChunkRegion region;
 
-            public RebuildTask(double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority) {
+            public RebuildTask(final double distAtCreation, @Nullable final RenderChunkRegion region, final boolean isHighPriority) {
                 super(distAtCreation, isHighPriority);
                 this.region = region;
             }
@@ -665,7 +665,7 @@ public class SectionRenderDispatcher {
         class ResortTransparencyTask extends SectionRenderDispatcher.RenderSection.CompileTask {
             private final SectionRenderDispatcher.CompiledSection compiledSection;
 
-            public ResortTransparencyTask(double distAtCreation, SectionRenderDispatcher.CompiledSection compiledSection) {
+            public ResortTransparencyTask(final double distAtCreation, final SectionRenderDispatcher.CompiledSection compiledSection) {
                 super(distAtCreation, true);
                 this.compiledSection = compiledSection;
             }

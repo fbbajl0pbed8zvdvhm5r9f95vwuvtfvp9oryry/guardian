@@ -79,7 +79,7 @@ public class EndGatewayBlock extends BaseEntityBlock {
     }
 
     @Override
-    public boolean canBeReplaced(BlockState state, Fluid fluid) {
+    protected boolean canBeReplaced(BlockState state, Fluid fluid) {
         return false;
     }
 }

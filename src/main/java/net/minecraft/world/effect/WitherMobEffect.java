@@ -8,9 +8,9 @@ class WitherMobEffect extends MobEffect {
     }
 
     @Override
-    public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        super.applyEffectTick(livingEntity, amplifier);
+    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
         livingEntity.hurt(livingEntity.damageSources().wither(), 1.0F);
+        return true;
     }
 
     @Override

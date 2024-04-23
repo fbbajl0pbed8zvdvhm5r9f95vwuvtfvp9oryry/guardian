@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -24,10 +25,10 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class LootContext {
     private final LootParams params;
     private final RandomSource random;
-    private final LootDataResolver lootDataResolver;
+    private final HolderGetter.Provider lootDataResolver;
     private final Set<LootContext.VisitedEntry<?>> visitedElements = Sets.newLinkedHashSet();
 
-    LootContext(LootParams params, RandomSource random, LootDataResolver lootDataResolver) {
+    LootContext(LootParams params, RandomSource random, HolderGetter.Provider lootDataResolver) {
         this.params = params;
         this.random = random;
         this.lootDataResolver = lootDataResolver;
@@ -79,7 +80,7 @@ public class LootContext {
         this.visitedElements.remove(element);
     }
 
-    public LootDataResolver getResolver() {
+    public HolderGetter.Provider getResolver() {
         return this.lootDataResolver;
     }
 
@@ -138,7 +139,7 @@ public class LootContext {
             RandomSource randomSource = Optional.ofNullable(this.random)
                 .or(() -> sequence.map(serverLevel::getRandomSequence))
                 .orElseGet(serverLevel::getRandom);
-            return new LootContext(this.params, randomSource, minecraftServer.getLootData());
+            return new LootContext(this.params, randomSource, minecraftServer.reloadableRegistries().lookup());
         }
     }
 
@@ -167,7 +168,7 @@ public class LootContext {
         private final String name;
         private final LootContextParam<? extends Entity> param;
 
-        EntityTarget(String name, LootContextParam<? extends Entity> param) {
+        EntityTarget(final String name, final LootContextParam<? extends Entity> param) {
             this.name = name;
             this.param = param;
         }

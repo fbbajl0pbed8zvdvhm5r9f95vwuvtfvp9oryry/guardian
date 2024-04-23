@@ -35,7 +35,16 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
     @Deprecated
     @VisibleForTesting
     static <T> HolderSet.Named<T> emptyNamed(HolderOwner<T> owner, TagKey<T> key) {
-        return new HolderSet.Named<>(owner, key);
+        return new HolderSet.Named<T>(owner, key) {
+            @Override
+            protected List<Holder<T>> contents() {
+                throw new UnsupportedOperationException("Tag " + this.key() + " can't be dereferenced during construction");
+            }
+        };
+    }
+
+    static <T> HolderSet<T> empty() {
+        return (HolderSet<T>)HolderSet.Direct.EMPTY;
     }
 
     @SafeVarargs
@@ -56,7 +65,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         return direct(values.stream().map(holderFactory).toList());
     }
 
-    class Direct<T> extends HolderSet.ListBacked<T> {
+    final class Direct<T> extends HolderSet.ListBacked<T> {
+        static final HolderSet.Direct<?> EMPTY = new HolderSet.Direct(List.of());
         private final List<Holder<T>> contents;
         @Nullable
         private Set<Holder<T>> contentsSet;
@@ -92,6 +102,16 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         @Override
         public String toString() {
             return "DirectSet[" + this.contents + "]";
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return this == other ? true : other instanceof HolderSet.Direct<?> direct && this.contents.equals(direct.contents);
+        }
+
+        @Override
+        public int hashCode() {
+            return this.contents.hashCode();
         }
     }
 

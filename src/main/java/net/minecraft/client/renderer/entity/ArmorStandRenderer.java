@@ -46,9 +46,9 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
         return DEFAULT_SKIN_LOCATION;
     }
 
-    protected void setupRotations(ArmorStand entityLiving, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
-        float f = (float)(entityLiving.level().getGameTime() - entityLiving.lastHit) + partialTicks;
+    protected void setupRotations(ArmorStand entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yBodyRot));
+        float f = (float)(entity.level().getGameTime() - entity.lastHit) + partialTick;
         if (f < 5.0F) {
             poseStack.mulPose(Axis.YP.rotationDegrees(Mth.sin(f / 1.5F * (float) Math.PI) * 3.0F));
         }

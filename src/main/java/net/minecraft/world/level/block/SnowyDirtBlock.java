@@ -32,7 +32,7 @@ public class SnowyDirtBlock extends Block {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return facing == Direction.UP
             ? state.setValue(SNOWY, isSnowySetting(facingState))
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);

@@ -22,6 +22,15 @@ public interface IdMap<T> extends Iterable<T> {
         }
     }
 
+    default int getIdOrThrow(T value) {
+        int i = this.getId(value);
+        if (i == -1) {
+            throw new IllegalArgumentException("Can't find id for '" + value + "' in map " + this);
+        } else {
+            return i;
+        }
+    }
+
     int size();
 }
 

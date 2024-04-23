@@ -2,6 +2,7 @@ package net.minecraft.world.effect;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,15 +47,15 @@ public final class MobEffectUtil {
     public static List<ServerPlayer> addEffectToPlayersAround(
         ServerLevel level, @Nullable Entity source, Vec3 pos, double radius, MobEffectInstance effect, int duration
     ) {
-        MobEffect mobEffect = effect.getEffect();
+        Holder<MobEffect> holder = effect.getEffect();
         List<ServerPlayer> list = level.getPlayers(
             serverPlayer -> serverPlayer.gameMode.isSurvival()
                 && (source == null || !source.isAlliedTo(serverPlayer))
                 && pos.closerThan(serverPlayer.position(), radius)
                 && (
-                    !serverPlayer.hasEffect(mobEffect)
-                        || serverPlayer.getEffect(mobEffect).getAmplifier() < effect.getAmplifier()
-                        || serverPlayer.getEffect(mobEffect).endsWithin(duration - 1)
+                    !serverPlayer.hasEffect(holder)
+                        || serverPlayer.getEffect(holder).getAmplifier() < effect.getAmplifier()
+                        || serverPlayer.getEffect(holder).endsWithin(duration - 1)
                 )
         );
         list.forEach(serverPlayer -> serverPlayer.addEffect(new MobEffectInstance(effect), source));

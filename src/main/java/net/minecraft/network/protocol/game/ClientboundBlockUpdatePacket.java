@@ -1,13 +1,23 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundBlockUpdatePacket> STREAM_CODEC = StreamCodec.composite(
+        BlockPos.STREAM_CODEC,
+        ClientboundBlockUpdatePacket::getPos,
+        ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY),
+        ClientboundBlockUpdatePacket::getBlockState,
+        ClientboundBlockUpdatePacket::new
+    );
     private final BlockPos pos;
     private final BlockState blockState;
 
@@ -20,18 +30,9 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
         this(pos, blockGetter.getBlockState(pos));
     }
 
-    public ClientboundBlockUpdatePacket(FriendlyByteBuf buffer) {
-        this.pos = buffer.readBlockPos();
-        this.blockState = buffer.readById(Block.BLOCK_STATE_REGISTRY);
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeBlockPos(this.pos);
-        buffer.writeId(Block.BLOCK_STATE_REGISTRY, this.blockState);
+    public PacketType<ClientboundBlockUpdatePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_BLOCK_UPDATE;
     }
 
     /**

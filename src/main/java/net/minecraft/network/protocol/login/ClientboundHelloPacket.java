@@ -2,35 +2,48 @@ package net.minecraft.network.protocol.login;
 
 import java.security.PublicKey;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 
 public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundHelloPacket> STREAM_CODEC = Packet.codec(
+        ClientboundHelloPacket::write, ClientboundHelloPacket::new
+    );
     private final String serverId;
     private final byte[] publicKey;
     private final byte[] challenge;
+    private final boolean shouldAuthenticate;
 
-    public ClientboundHelloPacket(String serverId, byte[] publicKey, byte[] challenge) {
+    public ClientboundHelloPacket(String serverId, byte[] publicKey, byte[] challenge, boolean shouldAuthenticate) {
         this.serverId = serverId;
         this.publicKey = publicKey;
         this.challenge = challenge;
+        this.shouldAuthenticate = shouldAuthenticate;
     }
 
-    public ClientboundHelloPacket(FriendlyByteBuf buffer) {
+    private ClientboundHelloPacket(FriendlyByteBuf buffer) {
         this.serverId = buffer.readUtf(20);
         this.publicKey = buffer.readByteArray();
         this.challenge = buffer.readByteArray();
+        this.shouldAuthenticate = buffer.readBoolean();
     }
 
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.serverId);
         buffer.writeByteArray(this.publicKey);
         buffer.writeByteArray(this.challenge);
+        buffer.writeBoolean(this.shouldAuthenticate);
+    }
+
+    @Override
+    public PacketType<ClientboundHelloPacket> type() {
+        return LoginPacketTypes.CLIENTBOUND_HELLO;
     }
 
     /**
@@ -50,6 +63,10 @@ public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener>
 
     public byte[] getChallenge() {
         return this.challenge;
+    }
+
+    public boolean shouldAuthenticate() {
+        return this.shouldAuthenticate;
     }
 }
 

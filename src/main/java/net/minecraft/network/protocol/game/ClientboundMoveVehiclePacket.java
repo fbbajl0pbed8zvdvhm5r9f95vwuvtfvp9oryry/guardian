@@ -1,10 +1,15 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.entity.Entity;
 
 public class ClientboundMoveVehiclePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundMoveVehiclePacket> STREAM_CODEC = Packet.codec(
+        ClientboundMoveVehiclePacket::write, ClientboundMoveVehiclePacket::new
+    );
     private final double x;
     private final double y;
     private final double z;
@@ -19,7 +24,7 @@ public class ClientboundMoveVehiclePacket implements Packet<ClientGamePacketList
         this.xRot = vehicle.getXRot();
     }
 
-    public ClientboundMoveVehiclePacket(FriendlyByteBuf buffer) {
+    private ClientboundMoveVehiclePacket(FriendlyByteBuf buffer) {
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
         this.z = buffer.readDouble();
@@ -30,13 +35,17 @@ public class ClientboundMoveVehiclePacket implements Packet<ClientGamePacketList
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
         buffer.writeDouble(this.z);
         buffer.writeFloat(this.yRot);
         buffer.writeFloat(this.xRot);
+    }
+
+    @Override
+    public PacketType<ClientboundMoveVehiclePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_MOVE_VEHICLE;
     }
 
     /**

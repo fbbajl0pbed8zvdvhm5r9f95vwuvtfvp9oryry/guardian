@@ -23,6 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.ShortTag;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkSource;
-import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -50,6 +50,8 @@ import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainerRO;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkType;
 import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -106,7 +108,7 @@ public class ChunkSerializer {
                 if (compoundTag.contains("block_states", 10)) {
                     palettedContainer = BLOCK_STATE_CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("block_states"))
                         .promotePartial(errorMessage -> logErrors(pos, k, errorMessage))
-                        .getOrThrow(false, LOGGER::error);
+                        .getOrThrow(ChunkSerializer.ChunkReadException::new);
                 } else {
                     palettedContainer = new PalettedContainer<>(
                         Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES
@@ -117,7 +119,7 @@ public class ChunkSerializer {
                 if (compoundTag.contains("biomes", 10)) {
                     palettedContainerRO = codec.parse(NbtOps.INSTANCE, compoundTag.getCompound("biomes"))
                         .promotePartial(errorMessage -> logErrors(pos, k, errorMessage))
-                        .getOrThrow(false, LOGGER::error);
+                        .getOrThrow(ChunkSerializer.ChunkReadException::new);
                 } else {
                     palettedContainerRO = new PalettedContainer<>(
                         registry.asHolderIdMap(), registry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES
@@ -149,7 +151,7 @@ public class ChunkSerializer {
         }
 
         long m = tag.getLong("InhabitedTime");
-        ChunkStatus.ChunkType chunkType = getChunkTypeFromTag(tag);
+        ChunkType chunkType = getChunkTypeFromTag(tag);
         BlendingData blendingData;
         if (tag.contains("blending_data", 10)) {
             blendingData = BlendingData.CODEC
@@ -161,7 +163,7 @@ public class ChunkSerializer {
         }
 
         ChunkAccess chunkAccess;
-        if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
+        if (chunkType == ChunkType.LEVELCHUNK) {
             LevelChunkTicks<Block> levelChunkTicks = LevelChunkTicks.load(
                 tag.getList("block_ticks", 10), id -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(id)), pos
             );
@@ -226,7 +228,7 @@ public class ChunkSerializer {
             }
         }
 
-        if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
+        if (chunkType == ChunkType.LEVELCHUNK) {
             return new ImposterProtoChunk((LevelChunk)chunkAccess, false);
         }
 
@@ -313,10 +315,8 @@ public class ChunkSerializer {
                 CompoundTag compoundTag2 = new CompoundTag();
                 if (bl2) {
                     LevelChunkSection levelChunkSection = levelChunkSections[j];
-                    compoundTag2.put(
-                        "block_states", BLOCK_STATE_CODEC.encodeStart(NbtOps.INSTANCE, levelChunkSection.getStates()).getOrThrow(false, LOGGER::error)
-                    );
-                    compoundTag2.put("biomes", codec.encodeStart(NbtOps.INSTANCE, levelChunkSection.getBiomes()).getOrThrow(false, LOGGER::error));
+                    compoundTag2.put("block_states", BLOCK_STATE_CODEC.encodeStart(NbtOps.INSTANCE, levelChunkSection.getStates()).getOrThrow());
+                    compoundTag2.put("biomes", codec.encodeStart(NbtOps.INSTANCE, levelChunkSection.getBiomes()).getOrThrow());
                 }
 
                 if (dataLayer != null && !dataLayer.isEmpty()) {
@@ -342,14 +342,14 @@ public class ChunkSerializer {
         ListTag listTag2 = new ListTag();
 
         for (BlockPos blockPos : chunk.getBlockEntitiesPos()) {
-            CompoundTag compoundTag3 = chunk.getBlockEntityNbtForSaving(blockPos);
+            CompoundTag compoundTag3 = chunk.getBlockEntityNbtForSaving(blockPos, level.registryAccess());
             if (compoundTag3 != null) {
                 listTag2.add(compoundTag3);
             }
         }
 
         compoundTag.put("block_entities", listTag2);
-        if (chunk.getStatus().getChunkType() == ChunkStatus.ChunkType.PROTOCHUNK) {
+        if (chunk.getStatus().getChunkType() == ChunkType.PROTOCHUNK) {
             ProtoChunk protoChunk = (ProtoChunk)chunk;
             ListTag listTag3 = new ListTag();
             listTag3.addAll(protoChunk.getEntities());
@@ -389,8 +389,8 @@ public class ChunkSerializer {
         tag.put("fluid_ticks", ticksToSave.fluids().save(l, fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString()));
     }
 
-    public static ChunkStatus.ChunkType getChunkTypeFromTag(@Nullable CompoundTag chunkNBT) {
-        return chunkNBT != null ? ChunkStatus.byName(chunkNBT.getString("Status")).getChunkType() : ChunkStatus.ChunkType.PROTOCHUNK;
+    public static ChunkType getChunkTypeFromTag(@Nullable CompoundTag tag) {
+        return tag != null ? ChunkStatus.byName(tag.getString("Status")).getChunkType() : ChunkType.PROTOCHUNK;
     }
 
     @Nullable
@@ -410,7 +410,7 @@ public class ChunkSerializer {
                         chunk.setBlockEntityNbt(compoundTag);
                     } else {
                         BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag);
-                        BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, chunk.getBlockState(blockPos), compoundTag);
+                        BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, chunk.getBlockState(blockPos), compoundTag, level.registryAccess());
                         if (blockEntity != null) {
                             chunk.setBlockEntity(blockEntity);
                         }
@@ -517,6 +517,12 @@ public class ChunkSerializer {
         }
 
         return listTag;
+    }
+
+    public static class ChunkReadException extends NbtException {
+        public ChunkReadException(String message) {
+            super(message);
+        }
     }
 }
 

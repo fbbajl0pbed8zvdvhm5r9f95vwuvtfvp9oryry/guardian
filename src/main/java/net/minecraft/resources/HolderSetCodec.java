@@ -23,7 +23,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
     private final Codec<Either<TagKey<E>, List<Holder<E>>>> registryAwareCodec;
 
     private static <E> Codec<List<Holder<E>>> homogenousList(Codec<Holder<E>> holderCodec, boolean disallowInline) {
-        Codec<List<Holder<E>>> codec = ExtraCodecs.validate(holderCodec.listOf(), ExtraCodecs.ensureHomogenous(Holder::kind));
+        Codec<List<Holder<E>>> codec = holderCodec.listOf().validate(ExtraCodecs.ensureHomogenous(Holder::kind));
         return disallowInline
             ? codec
             : Codec.either(codec, holderCodec)
@@ -50,11 +50,28 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
             Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
             if (optional.isPresent()) {
                 HolderGetter<E> holderGetter = optional.get();
-                return this.registryAwareCodec.decode(ops, input).map(pair -> pair.mapFirst(either -> either.map(holderGetter::getOrThrow, HolderSet::direct)));
+                return this.registryAwareCodec
+                    .decode(ops, input)
+                    .flatMap(
+                        pair -> {
+                            DataResult<HolderSet<E>> dataResult = pair.getFirst()
+                                .map(
+                                    tagKey -> lookupTag(holderGetter, (TagKey<E>)tagKey),
+                                    list -> DataResult.success(HolderSet.direct((List<? extends Holder<E>>)list))
+                                );
+                            return dataResult.map(holderSet -> Pair.of((HolderSet<E>)holderSet, (T)pair.getSecond()));
+                        }
+                    );
             }
         }
 
         return this.decodeWithoutRegistry(ops, input);
+    }
+
+    private static <E> DataResult<HolderSet<E>> lookupTag(HolderGetter<E> input, TagKey<E> tagKey) {
+        return input.get(tagKey)
+            .map(DataResult::success)
+            .orElseGet(() -> DataResult.error(() -> "Missing tag: '" + tagKey.location() + "' in '" + tagKey.registry().location() + "'"));
     }
 
     public <T> DataResult<T> encode(HolderSet<E> input, DynamicOps<T> ops, T prefix) {

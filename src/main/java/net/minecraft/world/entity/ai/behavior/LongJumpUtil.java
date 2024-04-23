@@ -18,14 +18,14 @@ public final class LongJumpUtil {
         double e = vec34.subtract(0.0, vec34.y, 0.0).lengthSqr();
         double g = Math.sqrt(e);
         double h = vec34.y;
-        double i = 0.08;
+        double i = mob.getGravity();
         double j = Math.sin(2.0F * f);
         double k = Math.pow(Math.cos(f), 2.0);
         double l = Math.sin(f);
         double m = Math.cos(f);
         double n = Math.sin(d);
         double o = Math.cos(d);
-        double p = e * 0.08 / (g * j - 2.0 * h * k);
+        double p = e * i / (g * j - 2.0 * h * k);
         if (p < 0.0) {
             return Optional.empty();
         }
@@ -45,7 +45,7 @@ public final class LongJumpUtil {
 
             for (int v = 0; v < t - 1; v++) {
                 u += g / t;
-                double w = l / m * u - Math.pow(u, 2.0) * 0.08 / (2.0 * p * Math.pow(m, 2.0));
+                double w = l / m * u - Math.pow(u, 2.0) * i / (2.0 * p * Math.pow(m, 2.0));
                 double x = u * o;
                 double y = u * n;
                 Vec3 vec36 = new Vec3(vec3.x + x, vec3.y + w, vec3.z + y);
@@ -62,7 +62,7 @@ public final class LongJumpUtil {
 
     private static boolean isClearTransition(Mob mob, EntityDimensions dimensions, Vec3 startPos, Vec3 endPos) {
         Vec3 vec3 = endPos.subtract(startPos);
-        double d = Math.min(dimensions.width, dimensions.height);
+        double d = Math.min(dimensions.width(), dimensions.height());
         int i = Mth.ceil(vec3.length() / d);
         Vec3 vec32 = vec3.normalize();
         Vec3 vec33 = startPos;

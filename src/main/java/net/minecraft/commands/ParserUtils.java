@@ -8,7 +8,9 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.lang.reflect.Field;
+import net.minecraft.CharPredicate;
 import net.minecraft.Util;
+import net.minecraft.core.HolderLookup;
 
 public class ParserUtils {
     private static final Field JSON_READER_POS = Util.make(() -> {
@@ -32,24 +34,34 @@ public class ParserUtils {
 
     private static int getPos(JsonReader reader) {
         try {
-            return JSON_READER_POS.getInt(reader) - JSON_READER_LINESTART.getInt(reader) + 1;
+            return JSON_READER_POS.getInt(reader) - JSON_READER_LINESTART.getInt(reader);
         } catch (IllegalAccessException illegalAccessException) {
             throw new IllegalStateException("Couldn't read position of JsonReader", illegalAccessException);
         }
     }
 
-    public static <T> T parseJson(StringReader reader, Codec<T> codec) {
+    public static <T> T parseJson(HolderLookup.Provider registries, StringReader reader, Codec<T> codec) {
         JsonReader jsonReader = new JsonReader(new java.io.StringReader(reader.getRemaining()));
         jsonReader.setLenient(false);
 
         try {
             JsonElement jsonElement = Streams.parse(jsonReader);
-            return Util.getOrThrow(codec.parse(JsonOps.INSTANCE, jsonElement), JsonParseException::new);
+            return codec.parse(registries.createSerializationContext(JsonOps.INSTANCE), jsonElement).getOrThrow(JsonParseException::new);
         } catch (StackOverflowError stackOverflowError) {
             throw new JsonParseException(stackOverflowError);
         } finally {
             reader.setCursor(reader.getCursor() + getPos(jsonReader));
         }
+    }
+
+    public static String readWhile(StringReader reader, CharPredicate predicate) {
+        int i = reader.getCursor();
+
+        while (reader.canRead() && predicate.test(reader.peek())) {
+            reader.skip();
+        }
+
+        return reader.getString().substring(i, reader.getCursor());
     }
 }
 

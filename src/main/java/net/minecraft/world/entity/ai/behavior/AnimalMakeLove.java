@@ -15,9 +15,15 @@ public class AnimalMakeLove extends Behavior<Animal> {
     private static final int MAX_DURATION = 110;
     private final EntityType<? extends Animal> partnerType;
     private final float speedModifier;
+    private final int closeEnoughDistance;
+    private static final int DEFAULT_CLOSE_ENOUGH_DISTANCE = 2;
     private long spawnChildAtTime;
 
-    public AnimalMakeLove(EntityType<? extends Animal> partnerType, float speedModifier) {
+    public AnimalMakeLove(EntityType<? extends Animal> partnerType) {
+        this(partnerType, 1.0F, 2);
+    }
+
+    public AnimalMakeLove(EntityType<? extends Animal> partnerType, float speedModifier, int closeEnoughDistance) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
@@ -35,6 +41,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
         );
         this.partnerType = partnerType;
         this.speedModifier = speedModifier;
+        this.closeEnoughDistance = closeEnoughDistance;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Animal owner) {
@@ -45,7 +52,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
         Animal animal = this.findValidBreedPartner(entity).get();
         entity.getBrain().setMemory(MemoryModuleType.BREED_TARGET, animal);
         animal.getBrain().setMemory(MemoryModuleType.BREED_TARGET, entity);
-        BehaviorUtils.lockGazeAndWalkToEachOther(entity, animal, this.speedModifier);
+        BehaviorUtils.lockGazeAndWalkToEachOther(entity, animal, this.speedModifier, this.closeEnoughDistance);
         int i = 60 + entity.getRandom().nextInt(50);
         this.spawnChildAtTime = gameTime + i;
     }
@@ -66,7 +73,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
 
     protected void tick(ServerLevel level, Animal owner, long gameTime) {
         Animal animal = this.getBreedTarget(owner);
-        BehaviorUtils.lockGazeAndWalkToEachOther(owner, animal, this.speedModifier);
+        BehaviorUtils.lockGazeAndWalkToEachOther(owner, animal, this.speedModifier, this.closeEnoughDistance);
         if (owner.closerThan(animal, 3.0)) {
             if (gameTime >= this.spawnChildAtTime) {
                 owner.spawnChildFromBreeding(level, animal);

@@ -1,31 +1,29 @@
 package net.minecraft.network.protocol.login;
 
-import net.minecraft.network.ConnectionProtocol;
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public record ServerboundLoginAcknowledgedPacket() implements Packet<ServerLoginPacketListener> {
-    public ServerboundLoginAcknowledgedPacket(FriendlyByteBuf buffer) {
-        this();
-    }
+public class ServerboundLoginAcknowledgedPacket implements Packet<ServerLoginPacketListener> {
+    public static final ServerboundLoginAcknowledgedPacket INSTANCE = new ServerboundLoginAcknowledgedPacket();
+    public static final StreamCodec<ByteBuf, ServerboundLoginAcknowledgedPacket> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
-    /**
-     * Writes the raw packet data to the data stream.
-     */
-    @Override
-    public void write(FriendlyByteBuf buffer) {
-    }
-
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ServerLoginPacketListener handler) {
-        handler.handleLoginAcknowledgement(this);
+    private ServerboundLoginAcknowledgedPacket() {
     }
 
     @Override
-    public ConnectionProtocol nextProtocol() {
-        return ConnectionProtocol.CONFIGURATION;
+    public PacketType<ServerboundLoginAcknowledgedPacket> type() {
+        return LoginPacketTypes.SERVERBOUND_LOGIN_ACKNOWLEDGED;
+    }
+
+    public void handle(ServerLoginPacketListener serverLoginPacketListener) {
+        serverLoginPacketListener.handleLoginAcknowledgement(this);
+    }
+
+    @Override
+    public boolean isTerminal() {
+        return true;
     }
 }
 

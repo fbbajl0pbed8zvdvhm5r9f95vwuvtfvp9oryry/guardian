@@ -120,13 +120,12 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
             this.addLabel(new RealmsLabel(component, this.width / 2, 26, 16711680));
         }
 
-        this.nameEdit = new EditBox(
-            this.minecraft.font, this.column1X, row(1), this.columnWidth, 20, null, Component.translatable("mco.configure.world.edit.slot.name")
+        this.nameEdit = this.addWidget(
+            new EditBox(this.minecraft.font, this.column1X, row(1), this.columnWidth, 20, null, Component.translatable("mco.configure.world.edit.slot.name"))
         );
         this.nameEdit.setMaxLength(10);
         this.nameEdit.setValue(this.worldName);
         this.nameEdit.setResponder(this::setWorldName);
-        this.magicalSpecialHackyFocus(this.nameEdit);
         CycleButton<Boolean> cycleButton = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.pvp)
                 .create(i, row(1), this.columnWidth, 20, Component.translatable("mco.configure.world.pvp"), (cycleButtonx, pvp) -> this.pvp = pvp)
@@ -237,7 +236,6 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent)).bounds(i, row(13), this.columnWidth, 20).build()
         );
-        this.addWidget(this.nameEdit);
     }
 
     private CycleButton.OnValueChange<Boolean> confirmDangerousOption(Component question, Consumer<Boolean> onPress) {
@@ -335,7 +333,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         private final double minValue;
         private final double maxValue;
 
-        public SettingsSlider(int x, int y, int width, int value, float minValue, float maxValue) {
+        public SettingsSlider(final int x, final int y, final int width, final int value, final float minValue, final float maxValue) {
             super(x, y, width, 20, CommonComponents.EMPTY, 0.0);
             this.minValue = minValue;
             this.maxValue = maxValue;

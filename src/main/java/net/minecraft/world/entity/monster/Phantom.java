@@ -24,7 +24,6 @@ import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -39,7 +38,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class Phantom extends FlyingMob implements Enemy {
     public static final float FLAP_DEGREES_PER_TICK = 7.448451F;
@@ -75,9 +73,9 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(ID_SIZE, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ID_SIZE, 0);
     }
 
     public void setPhantomSize(int phantomSize) {
@@ -91,11 +89,6 @@ public class Phantom extends FlyingMob implements Enemy {
 
     public int getPhantomSize() {
         return this.entityData.get(ID_SIZE);
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return size.height * 0.35F;
     }
 
     @Override
@@ -139,12 +132,12 @@ public class Phantom extends FlyingMob implements Enemy {
                     );
             }
 
-            int i = this.getPhantomSize();
-            float h = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
-            float j = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
-            float k = (0.3F + f * 0.45F) * (i * 0.2F + 1.0F);
-            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() + h, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
-            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() - h, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
+            float h = this.getBbWidth() * 1.48F;
+            float i = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * h;
+            float j = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * h;
+            float k = (0.3F + f * 0.45F) * this.getBbHeight() * 2.5F;
+            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() + i, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
+            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() - i, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
         }
     }
 
@@ -154,7 +147,7 @@ public class Phantom extends FlyingMob implements Enemy {
     @Override
     public void aiStep() {
         if (this.isAlive() && this.isSunBurnTick()) {
-            this.setSecondsOnFire(8);
+            this.igniteForSeconds(8);
         }
 
         super.aiStep();
@@ -167,11 +160,11 @@ public class Phantom extends FlyingMob implements Enemy {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.anchorPoint = this.blockPosition().above(5);
         this.setPhantomSize(0);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     /**
@@ -224,11 +217,6 @@ public class Phantom extends FlyingMob implements Enemy {
         return SoundEvents.PHANTOM_DEATH;
     }
 
-    @Override
-    public MobType getMobType() {
-        return MobType.UNDEAD;
-    }
-
     /**
      * Returns the volume for the sounds this mob makes.
      */
@@ -243,20 +231,10 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(Pose pose) {
         int i = this.getPhantomSize();
-        EntityDimensions entityDimensions = super.getDimensions(pose);
+        EntityDimensions entityDimensions = super.getDefaultDimensions(pose);
         return entityDimensions.scale(1.0F + 0.15F * i);
-    }
-
-    @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-        return new Vector3f(0.0F, dimensions.height * 0.675F, 0.0F);
-    }
-
-    @Override
-    protected float ridingOffset(Entity entity) {
-        return -0.125F;
     }
 
     enum AttackPhase {
@@ -364,7 +342,7 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     class PhantomBodyRotationControl extends BodyRotationControl {
-        public PhantomBodyRotationControl(Mob mob) {
+        public PhantomBodyRotationControl(final Mob mob) {
             super(mob);
         }
 
@@ -452,7 +430,7 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     class PhantomLookControl extends LookControl {
-        public PhantomLookControl(Mob mob) {
+        public PhantomLookControl(final Mob mob) {
             super(mob);
         }
 
@@ -467,7 +445,7 @@ public class Phantom extends FlyingMob implements Enemy {
     class PhantomMoveControl extends MoveControl {
         private float speed = 0.1F;
 
-        public PhantomMoveControl(Mob mob) {
+        public PhantomMoveControl(final Mob mob) {
             super(mob);
         }
 

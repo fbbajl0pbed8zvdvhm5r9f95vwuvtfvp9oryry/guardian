@@ -237,7 +237,7 @@ public class BiomeSpecialEffects {
 
         public abstract int modifyColor(double x, double z, int grassColor);
 
-        GrassColorModifier(String name) {
+        GrassColorModifier(final String name) {
             this.name = name;
         }
 

@@ -34,6 +34,7 @@ import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundHandler;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundInstances;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
@@ -64,6 +65,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.ClickAction;
@@ -739,7 +741,8 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.shiftKeyDown;
         boolean bl3 = this.hasEnoughImpulseToStartSprinting();
-        this.crouching = !this.getAbilities().flying
+        Abilities abilities = this.getAbilities();
+        this.crouching = !abilities.flying
             && !this.isSwimming()
             && !this.isPassenger()
             && this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING)
@@ -799,10 +802,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         boolean bl10 = false;
-        if (this.getAbilities().mayfly) {
+        if (abilities.mayfly) {
             if (this.minecraft.gameMode.isAlwaysFlying()) {
-                if (!this.getAbilities().flying) {
-                    this.getAbilities().flying = true;
+                if (!abilities.flying) {
+                    abilities.flying = true;
                     bl10 = true;
                     this.onUpdateAbilities();
                 }
@@ -810,7 +813,11 @@ public class LocalPlayer extends AbstractClientPlayer {
                 if (this.jumpTriggerTime == 0) {
                     this.jumpTriggerTime = 7;
                 } else if (!this.isSwimming()) {
-                    this.getAbilities().flying = !this.getAbilities().flying;
+                    abilities.flying = !abilities.flying;
+                    if (abilities.flying && this.onGround()) {
+                        this.jumpFromGround();
+                    }
+
                     bl10 = true;
                     this.onUpdateAbilities();
                     this.jumpTriggerTime = 0;
@@ -818,7 +825,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
-        if (this.input.jumping && !bl10 && !bl && !this.getAbilities().flying && !this.isPassenger() && !this.onClimbable()) {
+        if (this.input.jumping && !bl10 && !bl && !abilities.flying && !this.isPassenger() && !this.onClimbable()) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
             if (itemStack.is(Items.ELYTRA) && ElytraItem.isFlyEnabled(itemStack) && this.tryToStartFallFlying()) {
                 this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
@@ -838,7 +845,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.waterVisionTime = Mth.clamp(this.waterVisionTime - 10, 0, 600);
         }
 
-        if (this.getAbilities().flying && this.isControlledCamera()) {
+        if (abilities.flying && this.isControlledCamera()) {
             int j = 0;
             if (this.input.shiftKeyDown) {
                 j--;
@@ -849,7 +856,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
 
             if (j != 0) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, j * this.getAbilities().getFlyingSpeed() * 3.0F, 0.0));
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0, j * abilities.getFlyingSpeed() * 3.0F, 0.0));
             }
         }
 
@@ -882,8 +889,8 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         super.aiStep();
-        if (this.onGround() && this.getAbilities().flying && !this.minecraft.gameMode.isAlwaysFlying()) {
-            this.getAbilities().flying = false;
+        if (this.onGround() && abilities.flying && !this.minecraft.gameMode.isAlwaysFlying()) {
+            abilities.flying = false;
             this.onUpdateAbilities();
         }
     }
@@ -946,18 +953,15 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.handsBusy;
     }
 
-    /**
-     * Removes the given potion effect from the active potion map and returns it. Does not call cleanup callbacks for the end of the potion effect.
-     */
     @Nullable
     @Override
-    public MobEffectInstance removeEffectNoUpdate(@Nullable MobEffect mobEffect) {
-        if (mobEffect == MobEffects.CONFUSION) {
+    public MobEffectInstance removeEffectNoUpdate(Holder<MobEffect> effect) {
+        if (effect.is(MobEffects.CONFUSION)) {
             this.oSpinningEffectIntensity = 0.0F;
             this.spinningEffectIntensity = 0.0F;
         }
 
-        return super.removeEffectNoUpdate(mobEffect);
+        return super.removeEffectNoUpdate(effect);
     }
 
     @Override

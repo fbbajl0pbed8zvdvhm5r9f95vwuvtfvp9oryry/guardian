@@ -22,14 +22,12 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -59,7 +57,7 @@ import org.joml.Vector3f;
 public class Shulker extends AbstractGolem implements VariantHolder<Optional<DyeColor>>, Enemy {
     private static final UUID COVERED_ARMOR_MODIFIER_UUID = UUID.fromString("7E0292F2-9434-48D5-A29F-9583AF7DF27F");
     private static final AttributeModifier COVERED_ARMOR_MODIFIER = new AttributeModifier(
-        COVERED_ARMOR_MODIFIER_UUID, "Covered armor bonus", 20.0, AttributeModifier.Operation.ADDITION
+        COVERED_ARMOR_MODIFIER_UUID, "Covered armor bonus", 20.0, AttributeModifier.Operation.ADD_VALUE
     );
     protected static final EntityDataAccessor<Direction> DATA_ATTACH_FACE_ID = SynchedEntityData.defineId(Shulker.class, EntityDataSerializers.DIRECTION);
     protected static final EntityDataAccessor<Byte> DATA_PEEK_ID = SynchedEntityData.defineId(Shulker.class, EntityDataSerializers.BYTE);
@@ -75,6 +73,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         Vec3i vec3i = Direction.SOUTH.getNormal();
         return new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     });
+    private static final float MAX_SCALE = 3.0F;
     private float currentPeekAmountO;
     private float currentPeekAmount;
     @Nullable
@@ -135,11 +134,11 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_ATTACH_FACE_ID, Direction.DOWN);
-        this.entityData.define(DATA_PEEK_ID, (byte)0);
-        this.entityData.define(DATA_COLOR_ID, (byte)16);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ATTACH_FACE_ID, Direction.DOWN);
+        builder.define(DATA_PEEK_ID, (byte)0);
+        builder.define(DATA_COLOR_ID, (byte)16);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -208,8 +207,8 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     protected AABB makeBoundingBox() {
         float f = getPhysicalPeek(this.currentPeekAmount);
         Direction direction = this.getAttachFace().getOpposite();
-        float g = this.getType().getWidth() / 2.0F;
-        return getProgressAabb(direction, f).move(this.getX() - g, this.getY(), this.getZ() - g);
+        float g = this.getBbWidth() / 2.0F;
+        return getProgressAabb(this.getScale(), direction, f).move(this.getX() - g, this.getY(), this.getZ() - g);
     }
 
     private static float getPhysicalPeek(float peek) {
@@ -237,12 +236,12 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         float f = getPhysicalPeek(this.currentPeekAmount);
         float g = getPhysicalPeek(this.currentPeekAmountO);
         Direction direction = this.getAttachFace().getOpposite();
-        float h = f - g;
+        float h = (f - g) * this.getScale();
         if (!(h <= 0.0F)) {
             for (Entity entity : this.level()
                 .getEntities(
                     this,
-                    getProgressDeltaAabb(direction, g, f).move(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
+                    getProgressDeltaAabb(this.getScale(), direction, g, f).move(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
                     EntitySelector.NO_SPECTATORS.and(entityx -> !entityx.isPassengerOfSameVehicle(this))
                 )) {
                 if (!(entity instanceof Shulker) && !entity.noPhysics) {
@@ -252,16 +251,22 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         }
     }
 
-    public static AABB getProgressAabb(Direction direction, float delta) {
-        return getProgressDeltaAabb(direction, -1.0F, delta);
+    public static AABB getProgressAabb(float scale, Direction expansionDirection, float peek) {
+        return getProgressDeltaAabb(scale, expansionDirection, -1.0F, peek);
     }
 
-    public static AABB getProgressDeltaAabb(Direction direction, float delta, float deltaO) {
-        double d = Math.max(delta, deltaO);
-        double e = Math.min(delta, deltaO);
-        return new AABB(BlockPos.ZERO)
-            .expandTowards(direction.getStepX() * d, direction.getStepY() * d, direction.getStepZ() * d)
-            .contract(-direction.getStepX() * (1.0 + e), -direction.getStepY() * (1.0 + e), -direction.getStepZ() * (1.0 + e));
+    public static AABB getProgressDeltaAabb(float scale, Direction expansionDirection, float currentPeek, float oldPeek) {
+        AABB aABB = new AABB(0.0, 0.0, 0.0, scale, scale, scale);
+        double d = Math.max(currentPeek, oldPeek);
+        double e = Math.min(currentPeek, oldPeek);
+        return aABB.expandTowards(
+                expansionDirection.getStepX() * d * scale, expansionDirection.getStepY() * d * scale, expansionDirection.getStepZ() * d * scale
+            )
+            .contract(
+                -expansionDirection.getStepX() * (1.0 + e) * scale,
+                -expansionDirection.getStepY() * (1.0 + e) * scale,
+                -expansionDirection.getStepZ() * (1.0 + e) * scale
+            );
     }
 
     @Override
@@ -292,12 +297,12 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setYRot(0.0F);
         this.yHeadRot = this.getYRot();
         this.setOldPosAndRot();
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
@@ -367,7 +372,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
             return false;
         }
 
-        AABB aABB = getProgressAabb(direction, 1.0F).move(pos).deflate(1.0E-6);
+        AABB aABB = getProgressAabb(this.getScale(), direction, 1.0F).move(pos).deflate(1.0E-6);
         return this.level().noCollision(this, aABB);
     }
 
@@ -502,7 +507,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
      */
     void setRawPeekAmount(int peekAmount) {
         if (!this.level().isClientSide) {
-            this.getAttribute(Attributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER.getId());
+            this.getAttribute(Attributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER.id());
             if (peekAmount == 0) {
                 this.getAttribute(Attributes.ARMOR).addPermanentModifier(COVERED_ARMOR_MODIFIER);
                 this.playSound(SoundEvents.SHULKER_CLOSE, 1.0F, 1.0F);
@@ -518,11 +523,6 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
 
     public float getClientPeekAmount(float partialTick) {
         return Mth.lerp(partialTick, this.currentPeekAmountO, this.currentPeekAmount);
-    }
-
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return 0.5F;
     }
 
     @Override
@@ -564,6 +564,11 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         } else {
             return Optional.empty();
         }
+    }
+
+    @Override
+    protected float sanitizeScale(float scale) {
+        return Math.min(scale, 3.0F);
     }
 
     public void setVariant(Optional<DyeColor> variant) {
@@ -688,7 +693,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     }
 
     class ShulkerLookControl extends LookControl {
-        public ShulkerLookControl(Mob mob) {
+        public ShulkerLookControl(final Mob mob) {
             super(mob);
         }
 
@@ -719,7 +724,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     }
 
     class ShulkerNearestAttackGoal extends NearestAttackableTargetGoal<Player> {
-        public ShulkerNearestAttackGoal(Shulker shulker) {
+        public ShulkerNearestAttackGoal(final Shulker shulker) {
             super(shulker, Player.class, true);
         }
 

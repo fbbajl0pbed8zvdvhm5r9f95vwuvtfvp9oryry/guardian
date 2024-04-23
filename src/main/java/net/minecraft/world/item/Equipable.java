@@ -1,6 +1,7 @@
 package net.minecraft.world.item;
 
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
@@ -12,16 +13,20 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
-public interface Equipable extends Vanishable {
+public interface Equipable {
     EquipmentSlot getEquipmentSlot();
 
-    default SoundEvent getEquipSound() {
+    default Holder<SoundEvent> getEquipSound() {
         return SoundEvents.ARMOR_EQUIP_GENERIC;
     }
 
     default InteractionResultHolder<ItemStack> swapWithEquipmentSlot(Item item, Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
+        if (!player.canUseSlot(equipmentSlot)) {
+            return InteractionResultHolder.pass(itemStack);
+        }
+
         ItemStack itemStack2 = player.getItemBySlot(equipmentSlot);
         if ((!EnchantmentHelper.hasBindingCurse(itemStack2) || player.isCreative()) && !ItemStack.matches(itemStack, itemStack2)) {
             if (!level.isClientSide()) {
@@ -29,7 +34,7 @@ public interface Equipable extends Vanishable {
             }
 
             ItemStack itemStack3 = itemStack2.isEmpty() ? itemStack : itemStack2.copyAndClear();
-            ItemStack itemStack4 = itemStack.copyAndClear();
+            ItemStack itemStack4 = player.isCreative() ? itemStack.copy() : itemStack.copyAndClear();
             player.setItemSlot(equipmentSlot, itemStack4);
             return InteractionResultHolder.sidedSuccess(itemStack3, level.isClientSide());
         } else {

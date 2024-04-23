@@ -1,72 +1,29 @@
 package net.minecraft.world.level.block.entity;
 
-import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Pair;
-import java.util.List;
-import javax.annotation.Nullable;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.DyeColor;
 
-public class BannerPattern {
-    final String hashname;
-
-    public BannerPattern(String hashname) {
-        this.hashname = hashname;
-    }
-
-    /**
-     * @param banner {@code true} for a banner, {@code false} for a shield
-     */
-    public static ResourceLocation location(ResourceKey<BannerPattern> bannerPatternKey, boolean banner) {
-        String string = banner ? "banner" : "shield";
-        return bannerPatternKey.location().withPrefix("entity/" + string + "/");
-    }
-
-    public String getHashname() {
-        return this.hashname;
-    }
-
-    @Nullable
-    public static Holder<BannerPattern> byHash(String hashname) {
-        return BuiltInRegistries.BANNER_PATTERN.holders().filter(patternHolder -> patternHolder.value().hashname.equals(hashname)).findAny().orElse(null);
-    }
-
-    public static class Builder {
-        private final List<Pair<Holder<BannerPattern>, DyeColor>> patterns = Lists.newArrayList();
-
-        public BannerPattern.Builder addPattern(ResourceKey<BannerPattern> bannerPattern, DyeColor color) {
-            return this.addPattern(BuiltInRegistries.BANNER_PATTERN.getHolderOrThrow(bannerPattern), color);
-        }
-
-        public BannerPattern.Builder addPattern(Holder<BannerPattern> bannerPattern, DyeColor color) {
-            return this.addPattern(Pair.of(bannerPattern, color));
-        }
-
-        public BannerPattern.Builder addPattern(Pair<Holder<BannerPattern>, DyeColor> pattern) {
-            this.patterns.add(pattern);
-            return this;
-        }
-
-        /**
-         * Creates the NBT data for the patterns.
-         */
-        public ListTag toListTag() {
-            ListTag listTag = new ListTag();
-
-            for (Pair<Holder<BannerPattern>, DyeColor> pair : this.patterns) {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putString("Pattern", pair.getFirst().value().hashname);
-                compoundTag.putInt("Color", pair.getSecond().getId());
-                listTag.add(compoundTag);
-            }
-
-            return listTag;
-        }
-    }
+public record BannerPattern(ResourceLocation assetId, String translationKey) {
+    public static final Codec<BannerPattern> DIRECT_CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ResourceLocation.CODEC.fieldOf("asset_id").forGetter(BannerPattern::assetId),
+                Codec.STRING.fieldOf("translation_key").forGetter(BannerPattern::translationKey)
+            )
+            .apply(instance, BannerPattern::new)
+    );
+    public static final StreamCodec<RegistryFriendlyByteBuf, BannerPattern> DIRECT_STREAM_CODEC = StreamCodec.composite(
+        ResourceLocation.STREAM_CODEC, BannerPattern::assetId, ByteBufCodecs.STRING_UTF8, BannerPattern::translationKey, BannerPattern::new
+    );
+    public static final Codec<Holder<BannerPattern>> CODEC = RegistryFileCodec.create(Registries.BANNER_PATTERN, DIRECT_CODEC);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<BannerPattern>> STREAM_CODEC = ByteBufCodecs.holder(
+        Registries.BANNER_PATTERN, DIRECT_STREAM_CODEC
+    );
 }
 

@@ -12,6 +12,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
@@ -54,7 +55,7 @@ public class Explosion {
     private final ExplosionDamageCalculator damageCalculator;
     private final ParticleOptions smallExplosionParticles;
     private final ParticleOptions largeExplosionParticles;
-    private final SoundEvent explosionSound;
+    private final Holder<SoundEvent> explosionSound;
     private final ObjectArrayList<BlockPos> toBlow = new ObjectArrayList<>();
     private final Map<Player, Vec3> hitPlayers = Maps.newHashMap();
 
@@ -69,11 +70,11 @@ public class Explosion {
         double y,
         double z,
         float radius,
-        List<BlockPos> positions,
+        List<BlockPos> toBlow,
         Explosion.BlockInteraction blockInteraction,
         ParticleOptions smallExplosionParticles,
         ParticleOptions largeExplosionParticles,
-        SoundEvent explosionSound
+        Holder<SoundEvent> explosionSound
     ) {
         this(
             level,
@@ -90,7 +91,7 @@ public class Explosion {
             largeExplosionParticles,
             explosionSound
         );
-        this.toBlow.addAll(positions);
+        this.toBlow.addAll(toBlow);
     }
 
     public Explosion(
@@ -141,7 +142,7 @@ public class Explosion {
         Explosion.BlockInteraction blockInteraction,
         ParticleOptions smallExplosionParticles,
         ParticleOptions largeExplosionParticles,
-        SoundEvent explosionSound
+        Holder<SoundEvent> explosionSound
     ) {
         this.level = level;
         this.source = source;
@@ -283,7 +284,7 @@ public class Explosion {
                             entity.hurt(this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity));
                         }
 
-                        double cb = (1.0 - x) * getSeenPercent(vec3, entity);
+                        double cb = (1.0 - x) * getSeenPercent(vec3, entity) * this.damageCalculator.getKnockbackMultiplier(entity);
                         double db;
                         if (entity instanceof LivingEntity livingEntity) {
                             db = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, cb);
@@ -299,6 +300,8 @@ public class Explosion {
                         if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
                             this.hitPlayers.put(player, vec32);
                         }
+
+                        entity.onExplosionHit(this.source);
                     }
                 }
             }
@@ -315,7 +318,7 @@ public class Explosion {
                     this.x,
                     this.y,
                     this.z,
-                    this.explosionSound,
+                    this.explosionSound.value(),
                     SoundSource.BLOCKS,
                     4.0F,
                     (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F,
@@ -433,7 +436,7 @@ public class Explosion {
         return this.largeExplosionParticles;
     }
 
-    public SoundEvent getExplosionSound() {
+    public Holder<SoundEvent> getExplosionSound() {
         return this.explosionSound;
     }
 

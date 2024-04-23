@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.Util;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
@@ -25,12 +25,14 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
 
     protected LootPoolEntryContainer(List<LootItemCondition> conditions) {
         this.conditions = conditions;
-        this.compositeCondition = LootItemConditions.andConditions(conditions);
+        this.compositeCondition = Util.allOf(conditions);
     }
 
     protected static <T extends LootPoolEntryContainer> P1<Mu<T>, List<LootItemCondition>> commonFields(Instance<T> instance) {
         return instance.group(
-            ExtraCodecs.strictOptionalField(LootItemConditions.CODEC.listOf(), "conditions", List.of())
+            LootItemConditions.DIRECT_CODEC
+                .listOf()
+                .optionalFieldOf("conditions", List.of())
                 .forGetter(lootPoolEntryContainer -> lootPoolEntryContainer.conditions)
         );
     }

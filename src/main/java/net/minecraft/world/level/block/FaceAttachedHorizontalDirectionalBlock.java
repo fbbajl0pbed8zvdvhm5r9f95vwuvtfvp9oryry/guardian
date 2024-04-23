@@ -24,7 +24,7 @@ public abstract class FaceAttachedHorizontalDirectionalBlock extends HorizontalD
     protected abstract MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec();
 
     @Override
-    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return canAttach(level, pos, getConnectedDirection(state).getOpposite());
     }
 
@@ -60,7 +60,7 @@ public abstract class FaceAttachedHorizontalDirectionalBlock extends HorizontalD
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         return getConnectedDirection(state).getOpposite() == facing && !state.canSurvive(level, currentPos)
             ? Blocks.AIR.defaultBlockState()
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);

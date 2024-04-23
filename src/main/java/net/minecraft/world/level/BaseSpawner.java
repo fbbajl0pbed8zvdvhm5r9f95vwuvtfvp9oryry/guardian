@@ -101,7 +101,7 @@ public abstract class BaseSpawner {
                     double d = j >= 1 ? listTag.getDouble(0) : pos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5;
                     double e = j >= 2 ? listTag.getDouble(1) : pos.getY() + randomSource.nextInt(3) - 1;
                     double f = j >= 3 ? listTag.getDouble(2) : pos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5;
-                    if (serverLevel.noCollision(optional.get().getAABB(d, e, f))) {
+                    if (serverLevel.noCollision(optional.get().getSpawnAABB(d, e, f))) {
                         BlockPos blockPos = BlockPos.containing(d, e, f);
                         if (spawnData.getCustomSpawnRules().isPresent()) {
                             if (!optional.get().getCategory().isFriendly() && serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
@@ -109,8 +109,7 @@ public abstract class BaseSpawner {
                             }
 
                             SpawnData.CustomSpawnRules customSpawnRules = spawnData.getCustomSpawnRules().get();
-                            if (!customSpawnRules.blockLightLimit().isValueInRange(serverLevel.getBrightness(LightLayer.BLOCK, blockPos))
-                                || !customSpawnRules.skyLightLimit().isValueInRange(serverLevel.getBrightness(LightLayer.SKY, blockPos))) {
+                            if (!customSpawnRules.isValidPosition(blockPos, serverLevel)) {
                                 continue;
                             }
                         } else if (!SpawnPlacements.checkSpawnRules(optional.get(), serverLevel, MobSpawnType.SPAWNER, blockPos, serverLevel.getRandom())) {
@@ -144,10 +143,13 @@ public abstract class BaseSpawner {
                                 continue;
                             }
 
-                            if (spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().contains("id", 8)) {
+                            boolean bl2 = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().contains("id", 8);
+                            if (bl2) {
                                 ((Mob)entity)
-                                    .finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.SPAWNER, null, null);
+                                    .finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), MobSpawnType.SPAWNER, null);
                             }
+
+                            spawnData.getEquipment().ifPresent(mob::equip);
                         }
 
                         if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
@@ -180,7 +182,7 @@ public abstract class BaseSpawner {
             this.spawnDelay = this.minSpawnDelay + randomSource.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getRandom(randomSource).ifPresent(data -> this.setNextSpawnData(level, pos, data.getData()));
+        this.spawnPotentials.getRandom(randomSource).ifPresent(data -> this.setNextSpawnData(level, pos, data.data()));
         this.broadcastEvent(level, pos, 1);
     }
 
@@ -235,11 +237,13 @@ public abstract class BaseSpawner {
         if (this.nextSpawnData != null) {
             tag.put(
                 "SpawnData",
-                SpawnData.CODEC.encodeStart(NbtOps.INSTANCE, this.nextSpawnData).result().orElseThrow(() -> new IllegalStateException("Invalid SpawnData"))
+                SpawnData.CODEC
+                    .encodeStart(NbtOps.INSTANCE, this.nextSpawnData)
+                    .getOrThrow(string -> new IllegalStateException("Invalid SpawnData: " + string))
             );
         }
 
-        tag.put("SpawnPotentials", SpawnData.LIST_CODEC.encodeStart(NbtOps.INSTANCE, this.spawnPotentials).result().orElseThrow());
+        tag.put("SpawnPotentials", SpawnData.LIST_CODEC.encodeStart(NbtOps.INSTANCE, this.spawnPotentials).getOrThrow());
         return tag;
     }
 
@@ -280,7 +284,7 @@ public abstract class BaseSpawner {
             return this.nextSpawnData;
         }
 
-        this.setNextSpawnData(level, pos, this.spawnPotentials.getRandom(random).map(WeightedEntry.Wrapper::getData).orElseGet(SpawnData::new));
+        this.setNextSpawnData(level, pos, this.spawnPotentials.getRandom(random).map(WeightedEntry.Wrapper::data).orElseGet(SpawnData::new));
         return this.nextSpawnData;
     }
 

@@ -102,9 +102,9 @@ public class FishingHook extends Projectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        this.getEntityData().define(DATA_HOOKED_ENTITY, 0);
-        this.getEntityData().define(DATA_BITING, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_HOOKED_ENTITY, 0);
+        builder.define(DATA_BITING, false);
     }
 
     @Override
@@ -256,7 +256,7 @@ public class FishingHook extends Projectile {
 
     private void checkCollision() {
         HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        this.onHit(hitResult);
+        this.hitTargetOrDeflectSelf(hitResult);
     }
 
     @Override
@@ -385,8 +385,6 @@ public class FishingHook extends Projectile {
         for (int i = -1; i <= 2; i++) {
             FishingHook.OpenWaterType openWaterType2 = this.getOpenWaterTypeForArea(pos.offset(-2, i, -2), pos.offset(2, i, 2));
             switch (openWaterType2) {
-                case INVALID:
-                    return false;
                 case ABOVE_WATER:
                     if (openWaterType == FishingHook.OpenWaterType.INVALID) {
                         return false;
@@ -396,6 +394,9 @@ public class FishingHook extends Projectile {
                     if (openWaterType == FishingHook.OpenWaterType.ABOVE_WATER) {
                         return false;
                     }
+                    break;
+                case INVALID:
+                    return false;
             }
 
             openWaterType = openWaterType2;
@@ -454,7 +455,7 @@ public class FishingHook extends Projectile {
                     .withParameter(LootContextParams.THIS_ENTITY, this)
                     .withLuck(this.luck + player.getLuck())
                     .create(LootContextParamSets.FISHING);
-                LootTable lootTable = this.level().getServer().getLootData().getLootTable(BuiltInLootTables.FISHING);
+                LootTable lootTable = this.level().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
                 List<ItemStack> list = lootTable.getRandomItems(lootParams);
                 CriteriaTriggers.FISHING_ROD_HOOKED.trigger((ServerPlayer)player, stack, this, list);
 

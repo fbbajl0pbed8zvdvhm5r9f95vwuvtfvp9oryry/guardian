@@ -165,24 +165,24 @@ public class PerlinNoise {
         return d;
     }
 
-    public double maxBrokenValue(double d) {
-        return this.edgeValue(d + 2.0);
+    public double maxBrokenValue(double yMultiplier) {
+        return this.edgeValue(yMultiplier + 2.0);
     }
 
-    private double edgeValue(double d) {
-        double e = 0.0;
-        double f = this.lowestFreqValueFactor;
+    private double edgeValue(double multiplier) {
+        double d = 0.0;
+        double e = this.lowestFreqValueFactor;
 
         for (int i = 0; i < this.noiseLevels.length; i++) {
             ImprovedNoise improvedNoise = this.noiseLevels[i];
             if (improvedNoise != null) {
-                e += this.amplitudes.getDouble(i) * d * f;
+                d += this.amplitudes.getDouble(i) * multiplier * e;
             }
 
-            f /= 2.0;
+            e /= 2.0;
         }
 
-        return e;
+        return d;
     }
 
     /**

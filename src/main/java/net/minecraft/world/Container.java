@@ -10,8 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public interface Container extends Clearable {
-    int LARGE_MAX_STACK_SIZE = 64;
-    int DEFAULT_DISTANCE_LIMIT = 8;
+    float DEFAULT_DISTANCE_BUFFER = 4.0F;
 
     /**
      * Returns the number of slots in the inventory.
@@ -44,7 +43,11 @@ public interface Container extends Clearable {
      * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
      */
     default int getMaxStackSize() {
-        return 64;
+        return 99;
+    }
+
+    default int getMaxStackSize(ItemStack stack) {
+        return Math.min(this.getMaxStackSize(), stack.getMaxStackSize());
     }
 
     /**
@@ -116,18 +119,16 @@ public interface Container extends Clearable {
     }
 
     static boolean stillValidBlockEntity(BlockEntity blockEntity, Player player) {
-        return stillValidBlockEntity(blockEntity, player, 8);
+        return stillValidBlockEntity(blockEntity, player, 4.0F);
     }
 
-    static boolean stillValidBlockEntity(BlockEntity blockEntity, Player player, int maxDistance) {
+    static boolean stillValidBlockEntity(BlockEntity blockEntity, Player player, float distance) {
         Level level = blockEntity.getLevel();
         BlockPos blockPos = blockEntity.getBlockPos();
         if (level == null) {
             return false;
         } else {
-            return level.getBlockEntity(blockPos) != blockEntity
-                ? false
-                : player.distanceToSqr(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= maxDistance * maxDistance;
+            return level.getBlockEntity(blockPos) != blockEntity ? false : player.canInteractWithBlock(blockPos, distance);
         }
     }
 }

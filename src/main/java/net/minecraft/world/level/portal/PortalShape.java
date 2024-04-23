@@ -174,12 +174,12 @@ public class PortalShape {
     }
 
     public static Vec3 getRelativePosition(BlockUtil.FoundRectangle foundRectangle, Direction.Axis axis, Vec3 pos, EntityDimensions entityDimensions) {
-        double d = (double)foundRectangle.axis1Size - entityDimensions.width;
-        double e = (double)foundRectangle.axis2Size - entityDimensions.height;
+        double d = (double)foundRectangle.axis1Size - entityDimensions.width();
+        double e = (double)foundRectangle.axis2Size - entityDimensions.height();
         BlockPos blockPos = foundRectangle.minCorner;
         double g;
         if (d > 0.0) {
-            double f = blockPos.get(axis) + entityDimensions.width / 2.0;
+            double f = blockPos.get(axis) + entityDimensions.width() / 2.0;
             g = Mth.clamp(Mth.inverseLerp(pos.get(axis) - f, 0.0, d), 0.0, 1.0);
         } else {
             g = 0.5;
@@ -209,8 +209,8 @@ public class PortalShape {
         EntityDimensions entityDimensions = entity.getDimensions(entity.getPose());
         int i = axis == axis2 ? 0 : 90;
         Vec3 vec3 = axis == axis2 ? velocity : new Vec3(velocity.z, velocity.y, -velocity.x);
-        double f = entityDimensions.width / 2.0 + (d - entityDimensions.width) * relativePos.x();
-        double g = (e - entityDimensions.height) * relativePos.y();
+        double f = entityDimensions.width() / 2.0 + (d - entityDimensions.width()) * relativePos.x();
+        double g = (e - entityDimensions.height()) * relativePos.y();
         double h = 0.5 + relativePos.z();
         boolean bl = axis2 == Direction.Axis.X;
         Vec3 vec32 = new Vec3(blockPos.getX() + (bl ? f : h), blockPos.getY() + g, blockPos.getZ() + (bl ? h : f));
@@ -219,11 +219,11 @@ public class PortalShape {
     }
 
     private static Vec3 findCollisionFreePosition(Vec3 pos, ServerLevel level, Entity entity, EntityDimensions dimensions) {
-        if (!(dimensions.width > 4.0F) && !(dimensions.height > 4.0F)) {
-            double d = dimensions.height / 2.0;
+        if (!(dimensions.width() > 4.0F) && !(dimensions.height() > 4.0F)) {
+            double d = dimensions.height() / 2.0;
             Vec3 vec3 = pos.add(0.0, d, 0.0);
-            VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, dimensions.width, 0.0, dimensions.width).expandTowards(0.0, 1.0, 0.0).inflate(1.0E-6));
-            Optional<Vec3> optional = level.findFreePosition(entity, voxelShape, vec3, dimensions.width, dimensions.height, dimensions.width);
+            VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, dimensions.width(), 0.0, dimensions.width()).expandTowards(0.0, 1.0, 0.0).inflate(1.0E-6));
+            Optional<Vec3> optional = level.findFreePosition(entity, voxelShape, vec3, dimensions.width(), dimensions.height(), dimensions.width());
             Optional<Vec3> optional2 = optional.map(freePos -> freePos.subtract(0.0, d, 0.0));
             return optional2.orElse(pos);
         } else {

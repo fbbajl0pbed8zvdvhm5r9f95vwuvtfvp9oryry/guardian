@@ -2,14 +2,14 @@ package net.minecraft.world.level.block.entity;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
@@ -27,36 +27,37 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
 
 public class HopperBlockEntity extends RandomizableContainerBlockEntity implements Hopper {
     public static final int MOVE_ITEM_SPEED = 8;
     public static final int HOPPER_CONTAINER_SIZE = 5;
+    private static final int[][] CACHED_SLOTS = new int[54][];
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     private int cooldownTime = -1;
     private long tickedGameTime;
+    private Direction facing;
 
     public HopperBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.HOPPER, pos, blockState);
+        this.facing = blockState.getValue(HopperBlock.FACING);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         if (!this.tryLoadLootTable(tag)) {
-            ContainerHelper.loadAllItems(tag, this.items);
+            ContainerHelper.loadAllItems(tag, this.items, registries);
         }
 
         this.cooldownTime = tag.getInt("TransferCooldown");
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (!this.trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, this.items);
+            ContainerHelper.saveAllItems(tag, this.items, registries);
         }
 
         tag.putInt("TransferCooldown", this.cooldownTime);
@@ -80,9 +81,13 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     public void setItem(int index, ItemStack stack) {
         this.unpackLootTable(null);
         this.getItems().set(index, stack);
-        if (stack.getCount() > this.getMaxStackSize()) {
-            stack.setCount(this.getMaxStackSize());
-        }
+        stack.limitSize(this.getMaxStackSize(stack));
+    }
+
+    @Override
+    public void setBlockState(BlockState blockState) {
+        super.setBlockState(blockState);
+        this.facing = blockState.getValue(HopperBlock.FACING);
     }
 
     @Override
@@ -107,7 +112,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         if (!blockEntity.isOnCooldown() && state.getValue(HopperBlock.ENABLED)) {
             boolean bl = false;
             if (!blockEntity.isEmpty()) {
-                bl = ejectItems(level, pos, state, blockEntity);
+                bl = ejectItems(level, pos, blockEntity);
             }
 
             if (!blockEntity.inventoryFull()) {
@@ -134,72 +139,110 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return true;
     }
 
-    private static boolean ejectItems(Level level, BlockPos pos, BlockState state, Container sourceContainer) {
-        Container container = getAttachedContainer(level, pos, state);
+    private static boolean ejectItems(Level level, BlockPos pos, HopperBlockEntity blockEntity) {
+        Container container = getAttachedContainer(level, pos, blockEntity);
         if (container == null) {
             return false;
         }
 
-        Direction direction = state.getValue(HopperBlock.FACING).getOpposite();
+        Direction direction = blockEntity.facing.getOpposite();
         if (isFullContainer(container, direction)) {
             return false;
         }
 
-        for (int i = 0; i < sourceContainer.getContainerSize(); i++) {
-            if (!sourceContainer.getItem(i).isEmpty()) {
-                ItemStack itemStack = sourceContainer.getItem(i).copy();
-                ItemStack itemStack2 = addItem(sourceContainer, container, sourceContainer.removeItem(i, 1), direction);
+        for (int i = 0; i < blockEntity.getContainerSize(); i++) {
+            ItemStack itemStack = blockEntity.getItem(i);
+            if (!itemStack.isEmpty()) {
+                int j = itemStack.getCount();
+                ItemStack itemStack2 = addItem(blockEntity, container, blockEntity.removeItem(i, 1), direction);
                 if (itemStack2.isEmpty()) {
                     container.setChanged();
                     return true;
                 }
 
-                sourceContainer.setItem(i, itemStack);
+                itemStack.setCount(j);
+                if (j == 1) {
+                    blockEntity.setItem(i, itemStack);
+                }
             }
         }
 
         return false;
     }
 
-    private static IntStream getSlots(Container container, Direction direction) {
-        return container instanceof WorldlyContainer
-            ? IntStream.of(((WorldlyContainer)container).getSlotsForFace(direction))
-            : IntStream.range(0, container.getContainerSize());
+    private static int[] getSlots(Container container, Direction direction) {
+        if (container instanceof WorldlyContainer worldlyContainer) {
+            return worldlyContainer.getSlotsForFace(direction);
+        } else {
+            int i = container.getContainerSize();
+            if (i < CACHED_SLOTS.length) {
+                int[] is = CACHED_SLOTS[i];
+                if (is != null) {
+                    return is;
+                }
+
+                int[] js = createFlatSlots(i);
+                CACHED_SLOTS[i] = js;
+                return js;
+            } else {
+                return createFlatSlots(i);
+            }
+        }
+    }
+
+    private static int[] createFlatSlots(int size) {
+        int[] is = new int[size];
+        int i = 0;
+
+        while (i < is.length) {
+            is[i] = i++;
+        }
+
+        return is;
     }
 
     /**
      * @return {@code false} if the {@code container} has any room to place items in
      */
     private static boolean isFullContainer(Container container, Direction direction) {
-        return getSlots(container, direction).allMatch(slot -> {
-            ItemStack itemStack = container.getItem(slot);
-            return itemStack.getCount() >= itemStack.getMaxStackSize();
-        });
-    }
+        int[] is = getSlots(container, direction);
 
-    /**
-     * @return whether the given {@code container} is empty from the given face
-     */
-    private static boolean isEmptyContainer(Container container, Direction direction) {
-        return getSlots(container, direction).allMatch(slotIndex -> container.getItem(slotIndex).isEmpty());
-    }
-
-    public static boolean suckInItems(Level level, Hopper hopper) {
-        Container container = getSourceContainer(level, hopper);
-        if (container != null) {
-            Direction direction = Direction.DOWN;
-            return isEmptyContainer(container, direction)
-                ? false
-                : getSlots(container, direction).anyMatch(slot -> tryTakeInItemFromSlot(hopper, container, slot, direction));
-        }
-
-        for (ItemEntity itemEntity : getItemsAtAndAbove(level, hopper)) {
-            if (addItem(hopper, itemEntity)) {
-                return true;
+        for (int i : is) {
+            ItemStack itemStack = container.getItem(i);
+            if (itemStack.getCount() < itemStack.getMaxStackSize()) {
+                return false;
             }
         }
 
-        return false;
+        return true;
+    }
+
+    public static boolean suckInItems(Level level, Hopper hopper) {
+        BlockPos blockPos = BlockPos.containing(hopper.getLevelX(), hopper.getLevelY() + 1.0, hopper.getLevelZ());
+        BlockState blockState = level.getBlockState(blockPos);
+        Container container = getSourceContainer(level, hopper, blockPos, blockState);
+        if (container != null) {
+            Direction direction = Direction.DOWN;
+
+            for (int i : getSlots(container, direction)) {
+                if (tryTakeInItemFromSlot(hopper, container, i, direction)) {
+                    return true;
+                }
+            }
+
+            return false;
+        } else {
+            boolean bl = hopper.isGridAligned() && blockState.isCollisionShapeFullBlock(level, blockPos) && !blockState.is(BlockTags.DOES_NOT_BLOCK_HOPPERS);
+            if (!bl) {
+                for (ItemEntity itemEntity : getItemsAtAndAbove(level, hopper)) {
+                    if (addItem(hopper, itemEntity)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
     }
 
     /**
@@ -209,14 +252,17 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     private static boolean tryTakeInItemFromSlot(Hopper hopper, Container container, int slot, Direction direction) {
         ItemStack itemStack = container.getItem(slot);
         if (!itemStack.isEmpty() && canTakeItemFromContainer(hopper, container, itemStack, slot, direction)) {
-            ItemStack itemStack2 = itemStack.copy();
-            ItemStack itemStack3 = addItem(container, hopper, container.removeItem(slot, 1), null);
-            if (itemStack3.isEmpty()) {
+            int i = itemStack.getCount();
+            ItemStack itemStack2 = addItem(container, hopper, container.removeItem(slot, 1), null);
+            if (itemStack2.isEmpty()) {
                 container.setChanged();
                 return true;
             }
 
-            container.setItem(slot, itemStack2);
+            itemStack.setCount(i);
+            if (i == 1) {
+                container.setItem(slot, itemStack);
+            }
         }
 
         return false;
@@ -306,71 +352,63 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     @Nullable
-    private static Container getAttachedContainer(Level level, BlockPos pos, BlockState state) {
-        Direction direction = state.getValue(HopperBlock.FACING);
-        return getContainerAt(level, pos.relative(direction));
+    private static Container getAttachedContainer(Level level, BlockPos pos, HopperBlockEntity blockEntity) {
+        return getContainerAt(level, pos.relative(blockEntity.facing));
     }
 
     @Nullable
-    private static Container getSourceContainer(Level level, Hopper hopper) {
-        return getContainerAt(level, hopper.getLevelX(), hopper.getLevelY() + 1.0, hopper.getLevelZ());
+    private static Container getSourceContainer(Level level, Hopper hopper, BlockPos pos, BlockState state) {
+        return getContainerAt(level, pos, state, hopper.getLevelX(), hopper.getLevelY() + 1.0, hopper.getLevelZ());
     }
 
     public static List<ItemEntity> getItemsAtAndAbove(Level level, Hopper hopper) {
-        return hopper.getSuckShape()
-            .toAabbs()
-            .stream()
-            .flatMap(
-                bounds -> level.getEntitiesOfClass(
-                        ItemEntity.class,
-                        bounds.move(hopper.getLevelX() - 0.5, hopper.getLevelY() - 0.5, hopper.getLevelZ() - 0.5),
-                        EntitySelector.ENTITY_STILL_ALIVE
-                    )
-                    .stream()
-            )
-            .collect(Collectors.toList());
+        AABB aABB = hopper.getSuckAabb().move(hopper.getLevelX() - 0.5, hopper.getLevelY() - 0.5, hopper.getLevelZ() - 0.5);
+        return level.getEntitiesOfClass(ItemEntity.class, aABB, EntitySelector.ENTITY_STILL_ALIVE);
     }
 
     @Nullable
     public static Container getContainerAt(Level level, BlockPos pos) {
-        return getContainerAt(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        return getContainerAt(level, pos, level.getBlockState(pos), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
-    /**
-     * @return the container for the given position or {@code null} if none was found
-     */
     @Nullable
-    private static Container getContainerAt(Level level, double x, double y, double z) {
-        Container container = null;
-        BlockPos blockPos = BlockPos.containing(x, y, z);
-        BlockState blockState = level.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (block instanceof WorldlyContainerHolder) {
-            container = ((WorldlyContainerHolder)block).getContainer(blockState, level, blockPos);
-        } else if (blockState.hasBlockEntity()) {
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (blockEntity instanceof Container) {
-                container = (Container)blockEntity;
-                if (container instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                    container = ChestBlock.getContainer((ChestBlock)block, blockState, level, blockPos, true);
-                }
-            }
-        }
-
+    private static Container getContainerAt(Level level, BlockPos pos, BlockState state, double x, double y, double z) {
+        Container container = getBlockContainer(level, pos, state);
         if (container == null) {
-            List<Entity> list = level.getEntities(
-                (Entity)null, new AABB(x - 0.5, y - 0.5, z - 0.5, x + 0.5, y + 0.5, z + 0.5), EntitySelector.CONTAINER_ENTITY_SELECTOR
-            );
-            if (!list.isEmpty()) {
-                container = (Container)list.get(level.random.nextInt(list.size()));
-            }
+            container = getEntityContainer(level, x, y, z);
         }
 
         return container;
     }
 
+    @Nullable
+    private static Container getBlockContainer(Level level, BlockPos pos, BlockState state) {
+        Block block = state.getBlock();
+        if (block instanceof WorldlyContainerHolder) {
+            return ((WorldlyContainerHolder)block).getContainer(state, level, pos);
+        }
+
+        if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof Container container) {
+            if (container instanceof ChestBlockEntity && block instanceof ChestBlock) {
+                container = ChestBlock.getContainer((ChestBlock)block, state, level, pos, true);
+            }
+
+            return container;
+        } else {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static Container getEntityContainer(Level level, double x, double y, double z) {
+        List<Entity> list = level.getEntities(
+            (Entity)null, new AABB(x - 0.5, y - 0.5, z - 0.5, x + 0.5, y + 0.5, z + 0.5), EntitySelector.CONTAINER_ENTITY_SELECTOR
+        );
+        return !list.isEmpty() ? (Container)list.get(level.random.nextInt(list.size())) : null;
+    }
+
     private static boolean canMergeItems(ItemStack stack1, ItemStack stack2) {
-        return stack1.getCount() <= stack1.getMaxStackSize() && ItemStack.isSameItemSameTags(stack1, stack2);
+        return stack1.getCount() <= stack1.getMaxStackSize() && ItemStack.isSameItemSameComponents(stack1, stack2);
     }
 
     /**
@@ -395,6 +433,11 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     @Override
     public double getLevelZ() {
         return this.worldPosition.getZ() + 0.5;
+    }
+
+    @Override
+    public boolean isGridAligned() {
+        return true;
     }
 
     private void setCooldown(int cooldownTime) {
@@ -422,9 +465,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     public static void entityInside(Level level, BlockPos pos, BlockState state, Entity entity, HopperBlockEntity blockEntity) {
         if (entity instanceof ItemEntity itemEntity
             && !itemEntity.getItem().isEmpty()
-            && Shapes.joinIsNotEmpty(
-                Shapes.create(entity.getBoundingBox().move(-pos.getX(), -pos.getY(), -pos.getZ())), blockEntity.getSuckShape(), BooleanOp.AND
-            )) {
+            && entity.getBoundingBox().move(-pos.getX(), -pos.getY(), -pos.getZ()).intersects(blockEntity.getSuckAabb())) {
             tryMoveItems(level, pos, state, blockEntity, () -> addItem(blockEntity, itemEntity));
         }
     }

@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.inventory.CraftingContainer;
 
@@ -24,6 +24,9 @@ public record ShapedRecipePattern(int width, int height, NonNullList<Ingredient>
             ShapedRecipePattern::unpack,
             shapedRecipePattern -> shapedRecipePattern.data().map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Cannot encode unpacked recipe"))
         );
+    public static final StreamCodec<RegistryFriendlyByteBuf, ShapedRecipePattern> STREAM_CODEC = StreamCodec.ofMember(
+        ShapedRecipePattern::toNetwork, ShapedRecipePattern::fromNetwork
+    );
 
     public static ShapedRecipePattern of(Map<Character, Ingredient> key, String... pattern) {
         return of(key, List.of(pattern));
@@ -31,7 +34,7 @@ public record ShapedRecipePattern(int width, int height, NonNullList<Ingredient>
 
     public static ShapedRecipePattern of(Map<Character, Ingredient> key, List<String> pattern) {
         ShapedRecipePattern.Data data = new ShapedRecipePattern.Data(key, pattern);
-        return Util.getOrThrow(unpack(data), IllegalArgumentException::new);
+        return unpack(data).getOrThrow();
     }
 
     private static DataResult<ShapedRecipePattern> unpack(ShapedRecipePattern.Data data) {
@@ -156,20 +159,20 @@ public record ShapedRecipePattern(int width, int height, NonNullList<Ingredient>
         return true;
     }
 
-    public void toNetwork(FriendlyByteBuf buffer) {
+    private void toNetwork(RegistryFriendlyByteBuf buffer) {
         buffer.writeVarInt(this.width);
         buffer.writeVarInt(this.height);
 
         for (Ingredient ingredient : this.ingredients) {
-            ingredient.toNetwork(buffer);
+            Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient);
         }
     }
 
-    public static ShapedRecipePattern fromNetwork(FriendlyByteBuf nuffer) {
-        int i = nuffer.readVarInt();
-        int j = nuffer.readVarInt();
+    private static ShapedRecipePattern fromNetwork(RegistryFriendlyByteBuf buffer) {
+        int i = buffer.readVarInt();
+        int j = buffer.readVarInt();
         NonNullList<Ingredient> nonNullList = NonNullList.withSize(i * j, Ingredient.EMPTY);
-        nonNullList.replaceAll(ingredient -> Ingredient.fromNetwork(nuffer));
+        nonNullList.replaceAll(ingredient -> Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
         return new ShapedRecipePattern(i, j, nonNullList, Optional.empty());
     }
 

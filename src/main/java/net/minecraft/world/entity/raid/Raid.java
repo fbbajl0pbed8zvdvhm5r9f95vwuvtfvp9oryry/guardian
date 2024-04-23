@@ -17,7 +17,11 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -32,9 +36,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Unit;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -42,18 +48,17 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -65,7 +70,7 @@ public class Raid {
     private static final int VILLAGE_SEARCH_RADIUS = 32;
     private static final int RAID_TIMEOUT_TICKS = 48000;
     private static final int NUM_SPAWN_ATTEMPTS = 3;
-    private static final String OMINOUS_BANNER_PATTERN_NAME = "block.minecraft.ominous_banner";
+    private static final Component OMINOUS_BANNER_PATTERN_NAME = Component.translatable("block.minecraft.ominous_banner").withStyle(ChatFormatting.GOLD);
     private static final String RAIDERS_REMAINING = "event.minecraft.raid.raiders_remaining";
     public static final int VILLAGE_RADIUS_BUFFER = 16;
     private static final int POST_RAID_TICK_LIMIT = 40;
@@ -74,7 +79,7 @@ public class Raid {
     public static final int MAX_CELEBRATION_TICKS = 600;
     private static final int OUTSIDE_RAID_BOUNDS_TIMEOUT = 30;
     public static final int TICKS_PER_DAY = 24000;
-    public static final int DEFAULT_MAX_BAD_OMEN_LEVEL = 5;
+    public static final int DEFAULT_MAX_RAID_OMEN_LEVEL = 5;
     private static final int LOW_MOB_THRESHOLD = 2;
     private static final Component RAID_NAME_COMPONENT = Component.translatable("event.minecraft.raid");
     private static final Component RAID_BAR_VICTORY_COMPONENT = Component.translatable("event.minecraft.raid.victory.full");
@@ -91,7 +96,7 @@ public class Raid {
     private boolean started;
     private final int id;
     private float totalHealth;
-    private int badOmenLevel;
+    private int raidOmenLevel;
     private boolean active;
     private int groupsSpawned;
     private final ServerBossEvent raidEvent = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
@@ -120,7 +125,7 @@ public class Raid {
         this.started = compound.getBoolean("Started");
         this.active = compound.getBoolean("Active");
         this.ticksActive = compound.getLong("TicksActive");
-        this.badOmenLevel = compound.getInt("BadOmenLevel");
+        this.raidOmenLevel = compound.getInt("BadOmenLevel");
         this.groupsSpawned = compound.getInt("GroupsSpawned");
         this.raidCooldownTicks = compound.getInt("PreRaidTicks");
         this.postRaidTicks = compound.getInt("PostRaidTicks");
@@ -210,25 +215,32 @@ public class Raid {
         }
     }
 
-    public int getMaxBadOmenLevel() {
+    public int getMaxRaidOmenLevel() {
         return 5;
     }
 
-    public int getBadOmenLevel() {
-        return this.badOmenLevel;
+    public int getRaidOmenLevel() {
+        return this.raidOmenLevel;
     }
 
-    public void setBadOmenLevel(int badOmenLevel) {
-        this.badOmenLevel = badOmenLevel;
+    public void setRaidOmenLevel(int raidOmenLevel) {
+        this.raidOmenLevel = raidOmenLevel;
     }
 
-    public void absorbBadOmen(Player player) {
-        if (player.hasEffect(MobEffects.BAD_OMEN)) {
-            this.badOmenLevel = this.badOmenLevel + player.getEffect(MobEffects.BAD_OMEN).getAmplifier() + 1;
-            this.badOmenLevel = Mth.clamp(this.badOmenLevel, 0, this.getMaxBadOmenLevel());
+    public boolean absorbRaidOmen(ServerPlayer player) {
+        Holder<MobEffect> holder = this.level.enabledFeatures().contains(FeatureFlags.UPDATE_1_21) ? MobEffects.RAID_OMEN : MobEffects.BAD_OMEN;
+        if (!player.hasEffect(holder)) {
+            return false;
         }
 
-        player.removeEffect(MobEffects.BAD_OMEN);
+        this.raidOmenLevel = this.raidOmenLevel + player.getEffect(holder).getAmplifier() + 1;
+        this.raidOmenLevel = Mth.clamp(this.raidOmenLevel, 0, this.getMaxRaidOmenLevel());
+        if (!this.hasFirstWaveSpawned()) {
+            player.awardStat(Stats.RAID_TRIGGER);
+            CriteriaTriggers.RAID_OMEN.trigger(player);
+        }
+
+        return true;
     }
 
     public void stop() {
@@ -354,7 +366,7 @@ public class Raid {
                         for (UUID uUID : this.heroesOfTheVillage) {
                             Entity entity = this.level.getEntity(uUID);
                             if (entity instanceof LivingEntity livingEntity && !entity.isSpectator()) {
-                                livingEntity.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 48000, this.badOmenLevel - 1, false, false, true));
+                                livingEntity.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 48000, this.raidOmenLevel - 1, false, false, true));
                                 if (livingEntity instanceof ServerPlayer serverPlayer) {
                                     serverPlayer.awardStat(Stats.RAID_WIN);
                                     CriteriaTriggers.RAID_WIN.trigger(serverPlayer);
@@ -414,7 +426,7 @@ public class Raid {
     }
 
     private boolean hasBonusWave() {
-        return this.badOmenLevel > 1;
+        return this.raidOmenLevel > 1;
     }
 
     private boolean hasSpawnedBonusWave() {
@@ -536,7 +548,7 @@ public class Raid {
             raider.setTicksOutsideRaid(0);
             if (!isRecruited && pos != null) {
                 raider.setPos(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
-                raider.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
+                raider.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
                 raider.applyRaidBuffs(wave, false);
                 raider.setOnGround(true);
                 this.level.addFreshEntityWithPassengers(raider);
@@ -588,23 +600,21 @@ public class Raid {
         this.level.getRaids().setDirty();
     }
 
-    public static ItemStack getLeaderBannerInstance() {
+    public static ItemStack getLeaderBannerInstance(HolderGetter<BannerPattern> patternRegistry) {
         ItemStack itemStack = new ItemStack(Items.WHITE_BANNER);
-        CompoundTag compoundTag = new CompoundTag();
-        ListTag listTag = new BannerPattern.Builder()
-            .addPattern(BannerPatterns.RHOMBUS_MIDDLE, DyeColor.CYAN)
-            .addPattern(BannerPatterns.STRIPE_BOTTOM, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPatterns.STRIPE_CENTER, DyeColor.GRAY)
-            .addPattern(BannerPatterns.BORDER, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPatterns.STRIPE_MIDDLE, DyeColor.BLACK)
-            .addPattern(BannerPatterns.HALF_HORIZONTAL, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPatterns.CIRCLE_MIDDLE, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPatterns.BORDER, DyeColor.BLACK)
-            .toListTag();
-        compoundTag.put("Patterns", listTag);
-        BlockItem.setBlockEntityData(itemStack, BlockEntityType.BANNER, compoundTag);
-        itemStack.hideTooltipPart(ItemStack.TooltipPart.ADDITIONAL);
-        itemStack.setHoverName(Component.translatable("block.minecraft.ominous_banner").withStyle(ChatFormatting.GOLD));
+        BannerPatternLayers bannerPatternLayers = new BannerPatternLayers.Builder()
+            .addIfRegistered(patternRegistry, BannerPatterns.RHOMBUS_MIDDLE, DyeColor.CYAN)
+            .addIfRegistered(patternRegistry, BannerPatterns.STRIPE_BOTTOM, DyeColor.LIGHT_GRAY)
+            .addIfRegistered(patternRegistry, BannerPatterns.STRIPE_CENTER, DyeColor.GRAY)
+            .addIfRegistered(patternRegistry, BannerPatterns.BORDER, DyeColor.LIGHT_GRAY)
+            .addIfRegistered(patternRegistry, BannerPatterns.STRIPE_MIDDLE, DyeColor.BLACK)
+            .addIfRegistered(patternRegistry, BannerPatterns.HALF_HORIZONTAL, DyeColor.LIGHT_GRAY)
+            .addIfRegistered(patternRegistry, BannerPatterns.CIRCLE_MIDDLE, DyeColor.LIGHT_GRAY)
+            .addIfRegistered(patternRegistry, BannerPatterns.BORDER, DyeColor.BLACK)
+            .build();
+        itemStack.set(DataComponents.BANNER_PATTERNS, bannerPatternLayers);
+        itemStack.set(DataComponents.HIDE_ADDITIONAL_TOOLTIP, Unit.INSTANCE);
+        itemStack.set(DataComponents.ITEM_NAME, OMINOUS_BANNER_PATTERN_NAME);
         return itemStack;
     }
 
@@ -617,6 +627,7 @@ public class Raid {
     private BlockPos findRandomSpawnPos(int offsetMultiplier, int maxTry) {
         int i = offsetMultiplier == 0 ? 2 : 2 - offsetMultiplier;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        SpawnPlacementType spawnPlacementType = SpawnPlacements.getPlacementType(EntityType.RAVAGER);
 
         for (int j = 0; j < maxTry; j++) {
             float f = this.level.random.nextFloat() * (float) (Math.PI * 2);
@@ -629,7 +640,7 @@ public class Raid {
                 if (this.level.hasChunksAt(mutableBlockPos.getX() - 10, mutableBlockPos.getZ() - 10, mutableBlockPos.getX() + 10, mutableBlockPos.getZ() + 10)
                     && this.level.isPositionEntityTicking(mutableBlockPos)
                     && (
-                        NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, this.level, mutableBlockPos, EntityType.RAVAGER)
+                        spawnPlacementType.isSpawnPositionOk(this.level, mutableBlockPos, EntityType.RAVAGER)
                             || this.level.getBlockState(mutableBlockPos.below()).is(Blocks.SNOW) && this.level.getBlockState(mutableBlockPos).isAir()
                     )) {
                     return mutableBlockPos;
@@ -673,7 +684,7 @@ public class Raid {
 
     public void setLeader(int wave, Raider raider) {
         this.groupToLeaderMap.put(wave, raider);
-        raider.setItemSlot(EquipmentSlot.HEAD, getLeaderBannerInstance());
+        raider.setItemSlot(EquipmentSlot.HEAD, getLeaderBannerInstance(raider.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
         raider.setDropChance(EquipmentSlot.HEAD, 2.0F);
     }
 
@@ -703,15 +714,8 @@ public class Raid {
         boolean bl2 = difficulty2 == Difficulty.NORMAL;
         int j;
         switch (raiderType) {
-            case WITCH:
-                if (bl || wave <= 2 || wave == 4) {
-                    return 0;
-                }
-
-                j = 1;
-                break;
-            case PILLAGER:
             case VINDICATOR:
+            case PILLAGER:
                 if (bl) {
                     j = random.nextInt(2);
                 } else if (bl2) {
@@ -720,11 +724,18 @@ public class Raid {
                     j = 2;
                 }
                 break;
-            case RAVAGER:
-                j = !bl && shouldSpawnBonusGroup ? 1 : 0;
-                break;
+            case EVOKER:
             default:
                 return 0;
+            case WITCH:
+                if (bl || wave <= 2 || wave == 4) {
+                    return 0;
+                }
+
+                j = 1;
+                break;
+            case RAVAGER:
+                j = !bl && shouldSpawnBonusGroup ? 1 : 0;
         }
 
         return j > 0 ? random.nextInt(j + 1) : 0;
@@ -739,7 +750,7 @@ public class Raid {
         compound.putBoolean("Started", this.started);
         compound.putBoolean("Active", this.active);
         compound.putLong("TicksActive", this.ticksActive);
-        compound.putInt("BadOmenLevel", this.badOmenLevel);
+        compound.putInt("BadOmenLevel", this.raidOmenLevel);
         compound.putInt("GroupsSpawned", this.groupsSpawned);
         compound.putInt("PreRaidTicks", this.raidCooldownTicks);
         compound.putInt("PostRaidTicks", this.postRaidTicks);
@@ -773,7 +784,7 @@ public class Raid {
     }
 
     public float getEnchantOdds() {
-        int i = this.getBadOmenLevel();
+        int i = this.getRaidOmenLevel();
         if (i == 2) {
             return 0.1F;
         } else if (i == 3) {
@@ -823,7 +834,7 @@ public class Raid {
         final EntityType<? extends Raider> entityType;
         final int[] spawnsPerWaveBeforeBonus;
 
-        RaiderType(EntityType<? extends Raider> entityType, int[] spawnsPerWaveBeforeBonus) {
+        RaiderType(final EntityType<? extends Raider> entityType, final int[] spawnsPerWaveBeforeBonus) {
             this.entityType = entityType;
             this.spawnsPerWaveBeforeBonus = spawnsPerWaveBeforeBonus;
         }

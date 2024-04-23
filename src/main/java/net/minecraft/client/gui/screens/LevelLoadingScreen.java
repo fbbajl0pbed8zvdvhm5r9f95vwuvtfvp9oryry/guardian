@@ -12,7 +12,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 @Environment(EnvType.CLIENT)
 public class LevelLoadingScreen extends Screen {
@@ -89,9 +89,9 @@ public class LevelLoadingScreen extends Screen {
 
         int i = this.width / 2;
         int j = this.height / 2;
-        int k = 30;
-        renderChunks(guiGraphics, this.progressListener, i, j + 30, 2, 0);
-        guiGraphics.drawCenteredString(this.font, this.getFormattedProgress(), i, j - 9 / 2 - 30, 16777215);
+        renderChunks(guiGraphics, this.progressListener, i, j, 2, 0);
+        int k = this.progressListener.getDiameter() + 9 + 2;
+        guiGraphics.drawCenteredString(this.font, this.getFormattedProgress(), i, j - k, 16777215);
     }
 
     public static void renderChunks(GuiGraphics guiGraphics, StoringChunkProgressListener progressListener, int x, int y, int i, int j) {

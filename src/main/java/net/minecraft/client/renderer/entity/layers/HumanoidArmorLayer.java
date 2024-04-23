@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HumanoidModel;
@@ -16,14 +15,18 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.DyeableArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.armortrim.ArmorTrim;
+import net.minecraft.world.item.component.DyedItemColor;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>, A extends HumanoidModel<T>> extends RenderLayer<T, M> {
@@ -64,19 +67,31 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
                 this.getParentModel().copyPropertiesTo(model);
                 this.setPartVisibility(model, slot);
                 boolean bl = this.usesInnerModel(slot);
-                if (armorItem instanceof DyeableArmorItem dyeableArmorItem) {
-                    int i = dyeableArmorItem.getColor(itemStack);
-                    float f = (i >> 16 & 0xFF) / 255.0F;
-                    float g = (i >> 8 & 0xFF) / 255.0F;
-                    float h = (i & 0xFF) / 255.0F;
-                    this.renderModel(poseStack, buffer, packedLight, armorItem, model, bl, f, g, h, null);
-                    this.renderModel(poseStack, buffer, packedLight, armorItem, model, bl, 1.0F, 1.0F, 1.0F, "overlay");
-                } else {
-                    this.renderModel(poseStack, buffer, packedLight, armorItem, model, bl, 1.0F, 1.0F, 1.0F, null);
+                ArmorMaterial armorMaterial = armorItem.getMaterial().value();
+                int i = itemStack.is(ItemTags.DYEABLE) ? DyedItemColor.getOrDefault(itemStack, -6265536) : -1;
+
+                for (ArmorMaterial.Layer layer : armorMaterial.layers()) {
+                    float f;
+                    float g;
+                    float h;
+                    if (layer.dyeable() && i != -1) {
+                        f = FastColor.ARGB32.red(i) / 255.0F;
+                        g = FastColor.ARGB32.green(i) / 255.0F;
+                        h = FastColor.ARGB32.blue(i) / 255.0F;
+                    } else {
+                        f = 1.0F;
+                        g = 1.0F;
+                        h = 1.0F;
+                    }
+
+                    this.renderModel(poseStack, buffer, packedLight, model, f, g, h, layer.texture(bl));
                 }
 
-                ArmorTrim.getTrim(livingEntity.level().registryAccess(), itemStack, true)
-                    .ifPresent(trim -> this.renderTrim(armorItem.getMaterial(), poseStack, buffer, packedLight, trim, model, bl));
+                ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);
+                if (armorTrim != null) {
+                    this.renderTrim(armorItem.getMaterial(), poseStack, buffer, packedLight, armorTrim, model, bl);
+                }
+
                 if (itemStack.hasFoil()) {
                     this.renderGlint(poseStack, buffer, packedLight, model);
                 }
@@ -108,23 +123,14 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
     }
 
     private void renderModel(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        ArmorItem armorItem,
-        A model,
-        boolean withGlint,
-        float red,
-        float green,
-        float blue,
-        @Nullable String armorSuffix
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, A armorItem, float red, float green, float blue, ResourceLocation texture
     ) {
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.armorCutoutNoCull(this.getArmorLocation(armorItem, withGlint, armorSuffix)));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.armorCutoutNoCull(texture));
+        armorItem.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
     }
 
     private void renderTrim(
-        ArmorMaterial armorMaterial, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorTrim trim, A model, boolean innerTexture
+        Holder<ArmorMaterial> armorMaterial, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorTrim trim, A model, boolean innerTexture
     ) {
         TextureAtlasSprite textureAtlasSprite = this.armorTrimAtlas
             .getSprite(innerTexture ? trim.innerTexture(armorMaterial) : trim.outerTexture(armorMaterial));
@@ -142,16 +148,6 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
 
     private boolean usesInnerModel(EquipmentSlot slot) {
         return slot == EquipmentSlot.LEGS;
-    }
-
-    private ResourceLocation getArmorLocation(ArmorItem armorItem, boolean layer2, @Nullable String suffix) {
-        String string = "textures/models/armor/"
-            + armorItem.getMaterial().getName()
-            + "_layer_"
-            + (layer2 ? 2 : 1)
-            + (suffix == null ? "" : "_" + suffix)
-            + ".png";
-        return ARMOR_LOCATION_CACHE.computeIfAbsent(string, ResourceLocation::new);
     }
 }
 

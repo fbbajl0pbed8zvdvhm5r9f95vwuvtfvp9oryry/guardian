@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
 public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
@@ -30,14 +31,8 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false) != null;
     }
 
-    /**
-     * Gets the chunk at the provided position, if it exists.
-     * Note: This method <strong>can deadlock</strong> when called from within an existing chunk load, as it will be stuck waiting for the current chunk to load!
-     * 
-     * @param load If this should force a chunk load. When {@code false}, this will return null if the chunk is not loaded.
-     */
     @Nullable
-    public abstract ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus, boolean load);
+    public abstract ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk);
 
     public abstract void tick(BooleanSupplier hasTimeLeft, boolean tickChunks);
 

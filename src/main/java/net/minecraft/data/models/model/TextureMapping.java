@@ -247,6 +247,14 @@ public class TextureMapping {
             .put(TextureSlot.BOTTOM, getBlockTexture(trialSpawnerBlock, "_bottom"));
     }
 
+    public static TextureMapping vault(Block vaultBlock, String frontSuffix, String sideSuffix, String topSuffix, String bottomSuffix) {
+        return new TextureMapping()
+            .put(TextureSlot.FRONT, getBlockTexture(vaultBlock, frontSuffix))
+            .put(TextureSlot.SIDE, getBlockTexture(vaultBlock, sideSuffix))
+            .put(TextureSlot.TOP, getBlockTexture(vaultBlock, topSuffix))
+            .put(TextureSlot.BOTTOM, getBlockTexture(vaultBlock, bottomSuffix));
+    }
+
     public static TextureMapping particleFromItem(Item particleItem) {
         return new TextureMapping().put(TextureSlot.PARTICLE, getItemTexture(particleItem));
     }

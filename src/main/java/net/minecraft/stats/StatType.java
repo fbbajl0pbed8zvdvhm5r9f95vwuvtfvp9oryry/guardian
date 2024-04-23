@@ -4,7 +4,10 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.core.Registry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Holds a map of {@linkplain net.minecraft.stats.Stat statistics} with type {@code T} for a corresponding {@link #registry}.
@@ -24,10 +27,16 @@ public class StatType<T> implements Iterable<Stat<T>> {
      */
     private final Map<T, Stat<T>> map = new IdentityHashMap<>();
     private final Component displayName;
+    private final StreamCodec<RegistryFriendlyByteBuf, Stat<T>> streamCodec;
 
     public StatType(Registry<T> registry, Component displayName) {
         this.registry = registry;
         this.displayName = displayName;
+        this.streamCodec = ByteBufCodecs.registry(registry.key()).map(this::get, Stat::getValue);
+    }
+
+    public StreamCodec<RegistryFriendlyByteBuf, Stat<T>> streamCodec() {
+        return this.streamCodec;
     }
 
     public boolean contains(T value) {

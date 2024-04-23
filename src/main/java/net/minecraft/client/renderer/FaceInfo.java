@@ -58,7 +58,7 @@ public enum FaceInfo {
         return BY_FACING[facing.get3DDataValue()];
     }
 
-    FaceInfo(FaceInfo.VertexInfo... infos) {
+    FaceInfo(final FaceInfo.VertexInfo... infos) {
         this.infos = infos;
     }
 

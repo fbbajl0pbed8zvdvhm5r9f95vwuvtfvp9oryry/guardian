@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -74,7 +75,6 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -89,9 +89,8 @@ import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class Fox extends Animal implements VariantHolder<Fox.Type> {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.INT);
@@ -112,6 +111,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     static final Predicate<Entity> STALKABLE_PREY = entity -> entity instanceof Chicken || entity instanceof Rabbit;
     private static final Predicate<Entity> AVOID_PLAYERS = entity -> !entity.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
     private static final int MIN_TICKS_BEFORE_EAT = 600;
+    private static final EntityDimensions BABY_DIMENSIONS = EntityType.FOX.getDimensions().scale(0.5F).withEyeHeight(0.2975F);
     private Goal landTargetGoal;
     private Goal turtleEggTargetGoal;
     private Goal fishTargetGoal;
@@ -125,18 +125,18 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         super(entityType, level);
         this.lookControl = new Fox.FoxLookControl();
         this.moveControl = new Fox.FoxMoveControl();
-        this.setPathfindingMalus(BlockPathTypes.DANGER_OTHER, 0.0F);
-        this.setPathfindingMalus(BlockPathTypes.DAMAGE_OTHER, 0.0F);
+        this.setPathfindingMalus(PathType.DANGER_OTHER, 0.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_OTHER, 0.0F);
         this.setCanPickUpLoot(true);
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_TRUSTED_ID_0, Optional.empty());
-        this.entityData.define(DATA_TRUSTED_ID_1, Optional.empty());
-        this.entityData.define(DATA_TYPE_ID, 0);
-        this.entityData.define(DATA_FLAGS_ID, (byte)0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TRUSTED_ID_0, Optional.empty());
+        builder.define(DATA_TRUSTED_ID_1, Optional.empty());
+        builder.define(DATA_TYPE_ID, 0);
+        builder.define(DATA_FLAGS_ID, (byte)0);
     }
 
     @Override
@@ -245,7 +245,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     private boolean canEat(ItemStack stack) {
-        return stack.getItem().isEdible() && this.getTarget() == null && this.onGround() && !this.isSleeping();
+        return stack.has(DataComponents.FOOD) && this.getTarget() == null && this.onGround() && !this.isSleeping();
     }
 
     @Override
@@ -305,7 +305,8 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             .add(Attributes.MOVEMENT_SPEED, 0.3F)
             .add(Attributes.MAX_HEALTH, 10.0)
             .add(Attributes.FOLLOW_RANGE, 32.0)
-            .add(Attributes.ATTACK_DAMAGE, 2.0);
+            .add(Attributes.ATTACK_DAMAGE, 2.0)
+            .add(Attributes.SAFE_FALL_DISTANCE, 5.0);
     }
 
     @Nullable
@@ -325,18 +326,18 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         Holder<Biome> holder = level.getBiome(this.blockPosition());
         Fox.Type type = Fox.Type.byBiome(holder);
         boolean bl = false;
-        if (spawnData instanceof Fox.FoxGroupData foxGroupData) {
+        if (spawnGroupData instanceof Fox.FoxGroupData foxGroupData) {
             type = foxGroupData.type;
             if (foxGroupData.getGroupSize() >= 2) {
                 bl = true;
             }
         } else {
-            spawnData = new Fox.FoxGroupData(type);
+            spawnGroupData = new Fox.FoxGroupData(type);
         }
 
         this.setVariant(type);
@@ -349,7 +350,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     private void setTargetGoals() {
@@ -374,8 +375,8 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return this.isBaby() ? size.height * 0.85F : 0.4F;
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     public Fox.Type getVariant() {
@@ -496,9 +497,8 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
 
     @Override
     public boolean canHoldItem(ItemStack stack) {
-        Item item = stack.getItem();
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
-        return itemStack.isEmpty() || this.ticksSinceEaten > 0 && item.isEdible() && !itemStack.getItem().isEdible();
+        return itemStack.isEmpty() || this.ticksSinceEaten > 0 && stack.has(DataComponents.FOOD) && !itemStack.has(DataComponents.FOOD);
     }
 
     private void spitOutItem(ItemStack stack) {
@@ -647,11 +647,6 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         super.setTarget(livingEntity);
     }
 
-    @Override
-    protected int calculateFallDamage(float distance, float damageMultiplier) {
-        return Mth.ceil((distance - 5.0F) * damageMultiplier);
-    }
-
     void wakeUp() {
         this.setSleeping(false);
     }
@@ -726,11 +721,6 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         super.dropAllDeathLoot(damageSource);
     }
 
-    @Override
-    protected Vector3f getPassengerAttachmentPoint(Entity entity, EntityDimensions dimensions, float scale) {
-        return new Vector3f(0.0F, dimensions.height + -0.0625F * scale, -0.25F * scale);
-    }
-
     public static boolean isPathClear(Fox fox, LivingEntity livingEntity) {
         double d = livingEntity.getZ() - fox.getZ();
         double e = livingEntity.getX() - fox.getX();
@@ -763,7 +753,9 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         private LivingEntity trustedLastHurt;
         private int timestamp;
 
-        public DefendTrustedTargetGoal(Class<LivingEntity> targetType, boolean mustSee, boolean mustReach, @Nullable Predicate<LivingEntity> predicate) {
+        public DefendTrustedTargetGoal(
+            final Class<LivingEntity> targetType, final boolean mustSee, final boolean mustReach, @Nullable final Predicate<LivingEntity> predicate
+        ) {
             super(Fox.this, targetType, 10, mustSee, mustReach, predicate);
         }
 
@@ -891,7 +883,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     class FoxBreedGoal extends BreedGoal {
-        public FoxBreedGoal(double speedModifier) {
+        public FoxBreedGoal(final double speedModifier) {
             super(Fox.this, speedModifier);
         }
 
@@ -953,7 +945,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         private static final int WAIT_TICKS = 40;
         protected int ticksWaited;
 
-        public FoxEatBerriesGoal(double speedModifier, int searchRange, int verticalSearchRange) {
+        public FoxEatBerriesGoal(final double speedModifier, final int searchRange, final int verticalSearchRange) {
             super(Fox.this, speedModifier, searchRange, verticalSearchRange);
         }
 
@@ -1073,7 +1065,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     class FoxFollowParentGoal extends FollowParentGoal {
         private final Fox fox;
 
-        public FoxFollowParentGoal(Fox fox, double speedModifier) {
+        public FoxFollowParentGoal(final Fox fox, final double speedModifier) {
             super(fox, speedModifier);
             this.fox = fox;
         }
@@ -1114,7 +1106,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     class FoxLookAtPlayerGoal extends LookAtPlayerGoal {
-        public FoxLookAtPlayerGoal(Mob mob, Class<? extends LivingEntity> lookAtType, float lookDistance) {
+        public FoxLookAtPlayerGoal(final Mob mob, final Class<? extends LivingEntity> lookAtType, final float lookDistance) {
             super(mob, lookAtType, lookDistance);
         }
 
@@ -1157,7 +1149,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     class FoxMeleeAttackGoal extends MeleeAttackGoal {
-        public FoxMeleeAttackGoal(double speedModifier, boolean followingTargetEvenIfNotSeen) {
+        public FoxMeleeAttackGoal(final double speedModifier, final boolean followingTargetEvenIfNotSeen) {
             super(Fox.this, speedModifier, followingTargetEvenIfNotSeen);
         }
 
@@ -1202,7 +1194,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     class FoxPanicGoal extends PanicGoal {
-        public FoxPanicGoal(double speedModifier) {
+        public FoxPanicGoal(final double speedModifier) {
             super(Fox.this, speedModifier);
         }
 
@@ -1380,7 +1372,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     class FoxStrollThroughVillageGoal extends StrollThroughVillageGoal {
-        public FoxStrollThroughVillageGoal(int unused32, int interval) {
+        public FoxStrollThroughVillageGoal(final int unused32, final int interval) {
             super(Fox.this, interval);
         }
 
@@ -1492,7 +1484,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     class SeekShelterGoal extends FleeSunGoal {
         private int interval = reducedTickDelay(100);
 
-        public SeekShelterGoal(double speedModifier) {
+        public SeekShelterGoal(final double speedModifier) {
             super(Fox.this, speedModifier);
         }
 
@@ -1665,7 +1657,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         private final int id;
         private final String name;
 
-        Type(int id, String name) {
+        Type(final int id, final String name) {
             this.id = id;
             this.name = name;
         }

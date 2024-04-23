@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.ExtraCodecs;
 
 public abstract class FloatProvider implements SampledFloat {
     private static final Codec<Either<Float, FloatProvider>> CONSTANT_OR_DISPATCH_CODEC = Codec.either(
@@ -21,8 +20,7 @@ public abstract class FloatProvider implements SampledFloat {
      * Creates a codec for a FloatProvider that only accepts numbers in the given range.
      */
     public static Codec<FloatProvider> codec(float minInclusive, float maxInclusive) {
-        return ExtraCodecs.validate(
-            CODEC,
+        return CODEC.validate(
             floatProvider -> {
                 if (floatProvider.getMinValue() < minInclusive) {
                     return DataResult.error(

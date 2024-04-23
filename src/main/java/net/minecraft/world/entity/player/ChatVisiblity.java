@@ -13,7 +13,7 @@ public enum ChatVisiblity implements OptionEnum {
     private final int id;
     private final String key;
 
-    ChatVisiblity(int id, String key) {
+    ChatVisiblity(final int id, final String key) {
         this.id = id;
         this.key = key;
     }

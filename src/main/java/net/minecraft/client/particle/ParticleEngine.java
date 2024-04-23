@@ -7,7 +7,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -38,7 +37,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -99,7 +97,6 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     private void registerProviders() {
-        this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, SpellParticle.AmbientMobProvider::new);
         this.register(ParticleTypes.ANGRY_VILLAGER, HeartParticle.AngryVillagerProvider::new);
         this.register(ParticleTypes.BLOCK_MARKER, new BlockMarker.Provider());
         this.register(ParticleTypes.BLOCK, new TerrainParticle.Provider());
@@ -125,18 +122,21 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.EFFECT, SpellParticle.Provider::new);
         this.register(ParticleTypes.ELDER_GUARDIAN, new MobAppearanceParticle.Provider());
         this.register(ParticleTypes.ENCHANTED_HIT, CritParticle.MagicProvider::new);
-        this.register(ParticleTypes.ENCHANT, EnchantmentTableParticle.Provider::new);
+        this.register(ParticleTypes.ENCHANT, FlyTowardsPositionParticle.EnchantProvider::new);
         this.register(ParticleTypes.END_ROD, EndRodParticle.Provider::new);
-        this.register(ParticleTypes.ENTITY_EFFECT, SpellParticle.MobProvider::new);
+        this.register(ParticleTypes.ENTITY_EFFECT, SpellParticle.MobEffectProvider::new);
         this.register(ParticleTypes.EXPLOSION_EMITTER, new HugeExplosionSeedParticle.Provider());
         this.register(ParticleTypes.EXPLOSION, HugeExplosionParticle.Provider::new);
         this.register(ParticleTypes.SONIC_BOOM, SonicBoomParticle.Provider::new);
         this.register(ParticleTypes.FALLING_DUST, FallingDustParticle.Provider::new);
         this.register(ParticleTypes.GUST, GustParticle.Provider::new);
-        this.register(ParticleTypes.GUST_EMITTER, new GustSeedParticle.Provider());
+        this.register(ParticleTypes.SMALL_GUST, GustParticle.SmallProvider::new);
+        this.register(ParticleTypes.GUST_EMITTER_LARGE, new GustSeedParticle.Provider(3.0, 7, 0));
+        this.register(ParticleTypes.GUST_EMITTER_SMALL, new GustSeedParticle.Provider(1.0, 3, 2));
         this.register(ParticleTypes.FIREWORK, FireworkParticles.SparkProvider::new);
         this.register(ParticleTypes.FISHING, WakeParticle.Provider::new);
         this.register(ParticleTypes.FLAME, FlameParticle.Provider::new);
+        this.register(ParticleTypes.INFESTED, SpellParticle.Provider::new);
         this.register(ParticleTypes.SCULK_SOUL, SoulParticle.EmissiveProvider::new);
         this.register(ParticleTypes.SCULK_CHARGE, SculkChargeParticle.Provider::new);
         this.register(ParticleTypes.SCULK_CHARGE_POP, SculkChargePopParticle.Provider::new);
@@ -148,11 +148,12 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.INSTANT_EFFECT, SpellParticle.InstantProvider::new);
         this.register(ParticleTypes.ITEM, new BreakingItemParticle.Provider());
         this.register(ParticleTypes.ITEM_SLIME, new BreakingItemParticle.SlimeProvider());
+        this.register(ParticleTypes.ITEM_COBWEB, new BreakingItemParticle.CobwebProvider());
         this.register(ParticleTypes.ITEM_SNOWBALL, new BreakingItemParticle.SnowballProvider());
         this.register(ParticleTypes.LARGE_SMOKE, LargeSmokeParticle.Provider::new);
         this.register(ParticleTypes.LAVA, LavaParticle.Provider::new);
         this.register(ParticleTypes.MYCELIUM, SuspendedTownParticle.Provider::new);
-        this.register(ParticleTypes.NAUTILUS, EnchantmentTableParticle.NautilusProvider::new);
+        this.register(ParticleTypes.NAUTILUS, FlyTowardsPositionParticle.NautilusProvider::new);
         this.register(ParticleTypes.NOTE, NoteParticle.Provider::new);
         this.register(ParticleTypes.POOF, ExplodeParticle.Provider::new);
         this.register(ParticleTypes.PORTAL, PortalParticle.Provider::new);
@@ -200,8 +201,13 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.SHRIEK, ShriekParticle.Provider::new);
         this.register(ParticleTypes.EGG_CRACK, SuspendedTownParticle.EggCrackProvider::new);
         this.register(ParticleTypes.DUST_PLUME, DustPlumeParticle.Provider::new);
-        this.register(ParticleTypes.GUST_DUST, GustDustParticle.GustDustParticleProvider::new);
-        this.register(ParticleTypes.TRIAL_SPAWNER_DETECTION, TrialSpawnerDetectionParticle.Provider::new);
+        this.register(ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER, TrialSpawnerDetectionParticle.Provider::new);
+        this.register(ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER_OMINOUS, TrialSpawnerDetectionParticle.Provider::new);
+        this.register(ParticleTypes.VAULT_CONNECTION, FlyTowardsPositionParticle.VaultConnectionProvider::new);
+        this.register(ParticleTypes.DUST_PILLAR, new TerrainParticle.DustPillarProvider());
+        this.register(ParticleTypes.RAID_OMEN, SpellParticle.Provider::new);
+        this.register(ParticleTypes.TRIAL_OMEN, SpellParticle.Provider::new);
+        this.register(ParticleTypes.OMINOUS_SPAWNING, FlyStraightTowardsParticle.OminousSpawnProvider::new);
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleFactory) {
@@ -414,13 +420,9 @@ public class ParticleEngine implements PreparableReloadListener {
         }
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource.BufferSource buffer, LightTexture lightTexture, Camera activeRenderInfo, float partialTicks) {
+    public void render(LightTexture lightTexture, Camera camera, float partialTick) {
         lightTexture.turnOnLightLayer();
         RenderSystem.enableDepthTest();
-        PoseStack poseStack2 = RenderSystem.getModelViewStack();
-        poseStack2.pushPose();
-        poseStack2.mulPoseMatrix(poseStack.last().pose());
-        RenderSystem.applyModelViewMatrix();
 
         for (ParticleRenderType particleRenderType : RENDER_ORDER) {
             Iterable<Particle> iterable = this.particles.get(particleRenderType);
@@ -432,7 +434,7 @@ public class ParticleEngine implements PreparableReloadListener {
 
                 for (Particle particle : iterable) {
                     try {
-                        particle.render(bufferBuilder, activeRenderInfo, partialTicks);
+                        particle.render(bufferBuilder, camera, partialTick);
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Particle");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
@@ -446,8 +448,6 @@ public class ParticleEngine implements PreparableReloadListener {
             }
         }
 
-        poseStack2.popPose();
-        RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
         lightTexture.turnOffLightLayer();

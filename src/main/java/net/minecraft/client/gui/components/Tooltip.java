@@ -4,16 +4,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationSupplier;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -25,17 +19,10 @@ public class Tooltip implements NarrationSupplier {
     private List<FormattedCharSequence> cachedTooltip;
     @Nullable
     private final Component narration;
-    private int msDelay;
-    private long hoverOrFocusedStartTime;
-    private boolean wasHoveredOrFocused;
 
     private Tooltip(Component message, @Nullable Component narration) {
         this.message = message;
         this.narration = narration;
-    }
-
-    public void setDelay(int delay) {
-        this.msDelay = delay;
     }
 
     public static Tooltip create(Component message, @Nullable Component narration) {
@@ -68,30 +55,6 @@ public class Tooltip implements NarrationSupplier {
 
     public static List<FormattedCharSequence> splitTooltip(Minecraft minecraft, Component message) {
         return minecraft.font.split(message, 170);
-    }
-
-    public void refreshTooltipForNextRenderPass(boolean hovering, boolean focused, ScreenRectangle screenRectangle) {
-        boolean bl = hovering || focused && Minecraft.getInstance().getLastInputType().isKeyboard();
-        if (bl != this.wasHoveredOrFocused) {
-            if (bl) {
-                this.hoverOrFocusedStartTime = Util.getMillis();
-            }
-
-            this.wasHoveredOrFocused = bl;
-        }
-
-        if (bl && Util.getMillis() - this.hoverOrFocusedStartTime > this.msDelay) {
-            Screen screen = Minecraft.getInstance().screen;
-            if (screen != null) {
-                screen.setTooltipForNextRenderPass(this, this.createTooltipPositioner(hovering, focused, screenRectangle), focused);
-            }
-        }
-    }
-
-    protected ClientTooltipPositioner createTooltipPositioner(boolean hovering, boolean focused, ScreenRectangle screenRectangle) {
-        return !hovering && focused && Minecraft.getInstance().getLastInputType().isKeyboard()
-            ? new BelowOrAboveWidgetTooltipPositioner(screenRectangle)
-            : new MenuTooltipPositioner(screenRectangle);
     }
 }
 

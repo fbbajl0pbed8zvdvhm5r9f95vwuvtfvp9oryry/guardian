@@ -37,12 +37,12 @@ public class FrostedIceBlock extends IceBlock {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         this.tick(state, level, pos, random);
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if ((random.nextInt(3) == 0 || this.fewerNeigboursThan(level, pos, 4))
             && level.getMaxLocalRawBrightness(pos) > 11 - state.getValue(AGE) - state.getLightBlock(level, pos)
             && this.slightlyMelt(state, level, pos)) {
@@ -72,7 +72,7 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         if (block.defaultBlockState().is(this) && this.fewerNeigboursThan(level, pos, 2)) {
             this.melt(state, level, pos);
         }

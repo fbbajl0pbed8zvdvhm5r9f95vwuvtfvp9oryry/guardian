@@ -1,6 +1,6 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,12 +40,12 @@ public class MapCloningRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && i > 0;
     }
 
-    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < container.getContainerSize(); j++) {
-            ItemStack itemStack2 = container.getItem(j);
+        for (int j = 0; j < craftingContainer.getContainerSize(); j++) {
+            ItemStack itemStack2 = craftingContainer.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(Items.FILLED_MAP)) {
                     if (!itemStack.isEmpty()) {

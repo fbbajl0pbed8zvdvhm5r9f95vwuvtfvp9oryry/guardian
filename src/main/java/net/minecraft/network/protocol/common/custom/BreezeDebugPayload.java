@@ -3,36 +3,38 @@ package net.minecraft.network.protocol.common.custom;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
-import net.minecraft.resources.ResourceLocation;
 
 public record BreezeDebugPayload(BreezeDebugPayload.BreezeInfo breezeInfo) implements CustomPacketPayload {
-    public static final ResourceLocation ID = new ResourceLocation("debug/breeze");
+    public static final StreamCodec<FriendlyByteBuf, BreezeDebugPayload> STREAM_CODEC = CustomPacketPayload.codec(
+        BreezeDebugPayload::write, BreezeDebugPayload::new
+    );
+    public static final CustomPacketPayload.Type<BreezeDebugPayload> TYPE = CustomPacketPayload.createType("debug/breeze");
 
-    public BreezeDebugPayload(FriendlyByteBuf buffer) {
+    private BreezeDebugPayload(FriendlyByteBuf buffer) {
         this(new BreezeDebugPayload.BreezeInfo(buffer));
     }
 
-    @Override
-    public void write(FriendlyByteBuf buffer) {
+    private void write(FriendlyByteBuf buffer) {
         this.breezeInfo.write(buffer);
     }
 
     @Override
-    public ResourceLocation id() {
-        return ID;
+    public CustomPacketPayload.Type<BreezeDebugPayload> type() {
+        return TYPE;
     }
 
     public record BreezeInfo(UUID uuid, int id, Integer attackTarget, BlockPos jumpTarget) {
         public BreezeInfo(FriendlyByteBuf buffer) {
-            this(buffer.readUUID(), buffer.readInt(), buffer.readNullable(FriendlyByteBuf::readInt), buffer.readNullable(FriendlyByteBuf::readBlockPos));
+            this(buffer.readUUID(), buffer.readInt(), buffer.readNullable(FriendlyByteBuf::readInt), buffer.readNullable(BlockPos.STREAM_CODEC));
         }
 
         public void write(FriendlyByteBuf buffer) {
             buffer.writeUUID(this.uuid);
             buffer.writeInt(this.id);
             buffer.writeNullable(this.attackTarget, FriendlyByteBuf::writeInt);
-            buffer.writeNullable(this.jumpTarget, FriendlyByteBuf::writeBlockPos);
+            buffer.writeNullable(this.jumpTarget, BlockPos.STREAM_CODEC);
         }
 
         public String generateName() {

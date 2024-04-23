@@ -10,12 +10,12 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 
 public interface UpdateOneTwentyOneStructureSets {
-    static void bootstrap(BootstapContext<StructureSet> context) {
+    static void bootstrap(BootstrapContext<StructureSet> context) {
         HolderGetter<Structure> holderGetter = context.lookup(Registries.STRUCTURE);
         context.register(
             BuiltinStructureSets.TRIAL_CHAMBERS,
             new StructureSet(
-                holderGetter.getOrThrow(BuiltinStructures.TRIAL_CHAMBERS), new RandomSpreadStructurePlacement(32, 8, RandomSpreadType.LINEAR, 94251327)
+                holderGetter.getOrThrow(BuiltinStructures.TRIAL_CHAMBERS), new RandomSpreadStructurePlacement(34, 12, RandomSpreadType.LINEAR, 94251327)
             )
         );
     }

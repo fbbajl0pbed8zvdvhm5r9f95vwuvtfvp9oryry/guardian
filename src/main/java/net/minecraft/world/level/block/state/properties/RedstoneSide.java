@@ -9,7 +9,7 @@ public enum RedstoneSide implements StringRepresentable {
 
     private final String name;
 
-    RedstoneSide(String name) {
+    RedstoneSide(final String name) {
         this.name = name;
     }
 

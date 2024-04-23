@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.Behavior;
@@ -64,20 +65,22 @@ public class SonicBoom extends Behavior<Warden> {
                 .filter(owner::canTargetEntity)
                 .filter(livingEntity -> owner.closerThan(livingEntity, 15.0, 20.0))
                 .ifPresent(livingEntity -> {
-                    Vec3 vec3 = owner.position().add(0.0, 1.6F, 0.0);
+                    Vec3 vec3 = owner.position().add(owner.getAttachments().get(EntityAttachment.WARDEN_CHEST, 0, owner.getYRot()));
                     Vec3 vec32 = livingEntity.getEyePosition().subtract(vec3);
                     Vec3 vec33 = vec32.normalize();
+                    int i = Mth.floor(vec32.length()) + 7;
 
-                    for (int i = 1; i < Mth.floor(vec32.length()) + 7; i++) {
-                        Vec3 vec34 = vec3.add(vec33.scale(i));
+                    for (int j = 1; j < i; j++) {
+                        Vec3 vec34 = vec3.add(vec33.scale(j));
                         level.sendParticles(ParticleTypes.SONIC_BOOM, vec34.x, vec34.y, vec34.z, 1, 0.0, 0.0, 0.0, 0.0);
                     }
 
                     owner.playSound(SoundEvents.WARDEN_SONIC_BOOM, 3.0F, 1.0F);
-                    livingEntity.hurt(level.damageSources().sonicBoom(owner), 10.0F);
-                    double d = 0.5 * (1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                    double e = 2.5 * (1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                    livingEntity.push(vec33.x() * e, vec33.y() * d, vec33.z() * e);
+                    if (livingEntity.hurt(level.damageSources().sonicBoom(owner), 10.0F)) {
+                        double d = 0.5 * (1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+                        double e = 2.5 * (1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+                        livingEntity.push(vec33.x() * e, vec33.y() * d, vec33.z() * e);
+                    }
                 });
         }
     }

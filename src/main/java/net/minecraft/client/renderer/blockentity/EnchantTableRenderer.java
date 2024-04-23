@@ -13,10 +13,10 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity;
+import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 
 @Environment(EnvType.CLIENT)
-public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTableBlockEntity> {
+public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTableBlockEntity> {
     /**
      * The texture for the book above the enchantment table.
      */
@@ -28,7 +28,7 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
     }
 
     public void render(
-        EnchantmentTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
+        EnchantingTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.75F, 0.5F);

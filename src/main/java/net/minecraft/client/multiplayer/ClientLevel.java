@@ -38,7 +38,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
@@ -58,6 +57,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ColorResolver;
@@ -79,6 +80,7 @@ import net.minecraft.world.level.entity.TransientEntitySectionManager;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.Vec3;
@@ -103,8 +105,7 @@ public class ClientLevel extends Level {
     private final TickRateManager tickRateManager;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
-    private Scoreboard scoreboard = new Scoreboard();
-    private final Map<String, MapItemSavedData> mapData = Maps.newHashMap();
+    private final Map<MapId, MapItemSavedData> mapData = Maps.newHashMap();
     private static final long CLOUD_COLOR = 16777215L;
     private int skyFlashTime;
     private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), map -> {
@@ -517,8 +518,14 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public void createFireworks(double x, double y, double z, double motionX, double motionY, double motionZ, @Nullable CompoundTag compound) {
-        this.minecraft.particleEngine.add(new FireworkParticles.Starter(this, x, y, z, motionX, motionY, motionZ, this.minecraft.particleEngine, compound));
+    public void createFireworks(double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, List<FireworkExplosion> explosions) {
+        if (explosions.isEmpty()) {
+            for (int i = 0; i < this.random.nextInt(3) + 2; i++) {
+                this.addParticle(ParticleTypes.POOF, x, y, z, this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
+            }
+        } else {
+            this.minecraft.particleEngine.add(new FireworkParticles.Starter(this, x, y, z, xSpeed, ySpeed, zSpeed, this.minecraft.particleEngine, explosions));
+        }
     }
 
     @Override
@@ -534,10 +541,6 @@ public class ClientLevel extends Level {
     @Override
     public TickRateManager tickRateManager() {
         return this.tickRateManager;
-    }
-
-    public void setScoreboard(Scoreboard scoreboard) {
-        this.scoreboard = scoreboard;
     }
 
     @Override
@@ -559,26 +562,26 @@ public class ClientLevel extends Level {
 
     @Nullable
     @Override
-    public MapItemSavedData getMapData(String mapName) {
-        return this.mapData.get(mapName);
+    public MapItemSavedData getMapData(MapId mapId) {
+        return this.mapData.get(mapId);
     }
 
-    public void overrideMapData(String mapName, MapItemSavedData data) {
-        this.mapData.put(mapName, data);
-    }
-
-    @Override
-    public void setMapData(String mapName, MapItemSavedData data) {
+    public void overrideMapData(MapId mapId, MapItemSavedData mapData) {
+        this.mapData.put(mapId, mapData);
     }
 
     @Override
-    public int getFreeMapId() {
-        return 0;
+    public void setMapData(MapId mapId, MapItemSavedData mapData) {
+    }
+
+    @Override
+    public MapId getFreeMapId() {
+        return new MapId(0);
     }
 
     @Override
     public Scoreboard getScoreboard() {
-        return this.scoreboard;
+        return this.connection.scoreboard();
     }
 
     /**
@@ -826,14 +829,14 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public void gameEvent(GameEvent event, Vec3 position, GameEvent.Context context) {
+    public void gameEvent(Holder<GameEvent> gameEvent, Vec3 pos, GameEvent.Context context) {
     }
 
-    protected Map<String, MapItemSavedData> getAllMapData() {
+    protected Map<MapId, MapItemSavedData> getAllMapData() {
         return ImmutableMap.copyOf(this.mapData);
     }
 
-    protected void addMapData(Map<String, MapItemSavedData> map) {
+    protected void addMapData(Map<MapId, MapItemSavedData> map) {
         this.mapData.putAll(map);
     }
 
@@ -868,14 +871,17 @@ public class ClientLevel extends Level {
         return this.connection.enabledFeatures();
     }
 
+    @Override
+    public PotionBrewing potionBrewing() {
+        return this.connection.potionBrewing();
+    }
+
     @Environment(EnvType.CLIENT)
     public static class ClientLevelData implements WritableLevelData {
         private final boolean hardcore;
         private final GameRules gameRules;
         private final boolean isFlat;
-        private int xSpawn;
-        private int ySpawn;
-        private int zSpawn;
+        private BlockPos spawnPos;
         private float spawnAngle;
         private long gameTime;
         private long dayTime;
@@ -890,28 +896,9 @@ public class ClientLevel extends Level {
             this.gameRules = new GameRules();
         }
 
-        /**
-         * Returns the x spawn position
-         */
         @Override
-        public int getXSpawn() {
-            return this.xSpawn;
-        }
-
-        /**
-         * Return the Y axis spawning point of the player.
-         */
-        @Override
-        public int getYSpawn() {
-            return this.ySpawn;
-        }
-
-        /**
-         * Returns the z spawn position
-         */
-        @Override
-        public int getZSpawn() {
-            return this.zSpawn;
+        public BlockPos getSpawnPos() {
+            return this.spawnPos;
         }
 
         @Override
@@ -932,35 +919,6 @@ public class ClientLevel extends Level {
             return this.dayTime;
         }
 
-        /**
-         * Set the x spawn position to the passed in value
-         */
-        @Override
-        public void setXSpawn(int x) {
-            this.xSpawn = x;
-        }
-
-        /**
-         * Sets the y spawn position
-         */
-        @Override
-        public void setYSpawn(int y) {
-            this.ySpawn = y;
-        }
-
-        /**
-         * Set the z spawn position to the passed in value
-         */
-        @Override
-        public void setZSpawn(int z) {
-            this.zSpawn = z;
-        }
-
-        @Override
-        public void setSpawnAngle(float angle) {
-            this.spawnAngle = angle;
-        }
-
         public void setGameTime(long gameTime) {
             this.gameTime = gameTime;
         }
@@ -971,9 +929,7 @@ public class ClientLevel extends Level {
 
         @Override
         public void setSpawn(BlockPos spawnPoint, float angle) {
-            this.xSpawn = spawnPoint.getX();
-            this.ySpawn = spawnPoint.getY();
-            this.zSpawn = spawnPoint.getZ();
+            this.spawnPos = spawnPoint.immutable();
             this.spawnAngle = angle;
         }
 

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.pools.alias;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -29,7 +30,7 @@ public interface PoolAliasBinding {
 
     static Random random(String alias, SimpleWeightedRandomList<String> targets) {
         SimpleWeightedRandomList.Builder<ResourceKey<StructureTemplatePool>> builder = SimpleWeightedRandomList.builder();
-        targets.unwrap().forEach(wrapper -> builder.add(Pools.createKey(wrapper.getData()), wrapper.getWeight().asInt()));
+        targets.unwrap().forEach(wrapper -> builder.add(Pools.createKey(wrapper.data()), wrapper.getWeight().asInt()));
         return random(Pools.createKey(alias), builder.build());
     }
 
@@ -41,6 +42,6 @@ public interface PoolAliasBinding {
         return new RandomGroup(groups);
     }
 
-    Codec<? extends PoolAliasBinding> codec();
+    MapCodec<? extends PoolAliasBinding> codec();
 }
 

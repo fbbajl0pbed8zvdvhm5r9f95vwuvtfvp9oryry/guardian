@@ -3,6 +3,7 @@ package net.minecraft.world.entity.monster;
 import java.util.EnumSet;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -26,9 +27,9 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_SPELL_CASTING_ID, (byte)0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_SPELL_CASTING_ID, (byte)0);
     }
 
     /**
@@ -84,14 +85,22 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         super.tick();
         if (this.level().isClientSide && this.isCastingSpell()) {
             SpellcasterIllager.IllagerSpell illagerSpell = this.getCurrentSpell();
-            double d = illagerSpell.spellColor[0];
-            double e = illagerSpell.spellColor[1];
-            double f = illagerSpell.spellColor[2];
-            float g = this.yBodyRot * (float) (Math.PI / 180.0) + Mth.cos(this.tickCount * 0.6662F) * 0.25F;
-            float h = Mth.cos(g);
-            float i = Mth.sin(g);
-            this.level().addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() + h * 0.6, this.getY() + 1.8, this.getZ() + i * 0.6, d, e, f);
-            this.level().addParticle(ParticleTypes.ENTITY_EFFECT, this.getX() - h * 0.6, this.getY() + 1.8, this.getZ() - i * 0.6, d, e, f);
+            float f = (float)illagerSpell.spellColor[0];
+            float g = (float)illagerSpell.spellColor[1];
+            float h = (float)illagerSpell.spellColor[2];
+            float i = this.yBodyRot * (float) (Math.PI / 180.0) + Mth.cos(this.tickCount * 0.6662F) * 0.25F;
+            float j = Mth.cos(i);
+            float k = Mth.sin(i);
+            double d = 0.6 * this.getScale();
+            double e = 1.8 * this.getScale();
+            this.level()
+                .addParticle(
+                    ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() + j * d, this.getY() + e, this.getZ() + k * d, 0.0, 0.0, 0.0
+                );
+            this.level()
+                .addParticle(
+                    ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() - j * d, this.getY() + e, this.getZ() - k * d, 0.0, 0.0, 0.0
+                );
         }
     }
 
@@ -115,7 +124,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         final int id;
         final double[] spellColor;
 
-        IllagerSpell(int id, double red, double green, double blue) {
+        IllagerSpell(final int id, final double red, final double green, final double blue) {
             this.id = id;
             this.spellColor = new double[]{red, green, blue};
         }

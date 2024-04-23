@@ -1,26 +1,19 @@
 package net.minecraft.network.protocol.common;
 
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public class ClientboundDisconnectPacket implements Packet<ClientCommonPacketListener> {
-    private final Component reason;
+public record ClientboundDisconnectPacket(Component reason) implements Packet<ClientCommonPacketListener> {
+    public static final StreamCodec<ByteBuf, ClientboundDisconnectPacket> STREAM_CODEC = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC
+        .map(ClientboundDisconnectPacket::new, ClientboundDisconnectPacket::reason);
 
-    public ClientboundDisconnectPacket(Component reason) {
-        this.reason = reason;
-    }
-
-    public ClientboundDisconnectPacket(FriendlyByteBuf buffer) {
-        this.reason = buffer.readComponentTrusted();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeComponent(this.reason);
+    public PacketType<ClientboundDisconnectPacket> type() {
+        return CommonPacketTypes.CLIENTBOUND_DISCONNECT;
     }
 
     /**
@@ -28,10 +21,6 @@ public class ClientboundDisconnectPacket implements Packet<ClientCommonPacketLis
      */
     public void handle(ClientCommonPacketListener handler) {
         handler.handleDisconnect(this);
-    }
-
-    public Component getReason() {
-        return this.reason;
     }
 }
 

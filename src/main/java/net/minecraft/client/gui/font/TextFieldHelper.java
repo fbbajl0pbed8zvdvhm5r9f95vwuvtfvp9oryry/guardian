@@ -6,12 +6,12 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
+import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldHelper {
@@ -55,7 +55,7 @@ public class TextFieldHelper {
     }
 
     public boolean charTyped(char character) {
-        if (SharedConstants.isAllowedChatCharacter(character)) {
+        if (StringUtil.isAllowedChatCharacter(character)) {
             this.insertText(this.getMessageFn.get(), Character.toString(character));
         }
 

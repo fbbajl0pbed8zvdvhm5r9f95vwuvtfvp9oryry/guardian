@@ -116,7 +116,7 @@ public class QuickPlayLog {
         static final Codec<QuickPlayLog.Type> CODEC = StringRepresentable.fromEnum(QuickPlayLog.Type::values);
         private final String name;
 
-        Type(String name) {
+        Type(final String name) {
             this.name = name;
         }
 

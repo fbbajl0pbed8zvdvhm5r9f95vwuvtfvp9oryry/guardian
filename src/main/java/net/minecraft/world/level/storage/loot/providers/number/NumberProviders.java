@@ -2,11 +2,10 @@ package net.minecraft.world.level.storage.loot.providers.number;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import java.util.function.Function;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 
 /**
  * Registration for {@link LootNumberProviderType}.
@@ -18,12 +17,12 @@ public class NumberProviders {
     private static final Codec<NumberProvider> TYPED_CODEC = BuiltInRegistries.LOOT_NUMBER_PROVIDER_TYPE
         .byNameCodec()
         .dispatch(NumberProvider::getType, LootNumberProviderType::codec);
-    public static final Codec<NumberProvider> CODEC = ExtraCodecs.lazyInitializedCodec(
+    public static final Codec<NumberProvider> CODEC = Codec.lazyInitialized(
         () -> {
-            Codec<NumberProvider> codec = ExtraCodecs.withAlternative(TYPED_CODEC, UniformGenerator.CODEC);
+            Codec<NumberProvider> codec = Codec.withAlternative(TYPED_CODEC, UniformGenerator.CODEC.codec());
             return Codec.either(ConstantValue.INLINE_CODEC, codec)
                 .xmap(
-                    either -> either.map(Function.identity(), Function.identity()),
+                    Either::unwrap,
                     numberProvider -> numberProvider instanceof ConstantValue constantValue ? Either.left(constantValue) : Either.right(numberProvider)
                 );
         }
@@ -32,8 +31,9 @@ public class NumberProviders {
     public static final LootNumberProviderType UNIFORM = register("uniform", UniformGenerator.CODEC);
     public static final LootNumberProviderType BINOMIAL = register("binomial", BinomialDistributionGenerator.CODEC);
     public static final LootNumberProviderType SCORE = register("score", ScoreboardValue.CODEC);
+    public static final LootNumberProviderType STORAGE = register("storage", StorageValue.CODEC);
 
-    private static LootNumberProviderType register(String name, Codec<? extends NumberProvider> codec) {
+    private static LootNumberProviderType register(String name, MapCodec<? extends NumberProvider> codec) {
         return Registry.register(BuiltInRegistries.LOOT_NUMBER_PROVIDER_TYPE, new ResourceLocation(name), new LootNumberProviderType(codec));
     }
 }

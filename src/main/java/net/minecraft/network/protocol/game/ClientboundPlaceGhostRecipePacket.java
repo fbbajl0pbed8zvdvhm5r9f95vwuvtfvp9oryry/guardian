@@ -1,11 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 public class ClientboundPlaceGhostRecipePacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundPlaceGhostRecipePacket> STREAM_CODEC = Packet.codec(
+        ClientboundPlaceGhostRecipePacket::write, ClientboundPlaceGhostRecipePacket::new
+    );
     private final int containerId;
     private final ResourceLocation recipe;
 
@@ -14,7 +19,7 @@ public class ClientboundPlaceGhostRecipePacket implements Packet<ClientGamePacke
         this.recipe = recipe.id();
     }
 
-    public ClientboundPlaceGhostRecipePacket(FriendlyByteBuf buffer) {
+    private ClientboundPlaceGhostRecipePacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readByte();
         this.recipe = buffer.readResourceLocation();
     }
@@ -22,10 +27,14 @@ public class ClientboundPlaceGhostRecipePacket implements Packet<ClientGamePacke
     /**
      * Writes the raw packet data to the data stream.
      */
-    @Override
-    public void write(FriendlyByteBuf byteBuf) {
+    private void write(FriendlyByteBuf byteBuf) {
         byteBuf.writeByte(this.containerId);
         byteBuf.writeResourceLocation(this.recipe);
+    }
+
+    @Override
+    public PacketType<ClientboundPlaceGhostRecipePacket> type() {
+        return GamePacketTypes.CLIENTBOUND_PLACE_GHOST_RECIPE;
     }
 
     /**

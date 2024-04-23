@@ -66,7 +66,7 @@ public interface RegistryAccess extends HolderLookup.Provider {
 
     default RegistryAccess.Frozen freeze() {
         class FrozenAccess extends RegistryAccess.ImmutableRegistryAccess implements RegistryAccess.Frozen {
-            protected FrozenAccess(Stream<RegistryAccess.RegistryEntry<?>> registries) {
+            protected FrozenAccess(final Stream<RegistryAccess.RegistryEntry<?>> registries) {
                 super(registries);
             }
         }

@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -33,8 +34,8 @@ public class ShovelItem extends DiggerItem {
             .build()
     );
 
-    public ShovelItem(Tier tier, float attackDamageModifier, float attackSpeedModifier, Item.Properties properties) {
-        super(attackDamageModifier, attackSpeedModifier, tier, BlockTags.MINEABLE_WITH_SHOVEL, properties);
+    public ShovelItem(Tier tier, Item.Properties properties) {
+        super(tier, BlockTags.MINEABLE_WITH_SHOVEL, properties);
     }
 
     /**
@@ -69,7 +70,7 @@ public class ShovelItem extends DiggerItem {
                 level.setBlock(blockPos, blockState3, 11);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState3));
                 if (player != null) {
-                    context.getItemInHand().hurtAndBreak(1, player, contextEntity -> contextEntity.broadcastBreakEvent(context.getHand()));
+                    context.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
                 }
             }
 

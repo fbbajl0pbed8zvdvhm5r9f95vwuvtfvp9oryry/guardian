@@ -1,27 +1,25 @@
 package net.minecraft.network.protocol.login;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.network.ConnectionProtocol;
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketType;
 
-public class ClientboundGameProfilePacket implements Packet<ClientLoginPacketListener> {
-    private final GameProfile gameProfile;
+public record ClientboundGameProfilePacket(GameProfile gameProfile, @Deprecated(forRemoval = true) boolean strictErrorHandling)
+    implements Packet<ClientLoginPacketListener> {
+    public static final StreamCodec<ByteBuf, ClientboundGameProfilePacket> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.GAME_PROFILE,
+        ClientboundGameProfilePacket::gameProfile,
+        ByteBufCodecs.BOOL,
+        ClientboundGameProfilePacket::strictErrorHandling,
+        ClientboundGameProfilePacket::new
+    );
 
-    public ClientboundGameProfilePacket(GameProfile gameProfile) {
-        this.gameProfile = gameProfile;
-    }
-
-    public ClientboundGameProfilePacket(FriendlyByteBuf buffer) {
-        this.gameProfile = buffer.readGameProfile();
-    }
-
-    /**
-     * Writes the raw packet data to the data stream.
-     */
     @Override
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeGameProfile(this.gameProfile);
+    public PacketType<ClientboundGameProfilePacket> type() {
+        return LoginPacketTypes.CLIENTBOUND_GAME_PROFILE;
     }
 
     /**
@@ -31,13 +29,9 @@ public class ClientboundGameProfilePacket implements Packet<ClientLoginPacketLis
         handler.handleGameProfile(this);
     }
 
-    public GameProfile getGameProfile() {
-        return this.gameProfile;
-    }
-
     @Override
-    public ConnectionProtocol nextProtocol() {
-        return ConnectionProtocol.CONFIGURATION;
+    public boolean isTerminal() {
+        return true;
     }
 }
 

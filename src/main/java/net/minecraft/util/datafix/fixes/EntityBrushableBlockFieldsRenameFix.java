@@ -1,11 +1,9 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.DSL;
-import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
-import java.util.Optional;
 
 public class EntityBrushableBlockFieldsRenameFix extends NamedEntityFix {
     public EntityBrushableBlockFieldsRenameFix(Schema outputSchema) {
@@ -13,13 +11,7 @@ public class EntityBrushableBlockFieldsRenameFix extends NamedEntityFix {
     }
 
     public Dynamic<?> fixTag(Dynamic<?> tag) {
-        return this.renameField(this.renameField(tag, "loot_table", "LootTable"), "loot_table_seed", "LootTableSeed");
-    }
-
-    private Dynamic<?> renameField(Dynamic<?> tag, String oldName, String newName) {
-        Optional<? extends Dynamic<?>> optional = tag.get(oldName).result();
-        Optional<? extends Dynamic<?>> optional2 = optional.map(value -> tag.remove(oldName).set(newName, (Dynamic<?>)value));
-        return DataFixUtils.orElse(optional2, tag);
+        return tag.renameField("loot_table", "LootTable").renameField("loot_table_seed", "LootTableSeed");
     }
 
     @Override

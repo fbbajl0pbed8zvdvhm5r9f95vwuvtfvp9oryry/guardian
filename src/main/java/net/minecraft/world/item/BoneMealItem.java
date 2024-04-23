@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
@@ -42,7 +43,7 @@ public class BoneMealItem extends Item {
         if (growCrop(context.getItemInHand(), level, blockPos)) {
             if (!level.isClientSide) {
                 context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
-                level.levelEvent(1505, blockPos, 0);
+                level.levelEvent(1505, blockPos, 15);
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -52,7 +53,7 @@ public class BoneMealItem extends Item {
             if (bl && growWaterPlant(context.getItemInHand(), level, blockPos2, context.getClickedFace())) {
                 if (!level.isClientSide) {
                     context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
-                    level.levelEvent(1505, blockPos2, 0);
+                    level.levelEvent(1505, blockPos2, 15);
                 }
 
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -105,8 +106,7 @@ public class BoneMealItem extends Item {
                 if (holder.is(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
                     if (i == 0 && clickedSide != null && clickedSide.getAxis().isHorizontal()) {
                         blockState = BuiltInRegistries.BLOCK
-                            .getTag(BlockTags.WALL_CORALS)
-                            .flatMap(set -> set.getRandomElement(level.random))
+                            .getRandomElementOf(BlockTags.WALL_CORALS, level.random)
                             .map(holderx -> ((Block)holderx.value()).defaultBlockState())
                             .orElse(blockState);
                         if (blockState.hasProperty(BaseCoralWallFanBlock.FACING)) {
@@ -114,14 +114,13 @@ public class BoneMealItem extends Item {
                         }
                     } else if (randomSource.nextInt(4) == 0) {
                         blockState = BuiltInRegistries.BLOCK
-                            .getTag(BlockTags.UNDERWATER_BONEMEALS)
-                            .flatMap(set -> set.getRandomElement(level.random))
+                            .getRandomElementOf(BlockTags.UNDERWATER_BONEMEALS, level.random)
                             .map(holderx -> ((Block)holderx.value()).defaultBlockState())
                             .orElse(blockState);
                     }
                 }
 
-                if (blockState.is(BlockTags.WALL_CORALS, state -> state.hasProperty(BaseCoralWallFanBlock.FACING))) {
+                if (blockState.is(BlockTags.WALL_CORALS, blockStateBase -> blockStateBase.hasProperty(BaseCoralWallFanBlock.FACING))) {
                     for (int k = 0; !blockState.canSurvive(level, blockPos) && k < 4; k++) {
                         blockState = blockState.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(randomSource));
                     }
@@ -145,42 +144,18 @@ public class BoneMealItem extends Item {
     }
 
     public static void addGrowthParticles(LevelAccessor level, BlockPos pos, int data) {
-        if (data == 0) {
-            data = 15;
-        }
-
         BlockState blockState = level.getBlockState(pos);
-        if (!blockState.isAir()) {
-            double d = 0.5;
-            double e;
-            if (blockState.is(Blocks.WATER)) {
-                data *= 3;
-                e = 1.0;
-                d = 3.0;
-            } else if (blockState.isSolidRender(level, pos)) {
-                pos = pos.above();
-                data *= 3;
-                d = 3.0;
-                e = 1.0;
-            } else {
-                e = blockState.getShape(level, pos).max(Direction.Axis.Y);
+        if (blockState.getBlock() instanceof BonemealableBlock bonemealableBlock) {
+            BlockPos blockPos = bonemealableBlock.getParticlePos(pos);
+            switch (bonemealableBlock.getType()) {
+                case NEIGHBOR_SPREADER:
+                    ParticleUtils.spawnParticles(level, blockPos, data * 3, 3.0, 1.0, false, ParticleTypes.HAPPY_VILLAGER);
+                    break;
+                case GROWER:
+                    ParticleUtils.spawnParticleInBlock(level, blockPos, data, ParticleTypes.HAPPY_VILLAGER);
             }
-
-            level.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
-            RandomSource randomSource = level.getRandom();
-
-            for (int i = 0; i < data; i++) {
-                double h = randomSource.nextGaussian() * 0.02;
-                double j = randomSource.nextGaussian() * 0.02;
-                double k = randomSource.nextGaussian() * 0.02;
-                double l = 0.5 - d;
-                double m = pos.getX() + l + randomSource.nextDouble() * d * 2.0;
-                double n = pos.getY() + randomSource.nextDouble() * e;
-                double o = pos.getZ() + l + randomSource.nextDouble() * d * 2.0;
-                if (!level.getBlockState(BlockPos.containing(m, n, o).below()).isAir()) {
-                    level.addParticle(ParticleTypes.HAPPY_VILLAGER, m, n, o, h, j, k);
-                }
-            }
+        } else if (blockState.is(Blocks.WATER)) {
+            ParticleUtils.spawnParticles(level, pos, data * 3, 3.0, 1.0, false, ParticleTypes.HAPPY_VILLAGER);
         }
     }
 }

@@ -34,7 +34,7 @@ public class CoralBlock extends Block {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!this.scanForWater(level, pos)) {
             level.setBlock(pos, this.deadBlock.defaultBlockState(), 2);
         }
@@ -46,7 +46,7 @@ public class CoralBlock extends Block {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (!this.scanForWater(level, currentPos)) {
             level.scheduleTick(currentPos, this, 60 + level.getRandom().nextInt(40));
         }

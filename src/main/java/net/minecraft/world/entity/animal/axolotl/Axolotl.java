@@ -12,6 +12,7 @@ import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -33,15 +34,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LerpingModel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.Brain;
@@ -59,10 +57,11 @@ import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -107,10 +106,9 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
 
     public Axolotl(EntityType<? extends Axolotl> entityType, Level level) {
         super(entityType, level);
-        this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+        this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.moveControl = new Axolotl.AxolotlMoveControl(this);
         this.lookControl = new Axolotl.AxolotlLookControl(this, 20);
-        this.setMaxUpStep(1.0F);
     }
 
     @Override
@@ -124,11 +122,11 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, 0);
-        this.entityData.define(DATA_PLAYING_DEAD, false);
-        this.entityData.define(FROM_BUCKET, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VARIANT, 0);
+        builder.define(DATA_PLAYING_DEAD, false);
+        builder.define(FROM_BUCKET, false);
     }
 
     @Override
@@ -160,28 +158,30 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
     ) {
         boolean bl = false;
-        if (reason == MobSpawnType.BUCKET) {
-            return spawnData;
+        if (spawnType == MobSpawnType.BUCKET) {
+            return spawnGroupData;
         }
 
         RandomSource randomSource = level.getRandom();
-        if (spawnData instanceof Axolotl.AxolotlGroupData) {
-            if (((Axolotl.AxolotlGroupData)spawnData).getGroupSize() >= 2) {
+        if (spawnGroupData instanceof Axolotl.AxolotlGroupData) {
+            if (((Axolotl.AxolotlGroupData)spawnGroupData).getGroupSize() >= 2) {
                 bl = true;
             }
         } else {
-            spawnData = new Axolotl.AxolotlGroupData(Axolotl.Variant.getCommonSpawnVariant(randomSource), Axolotl.Variant.getCommonSpawnVariant(randomSource));
+            spawnGroupData = new Axolotl.AxolotlGroupData(
+                Axolotl.Variant.getCommonSpawnVariant(randomSource), Axolotl.Variant.getCommonSpawnVariant(randomSource)
+            );
         }
 
-        this.setVariant(((Axolotl.AxolotlGroupData)spawnData).getVariant(randomSource));
+        this.setVariant(((Axolotl.AxolotlGroupData)spawnGroupData).getVariant(randomSource));
         if (bl) {
             this.setAge(-24000);
         }
 
-        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     /**
@@ -240,11 +240,6 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
         return false;
     }
 
-    @Override
-    public MobType getMobType() {
-        return MobType.WATER;
-    }
-
     public void setPlayingDead(boolean playingDead) {
         this.entityData.set(DATA_PLAYING_DEAD, playingDead);
     }
@@ -287,7 +282,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
      */
     @Override
     public boolean isFood(ItemStack stack) {
-        return stack.is(ItemTags.AXOLOTL_TEMPT_ITEMS);
+        return stack.is(ItemTags.AXOLOTL_FOOD);
     }
 
     @Override
@@ -310,7 +305,11 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14.0).add(Attributes.MOVEMENT_SPEED, 1.0).add(Attributes.ATTACK_DAMAGE, 2.0);
+        return Mob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 14.0)
+            .add(Attributes.MOVEMENT_SPEED, 1.0)
+            .add(Attributes.ATTACK_DAMAGE, 2.0)
+            .add(Attributes.STEP_HEIGHT, 1.0);
     }
 
     @Override
@@ -349,11 +348,6 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
         return super.hurt(source, amount);
     }
 
-    @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.655F;
-    }
-
     /**
      * The speed it takes to move the entity's head rotation through the faceEntity method.
      */
@@ -375,13 +369,14 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     @Override
     public void saveToBucketTag(ItemStack stack) {
         Bucketable.saveDefaultDataToBucketTag(this, stack);
-        CompoundTag compoundTag = stack.getOrCreateTag();
-        compoundTag.putInt("Variant", this.getVariant().getId());
-        compoundTag.putInt("Age", this.getAge());
-        Brain<?> brain = this.getBrain();
-        if (brain.hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)) {
-            compoundTag.putLong("HuntingCooldown", brain.getTimeUntilExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN));
-        }
+        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, stack, compoundTag -> {
+            compoundTag.putInt("Variant", this.getVariant().getId());
+            compoundTag.putInt("Age", this.getAge());
+            Brain<?> brain = this.getBrain();
+            if (brain.hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)) {
+                compoundTag.putLong("HuntingCooldown", brain.getTimeUntilExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN));
+            }
+        });
     }
 
     @Override
@@ -518,6 +513,15 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
         return !this.fromBucket() && !this.hasCustomName();
     }
 
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
+    @Nullable
+    @Override
+    public LivingEntity getTarget() {
+        return this.getTargetFromBrain();
+    }
+
     public static boolean checkAxolotlSpawnRules(
         EntityType<? extends LivingEntity> axolotl, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
@@ -538,7 +542,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     }
 
     class AxolotlLookControl extends SmoothSwimmingLookControl {
-        public AxolotlLookControl(Axolotl axolotl, int maxYRotFromCenter) {
+        public AxolotlLookControl(final Axolotl axolotl, final int maxYRotFromCenter) {
             super(axolotl, maxYRotFromCenter);
         }
 
@@ -582,7 +586,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
         private final String name;
         private final boolean common;
 
-        Variant(int id, String name, boolean common) {
+        Variant(final int id, final String name, final boolean common) {
             this.id = id;
             this.name = name;
             this.common = common;
