@@ -81,7 +81,7 @@ dependencies {
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
-        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos-arm64")
