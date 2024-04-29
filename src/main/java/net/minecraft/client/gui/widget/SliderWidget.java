@@ -78,8 +78,8 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    public void method_25365(boolean focused) {
-        super.method_25365(focused);
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
         if (!focused) {
             this.sliderFocused = false;
         } else {

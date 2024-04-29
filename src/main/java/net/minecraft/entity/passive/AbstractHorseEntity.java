@@ -449,7 +449,8 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         return 400;
     }
 
-    public void method_6722(PlayerEntity player) {
+    @Override
+    public void openInventory(PlayerEntity player) {
         if (!this.method_48926().isClient && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTame()) {
             player.openHorseInventory(this, this.items);
         }
@@ -694,7 +695,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         }
 
         if (this.isTame() && player.shouldCancelInteraction()) {
-            this.method_6722(player);
+            this.openInventory(player);
             return ActionResult.success(this.method_48926().isClient);
         }
 

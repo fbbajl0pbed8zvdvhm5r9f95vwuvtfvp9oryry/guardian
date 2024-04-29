@@ -1228,16 +1228,17 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.persistent = true;
     }
 
-    public void method_5946(EquipmentSlot slot, float chance) {
+    @Override
+    public void setEquipmentDropChance(EquipmentSlot slot, float dropChance) {
         switch (slot.getType()) {
             case HAND:
-                this.handDropChances[slot.getEntitySlotId()] = chance;
+                this.handDropChances[slot.getEntitySlotId()] = dropChance;
                 break;
             case ARMOR:
-                this.armorDropChances[slot.getEntitySlotId()] = chance;
+                this.armorDropChances[slot.getEntitySlotId()] = dropChance;
                 break;
             case BODY:
-                this.bodyArmorDropChance = chance;
+                this.bodyArmorDropChance = dropChance;
         }
     }
 
@@ -1391,7 +1392,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
                 ItemStack itemStack = this.getEquippedStack(equipmentSlot);
                 if (!itemStack.isEmpty()) {
                     mobEntity.equipStack(equipmentSlot, itemStack.copyAndEmpty());
-                    mobEntity.method_5946(equipmentSlot, this.getDropChance(equipmentSlot));
+                    mobEntity.setEquipmentDropChance(equipmentSlot, this.getDropChance(equipmentSlot));
                 }
             }
         }

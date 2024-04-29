@@ -113,27 +113,26 @@ public class CrossbowItem extends RangedWeaponItem {
         return !chargedProjectilesComponent.isEmpty();
     }
 
-    protected void method_7763(
-        LivingEntity shooter, ProjectileEntity projectileEntity, int i, float f, float soundPitch, float g, @Nullable LivingEntity livingEntity
-    ) {
+    @Override
+    protected void shoot(LivingEntity shooter, ProjectileEntity projectile, int index, float speed, float divergence, float yaw, @Nullable LivingEntity target) {
         Vector3f vector3f;
-        if (livingEntity != null) {
-            double d = livingEntity.getX() - shooter.getX();
-            double e = livingEntity.getZ() - shooter.getZ();
-            double h = Math.sqrt(d * d + e * e);
-            double j = livingEntity.getBodyY(0.3333333333333333) - projectileEntity.getY() + h * 0.2F;
-            vector3f = calcVelocity(shooter, new Vec3d(d, j, e), g);
+        if (target != null) {
+            double d = target.getX() - shooter.getX();
+            double e = target.getZ() - shooter.getZ();
+            double f = Math.sqrt(d * d + e * e);
+            double g = target.getBodyY(0.3333333333333333) - projectile.getY() + f * 0.2F;
+            vector3f = calcVelocity(shooter, new Vec3d(d, g, e), yaw);
         } else {
             Vec3d vec3d = shooter.getOppositeRotationVector(1.0F);
-            Quaternionf quaternionf = new Quaternionf().setAngleAxis(g * (float) (Math.PI / 180.0), vec3d.x, vec3d.y, vec3d.z);
+            Quaternionf quaternionf = new Quaternionf().setAngleAxis(yaw * (float) (Math.PI / 180.0), vec3d.x, vec3d.y, vec3d.z);
             Vec3d vec3d2 = shooter.getRotationVec(1.0F);
             vector3f = vec3d2.toVector3f().rotate(quaternionf);
         }
 
-        projectileEntity.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), f, soundPitch);
-        float k = getSoundPitch(shooter.getRandom(), i);
+        projectile.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), speed, divergence);
+        float h = getSoundPitch(shooter.getRandom(), index);
         shooter.getWorld()
-            .playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.ITEM_CROSSBOW_SHOOT, shooter.getSoundCategory(), 1.0F, k);
+            .playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.ITEM_CROSSBOW_SHOOT, shooter.getSoundCategory(), 1.0F, h);
     }
 
     private static Vector3f calcVelocity(LivingEntity shooter, Vec3d direction, float yaw) {

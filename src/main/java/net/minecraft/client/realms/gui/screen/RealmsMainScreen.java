@@ -1168,7 +1168,7 @@ public class RealmsMainScreen extends RealmsScreen {
         @Override
         public void setFocused(boolean focused) {
             super.setFocused(focused);
-            this.button.method_25365(focused);
+            this.button.setFocused(focused);
         }
 
         @Override

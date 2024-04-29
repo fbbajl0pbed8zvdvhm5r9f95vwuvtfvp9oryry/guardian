@@ -346,7 +346,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (POSE.equals(data)) {
             switch (this.getPose()) {
                 case EMERGING:
@@ -363,7 +363,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
             }
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override

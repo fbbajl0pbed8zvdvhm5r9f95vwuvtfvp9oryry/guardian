@@ -84,7 +84,7 @@ public class BreezeEntity extends HostileEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (this.getWorld().isClient() && POSE.equals(data)) {
             this.stopAnimations();
             EntityPose entityPose = this.getPose();
@@ -100,7 +100,7 @@ public class BreezeEntity extends HostileEntity {
             }
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     private void stopAnimations() {

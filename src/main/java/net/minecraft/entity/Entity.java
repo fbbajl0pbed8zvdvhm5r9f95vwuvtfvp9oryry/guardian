@@ -4223,16 +4223,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Comma
         return this.isCustomNameVisible();
     }
 
-    public void method_48850(List<DataTracker.SerializedEntry<?>> dataEntries) {
+    @Override
+    public void onDataTrackerUpdate(List<DataTracker.SerializedEntry<?>> entries) {
     }
 
-    /**
-     * Called on the client when the tracked data is set.
-     * 
-     * <p>This can be overridden to refresh other fields when the tracked data
-     * is set or changed.
-     */
-    public void method_5674(TrackedData<?> data) {
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (POSE.equals(data)) {
             this.calculateDimensions();
         }

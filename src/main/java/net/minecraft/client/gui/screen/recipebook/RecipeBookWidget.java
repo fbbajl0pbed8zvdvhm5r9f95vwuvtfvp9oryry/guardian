@@ -323,11 +323,11 @@ public class RecipeBookWidget implements RecipeGridAligner<Ingredient>, Drawable
                 return true;
             } else {
                 if (this.searchField.mouseClicked(mouseX, mouseY, button)) {
-                    this.searchField.method_25365(true);
+                    this.searchField.setFocused(true);
                     return true;
                 }
 
-                this.searchField.method_25365(false);
+                this.searchField.setFocused(false);
                 if (this.toggleCraftableButton.mouseClicked(mouseX, mouseY, button)) {
                     boolean bl = this.toggleFilteringCraftable();
                     this.toggleCraftableButton.setToggled(bl);
@@ -392,7 +392,7 @@ public class RecipeBookWidget implements RecipeGridAligner<Ingredient>, Drawable
             return true;
         } else if (this.client.options.chatKey.matchesKey(keyCode, scanCode) && !this.searchField.isFocused()) {
             this.searching = true;
-            this.searchField.method_25365(true);
+            this.searchField.setFocused(true);
             return true;
         } else {
             return false;

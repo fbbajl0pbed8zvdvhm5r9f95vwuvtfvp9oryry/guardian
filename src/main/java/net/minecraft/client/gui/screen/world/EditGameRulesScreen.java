@@ -127,8 +127,8 @@ public class EditGameRulesScreen extends Screen {
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
             this.drawName(context, y, x);
-            this.toggleButton.method_46421(x + entryWidth - 45);
-            this.toggleButton.method_46419(y);
+            this.toggleButton.setX(x + entryWidth - 45);
+            this.toggleButton.setY(y);
             this.toggleButton.render(context, mouseX, mouseY, tickDelta);
         }
     }
@@ -160,8 +160,8 @@ public class EditGameRulesScreen extends Screen {
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
             this.drawName(context, y, x);
-            this.valueWidget.method_46421(x + entryWidth - 45);
-            this.valueWidget.method_46419(y);
+            this.valueWidget.setX(x + entryWidth - 45);
+            this.valueWidget.setY(y);
             this.valueWidget.render(context, mouseX, mouseY, tickDelta);
         }
     }

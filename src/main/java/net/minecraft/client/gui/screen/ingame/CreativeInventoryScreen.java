@@ -580,7 +580,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
         if (selectedTab.getType() == ItemGroup.Type.SEARCH) {
             this.searchBox.setVisible(true);
             this.searchBox.setFocusUnlocked(false);
-            this.searchBox.method_25365(true);
+            this.searchBox.setFocused(true);
             if (itemGroup != group) {
                 this.searchBox.setText("");
             }
@@ -589,7 +589,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
         } else {
             this.searchBox.setVisible(false);
             this.searchBox.setFocusUnlocked(true);
-            this.searchBox.method_25365(false);
+            this.searchBox.setFocused(false);
             this.searchBox.setText("");
         }
 

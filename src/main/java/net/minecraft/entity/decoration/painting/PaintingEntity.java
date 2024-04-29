@@ -55,7 +55,7 @@ public class PaintingEntity extends AbstractDecorationEntity implements VariantH
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (VARIANT.equals(data)) {
             this.updateAttachmentPosition();
         }

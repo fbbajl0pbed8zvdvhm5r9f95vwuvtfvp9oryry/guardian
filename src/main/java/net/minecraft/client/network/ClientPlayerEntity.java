@@ -530,8 +530,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
-        super.method_5674(data);
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (LIVING_FLAGS.equals(data)) {
             boolean bl = (this.dataTracker.get(LIVING_FLAGS) & 1) > 0;
             Hand hand = (this.dataTracker.get(LIVING_FLAGS) & 2) > 0 ? Hand.OFF_HAND : Hand.MAIN_HAND;

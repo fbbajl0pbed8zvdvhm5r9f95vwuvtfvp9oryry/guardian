@@ -111,7 +111,7 @@ public class FishingBobberEntity extends ProjectileEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (HOOK_ENTITY_ID.equals(data)) {
             int i = this.getDataTracker().get(HOOK_ENTITY_ID);
             this.hookedEntity = i > 0 ? this.getWorld().getEntityById(i - 1) : null;
@@ -124,7 +124,7 @@ public class FishingBobberEntity extends ProjectileEntity {
             }
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override

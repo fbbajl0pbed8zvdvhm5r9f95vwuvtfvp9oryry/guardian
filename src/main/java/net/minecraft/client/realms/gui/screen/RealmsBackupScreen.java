@@ -319,15 +319,15 @@ public class RealmsBackupScreen extends RealmsScreen {
             int n = y + entryHeight / 2 - 10;
             if (this.field_49451 != null) {
                 m += this.field_49451.getWidth() + 8;
-                this.field_49451.method_46421(x + entryWidth - m);
-                this.field_49451.method_46419(n);
+                this.field_49451.setX(x + entryWidth - m);
+                this.field_49451.setY(n);
                 this.field_49451.render(context, mouseX, mouseY, tickDelta);
             }
 
             if (this.field_49452 != null) {
                 m += this.field_49452.getWidth() + 8;
-                this.field_49452.method_46421(x + entryWidth - m);
-                this.field_49452.method_46419(n);
+                this.field_49452.setX(x + entryWidth - m);
+                this.field_49452.setY(n);
                 this.field_49452.render(context, mouseX, mouseY, tickDelta);
             }
         }

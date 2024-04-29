@@ -694,7 +694,7 @@ public class Raid {
     public void setWaveCaptain(int wave, RaiderEntity entity) {
         this.waveToCaptain.put(wave, entity);
         entity.equipStack(EquipmentSlot.HEAD, getOminousBanner(entity.getRegistryManager().getWrapperOrThrow(RegistryKeys.BANNER_PATTERN)));
-        entity.method_5946(EquipmentSlot.HEAD, 2.0F);
+        entity.setEquipmentDropChance(EquipmentSlot.HEAD, 2.0F);
     }
 
     public void removeLeader(int wave) {

@@ -3220,8 +3220,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
-        super.method_5674(data);
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (SLEEPING_POSITION.equals(data)) {
             if (this.getWorld().isClient) {
                 this.getSleepingPosition().ifPresent(this::setPositionInBed);

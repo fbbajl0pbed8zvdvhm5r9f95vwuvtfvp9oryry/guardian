@@ -77,8 +77,9 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Spawner {
         return true;
     }
 
-    public void method_46408(EntityType<?> entityType, Random random) {
-        this.logic.setEntityId(entityType, this.world, random, this.pos);
+    @Override
+    public void setEntityType(EntityType<?> type, Random random) {
+        this.logic.setEntityId(type, this.world, random, this.pos);
         this.markDirty();
     }
 

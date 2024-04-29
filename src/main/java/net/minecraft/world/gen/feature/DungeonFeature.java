@@ -122,7 +122,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
 
             this.setBlockStateIf(structureWorldAccess, blockPos, Blocks.SPAWNER.getDefaultState(), predicate);
             if (structureWorldAccess.getBlockEntity(blockPos) instanceof MobSpawnerBlockEntity mobSpawnerBlockEntity) {
-                mobSpawnerBlockEntity.method_46408(this.getMobSpawnerEntity(random), random);
+                mobSpawnerBlockEntity.setEntityType(this.getMobSpawnerEntity(random), random);
             } else {
                 LOGGER.error("Failed to fetch mob spawner entity at ({}, {}, {})", blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }

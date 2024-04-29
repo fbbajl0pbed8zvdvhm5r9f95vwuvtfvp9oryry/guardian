@@ -176,8 +176,8 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
-        super.method_5674(data);
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (BABY.equals(data)) {
             this.calculateDimensions();
         }

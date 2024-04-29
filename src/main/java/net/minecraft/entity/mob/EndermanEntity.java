@@ -177,12 +177,12 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (ANGRY.equals(data) && this.isProvoked() && this.getWorld().isClient) {
             this.playAngrySound();
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override

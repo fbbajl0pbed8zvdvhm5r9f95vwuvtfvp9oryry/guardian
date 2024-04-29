@@ -398,7 +398,7 @@ public class MineshaftGenerator {
                             this.hasSpawner = true;
                             world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), Block.NOTIFY_LISTENERS);
                             if (world.getBlockEntity(blockPos) instanceof MobSpawnerBlockEntity mobSpawnerBlockEntity) {
-                                mobSpawnerBlockEntity.method_46408(EntityType.CAVE_SPIDER, random);
+                                mobSpawnerBlockEntity.setEntityType(EntityType.CAVE_SPIDER, random);
                             }
                         }
                     }

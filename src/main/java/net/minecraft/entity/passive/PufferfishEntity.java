@@ -61,12 +61,12 @@ public class PufferfishEntity extends FishEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (PUFF_STATE.equals(data)) {
             this.calculateDimensions();
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override

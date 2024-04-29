@@ -105,8 +105,8 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
-        super.method_5674(data);
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (HEIGHT.equals(data) || WIDTH.equals(data)) {
             this.setBoundingBox(this.calculateBoundingBox());
         }

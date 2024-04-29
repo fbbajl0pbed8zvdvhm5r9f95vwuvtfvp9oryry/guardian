@@ -148,8 +148,8 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
-        super.method_5674(data);
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (BEAM_TARGET_ID.equals(data)) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;

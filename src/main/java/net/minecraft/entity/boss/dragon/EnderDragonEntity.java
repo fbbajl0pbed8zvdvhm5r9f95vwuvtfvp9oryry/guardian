@@ -898,12 +898,12 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (PHASE_TYPE.equals(data) && this.getWorld().isClient) {
             this.phaseManager.setPhase(PhaseType.getFromId(this.getDataTracker().get(PHASE_TYPE)));
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     public PhaseManager getPhaseManager() {
