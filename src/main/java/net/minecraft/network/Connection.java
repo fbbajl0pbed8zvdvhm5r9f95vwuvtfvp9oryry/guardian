@@ -273,32 +273,32 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    public void initiateServerboundStatusConnection(String hostName, int port, ClientStatusPacketListener disconnectListener) {
-        this.initiateServerboundConnection(hostName, port, StatusProtocols.SERVERBOUND, StatusProtocols.CLIENTBOUND, disconnectListener, ClientIntent.STATUS);
+    public void initiateServerboundStatusConnection(String hostName, int port, ClientStatusPacketListener packetListener) {
+        this.initiateServerboundConnection(hostName, port, StatusProtocols.SERVERBOUND, StatusProtocols.CLIENTBOUND, packetListener, ClientIntent.STATUS);
     }
 
-    public void initiateServerboundPlayConnection(String hostName, int port, ClientLoginPacketListener disconnectListener) {
-        this.initiateServerboundConnection(hostName, port, LoginProtocols.SERVERBOUND, LoginProtocols.CLIENTBOUND, disconnectListener, ClientIntent.LOGIN);
+    public void initiateServerboundPlayConnection(String hostName, int port, ClientLoginPacketListener packetListener) {
+        this.initiateServerboundConnection(hostName, port, LoginProtocols.SERVERBOUND, LoginProtocols.CLIENTBOUND, packetListener, ClientIntent.LOGIN);
     }
 
     public <S extends ServerboundPacketListener, C extends ClientboundPacketListener> void initiateServerboundPlayConnection(
-        String hostName, int port, ProtocolInfo<S> serverboundProtocol, ProtocolInfo<C> clientbountProtocol, C disconnectListener, boolean isTransfer
+        String hostName, int port, ProtocolInfo<S> serverboundProtocol, ProtocolInfo<C> clientbountProtocol, C packetListener, boolean isTransfer
     ) {
         this.initiateServerboundConnection(
-            hostName, port, serverboundProtocol, clientbountProtocol, disconnectListener, isTransfer ? ClientIntent.TRANSFER : ClientIntent.LOGIN
+            hostName, port, serverboundProtocol, clientbountProtocol, packetListener, isTransfer ? ClientIntent.TRANSFER : ClientIntent.LOGIN
         );
     }
 
     private <S extends ServerboundPacketListener, C extends ClientboundPacketListener> void initiateServerboundConnection(
-        String hostName, int port, ProtocolInfo<S> serverboundProtocol, ProtocolInfo<C> clientboundProtocol, C disconnectListener, ClientIntent intention
+        String hostName, int port, ProtocolInfo<S> serverboundProtocol, ProtocolInfo<C> clientboundProtocol, C packetListener, ClientIntent intention
     ) {
         if (serverboundProtocol.id() != clientboundProtocol.id()) {
             throw new IllegalStateException("Mismatched initial protocols");
         }
 
-        this.disconnectListener = disconnectListener;
+        this.disconnectListener = packetListener;
         this.runOnceConnected(connection -> {
-            this.setupInboundProtocol(clientboundProtocol, disconnectListener);
+            this.setupInboundProtocol(clientboundProtocol, packetListener);
             connection.sendPacket(new ClientIntentionPacket(SharedConstants.getCurrentVersion().getProtocolVersion(), hostName, port, intention), null, true);
             this.setupOutboundProtocol(serverboundProtocol);
         });

@@ -36,7 +36,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         super.loadAdditional(tag, registries);
         this.lockKey = LockCode.fromTag(tag);
         if (tag.contains("CustomName", 8)) {
-            this.name = Component.Serializer.fromJson(tag.getString("CustomName"), registries);
+            this.name = parseCustomNameSafe(tag.getString("CustomName"), registries);
         }
     }
 

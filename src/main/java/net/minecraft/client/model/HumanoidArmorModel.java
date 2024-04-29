@@ -16,17 +16,17 @@ public class HumanoidArmorModel<T extends LivingEntity> extends HumanoidModel<T>
         super(root);
     }
 
-    public static MeshDefinition createBodyLayer(CubeDeformation cubDeformation) {
-        MeshDefinition meshDefinition = HumanoidModel.createMesh(cubDeformation, 0.0F);
+    public static MeshDefinition createBodyLayer(CubeDeformation cubeDeformation) {
+        MeshDefinition meshDefinition = HumanoidModel.createMesh(cubeDeformation, 0.0F);
         PartDefinition partDefinition = meshDefinition.getRoot();
         partDefinition.addOrReplaceChild(
             "right_leg",
-            CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubDeformation.extend(-0.1F)),
+            CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation.extend(-0.1F)),
             PartPose.offset(-1.9F, 12.0F, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "left_leg",
-            CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubDeformation.extend(-0.1F)),
+            CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation.extend(-0.1F)),
             PartPose.offset(1.9F, 12.0F, 0.0F)
         );
         return meshDefinition;

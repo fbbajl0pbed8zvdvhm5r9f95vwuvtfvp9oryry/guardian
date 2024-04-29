@@ -248,10 +248,16 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return f * f + g * g;
     }
 
+    /**
+     * Checks if a chunk is within a player's view distance.
+     */
     boolean isChunkTracked(ServerPlayer player, int x, int z) {
         return player.getChunkTrackingView().contains(x, z) && !player.connection.chunkSender.isPending(ChunkPos.asLong(x, z));
     }
 
+    /**
+     * Checks if a chunk is on the edge of the player's view distance.
+     */
     private boolean isChunkOnTrackedBorder(ServerPlayer player, int x, int z) {
         if (!this.isChunkTracked(player, x, z)) {
             return false;

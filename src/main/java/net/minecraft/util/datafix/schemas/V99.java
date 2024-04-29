@@ -17,41 +17,41 @@ import org.slf4j.Logger;
 
 public class V99 extends Schema {
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final Map<String, String> ITEM_TO_BLOCKENTITY = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("minecraft:furnace", "Furnace");
-        hashMap.put("minecraft:lit_furnace", "Furnace");
-        hashMap.put("minecraft:chest", "Chest");
-        hashMap.put("minecraft:trapped_chest", "Chest");
-        hashMap.put("minecraft:ender_chest", "EnderChest");
-        hashMap.put("minecraft:jukebox", "RecordPlayer");
-        hashMap.put("minecraft:dispenser", "Trap");
-        hashMap.put("minecraft:dropper", "Dropper");
-        hashMap.put("minecraft:sign", "Sign");
-        hashMap.put("minecraft:mob_spawner", "MobSpawner");
-        hashMap.put("minecraft:noteblock", "Music");
-        hashMap.put("minecraft:brewing_stand", "Cauldron");
-        hashMap.put("minecraft:enhanting_table", "EnchantTable");
-        hashMap.put("minecraft:command_block", "CommandBlock");
-        hashMap.put("minecraft:beacon", "Beacon");
-        hashMap.put("minecraft:skull", "Skull");
-        hashMap.put("minecraft:daylight_detector", "DLDetector");
-        hashMap.put("minecraft:hopper", "Hopper");
-        hashMap.put("minecraft:banner", "Banner");
-        hashMap.put("minecraft:flower_pot", "FlowerPot");
-        hashMap.put("minecraft:repeating_command_block", "CommandBlock");
-        hashMap.put("minecraft:chain_command_block", "CommandBlock");
-        hashMap.put("minecraft:standing_sign", "Sign");
-        hashMap.put("minecraft:wall_sign", "Sign");
-        hashMap.put("minecraft:piston_head", "Piston");
-        hashMap.put("minecraft:daylight_detector_inverted", "DLDetector");
-        hashMap.put("minecraft:unpowered_comparator", "Comparator");
-        hashMap.put("minecraft:powered_comparator", "Comparator");
-        hashMap.put("minecraft:wall_banner", "Banner");
-        hashMap.put("minecraft:standing_banner", "Banner");
-        hashMap.put("minecraft:structure_block", "Structure");
-        hashMap.put("minecraft:end_portal", "Airportal");
-        hashMap.put("minecraft:end_gateway", "EndGateway");
-        hashMap.put("minecraft:shield", "Banner");
+    static final Map<String, String> ITEM_TO_BLOCKENTITY = DataFixUtils.make(Maps.newHashMap(), map -> {
+        map.put("minecraft:furnace", "Furnace");
+        map.put("minecraft:lit_furnace", "Furnace");
+        map.put("minecraft:chest", "Chest");
+        map.put("minecraft:trapped_chest", "Chest");
+        map.put("minecraft:ender_chest", "EnderChest");
+        map.put("minecraft:jukebox", "RecordPlayer");
+        map.put("minecraft:dispenser", "Trap");
+        map.put("minecraft:dropper", "Dropper");
+        map.put("minecraft:sign", "Sign");
+        map.put("minecraft:mob_spawner", "MobSpawner");
+        map.put("minecraft:noteblock", "Music");
+        map.put("minecraft:brewing_stand", "Cauldron");
+        map.put("minecraft:enhanting_table", "EnchantTable");
+        map.put("minecraft:command_block", "CommandBlock");
+        map.put("minecraft:beacon", "Beacon");
+        map.put("minecraft:skull", "Skull");
+        map.put("minecraft:daylight_detector", "DLDetector");
+        map.put("minecraft:hopper", "Hopper");
+        map.put("minecraft:banner", "Banner");
+        map.put("minecraft:flower_pot", "FlowerPot");
+        map.put("minecraft:repeating_command_block", "CommandBlock");
+        map.put("minecraft:chain_command_block", "CommandBlock");
+        map.put("minecraft:standing_sign", "Sign");
+        map.put("minecraft:wall_sign", "Sign");
+        map.put("minecraft:piston_head", "Piston");
+        map.put("minecraft:daylight_detector_inverted", "DLDetector");
+        map.put("minecraft:unpowered_comparator", "Comparator");
+        map.put("minecraft:powered_comparator", "Comparator");
+        map.put("minecraft:wall_banner", "Banner");
+        map.put("minecraft:standing_banner", "Banner");
+        map.put("minecraft:structure_block", "Structure");
+        map.put("minecraft:end_portal", "Airportal");
+        map.put("minecraft:end_gateway", "EndGateway");
+        map.put("minecraft:shield", "Banner");
     });
     public static final Map<String, String> ITEM_TO_ENTITY = Map.of("minecraft:armor_stand", "ArmorStand", "minecraft:painting", "Painting");
     protected static final HookFunction ADD_NAMES = new HookFunction() {
@@ -226,7 +226,7 @@ public class V99 extends Schema {
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
         schema.registerType(false, References.LEVEL, DSL::remainder);
         schema.registerType(
             false,
@@ -251,11 +251,11 @@ public class V99 extends Schema {
         schema.registerType(
             true,
             References.BLOCK_ENTITY,
-            () -> DSL.optionalFields("components", References.DATA_COMPONENTS.in(schema), DSL.taggedChoiceLazy("id", DSL.string(), map2))
+            () -> DSL.optionalFields("components", References.DATA_COMPONENTS.in(schema), DSL.taggedChoiceLazy("id", DSL.string(), blockEntityTypes))
         );
         schema.registerType(true, References.ENTITY_TREE, () -> DSL.optionalFields("Riding", References.ENTITY_TREE.in(schema), References.ENTITY.in(schema)));
         schema.registerType(false, References.ENTITY_NAME, () -> DSL.constType(NamespacedSchema.namespacedString()));
-        schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.string(), map));
+        schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", DSL.string(), entityTypes));
         schema.registerType(
             true,
             References.ITEM_STACK,

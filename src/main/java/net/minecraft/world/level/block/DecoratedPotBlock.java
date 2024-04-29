@@ -205,14 +205,14 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tootipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tootipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
         PotDecorations potDecorations = stack.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY);
         if (!potDecorations.equals(PotDecorations.EMPTY)) {
-            tootipComponents.add(CommonComponents.EMPTY);
+            tooltipComponents.add(CommonComponents.EMPTY);
             Stream.of(potDecorations.front(), potDecorations.left(), potDecorations.right(), potDecorations.back())
                 .forEach(
-                    optional -> tootipComponents.add(new ItemStack(optional.orElse(Items.BRICK), 1).getHoverName().plainCopy().withStyle(ChatFormatting.GRAY))
+                    optional -> tooltipComponents.add(new ItemStack(optional.orElse(Items.BRICK), 1).getHoverName().plainCopy().withStyle(ChatFormatting.GRAY))
                 );
         }
     }

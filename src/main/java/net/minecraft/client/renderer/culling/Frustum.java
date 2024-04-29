@@ -17,8 +17,8 @@ public class Frustum {
     private double camY;
     private double camZ;
 
-    public Frustum(Matrix4f projection, Matrix4f frustum) {
-        this.calculateFrustum(projection, frustum);
+    public Frustum(Matrix4f frustum, Matrix4f projection) {
+        this.calculateFrustum(frustum, projection);
     }
 
     public Frustum(Frustum other) {
@@ -63,8 +63,8 @@ public class Frustum {
         this.camZ = camZ;
     }
 
-    private void calculateFrustum(Matrix4f projection, Matrix4f frustum) {
-        frustum.mul(projection, this.matrix);
+    private void calculateFrustum(Matrix4f frustum, Matrix4f projection) {
+        projection.mul(frustum, this.matrix);
         this.intersection.set(this.matrix);
         this.viewVector = this.matrix.transformTranspose(new Vector4f(0.0F, 0.0F, 1.0F, 0.0F));
     }

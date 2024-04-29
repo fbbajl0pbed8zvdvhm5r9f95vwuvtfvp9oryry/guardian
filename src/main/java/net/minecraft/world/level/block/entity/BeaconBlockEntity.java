@@ -322,7 +322,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         this.primaryPower = loadEffect(tag, "primary_effect");
         this.secondaryPower = loadEffect(tag, "secondary_effect");
         if (tag.contains("CustomName", 8)) {
-            this.name = Component.Serializer.fromJson(tag.getString("CustomName"), registries);
+            this.name = parseCustomNameSafe(tag.getString("CustomName"), registries);
         }
 
         this.lockKey = LockCode.fromTag(tag);

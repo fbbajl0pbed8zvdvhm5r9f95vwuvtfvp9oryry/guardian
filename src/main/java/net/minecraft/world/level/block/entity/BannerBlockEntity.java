@@ -72,7 +72,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("CustomName", 8)) {
-            this.name = Component.Serializer.fromJson(tag.getString("CustomName"), registries);
+            this.name = parseCustomNameSafe(tag.getString("CustomName"), registries);
         }
 
         if (tag.contains("patterns")) {

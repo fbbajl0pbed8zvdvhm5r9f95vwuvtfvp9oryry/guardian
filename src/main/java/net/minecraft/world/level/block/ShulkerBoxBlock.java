@@ -192,10 +192,10 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tootipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tootipComponents, tooltipFlag);
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
         if (stack.has(DataComponents.CONTAINER_LOOT)) {
-            tootipComponents.add(UNKNOWN_CONTENTS);
+            tooltipComponents.add(UNKNOWN_CONTENTS);
         }
 
         int i = 0;
@@ -205,12 +205,12 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
             j++;
             if (i <= 4) {
                 i++;
-                tootipComponents.add(Component.translatable("container.shulkerBox.itemCount", itemStack.getHoverName(), itemStack.getCount()));
+                tooltipComponents.add(Component.translatable("container.shulkerBox.itemCount", itemStack.getHoverName(), itemStack.getCount()));
             }
         }
 
         if (j - i > 0) {
-            tootipComponents.add(Component.translatable("container.shulkerBox.more", j - i).withStyle(ChatFormatting.ITALIC));
+            tooltipComponents.add(Component.translatable("container.shulkerBox.more", j - i).withStyle(ChatFormatting.ITALIC));
         }
     }
 

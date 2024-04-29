@@ -16,6 +16,7 @@ import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceLocation;
@@ -69,7 +70,7 @@ public abstract class BlockEntity {
         BlockEntity.ComponentHelper.COMPONENTS_CODEC
             .parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
             .resultOrPartial(string -> LOGGER.warn("Failed to load components: {}", string))
-            .ifPresent(dataComponentMap -> this.components = dataComponentMap);
+            .ifPresent(components -> this.components = components);
     }
 
     public final void loadCustomOnly(CompoundTag tag, HolderLookup.Provider registries) {
@@ -292,6 +293,16 @@ public abstract class BlockEntity {
 
     public void setComponents(DataComponentMap components) {
         this.components = components;
+    }
+
+    @Nullable
+    public static Component parseCustomNameSafe(String customName, HolderLookup.Provider registries) {
+        try {
+            return Component.Serializer.fromJson(customName, registries);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to parse custom name from string '{}', discarding", customName, exception);
+            return null;
+        }
     }
 
     static class ComponentHelper {

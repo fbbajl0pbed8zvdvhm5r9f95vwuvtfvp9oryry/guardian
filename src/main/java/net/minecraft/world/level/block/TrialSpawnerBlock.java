@@ -73,9 +73,9 @@ public class TrialSpawnerBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tootipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tootipComponents, tooltipFlag);
-        Spawner.appendHoverText(stack, tootipComponents, "spawn_data");
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+        Spawner.appendHoverText(stack, tooltipComponents, "spawn_data");
     }
 }
 

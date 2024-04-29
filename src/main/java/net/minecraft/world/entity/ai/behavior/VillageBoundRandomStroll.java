@@ -19,7 +19,7 @@ public class VillageBoundRandomStroll {
         return create(speedModifier, 10, 7);
     }
 
-    public static OneShot<PathfinderMob> create(float speedModifier, int maxHorizontalDist, int maxVericalDist) {
+    public static OneShot<PathfinderMob> create(float speedModifier, int maxHorizontalDist, int maxVerticalDist) {
         return BehaviorBuilder.create(
             instance -> instance.group(instance.absent(MemoryModuleType.WALK_TARGET))
                 .apply(
@@ -28,16 +28,16 @@ public class VillageBoundRandomStroll {
                         BlockPos blockPos = mob.blockPosition();
                         Vec3 vec3;
                         if (level.isVillage(blockPos)) {
-                            vec3 = LandRandomPos.getPos(mob, maxHorizontalDist, maxVericalDist);
+                            vec3 = LandRandomPos.getPos(mob, maxHorizontalDist, maxVerticalDist);
                         } else {
                             SectionPos sectionPos = SectionPos.of(blockPos);
                             SectionPos sectionPos2 = BehaviorUtils.findSectionClosestToVillage(level, sectionPos, 2);
                             if (sectionPos2 != sectionPos) {
                                 vec3 = DefaultRandomPos.getPosTowards(
-                                    mob, maxHorizontalDist, maxVericalDist, Vec3.atBottomCenterOf(sectionPos2.center()), (float) (Math.PI / 2)
+                                    mob, maxHorizontalDist, maxVerticalDist, Vec3.atBottomCenterOf(sectionPos2.center()), (float) (Math.PI / 2)
                                 );
                             } else {
-                                vec3 = LandRandomPos.getPos(mob, maxHorizontalDist, maxVericalDist);
+                                vec3 = LandRandomPos.getPos(mob, maxHorizontalDist, maxVerticalDist);
                             }
                         }
 

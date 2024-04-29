@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class BaseCommandBlock implements CommandSource {
@@ -86,7 +87,7 @@ public abstract class BaseCommandBlock implements CommandSource {
         this.command = tag.getString("Command");
         this.successCount = tag.getInt("SuccessCount");
         if (tag.contains("CustomName", 8)) {
-            this.setCustomName(Component.Serializer.fromJson(tag.getString("CustomName"), levelRegistry));
+            this.setCustomName(BlockEntity.parseCustomNameSafe(tag.getString("CustomName"), levelRegistry));
         } else {
             this.setCustomName(null);
         }

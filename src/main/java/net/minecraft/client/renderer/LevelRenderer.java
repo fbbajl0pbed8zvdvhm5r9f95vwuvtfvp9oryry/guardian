@@ -925,8 +925,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    public void prepareCullFrustum(Vec3 cameraPosition, Matrix4f projectionMatrix, Matrix4f frustrumMatrix) {
-        this.cullingFrustum = new Frustum(projectionMatrix, frustrumMatrix);
+    public void prepareCullFrustum(Vec3 cameraPosition, Matrix4f frustumMatrix, Matrix4f projectionMatrix) {
+        this.cullingFrustum = new Frustum(frustumMatrix, projectionMatrix);
         this.cullingFrustum.prepare(cameraPosition.x(), cameraPosition.y(), cameraPosition.z());
     }
 
@@ -937,8 +937,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         Camera camera,
         GameRenderer gameRenderer,
         LightTexture lightTexture,
-        Matrix4f projectionMatrix,
-        Matrix4f frustrumMatrix
+        Matrix4f frustumMatrix,
+        Matrix4f projectionMatrix
     ) {
         TickRateManager tickRateManager = this.minecraft.level.tickRateManager();
         float f = tickRateManager.runsNormally() ? partialTick : 1.0F;
@@ -966,7 +966,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         this.minecraft.getProfiler().popPush("captureFrustum");
         if (this.captureFrustum) {
-            this.captureFrustum(projectionMatrix, frustrumMatrix, vec3.x, vec3.y, vec3.z, bl ? new Frustum(projectionMatrix, frustrumMatrix) : frustum);
+            this.captureFrustum(frustumMatrix, projectionMatrix, vec3.x, vec3.y, vec3.z, bl ? new Frustum(frustumMatrix, projectionMatrix) : frustum);
             this.captureFrustum = false;
         }
 
@@ -978,7 +978,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         boolean bl2 = this.minecraft.level.effects().isFoggyAt(Mth.floor(d), Mth.floor(e)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
         profilerFiller.popPush("sky");
         RenderSystem.setShader(GameRenderer::getPositionShader);
-        this.renderSky(projectionMatrix, frustrumMatrix, f, camera, bl2, () -> FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_SKY, h, bl2, f));
+        this.renderSky(frustumMatrix, projectionMatrix, f, camera, bl2, () -> FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_SKY, h, bl2, f));
         profilerFiller.popPush("fog");
         FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_TERRAIN, Math.max(h, 32.0F), bl2, f);
         profilerFiller.popPush("terrain_setup");
@@ -986,9 +986,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         profilerFiller.popPush("compile_sections");
         this.compileSections(camera);
         profilerFiller.popPush("terrain");
-        this.renderSectionLayer(RenderType.solid(), d, e, g, projectionMatrix, frustrumMatrix);
-        this.renderSectionLayer(RenderType.cutoutMipped(), d, e, g, projectionMatrix, frustrumMatrix);
-        this.renderSectionLayer(RenderType.cutout(), d, e, g, projectionMatrix, frustrumMatrix);
+        this.renderSectionLayer(RenderType.solid(), d, e, g, frustumMatrix, projectionMatrix);
+        this.renderSectionLayer(RenderType.cutoutMipped(), d, e, g, frustumMatrix, projectionMatrix);
+        this.renderSectionLayer(RenderType.cutout(), d, e, g, frustumMatrix, projectionMatrix);
         if (this.level.effects().constantAmbientLight()) {
             Lighting.setupNetherLevel();
         } else {
@@ -1015,7 +1015,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
-        matrix4fStack.mul(projectionMatrix);
+        matrix4fStack.mul(frustumMatrix);
         RenderSystem.applyModelViewMatrix();
         boolean bl3 = false;
         PoseStack poseStack = new PoseStack();
@@ -1176,9 +1176,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.translucentTarget.clear(Minecraft.ON_OSX);
             this.translucentTarget.copyDepthFrom(this.minecraft.getMainRenderTarget());
             profilerFiller.popPush("translucent");
-            this.renderSectionLayer(RenderType.translucent(), d, e, g, projectionMatrix, frustrumMatrix);
+            this.renderSectionLayer(RenderType.translucent(), d, e, g, frustumMatrix, projectionMatrix);
             profilerFiller.popPush("string");
-            this.renderSectionLayer(RenderType.tripwire(), d, e, g, projectionMatrix, frustrumMatrix);
+            this.renderSectionLayer(RenderType.tripwire(), d, e, g, frustumMatrix, projectionMatrix);
             this.particlesTarget.clear(Minecraft.ON_OSX);
             this.particlesTarget.copyDepthFrom(this.minecraft.getMainRenderTarget());
             RenderStateShard.PARTICLES_TARGET.setupRenderState();
@@ -1191,11 +1191,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.translucentTarget.clear(Minecraft.ON_OSX);
             }
 
-            this.renderSectionLayer(RenderType.translucent(), d, e, g, projectionMatrix, frustrumMatrix);
+            this.renderSectionLayer(RenderType.translucent(), d, e, g, frustumMatrix, projectionMatrix);
             bufferSource.endBatch(RenderType.lines());
             bufferSource.endBatch();
             profilerFiller.popPush("string");
-            this.renderSectionLayer(RenderType.tripwire(), d, e, g, projectionMatrix, frustrumMatrix);
+            this.renderSectionLayer(RenderType.tripwire(), d, e, g, frustumMatrix, projectionMatrix);
             profilerFiller.popPush("particles");
             this.minecraft.particleEngine.render(lightTexture, camera, f);
         }
@@ -1206,7 +1206,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
 
             profilerFiller.popPush("clouds");
-            this.renderClouds(poseStack, projectionMatrix, frustrumMatrix, f, d, e, g);
+            this.renderClouds(poseStack, frustumMatrix, projectionMatrix, f, d, e, g);
         }
 
         if (this.transparencyChain != null) {
@@ -1263,7 +1263,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             );
     }
 
-    private void renderSectionLayer(RenderType renderType, double x, double y, double z, Matrix4f projectionMatrix, Matrix4f frustrumMatrix) {
+    private void renderSectionLayer(RenderType renderType, double x, double y, double z, Matrix4f frustrumMatrix, Matrix4f projectionMatrix) {
         RenderSystem.assertOnRenderThread();
         renderType.setupRenderState();
         if (renderType == RenderType.translucent()) {
@@ -1307,11 +1307,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         if (shaderInstance.MODEL_VIEW_MATRIX != null) {
-            shaderInstance.MODEL_VIEW_MATRIX.set(projectionMatrix);
+            shaderInstance.MODEL_VIEW_MATRIX.set(frustrumMatrix);
         }
 
         if (shaderInstance.PROJECTION_MATRIX != null) {
-            shaderInstance.PROJECTION_MATRIX.set(frustrumMatrix);
+            shaderInstance.PROJECTION_MATRIX.set(projectionMatrix);
         }
 
         if (shaderInstance.COLOR_MODULATOR != null) {
@@ -1618,13 +1618,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         RenderSystem.disableBlend();
     }
 
-    public void renderSky(Matrix4f projectionMatrix, Matrix4f frustrumMatrix, float partialTick, Camera camera, boolean isFoggy, Runnable skyFogSetup) {
+    public void renderSky(Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick, Camera camera, boolean isFoggy, Runnable skyFogSetup) {
         skyFogSetup.run();
         if (!isFoggy) {
             FogType fogType = camera.getFluidInCamera();
             if (fogType != FogType.POWDER_SNOW && fogType != FogType.LAVA && !this.doesMobEffectBlockSky(camera)) {
                 PoseStack poseStack = new PoseStack();
-                poseStack.mulPose(projectionMatrix);
+                poseStack.mulPose(frustumMatrix);
                 if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.END) {
                     this.renderEndSky(poseStack);
                 } else if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL) {
@@ -1638,7 +1638,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     RenderSystem.setShaderColor(f, g, h, 1.0F);
                     ShaderInstance shaderInstance = RenderSystem.getShader();
                     this.skyBuffer.bind();
-                    this.skyBuffer.drawWithShader(poseStack.last().pose(), frustrumMatrix, shaderInstance);
+                    this.skyBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, shaderInstance);
                     VertexBuffer.unbind();
                     RenderSystem.enableBlend();
                     float[] fs = this.level.effects().getSunriseColor(this.level.getTimeOfDay(partialTick), partialTick);
@@ -1707,7 +1707,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         RenderSystem.setShaderColor(ab, ab, ab, ab);
                         FogRenderer.setupNoFog();
                         this.starBuffer.bind();
-                        this.starBuffer.drawWithShader(poseStack.last().pose(), frustrumMatrix, GameRenderer.getPositionShader());
+                        this.starBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, GameRenderer.getPositionShader());
                         VertexBuffer.unbind();
                         skyFogSetup.run();
                     }
@@ -1722,7 +1722,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         poseStack.pushPose();
                         poseStack.translate(0.0F, 12.0F, 0.0F);
                         this.darkBuffer.bind();
-                        this.darkBuffer.drawWithShader(poseStack.last().pose(), frustrumMatrix, shaderInstance);
+                        this.darkBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, shaderInstance);
                         VertexBuffer.unbind();
                         poseStack.popPose();
                     }
@@ -1740,7 +1740,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             : livingEntity.hasEffect(MobEffects.BLINDNESS) || livingEntity.hasEffect(MobEffects.DARKNESS);
     }
 
-    public void renderClouds(PoseStack poseStack, Matrix4f projectionMatrix, Matrix4f frustrumMatrix, float partialTick, double camX, double camY, double camZ) {
+    public void renderClouds(PoseStack poseStack, Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTick, double camX, double camY, double camZ) {
         float f = this.level.effects().getCloudHeight();
         if (!Float.isNaN(f)) {
             float g = 12.0F;
@@ -1788,7 +1788,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             FogRenderer.levelFogColor();
             poseStack.pushPose();
-            poseStack.mulPose(projectionMatrix);
+            poseStack.mulPose(frustumMatrix);
             poseStack.scale(12.0F, 1.0F, 12.0F);
             poseStack.translate(-l, m, -n);
             if (this.cloudBuffer != null) {
@@ -1799,7 +1799,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     RenderType renderType = s == 0 ? RenderType.cloudsDepthOnly() : RenderType.clouds();
                     renderType.setupRenderState();
                     ShaderInstance shaderInstance = RenderSystem.getShader();
-                    this.cloudBuffer.drawWithShader(poseStack.last().pose(), frustrumMatrix, shaderInstance);
+                    this.cloudBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, shaderInstance);
                     renderType.clearRenderState();
                 }
 
