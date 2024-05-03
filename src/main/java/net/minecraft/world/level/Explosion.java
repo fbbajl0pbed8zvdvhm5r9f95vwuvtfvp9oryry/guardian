@@ -22,13 +22,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.ProtectionEnchantment;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -268,7 +269,7 @@ public class Explosion {
                         double cb = (1.0 - x) * getSeenPercent(vec3, entity) * this.damageCalculator.getKnockbackMultiplier(entity);
                         double db;
                         if (entity instanceof LivingEntity livingEntity) {
-                            db = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, cb);
+                            db = cb * (1.0 - livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
                         } else {
                             db = cb;
                         }
@@ -413,6 +414,16 @@ public class Explosion {
 
     public Holder<SoundEvent> getExplosionSound() {
         return this.explosionSound;
+    }
+
+    public boolean canTriggerBlocks() {
+        if (this.blockInteraction == Explosion.BlockInteraction.TRIGGER_BLOCK && !this.level.isClientSide()) {
+            return this.source != null && this.source.getType() == EntityType.BREEZE_WIND_CHARGE
+                ? this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                : true;
+        } else {
+            return false;
+        }
     }
 
     public enum BlockInteraction {

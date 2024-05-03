@@ -127,6 +127,7 @@
         {pos: [2, 4, 2], state: "minecraft:air"},
         {pos: [2, 4, 3], state: "minecraft:air"},
         {pos: [3, 4, 0], state: "minecraft:air"},
+        {pos: [3, 4, 2], state: "minecraft:air"},
         {pos: [3, 4, 3], state: "minecraft:air"},
         {pos: [4, 4, 2], state: "minecraft:air"},
         {pos: [4, 4, 3], state: "minecraft:air"},
@@ -158,8 +159,7 @@
         {pos: [3, 6, 3], state: "minecraft:air"},
         {pos: [4, 6, 2], state: "minecraft:air"},
         {pos: [4, 6, 3], state: "minecraft:air"},
-        {pos: [2, 3, 2], state: "minecraft:jigsaw{orientation:down_north}", nbt: {final_state: "minecraft:waxed_oxidized_copper", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:lower_addon", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}},
-        {pos: [3, 4, 2], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:floor_dispenser", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:empty"}}
+        {pos: [2, 3, 2], state: "minecraft:jigsaw{orientation:down_north}", nbt: {final_state: "minecraft:waxed_oxidized_copper", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:lower_addon", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}}
     ],
     entities: [],
     palette: [
@@ -173,7 +173,6 @@
         "minecraft:air",
         "minecraft:waxed_oxidized_copper_trapdoor{half:top,waterlogged:false,powered:false,facing:east,open:false}",
         "minecraft:waxed_oxidized_copper_trapdoor{half:top,waterlogged:false,powered:false,facing:north,open:false}",
-        "minecraft:jigsaw{orientation:down_north}",
-        "minecraft:jigsaw{orientation:east_up}"
+        "minecraft:jigsaw{orientation:down_north}"
     ]
 }

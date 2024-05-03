@@ -20,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -262,9 +263,9 @@ public class ItemInHandRenderer {
         }
     }
 
-    private void applyEatTransform(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack) {
-        float g = this.minecraft.player.getUseItemRemainingTicks() - f + 1.0F;
-        float h = g / itemStack.getUseDuration();
+    private void applyEatTransform(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack, Player player) {
+        float g = player.getUseItemRemainingTicks() - f + 1.0F;
+        float h = g / itemStack.getUseDuration(player);
         if (h < 0.8F) {
             float i = Mth.abs(Mth.cos(g / 4.0F * (float) Math.PI) * 0.1F);
             poseStack.translate(0.0F, i, 0.0F);
@@ -278,9 +279,9 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.ZP.rotationDegrees(k * j * 30.0F));
     }
 
-    private void applyBrushTransform(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack, float g) {
+    private void applyBrushTransform(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack, Player player, float g) {
         this.applyItemArmTransform(poseStack, humanoidArm, g);
-        float h = this.minecraft.player.getUseItemRemainingTicks() % 10;
+        float h = player.getUseItemRemainingTicks() % 10;
         float i = h - f + 1.0F;
         float j = 1.0F - i / 10.0F;
         float k = -90.0F;
@@ -414,8 +415,8 @@ public class ItemInHandRenderer {
                     poseStack.mulPose(Axis.XP.rotationDegrees(-11.935F));
                     poseStack.mulPose(Axis.YP.rotationDegrees(k * 65.3F));
                     poseStack.mulPose(Axis.ZP.rotationDegrees(k * -9.785F));
-                    float l = itemStack.getUseDuration() - (this.minecraft.player.getUseItemRemainingTicks() - f + 1.0F);
-                    float m = l / CrossbowItem.getChargeDuration(itemStack);
+                    float l = itemStack.getUseDuration(abstractClientPlayer) - (abstractClientPlayer.getUseItemRemainingTicks() - f + 1.0F);
+                    float m = l / CrossbowItem.getChargeDuration(itemStack, abstractClientPlayer);
                     if (m > 1.0F) {
                         m = 1.0F;
                     }
@@ -464,7 +465,7 @@ public class ItemInHandRenderer {
                             break;
                         case EAT:
                         case DRINK:
-                            this.applyEatTransform(poseStack, f, humanoidArm, itemStack);
+                            this.applyEatTransform(poseStack, f, humanoidArm, itemStack, abstractClientPlayer);
                             this.applyItemArmTransform(poseStack, humanoidArm, i);
                             break;
                         case BLOCK:
@@ -476,7 +477,7 @@ public class ItemInHandRenderer {
                             poseStack.mulPose(Axis.XP.rotationDegrees(-13.935F));
                             poseStack.mulPose(Axis.YP.rotationDegrees(t * 35.3F));
                             poseStack.mulPose(Axis.ZP.rotationDegrees(t * -9.785F));
-                            float u = itemStack.getUseDuration() - (this.minecraft.player.getUseItemRemainingTicks() - f + 1.0F);
+                            float u = itemStack.getUseDuration(abstractClientPlayer) - (abstractClientPlayer.getUseItemRemainingTicks() - f + 1.0F);
                             float v = u / 20.0F;
                             v = (v * v + v * 2.0F) / 3.0F;
                             if (v > 1.0F) {
@@ -500,7 +501,7 @@ public class ItemInHandRenderer {
                             poseStack.mulPose(Axis.XP.rotationDegrees(-55.0F));
                             poseStack.mulPose(Axis.YP.rotationDegrees(t * 35.3F));
                             poseStack.mulPose(Axis.ZP.rotationDegrees(t * -9.785F));
-                            float z = itemStack.getUseDuration() - (this.minecraft.player.getUseItemRemainingTicks() - f + 1.0F);
+                            float z = itemStack.getUseDuration(abstractClientPlayer) - (abstractClientPlayer.getUseItemRemainingTicks() - f + 1.0F);
                             float ab = z / 10.0F;
                             if (ab > 1.0F) {
                                 ab = 1.0F;
@@ -518,7 +519,7 @@ public class ItemInHandRenderer {
                             poseStack.mulPose(Axis.YN.rotationDegrees(t * 45.0F));
                             break;
                         case BRUSH:
-                            this.applyBrushTransform(poseStack, f, humanoidArm, itemStack, i);
+                            this.applyBrushTransform(poseStack, f, humanoidArm, itemStack, abstractClientPlayer, i);
                     }
                 } else if (abstractClientPlayer.isAutoSpinAttack()) {
                     this.applyItemArmTransform(poseStack, humanoidArm, i);

@@ -10564,6 +10564,7 @@
         {pos: [28, 3, 31], state: "minecraft:air"},
         {pos: [29, 3, 2], state: "minecraft:air"},
         {pos: [29, 3, 3], state: "minecraft:air"},
+        {pos: [29, 3, 4], state: "minecraft:air"},
         {pos: [29, 3, 5], state: "minecraft:air"},
         {pos: [29, 3, 6], state: "minecraft:air"},
         {pos: [29, 3, 7], state: "minecraft:air"},
@@ -12492,7 +12493,6 @@
         {pos: [17, 7, 30], state: "minecraft:air"},
         {pos: [18, 7, 0], state: "minecraft:air"},
         {pos: [18, 7, 1], state: "minecraft:air"},
-        {pos: [18, 7, 2], state: "minecraft:air"},
         {pos: [18, 7, 3], state: "minecraft:air"},
         {pos: [18, 7, 4], state: "minecraft:air"},
         {pos: [18, 7, 5], state: "minecraft:air"},
@@ -16153,7 +16153,6 @@
         {pos: [23, 3, 1], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [25, 3, 32], state: "minecraft:jigsaw{orientation:down_north}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [28, 3, 1], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
-        {pos: [29, 3, 4], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}},
         {pos: [30, 3, 32], state: "minecraft:jigsaw{orientation:down_north}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [32, 3, 3], state: "minecraft:jigsaw{orientation:down_west}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [32, 3, 8], state: "minecraft:jigsaw{orientation:down_west}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
@@ -16161,6 +16160,7 @@
         {pos: [32, 3, 23], state: "minecraft:jigsaw{orientation:down_west}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [32, 3, 28], state: "minecraft:jigsaw{orientation:down_west}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [33, 3, 19], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:in_connector", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/entrance_cap", selection_priority: 0, target: "minecraft:entrance_cap"}},
+        {pos: [18, 7, 2], state: "minecraft:chest{waterlogged:false,facing:east,type:single}", nbt: {Items: [], id: "minecraft:chest"}},
         {pos: [1, 8, 5], state: "minecraft:jigsaw{orientation:down_east}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [1, 8, 10], state: "minecraft:jigsaw{orientation:down_east}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [1, 8, 15], state: "minecraft:jigsaw{orientation:down_east}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
@@ -16200,9 +16200,9 @@
         "minecraft:jigsaw{orientation:down_east}",
         "minecraft:jigsaw{orientation:down_south}",
         "minecraft:jigsaw{orientation:down_north}",
-        "minecraft:jigsaw{orientation:west_up}",
         "minecraft:jigsaw{orientation:down_west}",
         "minecraft:jigsaw{orientation:east_up}",
+        "minecraft:chest{waterlogged:false,facing:east,type:single}",
         "minecraft:jigsaw{orientation:north_up}"
     ]
 }

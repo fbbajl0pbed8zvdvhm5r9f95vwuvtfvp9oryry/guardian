@@ -23,6 +23,7 @@ public class WolfVariants {
     public static final ResourceKey<WolfVariant> WOODS = createKey("woods");
     public static final ResourceKey<WolfVariant> CHESTNUT = createKey("chestnut");
     public static final ResourceKey<WolfVariant> STRIPED = createKey("striped");
+    public static final ResourceKey<WolfVariant> DEFAULT = PALE;
 
     private static ResourceKey<WolfVariant> createKey(String string) {
         return ResourceKey.create(Registries.WOLF_VARIANT, new ResourceLocation(string));
@@ -45,7 +46,12 @@ public class WolfVariants {
 
     public static Holder<WolfVariant> getSpawnVariant(RegistryAccess registryAccess, Holder<Biome> holder) {
         Registry<WolfVariant> registry = registryAccess.registryOrThrow(Registries.WOLF_VARIANT);
-        return registry.holders().filter(reference -> reference.value().biomes().contains(holder)).findFirst().orElse(registry.getHolderOrThrow(PALE));
+        return registry.holders()
+            .filter(reference -> reference.value().biomes().contains(holder))
+            .findFirst()
+            .or(() -> registry.getHolder(DEFAULT))
+            .or(registry::getAny)
+            .orElseThrow();
     }
 
     public static void bootstrap(BootstrapContext<WolfVariant> bootstrapContext) {

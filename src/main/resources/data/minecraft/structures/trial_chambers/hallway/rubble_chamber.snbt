@@ -140,7 +140,7 @@
         {pos: [3, 4, 0], state: "minecraft:air"},
         {pos: [3, 4, 2], state: "minecraft:air"},
         {pos: [2, 2, 0], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/trial_chambers/reward", id: "minecraft:chest"}},
-        {pos: [2, 3, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:chamber", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}}
+        {pos: [2, 3, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:in_connector", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}}
     ],
     entities: [],
     palette: [
