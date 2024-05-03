@@ -195,7 +195,7 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (POSE.equals(data)) {
             EntityPose entityPose = this.getPose();
             if (entityPose == EntityPose.LONG_JUMPING) {
@@ -217,7 +217,7 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
             }
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override

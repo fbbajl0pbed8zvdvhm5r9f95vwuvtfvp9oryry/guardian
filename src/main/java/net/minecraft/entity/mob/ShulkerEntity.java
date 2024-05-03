@@ -462,12 +462,12 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (ATTACHED_FACE.equals(data)) {
             this.setBoundingBox(this.calculateBoundingBox());
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     private int getPeekAmount() {

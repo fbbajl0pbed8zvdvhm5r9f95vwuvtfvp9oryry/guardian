@@ -487,9 +487,9 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     }
 
     @Override
-    public void setFocused(boolean focused) {
+    public void method_25365(boolean focused) {
         if (this.focusUnlocked || focused) {
-            super.setFocused(focused);
+            super.method_25365(focused);
             if (focused) {
                 this.lastSwitchFocusTime = Util.getMeasuringTimeMs();
             }

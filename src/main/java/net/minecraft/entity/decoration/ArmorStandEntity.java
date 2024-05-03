@@ -425,7 +425,7 @@ public class ArmorStandEntity extends LivingEntity {
             if (this.isOnFire()) {
                 this.updateHealth(source, 0.15F);
             } else {
-                this.setOnFireFor(5);
+                this.setOnFireFor(5.0F);
             }
 
             return false;
@@ -783,13 +783,13 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (ARMOR_STAND_FLAGS.equals(data)) {
             this.calculateDimensions();
             this.intersectionChecked = !this.isMarker();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override

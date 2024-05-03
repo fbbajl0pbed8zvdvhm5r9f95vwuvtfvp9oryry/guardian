@@ -178,14 +178,14 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float f = this.timeCounter;
-            this.hideButton.setX(x + (entryWidth - this.hideButton.getWidth() - 4) - 20 - 4);
-            this.hideButton.setY(y + (entryHeight - this.hideButton.getHeight()) / 2);
+            this.hideButton.method_46421(x + (entryWidth - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.method_46419(y + (entryHeight - this.hideButton.getHeight()) / 2);
             this.hideButton.render(context, mouseX, mouseY, tickDelta);
-            this.showButton.setX(x + (entryWidth - this.showButton.getWidth() - 4) - 20 - 4);
-            this.showButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
+            this.showButton.method_46421(x + (entryWidth - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.method_46419(y + (entryHeight - this.showButton.getHeight()) / 2);
             this.showButton.render(context, mouseX, mouseY, tickDelta);
-            this.reportButton.setX(x + (entryWidth - this.showButton.getWidth() - 4));
-            this.reportButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
+            this.reportButton.method_46421(x + (entryWidth - this.showButton.getWidth() - 4));
+            this.reportButton.method_46419(y + (entryHeight - this.showButton.getHeight()) / 2);
             this.reportButton.render(context, mouseX, mouseY, tickDelta);
             if (f == this.timeCounter) {
                 this.timeCounter = 0.0F;

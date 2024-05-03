@@ -361,12 +361,12 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (RADIUS.equals(data)) {
             this.calculateDimensions();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override

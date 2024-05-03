@@ -8,6 +8,7 @@ import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.RecipeInputInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.screen.slot.CrafterInputSlot;
 import net.minecraft.screen.slot.CrafterOutputSlot;
 import net.minecraft.screen.slot.Slot;
@@ -120,8 +121,9 @@ public class CrafterScreenHandler extends ScreenHandler implements ScreenHandler
     private void updateResult() {
         if (this.player instanceof ServerPlayerEntity serverPlayerEntity) {
             World world = serverPlayerEntity.getWorld();
-            ItemStack itemStack = CrafterBlock.getCraftingRecipe(world, this.inputInventory)
-                .map(recipeEntry -> recipeEntry.value().craft(this.inputInventory, world.getRegistryManager()))
+            CraftingRecipeInput craftingRecipeInput = this.inputInventory.createRecipeInput();
+            ItemStack itemStack = CrafterBlock.getCraftingRecipe(world, craftingRecipeInput)
+                .map(recipeEntry -> recipeEntry.value().craft(craftingRecipeInput, world.getRegistryManager()))
                 .orElse(ItemStack.EMPTY);
             this.resultInventory.setStack(0, itemStack);
         }

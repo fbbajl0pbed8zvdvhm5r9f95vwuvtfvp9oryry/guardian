@@ -107,12 +107,12 @@ public class ArmadilloEntity extends AnimalEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (STATE.equals(data)) {
             this.currentStateTicks = 0L;
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     @Override

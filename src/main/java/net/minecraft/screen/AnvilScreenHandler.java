@@ -169,17 +169,17 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
 
                     for (Entry<RegistryEntry<Enchantment>> entry : itemEnchantmentsComponent.getEnchantmentsMap()) {
                         RegistryEntry<Enchantment> registryEntry = entry.getKey();
-                        Enchantment enchantment = registryEntry.value();
-                        int t = builder.getLevel(enchantment);
+                        int t = builder.getLevel(registryEntry);
                         int u = entry.getIntValue();
                         u = t == u ? u + 1 : Math.max(u, t);
+                        Enchantment enchantment = registryEntry.value();
                         boolean bl4 = enchantment.isAcceptableItem(itemStack);
                         if (this.player.getAbilities().creativeMode || itemStack.isOf(Items.ENCHANTED_BOOK)) {
                             bl4 = true;
                         }
 
                         for (RegistryEntry<Enchantment> registryEntry2 : builder.getEnchantments()) {
-                            if (!registryEntry2.equals(registryEntry) && !enchantment.canCombine(registryEntry2.value())) {
+                            if (!registryEntry2.equals(registryEntry) && !Enchantment.canBeCombined(registryEntry, registryEntry2)) {
                                 bl4 = false;
                                 i++;
                             }
@@ -193,7 +193,7 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
                                 u = enchantment.getMaxLevel();
                             }
 
-                            builder.set(enchantment, u);
+                            builder.set(registryEntry, u);
                             int v = enchantment.getAnvilCost();
                             if (bl) {
                                 v = Math.max(1, v / 2);

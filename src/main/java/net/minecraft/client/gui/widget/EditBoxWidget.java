@@ -267,8 +267,8 @@ public class EditBoxWidget extends ScrollableWidget {
     }
 
     @Override
-    public void setFocused(boolean focused) {
-        super.setFocused(focused);
+    public void method_25365(boolean focused) {
+        super.method_25365(focused);
         if (focused) {
             this.lastSwitchFocusTime = Util.getMeasuringTimeMs();
         }

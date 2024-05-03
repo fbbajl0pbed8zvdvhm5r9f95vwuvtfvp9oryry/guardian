@@ -21,7 +21,7 @@ public abstract class AbstractSittingPhase extends AbstractPhase {
             return super.modifyDamageTaken(damageSource, damage);
         }
 
-        damageSource.getSource().setOnFireFor(1);
+        damageSource.getSource().setOnFireFor(1.0F);
         return 0.0F;
     }
 }

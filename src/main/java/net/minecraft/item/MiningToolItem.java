@@ -34,8 +34,12 @@ public class MiningToolItem extends ToolItem {
 
     @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.damage(2, attacker, EquipmentSlot.MAINHAND);
         return true;
+    }
+
+    @Override
+    public void postDamageEntity(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        stack.damage(2, attacker, EquipmentSlot.MAINHAND);
     }
 }
 

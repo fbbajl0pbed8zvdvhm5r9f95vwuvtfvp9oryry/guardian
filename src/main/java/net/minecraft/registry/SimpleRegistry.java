@@ -202,6 +202,11 @@ public class SimpleRegistry<T> implements MutableRegistry<T> {
     }
 
     @Override
+    public Optional<RegistryEntry.Reference<T>> getDefaultEntry() {
+        return this.rawIdToEntry.isEmpty() ? Optional.empty() : Optional.of(this.rawIdToEntry.getFirst());
+    }
+
+    @Override
     public RegistryEntry<T> getEntry(T value) {
         RegistryEntry.Reference<T> reference = this.valueToEntry.get(value);
         return reference != null ? reference : RegistryEntry.of(value);

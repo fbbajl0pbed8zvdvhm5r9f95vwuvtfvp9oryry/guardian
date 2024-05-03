@@ -223,18 +223,18 @@ public class TrialSpawnerData {
 
     @Nullable
     public Entity setDisplayEntity(TrialSpawnerLogic logic, World world, TrialSpawnerState state) {
-        if (logic.canActivate(world) && state.doesDisplayRotate()) {
-            if (this.displayEntity == null) {
-                NbtCompound nbtCompound = this.getSpawnData(logic, world.getRandom()).getNbt();
-                if (nbtCompound.contains("id", NbtElement.STRING_TYPE)) {
-                    this.displayEntity = EntityType.loadEntityWithPassengers(nbtCompound, world, Function.identity());
-                }
-            }
-
-            return this.displayEntity;
-        } else {
+        if (!state.doesDisplayRotate()) {
             return null;
         }
+
+        if (this.displayEntity == null) {
+            NbtCompound nbtCompound = this.getSpawnData(logic, world.getRandom()).getNbt();
+            if (nbtCompound.contains("id", NbtElement.STRING_TYPE)) {
+                this.displayEntity = EntityType.loadEntityWithPassengers(nbtCompound, world, Function.identity());
+            }
+        }
+
+        return this.displayEntity;
     }
 
     public NbtCompound getSpawnDataNbt(TrialSpawnerState state) {

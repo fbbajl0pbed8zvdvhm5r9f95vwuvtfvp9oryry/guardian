@@ -89,8 +89,8 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        super.onTrackedDataSet(data);
+    public void method_5674(TrackedData<?> data) {
+        super.method_5674(data);
         if (LAST_OUTPUT.equals(data)) {
             try {
                 this.commandExecutor.setLastOutput(this.getDataTracker().get(LAST_OUTPUT));

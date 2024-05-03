@@ -25,7 +25,7 @@ public final class ComponentChanges {
                 return EMPTY;
             }
 
-            Reference2ObjectMap<DataComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(changes.size());
+            Reference2ObjectMap<ComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(changes.size());
 
             for (Entry<ComponentChanges.Type, ?> entry : changes.entrySet()) {
                 ComponentChanges.Type type = entry.getKey();
@@ -40,14 +40,14 @@ public final class ComponentChanges {
         }, changes -> {
             Reference2ObjectMap<ComponentChanges.Type, Object> reference2ObjectMap = new Reference2ObjectArrayMap<>(changes.changedComponents.size());
 
-            for (Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(changes.changedComponents)) {
-                DataComponentType<?> dataComponentType = entry.getKey();
-                if (!dataComponentType.shouldSkipSerialization()) {
+            for (Entry<ComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(changes.changedComponents)) {
+                ComponentType<?> componentType = entry.getKey();
+                if (!componentType.shouldSkipSerialization()) {
                     Optional<?> optional = entry.getValue();
                     if (optional.isPresent()) {
-                        reference2ObjectMap.put(new ComponentChanges.Type(dataComponentType, false), optional.get());
+                        reference2ObjectMap.put(new ComponentChanges.Type(componentType, false), optional.get());
                     } else {
-                        reference2ObjectMap.put(new ComponentChanges.Type(dataComponentType, true), Unit.INSTANCE);
+                        reference2ObjectMap.put(new ComponentChanges.Type(componentType, true), Unit.INSTANCE);
                     }
                 }
             }
@@ -62,17 +62,17 @@ public final class ComponentChanges {
                 return ComponentChanges.EMPTY;
             }
 
-            Reference2ObjectMap<DataComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(i + j);
+            Reference2ObjectMap<ComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(i + j);
 
             for (int k = 0; k < i; k++) {
-                DataComponentType<?> dataComponentType = DataComponentType.PACKET_CODEC.decode(registryByteBuf);
-                Object object = dataComponentType.getPacketCodec().decode(registryByteBuf);
-                reference2ObjectMap.put(dataComponentType, Optional.of(object));
+                ComponentType<?> componentType = ComponentType.PACKET_CODEC.decode(registryByteBuf);
+                Object object = componentType.getPacketCodec().decode(registryByteBuf);
+                reference2ObjectMap.put(componentType, Optional.of(object));
             }
 
             for (int l = 0; l < j; l++) {
-                DataComponentType<?> dataComponentType2 = DataComponentType.PACKET_CODEC.decode(registryByteBuf);
-                reference2ObjectMap.put(dataComponentType2, Optional.empty());
+                ComponentType<?> componentType2 = ComponentType.PACKET_CODEC.decode(registryByteBuf);
+                reference2ObjectMap.put(componentType2, Optional.empty());
             }
 
             return new ComponentChanges(reference2ObjectMap);
@@ -86,7 +86,7 @@ public final class ComponentChanges {
                 int i = 0;
                 int j = 0;
 
-                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(
+                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(
                     componentChanges.changedComponents
                 )) {
                     if (entry.getValue().isPresent()) {
@@ -99,36 +99,36 @@ public final class ComponentChanges {
                 registryByteBuf.writeVarInt(i);
                 registryByteBuf.writeVarInt(j);
 
-                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<DataComponentType<?>, Optional<?>> entry2 : Reference2ObjectMaps.fastIterable(
+                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry2 : Reference2ObjectMaps.fastIterable(
                     componentChanges.changedComponents
                 )) {
                     Optional<?> optional = entry2.getValue();
                     if (optional.isPresent()) {
-                        DataComponentType<?> dataComponentType = entry2.getKey();
-                        DataComponentType.PACKET_CODEC.encode(registryByteBuf, dataComponentType);
-                        encode(registryByteBuf, dataComponentType, optional.get());
+                        ComponentType<?> componentType = entry2.getKey();
+                        ComponentType.PACKET_CODEC.encode(registryByteBuf, componentType);
+                        encode(registryByteBuf, componentType, optional.get());
                     }
                 }
 
-                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<DataComponentType<?>, Optional<?>> entry3 : Reference2ObjectMaps.fastIterable(
+                for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<ComponentType<?>, Optional<?>> entry3 : Reference2ObjectMaps.fastIterable(
                     componentChanges.changedComponents
                 )) {
                     if (entry3.getValue().isEmpty()) {
-                        DataComponentType<?> dataComponentType2 = entry3.getKey();
-                        DataComponentType.PACKET_CODEC.encode(registryByteBuf, dataComponentType2);
+                        ComponentType<?> componentType2 = entry3.getKey();
+                        ComponentType.PACKET_CODEC.encode(registryByteBuf, componentType2);
                     }
                 }
             }
         }
 
-        private static <T> void encode(RegistryByteBuf buf, DataComponentType<T> type, Object value) {
+        private static <T> void encode(RegistryByteBuf buf, ComponentType<T> type, Object value) {
             type.getPacketCodec().encode(buf, (T)value);
         }
     };
     private static final String REMOVE_PREFIX = "!";
-    final Reference2ObjectMap<DataComponentType<?>, Optional<?>> changedComponents;
+    final Reference2ObjectMap<ComponentType<?>, Optional<?>> changedComponents;
 
-    ComponentChanges(Reference2ObjectMap<DataComponentType<?>, Optional<?>> changedComponents) {
+    ComponentChanges(Reference2ObjectMap<ComponentType<?>, Optional<?>> changedComponents) {
         this.changedComponents = changedComponents;
     }
 
@@ -137,11 +137,11 @@ public final class ComponentChanges {
     }
 
     @Nullable
-    public <T> Optional<? extends T> get(DataComponentType<? extends T> type) {
+    public <T> Optional<? extends T> get(ComponentType<? extends T> type) {
         return (Optional<? extends T>)this.changedComponents.get(type);
     }
 
-    public Set<Entry<DataComponentType<?>, Optional<?>>> entrySet() {
+    public Set<Entry<ComponentType<?>, Optional<?>>> entrySet() {
         return this.changedComponents.entrySet();
     }
 
@@ -149,12 +149,12 @@ public final class ComponentChanges {
         return this.changedComponents.size();
     }
 
-    public ComponentChanges withRemovedIf(Predicate<DataComponentType<?>> removedTypePredicate) {
+    public ComponentChanges withRemovedIf(Predicate<ComponentType<?>> removedTypePredicate) {
         if (this.isEmpty()) {
             return EMPTY;
         }
 
-        Reference2ObjectMap<DataComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(this.changedComponents);
+        Reference2ObjectMap<ComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(this.changedComponents);
         reference2ObjectMap.keySet().removeIf(removedTypePredicate);
         return reference2ObjectMap.isEmpty() ? EMPTY : new ComponentChanges(reference2ObjectMap);
     }
@@ -169,12 +169,12 @@ public final class ComponentChanges {
         }
 
         ComponentMap.Builder builder = ComponentMap.builder();
-        Set<DataComponentType<?>> set = Sets.newIdentityHashSet();
+        Set<ComponentType<?>> set = Sets.newIdentityHashSet();
         this.changedComponents.forEach((type, value) -> {
             if (value.isPresent()) {
-                builder.put((DataComponentType<?>)type, value.get());
+                builder.put((ComponentType<?>)type, value.get());
             } else {
-                set.add((DataComponentType<?>)type);
+                set.add((ComponentType<?>)type);
             }
         });
         return new ComponentChanges.AddedRemovedPair(builder.build(), set);
@@ -195,12 +195,12 @@ public final class ComponentChanges {
         return toString(this.changedComponents);
     }
 
-    static String toString(Reference2ObjectMap<DataComponentType<?>, Optional<?>> changes) {
+    static String toString(Reference2ObjectMap<ComponentType<?>, Optional<?>> changes) {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append('{');
         boolean bl = true;
 
-        for (Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(changes)) {
+        for (Entry<ComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(changes)) {
             if (bl) {
                 bl = false;
             } else {
@@ -222,22 +222,22 @@ public final class ComponentChanges {
         return stringBuilder.toString();
     }
 
-    public record AddedRemovedPair(ComponentMap added, Set<DataComponentType<?>> removed) {
+    public record AddedRemovedPair(ComponentMap added, Set<ComponentType<?>> removed) {
         public static final ComponentChanges.AddedRemovedPair EMPTY = new ComponentChanges.AddedRemovedPair(ComponentMap.EMPTY, Set.of());
     }
 
     public static class Builder {
-        private final Reference2ObjectMap<DataComponentType<?>, Optional<?>> changes = new Reference2ObjectArrayMap<>();
+        private final Reference2ObjectMap<ComponentType<?>, Optional<?>> changes = new Reference2ObjectArrayMap<>();
 
         Builder() {
         }
 
-        public <T> ComponentChanges.Builder add(DataComponentType<T> type, T value) {
+        public <T> ComponentChanges.Builder add(ComponentType<T> type, T value) {
             this.changes.put(type, Optional.of(value));
             return this;
         }
 
-        public <T> ComponentChanges.Builder remove(DataComponentType<T> type) {
+        public <T> ComponentChanges.Builder remove(ComponentType<T> type) {
             this.changes.put(type, Optional.empty());
             return this;
         }
@@ -251,7 +251,7 @@ public final class ComponentChanges {
         }
     }
 
-    record Type(DataComponentType<?> type, boolean removed) {
+    record Type(ComponentType<?> type, boolean removed) {
         public static final Codec<ComponentChanges.Type> CODEC = Codec.STRING
             .flatXmap(
                 id -> {
@@ -261,20 +261,20 @@ public final class ComponentChanges {
                     }
 
                     Identifier identifier = Identifier.tryParse(id);
-                    DataComponentType<?> dataComponentType = Registries.DATA_COMPONENT_TYPE.get(identifier);
-                    if (dataComponentType == null) {
+                    ComponentType<?> componentType = Registries.DATA_COMPONENT_TYPE.get(identifier);
+                    if (componentType == null) {
                         return DataResult.error(() -> "No component with type: '" + identifier + "'");
                     } else {
-                        return dataComponentType.shouldSkipSerialization()
+                        return componentType.shouldSkipSerialization()
                             ? DataResult.error(() -> "'" + identifier + "' is not a persistent component")
-                            : DataResult.success(new ComponentChanges.Type(dataComponentType, bl));
+                            : DataResult.success(new ComponentChanges.Type(componentType, bl));
                     }
                 },
                 type -> {
-                    DataComponentType<?> dataComponentType = type.type();
-                    Identifier identifier = Registries.DATA_COMPONENT_TYPE.getId(dataComponentType);
+                    ComponentType<?> componentType = type.type();
+                    Identifier identifier = Registries.DATA_COMPONENT_TYPE.getId(componentType);
                     return identifier == null
-                        ? DataResult.error(() -> "Unregistered component: " + dataComponentType)
+                        ? DataResult.error(() -> "Unregistered component: " + componentType)
                         : DataResult.success(type.removed() ? "!" + identifier : identifier.toString());
                 }
             );

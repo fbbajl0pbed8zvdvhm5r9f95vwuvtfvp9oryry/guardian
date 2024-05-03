@@ -91,12 +91,12 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (SIZE.equals(data)) {
             this.onSizeChanged();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     public int getWingFlapTickOffset() {
@@ -140,7 +140,7 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     @Override
     public void tickMovement() {
         if (this.isAlive() && this.isAffectedByDaylight()) {
-            this.setOnFireFor(8);
+            this.setOnFireFor(8.0F);
         }
 
         super.tickMovement();

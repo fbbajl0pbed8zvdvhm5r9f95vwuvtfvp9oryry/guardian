@@ -1,6 +1,7 @@
 package net.minecraft.entity.projectile;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -13,6 +14,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -50,14 +52,15 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     @Override
     protected void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
-        if (!this.getWorld().isClient) {
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
             Entity entity = entityHitResult.getEntity();
             boolean bl;
             if (this.getOwner() instanceof LivingEntity livingEntity) {
-                bl = entity.damage(this.getDamageSources().witherSkull(this, livingEntity), 8.0F);
+                DamageSource damageSource = this.getDamageSources().witherSkull(this, livingEntity);
+                bl = entity.damage(damageSource, 8.0F);
                 if (bl) {
                     if (entity.isAlive()) {
-                        this.applyDamageEffects(livingEntity, entity);
+                        EnchantmentHelper.onTargetDamaged(serverWorld, entity, damageSource);
                     } else {
                         livingEntity.heal(5.0F);
                     }

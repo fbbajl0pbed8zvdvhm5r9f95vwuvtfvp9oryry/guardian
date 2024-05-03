@@ -25,10 +25,9 @@ public class ChunkRandom extends CheckedRandom {
         return this.baseRandom.nextSplitter();
     }
 
-    @Override
-    public int next(int bits) {
+    public int method_43156(int count) {
         this.sampleCount++;
-        return this.baseRandom instanceof CheckedRandom checkedRandom ? checkedRandom.next(bits) : (int)(this.baseRandom.nextLong() >>> 64 - bits);
+        return this.baseRandom instanceof CheckedRandom checkedRandom ? checkedRandom.next(count) : (int)(this.baseRandom.nextLong() >>> 64 - count);
     }
 
     @Override

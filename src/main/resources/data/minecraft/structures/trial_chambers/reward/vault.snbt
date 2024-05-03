@@ -18,7 +18,7 @@
         {pos: [2, 2, 0], state: "minecraft:air"},
         {pos: [2, 2, 1], state: "minecraft:waxed_cut_copper_slab{waterlogged:false,type:bottom}"},
         {pos: [1, 2, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:reward_connector", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}},
-        {pos: [1, 2, 1], state: "minecraft:vault{ominous:false,facing:north,vault_state:inactive}", nbt: {config: {key_item: {count: 1b, id: "minecraft:trial_key"}, loot_table: "minecraft:chests/trial_chambers/reward"}, id: "minecraft:vault"}}
+        {pos: [1, 2, 1], state: "minecraft:vault{ominous:false,facing:north,vault_state:inactive}", nbt: {config: {key_item: {count: 1, id: "minecraft:trial_key"}, loot_table: "minecraft:chests/trial_chambers/reward"}, id: "minecraft:vault"}}
     ],
     entities: [],
     palette: [

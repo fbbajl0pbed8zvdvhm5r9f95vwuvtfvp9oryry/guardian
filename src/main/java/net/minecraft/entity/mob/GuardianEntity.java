@@ -148,8 +148,8 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        super.onTrackedDataSet(data);
+    public void method_5674(TrackedData<?> data) {
+        super.method_5674(data);
         if (BEAM_TARGET_ID.equals(data)) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;
@@ -424,10 +424,7 @@ public class GuardianEntity extends HostileEntity {
                         }
 
                         livingEntity.damage(this.guardian.getDamageSources().indirectMagic(this.guardian, this.guardian), f);
-                        livingEntity.damage(
-                            this.guardian.getDamageSources().mobAttack(this.guardian),
-                            (float)this.guardian.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-                        );
+                        this.guardian.tryAttack(livingEntity);
                         this.guardian.setTarget(null);
                     }
 

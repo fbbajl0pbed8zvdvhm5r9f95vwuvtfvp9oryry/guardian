@@ -60,7 +60,7 @@ public class BirdPathNodeMaker extends LandPathNodeMaker {
 
     @Override
     protected boolean canPathThrough(BlockPos pos) {
-        PathNodeType pathNodeType = this.getNodeType(pos.getX(), pos.getY(), pos.getZ());
+        PathNodeType pathNodeType = this.method_31932(pos.getX(), pos.getY(), pos.getZ());
         return this.entity.getPathfindingPenalty(pathNodeType) >= 0.0F;
     }
 
@@ -264,7 +264,7 @@ public class BirdPathNodeMaker extends LandPathNodeMaker {
     @Nullable
     protected PathNode getPassableNode(int x, int y, int z) {
         PathNode pathNode = null;
-        PathNodeType pathNodeType = this.getNodeType(x, y, z);
+        PathNodeType pathNodeType = this.method_31932(x, y, z);
         float f = this.entity.getPathfindingPenalty(pathNodeType);
         if (f >= 0.0F) {
             pathNode = this.getNode(x, y, z);
@@ -278,8 +278,7 @@ public class BirdPathNodeMaker extends LandPathNodeMaker {
         return pathNode;
     }
 
-    @Override
-    protected PathNodeType getNodeType(int x, int y, int z) {
+    protected PathNodeType method_31932(int x, int y, int z) {
         return this.pathNodes.computeIfAbsent(BlockPos.asLong(x, y, z), pos -> this.getNodeType(this.context, x, y, z, this.entity));
     }
 

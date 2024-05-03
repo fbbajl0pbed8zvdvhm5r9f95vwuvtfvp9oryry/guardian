@@ -145,8 +145,8 @@ public class ZoglinEntity extends HostileEntity implements Monster, Hoglin {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        super.onTrackedDataSet(data);
+    public void method_5674(TrackedData<?> data) {
+        super.method_5674(data);
         if (BABY.equals(data)) {
             this.calculateDimensions();
         }

@@ -75,7 +75,7 @@ public abstract class ContainerWidget extends ClickableWidget implements ParentE
     }
 
     @Override
-    public void setFocused(boolean focused) {
+    public void method_25365(boolean focused) {
         ParentElement.super.setFocused(focused);
     }
 }

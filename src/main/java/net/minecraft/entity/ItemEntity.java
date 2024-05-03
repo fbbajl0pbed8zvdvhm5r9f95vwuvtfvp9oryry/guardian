@@ -401,8 +401,8 @@ public class ItemEntity extends Entity implements Ownable {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        super.onTrackedDataSet(data);
+    public void method_5674(TrackedData<?> data) {
+        super.method_5674(data);
         if (STACK.equals(data)) {
             this.getStack().setHolder(this);
         }

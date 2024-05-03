@@ -124,9 +124,9 @@ public class PackScreen extends Screen {
     protected void initTabNavigation() {
         this.layout.refreshPositions();
         this.availablePackList.position(200, this.layout);
-        this.availablePackList.setX(this.width / 2 - 15 - 200);
+        this.availablePackList.method_46421(this.width / 2 - 15 - 200);
         this.selectedPackList.position(200, this.layout);
-        this.selectedPackList.setX(this.width / 2 + 15);
+        this.selectedPackList.method_46421(this.width / 2 + 15);
     }
 
     @Override

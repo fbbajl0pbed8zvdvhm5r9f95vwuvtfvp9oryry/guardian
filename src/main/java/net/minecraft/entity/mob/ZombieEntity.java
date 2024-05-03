@@ -166,7 +166,7 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    public int getXpToDrop() {
+    protected int getXpToDrop() {
         if (this.isBaby()) {
             this.experiencePoints = (int)(this.experiencePoints * 2.5);
         }
@@ -187,12 +187,12 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
+    public void method_5674(TrackedData<?> data) {
         if (BABY.equals(data)) {
             this.calculateDimensions();
         }
 
-        super.onTrackedDataSet(data);
+        super.method_5674(data);
     }
 
     protected boolean canConvertInWater() {
@@ -241,7 +241,7 @@ public class ZombieEntity extends HostileEntity {
                 }
 
                 if (bl) {
-                    this.setOnFireFor(8);
+                    this.setOnFireFor(8.0F);
                 }
             }
         }
@@ -536,8 +536,8 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean allowDrops) {
-        super.dropEquipment(source, lootingMultiplier, allowDrops);
+    protected void dropEquipment(DamageSource source, boolean causedByPlayer) {
+        super.dropEquipment(source, causedByPlayer);
         if (source.getAttacker() instanceof CreeperEntity creeperEntity && creeperEntity.shouldDropHead()) {
             ItemStack itemStack = this.getSkull();
             if (!itemStack.isEmpty()) {

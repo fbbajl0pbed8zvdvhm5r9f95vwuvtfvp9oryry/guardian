@@ -29,16 +29,14 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         matrixStack.push();
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - f));
         PaintingVariant paintingVariant = paintingEntity.getVariant().value();
-        float h = 0.0625F;
-        matrixStack.scale(0.0625F, 0.0625F, 0.0625F);
         VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolid(this.getTexture(paintingEntity)));
         PaintingManager paintingManager = MinecraftClient.getInstance().getPaintingManager();
         this.renderPainting(
             matrixStack,
             vertexConsumer,
             paintingEntity,
-            paintingVariant.getWidth(),
-            paintingVariant.getHeight(),
+            paintingVariant.width(),
+            paintingVariant.height(),
             paintingManager.getPaintingSprite(paintingVariant),
             paintingManager.getBackSprite()
         );
@@ -56,7 +54,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         MatrixStack.Entry entry = matrices.peek();
         float f = -width / 2.0F;
         float g = -height / 2.0F;
-        float h = 0.5F;
+        float h = 0.03125F;
         float i = backSprite.getMinU();
         float j = backSprite.getMaxU();
         float k = backSprite.getMinV();
@@ -69,66 +67,64 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
         float r = backSprite.getFrameU(0.0625F);
         float s = backSprite.getMinV();
         float t = backSprite.getMaxV();
-        int u = width / 16;
-        int v = height / 16;
-        double d = 1.0 / u;
-        double e = 1.0 / v;
+        double d = 1.0 / width;
+        double e = 1.0 / height;
 
-        for (int w = 0; w < u; w++) {
-            for (int x = 0; x < v; x++) {
-                float y = f + (w + 1) * 16;
-                float z = f + w * 16;
-                float ab = g + (x + 1) * 16;
-                float bb = g + x * 16;
-                int cb = entity.getBlockX();
-                int db = MathHelper.floor(entity.getY() + (ab + bb) / 2.0F / 16.0F);
-                int eb = entity.getBlockZ();
+        for (int u = 0; u < width; u++) {
+            for (int v = 0; v < height; v++) {
+                float w = f + (u + 1);
+                float x = f + u;
+                float y = g + (v + 1);
+                float z = g + v;
+                int ab = entity.getBlockX();
+                int bb = MathHelper.floor(entity.getY() + (y + z) / 2.0F);
+                int cb = entity.getBlockZ();
                 Direction direction = entity.getHorizontalFacing();
                 if (direction == Direction.NORTH) {
-                    cb = MathHelper.floor(entity.getX() + (y + z) / 2.0F / 16.0F);
+                    ab = MathHelper.floor(entity.getX() + (w + x) / 2.0F);
                 }
 
                 if (direction == Direction.WEST) {
-                    eb = MathHelper.floor(entity.getZ() - (y + z) / 2.0F / 16.0F);
+                    cb = MathHelper.floor(entity.getZ() - (w + x) / 2.0F);
                 }
 
                 if (direction == Direction.SOUTH) {
-                    cb = MathHelper.floor(entity.getX() - (y + z) / 2.0F / 16.0F);
+                    ab = MathHelper.floor(entity.getX() - (w + x) / 2.0F);
                 }
 
                 if (direction == Direction.EAST) {
-                    eb = MathHelper.floor(entity.getZ() + (y + z) / 2.0F / 16.0F);
+                    cb = MathHelper.floor(entity.getZ() + (w + x) / 2.0F);
                 }
 
-                int fb = WorldRenderer.getLightmapCoordinates(entity.getWorld(), new BlockPos(cb, db, eb));
-                float gb = paintingSprite.getFrameU((float)(d * (u - w)));
-                float hb = paintingSprite.getFrameU((float)(d * (u - (w + 1))));
-                float ib = paintingSprite.getFrameV((float)(e * (v - x)));
-                float jb = paintingSprite.getFrameV((float)(e * (v - (x + 1))));
-                this.vertex(entry, vertexConsumer, y, bb, hb, ib, -0.5F, 0, 0, -1, fb);
-                this.vertex(entry, vertexConsumer, z, bb, gb, ib, -0.5F, 0, 0, -1, fb);
-                this.vertex(entry, vertexConsumer, z, ab, gb, jb, -0.5F, 0, 0, -1, fb);
-                this.vertex(entry, vertexConsumer, y, ab, hb, jb, -0.5F, 0, 0, -1, fb);
-                this.vertex(entry, vertexConsumer, y, ab, j, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(entry, vertexConsumer, z, ab, i, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(entry, vertexConsumer, z, bb, i, l, 0.5F, 0, 0, 1, fb);
-                this.vertex(entry, vertexConsumer, y, bb, j, l, 0.5F, 0, 0, 1, fb);
-                this.vertex(entry, vertexConsumer, y, ab, m, o, -0.5F, 0, 1, 0, fb);
-                this.vertex(entry, vertexConsumer, z, ab, n, o, -0.5F, 0, 1, 0, fb);
-                this.vertex(entry, vertexConsumer, z, ab, n, p, 0.5F, 0, 1, 0, fb);
-                this.vertex(entry, vertexConsumer, y, ab, m, p, 0.5F, 0, 1, 0, fb);
-                this.vertex(entry, vertexConsumer, y, bb, m, o, 0.5F, 0, -1, 0, fb);
-                this.vertex(entry, vertexConsumer, z, bb, n, o, 0.5F, 0, -1, 0, fb);
-                this.vertex(entry, vertexConsumer, z, bb, n, p, -0.5F, 0, -1, 0, fb);
-                this.vertex(entry, vertexConsumer, y, bb, m, p, -0.5F, 0, -1, 0, fb);
-                this.vertex(entry, vertexConsumer, y, ab, r, s, 0.5F, -1, 0, 0, fb);
-                this.vertex(entry, vertexConsumer, y, bb, r, t, 0.5F, -1, 0, 0, fb);
-                this.vertex(entry, vertexConsumer, y, bb, q, t, -0.5F, -1, 0, 0, fb);
-                this.vertex(entry, vertexConsumer, y, ab, q, s, -0.5F, -1, 0, 0, fb);
-                this.vertex(entry, vertexConsumer, z, ab, r, s, -0.5F, 1, 0, 0, fb);
-                this.vertex(entry, vertexConsumer, z, bb, r, t, -0.5F, 1, 0, 0, fb);
-                this.vertex(entry, vertexConsumer, z, bb, q, t, 0.5F, 1, 0, 0, fb);
-                this.vertex(entry, vertexConsumer, z, ab, q, s, 0.5F, 1, 0, 0, fb);
+                int db = WorldRenderer.getLightmapCoordinates(entity.getWorld(), new BlockPos(ab, bb, cb));
+                float eb = paintingSprite.getFrameU((float)(d * (width - u)));
+                float fb = paintingSprite.getFrameU((float)(d * (width - (u + 1))));
+                float gb = paintingSprite.getFrameV((float)(e * (height - v)));
+                float hb = paintingSprite.getFrameV((float)(e * (height - (v + 1))));
+                this.vertex(entry, vertexConsumer, w, z, fb, gb, -0.03125F, 0, 0, -1, db);
+                this.vertex(entry, vertexConsumer, x, z, eb, gb, -0.03125F, 0, 0, -1, db);
+                this.vertex(entry, vertexConsumer, x, y, eb, hb, -0.03125F, 0, 0, -1, db);
+                this.vertex(entry, vertexConsumer, w, y, fb, hb, -0.03125F, 0, 0, -1, db);
+                this.vertex(entry, vertexConsumer, w, y, j, k, 0.03125F, 0, 0, 1, db);
+                this.vertex(entry, vertexConsumer, x, y, i, k, 0.03125F, 0, 0, 1, db);
+                this.vertex(entry, vertexConsumer, x, z, i, l, 0.03125F, 0, 0, 1, db);
+                this.vertex(entry, vertexConsumer, w, z, j, l, 0.03125F, 0, 0, 1, db);
+                this.vertex(entry, vertexConsumer, w, y, m, o, -0.03125F, 0, 1, 0, db);
+                this.vertex(entry, vertexConsumer, x, y, n, o, -0.03125F, 0, 1, 0, db);
+                this.vertex(entry, vertexConsumer, x, y, n, p, 0.03125F, 0, 1, 0, db);
+                this.vertex(entry, vertexConsumer, w, y, m, p, 0.03125F, 0, 1, 0, db);
+                this.vertex(entry, vertexConsumer, w, z, m, o, 0.03125F, 0, -1, 0, db);
+                this.vertex(entry, vertexConsumer, x, z, n, o, 0.03125F, 0, -1, 0, db);
+                this.vertex(entry, vertexConsumer, x, z, n, p, -0.03125F, 0, -1, 0, db);
+                this.vertex(entry, vertexConsumer, w, z, m, p, -0.03125F, 0, -1, 0, db);
+                this.vertex(entry, vertexConsumer, w, y, r, s, 0.03125F, -1, 0, 0, db);
+                this.vertex(entry, vertexConsumer, w, z, r, t, 0.03125F, -1, 0, 0, db);
+                this.vertex(entry, vertexConsumer, w, z, q, t, -0.03125F, -1, 0, 0, db);
+                this.vertex(entry, vertexConsumer, w, y, q, s, -0.03125F, -1, 0, 0, db);
+                this.vertex(entry, vertexConsumer, x, y, r, s, -0.03125F, 1, 0, 0, db);
+                this.vertex(entry, vertexConsumer, x, z, r, t, -0.03125F, 1, 0, 0, db);
+                this.vertex(entry, vertexConsumer, x, z, q, t, 0.03125F, 1, 0, 0, db);
+                this.vertex(entry, vertexConsumer, x, y, q, s, 0.03125F, 1, 0, 0, db);
             }
         }
     }

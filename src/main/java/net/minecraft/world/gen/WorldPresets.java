@@ -48,12 +48,12 @@ public class WorldPresets {
 
     public static Optional<RegistryKey<WorldPreset>> getWorldPreset(DimensionOptionsRegistryHolder registry) {
         return registry.getOrEmpty(DimensionOptions.OVERWORLD).flatMap(overworld -> {
-            ChunkGenerator chunkGenerator = overworld.chunkGenerator();
-            if (chunkGenerator instanceof FlatChunkGenerator) {
-                return Optional.of(FLAT);
-            } else {
-                return chunkGenerator instanceof DebugChunkGenerator ? Optional.of(DEBUG_ALL_BLOCK_STATES) : Optional.empty();
-            }
+            return switch (overworld.chunkGenerator()) {
+                case FlatChunkGenerator flatChunkGenerator -> Optional.of(FLAT);
+                case DebugChunkGenerator debugChunkGenerator -> Optional.of(DEBUG_ALL_BLOCK_STATES);
+                case NoiseChunkGenerator noiseChunkGenerator -> Optional.of(DEFAULT);
+                default -> Optional.empty();
+            };
         });
     }
 

@@ -115,12 +115,12 @@ public class HoldTradeOffersTask extends MultiTickTask<VillagerEntity> {
 
     private static void holdNothing(VillagerEntity villager) {
         villager.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        villager.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.085F);
+        villager.method_5946(EquipmentSlot.MAINHAND, 0.085F);
     }
 
     private static void holdOffer(VillagerEntity villager, ItemStack stack) {
         villager.equipStack(EquipmentSlot.MAINHAND, stack);
-        villager.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        villager.method_5946(EquipmentSlot.MAINHAND, 0.0F);
     }
 
     private LivingEntity findPotentialCustomer(VillagerEntity villager) {

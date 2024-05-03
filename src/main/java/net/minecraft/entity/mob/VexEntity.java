@@ -216,7 +216,7 @@ public class VexEntity extends HostileEntity implements Ownable {
     @Override
     protected void initEquipment(Random random, LocalDifficulty localDifficulty) {
         this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-        this.setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        this.method_5946(EquipmentSlot.MAINHAND, 0.0F);
     }
 
     class ChargeTargetGoal extends Goal {

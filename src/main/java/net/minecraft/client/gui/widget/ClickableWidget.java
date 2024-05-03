@@ -255,8 +255,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         return this.visible && this.active;
     }
 
-    @Override
-    public void setFocused(boolean focused) {
+    public void method_25365(boolean focused) {
         this.focused = focused;
     }
 
@@ -293,8 +292,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         return this.x;
     }
 
-    @Override
-    public void setX(int x) {
+    public void method_46421(int x) {
         this.x = x;
     }
 
@@ -303,8 +301,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         return this.y;
     }
 
-    @Override
-    public void setY(int y) {
+    public void method_46419(int y) {
         this.y = y;
     }
 

@@ -23,6 +23,7 @@ public class WolfVariants {
     public static final RegistryKey<WolfVariant> WOODS = of("woods");
     public static final RegistryKey<WolfVariant> CHESTNUT = of("chestnut");
     public static final RegistryKey<WolfVariant> STRIPED = of("striped");
+    public static final RegistryKey<WolfVariant> field_51588 = PALE;
 
     private static RegistryKey<WolfVariant> of(String id) {
         return RegistryKey.of(RegistryKeys.WOLF_VARIANT, new Identifier(id));
@@ -45,7 +46,12 @@ public class WolfVariants {
 
     public static RegistryEntry<WolfVariant> fromBiome(DynamicRegistryManager dynamicRegistryManager, RegistryEntry<Biome> biome) {
         Registry<WolfVariant> registry = dynamicRegistryManager.get(RegistryKeys.WOLF_VARIANT);
-        return registry.streamEntries().filter(entry -> entry.value().getBiomes().contains(biome)).findFirst().orElse(registry.entryOf(PALE));
+        return registry.streamEntries()
+            .filter(entry -> entry.value().getBiomes().contains(biome))
+            .findFirst()
+            .or(() -> registry.getEntry(field_51588))
+            .or(registry::getDefaultEntry)
+            .orElseThrow();
     }
 
     public static void bootstrap(Registerable<WolfVariant> registry) {

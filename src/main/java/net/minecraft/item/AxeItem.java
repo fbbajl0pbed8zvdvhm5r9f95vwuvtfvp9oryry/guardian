@@ -17,6 +17,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
@@ -56,6 +57,10 @@ public class AxeItem extends MiningToolItem {
         World world = context.getWorld();
         BlockPos blockPos = context.getBlockPos();
         PlayerEntity playerEntity = context.getPlayer();
+        if (shouldCancelStripAttempt(context)) {
+            return ActionResult.PASS;
+        }
+
         Optional<BlockState> optional = this.tryStrip(world, blockPos, playerEntity, world.getBlockState(blockPos));
         if (optional.isEmpty()) {
             return ActionResult.PASS;
@@ -73,6 +78,11 @@ public class AxeItem extends MiningToolItem {
         }
 
         return ActionResult.success(world.isClient);
+    }
+
+    private static boolean shouldCancelStripAttempt(ItemUsageContext context) {
+        PlayerEntity playerEntity = context.getPlayer();
+        return context.getHand().equals(Hand.MAIN_HAND) && playerEntity.getOffHandStack().isOf(Items.SHIELD) && !playerEntity.shouldCancelInteraction();
     }
 
     private Optional<BlockState> tryStrip(World world, BlockPos pos, @Nullable PlayerEntity player, BlockState state) {

@@ -66,8 +66,7 @@ public record PlayerPredicate(
             .apply(instance, PlayerPredicate::new)
     );
 
-    @Override
-    public boolean test(Entity entity, ServerWorld world, @Nullable Vec3d pos) {
+    public boolean method_22497(Entity entity, ServerWorld serverWorld, @Nullable Vec3d vec3d) {
         if (!(entity instanceof ServerPlayerEntity serverPlayerEntity)) {
             return false;
         } else {
@@ -108,15 +107,15 @@ public record PlayerPredicate(
             }
 
             if (this.lookingAt.isPresent()) {
-                Vec3d vec3d = serverPlayerEntity.getEyePos();
-                Vec3d vec3d2 = serverPlayerEntity.getRotationVec(1.0F);
-                Vec3d vec3d3 = vec3d.add(vec3d2.x * 100.0, vec3d2.y * 100.0, vec3d2.z * 100.0);
+                Vec3d vec3d2 = serverPlayerEntity.getEyePos();
+                Vec3d vec3d3 = serverPlayerEntity.getRotationVec(1.0F);
+                Vec3d vec3d4 = vec3d2.add(vec3d3.x * 100.0, vec3d3.y * 100.0, vec3d3.z * 100.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityCollision(
                     serverPlayerEntity.getWorld(),
                     serverPlayerEntity,
-                    vec3d,
-                    vec3d3,
-                    new Box(vec3d, vec3d3).expand(1.0),
+                    vec3d2,
+                    vec3d4,
+                    new Box(vec3d2, vec3d4).expand(1.0),
                     hitEntity -> !hitEntity.isSpectator(),
                     0.0F
                 );

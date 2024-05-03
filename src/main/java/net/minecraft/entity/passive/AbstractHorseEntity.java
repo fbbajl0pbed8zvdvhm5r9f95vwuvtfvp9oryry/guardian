@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Dismounting;
 import net.minecraft.entity.Entity;
@@ -449,8 +450,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         return 400;
     }
 
-    @Override
-    public void openInventory(PlayerEntity player) {
+    public void method_6722(PlayerEntity player) {
         if (!this.method_48926().isClient && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTame()) {
             player.openHorseInventory(this, this.items);
         }
@@ -564,7 +564,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         if (this.items != null) {
             for (int i = 0; i < this.items.size(); i++) {
                 ItemStack itemStack = this.items.getStack(i);
-                if (!itemStack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemStack)) {
+                if (!itemStack.isEmpty() && !EnchantmentHelper.hasAnyEnchantmentsWith(itemStack, EnchantmentEffectComponentTypes.PREVENT_EQUIPMENT_DROP)) {
                     this.dropStack(itemStack);
                 }
             }
@@ -695,7 +695,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         }
 
         if (this.isTame() && player.shouldCancelInteraction()) {
-            this.openInventory(player);
+            this.method_6722(player);
             return ActionResult.success(this.method_48926().isClient);
         }
 
