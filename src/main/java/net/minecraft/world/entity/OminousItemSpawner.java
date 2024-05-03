@@ -73,6 +73,7 @@ public class OminousItemSpawner extends Entity {
             if (itemStack.getItem() instanceof ProjectileItem projectileItem) {
                 Direction direction = Direction.DOWN;
                 Projectile projectile = projectileItem.asProjectile(level, this.position(), itemStack, direction);
+                projectile.setOwner(this);
                 ProjectileItem.DispenseConfig dispenseConfig = projectileItem.createDispenseConfig();
                 projectileItem.shoot(
                     projectile, direction.getStepX(), direction.getStepY(), direction.getStepZ(), dispenseConfig.power(), dispenseConfig.uncertainty()

@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -56,6 +57,10 @@ public class AxeItem extends DiggerItem {
         Level level = useOnContext.getLevel();
         BlockPos blockPos = useOnContext.getClickedPos();
         Player player = useOnContext.getPlayer();
+        if (playerHasShieldUseIntent(useOnContext)) {
+            return InteractionResult.PASS;
+        }
+
         Optional<BlockState> optional = this.evaluateNewBlockState(level, blockPos, player, level.getBlockState(blockPos));
         if (optional.isEmpty()) {
             return InteractionResult.PASS;
@@ -73,6 +78,11 @@ public class AxeItem extends DiggerItem {
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    private static boolean playerHasShieldUseIntent(UseOnContext useOnContext) {
+        Player player = useOnContext.getPlayer();
+        return useOnContext.getHand().equals(InteractionHand.MAIN_HAND) && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive();
     }
 
     private Optional<BlockState> evaluateNewBlockState(Level level, BlockPos blockPos, @Nullable Player player, BlockState blockState) {

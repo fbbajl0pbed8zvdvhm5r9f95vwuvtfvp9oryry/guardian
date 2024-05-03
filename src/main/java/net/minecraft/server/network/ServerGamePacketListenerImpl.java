@@ -987,7 +987,7 @@ public class ServerGamePacketListenerImpl
                                 }
 
                                 if (serverboundMovePlayerPacket.isOnGround()
-                                    || this.player.isInLiquid()
+                                    || this.player.hasLandedInLiquid()
                                     || this.player.onClimbable()
                                     || this.player.isSpectator()
                                     || bl

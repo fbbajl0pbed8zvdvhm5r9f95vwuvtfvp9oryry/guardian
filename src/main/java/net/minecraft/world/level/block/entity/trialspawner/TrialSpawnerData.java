@@ -227,18 +227,18 @@ public class TrialSpawnerData {
 
     @Nullable
     public Entity getOrCreateDisplayEntity(TrialSpawner trialSpawner, Level level, TrialSpawnerState trialSpawnerState) {
-        if (trialSpawner.canSpawnInLevel(level) && trialSpawnerState.hasSpinningMob()) {
-            if (this.displayEntity == null) {
-                CompoundTag compoundTag = this.getOrCreateNextSpawnData(trialSpawner, level.getRandom()).getEntityToSpawn();
-                if (compoundTag.contains("id", 8)) {
-                    this.displayEntity = EntityType.loadEntityRecursive(compoundTag, level, Function.identity());
-                }
-            }
-
-            return this.displayEntity;
-        } else {
+        if (!trialSpawnerState.hasSpinningMob()) {
             return null;
         }
+
+        if (this.displayEntity == null) {
+            CompoundTag compoundTag = this.getOrCreateNextSpawnData(trialSpawner, level.getRandom()).getEntityToSpawn();
+            if (compoundTag.contains("id", 8)) {
+                this.displayEntity = EntityType.loadEntityRecursive(compoundTag, level, Function.identity());
+            }
+        }
+
+        return this.displayEntity;
     }
 
     public CompoundTag getUpdateTag(TrialSpawnerState trialSpawnerState) {

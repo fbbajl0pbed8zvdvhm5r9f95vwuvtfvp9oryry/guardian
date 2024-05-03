@@ -2,23 +2,29 @@ package net.minecraft.world.inventory;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.IdMap;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
@@ -93,6 +99,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
             ItemStack itemStack = container.getItem(0);
             if (!itemStack.isEmpty() && itemStack.isEnchantable()) {
                 this.access.execute((level, blockPos) -> {
+                    IdMap<Holder<Enchantment>> idMap = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).asHolderIdMap();
                     int ix = 0;
 
                     for (BlockPos blockPos2 : EnchantingTableBlock.BOOKSHELF_OFFSETS) {
@@ -114,10 +121,10 @@ public class EnchantmentMenu extends AbstractContainerMenu {
 
                     for (int k = 0; k < 3; k++) {
                         if (this.costs[k] > 0) {
-                            List<EnchantmentInstance> list = this.getEnchantmentList(level.enabledFeatures(), itemStack, k, this.costs[k]);
+                            List<EnchantmentInstance> list = this.getEnchantmentList(level.registryAccess(), itemStack, k, this.costs[k]);
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentInstance enchantmentInstance = list.get(this.random.nextInt(list.size()));
-                                this.enchantClue[k] = BuiltInRegistries.ENCHANTMENT.getId(enchantmentInstance.enchantment);
+                                this.enchantClue[k] = idMap.getId(enchantmentInstance.enchantment);
                                 this.levelClue[k] = enchantmentInstance.level;
                             }
                         }
@@ -155,7 +162,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                 .execute(
                     (level, blockPos) -> {
                         ItemStack itemStack3 = itemStack;
-                        List<EnchantmentInstance> list = this.getEnchantmentList(level.enabledFeatures(), itemStack3, i, this.costs[i]);
+                        List<EnchantmentInstance> list = this.getEnchantmentList(level.registryAccess(), itemStack3, i, this.costs[i]);
                         if (!list.isEmpty()) {
                             player.onEnchantmentPerformed(itemStack3, j);
                             if (itemStack3.is(Items.BOOK)) {
@@ -195,9 +202,14 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         }
     }
 
-    private List<EnchantmentInstance> getEnchantmentList(FeatureFlagSet featureFlagSet, ItemStack itemStack, int i, int j) {
+    private List<EnchantmentInstance> getEnchantmentList(RegistryAccess registryAccess, ItemStack itemStack, int i, int j) {
         this.random.setSeed(this.enchantmentSeed.get() + i);
-        List<EnchantmentInstance> list = EnchantmentHelper.selectEnchantment(featureFlagSet, this.random, itemStack, j, false);
+        Optional<HolderSet.Named<Enchantment>> optional = registryAccess.registryOrThrow(Registries.ENCHANTMENT).getTag(EnchantmentTags.IN_ENCHANTING_TABLE);
+        if (optional.isEmpty()) {
+            return List.of();
+        }
+
+        List<EnchantmentInstance> list = EnchantmentHelper.selectEnchantment(this.random, itemStack, j, optional.get().stream());
         if (itemStack.is(Items.BOOK) && list.size() > 1) {
             list.remove(this.random.nextInt(list.size()));
         }

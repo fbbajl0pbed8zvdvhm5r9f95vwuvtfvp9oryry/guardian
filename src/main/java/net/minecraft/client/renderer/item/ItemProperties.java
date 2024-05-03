@@ -94,13 +94,19 @@ public class ItemProperties {
         registerCustomModelData(
             (itemStack, clientLevel, livingEntity, i) -> itemStack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).value()
         );
-        register(Items.BOW, new ResourceLocation("pull"), (itemStack, clientLevel, livingEntity, i) -> {
-            if (livingEntity == null) {
-                return 0.0F;
-            } else {
-                return livingEntity.getUseItem() != itemStack ? 0.0F : (itemStack.getUseDuration() - livingEntity.getUseItemRemainingTicks()) / 20.0F;
+        register(
+            Items.BOW,
+            new ResourceLocation("pull"),
+            (itemStack, clientLevel, livingEntity, i) -> {
+                if (livingEntity == null) {
+                    return 0.0F;
+                } else {
+                    return livingEntity.getUseItem() != itemStack
+                        ? 0.0F
+                        : (itemStack.getUseDuration(livingEntity) - livingEntity.getUseItemRemainingTicks()) / 20.0F;
+                }
             }
-        });
+        );
         register(
             Items.BRUSH,
             new ResourceLocation("brushing"),
@@ -180,7 +186,8 @@ public class ItemProperties {
                 } else {
                     return CrossbowItem.isCharged(itemStack)
                         ? 0.0F
-                        : (float)(itemStack.getUseDuration() - livingEntity.getUseItemRemainingTicks()) / CrossbowItem.getChargeDuration(itemStack);
+                        : (float)(itemStack.getUseDuration(livingEntity) - livingEntity.getUseItemRemainingTicks())
+                            / CrossbowItem.getChargeDuration(itemStack, livingEntity);
                 }
             }
         );

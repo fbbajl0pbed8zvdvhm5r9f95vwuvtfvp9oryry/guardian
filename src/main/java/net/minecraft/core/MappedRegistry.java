@@ -195,6 +195,11 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
+    public Optional<Holder.Reference<T>> getAny() {
+        return this.byId.isEmpty() ? Optional.empty() : Optional.of(this.byId.getFirst());
+    }
+
+    @Override
     public Holder<T> wrapAsHolder(T object) {
         Holder.Reference<T> reference = this.byValue.get(object);
         return reference != null ? reference : Holder.direct(object);

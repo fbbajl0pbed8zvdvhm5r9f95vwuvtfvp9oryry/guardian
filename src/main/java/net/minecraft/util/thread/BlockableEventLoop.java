@@ -145,6 +145,7 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
             runnable.run();
         } catch (Exception exception) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Error executing task on {}", this.name(), exception);
+            throw exception;
         }
     }
 
