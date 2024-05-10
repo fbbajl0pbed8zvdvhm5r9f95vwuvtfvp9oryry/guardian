@@ -56,7 +56,7 @@ public class StructurePoolBasedGenerator {
         Optional<Heightmap.Type> projectStartToHeightmap,
         int maxDistanceFromCenter,
         StructurePoolAliasLookup aliasLookup,
-        int i
+        int dimensionPadding
     ) {
         DynamicRegistryManager dynamicRegistryManager = context.dynamicRegistryManager();
         ChunkGenerator chunkGenerator = context.chunkGenerator();
@@ -66,7 +66,7 @@ public class StructurePoolBasedGenerator {
         Registry<StructurePool> registry = dynamicRegistryManager.get(RegistryKeys.TEMPLATE_POOL);
         BlockRotation blockRotation = BlockRotation.random(chunkRandom);
         StructurePool structurePool2 = structurePool.getKey()
-            .flatMap(registryKey -> registry.getOrEmpty(aliasLookup.lookup((RegistryKey<StructurePool>)registryKey)))
+            .flatMap(key -> registry.getOrEmpty(aliasLookup.lookup((RegistryKey<StructurePool>)key)))
             .orElse(structurePool.value());
         StructurePoolElement structurePoolElement = structurePool2.getRandomElement(chunkRandom);
         if (structurePoolElement == EmptyPoolElement.INSTANCE) {
@@ -102,32 +102,32 @@ public class StructurePoolBasedGenerator {
             structurePoolElement.getBoundingBox(structureTemplateManager, blockPos3, blockRotation)
         );
         BlockBox blockBox = poolStructurePiece.getBoundingBox();
-        int j = (blockBox.getMaxX() + blockBox.getMinX()) / 2;
-        int k = (blockBox.getMaxZ() + blockBox.getMinZ()) / 2;
-        int l;
+        int i = (blockBox.getMaxX() + blockBox.getMinX()) / 2;
+        int j = (blockBox.getMaxZ() + blockBox.getMinZ()) / 2;
+        int k;
         if (projectStartToHeightmap.isPresent()) {
-            l = pos.getY() + chunkGenerator.getHeightOnGround(j, k, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
+            k = pos.getY() + chunkGenerator.getHeightOnGround(i, j, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
         } else {
-            l = blockPos3.getY();
+            k = blockPos3.getY();
         }
 
-        int n = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
-        poolStructurePiece.translate(0, l - n, 0);
-        int o = l + vec3i.getY();
+        int m = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
+        poolStructurePiece.translate(0, k - m, 0);
+        int n = k + vec3i.getY();
         return Optional.of(
             new Structure.StructurePosition(
-                new BlockPos(j, o, k),
-                structurePiecesCollector -> {
+                new BlockPos(i, n, j),
+                collector -> {
                     List<PoolStructurePiece> list = Lists.newArrayList();
                     list.add(poolStructurePiece);
                     if (size > 0) {
                         Box box = new Box(
+                            i - maxDistanceFromCenter,
+                            Math.max(n - maxDistanceFromCenter, heightLimitView.getBottomY() + dimensionPadding),
                             j - maxDistanceFromCenter,
-                            Math.max(o - maxDistanceFromCenter, heightLimitView.getBottomY() + i),
-                            k - maxDistanceFromCenter,
-                            j + maxDistanceFromCenter + 1,
-                            Math.min(o + maxDistanceFromCenter + 1, heightLimitView.getTopY() - i),
-                            k + maxDistanceFromCenter + 1
+                            i + maxDistanceFromCenter + 1,
+                            Math.min(n + maxDistanceFromCenter + 1, heightLimitView.getTopY() - dimensionPadding),
+                            j + maxDistanceFromCenter + 1
                         );
                         VoxelShape voxelShape = VoxelShapes.combineAndSimplify(
                             VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST
@@ -146,7 +146,7 @@ public class StructurePoolBasedGenerator {
                             voxelShape,
                             aliasLookup
                         );
-                        list.forEach(structurePiecesCollector::addPiece);
+                        list.forEach(collector::addPiece);
                     }
                 }
             )

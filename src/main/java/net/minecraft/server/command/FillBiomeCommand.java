@@ -151,7 +151,7 @@ public class FillBiomeCommand {
             chunk2.setNeedsSaving(true);
         }
 
-        world.getChunkManager().threadedAnvilChunkStorage.sendChunkBiomePackets(list);
+        world.getChunkManager().chunkLoadingManager.sendChunkBiomePackets(list);
         feedbackConsumer.accept(
             () -> Text.translatable(
                 "commands.fillbiome.success.count",

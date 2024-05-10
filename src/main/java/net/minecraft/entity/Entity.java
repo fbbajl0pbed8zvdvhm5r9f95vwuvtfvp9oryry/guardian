@@ -2040,8 +2040,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Comma
         }
     }
 
-    public void method_60491(Vec3d vec3d) {
-        this.addVelocity(vec3d.x, vec3d.y, vec3d.z);
+    public void addVelocity(Vec3d velocity) {
+        this.addVelocity(velocity.x, velocity.y, velocity.z);
     }
 
     public void addVelocity(double deltaX, double deltaY, double deltaZ) {
@@ -4300,29 +4300,29 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Comma
             && bl
             && (entityDimensions2.width() > entityDimensions.width() || entityDimensions2.height() > entityDimensions.height())
             && !(this instanceof PlayerEntity)) {
-            this.method_60490(entityDimensions);
+            this.recalculateDimensions(entityDimensions);
         }
     }
 
-    public boolean method_60490(EntityDimensions entityDimensions) {
-        EntityDimensions entityDimensions2 = this.getDimensions(this.getPose());
-        Vec3d vec3d = this.getPos().add(0.0, entityDimensions.height() / 2.0, 0.0);
-        double d = Math.max(0.0F, entityDimensions2.width() - entityDimensions.width()) + 1.0E-6;
-        double e = Math.max(0.0F, entityDimensions2.height() - entityDimensions.height()) + 1.0E-6;
+    public boolean recalculateDimensions(EntityDimensions previous) {
+        EntityDimensions entityDimensions = this.getDimensions(this.getPose());
+        Vec3d vec3d = this.getPos().add(0.0, previous.height() / 2.0, 0.0);
+        double d = Math.max(0.0F, entityDimensions.width() - previous.width()) + 1.0E-6;
+        double e = Math.max(0.0F, entityDimensions.height() - previous.height()) + 1.0E-6;
         VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, d, e, d));
         Optional<Vec3d> optional = this.world
-            .findClosestCollision(this, voxelShape, vec3d, entityDimensions2.width(), entityDimensions2.height(), entityDimensions2.width());
+            .findClosestCollision(this, voxelShape, vec3d, entityDimensions.width(), entityDimensions.height(), entityDimensions.width());
         if (optional.isPresent()) {
-            this.setPosition(optional.get().add(0.0, -entityDimensions2.height() / 2.0, 0.0));
+            this.setPosition(optional.get().add(0.0, -entityDimensions.height() / 2.0, 0.0));
             return true;
         }
 
-        if (entityDimensions2.width() > entityDimensions.width() && entityDimensions2.height() > entityDimensions.height()) {
+        if (entityDimensions.width() > previous.width() && entityDimensions.height() > previous.height()) {
             VoxelShape voxelShape2 = VoxelShapes.cuboid(Box.of(vec3d, d, 1.0E-6, d));
             Optional<Vec3d> optional2 = this.world
-                .findClosestCollision(this, voxelShape2, vec3d, entityDimensions2.width(), entityDimensions.height(), entityDimensions2.width());
+                .findClosestCollision(this, voxelShape2, vec3d, entityDimensions.width(), previous.height(), entityDimensions.width());
             if (optional2.isPresent()) {
-                this.setPosition(optional2.get().add(0.0, -entityDimensions.height() / 2.0 + 1.0E-6, 0.0));
+                this.setPosition(optional2.get().add(0.0, -previous.height() / 2.0 + 1.0E-6, 0.0));
                 return true;
             }
         }
@@ -5098,7 +5098,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Comma
         this.velocity = velocity;
     }
 
-    public void addVelocity(Vec3d velocity) {
+    public void addVelocityInternal(Vec3d velocity) {
         this.setVelocity(this.getVelocity().add(velocity));
     }
 
@@ -5423,7 +5423,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Comma
         return this.random;
     }
 
-    public Vec3d method_60478() {
+    public Vec3d getParticleVelocity() {
         return this.getVelocity();
     }
 

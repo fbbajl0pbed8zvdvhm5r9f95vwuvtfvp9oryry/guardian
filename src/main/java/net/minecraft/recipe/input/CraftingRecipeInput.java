@@ -30,56 +30,56 @@ public class CraftingRecipeInput implements RecipeInput {
     }
 
     public static CraftingRecipeInput create(int width, int height, List<ItemStack> stacks) {
-        return method_60505(width, height, stacks).input();
+        return createPositioned(width, height, stacks).input();
     }
 
-    public static CraftingRecipeInput.class_9765 method_60505(int i, int j, List<ItemStack> list) {
-        if (i != 0 && j != 0) {
-            int k = i - 1;
+    public static CraftingRecipeInput.Positioned createPositioned(int width, int height, List<ItemStack> stacks) {
+        if (width != 0 && height != 0) {
+            int i = width - 1;
+            int j = 0;
+            int k = height - 1;
             int l = 0;
-            int m = j - 1;
-            int n = 0;
 
-            for (int o = 0; o < j; o++) {
+            for (int m = 0; m < height; m++) {
                 boolean bl = true;
 
-                for (int p = 0; p < i; p++) {
-                    ItemStack itemStack = list.get(p + o * i);
+                for (int n = 0; n < width; n++) {
+                    ItemStack itemStack = stacks.get(n + m * width);
                     if (!itemStack.isEmpty()) {
-                        k = Math.min(k, p);
-                        l = Math.max(l, p);
+                        i = Math.min(i, n);
+                        j = Math.max(j, n);
                         bl = false;
                     }
                 }
 
                 if (!bl) {
-                    m = Math.min(m, o);
-                    n = Math.max(n, o);
+                    k = Math.min(k, m);
+                    l = Math.max(l, m);
                 }
             }
 
-            int q = l - k + 1;
-            int r = n - m + 1;
-            if (q <= 0 || r <= 0) {
-                return CraftingRecipeInput.class_9765.field_51896;
+            int o = j - i + 1;
+            int p = l - k + 1;
+            if (o <= 0 || p <= 0) {
+                return CraftingRecipeInput.Positioned.EMPTY;
             }
 
-            if (q == i && r == j) {
-                return new CraftingRecipeInput.class_9765(new CraftingRecipeInput(i, j, list), k, m);
+            if (o == width && p == height) {
+                return new CraftingRecipeInput.Positioned(new CraftingRecipeInput(width, height, stacks), i, k);
             }
 
-            List<ItemStack> list2 = new ArrayList<>(q * r);
+            List<ItemStack> list = new ArrayList<>(o * p);
 
-            for (int s = 0; s < r; s++) {
-                for (int t = 0; t < q; t++) {
-                    int u = t + k + (s + m) * i;
-                    list2.add(list.get(u));
+            for (int q = 0; q < p; q++) {
+                for (int r = 0; r < o; r++) {
+                    int s = r + i + (q + k) * width;
+                    list.add(stacks.get(s));
                 }
             }
 
-            return new CraftingRecipeInput.class_9765(new CraftingRecipeInput(q, r, list2), k, m);
+            return new CraftingRecipeInput.Positioned(new CraftingRecipeInput(o, p, list), i, k);
         } else {
-            return CraftingRecipeInput.class_9765.field_51896;
+            return CraftingRecipeInput.Positioned.EMPTY;
         }
     }
 
@@ -143,8 +143,8 @@ public class CraftingRecipeInput implements RecipeInput {
         return 31 * i + this.height;
     }
 
-    public record class_9765(CraftingRecipeInput input, int left, int top) {
-        public static final CraftingRecipeInput.class_9765 field_51896 = new CraftingRecipeInput.class_9765(CraftingRecipeInput.EMPTY, 0, 0);
+    public record Positioned(CraftingRecipeInput input, int left, int top) {
+        public static final CraftingRecipeInput.Positioned EMPTY = new CraftingRecipeInput.Positioned(CraftingRecipeInput.EMPTY, 0, 0);
     }
 }
 

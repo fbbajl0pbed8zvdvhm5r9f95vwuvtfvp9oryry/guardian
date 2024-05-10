@@ -354,8 +354,8 @@ public abstract class ChunkGenerator {
             ChunkRandom chunkRandom = new ChunkRandom(new Xoroshiro128PlusPlusRandom(RandomSeed.getSeed()));
             long l = chunkRandom.setPopulationSeed(world.getSeed(), blockPos.getX(), blockPos.getZ());
             Set<RegistryEntry<Biome>> set = new ObjectArraySet<>();
-            ChunkPos.stream(chunkSectionPos.toChunkPos(), 1).forEach(chunkPosx -> {
-                Chunk chunkx = world.getChunk(chunkPosx.x, chunkPosx.z);
+            ChunkPos.stream(chunkSectionPos.toChunkPos(), 1).forEach(pos -> {
+                Chunk chunkx = world.getChunk(pos.x, pos.z);
 
                 for (ChunkSection chunkSection : chunkx.getSectionArray()) {
                     chunkSection.getBiomeContainer().forEachValue(set::add);
@@ -399,7 +399,7 @@ public abstract class ChunkGenerator {
                                 PlacedFeatureIndexer.IndexedFeatures indexedFeatures = list.get(k);
                                 registryEntryList.stream()
                                     .map(RegistryEntry::value)
-                                    .forEach(placedFeaturex -> intSet.add(indexedFeatures.indexMapping().applyAsInt(placedFeaturex)));
+                                    .forEach(feature -> intSet.add(indexedFeatures.indexMapping().applyAsInt(feature)));
                             }
                         }
 

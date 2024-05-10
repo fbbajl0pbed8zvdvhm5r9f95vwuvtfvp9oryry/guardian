@@ -39,7 +39,7 @@ public class ItemListProvider implements DataProvider {
                                     "components",
                                     ComponentMap.CODEC
                                         .encodeStart(registryOps, entry.value().getComponents())
-                                        .getOrThrow(string -> new IllegalStateException("Failed to encode components: " + string))
+                                        .getOrThrow(components -> new IllegalStateException("Failed to encode components: " + components))
                                 );
                                 jsonObject.add(entry.getIdAsString(), jsonObject2);
                             }

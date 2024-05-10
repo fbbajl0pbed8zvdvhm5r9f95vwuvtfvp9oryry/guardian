@@ -61,10 +61,10 @@ public class CraftingResultSlot extends Slot {
     @Override
     public void onTakeItem(PlayerEntity player, ItemStack stack) {
         this.onCrafted(stack);
-        CraftingRecipeInput.class_9765 record = this.input.method_60501();
-        CraftingRecipeInput craftingRecipeInput = record.input();
-        int i = record.left();
-        int j = record.top();
+        CraftingRecipeInput.Positioned positioned = this.input.createPositionedRecipeInput();
+        CraftingRecipeInput craftingRecipeInput = positioned.input();
+        int i = positioned.left();
+        int j = positioned.top();
         DefaultedList<ItemStack> defaultedList = player.getWorld()
             .getRecipeManager()
             .getRemainingStacks(RecipeType.CRAFTING, craftingRecipeInput, player.getWorld());

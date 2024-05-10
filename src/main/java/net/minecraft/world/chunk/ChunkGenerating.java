@@ -3,14 +3,12 @@ package net.minecraft.world.chunk;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.class_9761;
-import net.minecraft.class_9762;
-import net.minecraft.class_9770;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ChunkTaskPrioritySystem;
 import net.minecraft.server.world.ServerLightingProvider;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.collection.BoundedRegionArray;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
@@ -22,11 +20,13 @@ public class ChunkGenerating {
         return chunk.getStatus().isAtLeast(ChunkStatus.LIGHT) && chunk.isLightOn();
     }
 
-    static CompletableFuture<Chunk> noop(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> fullChunkConverter, Chunk chunk) {
+    static CompletableFuture<Chunk> noop(ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk) {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> generateStructures(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> generateStructures(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         ServerWorld serverWorld = context.world();
         if (serverWorld.getServer().getSaveProperties().getGeneratorOptions().shouldGenerateStructures()) {
             context.generator()
@@ -43,21 +43,27 @@ public class ChunkGenerating {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> loadStructures(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> fullChunkConverter, Chunk chunk) {
+    static CompletableFuture<Chunk> loadStructures(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         context.world().cacheStructures(chunk);
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> generateStructureReferences(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> generateStructureReferences(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         ServerWorld serverWorld = context.world();
-        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, lvt2, record, chunk);
+        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, chunks, step, chunk);
         context.generator().addStructureReferences(chunkRegion, serverWorld.getStructureAccessor().forRegion(chunkRegion), chunk);
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> populateBiomes(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> populateBiomes(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         ServerWorld serverWorld = context.world();
-        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, lvt2, record, chunk);
+        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, chunks, step, chunk);
         return context.generator()
             .populateBiomes(
                 serverWorld.getChunkManager().getNoiseConfig(),
@@ -67,9 +73,11 @@ public class ChunkGenerating {
             );
     }
 
-    static CompletableFuture<Chunk> populateNoise(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> populateNoise(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         ServerWorld serverWorld = context.world();
-        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, lvt2, record, chunk);
+        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, chunks, step, chunk);
         return context.generator()
             .populateNoise(
                 Blender.getBlender(chunkRegion),
@@ -92,17 +100,19 @@ public class ChunkGenerating {
             });
     }
 
-    static CompletableFuture<Chunk> buildSurface(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> buildSurface(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         ServerWorld serverWorld = context.world();
-        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, lvt2, record, chunk);
+        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, chunks, step, chunk);
         context.generator()
             .buildSurface(chunkRegion, serverWorld.getStructureAccessor().forRegion(chunkRegion), serverWorld.getChunkManager().getNoiseConfig(), chunk);
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> carve(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> carve(ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk) {
         ServerWorld serverWorld = context.world();
-        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, lvt2, record, chunk);
+        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, chunks, step, chunk);
         if (chunk instanceof ProtoChunk protoChunk) {
             Blender.createCarvingMasks(chunkRegion, protoChunk);
         }
@@ -120,65 +130,73 @@ public class ChunkGenerating {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> generateFeatures(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> generateFeatures(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         ServerWorld serverWorld = context.world();
         Heightmap.populateHeightmaps(
             chunk,
             EnumSet.of(Heightmap.Type.MOTION_BLOCKING, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, Heightmap.Type.OCEAN_FLOOR, Heightmap.Type.WORLD_SURFACE)
         );
-        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, lvt2, record, chunk);
+        ChunkRegion chunkRegion = new ChunkRegion(serverWorld, chunks, step, chunk);
         context.generator().generateFeatures(chunkRegion, chunk, serverWorld.getStructureAccessor().forRegion(chunkRegion));
         Blender.tickLeavesAndFluids(chunkRegion, chunk);
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> initializeLight(ChunkGenerationContext chunkGenerationContext, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
-        ServerLightingProvider serverLightingProvider = chunkGenerationContext.lightingProvider();
+    static CompletableFuture<Chunk> initializeLight(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
+        ServerLightingProvider serverLightingProvider = context.lightingProvider();
         chunk.refreshSurfaceY();
         ((ProtoChunk)chunk).setLightingProvider(serverLightingProvider);
         boolean bl = isLightOn(chunk);
         return serverLightingProvider.initializeLight(chunk, bl);
     }
 
-    static CompletableFuture<Chunk> method_60555(ChunkGenerationContext chunkGenerationContext, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> light(ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk) {
         boolean bl = isLightOn(chunk);
-        return chunkGenerationContext.lightingProvider().light(chunk, bl);
+        return context.lightingProvider().light(chunk, bl);
     }
 
-    static CompletableFuture<Chunk> generateEntities(ChunkGenerationContext context, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> generateEntities(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         if (!chunk.hasBelowZeroRetrogen()) {
-            context.generator().populateEntities(new ChunkRegion(context.world(), lvt2, record, chunk));
+            context.generator().populateEntities(new ChunkRegion(context.world(), chunks, step, chunk));
         }
 
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<Chunk> method_60556(ChunkGenerationContext chunkGenerationContext, class_9770 record, class_9762<class_9761> lvt2, Chunk chunk) {
+    static CompletableFuture<Chunk> convertToFullChunk(
+        ChunkGenerationContext context, ChunkGenerationStep step, BoundedRegionArray<AbstractChunkHolder> chunks, Chunk chunk
+    ) {
         ChunkPos chunkPos = chunk.getPos();
-        class_9761 lvt5 = lvt2.method_60482(chunkPos.x, chunkPos.z);
+        AbstractChunkHolder abstractChunkHolder = chunks.get(chunkPos.x, chunkPos.z);
         return CompletableFuture.supplyAsync(() -> {
             ProtoChunk protoChunk = (ProtoChunk)chunk;
-            ServerWorld serverWorld = chunkGenerationContext.world();
+            ServerWorld serverWorld = context.world();
             WorldChunk worldChunk;
             if (protoChunk instanceof WrapperProtoChunk) {
                 worldChunk = ((WrapperProtoChunk)protoChunk).getWrappedChunk();
             } else {
-                worldChunk = new WorldChunk(serverWorld, protoChunk, worldChunkx -> method_60552(serverWorld, protoChunk.getEntities()));
-                lvt5.method_60456(new WrapperProtoChunk(worldChunk, false));
+                worldChunk = new WorldChunk(serverWorld, protoChunk, worldChunkx -> addEntities(serverWorld, protoChunk.getEntities()));
+                abstractChunkHolder.replaceWith(new WrapperProtoChunk(worldChunk, false));
             }
 
-            worldChunk.setLevelTypeProvider(lvt5::method_60474);
+            worldChunk.setLevelTypeProvider(abstractChunkHolder::getLevelType);
             worldChunk.loadEntities();
             worldChunk.setLoadedToWorld(true);
             worldChunk.updateAllBlockEntities();
             worldChunk.addChunkTickSchedulers(serverWorld);
             return worldChunk;
-        }, runnable -> chunkGenerationContext.mainThreadMailBox().send(ChunkTaskPrioritySystem.createMessage(runnable, chunkPos.toLong(), lvt5::getLevel)));
+        }, runnable -> context.mainThreadMailBox().send(ChunkTaskPrioritySystem.createMessage(runnable, chunkPos.toLong(), abstractChunkHolder::getLevel)));
     }
 
-    private static void method_60552(ServerWorld serverWorld, List<NbtCompound> list) {
-        if (!list.isEmpty()) {
-            serverWorld.addEntities(EntityType.streamFromNbt(list, serverWorld));
+    private static void addEntities(ServerWorld world, List<NbtCompound> entities) {
+        if (!entities.isEmpty()) {
+            world.addEntities(EntityType.streamFromNbt(entities, world));
         }
     }
 }
