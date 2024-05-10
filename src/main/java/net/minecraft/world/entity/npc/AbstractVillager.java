@@ -101,6 +101,10 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
 
     @Override
     public MerchantOffers getOffers() {
+        if (this.level().isClientSide) {
+            throw new IllegalStateException("Cannot load Villager offers on the client");
+        }
+
         if (this.offers == null) {
             this.offers = new MerchantOffers();
             this.updateTrades();

@@ -55,7 +55,8 @@ public class JigsawPlacement {
         boolean bl,
         Optional<Heightmap.Types> optional2,
         int j,
-        PoolAliasLookup poolAliasLookup
+        PoolAliasLookup poolAliasLookup,
+        int k
     ) {
         RegistryAccess registryAccess = generationContext.registryAccess();
         ChunkGenerator chunkGenerator = generationContext.chunkGenerator();
@@ -103,26 +104,33 @@ public class JigsawPlacement {
             structurePoolElement.getBoundingBox(structureTemplateManager, blockPos4, rotation)
         );
         BoundingBox boundingBox = poolElementStructurePiece.getBoundingBox();
-        int k = (boundingBox.maxX() + boundingBox.minX()) / 2;
-        int l = (boundingBox.maxZ() + boundingBox.minZ()) / 2;
-        int m;
+        int l = (boundingBox.maxX() + boundingBox.minX()) / 2;
+        int m = (boundingBox.maxZ() + boundingBox.minZ()) / 2;
+        int n;
         if (optional2.isPresent()) {
-            m = blockPos.getY() + chunkGenerator.getFirstFreeHeight(k, l, optional2.get(), levelHeightAccessor, generationContext.randomState());
+            n = blockPos.getY() + chunkGenerator.getFirstFreeHeight(l, m, optional2.get(), levelHeightAccessor, generationContext.randomState());
         } else {
-            m = blockPos4.getY();
+            n = blockPos4.getY();
         }
 
-        int o = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
-        poolElementStructurePiece.move(0, m - o, 0);
-        int p = m + vec3i.getY();
+        int p = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
+        poolElementStructurePiece.move(0, n - p, 0);
+        int q = n + vec3i.getY();
         return Optional.of(
             new Structure.GenerationStub(
-                new BlockPos(k, p, l),
+                new BlockPos(l, q, m),
                 structurePiecesBuilder -> {
                     List<PoolElementStructurePiece> list = Lists.newArrayList();
                     list.add(poolElementStructurePiece);
                     if (i > 0) {
-                        AABB aABB = new AABB(k - j, p - j, l - j, k + j + 1, p + j + 1, l + j + 1);
+                        AABB aABB = new AABB(
+                            l - j,
+                            Math.max(q - j, levelHeightAccessor.getMinBuildHeight() + k),
+                            m - j,
+                            l + j + 1,
+                            Math.min(q + j + 1, levelHeightAccessor.getMaxBuildHeight() - k),
+                            m + j + 1
+                        );
                         VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);
                         addPieces(
                             generationContext.randomState(),
@@ -213,7 +221,7 @@ public class JigsawPlacement {
             holderx -> true
         );
         Optional<Structure.GenerationStub> optional = addPieces(
-            generationContext, holder, Optional.of(resourceLocation), i, blockPos, false, Optional.empty(), 128, PoolAliasLookup.EMPTY
+            generationContext, holder, Optional.of(resourceLocation), i, blockPos, false, Optional.empty(), 128, PoolAliasLookup.EMPTY, 0
         );
         if (optional.isPresent()) {
             StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();

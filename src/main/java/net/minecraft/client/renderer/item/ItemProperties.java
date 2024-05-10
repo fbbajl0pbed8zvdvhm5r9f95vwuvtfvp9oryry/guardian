@@ -187,7 +187,7 @@ public class ItemProperties {
                     return CrossbowItem.isCharged(itemStack)
                         ? 0.0F
                         : (float)(itemStack.getUseDuration(livingEntity) - livingEntity.getUseItemRemainingTicks())
-                            / CrossbowItem.getChargeDuration(itemStack, livingEntity);
+                            / CrossbowItem.getChargeDuration(livingEntity);
                 }
             }
         );

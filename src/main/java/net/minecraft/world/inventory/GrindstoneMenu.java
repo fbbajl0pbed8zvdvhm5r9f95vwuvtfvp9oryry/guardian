@@ -193,7 +193,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
             itemStack, mutable -> mutable.removeIf(holder -> !holder.is(EnchantmentTags.CURSE))
         );
         if (itemStack.is(Items.ENCHANTED_BOOK) && itemEnchantments.isEmpty()) {
-            itemStack = itemStack.transmuteCopy(Items.BOOK, itemStack.getCount());
+            itemStack = itemStack.transmuteCopy(Items.BOOK);
         }
 
         int i = 0;

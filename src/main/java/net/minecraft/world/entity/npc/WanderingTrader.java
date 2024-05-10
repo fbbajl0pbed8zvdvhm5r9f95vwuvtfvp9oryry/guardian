@@ -115,11 +115,11 @@ public class WanderingTrader extends AbstractVillager {
                 player.awardStat(Stats.TALKED_TO_VILLAGER);
             }
 
-            if (this.getOffers().isEmpty()) {
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
-            }
-
             if (!this.level().isClientSide) {
+                if (this.getOffers().isEmpty()) {
+                    return InteractionResult.CONSUME;
+                }
+
                 this.setTradingPlayer(player);
                 this.openTradingScreen(player, this.getDisplayName(), 1);
             }
