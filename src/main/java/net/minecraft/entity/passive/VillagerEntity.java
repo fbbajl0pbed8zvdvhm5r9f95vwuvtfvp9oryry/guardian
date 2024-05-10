@@ -336,20 +336,20 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             return ActionResult.success(this.getWorld().isClient);
         }
 
-        boolean bl = this.getOffers().isEmpty();
-        if (hand == Hand.MAIN_HAND) {
-            if (bl && !this.getWorld().isClient) {
-                this.sayNo();
+        if (!this.getWorld().isClient) {
+            boolean bl = this.getOffers().isEmpty();
+            if (hand == Hand.MAIN_HAND) {
+                if (bl) {
+                    this.sayNo();
+                }
+
+                player.incrementStat(Stats.TALKED_TO_VILLAGER);
             }
 
-            player.incrementStat(Stats.TALKED_TO_VILLAGER);
-        }
+            if (bl) {
+                return ActionResult.CONSUME;
+            }
 
-        if (bl) {
-            return ActionResult.success(this.getWorld().isClient);
-        }
-
-        if (!this.getWorld().isClient && !this.offers.isEmpty()) {
             this.beginTradeWith(player);
         }
 

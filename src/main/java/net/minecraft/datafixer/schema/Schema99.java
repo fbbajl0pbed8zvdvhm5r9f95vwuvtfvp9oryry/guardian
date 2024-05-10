@@ -339,6 +339,10 @@ public class Schema99 extends Schema {
 
             return blockEntityTag;
         }).update("EntityTag", entityTag -> {
+            if (entityTag.get("id").result().isPresent()) {
+                return entityTag;
+            }
+
             String string = IdentifierNormalizingSchema.normalize(stack.get("id").asString(""));
             String string2 = map.get(string);
             return string2 != null ? entityTag.set("id", stack.createString(string2)) : entityTag;

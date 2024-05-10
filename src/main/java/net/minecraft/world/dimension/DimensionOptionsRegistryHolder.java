@@ -54,8 +54,8 @@ public record DimensionOptionsRegistryHolder(Map<RegistryKey<DimensionOptions>, 
         }
     }
 
-    public DimensionOptionsRegistryHolder(Registry<DimensionOptions> registry) {
-        this(registry.streamEntries().collect(Collectors.toMap(RegistryEntry.Reference::registryKey, RegistryEntry.Reference::value)));
+    public DimensionOptionsRegistryHolder(Registry<DimensionOptions> dimensionOptionsRegistry) {
+        this(dimensionOptionsRegistry.streamEntries().collect(Collectors.toMap(RegistryEntry.Reference::registryKey, RegistryEntry.Reference::value)));
     }
 
     public static Stream<RegistryKey<DimensionOptions>> streamAll(Stream<RegistryKey<DimensionOptions>> otherKeys) {
@@ -69,21 +69,21 @@ public record DimensionOptionsRegistryHolder(Map<RegistryKey<DimensionOptions>, 
     }
 
     public static Map<RegistryKey<DimensionOptions>, DimensionOptions> createRegistry(
-        Registry<DimensionType> dynamicRegistry, Map<RegistryKey<DimensionOptions>, DimensionOptions> map, ChunkGenerator chunkGenerator
+        Registry<DimensionType> dynamicRegistry, Map<RegistryKey<DimensionOptions>, DimensionOptions> dimensionOptions, ChunkGenerator chunkGenerator
     ) {
-        DimensionOptions dimensionOptions = map.get(DimensionOptions.OVERWORLD);
-        RegistryEntry<DimensionType> registryEntry = dimensionOptions == null
+        DimensionOptions dimensionOptions2 = dimensionOptions.get(DimensionOptions.OVERWORLD);
+        RegistryEntry<DimensionType> registryEntry = dimensionOptions2 == null
             ? dynamicRegistry.entryOf(DimensionTypes.OVERWORLD)
-            : dimensionOptions.dimensionTypeEntry();
-        return createRegistry(map, registryEntry, chunkGenerator);
+            : dimensionOptions2.dimensionTypeEntry();
+        return createRegistry(dimensionOptions, registryEntry, chunkGenerator);
     }
 
     public static Map<RegistryKey<DimensionOptions>, DimensionOptions> createRegistry(
-        Map<RegistryKey<DimensionOptions>, DimensionOptions> map, RegistryEntry<DimensionType> registryEntry, ChunkGenerator chunkGenerator
+        Map<RegistryKey<DimensionOptions>, DimensionOptions> dimensionOptions, RegistryEntry<DimensionType> overworld, ChunkGenerator chunkGenerator
     ) {
         Builder<RegistryKey<DimensionOptions>, DimensionOptions> builder = ImmutableMap.builder();
-        builder.putAll(map);
-        builder.put(DimensionOptions.OVERWORLD, new DimensionOptions(registryEntry, chunkGenerator));
+        builder.putAll(dimensionOptions);
+        builder.put(DimensionOptions.OVERWORLD, new DimensionOptions(overworld, chunkGenerator));
         return builder.buildKeepingLast();
     }
 
@@ -162,7 +162,7 @@ public record DimensionOptionsRegistryHolder(Map<RegistryKey<DimensionOptions>, 
         Stream<RegistryKey<DimensionOptions>> stream = Stream.concat(existingRegistry.getKeys().stream(), this.dimensions.keySet().stream()).distinct();
 
         record Entry(RegistryKey<DimensionOptions> key, DimensionOptions value) {
-            RegistryEntryInfo method_57014() {
+            RegistryEntryInfo toEntryInfo() {
                 return new RegistryEntryInfo(Optional.empty(), DimensionOptionsRegistryHolder.getLifecycle(this.key, this.value));
             }
         }
@@ -176,7 +176,7 @@ public record DimensionOptionsRegistryHolder(Map<RegistryKey<DimensionOptions>, 
             );
         Lifecycle lifecycle = list.size() == VANILLA_KEY_COUNT ? Lifecycle.stable() : Lifecycle.experimental();
         MutableRegistry<DimensionOptions> mutableRegistry = new SimpleRegistry<>(RegistryKeys.DIMENSION, lifecycle);
-        list.forEach(entry -> mutableRegistry.add(entry.key, entry.value, entry.method_57014()));
+        list.forEach(entry -> mutableRegistry.add(entry.key, entry.value, entry.toEntryInfo()));
         Registry<DimensionOptions> registry = mutableRegistry.freeze();
         LevelProperties.SpecialProperty specialProperty = getSpecialProperty(registry);
         return new DimensionOptionsRegistryHolder.DimensionsConfig(registry.freeze(), specialProperty);

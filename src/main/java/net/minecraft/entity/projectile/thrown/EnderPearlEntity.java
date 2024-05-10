@@ -59,7 +59,9 @@ public class EnderPearlEntity extends ThrownItemEntity {
             if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                 if (serverPlayerEntity.networkHandler.isConnectionOpen()
                     && serverPlayerEntity.getWorld() == this.getWorld()
-                    && !serverPlayerEntity.isSleeping()) {
+                    && !serverPlayerEntity.isSleeping()
+                    && !serverPlayerEntity.isSpectator()
+                    && serverPlayerEntity.isAlive()) {
                     if (this.random.nextFloat() < 0.05F && this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
                         EndermiteEntity endermiteEntity = EntityType.ENDERMITE.create(this.getWorld());
                         if (endermiteEntity != null) {

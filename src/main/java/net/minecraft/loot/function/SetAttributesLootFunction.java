@@ -35,7 +35,7 @@ public class SetAttributesLootFunction extends ConditionalLootFunction {
         instance -> addConditionsField(instance)
             .and(
                 instance.group(
-                    Codecs.nonEmptyList(SetAttributesLootFunction.Attribute.CODEC.listOf()).fieldOf("modifiers").forGetter(function -> function.attributes),
+                    SetAttributesLootFunction.Attribute.CODEC.listOf().fieldOf("modifiers").forGetter(function -> function.attributes),
                     Codec.BOOL.optionalFieldOf("replace", true).forGetter(setAttributesLootFunction -> setAttributesLootFunction.replace)
                 )
             )

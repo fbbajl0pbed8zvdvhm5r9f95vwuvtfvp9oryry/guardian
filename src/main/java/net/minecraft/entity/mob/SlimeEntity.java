@@ -240,15 +240,15 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
     }
 
-    protected void damage(LivingEntity livingEntity) {
+    protected void damage(LivingEntity target) {
         if (this.isAlive()) {
             int i = this.getSize();
-            if (this.squaredDistanceTo(livingEntity) < 0.6 * i * (0.6 * i) && this.canSee(livingEntity)) {
+            if (this.squaredDistanceTo(target) < 0.6 * i * (0.6 * i) && this.canSee(target)) {
                 DamageSource damageSource = this.getDamageSources().mobAttack(this);
-                if (livingEntity.damage(damageSource, this.getDamageAmount())) {
+                if (target.damage(damageSource, this.getDamageAmount())) {
                     this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                     if (this.getWorld() instanceof ServerWorld serverWorld) {
-                        EnchantmentHelper.onTargetDamaged(serverWorld, livingEntity, damageSource);
+                        EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
                     }
                 }
             }

@@ -85,7 +85,8 @@ public class BucketItem extends Item implements FluidModificationItem {
                 }
 
                 user.incrementStat(Stats.USED.getOrCreateStat(this));
-                return TypedActionResult.success(getEmptiedStack(itemStack, user), world.isClient());
+                ItemStack itemStack4 = ItemUsage.exchangeStack(itemStack, user, getEmptiedStack(itemStack, user));
+                return TypedActionResult.success(itemStack4, world.isClient());
             } else {
                 return TypedActionResult.fail(itemStack);
             }

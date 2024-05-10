@@ -19,7 +19,7 @@ public record TargetedEnchantmentEffectType<T>(
                     EnchantmentEffectTarget.CODEC.fieldOf("enchanted").forGetter(TargetedEnchantmentEffectType::enchanted),
                     EnchantmentEffectTarget.CODEC.fieldOf("affected").forGetter(TargetedEnchantmentEffectType::affected),
                     effectCodec.fieldOf("effect").forGetter((Function<TargetedEnchantmentEffectType<S>, S>)(TargetedEnchantmentEffectType::effect)),
-                    EnchantmentEffectConditions.createRequirementsCodec(lootContextType)
+                    EnchantmentEffectEntry.createRequirementsCodec(lootContextType)
                         .optionalFieldOf("requirements")
                         .forGetter(TargetedEnchantmentEffectType::requirements)
                 )
@@ -42,7 +42,7 @@ public record TargetedEnchantmentEffectType<T>(
                         .fieldOf("enchanted")
                         .forGetter(TargetedEnchantmentEffectType::enchanted),
                     effectCodec.fieldOf("effect").forGetter((Function<TargetedEnchantmentEffectType<S>, S>)(TargetedEnchantmentEffectType::effect)),
-                    EnchantmentEffectConditions.createRequirementsCodec(lootContextType)
+                    EnchantmentEffectEntry.createRequirementsCodec(lootContextType)
                         .optionalFieldOf("requirements")
                         .forGetter(TargetedEnchantmentEffectType::requirements)
                 )

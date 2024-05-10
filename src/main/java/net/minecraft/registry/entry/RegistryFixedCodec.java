@@ -56,7 +56,7 @@ public final class RegistryFixedCodec<E> implements Codec<RegistryEntry<E>> {
                                 .getOptional(RegistryKey.of(this.registry, identifier))
                                 .map(DataResult::success)
                                 .orElseGet(() -> DataResult.error(() -> "Failed to get element " + identifier))
-                                .<Pair<RegistryEntry<E>, T>>map(reference -> Pair.of(reference, (T)pair.getSecond()))
+                                .<Pair<RegistryEntry<E>, T>>map(value -> Pair.of(value, (T)pair.getSecond()))
                                 .setLifecycle(Lifecycle.stable());
                         }
                     );

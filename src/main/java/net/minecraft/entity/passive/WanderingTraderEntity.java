@@ -116,11 +116,11 @@ public class WanderingTraderEntity extends MerchantEntity {
                 player.incrementStat(Stats.TALKED_TO_VILLAGER);
             }
 
-            if (this.getOffers().isEmpty()) {
-                return ActionResult.success(this.getWorld().isClient);
-            }
-
             if (!this.getWorld().isClient) {
+                if (this.getOffers().isEmpty()) {
+                    return ActionResult.CONSUME;
+                }
+
                 this.setCustomer(player);
                 this.sendOffers(player, this.getDisplayName(), 1);
             }

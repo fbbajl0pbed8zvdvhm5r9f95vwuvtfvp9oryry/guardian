@@ -55,7 +55,8 @@ public class StructurePoolBasedGenerator {
         boolean useExpansionHack,
         Optional<Heightmap.Type> projectStartToHeightmap,
         int maxDistanceFromCenter,
-        StructurePoolAliasLookup aliasLookup
+        StructurePoolAliasLookup aliasLookup,
+        int i
     ) {
         DynamicRegistryManager dynamicRegistryManager = context.dynamicRegistryManager();
         ChunkGenerator chunkGenerator = context.chunkGenerator();
@@ -101,32 +102,32 @@ public class StructurePoolBasedGenerator {
             structurePoolElement.getBoundingBox(structureTemplateManager, blockPos3, blockRotation)
         );
         BlockBox blockBox = poolStructurePiece.getBoundingBox();
-        int i = (blockBox.getMaxX() + blockBox.getMinX()) / 2;
-        int j = (blockBox.getMaxZ() + blockBox.getMinZ()) / 2;
-        int k;
+        int j = (blockBox.getMaxX() + blockBox.getMinX()) / 2;
+        int k = (blockBox.getMaxZ() + blockBox.getMinZ()) / 2;
+        int l;
         if (projectStartToHeightmap.isPresent()) {
-            k = pos.getY() + chunkGenerator.getHeightOnGround(i, j, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
+            l = pos.getY() + chunkGenerator.getHeightOnGround(j, k, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
         } else {
-            k = blockPos3.getY();
+            l = blockPos3.getY();
         }
 
-        int m = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
-        poolStructurePiece.translate(0, k - m, 0);
-        int n = k + vec3i.getY();
+        int n = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
+        poolStructurePiece.translate(0, l - n, 0);
+        int o = l + vec3i.getY();
         return Optional.of(
             new Structure.StructurePosition(
-                new BlockPos(i, n, j),
-                collector -> {
+                new BlockPos(j, o, k),
+                structurePiecesCollector -> {
                     List<PoolStructurePiece> list = Lists.newArrayList();
                     list.add(poolStructurePiece);
                     if (size > 0) {
                         Box box = new Box(
-                            i - maxDistanceFromCenter,
-                            n - maxDistanceFromCenter,
                             j - maxDistanceFromCenter,
-                            i + maxDistanceFromCenter + 1,
-                            n + maxDistanceFromCenter + 1,
-                            j + maxDistanceFromCenter + 1
+                            Math.max(o - maxDistanceFromCenter, heightLimitView.getBottomY() + i),
+                            k - maxDistanceFromCenter,
+                            j + maxDistanceFromCenter + 1,
+                            Math.min(o + maxDistanceFromCenter + 1, heightLimitView.getTopY() - i),
+                            k + maxDistanceFromCenter + 1
                         );
                         VoxelShape voxelShape = VoxelShapes.combineAndSimplify(
                             VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST
@@ -145,7 +146,7 @@ public class StructurePoolBasedGenerator {
                             voxelShape,
                             aliasLookup
                         );
-                        list.forEach(collector::addPiece);
+                        list.forEach(structurePiecesCollector::addPiece);
                     }
                 }
             )
@@ -221,7 +222,7 @@ public class StructurePoolBasedGenerator {
             biome -> true
         );
         Optional<Structure.StructurePosition> optional = generate(
-            context, structurePool, Optional.of(id), size, pos, false, Optional.empty(), 128, StructurePoolAliasLookup.EMPTY
+            context, structurePool, Optional.of(id), size, pos, false, Optional.empty(), 128, StructurePoolAliasLookup.EMPTY, 0
         );
         if (optional.isPresent()) {
             StructurePiecesCollector structurePiecesCollector = optional.get().generate();

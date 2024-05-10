@@ -2,8 +2,10 @@ package net.minecraft.client.gui.hud;
 
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -62,7 +64,8 @@ public class SubtitlesHud implements SoundInstanceListener {
 
                 while (iterator.hasNext()) {
                     SubtitlesHud.SubtitleEntry subtitleEntry2 = iterator.next();
-                    if (subtitleEntry2.getTime() + 3000.0 * d <= Util.getMeasuringTimeMs()) {
+                    subtitleEntry2.method_60570(3000.0 * d);
+                    if (!subtitleEntry2.method_60574()) {
                         iterator.remove();
                     } else {
                         j = Math.max(j, this.client.textRenderer.getWidth(subtitleEntry2.getText()));
@@ -77,36 +80,37 @@ public class SubtitlesHud implements SoundInstanceListener {
                 for (SubtitlesHud.SubtitleEntry subtitleEntry3 : this.audibleEntries) {
                     int k = 255;
                     Text text = subtitleEntry3.getText();
-                    Vec3d vec3d4 = subtitleEntry3.getPosition().subtract(vec3d).normalize();
-                    double e = vec3d3.dotProduct(vec3d4);
-                    double f = vec3d2.dotProduct(vec3d4);
-                    boolean bl = f > 0.5;
-                    int l = j / 2;
-                    int m = 9;
-                    int n = m / 2;
-                    float g = 1.0F;
-                    int o = this.client.textRenderer.getWidth(text);
-                    int p = MathHelper.floor(
-                        MathHelper.clampedLerp(255.0F, 75.0F, (float)(Util.getMeasuringTimeMs() - subtitleEntry3.getTime()) / (float)(3000.0 * d))
-                    );
-                    int q = p << 16 | p << 8 | p;
-                    context.getMatrices().push();
-                    context.getMatrices()
-                        .translate(context.getScaledWindowWidth() - l * 1.0F - 2.0F, context.getScaledWindowHeight() - 35 - i * (m + 1) * 1.0F, 0.0F);
-                    context.getMatrices().scale(1.0F, 1.0F, 1.0F);
-                    context.fill(-l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));
-                    int r = q + Colors.BLACK;
-                    if (!bl) {
-                        if (e > 0.0) {
-                            context.drawTextWithShadow(this.client.textRenderer, ">", l - this.client.textRenderer.getWidth(">"), -n, r);
-                        } else if (e < 0.0) {
-                            context.drawTextWithShadow(this.client.textRenderer, "<", -l, -n, r);
+                    SubtitlesHud.class_9772 record = subtitleEntry3.method_60572(vec3d);
+                    if (record != null) {
+                        Vec3d vec3d4 = record.location.subtract(vec3d).normalize();
+                        double e = vec3d3.dotProduct(vec3d4);
+                        double f = vec3d2.dotProduct(vec3d4);
+                        boolean bl = f > 0.5;
+                        int l = j / 2;
+                        int m = 9;
+                        int n = m / 2;
+                        float g = 1.0F;
+                        int o = this.client.textRenderer.getWidth(text);
+                        int p = MathHelper.floor(MathHelper.clampedLerp(255.0F, 75.0F, (float)(Util.getMeasuringTimeMs() - record.time) / (float)(3000.0 * d)));
+                        int q = p << 16 | p << 8 | p;
+                        context.getMatrices().push();
+                        context.getMatrices()
+                            .translate(context.getScaledWindowWidth() - l * 1.0F - 2.0F, context.getScaledWindowHeight() - 35 - i * (m + 1) * 1.0F, 0.0F);
+                        context.getMatrices().scale(1.0F, 1.0F, 1.0F);
+                        context.fill(-l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));
+                        int r = q + Colors.BLACK;
+                        if (!bl) {
+                            if (e > 0.0) {
+                                context.drawTextWithShadow(this.client.textRenderer, ">", l - this.client.textRenderer.getWidth(">"), -n, r);
+                            } else if (e < 0.0) {
+                                context.drawTextWithShadow(this.client.textRenderer, "<", -l, -n, r);
+                            }
                         }
-                    }
 
-                    context.drawTextWithShadow(this.client.textRenderer, text, -o / 2, -n, r);
-                    context.getMatrices().pop();
-                    i++;
+                        context.drawTextWithShadow(this.client.textRenderer, text, -o / 2, -n, r);
+                        context.getMatrices().pop();
+                        i++;
+                    }
                 }
             }
         }
@@ -130,39 +134,62 @@ public class SubtitlesHud implements SoundInstanceListener {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SubtitleEntry {
+    static class SubtitleEntry {
         private final Text text;
         private final float range;
-        private long time;
-        private Vec3d pos;
+        private final List<SubtitlesHud.class_9772> field_51913 = new ArrayList<>();
 
         public SubtitleEntry(Text text, float range, Vec3d pos) {
             this.text = text;
             this.range = range;
-            this.pos = pos;
-            this.time = Util.getMeasuringTimeMs();
+            this.field_51913.add(new SubtitlesHud.class_9772(pos, Util.getMeasuringTimeMs()));
         }
 
         public Text getText() {
             return this.text;
         }
 
-        public long getTime() {
-            return this.time;
-        }
-
-        public Vec3d getPosition() {
-            return this.pos;
+        @Nullable
+        public SubtitlesHud.class_9772 method_60572(Vec3d vec3d) {
+            if (this.field_51913.isEmpty()) {
+                return null;
+            } else {
+                return this.field_51913.size() == 1
+                    ? this.field_51913.getFirst()
+                    : this.field_51913.stream().min(Comparator.comparingDouble(record -> record.location().distanceTo(vec3d))).orElse(null);
+            }
         }
 
         public void reset(Vec3d pos) {
-            this.pos = pos;
-            this.time = Util.getMeasuringTimeMs();
+            this.field_51913.removeIf(record -> pos.equals(record.location()));
+            this.field_51913.add(new SubtitlesHud.class_9772(pos, Util.getMeasuringTimeMs()));
         }
 
         public boolean canHearFrom(Vec3d pos) {
-            return Float.isInfinite(this.range) || pos.isInRange(this.pos, this.range);
+            if (Float.isInfinite(this.range)) {
+                return true;
+            }
+
+            if (this.field_51913.isEmpty()) {
+                return false;
+            }
+
+            SubtitlesHud.class_9772 record = this.method_60572(pos);
+            return record == null ? false : pos.isInRange(record.location, this.range);
         }
+
+        public void method_60570(double d) {
+            long l = Util.getMeasuringTimeMs();
+            this.field_51913.removeIf(record -> l - record.time() > d);
+        }
+
+        public boolean method_60574() {
+            return !this.field_51913.isEmpty();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record class_9772(Vec3d location, long time) {
     }
 }
 

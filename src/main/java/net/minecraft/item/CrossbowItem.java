@@ -218,7 +218,7 @@ public class CrossbowItem extends RangedWeaponItem {
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (!world.isClient) {
             CrossbowItem.LoadingSounds loadingSounds = this.getLoadingSounds(stack);
-            float f = (float)(stack.getMaxUseTime(user) - remainingUseTicks) / getPullTime(stack, user);
+            float f = (float)(stack.getMaxUseTime(user) - remainingUseTicks) / getPullTime(user);
             if (f < 0.2F) {
                 this.charged = false;
                 this.loaded = false;
@@ -240,17 +240,11 @@ public class CrossbowItem extends RangedWeaponItem {
 
     @Override
     public int getMaxUseTime(ItemStack stack, LivingEntity user) {
-        return getPullTime(stack, user) + 3;
+        return getPullTime(user) + 3;
     }
 
-    public static int getPullTime(ItemStack stack, LivingEntity user) {
-        float f;
-        if (user.getWorld() instanceof ServerWorld serverWorld) {
-            f = EnchantmentHelper.getCrossbowChargeTime(serverWorld, stack, user, 1.25F);
-        } else {
-            f = 1.25F;
-        }
-
+    public static int getPullTime(LivingEntity livingEntity) {
+        float f = EnchantmentHelper.getCrossbowChargeTime(livingEntity, 1.25F);
         return MathHelper.floor(f * 20.0F);
     }
 
@@ -264,7 +258,7 @@ public class CrossbowItem extends RangedWeaponItem {
     }
 
     private static float getPullProgress(int useTicks, ItemStack stack, LivingEntity user) {
-        float f = (float)useTicks / getPullTime(stack, user);
+        float f = (float)useTicks / getPullTime(user);
         if (f > 1.0F) {
             f = 1.0F;
         }
