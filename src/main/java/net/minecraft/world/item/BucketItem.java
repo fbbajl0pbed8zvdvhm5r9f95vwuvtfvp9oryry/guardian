@@ -85,7 +85,8 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                 }
 
                 player.awardStat(Stats.ITEM_USED.get(this));
-                return InteractionResultHolder.sidedSuccess(getEmptySuccessItem(itemStack, player), level.isClientSide());
+                ItemStack itemStack4 = ItemUtils.createFilledResult(itemStack, player, getEmptySuccessItem(itemStack, player));
+                return InteractionResultHolder.sidedSuccess(itemStack4, level.isClientSide());
             } else {
                 return InteractionResultHolder.fail(itemStack);
             }
