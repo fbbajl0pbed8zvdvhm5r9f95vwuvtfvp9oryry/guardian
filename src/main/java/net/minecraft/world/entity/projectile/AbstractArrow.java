@@ -94,7 +94,7 @@ public abstract class AbstractArrow extends Projectile {
                 this.setPierceLevel((byte)i);
             }
 
-            EnchantmentHelper.onProjectileSpawned(serverLevel, itemStack2, this, () -> this.firedFromWeapon = null);
+            EnchantmentHelper.onProjectileSpawned(serverLevel, itemStack2, this, item -> this.firedFromWeapon = null);
         }
     }
 
@@ -321,8 +321,8 @@ public abstract class AbstractArrow extends Projectile {
         double d = this.baseDamage;
         Entity entity2 = this.getOwner();
         DamageSource damageSource = this.damageSources().arrow(this, entity2 != null ? entity2 : this);
-        if (this.firedFromWeapon != null && this.level() instanceof ServerLevel serverLevel) {
-            d = EnchantmentHelper.modifyDamage(serverLevel, this.firedFromWeapon, entity, damageSource, (float)d);
+        if (this.getWeaponItem() != null && this.level() instanceof ServerLevel serverLevel) {
+            d = EnchantmentHelper.modifyDamage(serverLevel, this.getWeaponItem(), entity, damageSource, (float)d);
         }
 
         int i = Mth.ceil(Mth.clamp(f * d, 0.0, 2.147483647E9));
@@ -370,7 +370,7 @@ public abstract class AbstractArrow extends Projectile {
 
                 this.doKnockback(livingEntity2, damageSource);
                 if (this.level() instanceof ServerLevel serverLevel2) {
-                    EnchantmentHelper.doPostAttackEffects(serverLevel2, livingEntity2, damageSource);
+                    EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel2, livingEntity2, damageSource, this.getWeaponItem());
                 }
 
                 this.doPostHurtEffects(livingEntity2);
@@ -452,7 +452,7 @@ public abstract class AbstractArrow extends Projectile {
             this,
             null,
             blockHitResult.getLocation(),
-            () -> {}
+            item -> this.firedFromWeapon = null
         );
     }
 
