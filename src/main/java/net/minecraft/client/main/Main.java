@@ -133,7 +133,7 @@ public class Main {
             if (string4 != null) {
                 try {
                     proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string4, getOption(optionSet, optionSpec10)));
-                } catch (Exception var80) {
+                } catch (Exception var78) {
                 }
             }
 
@@ -228,35 +228,12 @@ public class Main {
             return;
         }
 
-        final MinecraftClient minecraftClient2 = minecraftClient;
-        Thread thread2;
-        if (minecraftClient2.shouldRenderAsync()) {
-            thread2 = new Thread("Game thread") {
-                @Override
-                public void run() {
-                    RenderSystem.initGameThread(true);
-                    minecraftClient2.run();
-                }
-            };
-            thread2.start();
-
-            while (minecraftClient2.isRunning()) {
-            }
-        } else {
-            thread2 = null;
-            RenderSystem.initGameThread(false);
-            minecraftClient2.run();
-        }
-
+        MinecraftClient minecraftClient2 = minecraftClient;
+        minecraftClient2.run();
         BufferRenderer.reset();
 
         try {
             minecraftClient2.scheduleStop();
-            if (thread2 != null) {
-                thread2.join();
-            }
-        } catch (InterruptedException interruptedException) {
-            logger.error("Exception during client thread shutdown", interruptedException);
         } finally {
             minecraftClient2.stop();
         }

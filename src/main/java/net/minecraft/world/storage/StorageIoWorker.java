@@ -140,7 +140,7 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
         return this.run(() -> {
             StorageIoWorker.Result result = this.results.get(pos);
             if (result != null) {
-                return Either.left(Optional.ofNullable(result.nbt));
+                return Either.left(Optional.ofNullable(result.copyNbt()));
             }
 
             try {
@@ -253,6 +253,12 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
 
         public Result(@Nullable NbtCompound nbt) {
             this.nbt = nbt;
+        }
+
+        @Nullable
+        NbtCompound copyNbt() {
+            NbtCompound nbtCompound = this.nbt;
+            return nbtCompound == null ? null : nbtCompound.copy();
         }
     }
 }

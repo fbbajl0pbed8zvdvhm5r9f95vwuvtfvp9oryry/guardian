@@ -103,10 +103,9 @@ public class MaceItem extends Item {
             }
 
             knockbackNearbyEntities(serverWorld, serverPlayerEntity, target);
-            return true;
-        } else {
-            return false;
         }
+
+        return true;
     }
 
     @Override

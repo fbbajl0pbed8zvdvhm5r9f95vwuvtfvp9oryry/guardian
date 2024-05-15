@@ -45,6 +45,9 @@ public class VersionedChunkStorage implements AutoCloseable {
         Optional<RegistryKey<MapCodec<? extends ChunkGenerator>>> generatorCodecKey
     ) {
         int i = getDataVersion(nbt);
+        if (i == SharedConstants.getGameVersion().getSaveVersion().getId()) {
+            return nbt;
+        }
 
         try {
             if (i < 1493) {
@@ -57,11 +60,8 @@ public class VersionedChunkStorage implements AutoCloseable {
 
             saveContextToNbt(nbt, worldKey, generatorCodecKey);
             nbt = DataFixTypes.CHUNK.update(this.dataFixer, nbt, Math.max(1493, i));
-            if (i < SharedConstants.getGameVersion().getSaveVersion().getId()) {
-                NbtHelper.putDataVersion(nbt);
-            }
-
-            nbt.remove("__context");
+            removeContext(nbt);
+            NbtHelper.putDataVersion(nbt);
             return nbt;
         } catch (Exception exception) {
             CrashReport crashReport = CrashReport.create(exception, "Updated chunk");
@@ -92,6 +92,10 @@ public class VersionedChunkStorage implements AutoCloseable {
         nbtCompound.putString("dimension", worldKey.getValue().toString());
         generatorCodecKey.ifPresent(key -> nbtCompound.putString("generator", key.getValue().toString()));
         nbt.put("__context", nbtCompound);
+    }
+
+    private static void removeContext(NbtCompound nbt) {
+        nbt.remove("__context");
     }
 
     public static int getDataVersion(NbtCompound nbt) {
