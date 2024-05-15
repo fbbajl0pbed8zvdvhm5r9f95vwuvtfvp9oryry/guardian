@@ -137,7 +137,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         return this.submitTask(() -> {
             IOWorker.PendingStore pendingStore = this.pendingWrites.get(chunkPos);
             if (pendingStore != null) {
-                return Either.left(Optional.ofNullable(pendingStore.data));
+                return Either.left(Optional.ofNullable(pendingStore.copyData()));
             }
 
             try {
@@ -246,6 +246,12 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
 
         public PendingStore(@Nullable CompoundTag compoundTag) {
             this.data = compoundTag;
+        }
+
+        @Nullable
+        CompoundTag copyData() {
+            CompoundTag compoundTag = this.data;
+            return compoundTag == null ? null : compoundTag.copy();
         }
     }
 

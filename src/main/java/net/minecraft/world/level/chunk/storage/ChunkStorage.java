@@ -45,6 +45,9 @@ public class ChunkStorage implements AutoCloseable {
         Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> optional
     ) {
         int i = getVersion(compoundTag);
+        if (i == SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
+            return compoundTag;
+        }
 
         try {
             if (i < 1493) {
@@ -57,11 +60,8 @@ public class ChunkStorage implements AutoCloseable {
 
             injectDatafixingContext(compoundTag, resourceKey, optional);
             compoundTag = DataFixTypes.CHUNK.updateToCurrentVersion(this.fixerUpper, compoundTag, Math.max(1493, i));
-            if (i < SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
-                NbtUtils.addCurrentDataVersion(compoundTag);
-            }
-
-            compoundTag.remove("__context");
+            removeDatafixingContext(compoundTag);
+            NbtUtils.addCurrentDataVersion(compoundTag);
             return compoundTag;
         } catch (Exception exception) {
             CrashReport crashReport = CrashReport.forThrowable(exception, "Updated chunk");
@@ -92,6 +92,10 @@ public class ChunkStorage implements AutoCloseable {
         compoundTag2.putString("dimension", resourceKey.location().toString());
         optional.ifPresent(resourceKeyx -> compoundTag2.putString("generator", resourceKeyx.location().toString()));
         compoundTag.put("__context", compoundTag2);
+    }
+
+    private static void removeDatafixingContext(CompoundTag compoundTag) {
+        compoundTag.remove("__context");
     }
 
     public static int getVersion(CompoundTag compoundTag) {

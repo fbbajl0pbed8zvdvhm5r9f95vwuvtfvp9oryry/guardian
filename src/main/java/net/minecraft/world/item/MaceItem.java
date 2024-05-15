@@ -88,10 +88,9 @@ public class MaceItem extends Item {
             }
 
             knockback(serverLevel, serverPlayer, livingEntity);
-            return true;
-        } else {
-            return false;
         }
+
+        return true;
     }
 
     @Override
