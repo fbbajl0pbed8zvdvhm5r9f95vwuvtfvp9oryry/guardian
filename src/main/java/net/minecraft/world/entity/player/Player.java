@@ -427,16 +427,6 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public int getPortalWaitTime() {
-        return Math.max(
-            1,
-            this.level()
-                .getGameRules()
-                .getInt(this.abilities.invulnerable ? GameRules.RULE_PLAYERS_NETHER_PORTAL_CREATIVE_DELAY : GameRules.RULE_PLAYERS_NETHER_PORTAL_DEFAULT_DELAY)
-        );
-    }
-
-    @Override
     protected SoundEvent getSwimSound() {
         return SoundEvents.PLAYER_SWIM;
     }
@@ -522,6 +512,10 @@ public abstract class Player extends LivingEntity {
         if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
             if (this.getHealth() < this.getMaxHealth() && this.tickCount % 20 == 0) {
                 this.heal(1.0F);
+            }
+
+            if (this.foodData.getSaturationLevel() < 20.0F && this.tickCount % 20 == 0) {
+                this.foodData.setSaturation(this.foodData.getSaturationLevel() + 1.0F);
             }
 
             if (this.foodData.needsFood() && this.tickCount % 10 == 0) {
@@ -1130,8 +1124,9 @@ public abstract class Player extends LivingEntity {
                 f *= 0.2F + h * h * 0.8F;
                 g *= h;
                 this.resetAttackStrengthTicker();
-                if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
-                    projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, this, true);
+                if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE)
+                    && entity instanceof Projectile projectile
+                    && projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, this, true)) {
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, this.getSoundSource());
                 } else {
                     if (f > 0.0F || g > 0.0F) {

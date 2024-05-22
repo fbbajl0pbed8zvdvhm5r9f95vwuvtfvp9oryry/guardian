@@ -53,7 +53,7 @@ public class RegistriesDatapackGenerator implements DataProvider {
         return provider.lookup(resourceKey)
             .map(
                 registryLookup -> {
-                    PackOutput.PathProvider pathProvider = this.output.createPathProvider(PackOutput.Target.DATA_PACK, resourceKey.location().getPath());
+                    PackOutput.PathProvider pathProvider = this.output.createRegistryElementsPathProvider(resourceKey);
                     return CompletableFuture.allOf(
                         registryLookup.listElements()
                             .map(

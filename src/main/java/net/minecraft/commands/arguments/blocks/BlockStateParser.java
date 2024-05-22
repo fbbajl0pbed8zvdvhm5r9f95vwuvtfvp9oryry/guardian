@@ -71,7 +71,7 @@ public class BlockStateParser {
     private final boolean allowNbt;
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private final Map<String, String> vagueProperties = Maps.newHashMap();
-    private ResourceLocation id = new ResourceLocation("");
+    private ResourceLocation id = ResourceLocation.withDefaultNamespace("");
     @Nullable
     private StateDefinition<Block, BlockState> definition;
     @Nullable

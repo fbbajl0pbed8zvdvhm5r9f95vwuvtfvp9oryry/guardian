@@ -14,8 +14,8 @@ import net.minecraft.world.entity.animal.MushroomCow;
 @Environment(EnvType.CLIENT)
 public class MushroomCowRenderer extends MobRenderer<MushroomCow, CowModel<MushroomCow>> {
     private static final Map<MushroomCow.MushroomType, ResourceLocation> TEXTURES = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put(MushroomCow.MushroomType.BROWN, new ResourceLocation("textures/entity/cow/brown_mooshroom.png"));
-        hashMap.put(MushroomCow.MushroomType.RED, new ResourceLocation("textures/entity/cow/red_mooshroom.png"));
+        hashMap.put(MushroomCow.MushroomType.BROWN, ResourceLocation.withDefaultNamespace("textures/entity/cow/brown_mooshroom.png"));
+        hashMap.put(MushroomCow.MushroomType.RED, ResourceLocation.withDefaultNamespace("textures/entity/cow/red_mooshroom.png"));
     });
 
     public MushroomCowRenderer(EntityRendererProvider.Context context) {

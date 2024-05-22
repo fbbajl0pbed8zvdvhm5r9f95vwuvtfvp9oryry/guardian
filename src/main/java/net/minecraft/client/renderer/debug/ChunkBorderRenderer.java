@@ -35,69 +35,69 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         for (int k = -16; k <= 32; k += 16) {
             for (int l = -16; l <= 32; l += 16) {
-                vertexConsumer.vertex(matrix4f, i + k, g, j + l).color(1.0F, 0.0F, 0.0F, 0.0F).endVertex();
-                vertexConsumer.vertex(matrix4f, i + k, g, j + l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                vertexConsumer.vertex(matrix4f, i + k, h, j + l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                vertexConsumer.vertex(matrix4f, i + k, h, j + l).color(1.0F, 0.0F, 0.0F, 0.0F).endVertex();
+                vertexConsumer.addVertex(matrix4f, i + k, g, j + l).setColor(1.0F, 0.0F, 0.0F, 0.0F);
+                vertexConsumer.addVertex(matrix4f, i + k, g, j + l).setColor(1.0F, 0.0F, 0.0F, 0.5F);
+                vertexConsumer.addVertex(matrix4f, i + k, h, j + l).setColor(1.0F, 0.0F, 0.0F, 0.5F);
+                vertexConsumer.addVertex(matrix4f, i + k, h, j + l).setColor(1.0F, 0.0F, 0.0F, 0.0F);
             }
         }
 
         for (int m = 2; m < 16; m += 2) {
             int n = m % 4 == 0 ? CELL_BORDER : YELLOW;
-            vertexConsumer.vertex(matrix4f, i + m, g, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i + m, g, j).color(n).endVertex();
-            vertexConsumer.vertex(matrix4f, i + m, h, j).color(n).endVertex();
-            vertexConsumer.vertex(matrix4f, i + m, h, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i + m, g, j + 16.0F).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i + m, g, j + 16.0F).color(n).endVertex();
-            vertexConsumer.vertex(matrix4f, i + m, h, j + 16.0F).color(n).endVertex();
-            vertexConsumer.vertex(matrix4f, i + m, h, j + 16.0F).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            vertexConsumer.addVertex(matrix4f, i + m, g, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i + m, g, j).setColor(n);
+            vertexConsumer.addVertex(matrix4f, i + m, h, j).setColor(n);
+            vertexConsumer.addVertex(matrix4f, i + m, h, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i + m, g, j + 16.0F).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i + m, g, j + 16.0F).setColor(n);
+            vertexConsumer.addVertex(matrix4f, i + m, h, j + 16.0F).setColor(n);
+            vertexConsumer.addVertex(matrix4f, i + m, h, j + 16.0F).setColor(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
         for (int o = 2; o < 16; o += 2) {
             int p = o % 4 == 0 ? CELL_BORDER : YELLOW;
-            vertexConsumer.vertex(matrix4f, i, g, j + o).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i, g, j + o).color(p).endVertex();
-            vertexConsumer.vertex(matrix4f, i, h, j + o).color(p).endVertex();
-            vertexConsumer.vertex(matrix4f, i, h, j + o).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, g, j + o).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, g, j + o).color(p).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, h, j + o).color(p).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, h, j + o).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            vertexConsumer.addVertex(matrix4f, i, g, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i, g, j + o).setColor(p);
+            vertexConsumer.addVertex(matrix4f, i, h, j + o).setColor(p);
+            vertexConsumer.addVertex(matrix4f, i, h, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, g, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, g, j + o).setColor(p);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, h, j + o).setColor(p);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, h, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
         for (int q = this.minecraft.level.getMinBuildHeight(); q <= this.minecraft.level.getMaxBuildHeight(); q += 2) {
             float r = (float)(q - e);
             int s = q % 8 == 0 ? CELL_BORDER : YELLOW;
-            vertexConsumer.vertex(matrix4f, i, r, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i, r, j).color(s).endVertex();
-            vertexConsumer.vertex(matrix4f, i, r, j + 16.0F).color(s).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, r, j + 16.0F).color(s).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, r, j).color(s).endVertex();
-            vertexConsumer.vertex(matrix4f, i, r, j).color(s).endVertex();
-            vertexConsumer.vertex(matrix4f, i, r, j).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(s);
+            vertexConsumer.addVertex(matrix4f, i, r, j + 16.0F).setColor(s);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, r, j + 16.0F).setColor(s);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, r, j).setColor(s);
+            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(s);
+            vertexConsumer.addVertex(matrix4f, i, r, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
         vertexConsumer = multiBufferSource.getBuffer(RenderType.debugLineStrip(2.0));
 
         for (int t = 0; t <= 16; t += 16) {
             for (int u = 0; u <= 16; u += 16) {
-                vertexConsumer.vertex(matrix4f, i + t, g, j + u).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
-                vertexConsumer.vertex(matrix4f, i + t, g, j + u).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-                vertexConsumer.vertex(matrix4f, i + t, h, j + u).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-                vertexConsumer.vertex(matrix4f, i + t, h, j + u).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+                vertexConsumer.addVertex(matrix4f, i + t, g, j + u).setColor(0.25F, 0.25F, 1.0F, 0.0F);
+                vertexConsumer.addVertex(matrix4f, i + t, g, j + u).setColor(0.25F, 0.25F, 1.0F, 1.0F);
+                vertexConsumer.addVertex(matrix4f, i + t, h, j + u).setColor(0.25F, 0.25F, 1.0F, 1.0F);
+                vertexConsumer.addVertex(matrix4f, i + t, h, j + u).setColor(0.25F, 0.25F, 1.0F, 0.0F);
             }
         }
 
         for (int v = this.minecraft.level.getMinBuildHeight(); v <= this.minecraft.level.getMaxBuildHeight(); v += 16) {
             float w = (float)(v - e);
-            vertexConsumer.vertex(matrix4f, i, w, j).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i, w, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i, w, j + 16.0F).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, w, j + 16.0F).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i + 16.0F, w, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i, w, j).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            vertexConsumer.vertex(matrix4f, i, w, j).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 0.0F);
+            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.addVertex(matrix4f, i, w, j + 16.0F).setColor(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, w, j + 16.0F).setColor(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.addVertex(matrix4f, i + 16.0F, w, j).setColor(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 0.0F);
         }
     }
 }

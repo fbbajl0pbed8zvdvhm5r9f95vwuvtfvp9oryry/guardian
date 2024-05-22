@@ -252,6 +252,14 @@ public class BlockPos extends Vec3i {
         return new BlockPos.MutableBlockPos(this.getX(), this.getY(), this.getZ());
     }
 
+    public Vec3 clampLocationWithin(Vec3 vec3) {
+        return new Vec3(
+            Mth.clamp(vec3.x, this.getX() + 1.0E-5F, this.getX() + 1.0 - 1.0E-5F),
+            Mth.clamp(vec3.y, this.getY() + 1.0E-5F, this.getY() + 1.0 - 1.0E-5F),
+            Mth.clamp(vec3.z, this.getZ() + 1.0E-5F, this.getZ() + 1.0 - 1.0E-5F)
+        );
+    }
+
     public static Iterable<BlockPos> randomInCube(RandomSource randomSource, int i, BlockPos blockPos, int j) {
         return randomBetweenClosed(
             randomSource, i, blockPos.getX() - j, blockPos.getY() - j, blockPos.getZ() - j, blockPos.getX() + j, blockPos.getY() + j, blockPos.getZ() + j

@@ -58,7 +58,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         );
     }
 
-    public static SimpleSoundInstance forRecord(SoundEvent soundEvent, Vec3 vec3) {
+    public static SimpleSoundInstance forJukeboxSong(SoundEvent soundEvent, Vec3 vec3) {
         return new SimpleSoundInstance(
             soundEvent,
             SoundSource.RECORDS,
