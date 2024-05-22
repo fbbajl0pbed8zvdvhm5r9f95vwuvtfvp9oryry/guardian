@@ -274,6 +274,14 @@ public class BlockPos extends Vec3i {
         return new BlockPos.Mutable(this.getX(), this.getY(), this.getZ());
     }
 
+    public Vec3d method_60913(Vec3d vec3d) {
+        return new Vec3d(
+            MathHelper.clamp(vec3d.x, this.getX() + 1.0E-5F, this.getX() + 1.0 - 1.0E-5F),
+            MathHelper.clamp(vec3d.y, this.getY() + 1.0E-5F, this.getY() + 1.0 - 1.0E-5F),
+            MathHelper.clamp(vec3d.z, this.getZ() + 1.0E-5F, this.getZ() + 1.0 - 1.0E-5F)
+        );
+    }
+
     /**
      * Iterates through {@code count} random block positions in a given range around the given position.
      * 

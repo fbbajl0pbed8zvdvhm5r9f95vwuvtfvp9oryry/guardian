@@ -18,10 +18,10 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerEntityRenderer extends MobEntityRenderer<ShulkerEntity, ShulkerEntityModel<ShulkerEntity>> {
-    private static final Identifier TEXTURE = new Identifier("textures/" + TexturedRenderLayers.SHULKER_TEXTURE_ID.getTextureId().getPath() + ".png");
+    private static final Identifier TEXTURE = TexturedRenderLayers.SHULKER_TEXTURE_ID.getTextureId().withPath(string -> "textures/" + string + ".png");
     private static final Identifier[] COLORED_TEXTURES = TexturedRenderLayers.COLORED_SHULKER_BOXES_TEXTURES
         .stream()
-        .map(spriteId -> new Identifier("textures/" + spriteId.getTextureId().getPath() + ".png"))
+        .map(spriteId -> spriteId.getTextureId().withPath(string -> "textures/" + string + ".png"))
         .toArray(Identifier[]::new);
 
     public ShulkerEntityRenderer(EntityRendererFactory.Context context) {

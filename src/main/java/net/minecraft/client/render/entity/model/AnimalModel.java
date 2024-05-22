@@ -60,7 +60,7 @@ public abstract class AnimalModel<E extends Entity> extends EntityModel<E> {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int i) {
         if (this.child) {
             matrices.push();
             if (this.headScaled) {
@@ -69,17 +69,17 @@ public abstract class AnimalModel<E extends Entity> extends EntityModel<E> {
             }
 
             matrices.translate(0.0F, this.childHeadYOffset / 16.0F, this.childHeadZOffset / 16.0F);
-            this.getHeadParts().forEach(headPart -> headPart.render(matrices, vertices, light, overlay, red, green, blue, alpha));
+            this.getHeadParts().forEach(modelPart -> modelPart.render(matrices, vertices, light, overlay, i));
             matrices.pop();
             matrices.push();
             float g = 1.0F / this.invertedChildBodyScale;
             matrices.scale(g, g, g);
             matrices.translate(0.0F, this.childBodyYOffset / 16.0F, 0.0F);
-            this.getBodyParts().forEach(bodyPart -> bodyPart.render(matrices, vertices, light, overlay, red, green, blue, alpha));
+            this.getBodyParts().forEach(modelPart -> modelPart.render(matrices, vertices, light, overlay, i));
             matrices.pop();
         } else {
-            this.getHeadParts().forEach(headPart -> headPart.render(matrices, vertices, light, overlay, red, green, blue, alpha));
-            this.getBodyParts().forEach(bodyPart -> bodyPart.render(matrices, vertices, light, overlay, red, green, blue, alpha));
+            this.getHeadParts().forEach(modelPart -> modelPart.render(matrices, vertices, light, overlay, i));
+            this.getBodyParts().forEach(modelPart -> modelPart.render(matrices, vertices, light, overlay, i));
         }
     }
 

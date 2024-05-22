@@ -212,15 +212,11 @@ public class DrawContext {
             y2 = j;
         }
 
-        float f = ColorHelper.Argb.getAlpha(color) / 255.0F;
-        float g = ColorHelper.Argb.getRed(color) / 255.0F;
-        float h = ColorHelper.Argb.getGreen(color) / 255.0F;
-        float k = ColorHelper.Argb.getBlue(color) / 255.0F;
         VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(layer);
-        vertexConsumer.vertex(matrix4f, x1, y1, z).color(g, h, k, f).next();
-        vertexConsumer.vertex(matrix4f, x1, y2, z).color(g, h, k, f).next();
-        vertexConsumer.vertex(matrix4f, x2, y2, z).color(g, h, k, f).next();
-        vertexConsumer.vertex(matrix4f, x2, y1, z).color(g, h, k, f).next();
+        vertexConsumer.vertex(matrix4f, x1, y1, z).color(color);
+        vertexConsumer.vertex(matrix4f, x1, y2, z).color(color);
+        vertexConsumer.vertex(matrix4f, x2, y2, z).color(color);
+        vertexConsumer.vertex(matrix4f, x2, y1, z).color(color);
         this.tryDraw();
     }
 
@@ -239,28 +235,20 @@ public class DrawContext {
     }
 
     private void fillGradient(VertexConsumer vertexConsumer, int startX, int startY, int endX, int endY, int z, int colorStart, int colorEnd) {
-        float f = ColorHelper.Argb.getAlpha(colorStart) / 255.0F;
-        float g = ColorHelper.Argb.getRed(colorStart) / 255.0F;
-        float h = ColorHelper.Argb.getGreen(colorStart) / 255.0F;
-        float i = ColorHelper.Argb.getBlue(colorStart) / 255.0F;
-        float j = ColorHelper.Argb.getAlpha(colorEnd) / 255.0F;
-        float k = ColorHelper.Argb.getRed(colorEnd) / 255.0F;
-        float l = ColorHelper.Argb.getGreen(colorEnd) / 255.0F;
-        float m = ColorHelper.Argb.getBlue(colorEnd) / 255.0F;
         Matrix4f matrix4f = this.matrices.peek().getPositionMatrix();
-        vertexConsumer.vertex(matrix4f, startX, startY, z).color(g, h, i, f).next();
-        vertexConsumer.vertex(matrix4f, startX, endY, z).color(k, l, m, j).next();
-        vertexConsumer.vertex(matrix4f, endX, endY, z).color(k, l, m, j).next();
-        vertexConsumer.vertex(matrix4f, endX, startY, z).color(g, h, i, f).next();
+        vertexConsumer.vertex(matrix4f, startX, startY, z).color(colorStart);
+        vertexConsumer.vertex(matrix4f, startX, endY, z).color(colorEnd);
+        vertexConsumer.vertex(matrix4f, endX, endY, z).color(colorEnd);
+        vertexConsumer.vertex(matrix4f, endX, startY, z).color(colorStart);
     }
 
     public void fillWithLayer(RenderLayer layer, int startX, int startY, int endX, int endY, int z) {
         Matrix4f matrix4f = this.matrices.peek().getPositionMatrix();
         VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(layer);
-        vertexConsumer.vertex(matrix4f, startX, startY, z).next();
-        vertexConsumer.vertex(matrix4f, startX, endY, z).next();
-        vertexConsumer.vertex(matrix4f, endX, endY, z).next();
-        vertexConsumer.vertex(matrix4f, endX, startY, z).next();
+        vertexConsumer.vertex(matrix4f, startX, startY, z);
+        vertexConsumer.vertex(matrix4f, startX, endY, z);
+        vertexConsumer.vertex(matrix4f, endX, endY, z);
+        vertexConsumer.vertex(matrix4f, endX, startY, z);
         this.tryDraw();
     }
 
@@ -485,29 +473,27 @@ public class DrawContext {
         RenderSystem.setShaderTexture(0, texture);
         RenderSystem.setShader(GameRenderer::getPositionTexProgram);
         Matrix4f matrix4f = this.matrices.peek().getPositionMatrix();
-        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(matrix4f, x1, y1, z).texture(u1, v1).next();
-        bufferBuilder.vertex(matrix4f, x1, y2, z).texture(u1, v2).next();
-        bufferBuilder.vertex(matrix4f, x2, y2, z).texture(u2, v2).next();
-        bufferBuilder.vertex(matrix4f, x2, y1, z).texture(u2, v1).next();
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        BufferBuilder bufferBuilder = Tessellator.getInstance().method_60827(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(matrix4f, x1, y1, z).texture(u1, v1);
+        bufferBuilder.vertex(matrix4f, x1, y2, z).texture(u1, v2);
+        bufferBuilder.vertex(matrix4f, x2, y2, z).texture(u2, v2);
+        bufferBuilder.vertex(matrix4f, x2, y1, z).texture(u2, v1);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.method_60800());
     }
 
     void drawTexturedQuad(
         Identifier texture, int x1, int x2, int y1, int y2, int z, float u1, float u2, float v1, float v2, float red, float green, float blue, float alpha
     ) {
         RenderSystem.setShaderTexture(0, texture);
-        RenderSystem.setShader(GameRenderer::getPositionColorTexProgram);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorProgram);
         RenderSystem.enableBlend();
         Matrix4f matrix4f = this.matrices.peek().getPositionMatrix();
-        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR_TEXTURE);
-        bufferBuilder.vertex(matrix4f, x1, y1, z).color(red, green, blue, alpha).texture(u1, v1).next();
-        bufferBuilder.vertex(matrix4f, x1, y2, z).color(red, green, blue, alpha).texture(u1, v2).next();
-        bufferBuilder.vertex(matrix4f, x2, y2, z).color(red, green, blue, alpha).texture(u2, v2).next();
-        bufferBuilder.vertex(matrix4f, x2, y1, z).color(red, green, blue, alpha).texture(u2, v1).next();
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        BufferBuilder bufferBuilder = Tessellator.getInstance().method_60827(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+        bufferBuilder.vertex(matrix4f, x1, y1, z).texture(u1, v1).color(red, green, blue, alpha);
+        bufferBuilder.vertex(matrix4f, x1, y2, z).texture(u1, v2).color(red, green, blue, alpha);
+        bufferBuilder.vertex(matrix4f, x2, y2, z).texture(u2, v2).color(red, green, blue, alpha);
+        bufferBuilder.vertex(matrix4f, x2, y1, z).texture(u2, v1).color(red, green, blue, alpha);
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.method_60800());
         RenderSystem.disableBlend();
     }
 

@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.NbtCompound;
@@ -16,17 +15,21 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.util.Identifier;
 
 /**
  * A double-valued attribute.
  */
 public class EntityAttributeInstance {
+    private static final String field_52008 = "base";
+    private static final String field_52009 = "modifiers";
+    public static final String field_52007 = "id";
     private final RegistryEntry<EntityAttribute> type;
-    private final Map<EntityAttributeModifier.Operation, Map<UUID, EntityAttributeModifier>> operationToModifiers = Maps.newEnumMap(
+    private final Map<EntityAttributeModifier.Operation, Map<Identifier, EntityAttributeModifier>> operationToModifiers = Maps.newEnumMap(
         EntityAttributeModifier.Operation.class
     );
-    private final Map<UUID, EntityAttributeModifier> idToModifiers = new Object2ObjectArrayMap<>();
-    private final Map<UUID, EntityAttributeModifier> persistentModifiers = new Object2ObjectArrayMap<>();
+    private final Map<Identifier, EntityAttributeModifier> idToModifiers = new Object2ObjectArrayMap<>();
+    private final Map<Identifier, EntityAttributeModifier> persistentModifiers = new Object2ObjectArrayMap<>();
     private double baseValue;
     private boolean dirty = true;
     private double value;
@@ -58,7 +61,7 @@ public class EntityAttributeInstance {
     }
 
     @VisibleForTesting
-    Map<UUID, EntityAttributeModifier> getModifiers(EntityAttributeModifier.Operation operation) {
+    Map<Identifier, EntityAttributeModifier> getModifiers(EntityAttributeModifier.Operation operation) {
         return this.operationToModifiers.computeIfAbsent(operation, operationx -> new Object2ObjectOpenHashMap<>());
     }
 
@@ -67,12 +70,12 @@ public class EntityAttributeInstance {
     }
 
     @Nullable
-    public EntityAttributeModifier getModifier(UUID uuid) {
-        return this.idToModifiers.get(uuid);
+    public EntityAttributeModifier getModifier(Identifier identifier) {
+        return this.idToModifiers.get(identifier);
     }
 
-    public boolean hasModifier(EntityAttributeModifier modifier) {
-        return this.idToModifiers.get(modifier.uuid()) != null;
+    public boolean hasModifier(Identifier identifier) {
+        return this.idToModifiers.get(identifier) != null;
     }
 
     private void addModifier(EntityAttributeModifier modifier) {
@@ -115,23 +118,23 @@ public class EntityAttributeInstance {
         this.removeModifier(modifier.uuid());
     }
 
-    public void removeModifier(UUID uuid) {
-        EntityAttributeModifier entityAttributeModifier = this.idToModifiers.remove(uuid);
+    public void removeModifier(Identifier identifier) {
+        EntityAttributeModifier entityAttributeModifier = this.idToModifiers.remove(identifier);
         if (entityAttributeModifier != null) {
-            this.getModifiers(entityAttributeModifier.operation()).remove(uuid);
-            this.persistentModifiers.remove(uuid);
+            this.getModifiers(entityAttributeModifier.operation()).remove(identifier);
+            this.persistentModifiers.remove(identifier);
             this.onUpdate();
         }
     }
 
-    public boolean tryRemoveModifier(UUID uuid) {
-        EntityAttributeModifier entityAttributeModifier = this.persistentModifiers.remove(uuid);
+    public boolean tryRemoveModifier(Identifier identifier) {
+        EntityAttributeModifier entityAttributeModifier = this.persistentModifiers.remove(identifier);
         if (entityAttributeModifier == null) {
             return false;
         }
 
         this.getModifiers(entityAttributeModifier.operation()).remove(entityAttributeModifier.uuid());
-        this.idToModifiers.remove(uuid);
+        this.idToModifiers.remove(identifier);
         this.onUpdate();
         return true;
     }
@@ -197,15 +200,15 @@ public class EntityAttributeInstance {
         this.persistentModifiers.putAll(other.persistentModifiers);
         this.operationToModifiers.clear();
         other.operationToModifiers
-            .forEach((operation, modifiers) -> this.getModifiers(operation).putAll((Map<? extends UUID, ? extends EntityAttributeModifier>)modifiers));
+            .forEach((operation, modifiers) -> this.getModifiers(operation).putAll((Map<? extends Identifier, ? extends EntityAttributeModifier>)modifiers));
         this.onUpdate();
     }
 
     public NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
         RegistryKey<EntityAttribute> registryKey = this.type.getKey().orElseThrow(() -> new IllegalStateException("Tried to serialize unregistered attribute"));
-        nbtCompound.putString("Name", registryKey.getValue().toString());
-        nbtCompound.putDouble("Base", this.baseValue);
+        nbtCompound.putString("id", registryKey.getValue().toString());
+        nbtCompound.putDouble("base", this.baseValue);
         if (!this.persistentModifiers.isEmpty()) {
             NbtList nbtList = new NbtList();
 
@@ -213,16 +216,16 @@ public class EntityAttributeInstance {
                 nbtList.add(entityAttributeModifier.toNbt());
             }
 
-            nbtCompound.put("Modifiers", nbtList);
+            nbtCompound.put("modifiers", nbtList);
         }
 
         return nbtCompound;
     }
 
     public void readNbt(NbtCompound nbt) {
-        this.baseValue = nbt.getDouble("Base");
-        if (nbt.contains("Modifiers", NbtElement.LIST_TYPE)) {
-            NbtList nbtList = nbt.getList("Modifiers", NbtElement.COMPOUND_TYPE);
+        this.baseValue = nbt.getDouble("base");
+        if (nbt.contains("modifiers", NbtElement.LIST_TYPE)) {
+            NbtList nbtList = nbt.getList("modifiers", NbtElement.COMPOUND_TYPE);
 
             for (int i = 0; i < nbtList.size(); i++) {
                 EntityAttributeModifier entityAttributeModifier = EntityAttributeModifier.fromNbt(nbtList.getCompound(i));

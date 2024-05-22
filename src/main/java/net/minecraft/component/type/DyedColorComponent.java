@@ -62,28 +62,28 @@ public record DyedColorComponent(int rgb, boolean showInTooltip) implements Tool
         }
 
         for (DyeItem dyeItem : dyes) {
-            float[] fs = dyeItem.getColor().getColorComponents();
-            int q = (int)(fs[0] * 255.0F);
-            int r = (int)(fs[1] * 255.0F);
-            int s = (int)(fs[2] * 255.0F);
-            l += Math.max(q, Math.max(r, s));
-            i += q;
-            j += r;
-            k += s;
+            int q = dyeItem.getColor().getColorComponents();
+            int r = ColorHelper.Argb.getRed(q);
+            int s = ColorHelper.Argb.getGreen(q);
+            int t = ColorHelper.Argb.getBlue(q);
+            l += Math.max(r, Math.max(s, t));
+            i += r;
+            j += s;
+            k += t;
             m++;
         }
 
-        int t = i / m;
-        int u = j / m;
-        int v = k / m;
+        int u = i / m;
+        int v = j / m;
+        int w = k / m;
         float f = (float)l / m;
-        float g = Math.max(t, Math.max(u, v));
-        t = (int)(t * f / g);
+        float g = Math.max(u, Math.max(v, w));
         u = (int)(u * f / g);
         v = (int)(v * f / g);
-        int w = ColorHelper.Argb.getArgb(0, t, u, v);
+        w = (int)(w * f / g);
+        int x = ColorHelper.Argb.getArgb(0, u, v, w);
         boolean bl = dyedColorComponent == null || dyedColorComponent.showInTooltip();
-        itemStack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(w, bl));
+        itemStack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(x, bl));
         return itemStack;
     }
 

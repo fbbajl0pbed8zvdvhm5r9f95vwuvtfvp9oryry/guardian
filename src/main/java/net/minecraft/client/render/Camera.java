@@ -23,17 +23,20 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class Camera {
     private static final float BASE_CAMERA_DISTANCE = 4.0F;
+    private static final Vector3f field_52123 = new Vector3f(0.0F, 0.0F, -1.0F);
+    private static final Vector3f field_52124 = new Vector3f(0.0F, 1.0F, 0.0F);
+    private static final Vector3f field_52125 = new Vector3f(-1.0F, 0.0F, 0.0F);
     private boolean ready;
     private BlockView area;
     private Entity focusedEntity;
     private Vec3d pos = Vec3d.ZERO;
     private final BlockPos.Mutable blockPos = new BlockPos.Mutable();
-    private final Vector3f horizontalPlane = new Vector3f(0.0F, 0.0F, 1.0F);
-    private final Vector3f verticalPlane = new Vector3f(0.0F, 1.0F, 0.0F);
-    private final Vector3f diagonalPlane = new Vector3f(1.0F, 0.0F, 0.0F);
+    private final Vector3f horizontalPlane = new Vector3f(field_52123);
+    private final Vector3f verticalPlane = new Vector3f(field_52124);
+    private final Vector3f diagonalPlane = new Vector3f(field_52125);
     private float pitch;
     private float yaw;
-    private final Quaternionf rotation = new Quaternionf(0.0F, 0.0F, 0.0F, 1.0F);
+    private final Quaternionf rotation = new Quaternionf();
     private boolean thirdPerson;
     private float cameraY;
     private float lastCameraY;
@@ -58,11 +61,11 @@ public class Camera {
             }
 
             float f = focusedEntity instanceof LivingEntity livingEntity ? livingEntity.getScale() : 1.0F;
-            this.moveBy(-this.clipToSpace(4.0F * f), 0.0, 0.0);
+            this.moveBy(-this.clipToSpace(4.0F * f), 0.0F, 0.0F);
         } else if (focusedEntity instanceof LivingEntity && ((LivingEntity)focusedEntity).isSleeping()) {
             Direction direction = ((LivingEntity)focusedEntity).getSleepingDirection();
             this.setRotation(direction != null ? direction.asRotation() - 180.0F : 0.0F, 0.0F);
-            this.moveBy(0.0, 0.3, 0.0);
+            this.moveBy(0.0F, 0.3F, 0.0F);
         }
     }
 
@@ -73,47 +76,40 @@ public class Camera {
         }
     }
 
-    private double clipToSpace(double desiredCameraDistance) {
+    private float clipToSpace(float f) {
+        float g = 0.1F;
+
         for (int i = 0; i < 8; i++) {
-            float f = (i & 1) * 2 - 1;
-            float g = (i >> 1 & 1) * 2 - 1;
-            float h = (i >> 2 & 1) * 2 - 1;
-            f *= 0.1F;
-            g *= 0.1F;
-            h *= 0.1F;
-            Vec3d vec3d = this.pos.add(f, g, h);
-            Vec3d vec3d2 = new Vec3d(
-                this.pos.x - this.horizontalPlane.x() * desiredCameraDistance + f,
-                this.pos.y - this.horizontalPlane.y() * desiredCameraDistance + g,
-                this.pos.z - this.horizontalPlane.z() * desiredCameraDistance + h
-            );
+            float h = (i & 1) * 2 - 1;
+            float j = (i >> 1 & 1) * 2 - 1;
+            float k = (i >> 2 & 1) * 2 - 1;
+            Vec3d vec3d = this.pos.add(h * 0.1F, j * 0.1F, k * 0.1F);
+            Vec3d vec3d2 = vec3d.add(new Vec3d(this.horizontalPlane).multiply(-f));
             HitResult hitResult = this.area
                 .raycast(new RaycastContext(vec3d, vec3d2, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, this.focusedEntity));
             if (hitResult.getType() != HitResult.Type.MISS) {
-                double d = hitResult.getPos().distanceTo(this.pos);
-                if (d < desiredCameraDistance) {
-                    desiredCameraDistance = d;
+                float l = (float)hitResult.getPos().squaredDistanceTo(this.pos);
+                if (l < MathHelper.square(f)) {
+                    f = MathHelper.sqrt(l);
                 }
             }
         }
 
-        return desiredCameraDistance;
+        return f;
     }
 
-    protected void moveBy(double x, double y, double z) {
-        double d = this.horizontalPlane.x() * x + this.verticalPlane.x() * y + this.diagonalPlane.x() * z;
-        double e = this.horizontalPlane.y() * x + this.verticalPlane.y() * y + this.diagonalPlane.y() * z;
-        double f = this.horizontalPlane.z() * x + this.verticalPlane.z() * y + this.diagonalPlane.z() * z;
-        this.setPos(new Vec3d(this.pos.x + d, this.pos.y + e, this.pos.z + f));
+    protected void moveBy(float f, float g, float h) {
+        Vector3f vector3f = new Vector3f(h, g, -f).rotate(this.rotation);
+        this.setPos(new Vec3d(this.pos.x + vector3f.x, this.pos.y + vector3f.y, this.pos.z + vector3f.z));
     }
 
     protected void setRotation(float yaw, float pitch) {
         this.pitch = pitch;
         this.yaw = yaw;
-        this.rotation.rotationYXZ(-yaw * (float) (Math.PI / 180.0), pitch * (float) (Math.PI / 180.0), 0.0F);
-        this.horizontalPlane.set(0.0F, 0.0F, 1.0F).rotate(this.rotation);
-        this.verticalPlane.set(0.0F, 1.0F, 0.0F).rotate(this.rotation);
-        this.diagonalPlane.set(1.0F, 0.0F, 0.0F).rotate(this.rotation);
+        this.rotation.rotationYXZ((float) Math.PI - yaw * (float) (Math.PI / 180.0), -pitch * (float) (Math.PI / 180.0), 0.0F);
+        field_52123.rotate(this.rotation, this.horizontalPlane);
+        field_52124.rotate(this.rotation, this.verticalPlane);
+        field_52125.rotate(this.rotation, this.diagonalPlane);
     }
 
     protected void setPos(double x, double y, double z) {

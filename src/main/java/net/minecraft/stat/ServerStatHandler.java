@@ -87,7 +87,7 @@ public class ServerStatHandler extends StatHandler {
                     for (String string : nbtCompound2.getKeys()) {
                         if (nbtCompound2.contains(string, NbtElement.COMPOUND_TYPE)) {
                             Util.ifPresentOrElse(
-                                Registries.STAT_TYPE.getOrEmpty(new Identifier(string)),
+                                Registries.STAT_TYPE.getOrEmpty(Identifier.method_60654(string)),
                                 statType -> {
                                     NbtCompound nbtCompound2x = nbtCompound2.getCompound(string);
 

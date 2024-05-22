@@ -34,6 +34,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.class_9813;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -1624,7 +1625,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
         this.addDetailsToCrashReport(crashReport);
 
         try (Writer writer2 = Files.newBufferedWriter(path.resolve("example_crash.txt"))) {
-            writer2.write(crashReport.asString());
+            writer2.write(crashReport.method_60920(class_9813.MINECRAFT_TEST_REPORT));
         }
 
         Path path2 = path.resolve("chunks.csv");
@@ -1775,15 +1776,6 @@ public class ServerWorld extends World implements StructureWorldAccess {
         } catch (Exception exception) {
             return "";
         }
-    }
-
-    public static void createEndSpawnPlatform(ServerWorld world) {
-        BlockPos blockPos = END_SPAWN_POS;
-        int i = blockPos.getX();
-        int j = blockPos.getY() - 2;
-        int k = blockPos.getZ();
-        BlockPos.iterate(i - 2, j + 1, k - 2, i + 2, j + 3, k + 2).forEach(pos -> world.setBlockState(pos, Blocks.AIR.getDefaultState()));
-        BlockPos.iterate(i - 2, j, k - 2, i + 2, j, k + 2).forEach(pos -> world.setBlockState(pos, Blocks.OBSIDIAN.getDefaultState()));
     }
 
     @Override

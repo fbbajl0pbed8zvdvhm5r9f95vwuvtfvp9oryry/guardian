@@ -21,7 +21,7 @@ public class Sound implements SoundContainer<Sound> {
     private final int attenuation;
 
     public Sound(
-        String id,
+        Identifier identifier,
         FloatSupplier volume,
         FloatSupplier pitch,
         int weight,
@@ -30,7 +30,7 @@ public class Sound implements SoundContainer<Sound> {
         boolean preload,
         int attenuation
     ) {
-        this.id = new Identifier(id);
+        this.id = identifier;
         this.volume = volume;
         this.pitch = pitch;
         this.weight = weight;

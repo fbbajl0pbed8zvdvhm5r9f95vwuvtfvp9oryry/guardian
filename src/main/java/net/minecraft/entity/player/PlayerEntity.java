@@ -430,16 +430,6 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public int getMaxNetherPortalTime() {
-        return Math.max(
-            1,
-            this.getWorld()
-                .getGameRules()
-                .getInt(this.abilities.invulnerable ? GameRules.PLAYERS_NETHER_PORTAL_CREATIVE_DELAY : GameRules.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY)
-        );
-    }
-
-    @Override
     protected SoundEvent getSwimSound() {
         return SoundEvents.ENTITY_PLAYER_SWIM;
     }
@@ -543,6 +533,10 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && this.getWorld().getGameRules().getBoolean(GameRules.NATURAL_REGENERATION)) {
             if (this.getHealth() < this.getMaxHealth() && this.age % 20 == 0) {
                 this.heal(1.0F);
+            }
+
+            if (this.hungerManager.getSaturationLevel() < 20.0F && this.age % 20 == 0) {
+                this.hungerManager.setSaturationLevel(this.hungerManager.getSaturationLevel() + 1.0F);
             }
 
             if (this.hungerManager.isNotFull() && this.age % 10 == 0) {
@@ -1185,8 +1179,9 @@ public abstract class PlayerEntity extends LivingEntity {
                 f *= 0.2F + h * h * 0.8F;
                 g *= h;
                 this.resetLastAttackedTicks();
-                if (target.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE) && target instanceof ProjectileEntity projectileEntity) {
-                    projectileEntity.deflect(ProjectileDeflection.REDIRECTED, this, this, true);
+                if (target.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE)
+                    && target instanceof ProjectileEntity projectileEntity
+                    && projectileEntity.deflect(ProjectileDeflection.REDIRECTED, this, this, true)) {
                     this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, this.getSoundCategory());
                 } else {
                     if (f > 0.0F || g > 0.0F) {

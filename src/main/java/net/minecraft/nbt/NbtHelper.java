@@ -218,7 +218,7 @@ public final class NbtHelper {
             return Blocks.AIR.getDefaultState();
         }
 
-        Identifier identifier = new Identifier(nbt.getString("Name"));
+        Identifier identifier = Identifier.method_60654(nbt.getString("Name"));
         Optional<? extends RegistryEntry<Block>> optional = blockLookup.getOptional(RegistryKey.of(RegistryKeys.BLOCK, identifier));
         if (optional.isEmpty()) {
             return Blocks.AIR.getDefaultState();

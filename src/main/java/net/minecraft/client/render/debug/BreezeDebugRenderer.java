@@ -101,12 +101,8 @@ public class BreezeDebugRenderer {
         int color
     ) {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
-        vertexConsumer.vertex(matrices.peek(), (float)(entityPos.x - cameraX), (float)(entityPos.y - cameraY), (float)(entityPos.z - cameraZ))
-            .color(color)
-            .next();
-        vertexConsumer.vertex(matrices.peek(), (float)(targetPos.x - cameraX), (float)(targetPos.y - cameraY), (float)(targetPos.z - cameraZ))
-            .color(color)
-            .next();
+        vertexConsumer.vertex(matrices.peek(), (float)(entityPos.x - cameraX), (float)(entityPos.y - cameraY), (float)(entityPos.z - cameraZ)).color(color);
+        vertexConsumer.vertex(matrices.peek(), (float)(targetPos.x - cameraX), (float)(targetPos.y - cameraY), (float)(targetPos.z - cameraZ)).color(color);
     }
 
     private static void drawCurve(
@@ -124,7 +120,7 @@ public class BreezeDebugRenderer {
     ) {
         float f = index * (float) (Math.PI / 10);
         Vec3d vec3d = targetPos.add(multiplier * Math.cos(f), 0.0, multiplier * Math.sin(f));
-        vertexConsumer.vertex(matrix, (float)(vec3d.x - cameraX), (float)(vec3d.y - cameraY), (float)(vec3d.z - cameraZ)).color(color).next();
+        vertexConsumer.vertex(matrix, (float)(vec3d.x - cameraX), (float)(vec3d.y - cameraY), (float)(vec3d.z - cameraZ)).color(color);
     }
 
     public void clear() {

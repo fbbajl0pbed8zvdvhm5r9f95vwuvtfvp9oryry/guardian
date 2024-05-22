@@ -35,69 +35,69 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
 
         for (int j = -16; j <= 32; j += 16) {
             for (int k = -16; k <= 32; k += 16) {
-                vertexConsumer.vertex(matrix4f, h + j, f, i + k).color(1.0F, 0.0F, 0.0F, 0.0F).next();
-                vertexConsumer.vertex(matrix4f, h + j, f, i + k).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                vertexConsumer.vertex(matrix4f, h + j, g, i + k).color(1.0F, 0.0F, 0.0F, 0.5F).next();
-                vertexConsumer.vertex(matrix4f, h + j, g, i + k).color(1.0F, 0.0F, 0.0F, 0.0F).next();
+                vertexConsumer.vertex(matrix4f, h + j, f, i + k).color(1.0F, 0.0F, 0.0F, 0.0F);
+                vertexConsumer.vertex(matrix4f, h + j, f, i + k).color(1.0F, 0.0F, 0.0F, 0.5F);
+                vertexConsumer.vertex(matrix4f, h + j, g, i + k).color(1.0F, 0.0F, 0.0F, 0.5F);
+                vertexConsumer.vertex(matrix4f, h + j, g, i + k).color(1.0F, 0.0F, 0.0F, 0.0F);
             }
         }
 
         for (int l = 2; l < 16; l += 2) {
             int m = l % 4 == 0 ? DARK_CYAN : YELLOW;
-            vertexConsumer.vertex(matrix4f, h + l, f, i).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h + l, f, i).color(m).next();
-            vertexConsumer.vertex(matrix4f, h + l, g, i).color(m).next();
-            vertexConsumer.vertex(matrix4f, h + l, g, i).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h + l, f, i + 16.0F).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h + l, f, i + 16.0F).color(m).next();
-            vertexConsumer.vertex(matrix4f, h + l, g, i + 16.0F).color(m).next();
-            vertexConsumer.vertex(matrix4f, h + l, g, i + 16.0F).color(1.0F, 1.0F, 0.0F, 0.0F).next();
+            vertexConsumer.vertex(matrix4f, h + l, f, i).color(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h + l, f, i).color(m);
+            vertexConsumer.vertex(matrix4f, h + l, g, i).color(m);
+            vertexConsumer.vertex(matrix4f, h + l, g, i).color(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h + l, f, i + 16.0F).color(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h + l, f, i + 16.0F).color(m);
+            vertexConsumer.vertex(matrix4f, h + l, g, i + 16.0F).color(m);
+            vertexConsumer.vertex(matrix4f, h + l, g, i + 16.0F).color(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
         for (int n = 2; n < 16; n += 2) {
             int o = n % 4 == 0 ? DARK_CYAN : YELLOW;
-            vertexConsumer.vertex(matrix4f, h, f, i + n).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h, f, i + n).color(o).next();
-            vertexConsumer.vertex(matrix4f, h, g, i + n).color(o).next();
-            vertexConsumer.vertex(matrix4f, h, g, i + n).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, f, i + n).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, f, i + n).color(o).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, g, i + n).color(o).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, g, i + n).color(1.0F, 1.0F, 0.0F, 0.0F).next();
+            vertexConsumer.vertex(matrix4f, h, f, i + n).color(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h, f, i + n).color(o);
+            vertexConsumer.vertex(matrix4f, h, g, i + n).color(o);
+            vertexConsumer.vertex(matrix4f, h, g, i + n).color(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, f, i + n).color(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, f, i + n).color(o);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, g, i + n).color(o);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, g, i + n).color(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
         for (int p = this.client.world.getBottomY(); p <= this.client.world.getTopY(); p += 2) {
             float q = (float)(p - cameraY);
             int r = p % 8 == 0 ? DARK_CYAN : YELLOW;
-            vertexConsumer.vertex(matrix4f, h, q, i).color(1.0F, 1.0F, 0.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h, q, i).color(r).next();
-            vertexConsumer.vertex(matrix4f, h, q, i + 16.0F).color(r).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, q, i + 16.0F).color(r).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, q, i).color(r).next();
-            vertexConsumer.vertex(matrix4f, h, q, i).color(r).next();
-            vertexConsumer.vertex(matrix4f, h, q, i).color(1.0F, 1.0F, 0.0F, 0.0F).next();
+            vertexConsumer.vertex(matrix4f, h, q, i).color(1.0F, 1.0F, 0.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h, q, i).color(r);
+            vertexConsumer.vertex(matrix4f, h, q, i + 16.0F).color(r);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, q, i + 16.0F).color(r);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, q, i).color(r);
+            vertexConsumer.vertex(matrix4f, h, q, i).color(r);
+            vertexConsumer.vertex(matrix4f, h, q, i).color(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
         vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
 
         for (int s = 0; s <= 16; s += 16) {
             for (int t = 0; t <= 16; t += 16) {
-                vertexConsumer.vertex(matrix4f, h + s, f, i + t).color(0.25F, 0.25F, 1.0F, 0.0F).next();
-                vertexConsumer.vertex(matrix4f, h + s, f, i + t).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-                vertexConsumer.vertex(matrix4f, h + s, g, i + t).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-                vertexConsumer.vertex(matrix4f, h + s, g, i + t).color(0.25F, 0.25F, 1.0F, 0.0F).next();
+                vertexConsumer.vertex(matrix4f, h + s, f, i + t).color(0.25F, 0.25F, 1.0F, 0.0F);
+                vertexConsumer.vertex(matrix4f, h + s, f, i + t).color(0.25F, 0.25F, 1.0F, 1.0F);
+                vertexConsumer.vertex(matrix4f, h + s, g, i + t).color(0.25F, 0.25F, 1.0F, 1.0F);
+                vertexConsumer.vertex(matrix4f, h + s, g, i + t).color(0.25F, 0.25F, 1.0F, 0.0F);
             }
         }
 
         for (int u = this.client.world.getBottomY(); u <= this.client.world.getTopY(); u += 16) {
             float v = (float)(u - cameraY);
-            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 0.0F).next();
-            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            vertexConsumer.vertex(matrix4f, h, v, i + 16.0F).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, v, i + 16.0F).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            vertexConsumer.vertex(matrix4f, h + 16.0F, v, i).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 1.0F).next();
-            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 0.0F).next();
+            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 0.0F);
+            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.vertex(matrix4f, h, v, i + 16.0F).color(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, v, i + 16.0F).color(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.vertex(matrix4f, h + 16.0F, v, i).color(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 1.0F);
+            vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 0.0F);
         }
     }
 }

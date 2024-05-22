@@ -222,10 +222,10 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S> extends 
                 VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(
                     bl ? RenderLayer.getTextBackgroundSeeThrough() : RenderLayer.getTextBackground()
                 );
-                vertexConsumer.vertex(matrix4f, -1.0F, -1.0F, 0.0F).color(j).light(i).next();
-                vertexConsumer.vertex(matrix4f, -1.0F, n, 0.0F).color(j).light(i).next();
-                vertexConsumer.vertex(matrix4f, m, n, 0.0F).color(j).light(i).next();
-                vertexConsumer.vertex(matrix4f, m, -1.0F, 0.0F).color(j).light(i).next();
+                vertexConsumer.vertex(matrix4f, -1.0F, -1.0F, 0.0F).color(j).method_60803(i);
+                vertexConsumer.vertex(matrix4f, -1.0F, n, 0.0F).color(j).method_60803(i);
+                vertexConsumer.vertex(matrix4f, m, n, 0.0F).color(j).method_60803(i);
+                vertexConsumer.vertex(matrix4f, m, -1.0F, 0.0F).color(j).method_60803(i);
             }
 
             for (DisplayEntity.TextDisplayEntity.TextLine textLine : textLines.lines()) {

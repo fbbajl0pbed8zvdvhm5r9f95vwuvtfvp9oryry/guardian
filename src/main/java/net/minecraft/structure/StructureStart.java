@@ -60,7 +60,7 @@ public final class StructureStart {
         }
 
         Registry<Structure> registry = context.registryManager().get(RegistryKeys.STRUCTURE);
-        Structure structure = registry.get(new Identifier(string));
+        Structure structure = registry.get(Identifier.method_60654(string));
         if (structure == null) {
             LOGGER.error("Unknown stucture id: {}", string);
             return null;

@@ -123,7 +123,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         if (renderLayer != null) {
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(renderLayer);
             int s = getOverlay(livingEntity, this.getAnimationCounter(livingEntity, g));
-            this.model.render(matrixStack, vertexConsumer, i, s, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
+            this.model.render(matrixStack, vertexConsumer, i, s, bl2 ? 654311423 : -1);
         }
 
         if (!livingEntity.isSpectator()) {
