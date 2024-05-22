@@ -112,8 +112,8 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         float z = f * r;
         float ab = g > 0.0F ? g * r * r : g - g * (1.0F - r) * (1.0F - r);
         float bb = h * r;
-        vertexConsumer.vertex(matrix4f, z - o, ab + n, bb + p).color(w, x, y, 1.0F).uv2(u).endVertex();
-        vertexConsumer.vertex(matrix4f, z + o, ab + m - n, bb - p).color(w, x, y, 1.0F).uv2(u).endVertex();
+        vertexConsumer.addVertex(matrix4f, z - o, ab + n, bb + p).setColor(w, x, y, 1.0F).setLight(u);
+        vertexConsumer.addVertex(matrix4f, z + o, ab + m - n, bb - p).setColor(w, x, y, 1.0F).setLight(u);
     }
 
     protected float getShadowRadius(T mob) {

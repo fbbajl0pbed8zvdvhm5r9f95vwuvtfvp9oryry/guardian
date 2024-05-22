@@ -154,7 +154,7 @@ public final class NbtUtils {
             return Blocks.AIR.defaultBlockState();
         }
 
-        ResourceLocation resourceLocation = new ResourceLocation(compoundTag.getString("Name"));
+        ResourceLocation resourceLocation = ResourceLocation.parse(compoundTag.getString("Name"));
         Optional<? extends Holder<Block>> optional = holderGetter.get(ResourceKey.create(Registries.BLOCK, resourceLocation));
         if (optional.isEmpty()) {
             return Blocks.AIR.defaultBlockState();

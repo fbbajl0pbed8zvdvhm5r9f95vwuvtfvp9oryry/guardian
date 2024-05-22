@@ -100,8 +100,8 @@ public class ObjectiveCriteria {
         return i < 0
             ? Optional.empty()
             : BuiltInRegistries.STAT_TYPE
-                .getOptional(ResourceLocation.of(string.substring(0, i), '.'))
-                .flatMap(statType -> getStat((StatType<?>)statType, ResourceLocation.of(string.substring(i + 1), '.')));
+                .getOptional(ResourceLocation.bySeparator(string.substring(0, i), '.'))
+                .flatMap(statType -> getStat((StatType<?>)statType, ResourceLocation.bySeparator(string.substring(i + 1), '.')));
     }
 
     private static <T> Optional<ObjectiveCriteria> getStat(StatType<T> statType, ResourceLocation resourceLocation) {

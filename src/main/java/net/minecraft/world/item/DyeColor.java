@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Contract;
@@ -40,7 +41,7 @@ public enum DyeColor implements StringRepresentable {
     private final int id;
     private final String name;
     private final MapColor mapColor;
-    private final float[] textureDiffuseColors;
+    private final int textureDiffuseColor;
     private final int fireworkColor;
     private final int textColor;
 
@@ -49,10 +50,7 @@ public enum DyeColor implements StringRepresentable {
         this.name = string;
         this.mapColor = mapColor;
         this.textColor = l;
-        int m = (j & 0xFF0000) >> 16;
-        int n = (j & 0xFF00) >> 8;
-        int o = (j & 0xFF) >> 0;
-        this.textureDiffuseColors = new float[]{m / 255.0F, n / 255.0F, o / 255.0F};
+        this.textureDiffuseColor = FastColor.ARGB32.opaque(j);
         this.fireworkColor = k;
     }
 
@@ -64,8 +62,8 @@ public enum DyeColor implements StringRepresentable {
         return this.name;
     }
 
-    public float[] getTextureDiffuseColors() {
-        return this.textureDiffuseColors;
+    public int getTextureDiffuseColor() {
+        return this.textureDiffuseColor;
     }
 
     public MapColor getMapColor() {

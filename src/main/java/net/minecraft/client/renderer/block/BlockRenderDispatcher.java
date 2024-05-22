@@ -68,22 +68,19 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         RandomSource randomSource
     ) {
         try {
-            RenderShape renderShape = blockState.getRenderShape();
-            if (renderShape == RenderShape.MODEL) {
-                this.modelRenderer
-                    .tesselateBlock(
-                        blockAndTintGetter,
-                        this.getBlockModel(blockState),
-                        blockState,
-                        blockPos,
-                        poseStack,
-                        vertexConsumer,
-                        bl,
-                        randomSource,
-                        blockState.getSeed(blockPos),
-                        OverlayTexture.NO_OVERLAY
-                    );
-            }
+            this.modelRenderer
+                .tesselateBlock(
+                    blockAndTintGetter,
+                    this.getBlockModel(blockState),
+                    blockState,
+                    blockPos,
+                    poseStack,
+                    vertexConsumer,
+                    bl,
+                    randomSource,
+                    blockState.getSeed(blockPos),
+                    OverlayTexture.NO_OVERLAY
+                );
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
