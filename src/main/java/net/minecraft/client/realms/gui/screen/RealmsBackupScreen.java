@@ -304,15 +304,15 @@ public class RealmsBackupScreen extends RealmsScreen {
             int n = y + entryHeight / 2 - 10;
             if (this.restoreButton != null) {
                 m += this.restoreButton.getWidth() + 8;
-                this.restoreButton.method_46421(x + entryWidth - m);
-                this.restoreButton.method_46419(n);
+                this.restoreButton.setX(x + entryWidth - m);
+                this.restoreButton.setY(n);
                 this.restoreButton.render(context, mouseX, mouseY, tickDelta);
             }
 
             if (this.changesButton != null) {
                 m += this.changesButton.getWidth() + 8;
-                this.changesButton.method_46421(x + entryWidth - m);
-                this.changesButton.method_46419(n);
+                this.changesButton.setX(x + entryWidth - m);
+                this.changesButton.setY(n);
                 this.changesButton.render(context, mouseX, mouseY, tickDelta);
             }
         }

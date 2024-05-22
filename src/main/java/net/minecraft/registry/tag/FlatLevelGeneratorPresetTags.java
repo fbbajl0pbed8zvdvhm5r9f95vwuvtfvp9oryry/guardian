@@ -11,7 +11,7 @@ public class FlatLevelGeneratorPresetTags {
     }
 
     private static TagKey<FlatLevelGeneratorPreset> of(String id) {
-        return TagKey.of(RegistryKeys.FLAT_LEVEL_GENERATOR_PRESET, Identifier.method_60656(id));
+        return TagKey.of(RegistryKeys.FLAT_LEVEL_GENERATOR_PRESET, Identifier.ofVanilla(id));
     }
 }
 

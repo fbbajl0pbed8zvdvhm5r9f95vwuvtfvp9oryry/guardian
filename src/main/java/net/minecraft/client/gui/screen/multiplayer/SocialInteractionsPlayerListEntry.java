@@ -33,18 +33,18 @@ import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<SocialInteractionsPlayerListEntry> {
-    private static final Identifier DRAFT_REPORT_ICON_TEXTURE = Identifier.method_60656("icon/draft_report");
+    private static final Identifier DRAFT_REPORT_ICON_TEXTURE = Identifier.ofVanilla("icon/draft_report");
     private static final Duration TOOLTIP_DELAY = Duration.ofMillis(500L);
     private static final ButtonTextures REPORT_BUTTON_TEXTURES = new ButtonTextures(
-        Identifier.method_60656("social_interactions/report_button"),
-        Identifier.method_60656("social_interactions/report_button_disabled"),
-        Identifier.method_60656("social_interactions/report_button_highlighted")
+        Identifier.ofVanilla("social_interactions/report_button"),
+        Identifier.ofVanilla("social_interactions/report_button_disabled"),
+        Identifier.ofVanilla("social_interactions/report_button_highlighted")
     );
     private static final ButtonTextures MUTE_BUTTON_TEXTURES = new ButtonTextures(
-        Identifier.method_60656("social_interactions/mute_button"), Identifier.method_60656("social_interactions/mute_button_highlighted")
+        Identifier.ofVanilla("social_interactions/mute_button"), Identifier.ofVanilla("social_interactions/mute_button_highlighted")
     );
     private static final ButtonTextures UNMUTE_BUTTON_TEXTURES = new ButtonTextures(
-        Identifier.method_60656("social_interactions/unmute_button"), Identifier.method_60656("social_interactions/unmute_button_highlighted")
+        Identifier.ofVanilla("social_interactions/unmute_button"), Identifier.ofVanilla("social_interactions/unmute_button_highlighted")
     );
     private final MinecraftClient client;
     private final List<ClickableWidget> buttons;
@@ -178,14 +178,14 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float f = this.timeCounter;
-            this.hideButton.method_46421(x + (entryWidth - this.hideButton.getWidth() - 4) - 20 - 4);
-            this.hideButton.method_46419(y + (entryHeight - this.hideButton.getHeight()) / 2);
+            this.hideButton.setX(x + (entryWidth - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.setY(y + (entryHeight - this.hideButton.getHeight()) / 2);
             this.hideButton.render(context, mouseX, mouseY, tickDelta);
-            this.showButton.method_46421(x + (entryWidth - this.showButton.getWidth() - 4) - 20 - 4);
-            this.showButton.method_46419(y + (entryHeight - this.showButton.getHeight()) / 2);
+            this.showButton.setX(x + (entryWidth - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
             this.showButton.render(context, mouseX, mouseY, tickDelta);
-            this.reportButton.method_46421(x + (entryWidth - this.showButton.getWidth() - 4));
-            this.reportButton.method_46419(y + (entryHeight - this.showButton.getHeight()) / 2);
+            this.reportButton.setX(x + (entryWidth - this.showButton.getWidth() - 4));
+            this.reportButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
             this.reportButton.render(context, mouseX, mouseY, tickDelta);
             if (f == this.timeCounter) {
                 this.timeCounter = 0.0F;

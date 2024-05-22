@@ -96,8 +96,8 @@ public abstract class DisplayEntity extends Entity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
-        super.method_5674(data);
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (HEIGHT.equals(data) || WIDTH.equals(data)) {
             this.updateVisibilityBoundingBox();
         }
@@ -568,8 +568,8 @@ public abstract class DisplayEntity extends Entity {
         }
 
         @Override
-        public void method_5674(TrackedData<?> data) {
-            super.method_5674(data);
+        public void onTrackedDataSet(TrackedData<?> data) {
+            super.onTrackedDataSet(data);
             if (data.equals(BLOCK_STATE)) {
                 this.renderingDataSet = true;
             }
@@ -691,8 +691,8 @@ public abstract class DisplayEntity extends Entity {
         }
 
         @Override
-        public void method_5674(TrackedData<?> data) {
-            super.method_5674(data);
+        public void onTrackedDataSet(TrackedData<?> data) {
+            super.onTrackedDataSet(data);
             if (ITEM.equals(data) || ITEM_DISPLAY.equals(data)) {
                 this.renderingDataSet = true;
             }
@@ -820,8 +820,8 @@ public abstract class DisplayEntity extends Entity {
         }
 
         @Override
-        public void method_5674(TrackedData<?> data) {
-            super.method_5674(data);
+        public void onTrackedDataSet(TrackedData<?> data) {
+            super.onTrackedDataSet(data);
             if (TEXT_RENDERING_DATA_IDS.contains(data.id())) {
                 this.renderingDataSet = true;
             }

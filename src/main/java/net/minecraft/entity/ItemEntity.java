@@ -378,8 +378,8 @@ public class ItemEntity extends Entity implements Ownable {
 
     @Nullable
     @Override
-    public Entity moveToWorld(TeleportTarget teleportTarget) {
-        Entity entity = super.moveToWorld(teleportTarget);
+    public Entity teleportTo(TeleportTarget teleportTarget) {
+        Entity entity = super.teleportTo(teleportTarget);
         if (!this.getWorld().isClient && entity instanceof ItemEntity itemEntity) {
             itemEntity.tryMerge();
         }
@@ -402,8 +402,8 @@ public class ItemEntity extends Entity implements Ownable {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
-        super.method_5674(data);
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (STACK.equals(data)) {
             this.getStack().setHolder(this);
         }

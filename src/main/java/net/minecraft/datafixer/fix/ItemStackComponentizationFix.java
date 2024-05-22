@@ -648,14 +648,14 @@ public class ItemStackComponentizationFix extends DataFix {
     public static Dynamic<?> createProfileDynamic(Dynamic<?> dynamic) {
         Optional<String> optional = dynamic.asString().result();
         if (optional.isPresent()) {
-            return method_58048(optional.get()) ? dynamic.emptyMap().set("name", dynamic.createString(optional.get())) : dynamic.emptyMap();
+            return isValidUsername(optional.get()) ? dynamic.emptyMap().set("name", dynamic.createString(optional.get())) : dynamic.emptyMap();
         }
 
         String string = dynamic.get("Name").asString("");
         Optional<? extends Dynamic<?>> optional2 = dynamic.get("Id").result();
         Dynamic<?> dynamic2 = createPropertiesDynamic(dynamic.get("Properties"));
         Dynamic<?> dynamic3 = dynamic.emptyMap();
-        if (method_58048(string)) {
+        if (isValidUsername(string)) {
             dynamic3 = dynamic3.set("name", dynamic.createString(string));
         }
 
@@ -670,20 +670,22 @@ public class ItemStackComponentizationFix extends DataFix {
         return dynamic3;
     }
 
-    private static boolean method_58048(String string) {
-        return string.length() > 16 ? false : string.chars().filter(i -> i <= 32 || i >= 127).findAny().isEmpty();
+    private static boolean isValidUsername(String username) {
+        return username.length() > 16 ? false : username.chars().filter(c -> c <= 32 || c >= 127).findAny().isEmpty();
     }
 
     @Nullable
-    private static Dynamic<?> createPropertiesDynamic(OptionalDynamic<?> optionalDynamic) {
-        Map<String, List<Pair<String, Optional<String>>>> map = optionalDynamic.asMap(dynamic -> dynamic.asString(""), dynamic -> dynamic.asList(dynamicx -> {
-            String string = dynamicx.get("Value").asString("");
-            Optional<String> optional = dynamicx.get("Signature").asString().result();
-            return Pair.of(string, optional);
-        }));
+    private static Dynamic<?> createPropertiesDynamic(OptionalDynamic<?> propertiesDynamic) {
+        Map<String, List<Pair<String, Optional<String>>>> map = propertiesDynamic.asMap(
+            dynamic -> dynamic.asString(""), dynamic -> dynamic.asList(dynamicx -> {
+                String string = dynamicx.get("Value").asString("");
+                Optional<String> optional = dynamicx.get("Signature").asString().result();
+                return Pair.of(string, optional);
+            })
+        );
         return map.isEmpty()
             ? null
-            : optionalDynamic.createList(
+            : propertiesDynamic.createList(
                 map.entrySet()
                     .stream()
                     .flatMap(
@@ -691,11 +693,11 @@ public class ItemStackComponentizationFix extends DataFix {
                             .stream()
                             .map(
                                 pair -> {
-                                    Dynamic<?> dynamic = optionalDynamic.emptyMap()
-                                        .set("name", optionalDynamic.createString(entry.getKey()))
-                                        .set("value", optionalDynamic.createString(pair.getFirst()));
+                                    Dynamic<?> dynamic = propertiesDynamic.emptyMap()
+                                        .set("name", propertiesDynamic.createString(entry.getKey()))
+                                        .set("value", propertiesDynamic.createString(pair.getFirst()));
                                     Optional<String> optional = pair.getSecond();
-                                    return optional.isPresent() ? dynamic.set("signature", optionalDynamic.createString(optional.get())) : dynamic;
+                                    return optional.isPresent() ? dynamic.set("signature", propertiesDynamic.createString(optional.get())) : dynamic;
                                 }
                             )
                     )

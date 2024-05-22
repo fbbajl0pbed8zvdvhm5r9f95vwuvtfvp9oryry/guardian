@@ -303,11 +303,11 @@ public class EnchantmentHelper {
         Entity enchantedEntity,
         @Nullable EquipmentSlot slot,
         Vec3d pos,
-        BlockState blockState,
-        java.util.function.Consumer<Item> consumer
+        BlockState state,
+        java.util.function.Consumer<Item> onBreak
     ) {
-        EnchantmentEffectContext enchantmentEffectContext = new EnchantmentEffectContext(stack, slot, user, consumer);
-        forEachEnchantment(stack, (registryEntry, i) -> registryEntry.value().onHitBlock(world, i, enchantmentEffectContext, enchantedEntity, pos, blockState));
+        EnchantmentEffectContext enchantmentEffectContext = new EnchantmentEffectContext(stack, slot, user, onBreak);
+        forEachEnchantment(stack, (enchantment, level) -> enchantment.value().onHitBlock(world, level, enchantmentEffectContext, enchantedEntity, pos, state));
     }
 
     public static int getRepairWithXp(ServerWorld world, ItemStack stack, int baseRepairWithXp) {

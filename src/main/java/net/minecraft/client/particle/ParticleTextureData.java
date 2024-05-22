@@ -30,7 +30,7 @@ public class ParticleTextureData {
 
         List<Identifier> list = Streams.stream(jsonArray)
             .map(texture -> JsonHelper.asString(texture, "texture"))
-            .map(Identifier::method_60654)
+            .map(Identifier::of)
             .collect(ImmutableList.toImmutableList());
         return new ParticleTextureData(list);
     }

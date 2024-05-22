@@ -75,8 +75,8 @@ public abstract class ProjectileEntityRenderer<T extends PersistentProjectileEnt
             .color(Colors.WHITE)
             .texture(u, v)
             .overlay(OverlayTexture.DEFAULT_UV)
-            .method_60803(light)
-            .method_60831(matrix, normalX, normalY, normalZ);
+            .light(light)
+            .normal(matrix, normalX, normalY, normalZ);
     }
 }
 

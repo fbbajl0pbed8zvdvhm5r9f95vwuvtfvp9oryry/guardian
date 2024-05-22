@@ -82,7 +82,7 @@ public class RandomSequencesState extends PersistentState {
         for (String string : nbtCompound.getKeys()) {
             try {
                 RandomSequence randomSequence = RandomSequence.CODEC.decode(NbtOps.INSTANCE, nbtCompound.get(string)).result().get().getFirst();
-                randomSequencesState.sequences.put(Identifier.method_60654(string), randomSequence);
+                randomSequencesState.sequences.put(Identifier.of(string), randomSequence);
             } catch (Exception exception) {
                 LOGGER.error("Failed to load random sequence {}", string, exception);
             }

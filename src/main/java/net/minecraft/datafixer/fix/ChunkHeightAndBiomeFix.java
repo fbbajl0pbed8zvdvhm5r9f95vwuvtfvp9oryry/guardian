@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import net.minecraft.class_6740$class_6741;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
@@ -132,7 +131,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                         dynamic.createList(Stream.of(dynamic.createMap(ImmutableMap.of(dynamic.createString("Name"), dynamic.createString("minecraft:air")))))
                     );
                     Set<String> set = Sets.newHashSet();
-                    MutableObject<Supplier<class_6740$class_6741>> mutableObject = new MutableObject<>(() -> null);
+                    MutableObject<Supplier<ProtoChunkTickListFix.PalettedSection>> mutableObject = new MutableObject<>(() -> null);
                     level = level.updateTyped(opticFinder2, type4, sections -> {
                         IntSet intSet = new IntOpenHashSet();
                         Dynamic<?> dynamic3 = (Dynamic<?>)sections.write()
@@ -155,7 +154,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                                 mutableObject.setValue(() -> {
                                     List<? extends Dynamic<?>> listx = dynamic3x.get("palette").asList(Function.identity());
                                     long[] ls = dynamic3x.get("data").asLongStream().toArray();
-                                    return new class_6740$class_6741(listx, ls);
+                                    return new ProtoChunkTickListFix.PalettedSection(listx, ls);
                                 });
                             }
 
@@ -248,7 +247,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
     }
 
     private static Dynamic<?> fixLevel(
-        Dynamic<?> level, boolean overworld, boolean heightAlreadyUpdated, boolean atNoiseStatus, Supplier<class_6740$class_6741> supplier
+        Dynamic<?> level, boolean overworld, boolean heightAlreadyUpdated, boolean atNoiseStatus, Supplier<ProtoChunkTickListFix.PalettedSection> supplier
     ) {
         level = level.remove("Biomes");
         if (!overworld) {
@@ -277,14 +276,14 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                 level = level.set(
                     "blending_data", level.createMap(ImmutableMap.of(level.createString("old_noise"), level.createBoolean(field_35668.contains(string))))
                 );
-                class_6740$class_6741 lvt8 = supplier.get();
-                if (lvt8 != null) {
+                ProtoChunkTickListFix.PalettedSection palettedSection = supplier.get();
+                if (palettedSection != null) {
                     BitSet bitSet = new BitSet(256);
                     boolean bl = string.equals("noise");
 
                     for (int i = 0; i < 16; i++) {
                         for (int j = 0; j < 16; j++) {
-                            Dynamic<?> dynamic2 = lvt8.method_39265(j, 0, i);
+                            Dynamic<?> dynamic2 = palettedSection.get(j, 0, i);
                             boolean bl2 = dynamic2 != null && "minecraft:bedrock".equals(dynamic2.get("Name").asString(""));
                             boolean bl3 = dynamic2 != null && "minecraft:air".equals(dynamic2.get("Name").asString(""));
                             if (bl3) {

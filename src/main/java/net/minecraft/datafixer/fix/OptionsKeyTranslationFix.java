@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 import net.minecraft.datafixer.TypeReferences;
 
 public class OptionsKeyTranslationFix extends DataFix {
-    public OptionsKeyTranslationFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public OptionsKeyTranslationFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
@@ -18,16 +18,19 @@ public class OptionsKeyTranslationFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "OptionsKeyTranslationFix",
             this.getInputSchema().getType(TypeReferences.OPTIONS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.getMapValues().map(map -> dynamic.createMap(map.entrySet().stream().map(entry -> {
-                if (entry.getKey().asString("").startsWith("key_")) {
-                    String string = entry.getValue().asString("");
-                    if (!string.startsWith("key.mouse") && !string.startsWith("scancode.")) {
-                        return Pair.of(entry.getKey(), dynamic.createString("key.keyboard." + string.substring("key.".length())));
+            optionsTyped -> optionsTyped.update(
+                DSL.remainderFinder(),
+                optionsDynamic -> optionsDynamic.getMapValues().map(optionsMap -> optionsDynamic.createMap(optionsMap.entrySet().stream().map(entry -> {
+                    if (entry.getKey().asString("").startsWith("key_")) {
+                        String string = entry.getValue().asString("");
+                        if (!string.startsWith("key.mouse") && !string.startsWith("scancode.")) {
+                            return Pair.of(entry.getKey(), optionsDynamic.createString("key.keyboard." + string.substring("key.".length())));
+                        }
                     }
-                }
 
-                return Pair.of(entry.getKey(), entry.getValue());
-            }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)))).result().orElse(dynamic))
+                    return Pair.of(entry.getKey(), entry.getValue());
+                }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)))).result().orElse(optionsDynamic)
+            )
         );
     }
 }

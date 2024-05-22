@@ -156,7 +156,7 @@ public class SnifferEntity extends AnimalEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (STATE.equals(data)) {
             SnifferEntity.State state = this.getState();
             this.stopAnimations();
@@ -182,7 +182,7 @@ public class SnifferEntity extends AnimalEntity {
             this.calculateDimensions();
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     private void stopAnimations() {

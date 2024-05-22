@@ -4,6 +4,7 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
 import net.minecraft.datafixer.TypeReferences;
 
 public class VillagerGossipFix extends ChoiceFix {
@@ -12,17 +13,22 @@ public class VillagerGossipFix extends ChoiceFix {
     }
 
     @Override
-    protected Typed<?> transform(Typed<?> inputType) {
-        return inputType.update(
+    protected Typed<?> transform(Typed<?> inputTyped) {
+        return inputTyped.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
+            entityDynamic -> entityDynamic.update(
                 "Gossips",
-                dynamicx -> DataFixUtils.orElse(
-                    dynamicx.asStreamOpt()
+                gossipsDynamic -> DataFixUtils.orElse(
+                    gossipsDynamic.asStreamOpt()
                         .result()
-                        .map(stream -> stream.map(dynamicxx -> AbstractUuidFix.updateRegularMostLeast(dynamicxx, "Target", "Target").orElse(dynamicxx)))
-                        .map(dynamicx::createList),
-                    dynamicx
+                        .map(
+                            gossips -> gossips.map(
+                                gossipDynamic -> AbstractUuidFix.updateRegularMostLeast((Dynamic<?>)gossipDynamic, "Target", "Target")
+                                    .orElse((Dynamic<?>)gossipDynamic)
+                            )
+                        )
+                        .map(gossipsDynamic::createList),
+                    gossipsDynamic
                 )
             )
         );

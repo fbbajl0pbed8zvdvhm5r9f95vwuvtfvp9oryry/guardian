@@ -80,7 +80,7 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
         try (Stream<Path> stream = Files.find(path2, Integer.MAX_VALUE, (path2x, attributes) -> attributes.isRegularFile())) {
             stream.forEach(foundPath -> {
                 String string2 = SEPARATOR_JOINER.join(path.relativize(foundPath));
-                Identifier identifier = Identifier.of(namespace, string2);
+                Identifier identifier = Identifier.tryParse(namespace, string2);
                 if (identifier == null) {
                     Util.error(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", namespace, string2));
                 } else {

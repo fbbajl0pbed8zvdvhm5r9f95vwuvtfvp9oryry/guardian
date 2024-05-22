@@ -44,9 +44,11 @@ public class StatsRenameFix extends DataFix {
             this.name,
             type2,
             type,
-            typed -> typed.updateTyped(
+            objectiveTyped -> objectiveTyped.updateTyped(
                 opticFinder,
-                typedx -> typedx.updateTyped(opticFinder2, typedxx -> typedxx.update(opticFinder3, old -> this.replacements.getOrDefault(old, old)))
+                criteriaTypeTyped -> criteriaTypeTyped.updateTyped(
+                    opticFinder2, customCriteriaTypeTyped -> customCriteriaTypeTyped.update(opticFinder3, old -> this.replacements.getOrDefault(old, old))
+                )
             )
         );
     }
@@ -61,9 +63,11 @@ public class StatsRenameFix extends DataFix {
             this.name,
             type2,
             type,
-            typed -> typed.updateTyped(
+            statsTyped -> statsTyped.updateTyped(
                 opticFinder,
-                typedx -> typedx.updateTyped(opticFinder2, typedxx -> typedxx.update(opticFinder3, old -> this.replacements.getOrDefault(old, old)))
+                statsInnerTyped -> statsInnerTyped.updateTyped(
+                    opticFinder2, customStatTyped -> customStatTyped.update(opticFinder3, old -> this.replacements.getOrDefault(old, old))
+                )
             )
         );
     }

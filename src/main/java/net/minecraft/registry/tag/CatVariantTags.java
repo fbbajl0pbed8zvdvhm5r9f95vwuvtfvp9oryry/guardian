@@ -12,7 +12,7 @@ public class CatVariantTags {
     }
 
     private static TagKey<CatVariant> of(String id) {
-        return TagKey.of(RegistryKeys.CAT_VARIANT, Identifier.method_60656(id));
+        return TagKey.of(RegistryKeys.CAT_VARIANT, Identifier.ofVanilla(id));
     }
 }
 

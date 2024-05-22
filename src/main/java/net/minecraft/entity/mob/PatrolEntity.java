@@ -75,7 +75,7 @@ public abstract class PatrolEntity extends HostileEntity {
 
         if (this.isPatrolLeader()) {
             this.equipStack(EquipmentSlot.HEAD, Raid.getOminousBanner(this.getRegistryManager().getWrapperOrThrow(RegistryKeys.BANNER_PATTERN)));
-            this.method_5946(EquipmentSlot.HEAD, 2.0F);
+            this.setEquipmentDropChance(EquipmentSlot.HEAD, 2.0F);
         }
 
         if (spawnReason == SpawnReason.PATROL) {

@@ -41,15 +41,15 @@ import org.lwjgl.glfw.GLFW;
 @Environment(EnvType.CLIENT)
 public class RecipeBookWidget implements RecipeGridAligner<Ingredient>, Drawable, Element, Selectable, RecipeDisplayListener {
     public static final ButtonTextures BUTTON_TEXTURES = new ButtonTextures(
-        Identifier.method_60656("recipe_book/button"), Identifier.method_60656("recipe_book/button_highlighted")
+        Identifier.ofVanilla("recipe_book/button"), Identifier.ofVanilla("recipe_book/button_highlighted")
     );
     private static final ButtonTextures FILTER_BUTTON_TEXTURES = new ButtonTextures(
-        Identifier.method_60656("recipe_book/filter_enabled"),
-        Identifier.method_60656("recipe_book/filter_disabled"),
-        Identifier.method_60656("recipe_book/filter_enabled_highlighted"),
-        Identifier.method_60656("recipe_book/filter_disabled_highlighted")
+        Identifier.ofVanilla("recipe_book/filter_enabled"),
+        Identifier.ofVanilla("recipe_book/filter_disabled"),
+        Identifier.ofVanilla("recipe_book/filter_enabled_highlighted"),
+        Identifier.ofVanilla("recipe_book/filter_disabled_highlighted")
     );
-    protected static final Identifier TEXTURE = Identifier.method_60656("textures/gui/recipe_book.png");
+    protected static final Identifier TEXTURE = Identifier.ofVanilla("textures/gui/recipe_book.png");
     private static final Text SEARCH_HINT_TEXT = Text.translatable("gui.recipebook.search_hint").formatted(Formatting.ITALIC).formatted(Formatting.GRAY);
     public static final int field_32408 = 147;
     public static final int field_32409 = 166;
@@ -325,11 +325,11 @@ public class RecipeBookWidget implements RecipeGridAligner<Ingredient>, Drawable
                 return true;
             } else {
                 if (this.searchField.mouseClicked(mouseX, mouseY, button)) {
-                    this.searchField.method_25365(true);
+                    this.searchField.setFocused(true);
                     return true;
                 }
 
-                this.searchField.method_25365(false);
+                this.searchField.setFocused(false);
                 if (this.toggleCraftableButton.mouseClicked(mouseX, mouseY, button)) {
                     boolean bl = this.toggleFilteringCraftable();
                     this.toggleCraftableButton.setToggled(bl);
@@ -394,7 +394,7 @@ public class RecipeBookWidget implements RecipeGridAligner<Ingredient>, Drawable
             return true;
         } else if (this.client.options.chatKey.matchesKey(keyCode, scanCode) && !this.searchField.isFocused()) {
             this.searching = true;
-            this.searchField.method_25365(true);
+            this.searchField.setFocused(true);
             return true;
         } else {
             return false;

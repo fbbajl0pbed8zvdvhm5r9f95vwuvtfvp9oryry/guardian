@@ -128,8 +128,8 @@ public class OptionsKeyLwjgl3Fix extends DataFix {
         map.put(44, "key.z");
     });
 
-    public OptionsKeyLwjgl3Fix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public OptionsKeyLwjgl3Fix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
@@ -137,31 +137,34 @@ public class OptionsKeyLwjgl3Fix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "OptionsKeyLwjgl3Fix",
             this.getInputSchema().getType(TypeReferences.OPTIONS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.getMapValues().map(map -> dynamic.createMap(map.entrySet().stream().map(entry -> {
-                if (entry.getKey().asString("").startsWith("key_")) {
-                    int i = Integer.parseInt(entry.getValue().asString(""));
-                    if (i < 0) {
-                        int j = i + 100;
-                        String string;
-                        if (j == 0) {
-                            string = "key.mouse.left";
-                        } else if (j == 1) {
-                            string = "key.mouse.right";
-                        } else if (j == 2) {
-                            string = "key.mouse.middle";
-                        } else {
-                            string = "key.mouse." + (j + 1);
-                        }
+            optionsTyped -> optionsTyped.update(
+                DSL.remainderFinder(),
+                optionsDynamic -> optionsDynamic.getMapValues().map(optionsMap -> optionsDynamic.createMap(optionsMap.entrySet().stream().map(entry -> {
+                    if (entry.getKey().asString("").startsWith("key_")) {
+                        int i = Integer.parseInt(entry.getValue().asString(""));
+                        if (i < 0) {
+                            int j = i + 100;
+                            String string;
+                            if (j == 0) {
+                                string = "key.mouse.left";
+                            } else if (j == 1) {
+                                string = "key.mouse.right";
+                            } else if (j == 2) {
+                                string = "key.mouse.middle";
+                            } else {
+                                string = "key.mouse." + (j + 1);
+                            }
 
-                        return Pair.of(entry.getKey(), entry.getValue().createString(string));
+                            return Pair.of(entry.getKey(), entry.getValue().createString(string));
+                        } else {
+                            String string5 = NUMERICAL_KEY_IDS_TO_KEY_NAMES.getOrDefault(i, "key.unknown");
+                            return Pair.of(entry.getKey(), entry.getValue().createString(string5));
+                        }
                     } else {
-                        String string5 = NUMERICAL_KEY_IDS_TO_KEY_NAMES.getOrDefault(i, "key.unknown");
-                        return Pair.of(entry.getKey(), entry.getValue().createString(string5));
+                        return Pair.of(entry.getKey(), entry.getValue());
                     }
-                } else {
-                    return Pair.of(entry.getKey(), entry.getValue());
-                }
-            }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)))).result().orElse(dynamic))
+                }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)))).result().orElse(optionsDynamic)
+            )
         );
     }
 }

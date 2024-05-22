@@ -342,7 +342,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (player.shouldCancelInteraction() && !this.isBaby()) {
-            this.method_6722(player);
+            this.openInventory(player);
             return ActionResult.success(this.method_48926().isClient);
         }
 
@@ -590,12 +590,12 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (!this.firstUpdate && DASHING.equals(data)) {
             this.dashCooldown = this.dashCooldown == 0 ? 55 : this.dashCooldown;
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override
@@ -604,7 +604,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
     }
 
     @Override
-    public void method_6722(PlayerEntity player) {
+    public void openInventory(PlayerEntity player) {
         if (!this.method_48926().isClient) {
             player.openHorseInventory(this, this.items);
         }

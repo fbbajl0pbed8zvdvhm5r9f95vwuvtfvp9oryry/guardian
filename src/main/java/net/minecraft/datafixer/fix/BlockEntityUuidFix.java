@@ -18,17 +18,17 @@ public class BlockEntityUuidFix extends AbstractUuidFix {
         });
     }
 
-    private Dynamic<?> updateSkull(Dynamic<?> dynamic) {
-        return dynamic.get("Owner")
+    private Dynamic<?> updateSkull(Dynamic<?> skullDynamic) {
+        return skullDynamic.get("Owner")
             .get()
-            .map(dynamicx -> updateStringUuid(dynamicx, "Id", "Id").orElse(dynamicx))
-            .map(dynamic2 -> dynamic.remove("Owner").set("SkullOwner", (Dynamic<?>)dynamic2))
+            .map(ownerDynamic -> updateStringUuid((Dynamic<?>)ownerDynamic, "Id", "Id").orElse((Dynamic<?>)ownerDynamic))
+            .map(ownerDynamic -> skullDynamic.remove("Owner").set("SkullOwner", (Dynamic<?>)ownerDynamic))
             .result()
-            .orElse(dynamic);
+            .orElse(skullDynamic);
     }
 
-    private Dynamic<?> updateConduit(Dynamic<?> dynamic) {
-        return updateCompoundUuid(dynamic, "target_uuid", "Target").orElse(dynamic);
+    private Dynamic<?> updateConduit(Dynamic<?> conduitDynamic) {
+        return updateCompoundUuid(conduitDynamic, "target_uuid", "Target").orElse(conduitDynamic);
     }
 }
 

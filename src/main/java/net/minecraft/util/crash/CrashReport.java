@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletionException;
 import javax.annotation.Nullable;
-import net.minecraft.class_9813;
 import net.minecraft.util.PathUtil;
 import net.minecraft.util.SystemDetails;
 import org.apache.commons.io.IOUtils;
@@ -48,11 +47,11 @@ public class CrashReport {
 
     public String getStackTrace() {
         StringBuilder stringBuilder = new StringBuilder();
-        this.addStackTrace(stringBuilder);
+        this.addDetails(stringBuilder);
         return stringBuilder.toString();
     }
 
-    public void addStackTrace(StringBuilder crashReportBuilder) {
+    public void addDetails(StringBuilder crashReportBuilder) {
         if ((this.stackTrace == null || this.stackTrace.length <= 0) && !this.otherSections.isEmpty()) {
             this.stackTrace = ArrayUtils.subarray(this.otherSections.get(0).getStackTrace(), 0, 1);
         }
@@ -105,9 +104,9 @@ public class CrashReport {
         }
     }
 
-    public String method_60921(class_9813 record, List<String> list) {
+    public String asString(ReportType type, List<String> extraInfo) {
         StringBuilder stringBuilder = new StringBuilder();
-        record.method_60928(stringBuilder, list);
+        type.addHeaderAndNugget(stringBuilder, extraInfo);
         stringBuilder.append("Time: ");
         stringBuilder.append(DATE_TIME_FORMATTER.format(ZonedDateTime.now()));
         stringBuilder.append("\n");
@@ -122,12 +121,12 @@ public class CrashReport {
         }
 
         stringBuilder.append("\n\n");
-        this.addStackTrace(stringBuilder);
+        this.addDetails(stringBuilder);
         return stringBuilder.toString();
     }
 
-    public String method_60920(class_9813 record) {
-        return this.method_60921(record, List.of());
+    public String asString(ReportType type) {
+        return this.asString(type, List.of());
     }
 
     @Nullable
@@ -135,7 +134,7 @@ public class CrashReport {
         return this.file;
     }
 
-    public boolean writeToFile(Path path, class_9813 record, List<String> list) {
+    public boolean writeToFile(Path path, ReportType type, List<String> extraInfo) {
         if (this.file != null) {
             return false;
         }
@@ -146,7 +145,7 @@ public class CrashReport {
             }
 
             try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                writer.write(this.method_60921(record, list));
+                writer.write(this.asString(type, extraInfo));
             }
 
             this.file = path;
@@ -157,8 +156,8 @@ public class CrashReport {
         }
     }
 
-    public boolean method_60919(Path path, class_9813 record) {
-        return this.writeToFile(path, record, List.of());
+    public boolean writeToFIle(Path path, ReportType type) {
+        return this.writeToFile(path, type, List.of());
     }
 
     public SystemDetails getSystemDetailsSection() {
@@ -218,7 +217,7 @@ public class CrashReport {
 
     public static void initCrashReport() {
         CrashMemoryReserve.reserveMemory();
-        new CrashReport("Don't panic!", new Throwable()).method_60920(class_9813.MINECRAFT_CRASH_REPORT);
+        new CrashReport("Don't panic!", new Throwable()).asString(ReportType.MINECRAFT_CRASH_REPORT);
     }
 }
 

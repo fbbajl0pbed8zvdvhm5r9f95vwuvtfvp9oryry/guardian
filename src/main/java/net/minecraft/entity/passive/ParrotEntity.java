@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.class_1321$class_9788;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
@@ -147,7 +146,7 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
 
     @Override
     protected void initGoals() {
-        this.goalSelector.add(0, new class_1321$class_9788(this, 1.25));
+        this.goalSelector.add(0, new TameableEntity.TameableEscapeDangerGoal(1.25));
         this.goalSelector.add(0, new SwimGoal(this));
         this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.add(2, new SitGoal(this));
@@ -427,7 +426,7 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
     }
 
     @Override
-    protected boolean method_60716() {
+    protected boolean canTeleportOntoLeaves() {
         return true;
     }
 

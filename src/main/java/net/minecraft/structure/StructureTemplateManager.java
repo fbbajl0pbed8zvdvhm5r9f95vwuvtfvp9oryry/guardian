@@ -166,7 +166,7 @@ public class StructureTemplateManager {
         try {
             return Files.walk(structuresDirectoryPath).filter(path -> path.toString().endsWith(extension)).mapMulti((path, consumer) -> {
                 try {
-                    consumer.accept(Identifier.method_60655(namespace, function.apply(this.toRelativePath(structuresDirectoryPath, path))));
+                    consumer.accept(Identifier.of(namespace, function.apply(this.toRelativePath(structuresDirectoryPath, path))));
                 } catch (InvalidIdentifierException invalidIdentifierException) {
                     LOGGER.error("Invalid location while listing pack contents", invalidIdentifierException);
                 }

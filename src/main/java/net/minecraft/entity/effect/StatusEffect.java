@@ -123,9 +123,9 @@ public class StatusEffect implements ToggleableFeature {
     }
 
     public StatusEffect addAttributeModifier(
-        RegistryEntry<EntityAttribute> attribute, Identifier identifier, double amount, EntityAttributeModifier.Operation operation
+        RegistryEntry<EntityAttribute> attribute, Identifier id, double amount, EntityAttributeModifier.Operation operation
     ) {
-        this.attributeModifiers.put(attribute, new StatusEffect.EffectAttributeModifierCreator(identifier, amount, operation));
+        this.attributeModifiers.put(attribute, new StatusEffect.EffectAttributeModifierCreator(id, amount, operation));
         return this;
     }
 
@@ -143,8 +143,8 @@ public class StatusEffect implements ToggleableFeature {
     public void forEachAttributeModifier(int amplifier, BiConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier> consumer) {
         this.attributeModifiers
             .forEach(
-                (registryEntry, effectAttributeModifierCreator) -> consumer.accept(
-                    (RegistryEntry<EntityAttribute>)registryEntry, effectAttributeModifierCreator.createAttributeModifier(amplifier)
+                (attribute, attributeModifierCreator) -> consumer.accept(
+                    (RegistryEntry<EntityAttribute>)attribute, attributeModifierCreator.createAttributeModifier(amplifier)
                 )
             );
     }
@@ -153,7 +153,7 @@ public class StatusEffect implements ToggleableFeature {
         for (Entry<RegistryEntry<EntityAttribute>, StatusEffect.EffectAttributeModifierCreator> entry : this.attributeModifiers.entrySet()) {
             EntityAttributeInstance entityAttributeInstance = attributeContainer.getCustomInstance(entry.getKey());
             if (entityAttributeInstance != null) {
-                entityAttributeInstance.removeModifier(entry.getValue().uuid());
+                entityAttributeInstance.removeModifier(entry.getValue().id());
             }
         }
     }
@@ -162,7 +162,7 @@ public class StatusEffect implements ToggleableFeature {
         for (Entry<RegistryEntry<EntityAttribute>, StatusEffect.EffectAttributeModifierCreator> entry : this.attributeModifiers.entrySet()) {
             EntityAttributeInstance entityAttributeInstance = attributeContainer.getCustomInstance(entry.getKey());
             if (entityAttributeInstance != null) {
-                entityAttributeInstance.removeModifier(entry.getValue().uuid());
+                entityAttributeInstance.removeModifier(entry.getValue().id());
                 entityAttributeInstance.addPersistentModifier(entry.getValue().createAttributeModifier(amplifier));
             }
         }
@@ -191,9 +191,9 @@ public class StatusEffect implements ToggleableFeature {
         return this.requiredFeatures;
     }
 
-    record EffectAttributeModifierCreator(Identifier uuid, double baseValue, EntityAttributeModifier.Operation operation) {
-        public EntityAttributeModifier createAttributeModifier(int i) {
-            return new EntityAttributeModifier(this.uuid, this.baseValue * (i + 1), this.operation);
+    record EffectAttributeModifierCreator(Identifier id, double baseValue, EntityAttributeModifier.Operation operation) {
+        public EntityAttributeModifier createAttributeModifier(int amplifier) {
+            return new EntityAttributeModifier(this.id, this.baseValue * (amplifier + 1), this.operation);
         }
     }
 }

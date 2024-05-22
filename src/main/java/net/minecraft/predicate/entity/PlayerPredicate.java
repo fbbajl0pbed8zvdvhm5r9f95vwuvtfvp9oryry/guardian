@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.minecraft.class_9789;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlayerAdvancementTracker;
@@ -42,10 +41,11 @@ import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameModeList;
 
 public record PlayerPredicate(
     NumberRange.IntRange experienceLevel,
-    class_9789 gameMode,
+    GameModeList gameMode,
     List<PlayerPredicate.StatMatcher<?>> stats,
     Object2BooleanMap<Identifier> recipes,
     Map<Identifier, PlayerPredicate.AdvancementPredicate> advancements,
@@ -55,7 +55,7 @@ public record PlayerPredicate(
     public static final MapCodec<PlayerPredicate> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 NumberRange.IntRange.CODEC.optionalFieldOf("level", NumberRange.IntRange.ANY).forGetter(PlayerPredicate::experienceLevel),
-                class_9789.field_52014.optionalFieldOf("gamemode", class_9789.field_52012).forGetter(PlayerPredicate::gameMode),
+                GameModeList.CODEC.optionalFieldOf("gamemode", GameModeList.ALL).forGetter(PlayerPredicate::gameMode),
                 PlayerPredicate.StatMatcher.CODEC.listOf().optionalFieldOf("stats", List.of()).forGetter(PlayerPredicate::stats),
                 Codecs.object2BooleanMap(Identifier.CODEC).optionalFieldOf("recipes", Object2BooleanMaps.emptyMap()).forGetter(PlayerPredicate::recipes),
                 Codec.unboundedMap(Identifier.CODEC, PlayerPredicate.AdvancementPredicate.CODEC)
@@ -66,7 +66,8 @@ public record PlayerPredicate(
             .apply(instance, PlayerPredicate::new)
     );
 
-    public boolean method_22497(Entity entity, ServerWorld serverWorld, @Nullable Vec3d vec3d) {
+    @Override
+    public boolean test(Entity entity, ServerWorld world, @Nullable Vec3d pos) {
         if (!(entity instanceof ServerPlayerEntity serverPlayerEntity)) {
             return false;
         } else {
@@ -74,7 +75,7 @@ public record PlayerPredicate(
                 return false;
             }
 
-            if (!this.gameMode.method_60723(serverPlayerEntity.interactionManager.getGameMode())) {
+            if (!this.gameMode.contains(serverPlayerEntity.interactionManager.getGameMode())) {
                 return false;
             }
 
@@ -107,15 +108,15 @@ public record PlayerPredicate(
             }
 
             if (this.lookingAt.isPresent()) {
-                Vec3d vec3d2 = serverPlayerEntity.getEyePos();
-                Vec3d vec3d3 = serverPlayerEntity.getRotationVec(1.0F);
-                Vec3d vec3d4 = vec3d2.add(vec3d3.x * 100.0, vec3d3.y * 100.0, vec3d3.z * 100.0);
+                Vec3d vec3d = serverPlayerEntity.getEyePos();
+                Vec3d vec3d2 = serverPlayerEntity.getRotationVec(1.0F);
+                Vec3d vec3d3 = vec3d.add(vec3d2.x * 100.0, vec3d2.y * 100.0, vec3d2.z * 100.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityCollision(
                     serverPlayerEntity.getWorld(),
                     serverPlayerEntity,
-                    vec3d2,
-                    vec3d4,
-                    new Box(vec3d2, vec3d4).expand(1.0),
+                    vec3d,
+                    vec3d3,
+                    new Box(vec3d, vec3d3).expand(1.0),
                     hitEntity -> !hitEntity.isSpectator(),
                     0.0F
                 );
@@ -171,7 +172,7 @@ public record PlayerPredicate(
 
     public static class Builder {
         private NumberRange.IntRange experienceLevel = NumberRange.IntRange.ANY;
-        private class_9789 gameMode = class_9789.field_52012;
+        private GameModeList gameMode = GameModeList.ALL;
         private final ImmutableList.Builder<PlayerPredicate.StatMatcher<?>> stats = ImmutableList.builder();
         private final Object2BooleanMap<Identifier> recipes = new Object2BooleanOpenHashMap<>();
         private final Map<Identifier, PlayerPredicate.AdvancementPredicate> advancements = Maps.newHashMap();
@@ -196,8 +197,8 @@ public record PlayerPredicate(
             return this;
         }
 
-        public PlayerPredicate.Builder gameMode(class_9789 record) {
-            this.gameMode = record;
+        public PlayerPredicate.Builder gameMode(GameModeList gameMode) {
+            this.gameMode = gameMode;
             return this;
         }
 

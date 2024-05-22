@@ -39,7 +39,7 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        if (this.tameable.method_60715()) {
+        if (this.tameable.cannotFollowOwner()) {
             return false;
         }
 
@@ -56,7 +56,7 @@ public class FollowOwnerGoal extends Goal {
         if (this.navigation.isIdle()) {
             return false;
         } else {
-            return this.tameable.method_60715() ? false : !(this.tameable.squaredDistanceTo(this.owner) <= this.maxDistance * this.maxDistance);
+            return this.tameable.cannotFollowOwner() ? false : !(this.tameable.squaredDistanceTo(this.owner) <= this.maxDistance * this.maxDistance);
         }
     }
 
@@ -79,8 +79,8 @@ public class FollowOwnerGoal extends Goal {
         this.tameable.getLookControl().lookAt(this.owner, 10.0F, this.tameable.getMaxLookPitchChange());
         if (--this.updateCountdownTicks <= 0) {
             this.updateCountdownTicks = this.getTickCount(10);
-            if (this.tameable.method_60714()) {
-                this.tameable.method_60713();
+            if (this.tameable.shouldTryTeleportToOwner()) {
+                this.tameable.tryTeleportToOwner();
             } else {
                 this.navigation.startMovingTo(this.owner, this.speed);
             }

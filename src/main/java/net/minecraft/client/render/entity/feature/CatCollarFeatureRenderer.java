@@ -12,7 +12,7 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class CatCollarFeatureRenderer extends FeatureRenderer<CatEntity, CatEntityModel<CatEntity>> {
-    private static final Identifier SKIN = Identifier.method_60656("textures/entity/cat/cat_collar.png");
+    private static final Identifier SKIN = Identifier.ofVanilla("textures/entity/cat/cat_collar.png");
     private final CatEntityModel<CatEntity> model;
 
     public CatCollarFeatureRenderer(FeatureRendererContext<CatEntity, CatEntityModel<CatEntity>> context, EntityModelLoader loader) {
@@ -33,7 +33,7 @@ public class CatCollarFeatureRenderer extends FeatureRenderer<CatEntity, CatEnti
         float l
     ) {
         if (catEntity.isTamed()) {
-            int m = catEntity.getCollarColor().getColorComponents();
+            int m = catEntity.getCollarColor().getEntityColor();
             render(this.getContextModel(), this.model, SKIN, matrixStack, vertexConsumerProvider, i, catEntity, f, g, j, k, l, h, m);
         }
     }

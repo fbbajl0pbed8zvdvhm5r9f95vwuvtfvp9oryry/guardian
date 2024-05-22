@@ -50,7 +50,7 @@ public class DynamicRegistriesProvider implements DataProvider {
         return lookup.getOptionalWrapper(registryKey)
             .map(
                 wrapper -> {
-                    DataOutput.PathResolver pathResolver = this.output.method_60917(registryKey);
+                    DataOutput.PathResolver pathResolver = this.output.getResolver(registryKey);
                     return CompletableFuture.allOf(
                         wrapper.streamEntries()
                             .map(

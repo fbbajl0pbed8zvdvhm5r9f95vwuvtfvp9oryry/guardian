@@ -68,7 +68,7 @@ public record AttributeModifiersPredicate(
         public boolean test(AttributeModifiersComponent.Entry entry) {
             if (this.attribute.isPresent() && !this.attribute.get().contains(entry.attribute())) {
                 return false;
-            } else if (this.id.isPresent() && !this.id.get().equals(entry.modifier().uuid())) {
+            } else if (this.id.isPresent() && !this.id.get().equals(entry.modifier().id())) {
                 return false;
             } else if (!this.amount.test(entry.modifier().value())) {
                 return false;

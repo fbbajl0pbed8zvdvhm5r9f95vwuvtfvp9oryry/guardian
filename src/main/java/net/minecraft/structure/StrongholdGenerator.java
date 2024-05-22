@@ -1101,7 +1101,7 @@ public class StrongholdGenerator {
                     this.spawnerPlaced = true;
                     world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), Block.NOTIFY_LISTENERS);
                     if (world.getBlockEntity(blockPos) instanceof MobSpawnerBlockEntity mobSpawnerBlockEntity) {
-                        mobSpawnerBlockEntity.method_46408(EntityType.SILVERFISH, random);
+                        mobSpawnerBlockEntity.setEntityType(EntityType.SILVERFISH, random);
                     }
                 }
             }

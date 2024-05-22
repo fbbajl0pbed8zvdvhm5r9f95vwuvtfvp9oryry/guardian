@@ -786,13 +786,13 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (ARMOR_STAND_FLAGS.equals(data)) {
             this.calculateDimensions();
             this.intersectionChecked = !this.isMarker();
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override

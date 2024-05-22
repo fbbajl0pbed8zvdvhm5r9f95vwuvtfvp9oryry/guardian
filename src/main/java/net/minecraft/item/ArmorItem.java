@@ -51,7 +51,7 @@ public class ArmorItem extends Item implements Equipment {
         ItemStack itemStack = armor.split(1);
         livingEntity.equipStack(equipmentSlot, itemStack);
         if (livingEntity instanceof MobEntity) {
-            ((MobEntity)livingEntity).method_5946(equipmentSlot, 2.0F);
+            ((MobEntity)livingEntity).setEquipmentDropChance(equipmentSlot, 2.0F);
             ((MobEntity)livingEntity).setPersistent();
         }
 
@@ -69,7 +69,7 @@ public class ArmorItem extends Item implements Equipment {
                 float f = material.value().toughness();
                 AttributeModifiersComponent.Builder builder = AttributeModifiersComponent.builder();
                 AttributeModifierSlot attributeModifierSlot = AttributeModifierSlot.forEquipmentSlot(type.getEquipmentSlot());
-                Identifier identifier = Identifier.method_60656("armor." + type.getName());
+                Identifier identifier = Identifier.ofVanilla("armor." + type.getName());
                 builder.add(
                     EntityAttributes.GENERIC_ARMOR,
                     new EntityAttributeModifier(identifier, i, EntityAttributeModifier.Operation.ADD_VALUE),

@@ -69,7 +69,7 @@ public class BlockArgumentParser {
     private final boolean allowSnbt;
     private final Map<Property<?>, Comparable<?>> blockProperties = Maps.newHashMap();
     private final Map<String, String> tagProperties = Maps.newHashMap();
-    private Identifier blockId = Identifier.method_60656("");
+    private Identifier blockId = Identifier.ofVanilla("");
     @Nullable
     private StateManager<Block, BlockState> stateFactory;
     @Nullable

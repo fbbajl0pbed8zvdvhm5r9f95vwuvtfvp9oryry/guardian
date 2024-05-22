@@ -37,11 +37,11 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SoundManager extends SinglePreparationResourceReloader<SoundManager.SoundList> {
-    public static final Identifier field_52173 = Identifier.method_60656("empty");
+    public static final Identifier EMPTY_ID = Identifier.ofVanilla("empty");
     public static final Sound MISSING_SOUND = new Sound(
-        field_52173, ConstantFloatProvider.create(1.0F), ConstantFloatProvider.create(1.0F), 1, Sound.RegistrationType.FILE, false, false, 16
+        EMPTY_ID, ConstantFloatProvider.create(1.0F), ConstantFloatProvider.create(1.0F), 1, Sound.RegistrationType.FILE, false, false, 16
     );
-    public static final Identifier INTENTIONALLY_EMPTY_ID = Identifier.method_60656("intentionally_empty");
+    public static final Identifier INTENTIONALLY_EMPTY_ID = Identifier.ofVanilla("intentionally_empty");
     public static final WeightedSoundSet INTENTIONALLY_EMPTY_SOUND_SET = new WeightedSoundSet(INTENTIONALLY_EMPTY_ID, null);
     public static final Sound INTENTIONALLY_EMPTY_SOUND = new Sound(
         INTENTIONALLY_EMPTY_ID, ConstantFloatProvider.create(1.0F), ConstantFloatProvider.create(1.0F), 1, Sound.RegistrationType.FILE, false, false, 16
@@ -72,7 +72,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
             profiler.push(string);
 
             try {
-                for (Resource resource : resourceManager.getAllResources(Identifier.method_60655(string, "sounds.json"))) {
+                for (Resource resource : resourceManager.getAllResources(Identifier.of(string, "sounds.json"))) {
                     profiler.push(resource.getPackId());
 
                     try (Reader reader = resource.getReader()) {
@@ -81,7 +81,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
                         profiler.swap("register");
 
                         for (Entry<String, SoundEntry> entry : map.entrySet()) {
-                            soundList.register(Identifier.method_60655(string, entry.getKey()), entry.getValue());
+                            soundList.register(Identifier.of(string, entry.getKey()), entry.getValue());
                         }
 
                         profiler.pop();

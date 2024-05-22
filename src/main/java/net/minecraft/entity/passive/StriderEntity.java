@@ -71,7 +71,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddleable {
-    private static final Identifier SUFFOCATING_MODIFIER_ID = Identifier.method_60656("suffocating");
+    private static final Identifier SUFFOCATING_MODIFIER_ID = Identifier.ofVanilla("suffocating");
     private static final EntityAttributeModifier SUFFOCATING_MODIFIER = new EntityAttributeModifier(
         SUFFOCATING_MODIFIER_ID, -0.34F, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
     );
@@ -104,12 +104,12 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (BOOST_TIME.equals(data) && this.method_48926().isClient) {
             this.saddledComponent.boost();
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override

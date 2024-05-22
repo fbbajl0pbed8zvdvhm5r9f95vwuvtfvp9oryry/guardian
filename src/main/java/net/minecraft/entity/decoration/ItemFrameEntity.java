@@ -268,7 +268,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (data.equals(ITEM_STACK)) {
             this.setAsStackHolder(this.getHeldItemStack());
         }

@@ -25,7 +25,9 @@ public class EmptyItemInHotbarFix extends DataFix {
                 .getType(TypeReferences.ITEM_STACK)
         );
         return this.fixTypeEverywhereTyped(
-            "EmptyItemInHotbarFix", this.getInputSchema().getType(TypeReferences.HOTBAR), typed -> typed.update(opticFinder, pair -> pair.mapSecond(pairx -> {
+            "EmptyItemInHotbarFix",
+            this.getInputSchema().getType(TypeReferences.HOTBAR),
+            hotbarTyped -> hotbarTyped.update(opticFinder, pair -> pair.mapSecond(pairx -> {
                 Optional<String> optional = ((Either)pairx.getFirst()).left().map(Pair::getSecond);
                 Dynamic<?> dynamic = (Dynamic<?>)((Pair)pairx.getSecond()).getSecond();
                 boolean bl = optional.isEmpty() || optional.get().equals("minecraft:air");

@@ -174,7 +174,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void method_5674(TrackedData<?> data) {
+    public void onTrackedDataSet(TrackedData<?> data) {
         if (SLIME_SIZE.equals(data)) {
             this.calculateDimensions();
             this.setYaw(this.headYaw);
@@ -184,7 +184,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
         }
 
-        super.method_5674(data);
+        super.onTrackedDataSet(data);
     }
 
     @Override

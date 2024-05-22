@@ -34,7 +34,8 @@ public abstract class MultiTickTask<E extends LivingEntity> implements Task<E> {
         return this.status;
     }
 
-    public final boolean method_18922(ServerWorld world, E entity, long time) {
+    @Override
+    public final boolean tryStarting(ServerWorld world, E entity, long time) {
         if (this.hasRequiredMemoryState(entity) && this.shouldRun(world, entity)) {
             this.status = MultiTickTask.Status.RUNNING;
             int i = this.minRunTime + world.getRandom().nextInt(this.maxRunTime + 1 - this.minRunTime);
@@ -49,18 +50,20 @@ public abstract class MultiTickTask<E extends LivingEntity> implements Task<E> {
     protected void run(ServerWorld world, E entity, long time) {
     }
 
-    public final void method_18923(ServerWorld world, E entity, long time) {
+    @Override
+    public final void tick(ServerWorld world, E entity, long time) {
         if (!this.isTimeLimitExceeded(time) && this.shouldKeepRunning(world, entity, time)) {
             this.keepRunning(world, entity, time);
         } else {
-            this.method_18925(world, entity, time);
+            this.stop(world, entity, time);
         }
     }
 
     protected void keepRunning(ServerWorld world, E entity, long time) {
     }
 
-    public final void method_18925(ServerWorld world, E entity, long time) {
+    @Override
+    public final void stop(ServerWorld world, E entity, long time) {
         this.status = MultiTickTask.Status.STOPPED;
         this.finishRunning(world, entity, time);
     }

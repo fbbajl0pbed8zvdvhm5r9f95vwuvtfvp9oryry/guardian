@@ -16,9 +16,9 @@ public class DonkeyEntityRenderer<T extends AbstractDonkeyEntity> extends Abstra
     private static final Map<EntityType<?>, Identifier> TEXTURES = Maps.newHashMap(
         ImmutableMap.of(
             EntityType.DONKEY,
-            Identifier.method_60656("textures/entity/horse/donkey.png"),
+            Identifier.ofVanilla("textures/entity/horse/donkey.png"),
             EntityType.MULE,
-            Identifier.method_60656("textures/entity/horse/mule.png")
+            Identifier.ofVanilla("textures/entity/horse/mule.png")
         )
     );
 

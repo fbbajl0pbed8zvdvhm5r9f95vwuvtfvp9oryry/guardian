@@ -19,7 +19,7 @@ public class BannerPatternTags {
     }
 
     private static TagKey<BannerPattern> of(String id) {
-        return TagKey.of(RegistryKeys.BANNER_PATTERN, Identifier.method_60656(id));
+        return TagKey.of(RegistryKeys.BANNER_PATTERN, Identifier.ofVanilla(id));
     }
 }
 
