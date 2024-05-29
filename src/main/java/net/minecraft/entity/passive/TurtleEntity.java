@@ -324,7 +324,7 @@ public class TurtleEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean canBeLeashedBy(PlayerEntity player) {
+    public boolean canBeLeashed() {
         return false;
     }
 

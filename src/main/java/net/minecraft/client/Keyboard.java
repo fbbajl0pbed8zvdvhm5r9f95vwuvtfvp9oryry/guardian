@@ -13,11 +13,9 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
-import net.minecraft.client.gui.screen.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.GameModeSelectionScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.option.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.option.KeybindsScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -398,16 +396,8 @@ public class Keyboard {
                         boolean bl3 = this.client.options.getNarrator().getValue() == NarratorMode.OFF;
                         this.client.options.getNarrator().setValue(NarratorMode.byId(this.client.options.getNarrator().getValue().getId() + 1));
                         this.client.options.write();
-                        if (screen instanceof AccessibilityOnboardingScreen accessibilityOnboardingScreen) {
-                            accessibilityOnboardingScreen.refreshNarratorOption();
-                        }
-
-                        if (screen instanceof ChatOptionsScreen chatOptionsScreen) {
-                            chatOptionsScreen.refreshNarratorOption();
-                        }
-
-                        if (bl3 && screen != null) {
-                            screen.applyNarratorModeChangeDelay();
+                        if (screen != null) {
+                            screen.refreshNarrator(bl3);
                         }
                     }
 

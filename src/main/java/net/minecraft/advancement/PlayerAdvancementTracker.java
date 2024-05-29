@@ -134,8 +134,8 @@ public class PlayerAdvancementTracker {
             try (Writer writer = Files.newBufferedWriter(this.filePath, StandardCharsets.UTF_8)) {
                 GSON.toJson(jsonElement, GSON.newJsonWriter(writer));
             }
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't save player advancements to {}", this.filePath, iOException);
+        } catch (IOException | JsonIOException exception) {
+            LOGGER.error("Couldn't save player advancements to {}", this.filePath, exception);
         }
     }
 

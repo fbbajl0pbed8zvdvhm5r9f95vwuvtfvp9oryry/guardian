@@ -79,7 +79,7 @@ public class TridentItem extends Item implements ProjectileItem {
         if (user instanceof PlayerEntity playerEntity) {
             int i = this.getMaxUseTime(stack, user) - remainingUseTicks;
             if (i >= 10) {
-                float f = EnchantmentHelper.getTridentSpinAttackStrength(playerEntity);
+                float f = EnchantmentHelper.getTridentSpinAttackStrength(stack, playerEntity);
                 if (!(f > 0.0F) || playerEntity.isTouchingWaterOrRain()) {
                     RegistryEntry<SoundEvent> registryEntry = EnchantmentHelper.getEffect(stack, EnchantmentEffectComponentTypes.TRIDENT_SOUND)
                         .orElse(SoundEvents.ITEM_TRIDENT_THROW);
@@ -132,7 +132,7 @@ public class TridentItem extends Item implements ProjectileItem {
             return TypedActionResult.fail(itemStack);
         }
 
-        if (EnchantmentHelper.getTridentSpinAttackStrength(user) > 0.0F && !user.isTouchingWaterOrRain()) {
+        if (EnchantmentHelper.getTridentSpinAttackStrength(itemStack, user) > 0.0F && !user.isTouchingWaterOrRain()) {
             return TypedActionResult.fail(itemStack);
         }
 

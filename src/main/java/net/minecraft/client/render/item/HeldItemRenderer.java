@@ -420,7 +420,7 @@ public class HeldItemRenderer {
                     matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 65.3F));
                     matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i * -9.785F));
                     float f = item.getMaxUseTime(player) - (player.getItemUseTimeLeft() - tickDelta + 1.0F);
-                    float g = f / CrossbowItem.getPullTime(player);
+                    float g = f / CrossbowItem.getPullTime(item, player);
                     if (g > 1.0F) {
                         g = 1.0F;
                     }

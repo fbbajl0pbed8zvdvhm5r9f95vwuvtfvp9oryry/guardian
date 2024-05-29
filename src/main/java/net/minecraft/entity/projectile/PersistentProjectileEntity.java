@@ -324,8 +324,8 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         double d = this.damage;
         Entity entity2 = this.getOwner();
         DamageSource damageSource = this.getDamageSources().arrow(this, entity2 != null ? entity2 : this);
-        if (this.getWeaponStack() != null && this.getWorld() instanceof ServerWorld serverWorld) {
-            d = EnchantmentHelper.getDamage(serverWorld, this.getWeaponStack(), entity, damageSource, (float)d);
+        if (this.method_59958() != null && this.getWorld() instanceof ServerWorld serverWorld) {
+            d = EnchantmentHelper.getDamage(serverWorld, this.method_59958(), entity, damageSource, (float)d);
         }
 
         int i = MathHelper.ceil(MathHelper.clamp(f * d, 0.0, 2.147483647E9));
@@ -373,7 +373,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
                 this.knockback(livingEntity2, damageSource);
                 if (this.getWorld() instanceof ServerWorld serverWorld2) {
-                    EnchantmentHelper.onTargetDamaged(serverWorld2, livingEntity2, damageSource, this.getWeaponStack());
+                    EnchantmentHelper.onTargetDamaged(serverWorld2, livingEntity2, damageSource, this.method_59958());
                 }
 
                 this.onHit(livingEntity2);
@@ -433,7 +433,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         super.onBlockHit(blockHitResult);
         Vec3d vec3d = blockHitResult.getPos().subtract(this.getX(), this.getY(), this.getZ());
         this.setVelocity(vec3d);
-        ItemStack itemStack = this.getWeaponStack();
+        ItemStack itemStack = this.method_59958();
         if (this.getWorld() instanceof ServerWorld serverWorld && itemStack != null) {
             this.onBlockHitEnchantmentEffects(serverWorld, blockHitResult, itemStack);
         }
@@ -466,8 +466,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     /**
      * @return the weapon this projectile was shot from.
      */
-    @Nullable
-    protected ItemStack getWeaponStack() {
+    public ItemStack method_59958() {
         return this.weapon;
     }
 

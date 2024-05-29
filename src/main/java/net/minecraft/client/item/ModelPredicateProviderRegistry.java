@@ -173,7 +173,7 @@ public class ModelPredicateProviderRegistry {
                 } else {
                     return CrossbowItem.isCharged(stack)
                         ? 0.0F
-                        : (float)(stack.getMaxUseTime(entity) - entity.getItemUseTimeLeft()) / CrossbowItem.getPullTime(entity);
+                        : (float)(stack.getMaxUseTime(entity) - entity.getItemUseTimeLeft()) / CrossbowItem.getPullTime(stack, entity);
                 }
             }
         );

@@ -1055,7 +1055,7 @@ public class ExecuteCommand {
                     .fork(
                         node,
                         createEntityModifier(
-                            entity -> entity instanceof MobEntity mobEntity ? Optional.ofNullable(mobEntity.getHoldingEntity()) : Optional.empty()
+                            entity -> entity instanceof MobEntity mobEntity ? Optional.ofNullable(mobEntity.getLeashHolder()) : Optional.empty()
                         )
                     )
             )

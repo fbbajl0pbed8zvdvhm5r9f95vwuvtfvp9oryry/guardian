@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemSteerable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -25,20 +26,16 @@ public class OnAStickItem<T extends Entity & ItemSteerable> extends Item {
         ItemStack itemStack = user.getStackInHand(hand);
         if (world.isClient) {
             return TypedActionResult.pass(itemStack);
-        }
-
-        Entity entity = user.getControllingVehicle();
-        if (user.hasVehicle() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.target && itemSteerable.consumeOnAStickItem()) {
-            itemStack.damage(this.damagePerUse, user, LivingEntity.getSlotForHand(hand));
-            if (itemStack.isEmpty()) {
-                ItemStack itemStack2 = itemStack.copyComponentsToNewStackIgnoreEmpty(Items.FISHING_ROD, 1);
+        } else {
+            Entity entity = user.getControllingVehicle();
+            if (user.hasVehicle() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.target && itemSteerable.consumeOnAStickItem()) {
+                EquipmentSlot equipmentSlot = LivingEntity.getSlotForHand(hand);
+                ItemStack itemStack2 = itemStack.damage(this.damagePerUse, Items.FISHING_ROD, user, equipmentSlot);
                 return TypedActionResult.success(itemStack2);
             } else {
-                return TypedActionResult.success(itemStack);
+                user.incrementStat(Stats.USED.getOrCreateStat(this));
+                return TypedActionResult.pass(itemStack);
             }
-        } else {
-            user.incrementStat(Stats.USED.getOrCreateStat(this));
-            return TypedActionResult.pass(itemStack);
         }
     }
 }

@@ -56,7 +56,7 @@ public interface ErrorReporter {
                 String string = multimap.asMap()
                     .entrySet()
                     .stream()
-                    .map(entry -> "  at " + entry.getKey() + ": " + String.join("; ", entry.getValue()))
+                    .map(entry -> " at " + entry.getKey() + ": " + String.join("; ", entry.getValue()))
                     .collect(Collectors.joining("\n"));
                 return Optional.of(string);
             } else {

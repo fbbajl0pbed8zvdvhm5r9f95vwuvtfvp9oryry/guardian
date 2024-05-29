@@ -1,6 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -111,7 +110,7 @@ public class TridentEntity extends PersistentProjectileEntity {
         Entity entity2 = this.getOwner();
         DamageSource damageSource = this.getDamageSources().trident(this, entity2 == null ? this : entity2);
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            f = EnchantmentHelper.getDamage(serverWorld, this.getWeaponStack(), entity, damageSource, f);
+            f = EnchantmentHelper.getDamage(serverWorld, this.method_59958(), entity, damageSource, f);
         }
 
         this.dealtDamage = true;
@@ -121,7 +120,7 @@ public class TridentEntity extends PersistentProjectileEntity {
             }
 
             if (this.getWorld() instanceof ServerWorld serverWorld2) {
-                EnchantmentHelper.onTargetDamaged(serverWorld2, entity, damageSource, this.getWeaponStack());
+                EnchantmentHelper.onTargetDamaged(serverWorld2, entity, damageSource, this.method_59958());
             }
 
             if (entity instanceof LivingEntity livingEntity) {
@@ -149,9 +148,8 @@ public class TridentEntity extends PersistentProjectileEntity {
         );
     }
 
-    @Nonnull
     @Override
-    protected ItemStack getWeaponStack() {
+    public ItemStack method_59958() {
         return this.getItemStack();
     }
 

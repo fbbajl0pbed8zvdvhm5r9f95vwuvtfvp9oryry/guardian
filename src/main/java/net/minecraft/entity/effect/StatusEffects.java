@@ -41,7 +41,7 @@ public class StatusEffects {
         new StatusEffect(StatusEffectCategory.HARMFUL, 4866583)
             .addAttributeModifier(
                 EntityAttributes.GENERIC_ATTACK_SPEED,
-                Identifier.ofVanilla("effect.minining_fatigue"),
+                Identifier.ofVanilla("effect.mining_fatigue"),
                 -0.1F,
                 EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
             )

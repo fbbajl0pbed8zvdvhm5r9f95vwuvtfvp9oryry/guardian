@@ -240,6 +240,10 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
         }
     }
 
+    public StorageKey getStorageKey() {
+        return this.storage.getStorageKey();
+    }
+
     enum Priority {
         FOREGROUND,
         BACKGROUND,

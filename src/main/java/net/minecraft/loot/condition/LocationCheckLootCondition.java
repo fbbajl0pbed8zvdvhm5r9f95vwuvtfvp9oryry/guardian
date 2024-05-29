@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootContextParameter;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.util.math.BlockPos;
@@ -42,6 +44,11 @@ public record LocationCheckLootCondition(Optional<LocationPredicate> predicate, 
                         .get()
                         .test(lootContext.getWorld(), vec3d.getX() + this.offset.getX(), vec3d.getY() + this.offset.getY(), vec3d.getZ() + this.offset.getZ())
             );
+    }
+
+    @Override
+    public Set<LootContextParameter<?>> getRequiredParameters() {
+        return Set.of(LootContextParameters.ORIGIN);
     }
 
     public static LootCondition.Builder builder(LocationPredicate.Builder predicateBuilder) {

@@ -205,7 +205,7 @@ public class ChestBoatEntity extends BoatEntity implements RideableInventory, Ve
     }
 
     @Override
-    public void updateVelocity() {
+    public void resetInventory() {
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
     }
 

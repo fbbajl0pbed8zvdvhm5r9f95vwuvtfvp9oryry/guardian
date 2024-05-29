@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 
@@ -16,11 +17,10 @@ public class DamageUtil {
         float f = 2.0F + armorToughness / 4.0F;
         float g = MathHelper.clamp(armor - damageAmount / f, armor * 0.2F, 20.0F);
         float h = g / 25.0F;
+        ItemStack itemStack = damageSource.getWeaponStack();
         float i;
-        if (damageSource.getSource() instanceof LivingEntity livingEntity && livingEntity.getWorld() instanceof ServerWorld serverWorld) {
-            i = MathHelper.clamp(
-                EnchantmentHelper.getArmorEffectiveness(serverWorld, livingEntity.getMainHandStack(), armorWearer, damageSource, h), 0.0F, 1.0F
-            );
+        if (itemStack != null && armorWearer.getWorld() instanceof ServerWorld serverWorld) {
+            i = MathHelper.clamp(EnchantmentHelper.getArmorEffectiveness(serverWorld, itemStack, armorWearer, damageSource, h), 0.0F, 1.0F);
         } else {
             i = h;
         }

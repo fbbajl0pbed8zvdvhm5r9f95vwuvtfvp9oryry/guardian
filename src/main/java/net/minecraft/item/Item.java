@@ -420,7 +420,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
 
     @Override
     public String toString() {
-        return Registries.ITEM.getId(this).getPath();
+        return Registries.ITEM.getEntry(this).getIdAsString();
     }
 
     protected String getOrCreateTranslationKey() {

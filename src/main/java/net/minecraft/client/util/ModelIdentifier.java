@@ -1,34 +1,24 @@
 package net.minecraft.client.util;
 
-import com.google.common.annotations.VisibleForTesting;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class ModelIdentifier extends Identifier {
-    @VisibleForTesting
-    static final char SEPARATOR = '#';
-    private final String variant;
+public record ModelIdentifier(Identifier id, String variant) {
+    public static final String INVENTORY_VARIANT = "inventory";
 
-    private ModelIdentifier(String namespace, String path, String variant, @Nullable Identifier.ExtraData extraData) {
-        super(namespace, path, extraData);
-        this.variant = variant;
-    }
-
-    public ModelIdentifier(String namespace, String path, String variant) {
-        super(namespace, path);
-        this.variant = toLowerCase(variant);
-    }
-
-    public ModelIdentifier(Identifier id, String variant) {
-        this(id.getNamespace(), id.getPath(), toLowerCase(variant), null);
+    public ModelIdentifier {
+        variant = toLowerCase(variant);
     }
 
     public static ModelIdentifier ofVanilla(String path, String variant) {
-        return new ModelIdentifier("minecraft", path, variant);
+        return new ModelIdentifier(Identifier.ofVanilla(path), variant);
+    }
+
+    public static ModelIdentifier ofInventoryVariant(Identifier id) {
+        return new ModelIdentifier(id, "inventory");
     }
 
     private static String toLowerCase(String string) {
@@ -40,25 +30,8 @@ public class ModelIdentifier extends Identifier {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        } else if (o instanceof ModelIdentifier && super.equals(o)) {
-            ModelIdentifier modelIdentifier = (ModelIdentifier)o;
-            return this.variant.equals(modelIdentifier.variant);
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return 31 * super.hashCode() + this.variant.hashCode();
-    }
-
-    @Override
     public String toString() {
-        return super.toString() + "#" + this.variant;
+        return this.id + "#" + this.variant;
     }
 }
 
