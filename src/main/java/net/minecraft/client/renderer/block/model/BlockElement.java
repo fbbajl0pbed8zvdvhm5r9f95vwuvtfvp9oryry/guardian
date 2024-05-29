@@ -44,7 +44,7 @@ public class BlockElement {
     private void fillUvs() {
         for (Entry<Direction, BlockElementFace> entry : this.faces.entrySet()) {
             float[] fs = this.uvsByFace(entry.getKey());
-            entry.getValue().uv.setMissingUv(fs);
+            entry.getValue().uv().setMissingUv(fs);
         }
     }
 

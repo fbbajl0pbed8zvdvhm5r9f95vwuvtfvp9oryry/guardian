@@ -175,7 +175,7 @@ public class StructureUtils {
         BlockPos.betweenClosedStream(boundingBox2).forEach(blockPos -> clearBlock(i, blockPos, serverLevel));
         serverLevel.getBlockTicks().clearArea(boundingBox2);
         serverLevel.clearBlockEvents(boundingBox2);
-        AABB aABB = new AABB(boundingBox2.minX(), boundingBox2.minY(), boundingBox2.minZ(), boundingBox2.maxX(), boundingBox2.maxY(), boundingBox2.maxZ());
+        AABB aABB = AABB.of(boundingBox2);
         List<Entity> list = serverLevel.getEntitiesOfClass(Entity.class, aABB, entity -> !(entity instanceof Player));
         list.forEach(Entity::discard);
     }
