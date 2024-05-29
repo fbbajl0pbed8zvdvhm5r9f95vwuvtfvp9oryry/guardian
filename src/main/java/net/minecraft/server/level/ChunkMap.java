@@ -194,6 +194,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             dataFixer,
             bl,
             registryAccess,
+            serverLevel.getServer(),
             serverLevel
         );
         this.setServerViewDistance(i);
@@ -546,7 +547,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         })).thenApplyAsync(optional -> {
             this.level.getProfiler().incrementCounter("chunkLoad");
             if (optional.isPresent()) {
-                ChunkAccess chunkAccess = ChunkSerializer.read(this.level, this.poiManager, chunkPos, optional.get());
+                ChunkAccess chunkAccess = ChunkSerializer.read(this.level, this.poiManager, this.storageInfo(), chunkPos, optional.get());
                 this.markPosition(chunkPos, chunkAccess.getPersistedStatus().getChunkType());
                 return chunkAccess;
             } else {
@@ -565,8 +566,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         boolean bl = throwable3 instanceof Error;
         boolean bl2 = throwable3 instanceof IOException || throwable3 instanceof NbtException;
         if (!bl && bl2) {
-            LOGGER.error("Couldn't load chunk {}", chunkPos, throwable3);
-            this.level.getServer().reportChunkLoadFailure(chunkPos);
+            this.level.getServer().reportChunkLoadFailure(throwable3, this.storageInfo(), chunkPos);
             return this.createEmptyChunk(chunkPos);
         } else {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception loading chunk");
@@ -752,15 +752,14 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
             this.level.getProfiler().incrementCounter("chunkSave");
             CompoundTag compoundTag = ChunkSerializer.write(this.level, chunkAccess);
-            this.write(chunkPos, compoundTag).exceptionallyAsync(throwable -> {
-                this.level.getServer().reportChunkSaveFailure(chunkPos);
+            this.write(chunkPos, compoundTag).exceptionally(throwable -> {
+                this.level.getServer().reportChunkSaveFailure(throwable, this.storageInfo(), chunkPos);
                 return null;
-            }, this.mainThreadExecutor);
+            });
             this.markPosition(chunkPos, chunkStatus.getChunkType());
             return true;
         } catch (Exception exception) {
-            LOGGER.error("Failed to save chunk {},{}", chunkPos.x, chunkPos.z, exception);
-            this.level.getServer().reportChunkSaveFailure(chunkPos);
+            this.level.getServer().reportChunkSaveFailure(exception, this.storageInfo(), chunkPos);
             return false;
         }
     }

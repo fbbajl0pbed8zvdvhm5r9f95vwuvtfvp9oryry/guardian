@@ -418,7 +418,7 @@ public class ItemInHandRenderer {
                     poseStack.mulPose(Axis.YP.rotationDegrees(k * 65.3F));
                     poseStack.mulPose(Axis.ZP.rotationDegrees(k * -9.785F));
                     float l = itemStack.getUseDuration(abstractClientPlayer) - (abstractClientPlayer.getUseItemRemainingTicks() - f + 1.0F);
-                    float m = l / CrossbowItem.getChargeDuration(abstractClientPlayer);
+                    float m = l / CrossbowItem.getChargeDuration(itemStack, abstractClientPlayer);
                     if (m > 1.0F) {
                         m = 1.0F;
                     }

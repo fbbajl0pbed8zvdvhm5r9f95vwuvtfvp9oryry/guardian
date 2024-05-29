@@ -74,7 +74,7 @@ public class TridentItem extends Item implements ProjectileItem {
         if (livingEntity instanceof Player player) {
             int j = this.getUseDuration(itemStack, livingEntity) - i;
             if (j >= 10) {
-                float f = EnchantmentHelper.getTridentSpinAttackStrength(player);
+                float f = EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player);
                 if (!(f > 0.0F) || player.isInWaterOrRain()) {
                     Holder<SoundEvent> holder = EnchantmentHelper.pickHighestLevel(itemStack, EnchantmentEffectComponents.TRIDENT_SOUND)
                         .orElse(SoundEvents.TRIDENT_THROW);
@@ -127,7 +127,7 @@ public class TridentItem extends Item implements ProjectileItem {
             return InteractionResultHolder.fail(itemStack);
         }
 
-        if (EnchantmentHelper.getTridentSpinAttackStrength(player) > 0.0F && !player.isInWaterOrRain()) {
+        if (EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player) > 0.0F && !player.isInWaterOrRain()) {
             return InteractionResultHolder.fail(itemStack);
         }
 

@@ -4,7 +4,8 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
@@ -42,15 +43,17 @@ public class LeadItem extends Item {
         int j = blockPos.getY();
         int k = blockPos.getZ();
         AABB aABB = new AABB(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0);
-        List<Mob> list = level.getEntitiesOfClass(Mob.class, aABB, mobx -> mobx.getLeashHolder() == player);
+        List<Entity> list = level.getEntitiesOfClass(
+            Entity.class, aABB, entityx -> entityx instanceof Leashable leashable && leashable.getLeashHolder() == player
+        );
 
-        for (Mob mob : list) {
+        for (Entity entity : list) {
             if (leashFenceKnotEntity == null) {
                 leashFenceKnotEntity = LeashFenceKnotEntity.getOrCreateKnot(level, blockPos);
                 leashFenceKnotEntity.playPlacementSound();
             }
 
-            mob.setLeashedTo(leashFenceKnotEntity, true);
+            ((Leashable)entity).setLeashedTo(leashFenceKnotEntity, true);
         }
 
         if (!list.isEmpty()) {

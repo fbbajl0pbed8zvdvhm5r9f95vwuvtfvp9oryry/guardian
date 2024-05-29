@@ -199,6 +199,7 @@ import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.util.CommonLinks;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.MemoryReserve;
@@ -532,7 +533,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         } catch (OutOfMemoryError outOfMemoryError) {
             TinyFileDialogs.tinyfd_messageBox(
                 "Minecraft",
-                "Oh no! The game was unable to allocate memory off-heap while trying to start. You may try to free some memory by closing other applications on your computer, check that your system meets the minimum requirements, and try again. If the problem persists, please visit: https://aka.ms/Minecraft-Support",
+                "Oh no! The game was unable to allocate memory off-heap while trying to start. You may try to free some memory by closing other applications on your computer, check that your system meets the minimum requirements, and try again. If the problem persists, please visit: "
+                    + CommonLinks.GENERAL_HELP,
                 "ok",
                 "error",
                 true
@@ -669,7 +671,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         if (banDetails != null) {
             list.add(runnable -> BanNoticeScreens.create(bl -> {
                 if (bl) {
-                    Util.getPlatform().openUri("https://aka.ms/mcjavamoderation");
+                    Util.getPlatform().openUri(CommonLinks.SUSPENSION_HELP);
                 }
 
                 runnable.run();
@@ -981,11 +983,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.gui.setChatDisabledByPlayerShown(false);
                 this.setScreen(new ConfirmLinkScreen(bl -> {
                     if (bl) {
-                        Util.getPlatform().openUri("https://aka.ms/JavaAccountSettings");
+                        Util.getPlatform().openUri(CommonLinks.ACCOUNT_SETTINGS);
                     }
 
                     this.setScreen(null);
-                }, Minecraft.ChatStatus.INFO_DISABLED_BY_PROFILE, "https://aka.ms/JavaAccountSettings", true));
+                }, Minecraft.ChatStatus.INFO_DISABLED_BY_PROFILE, CommonLinks.ACCOUNT_SETTINGS, true));
             } else {
                 Component component = chatStatus.getMessage();
                 this.gui.setOverlayMessage(component, false);

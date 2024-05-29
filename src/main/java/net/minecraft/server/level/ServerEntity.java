@@ -75,6 +75,7 @@ public class ServerEntity {
         this.updateInterval = i;
         this.trackDelta = bl;
         this.positionCodec.setBase(entity.trackingPosition());
+        this.ap = entity.getDeltaMovement();
         this.yRotp = Mth.floor(entity.getYRot() * 256.0F / 360.0F);
         this.xRotp = Mth.floor(entity.getXRot() * 256.0F / 360.0F);
         this.yHeadRotp = Mth.floor(entity.getYHeadRot() * 256.0F / 360.0F);
@@ -142,32 +143,30 @@ public class ServerEntity {
                 boolean bl4 = Math.abs(k - this.yRotp) >= 1 || Math.abs(l - this.xRotp) >= 1;
                 boolean bl5 = false;
                 boolean bl6 = false;
-                if (this.tickCount > 0 || this.entity instanceof AbstractArrow) {
-                    long m = this.positionCodec.encodeX(vec3);
-                    long n = this.positionCodec.encodeY(vec3);
-                    long o = this.positionCodec.encodeZ(vec3);
-                    boolean bl7 = m < -32768L || m > 32767L || n < -32768L || n > 32767L || o < -32768L || o > 32767L;
-                    if (bl7 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()) {
-                        this.wasOnGround = this.entity.onGround();
-                        this.teleportDelay = 0;
-                        packet2 = new ClientboundTeleportEntityPacket(this.entity);
+                long m = this.positionCodec.encodeX(vec3);
+                long n = this.positionCodec.encodeY(vec3);
+                long o = this.positionCodec.encodeZ(vec3);
+                boolean bl7 = m < -32768L || m > 32767L || n < -32768L || n > 32767L || o < -32768L || o > 32767L;
+                if (bl7 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()) {
+                    this.wasOnGround = this.entity.onGround();
+                    this.teleportDelay = 0;
+                    packet2 = new ClientboundTeleportEntityPacket(this.entity);
+                    bl5 = true;
+                    bl6 = true;
+                } else if ((!bl3 || !bl4) && !(this.entity instanceof AbstractArrow)) {
+                    if (bl3) {
+                        packet2 = new ClientboundMoveEntityPacket.Pos(this.entity.getId(), (short)m, (short)n, (short)o, this.entity.onGround());
                         bl5 = true;
-                        bl6 = true;
-                    } else if ((!bl3 || !bl4) && !(this.entity instanceof AbstractArrow)) {
-                        if (bl3) {
-                            packet2 = new ClientboundMoveEntityPacket.Pos(this.entity.getId(), (short)m, (short)n, (short)o, this.entity.onGround());
-                            bl5 = true;
-                        } else if (bl4) {
-                            packet2 = new ClientboundMoveEntityPacket.Rot(this.entity.getId(), (byte)k, (byte)l, this.entity.onGround());
-                            bl6 = true;
-                        }
-                    } else {
-                        packet2 = new ClientboundMoveEntityPacket.PosRot(
-                            this.entity.getId(), (short)m, (short)n, (short)o, (byte)k, (byte)l, this.entity.onGround()
-                        );
-                        bl5 = true;
+                    } else if (bl4) {
+                        packet2 = new ClientboundMoveEntityPacket.Rot(this.entity.getId(), (byte)k, (byte)l, this.entity.onGround());
                         bl6 = true;
                     }
+                } else {
+                    packet2 = new ClientboundMoveEntityPacket.PosRot(
+                        this.entity.getId(), (short)m, (short)n, (short)o, (byte)k, (byte)l, this.entity.onGround()
+                    );
+                    bl5 = true;
+                    bl6 = true;
                 }
 
                 if ((this.trackDelta || this.entity.hasImpulse || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying())
@@ -246,8 +245,7 @@ public class ServerEntity {
             LOGGER.warn("Fetching packet for removed entity {}", this.entity);
         }
 
-        Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket();
-        this.yHeadRotp = Mth.floor(this.entity.getYHeadRot() * 256.0F / 360.0F);
+        Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket(this);
         consumer.accept(packet);
         if (this.trackedDataValues != null) {
             consumer.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), this.trackedDataValues));
@@ -265,7 +263,6 @@ public class ServerEntity {
             }
         }
 
-        this.ap = this.entity.getDeltaMovement();
         if (bl && !(this.entity instanceof LivingEntity)) {
             consumer.accept(new ClientboundSetEntityMotionPacket(this.entity.getId(), this.ap));
         }
@@ -296,6 +293,26 @@ public class ServerEntity {
         if (this.entity instanceof Mob mob && mob.isLeashed()) {
             consumer.accept(new ClientboundSetEntityLinkPacket(mob, mob.getLeashHolder()));
         }
+    }
+
+    public Vec3 getPositionBase() {
+        return this.positionCodec.getBase();
+    }
+
+    public Vec3 getLastSentMovement() {
+        return this.ap;
+    }
+
+    public float getLastSentXRot() {
+        return this.xRotp;
+    }
+
+    public float getLastSentYRot() {
+        return this.yRotp;
+    }
+
+    public float getLastSentYHeadRot() {
+        return this.yHeadRotp;
     }
 
     private void sendDirtyEntityData() {

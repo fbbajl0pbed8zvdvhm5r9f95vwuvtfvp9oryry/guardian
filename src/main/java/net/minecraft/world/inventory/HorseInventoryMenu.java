@@ -2,7 +2,6 @@ package net.minecraft.world.inventory;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -16,14 +15,14 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
     private static final int SLOT_BODY_ARMOR = 1;
     private static final int SLOT_HORSE_INVENTORY_START = 2;
 
-    public HorseInventoryMenu(int i, Inventory inventory, Container container, final AbstractHorse abstractHorse) {
+    public HorseInventoryMenu(int i, Inventory inventory, Container container, final AbstractHorse abstractHorse, int j) {
         super(null, i);
         this.horseContainer = container;
         this.armorContainer = abstractHorse.getBodyArmorAccess();
         this.horse = abstractHorse;
-        int j = 3;
+        int k = 3;
         container.startOpen(inventory.player);
-        int k = -18;
+        int l = -18;
         this.addSlot(new Slot(container, 0, 8, 18) {
             @Override
             public boolean mayPlace(ItemStack itemStack) {
@@ -46,22 +45,22 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                 return abstractHorse.canUseSlot(EquipmentSlot.BODY);
             }
         });
-        if (this.hasChest(abstractHorse)) {
-            for (int l = 0; l < 3; l++) {
-                for (int m = 0; m < ((AbstractChestedHorse)abstractHorse).getInventoryColumns(); m++) {
-                    this.addSlot(new Slot(container, 1 + m + l * ((AbstractChestedHorse)abstractHorse).getInventoryColumns(), 80 + m * 18, 18 + l * 18));
+        if (j > 0) {
+            for (int m = 0; m < 3; m++) {
+                for (int n = 0; n < j; n++) {
+                    this.addSlot(new Slot(container, 1 + n + m * j, 80 + n * 18, 18 + m * 18));
                 }
             }
         }
 
-        for (int n = 0; n < 3; n++) {
-            for (int o = 0; o < 9; o++) {
-                this.addSlot(new Slot(inventory, o + n * 9 + 9, 8 + o * 18, 102 + n * 18 + -18));
+        for (int o = 0; o < 3; o++) {
+            for (int p = 0; p < 9; p++) {
+                this.addSlot(new Slot(inventory, p + o * 9 + 9, 8 + p * 18, 102 + o * 18 + -18));
             }
         }
 
-        for (int p = 0; p < 9; p++) {
-            this.addSlot(new Slot(inventory, p, 8 + p * 18, 142));
+        for (int q = 0; q < 9; q++) {
+            this.addSlot(new Slot(inventory, q, 8 + q * 18, 142));
         }
     }
 
@@ -72,10 +71,6 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
             && this.armorContainer.stillValid(player)
             && this.horse.isAlive()
             && player.canInteractWithEntity(this.horse, 4.0);
-    }
-
-    private boolean hasChest(AbstractHorse abstractHorse) {
-        return abstractHorse instanceof AbstractChestedHorse abstractChestedHorse && abstractChestedHorse.hasChest();
     }
 
     @Override
