@@ -57,15 +57,15 @@ public class PortalForcer {
         BlockPos blockPos3 = null;
         WorldBorder worldBorder = this.level.getWorldBorder();
         int i = Math.min(this.level.getMaxBuildHeight(), this.level.getMinBuildHeight() + this.level.getLogicalHeight()) - 1;
+        int j = 1;
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
         for (BlockPos.MutableBlockPos mutableBlockPos2 : BlockPos.spiralAround(blockPos, 16, Direction.EAST, Direction.SOUTH)) {
-            int j = Math.min(i, this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos2.getX(), mutableBlockPos2.getZ()));
-            int k = 1;
+            int k = Math.min(i, this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos2.getX(), mutableBlockPos2.getZ()));
             if (worldBorder.isWithinBounds(mutableBlockPos2) && worldBorder.isWithinBounds(mutableBlockPos2.move(direction, 1))) {
                 mutableBlockPos2.move(direction.getOpposite(), 1);
 
-                for (int l = j; l >= this.level.getMinBuildHeight(); l--) {
+                for (int l = k; l >= this.level.getMinBuildHeight(); l--) {
                     mutableBlockPos2.setY(l);
                     if (this.canPortalReplaceBlock(mutableBlockPos2)) {
                         int m = l;
@@ -111,11 +111,10 @@ public class PortalForcer {
                 return Optional.empty();
             }
 
-            blockPos2 = new BlockPos(blockPos.getX(), Mth.clamp(blockPos.getY(), o, p), blockPos.getZ()).immutable();
+            blockPos2 = new BlockPos(blockPos.getX() - direction.getStepX() * 1, Mth.clamp(blockPos.getY(), o, p), blockPos.getZ() - direction.getStepZ() * 1)
+                .immutable();
+            blockPos2 = worldBorder.clampToBounds(blockPos2);
             Direction direction2 = direction.getClockWise();
-            if (!worldBorder.isWithinBounds(blockPos2)) {
-                return Optional.empty();
-            }
 
             for (int q = -1; q < 2; q++) {
                 for (int r = 0; r < 2; r++) {
