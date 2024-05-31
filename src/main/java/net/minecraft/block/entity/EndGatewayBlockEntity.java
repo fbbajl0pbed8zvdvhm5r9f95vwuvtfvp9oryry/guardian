@@ -135,12 +135,12 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
             blockPos = blockPos.up(10);
             LOGGER.debug("Creating portal at {}", blockPos);
             createPortal(world, blockPos, EndGatewayFeatureConfig.createConfig(pos, false));
-            this.exitPortalPos = blockPos;
+            this.setExitPortalPos(blockPos, this.exactTeleport);
         }
 
         if (this.exitPortalPos != null) {
             BlockPos blockPos2 = this.exactTeleport ? this.exitPortalPos : findBestPortalExitPos(world, this.exitPortalPos);
-            return new Vec3d(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5);
+            return blockPos2.toBottomCenterPos();
         } else {
             return null;
         }
@@ -275,6 +275,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
     public void setExitPortalPos(BlockPos pos, boolean exactTeleport) {
         this.exactTeleport = exactTeleport;
         this.exitPortalPos = pos;
+        this.markDirty();
     }
 }
 

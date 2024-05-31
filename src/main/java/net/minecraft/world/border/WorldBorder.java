@@ -11,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 
@@ -29,34 +30,44 @@ public class WorldBorder {
     public static final WorldBorder.Properties DEFAULT_BORDER = new WorldBorder.Properties(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
 
     public boolean contains(BlockPos pos) {
-        return pos.getX() + 1 > this.getBoundWest()
-            && pos.getX() < this.getBoundEast()
-            && pos.getZ() + 1 > this.getBoundNorth()
-            && pos.getZ() < this.getBoundSouth();
+        return this.contains(pos.getX(), pos.getZ());
     }
 
-    public boolean contains(ChunkPos pos) {
-        return pos.getEndX() > this.getBoundWest()
-            && pos.getStartX() < this.getBoundEast()
-            && pos.getEndZ() > this.getBoundNorth()
-            && pos.getStartZ() < this.getBoundSouth();
+    public boolean contains(Vec3d pos) {
+        return this.contains(pos.x, pos.z);
     }
 
-    public boolean contains(double x, double z) {
-        return x > this.getBoundWest() && x < this.getBoundEast() && z > this.getBoundNorth() && z < this.getBoundSouth();
-    }
-
-    public boolean contains(double x, double z, double margin) {
-        return x > this.getBoundWest() - margin && x < this.getBoundEast() + margin && z > this.getBoundNorth() - margin && z < this.getBoundSouth() + margin;
+    public boolean contains(ChunkPos chunkPos) {
+        return this.contains(chunkPos.getStartX(), chunkPos.getStartZ()) && this.contains(chunkPos.getEndX(), chunkPos.getEndZ());
     }
 
     public boolean contains(Box box) {
-        return box.maxX > this.getBoundWest() && box.minX < this.getBoundEast() && box.maxZ > this.getBoundNorth() && box.minZ < this.getBoundSouth();
+        return this.contains(box.minX, box.minZ, box.maxX - 1.0E-5F, box.maxZ - 1.0E-5F);
+    }
+
+    private boolean contains(double minX, double minZ, double maxX, double maxZ) {
+        return this.contains(minX, minZ) && this.contains(maxX, maxZ);
+    }
+
+    public boolean contains(double x, double z) {
+        return this.contains(x, z, 0.0);
+    }
+
+    public boolean contains(double x, double z, double margin) {
+        return x >= this.getBoundWest() - margin && x < this.getBoundEast() + margin && z >= this.getBoundNorth() - margin && z < this.getBoundSouth() + margin;
+    }
+
+    public BlockPos clamp(BlockPos pos) {
+        return this.clamp(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public BlockPos clamp(Vec3d pos) {
+        return this.clamp(pos.getX(), pos.getY(), pos.getZ());
     }
 
     public BlockPos clamp(double x, double y, double z) {
         return BlockPos.ofFloored(
-            MathHelper.clamp(x, this.getBoundWest(), this.getBoundEast()), y, MathHelper.clamp(z, this.getBoundNorth(), this.getBoundSouth())
+            MathHelper.clamp(x, this.getBoundWest(), this.getBoundEast() - 1.0), y, MathHelper.clamp(z, this.getBoundNorth(), this.getBoundSouth() - 1.0)
         );
     }
 

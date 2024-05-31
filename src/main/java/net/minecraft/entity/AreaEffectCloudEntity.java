@@ -216,7 +216,9 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                     List<LivingEntity> list2 = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox());
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
-                            if (!this.affectedEntities.containsKey(livingEntity) && livingEntity.isAffectedBySplashPotions()) {
+                            if (!this.affectedEntities.containsKey(livingEntity)
+                                && livingEntity.isAffectedBySplashPotions()
+                                && !list.stream().noneMatch(livingEntity::canHaveStatusEffect)) {
                                 double o = livingEntity.getX() - this.getX();
                                 double p = livingEntity.getZ() - this.getZ();
                                 double q = o * o + p * p;

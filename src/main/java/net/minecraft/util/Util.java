@@ -374,40 +374,42 @@ public class Util {
     }
 
     public static <T> Predicate<T> allOf(List<? extends Predicate<T>> predicates) {
-        List<Predicate<T>> list = List.copyOf(predicates);
-
-        return switch (list.size()) {
+        return switch (predicates.size()) {
             case 0 -> object -> true;
-            case 1 -> (Predicate)list.get(0);
-            case 2 -> list.get(0).and(list.get(1));
-            default -> object -> {
-                for (Predicate<T> predicate : list) {
-                    if (!predicate.test((T)object)) {
-                        return false;
+            case 1 -> (Predicate)predicates.get(0);
+            case 2 -> predicates.get(0).and((Predicate<? super T>)predicates.get(1));
+            default -> {
+                Predicate<T>[] predicates2 = predicates.toArray(Predicate[]::new);
+                yield object -> {
+                    for (Predicate<T> predicate : predicates2) {
+                        if (!predicate.test((T)object)) {
+                            return false;
+                        }
                     }
-                }
 
-                return true;
-            };
+                    return true;
+                };
+            }
         };
     }
 
     public static <T> Predicate<T> anyOf(List<? extends Predicate<T>> predicates) {
-        List<Predicate<T>> list = List.copyOf(predicates);
-
-        return switch (list.size()) {
+        return switch (predicates.size()) {
             case 0 -> object -> false;
-            case 1 -> (Predicate)list.get(0);
-            case 2 -> list.get(0).or(list.get(1));
-            default -> object -> {
-                for (Predicate<T> predicate : list) {
-                    if (predicate.test((T)object)) {
-                        return true;
+            case 1 -> (Predicate)predicates.get(0);
+            case 2 -> predicates.get(0).or((Predicate<? super T>)predicates.get(1));
+            default -> {
+                Predicate<T>[] predicates2 = predicates.toArray(Predicate[]::new);
+                yield object -> {
+                    for (Predicate<T> predicate : predicates2) {
+                        if (predicate.test((T)object)) {
+                            return true;
+                        }
                     }
-                }
 
-                return false;
-            };
+                    return false;
+                };
+            }
         };
     }
 

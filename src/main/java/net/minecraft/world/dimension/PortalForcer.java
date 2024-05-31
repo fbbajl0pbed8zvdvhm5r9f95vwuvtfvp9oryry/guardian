@@ -60,15 +60,15 @@ public class PortalForcer {
         BlockPos blockPos2 = null;
         WorldBorder worldBorder = this.world.getWorldBorder();
         int i = Math.min(this.world.getTopY(), this.world.getBottomY() + this.world.getLogicalHeight()) - 1;
+        int j = 1;
         BlockPos.Mutable mutable = pos.mutableCopy();
 
         for (BlockPos.Mutable mutable2 : BlockPos.iterateInSquare(pos, 16, Direction.EAST, Direction.SOUTH)) {
-            int j = Math.min(i, this.world.getTopY(Heightmap.Type.MOTION_BLOCKING, mutable2.getX(), mutable2.getZ()));
-            int k = 1;
+            int k = Math.min(i, this.world.getTopY(Heightmap.Type.MOTION_BLOCKING, mutable2.getX(), mutable2.getZ()));
             if (worldBorder.contains(mutable2) && worldBorder.contains(mutable2.move(direction, 1))) {
                 mutable2.move(direction.getOpposite(), 1);
 
-                for (int l = j; l >= this.world.getBottomY(); l--) {
+                for (int l = k; l >= this.world.getBottomY(); l--) {
                     mutable2.setY(l);
                     if (this.isBlockStateValid(mutable2)) {
                         int m = l;
@@ -114,11 +114,10 @@ public class PortalForcer {
                 return Optional.empty();
             }
 
-            blockPos = new BlockPos(pos.getX(), MathHelper.clamp(pos.getY(), o, p), pos.getZ()).toImmutable();
+            blockPos = new BlockPos(pos.getX() - direction.getOffsetX() * 1, MathHelper.clamp(pos.getY(), o, p), pos.getZ() - direction.getOffsetZ() * 1)
+                .toImmutable();
+            blockPos = worldBorder.clamp(blockPos);
             Direction direction2 = direction.rotateYClockwise();
-            if (!worldBorder.contains(blockPos)) {
-                return Optional.empty();
-            }
 
             for (int q = -1; q < 2; q++) {
                 for (int r = 0; r < 2; r++) {
