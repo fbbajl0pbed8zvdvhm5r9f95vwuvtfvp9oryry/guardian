@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -68,11 +69,17 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
     public DimensionTransition getPortalDestination(ServerLevel serverLevel, Entity entity, BlockPos blockPos) {
         ResourceKey<Level> resourceKey = serverLevel.dimension() == Level.END ? Level.OVERWORLD : Level.END;
         ServerLevel serverLevel2 = serverLevel.getServer().getLevel(resourceKey);
+        if (serverLevel2 == null) {
+            return null;
+        }
+
         boolean bl = resourceKey == Level.END;
         BlockPos blockPos2 = bl ? ServerLevel.END_SPAWN_POINT : serverLevel2.getSharedSpawnPos();
         Vec3 vec3 = blockPos2.getBottomCenter();
+        float f = entity.getYRot();
         if (bl) {
             EndPlatformFeature.createEndPlatform(serverLevel2, BlockPos.containing(vec3).below(), true);
+            f = Direction.WEST.toYRot();
             if (entity instanceof ServerPlayer) {
                 vec3 = vec3.subtract(0.0, 1.0, 0.0);
             }
@@ -88,7 +95,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
             serverLevel2,
             vec3,
             entity.getDeltaMovement(),
-            entity.getYRot(),
+            f,
             entity.getXRot(),
             DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET)
         );

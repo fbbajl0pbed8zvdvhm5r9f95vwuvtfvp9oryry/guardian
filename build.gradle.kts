@@ -69,7 +69,6 @@ dependencies {
     implementation("org.jcraft:jorbis:0.0.17")
     implementation("org.joml:joml:1.10.5")
     implementation("org.lwjgl:lwjgl-freetype:3.3.3")
-    implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
     implementation("org.lwjgl:lwjgl-glfw:3.3.3")
     implementation("org.lwjgl:lwjgl-jemalloc:3.3.3")
     implementation("org.lwjgl:lwjgl-openal:3.3.3")
@@ -83,6 +82,7 @@ dependencies {
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-jemalloc:3.3.3:natives-macos")

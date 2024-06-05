@@ -124,6 +124,10 @@ public class NetherPortalBlock extends Block implements Portal {
     public DimensionTransition getPortalDestination(ServerLevel serverLevel, Entity entity, BlockPos blockPos) {
         ResourceKey<Level> resourceKey = serverLevel.dimension() == Level.NETHER ? Level.OVERWORLD : Level.NETHER;
         ServerLevel serverLevel2 = serverLevel.getServer().getLevel(resourceKey);
+        if (serverLevel2 == null) {
+            return null;
+        }
+
         boolean bl = serverLevel2.dimension() == Level.NETHER;
         WorldBorder worldBorder = serverLevel2.getWorldBorder();
         double d = DimensionType.getTeleportationScale(serverLevel.dimensionType(), serverLevel2.dimensionType());
