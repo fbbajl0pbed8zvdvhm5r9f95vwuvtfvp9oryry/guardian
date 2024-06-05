@@ -82,17 +82,24 @@ public class ChestBoatEntity extends BoatEntity implements RideableInventory, Ve
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (this.canAddPassenger(player) && !player.shouldCancelInteraction()) {
-            return super.interact(player, hand);
+        if (!player.shouldCancelInteraction()) {
+            ActionResult actionResult = super.interact(player, hand);
+            if (actionResult != ActionResult.PASS) {
+                return actionResult;
+            }
         }
 
-        ActionResult actionResult = this.open(player);
-        if (actionResult.isAccepted()) {
+        if (this.canAddPassenger(player) && !player.shouldCancelInteraction()) {
+            return ActionResult.PASS;
+        }
+
+        ActionResult actionResult2 = this.open(player);
+        if (actionResult2.isAccepted()) {
             this.emitGameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinBrain.onGuardedBlockInteracted(player, true);
         }
 
-        return actionResult;
+        return actionResult2;
     }
 
     @Override

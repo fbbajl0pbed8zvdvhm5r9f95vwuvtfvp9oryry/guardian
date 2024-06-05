@@ -122,6 +122,10 @@ public class NetherPortalBlock extends Block implements Portal {
     public TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
         RegistryKey<World> registryKey = world.getRegistryKey() == World.NETHER ? World.OVERWORLD : World.NETHER;
         ServerWorld serverWorld = world.getServer().getWorld(registryKey);
+        if (serverWorld == null) {
+            return null;
+        }
+
         boolean bl = serverWorld.getRegistryKey() == World.NETHER;
         WorldBorder worldBorder = serverWorld.getWorldBorder();
         double d = DimensionType.getCoordinateScaleFactor(world.getDimension(), serverWorld.getDimension());
