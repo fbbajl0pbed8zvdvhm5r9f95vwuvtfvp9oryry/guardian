@@ -1,6 +1,7 @@
 package net.minecraft.world.item;
 
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
@@ -38,22 +39,15 @@ public class LeadItem extends Item {
 
     public static InteractionResult bindPlayerMobs(Player player, Level level, BlockPos blockPos) {
         LeashFenceKnotEntity leashFenceKnotEntity = null;
-        double d = 7.0;
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        AABB aABB = new AABB(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0);
-        List<Entity> list = level.getEntitiesOfClass(
-            Entity.class, aABB, entityx -> entityx instanceof Leashable leashable && leashable.getLeashHolder() == player
-        );
+        List<Leashable> list = leashableInArea(level, blockPos, leashablex -> leashablex.getLeashHolder() == player);
 
-        for (Entity entity : list) {
+        for (Leashable leashable : list) {
             if (leashFenceKnotEntity == null) {
                 leashFenceKnotEntity = LeashFenceKnotEntity.getOrCreateKnot(level, blockPos);
                 leashFenceKnotEntity.playPlacementSound();
             }
 
-            ((Leashable)entity).setLeashedTo(leashFenceKnotEntity, true);
+            leashable.setLeashedTo(leashFenceKnotEntity, true);
         }
 
         if (!list.isEmpty()) {
@@ -62,6 +56,18 @@ public class LeadItem extends Item {
         } else {
             return InteractionResult.PASS;
         }
+    }
+
+    public static List<Leashable> leashableInArea(Level level, BlockPos blockPos, Predicate<Leashable> predicate) {
+        double d = 7.0;
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        AABB aABB = new AABB(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0);
+        return level.getEntitiesOfClass(Entity.class, aABB, entity -> entity instanceof Leashable leashable && predicate.test(leashable))
+            .stream()
+            .map(Leashable.class::cast)
+            .toList();
     }
 }
 

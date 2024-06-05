@@ -82,17 +82,24 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
 
     @Override
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        if (this.canAddPassenger(player) && !player.isSecondaryUseActive()) {
-            return super.interact(player, interactionHand);
+        if (!player.isSecondaryUseActive()) {
+            InteractionResult interactionResult = super.interact(player, interactionHand);
+            if (interactionResult != InteractionResult.PASS) {
+                return interactionResult;
+            }
         }
 
-        InteractionResult interactionResult = this.interactWithContainerVehicle(player);
-        if (interactionResult.consumesAction()) {
+        if (this.canAddPassenger(player) && !player.isSecondaryUseActive()) {
+            return InteractionResult.PASS;
+        }
+
+        InteractionResult interactionResult2 = this.interactWithContainerVehicle(player);
+        if (interactionResult2.consumesAction()) {
             this.gameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinAi.angerNearbyPiglins(player, true);
         }
 
-        return interactionResult;
+        return interactionResult2;
     }
 
     @Override
