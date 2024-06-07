@@ -80,6 +80,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                             )
                         );
                         entity.resetFallDistance();
+                        serverPlayer.resetCurrentImpulseContext();
                         entity.hurt(this.damageSources().fall(), 5.0F);
                         this.playSound(serverLevel, this.position());
                     }
