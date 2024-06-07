@@ -198,7 +198,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.textRenderer.getWidth(string2.substring(0, v)) - this.textRenderer.getWidth(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    context.fill(RenderLayer.getGuiTextHighlight(), y, m, z, m + this.blockEntity.getTextLineHeight(), -16776961);
+                    context.fill(RenderLayer.getGuiTextHighlight(), y, m, z, m + this.blockEntity.getTextLineHeight(), Colors.BLUE);
                 }
             }
         }
