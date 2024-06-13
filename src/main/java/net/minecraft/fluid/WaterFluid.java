@@ -81,7 +81,7 @@ public abstract class WaterFluid extends FlowableFluid {
     }
 
     @Override
-    public int getFlowSpeed(WorldView world) {
+    public int getMaxFlowDistance(WorldView world) {
         return 4;
     }
 

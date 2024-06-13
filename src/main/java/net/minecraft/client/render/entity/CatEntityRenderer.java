@@ -38,7 +38,7 @@ public class CatEntityRenderer extends MobEntityRenderer<CatEntity, CatEntityMod
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerpAngleDegrees(j, 0.0F, 90.0F)));
             BlockPos blockPos = catEntity.getBlockPos();
 
-            for (PlayerEntity playerEntity : catEntity.method_48926().getNonSpectatingEntities(PlayerEntity.class, new Box(blockPos).expand(2.0, 2.0, 2.0))) {
+            for (PlayerEntity playerEntity : catEntity.getWorld().getNonSpectatingEntities(PlayerEntity.class, new Box(blockPos).expand(2.0, 2.0, 2.0))) {
                 if (playerEntity.isSleeping()) {
                     matrixStack.translate(0.15F * j, 0.0F, 0.0F);
                     break;

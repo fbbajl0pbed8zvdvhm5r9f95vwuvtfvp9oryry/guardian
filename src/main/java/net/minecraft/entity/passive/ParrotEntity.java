@@ -177,13 +177,13 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
     public void tickMovement() {
         if (this.songSource == null
             || !this.songSource.isWithinDistance(this.getPos(), 3.46)
-            || !this.method_48926().getBlockState(this.songSource).isOf(Blocks.JUKEBOX)) {
+            || !this.getWorld().getBlockState(this.songSource).isOf(Blocks.JUKEBOX)) {
             this.songPlaying = false;
             this.songSource = null;
         }
 
-        if (this.method_48926().random.nextInt(400) == 0) {
-            imitateNearbyMob(this.method_48926(), this);
+        if (this.getWorld().random.nextInt(400) == 0) {
+            imitateNearbyMob(this.getWorld(), this);
         }
 
         super.tickMovement();
@@ -242,7 +242,7 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
         if (!this.isTamed() && itemStack.isIn(ItemTags.PARROT_FOOD)) {
             itemStack.decrementUnlessCreative(1, player);
             if (!this.isSilent()) {
-                this.method_48926()
+                this.getWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -255,23 +255,23 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
                     );
             }
 
-            if (!this.method_48926().isClient) {
+            if (!this.getWorld().isClient) {
                 if (this.random.nextInt(10) == 0) {
                     this.setOwner(player);
-                    this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+                    this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
                 } else {
-                    this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
+                    this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
                 }
             }
 
-            return ActionResult.success(this.method_48926().isClient);
+            return ActionResult.success(this.getWorld().isClient);
         } else if (!itemStack.isIn(ItemTags.PARROT_POISONOUS_FOOD)) {
             if (!this.isInAir() && this.isTamed() && this.isOwner(player)) {
-                if (!this.method_48926().isClient) {
+                if (!this.getWorld().isClient) {
                     this.setSitting(!this.isSitting());
                 }
 
-                return ActionResult.success(this.method_48926().isClient);
+                return ActionResult.success(this.getWorld().isClient);
             } else {
                 return super.interactMob(player, hand);
             }
@@ -282,7 +282,7 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
                 this.damage(this.getDamageSources().playerAttack(player), Float.MAX_VALUE);
             }
 
-            return ActionResult.success(this.method_48926().isClient);
+            return ActionResult.success(this.getWorld().isClient);
         }
     }
 
@@ -313,7 +313,7 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
     @Nullable
     @Override
     public SoundEvent getAmbientSound() {
-        return getRandomSound(this.method_48926(), this.method_48926().random);
+        return getRandomSound(this.getWorld(), this.getWorld().random);
     }
 
     public static SoundEvent getRandomSound(World world, Random random) {
@@ -387,7 +387,7 @@ public class ParrotEntity extends TameableShoulderEntity implements VariantHolde
             return false;
         }
 
-        if (!this.method_48926().isClient) {
+        if (!this.getWorld().isClient) {
             this.setSitting(false);
         }
 

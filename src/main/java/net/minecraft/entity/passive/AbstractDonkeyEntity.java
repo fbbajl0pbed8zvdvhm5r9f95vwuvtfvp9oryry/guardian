@@ -68,7 +68,7 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
     protected void dropInventory() {
         super.dropInventory();
         if (this.hasChest()) {
-            if (!this.method_48926().isClient) {
+            if (!this.getWorld().isClient) {
                 this.dropItem(Blocks.CHEST);
             }
 
@@ -159,12 +159,12 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
 
                 if (!this.isTame()) {
                     this.playAngrySound();
-                    return ActionResult.success(this.method_48926().isClient);
+                    return ActionResult.success(this.getWorld().isClient);
                 }
 
                 if (!this.hasChest() && itemStack.isOf(Items.CHEST)) {
                     this.addChest(player, itemStack);
-                    return ActionResult.success(this.method_48926().isClient);
+                    return ActionResult.success(this.getWorld().isClient);
                 }
             }
 

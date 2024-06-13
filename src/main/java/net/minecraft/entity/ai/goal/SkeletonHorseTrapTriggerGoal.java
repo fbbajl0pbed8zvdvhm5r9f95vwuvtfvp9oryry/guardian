@@ -26,12 +26,12 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.skeletonHorse.method_48926().isPlayerInRange(this.skeletonHorse.getX(), this.skeletonHorse.getY(), this.skeletonHorse.getZ(), 10.0);
+        return this.skeletonHorse.getWorld().isPlayerInRange(this.skeletonHorse.getX(), this.skeletonHorse.getY(), this.skeletonHorse.getZ(), 10.0);
     }
 
     @Override
     public void tick() {
-        ServerWorld serverWorld = (ServerWorld)this.skeletonHorse.method_48926();
+        ServerWorld serverWorld = (ServerWorld)this.skeletonHorse.getWorld();
         LocalDifficulty localDifficulty = serverWorld.getLocalDifficulty(this.skeletonHorse.getBlockPos());
         this.skeletonHorse.setTrapped(false);
         this.skeletonHorse.setTame(true);
@@ -65,9 +65,9 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
 
     @Nullable
     private AbstractHorseEntity getHorse(LocalDifficulty localDifficulty) {
-        SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this.skeletonHorse.method_48926());
+        SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this.skeletonHorse.getWorld());
         if (skeletonHorseEntity != null) {
-            skeletonHorseEntity.initialize((ServerWorld)this.skeletonHorse.method_48926(), localDifficulty, SpawnReason.TRIGGERED, null);
+            skeletonHorseEntity.initialize((ServerWorld)this.skeletonHorse.getWorld(), localDifficulty, SpawnReason.TRIGGERED, null);
             skeletonHorseEntity.setPosition(this.skeletonHorse.getX(), this.skeletonHorse.getY(), this.skeletonHorse.getZ());
             skeletonHorseEntity.timeUntilRegen = 60;
             skeletonHorseEntity.setPersistent();
@@ -80,9 +80,9 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
 
     @Nullable
     private SkeletonEntity getSkeleton(LocalDifficulty localDifficulty, AbstractHorseEntity vehicle) {
-        SkeletonEntity skeletonEntity = EntityType.SKELETON.create(vehicle.method_48926());
+        SkeletonEntity skeletonEntity = EntityType.SKELETON.create(vehicle.getWorld());
         if (skeletonEntity != null) {
-            skeletonEntity.initialize((ServerWorld)vehicle.method_48926(), localDifficulty, SpawnReason.TRIGGERED, null);
+            skeletonEntity.initialize((ServerWorld)vehicle.getWorld(), localDifficulty, SpawnReason.TRIGGERED, null);
             skeletonEntity.setPosition(vehicle.getX(), vehicle.getY(), vehicle.getZ());
             skeletonEntity.timeUntilRegen = 60;
             skeletonEntity.setPersistent();

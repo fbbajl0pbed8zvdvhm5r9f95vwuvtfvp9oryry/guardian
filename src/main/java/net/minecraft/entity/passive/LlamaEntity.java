@@ -175,9 +175,9 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
         }
 
         if (this.isBaby() && i > 0) {
-            this.method_48926()
+            this.getWorld()
                 .addParticle(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.method_48926().isClient) {
+            if (!this.getWorld().isClient) {
                 this.growUp(i);
             }
 
@@ -186,7 +186,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
 
         if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper()) {
             bl = true;
-            if (!this.method_48926().isClient) {
+            if (!this.getWorld().isClient) {
                 this.addTemper(j);
             }
         }
@@ -194,7 +194,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
         if (bl && !this.isSilent()) {
             SoundEvent soundEvent = this.getEatSound();
             if (soundEvent != null) {
-                this.method_48926()
+                this.getWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -335,18 +335,18 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
 
     @Nullable
     protected LlamaEntity createChild() {
-        return EntityType.LLAMA.create(this.method_48926());
+        return EntityType.LLAMA.create(this.getWorld());
     }
 
     private void spitAt(LivingEntity target) {
-        LlamaSpitEntity llamaSpitEntity = new LlamaSpitEntity(this.method_48926(), this);
+        LlamaSpitEntity llamaSpitEntity = new LlamaSpitEntity(this.getWorld(), this);
         double d = target.getX() - this.getX();
         double e = target.getBodyY(0.3333333333333333) - llamaSpitEntity.getY();
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f) * 0.2F;
         llamaSpitEntity.setVelocity(d, e + g, f, 1.5F, 10.0F);
         if (!this.isSilent()) {
-            this.method_48926()
+            this.getWorld()
                 .playSound(
                     null,
                     this.getX(),
@@ -359,7 +359,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
                 );
         }
 
-        this.method_48926().spawnEntity(llamaSpitEntity);
+        this.getWorld().spawnEntity(llamaSpitEntity);
         this.spit = true;
     }
 

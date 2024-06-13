@@ -109,7 +109,7 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
         }
 
         this.movementCooldownTicks = 10;
-        this.method_48926().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
+        this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
         this.playSound(SoundEvents.ENTITY_HOGLIN_ATTACK);
         HoglinBrain.onAttacking(this, (LivingEntity)target);
         return Hoglin.tryAttack(this, (LivingEntity)target);
@@ -125,7 +125,7 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     @Override
     public boolean damage(DamageSource source, float amount) {
         boolean bl = super.damage(source, amount);
-        if (this.method_48926().isClient) {
+        if (this.getWorld().isClient) {
             return false;
         }
 
@@ -153,15 +153,15 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
 
     @Override
     protected void mobTick() {
-        this.method_48926().getProfiler().push("hoglinBrain");
-        this.getBrain().tick((ServerWorld)this.method_48926(), this);
-        this.method_48926().getProfiler().pop();
+        this.getWorld().getProfiler().push("hoglinBrain");
+        this.getBrain().tick((ServerWorld)this.getWorld(), this);
+        this.getWorld().getProfiler().pop();
         HoglinBrain.refreshActivities(this);
         if (this.canConvert()) {
             this.timeInOverworld++;
             if (this.timeInOverworld > 300) {
                 this.playSound(SoundEvents.ENTITY_HOGLIN_CONVERTED_TO_ZOMBIFIED);
-                this.zombify((ServerWorld)this.method_48926());
+                this.zombify((ServerWorld)this.getWorld());
             }
         } else {
             this.timeInOverworld = 0;
@@ -303,7 +303,7 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     }
 
     public boolean canConvert() {
-        return !this.method_48926().getDimension().piglinSafe() && !this.isImmuneToZombification() && !this.isAiDisabled();
+        return !this.getWorld().getDimension().piglinSafe() && !this.isImmuneToZombification() && !this.isAiDisabled();
     }
 
     private void setCannotBeHunted(boolean cannotBeHunted) {
@@ -337,7 +337,7 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.method_48926().isClient ? null : HoglinBrain.getSoundEvent(this).orElse(null);
+        return this.getWorld().isClient ? null : HoglinBrain.getSoundEvent(this).orElse(null);
     }
 
     @Override

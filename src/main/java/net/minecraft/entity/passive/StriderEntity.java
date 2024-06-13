@@ -105,7 +105,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (BOOST_TIME.equals(data) && this.method_48926().isClient) {
+        if (BOOST_TIME.equals(data) && this.getWorld().isClient) {
             this.saddledComponent.boost();
         }
 
@@ -146,7 +146,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     public void saddle(ItemStack stack, @Nullable SoundCategory soundCategory) {
         this.saddledComponent.setSaddled(true);
         if (soundCategory != null) {
-            this.method_48926().playSoundFromEntity(null, this, SoundEvents.ENTITY_STRIDER_SADDLE, soundCategory, 0.5F, 1.0F);
+            this.getWorld().playSoundFromEntity(null, this, SoundEvents.ENTITY_STRIDER_SADDLE, soundCategory, 0.5F, 1.0F);
         }
     }
 
@@ -230,14 +230,14 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         }
 
         for (BlockPos blockPos : set) {
-            if (!this.method_48926().getFluidState(blockPos).isIn(FluidTags.LAVA)) {
-                double g = this.method_48926().getDismountHeight(blockPos);
+            if (!this.getWorld().getFluidState(blockPos).isIn(FluidTags.LAVA)) {
+                double g = this.getWorld().getDismountHeight(blockPos);
                 if (Dismounting.canDismountInBlock(g)) {
                     Vec3d vec3d2 = Vec3d.ofCenter(blockPos, g);
 
                     for (EntityPose entityPose : passenger.getPoses()) {
                         Box box = passenger.getBoundingBox(entityPose);
-                        if (Dismounting.canPlaceEntityAt(this.method_48926(), passenger, box.offset(vec3d2))) {
+                        if (Dismounting.canPlaceEntityAt(this.getWorld(), passenger, box.offset(vec3d2))) {
                             passenger.setPose(entityPose);
                             return vec3d2;
                         }
@@ -305,7 +305,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         }
 
         if (!this.isAiDisabled()) {
-            BlockState blockState = this.method_48926().getBlockState(this.getBlockPos());
+            BlockState blockState = this.getWorld().getBlockState(this.getBlockPos());
             BlockState blockState2 = this.getLandingBlockState();
             boolean bl = blockState.isIn(BlockTags.STRIDER_WARM_BLOCKS)
                 || blockState2.isIn(BlockTags.STRIDER_WARM_BLOCKS)
@@ -332,7 +332,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         if (this.isInLava()) {
             ShapeContext shapeContext = ShapeContext.of(this);
             if (shapeContext.isAbove(FluidBlock.COLLISION_SHAPE, this.getBlockPos(), true)
-                && !this.method_48926().getFluidState(this.getBlockPos().up()).isIn(FluidTags.LAVA)) {
+                && !this.getWorld().getFluidState(this.getBlockPos().up()).isIn(FluidTags.LAVA)) {
                 this.setOnGround(true);
             } else {
                 this.setVelocity(this.getVelocity().multiply(0.5).add(0.0, 0.05, 0.0));
@@ -410,11 +410,11 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         boolean bl = this.isBreedingItem(player.getStackInHand(hand));
         if (!bl && this.isSaddled() && !this.hasPassengers() && !player.shouldCancelInteraction()) {
-            if (!this.method_48926().isClient) {
+            if (!this.getWorld().isClient) {
                 player.startRiding(this);
             }
 
-            return ActionResult.success(this.method_48926().isClient);
+            return ActionResult.success(this.getWorld().isClient);
         } else {
             ActionResult actionResult = super.interactMob(player, hand);
             if (!actionResult.isAccepted()) {
@@ -423,7 +423,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
             }
 
             if (bl && !this.isSilent()) {
-                this.method_48926()
+                this.getWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -495,7 +495,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
 
         @Override
         public boolean shouldContinue() {
-            return !this.strider.isInLava() && this.isTargetPos(this.strider.method_48926(), this.targetPos);
+            return !this.strider.isInLava() && this.isTargetPos(this.strider.getWorld(), this.targetPos);
         }
 
         @Override

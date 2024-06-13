@@ -134,7 +134,7 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
     }
 
     public Optional<Entity> getFrogTarget() {
-        return this.dataTracker.get(TARGET).stream().mapToObj(this.method_48926()::getEntityById).filter(Objects::nonNull).findFirst();
+        return this.dataTracker.get(TARGET).stream().mapToObj(this.getWorld()::getEntityById).filter(Objects::nonNull).findFirst();
     }
 
     public void setFrogTarget(Entity entity) {
@@ -176,18 +176,18 @@ public class FrogEntity extends AnimalEntity implements VariantHolder<RegistryEn
 
     @Override
     protected void mobTick() {
-        this.method_48926().getProfiler().push("frogBrain");
-        this.getBrain().tick((ServerWorld)this.method_48926(), this);
-        this.method_48926().getProfiler().pop();
-        this.method_48926().getProfiler().push("frogActivityUpdate");
+        this.getWorld().getProfiler().push("frogBrain");
+        this.getBrain().tick((ServerWorld)this.getWorld(), this);
+        this.getWorld().getProfiler().pop();
+        this.getWorld().getProfiler().push("frogActivityUpdate");
         FrogBrain.updateActivities(this);
-        this.method_48926().getProfiler().pop();
+        this.getWorld().getProfiler().pop();
         super.mobTick();
     }
 
     @Override
     public void tick() {
-        if (this.method_48926().isClient()) {
+        if (this.getWorld().isClient()) {
             this.idlingInWaterAnimationState.setRunning(this.isInsideWaterOrBubbleColumn() && !this.limbAnimator.isLimbMoving(), this.age);
         }
 

@@ -128,12 +128,12 @@ public class ArmadilloEntity extends AnimalEntity {
 
     @Override
     protected void mobTick() {
-        this.method_48926().getProfiler().push("armadilloBrain");
-        ((Brain<ArmadilloEntity>)this.brain).tick((ServerWorld)this.method_48926(), this);
-        this.method_48926().getProfiler().pop();
-        this.method_48926().getProfiler().push("armadilloActivityUpdate");
+        this.getWorld().getProfiler().push("armadilloBrain");
+        ((Brain<ArmadilloEntity>)this.brain).tick((ServerWorld)this.getWorld(), this);
+        this.getWorld().getProfiler().pop();
+        this.getWorld().getProfiler().push("armadilloActivityUpdate");
         ArmadilloBrain.updateActivities(this);
-        this.method_48926().getProfiler().pop();
+        this.getWorld().getProfiler().pop();
         if (this.isAlive() && !this.isBaby() && --this.nextScuteShedCooldown <= 0) {
             this.playSound(SoundEvents.ENTITY_ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.dropItem(Items.ARMADILLO_SCUTE);
@@ -151,7 +151,7 @@ public class ArmadilloEntity extends AnimalEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.method_48926().isClient()) {
+        if (this.getWorld().isClient()) {
             this.updateAnimationStates();
         }
 
@@ -203,9 +203,9 @@ public class ArmadilloEntity extends AnimalEntity {
 
     @Override
     public void handleStatus(byte status) {
-        if (status == EntityStatuses.PEEKING && this.method_48926().isClient) {
+        if (status == EntityStatuses.PEEKING && this.getWorld().isClient) {
             this.peeking = true;
-            this.method_48926().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMADILLO_PEEK, this.getSoundCategory(), 1.0F, 1.0F, false);
+            this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMADILLO_PEEK, this.getSoundCategory(), 1.0F, 1.0F, false);
         } else {
             super.handleStatus(status);
         }
@@ -297,7 +297,7 @@ public class ArmadilloEntity extends AnimalEntity {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isOf(Items.BRUSH) && this.brushScute()) {
             itemStack.damage(16, player, getSlotForHand(hand));
-            return ActionResult.success(this.method_48926().isClient);
+            return ActionResult.success(this.getWorld().isClient);
         } else {
             return this.isNotIdle() ? ActionResult.FAIL : super.interactMob(player, hand);
         }

@@ -1535,8 +1535,8 @@ public class GameOptions {
                     }
                 }
             );
-            if (this.client.getWindow().getVideoMode().isPresent()) {
-                printWriter.println("fullscreenResolution:" + this.client.getWindow().getVideoMode().get().asString());
+            if (this.client.getWindow().getFullscreenVideoMode().isPresent()) {
+                printWriter.println("fullscreenResolution:" + this.client.getWindow().getFullscreenVideoMode().get().asString());
             }
         } catch (Exception exception) {
             LOGGER.error("Failed to save options", exception);

@@ -182,12 +182,12 @@ public class GoatEntity extends AnimalEntity {
 
     @Override
     protected void mobTick() {
-        this.method_48926().getProfiler().push("goatBrain");
-        this.getBrain().tick((ServerWorld)this.method_48926(), this);
-        this.method_48926().getProfiler().pop();
-        this.method_48926().getProfiler().push("goatActivityUpdate");
+        this.getWorld().getProfiler().push("goatBrain");
+        this.getBrain().tick((ServerWorld)this.getWorld(), this);
+        this.getWorld().getProfiler().pop();
+        this.getWorld().getProfiler().push("goatActivityUpdate");
         GoatBrain.updateActivities(this);
-        this.method_48926().getProfiler().pop();
+        this.getWorld().getProfiler().pop();
         super.mobTick();
     }
 
@@ -221,14 +221,14 @@ public class GoatEntity extends AnimalEntity {
             player.playSound(this.getMilkingSound(), 1.0F, 1.0F);
             ItemStack itemStack2 = ItemUsage.exchangeStack(itemStack, player, Items.MILK_BUCKET.getDefaultStack());
             player.setStackInHand(hand, itemStack2);
-            return ActionResult.success(this.method_48926().isClient);
+            return ActionResult.success(this.getWorld().isClient);
         }
 
         ActionResult actionResult = super.interactMob(player, hand);
         if (actionResult.isAccepted() && this.isBreedingItem(itemStack)) {
-            this.method_48926()
+            this.getWorld()
                 .playSoundFromEntity(
-                    null, this, this.getEatSound(itemStack), SoundCategory.NEUTRAL, 1.0F, MathHelper.nextBetween(this.method_48926().random, 0.8F, 1.2F)
+                    null, this, this.getEatSound(itemStack), SoundCategory.NEUTRAL, 1.0F, MathHelper.nextBetween(this.getWorld().random, 0.8F, 1.2F)
                 );
         }
 
@@ -337,8 +337,8 @@ public class GoatEntity extends AnimalEntity {
         double d = MathHelper.nextBetween(this.random, -0.2F, 0.2F);
         double e = MathHelper.nextBetween(this.random, 0.3F, 0.7F);
         double f = MathHelper.nextBetween(this.random, -0.2F, 0.2F);
-        ItemEntity itemEntity = new ItemEntity(this.method_48926(), vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack, d, e, f);
-        this.method_48926().spawnEntity(itemEntity);
+        ItemEntity itemEntity = new ItemEntity(this.getWorld(), vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack, d, e, f);
+        this.getWorld().spawnEntity(itemEntity);
         return true;
     }
 

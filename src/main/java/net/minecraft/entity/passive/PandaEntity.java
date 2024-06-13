@@ -339,7 +339,7 @@ public class PandaEntity extends AnimalEntity {
     public void tick() {
         super.tick();
         if (this.isWorried()) {
-            if (this.method_48926().isThundering() && !this.isTouchingWater()) {
+            if (this.getWorld().isThundering() && !this.isTouchingWater()) {
                 this.setSitting(true);
                 this.setEating(false);
             } else if (!this.isEating()) {
@@ -392,7 +392,7 @@ public class PandaEntity extends AnimalEntity {
     }
 
     public boolean isScaredByThunderstorm() {
-        return this.isWorried() && this.method_48926().isThundering();
+        return this.isWorried() && this.getWorld().isThundering();
     }
 
     private void updateEatingAnimation() {
@@ -408,9 +408,9 @@ public class PandaEntity extends AnimalEntity {
 
         if (this.isEating()) {
             this.playEatingAnimation();
-            if (!this.method_48926().isClient && this.getEatingTicks() > 80 && this.random.nextInt(20) == 1) {
+            if (!this.getWorld().isClient && this.getEatingTicks() > 80 && this.random.nextInt(20) == 1) {
                 if (this.getEatingTicks() > 100 && this.canEat(this.getEquippedStack(EquipmentSlot.MAINHAND))) {
-                    if (!this.method_48926().isClient) {
+                    if (!this.getWorld().isClient) {
                         this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                         this.emitGameEvent(GameEvent.EAT);
                     }
@@ -440,7 +440,7 @@ public class PandaEntity extends AnimalEntity {
                 Vec3d vec3d2 = new Vec3d((this.random.nextFloat() - 0.5) * 0.8, d, 1.0 + (this.random.nextFloat() - 0.5) * 0.4);
                 vec3d2 = vec3d2.rotateY(-this.bodyYaw * (float) (Math.PI / 180.0));
                 vec3d2 = vec3d2.add(this.getX(), this.getEyeY() + 1.0, this.getZ());
-                this.method_48926()
+                this.getWorld()
                     .addParticle(
                         new ItemStackParticleEffect(ParticleTypes.ITEM, this.getEquippedStack(EquipmentSlot.MAINHAND)),
                         vec3d2.x,
@@ -498,7 +498,7 @@ public class PandaEntity extends AnimalEntity {
         if (this.playingTicks > 32) {
             this.setPlaying(false);
         } else {
-            if (!this.method_48926().isClient) {
+            if (!this.getWorld().isClient) {
                 Vec3d vec3d = this.getVelocity();
                 if (this.playingTicks == 1) {
                     float f = this.getYaw() * (float) (Math.PI / 180.0);
@@ -516,7 +516,7 @@ public class PandaEntity extends AnimalEntity {
 
     private void sneeze() {
         Vec3d vec3d = this.getVelocity();
-        World world = this.method_48926();
+        World world = this.getWorld();
         world.addParticle(
             ParticleTypes.SNEEZE,
             this.getX() - (this.getWidth() + 1.0F) * 0.5 * MathHelper.sin(this.bodyYaw * (float) (Math.PI / 180.0)),
@@ -562,7 +562,7 @@ public class PandaEntity extends AnimalEntity {
 
     @Override
     public boolean damage(DamageSource source, float amount) {
-        if (!this.method_48926().isClient) {
+        if (!this.getWorld().isClient) {
             this.setSitting(false);
         }
 
@@ -640,7 +640,7 @@ public class PandaEntity extends AnimalEntity {
 
         if (this.isLyingOnBack()) {
             this.setLyingOnBack(false);
-            return ActionResult.success(this.method_48926().isClient);
+            return ActionResult.success(this.getWorld().isClient);
         }
 
         if (this.isBreedingItem(itemStack)) {
@@ -651,11 +651,11 @@ public class PandaEntity extends AnimalEntity {
             if (this.isBaby()) {
                 this.eat(player, hand, itemStack);
                 this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
-            } else if (!this.method_48926().isClient && this.getBreedingAge() == 0 && this.canEat()) {
+            } else if (!this.getWorld().isClient && this.getBreedingAge() == 0 && this.canEat()) {
                 this.eat(player, hand, itemStack);
                 this.lovePlayer(player);
             } else {
-                if (this.method_48926().isClient || this.isSitting() || this.isTouchingWater()) {
+                if (this.getWorld().isClient || this.isSitting() || this.isTouchingWater()) {
                     return ActionResult.PASS;
                 }
 
@@ -1033,7 +1033,7 @@ public class PandaEntity extends AnimalEntity {
                 && !PandaEntity.this.isTouchingWater()
                 && PandaEntity.this.isIdle()
                 && PandaEntity.this.getAskForBambooTicks() <= 0) {
-                List<ItemEntity> list = PandaEntity.this.method_48926()
+                List<ItemEntity> list = PandaEntity.this.getWorld()
                     .getEntitiesByClass(ItemEntity.class, PandaEntity.this.getBoundingBox().expand(6.0, 6.0, 6.0), PandaEntity.IS_FOOD);
                 return !list.isEmpty() || !PandaEntity.this.getEquippedStack(EquipmentSlot.MAINHAND).isEmpty();
             } else {
@@ -1057,7 +1057,7 @@ public class PandaEntity extends AnimalEntity {
 
         @Override
         public void start() {
-            List<ItemEntity> list = PandaEntity.this.method_48926()
+            List<ItemEntity> list = PandaEntity.this.getWorld()
                 .getEntitiesByClass(ItemEntity.class, PandaEntity.this.getBoundingBox().expand(8.0, 8.0, 8.0), PandaEntity.IS_FOOD);
             if (!list.isEmpty() && PandaEntity.this.getEquippedStack(EquipmentSlot.MAINHAND).isEmpty()) {
                 PandaEntity.this.getNavigation().startMovingTo(list.get(0), 1.2F);
@@ -1101,7 +1101,7 @@ public class PandaEntity extends AnimalEntity {
                     float h = MathHelper.cos(f);
                     int i = Math.abs(g) > 0.5 ? MathHelper.sign(g) : 0;
                     int j = Math.abs(h) > 0.5 ? MathHelper.sign(h) : 0;
-                    if (this.panda.method_48926().getBlockState(this.panda.getBlockPos().add(i, -1, j)).isAir()) {
+                    if (this.panda.getWorld().getBlockState(this.panda.getBlockPos().add(i, -1, j)).isAir()) {
                         return true;
                     } else {
                         return this.panda.isPlayful() && this.panda.random.nextInt(toGoalTicks(60)) == 1

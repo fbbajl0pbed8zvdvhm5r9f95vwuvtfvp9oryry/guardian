@@ -148,7 +148,7 @@ public class HorseEntity extends AbstractHorseEntity implements VariantHolder<Ho
 
                 if (!this.isTame()) {
                     this.playAngrySound();
-                    return ActionResult.success(this.method_48926().isClient);
+                    return ActionResult.success(this.getWorld().isClient);
                 }
             }
 

@@ -33,7 +33,7 @@ public class TraderLlamaEntity extends LlamaEntity {
     @Nullable
     @Override
     protected LlamaEntity createChild() {
-        return EntityType.TRADER_LLAMA.create(this.method_48926());
+        return EntityType.TRADER_LLAMA.create(this.getWorld());
     }
 
     @Override
@@ -72,7 +72,7 @@ public class TraderLlamaEntity extends LlamaEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.method_48926().isClient) {
+        if (!this.getWorld().isClient) {
             this.tryDespawn();
         }
     }

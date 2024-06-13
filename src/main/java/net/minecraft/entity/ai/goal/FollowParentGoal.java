@@ -26,7 +26,7 @@ public class FollowParentGoal extends Goal {
         }
 
         List<? extends AnimalEntity> list = this.animal
-            .method_48926()
+            .getWorld()
             .getNonSpectatingEntities((Class<? extends AnimalEntity>)this.animal.getClass(), this.animal.getBoundingBox().expand(8.0, 4.0, 8.0));
         AnimalEntity animalEntity = null;
         double d = Double.MAX_VALUE;

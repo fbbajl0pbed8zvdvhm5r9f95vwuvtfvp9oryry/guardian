@@ -196,7 +196,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
             this.setCollarColor(DyeColor.byId(nbt.getInt("CollarColor")));
         }
 
-        this.readAngerFromNbt(this.method_48926(), nbt);
+        this.readAngerFromNbt(this.getWorld(), nbt);
     }
 
     @Nullable
@@ -244,15 +244,15 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.method_48926().isClient && this.furWet && !this.canShakeWaterOff && !this.isNavigating() && this.isOnGround()) {
+        if (!this.getWorld().isClient && this.furWet && !this.canShakeWaterOff && !this.isNavigating() && this.isOnGround()) {
             this.canShakeWaterOff = true;
             this.shakeProgress = 0.0F;
             this.lastShakeProgress = 0.0F;
-            this.method_48926().sendEntityStatus(this, EntityStatuses.SHAKE_OFF_WATER);
+            this.getWorld().sendEntityStatus(this, EntityStatuses.SHAKE_OFF_WATER);
         }
 
-        if (!this.method_48926().isClient) {
-            this.tickAngerLogic((ServerWorld)this.method_48926(), true);
+        if (!this.getWorld().isClient) {
+            this.tickAngerLogic((ServerWorld)this.getWorld(), true);
         }
     }
 
@@ -269,8 +269,8 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
 
             if (this.isWet()) {
                 this.furWet = true;
-                if (this.canShakeWaterOff && !this.method_48926().isClient) {
-                    this.method_48926().sendEntityStatus(this, EntityStatuses.RESET_WOLF_SHAKE);
+                if (this.canShakeWaterOff && !this.getWorld().isClient) {
+                    this.getWorld().sendEntityStatus(this, EntityStatuses.RESET_WOLF_SHAKE);
                     this.resetShake();
                 }
             } else if ((this.furWet || this.canShakeWaterOff) && this.canShakeWaterOff) {
@@ -296,7 +296,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
                     for (int j = 0; j < i; j++) {
                         float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.getWidth() * 0.5F;
                         float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.getWidth() * 0.5F;
-                        this.method_48926().addParticle(ParticleTypes.SPLASH, this.getX() + g, f + 0.8F, this.getZ() + h, vec3d.x, vec3d.y, vec3d.z);
+                        this.getWorld().addParticle(ParticleTypes.SPLASH, this.getX() + g, f + 0.8F, this.getZ() + h, vec3d.x, vec3d.y, vec3d.z);
                     }
                 }
             }
@@ -367,7 +367,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
             return false;
         }
 
-        if (!this.method_48926().isClient) {
+        if (!this.getWorld().isClient) {
             this.setSitting(false);
         }
 
@@ -390,7 +390,7 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
             itemStack.damage(MathHelper.ceil(amount), this, EquipmentSlot.BODY);
             if (Cracks.WOLF_ARMOR.getCrackLevel(i, j) != Cracks.WOLF_ARMOR.getCrackLevel(this.getBodyArmor())) {
                 this.playSoundIfNotSilent(SoundEvents.ITEM_WOLF_ARMOR_CRACK);
-                if (this.method_48926() instanceof ServerWorld serverWorld) {
+                if (this.getWorld() instanceof ServerWorld serverWorld) {
                     serverWorld.spawnParticles(
                         new ItemStackParticleEffect(ParticleTypes.ITEM, Items.ARMADILLO_SCUTE.getDefaultStack()),
                         this.getX(),
@@ -430,14 +430,14 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
-        if (!this.method_48926().isClient || this.isBaby() && this.isBreedingItem(itemStack)) {
+        if (!this.getWorld().isClient || this.isBaby() && this.isBreedingItem(itemStack)) {
             if (this.isTamed()) {
                 if (this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
                     itemStack.decrementUnlessCreative(1, player);
                     FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
                     float f = foodComponent != null ? foodComponent.nutrition() : 1.0F;
                     this.heal(2.0F * f);
-                    return ActionResult.success(this.method_48926().isClient());
+                    return ActionResult.success(this.getWorld().isClient());
                 }
 
                 if (!(item instanceof DyeItem dyeItem && this.isOwner(player))) {
@@ -510,9 +510,9 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
             this.navigation.stop();
             this.setTarget(null);
             this.setSitting(true);
-            this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
         } else {
-            this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
+            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
         }
     }
 

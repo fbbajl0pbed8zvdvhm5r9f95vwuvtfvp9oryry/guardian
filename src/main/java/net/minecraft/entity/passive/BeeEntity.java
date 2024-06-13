@@ -220,7 +220,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         this.ticksSincePollination = nbt.getInt("TicksSincePollination");
         this.cannotEnterHiveTicks = nbt.getInt("CannotEnterHiveTicks");
         this.cropsGrownSincePollination = nbt.getInt("CropsGrownSincePollination");
-        this.readAngerFromNbt(this.method_48926(), nbt);
+        this.readAngerFromNbt(this.getWorld(), nbt);
     }
 
     @Override
@@ -228,16 +228,16 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         DamageSource damageSource = this.getDamageSources().sting(this);
         boolean bl = target.damage(damageSource, (int)this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE));
         if (bl) {
-            if (this.method_48926() instanceof ServerWorld serverWorld) {
+            if (this.getWorld() instanceof ServerWorld serverWorld) {
                 EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
             }
 
             if (target instanceof LivingEntity livingEntity) {
                 livingEntity.setStingerCount(livingEntity.getStingerCount() + 1);
                 int i = 0;
-                if (this.method_48926().getDifficulty() == Difficulty.NORMAL) {
+                if (this.getWorld().getDifficulty() == Difficulty.NORMAL) {
                     i = 10;
-                } else if (this.method_48926().getDifficulty() == Difficulty.HARD) {
+                } else if (this.getWorld().getDifficulty() == Difficulty.HARD) {
                     i = 18;
                 }
 
@@ -260,7 +260,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         if (this.hasNectar() && this.getCropsGrownSincePollination() < 10 && this.random.nextFloat() < 0.05F) {
             for (int i = 0; i < this.random.nextInt(2) + 1; i++) {
                 this.addParticle(
-                    this.method_48926(),
+                    this.getWorld(),
                     this.getX() - 0.3F,
                     this.getX() + 0.3F,
                     this.getZ() - 0.3F,
@@ -333,7 +333,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
     boolean canEnterHive() {
         if (this.cannotEnterHiveTicks <= 0 && !this.pollinateGoal.isRunning() && !this.hasStung() && this.getTarget() == null) {
-            boolean bl = this.failedPollinatingTooLong() || this.method_48926().isRaining() || this.method_48926().isNight() || this.hasNectar();
+            boolean bl = this.failedPollinatingTooLong() || this.getWorld().isRaining() || this.getWorld().isNight() || this.hasNectar();
             return bl && !this.isHiveNearFire();
         } else {
             return false;
@@ -381,8 +381,8 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
             this.ticksSincePollination++;
         }
 
-        if (!this.method_48926().isClient) {
-            this.tickAngerLogic((ServerWorld)this.method_48926(), false);
+        if (!this.getWorld().isClient) {
+            this.tickAngerLogic((ServerWorld)this.getWorld(), false);
         }
     }
 
@@ -395,7 +395,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
             return false;
         }
 
-        BlockEntity blockEntity = this.method_48926().getBlockEntity(this.hivePos);
+        BlockEntity blockEntity = this.getWorld().getBlockEntity(this.hivePos);
         return blockEntity instanceof BeehiveBlockEntity && ((BeehiveBlockEntity)blockEntity).isNearFire();
     }
 
@@ -426,7 +426,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     }
 
     private boolean doesHiveHaveSpace(BlockPos pos) {
-        BlockEntity blockEntity = this.method_48926().getBlockEntity(pos);
+        BlockEntity blockEntity = this.getWorld().getBlockEntity(pos);
         return blockEntity instanceof BeehiveBlockEntity ? !((BeehiveBlockEntity)blockEntity).isFullOfBees() : false;
     }
 
@@ -467,7 +467,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.method_48926().isClient) {
+        if (!this.getWorld().isClient) {
             if (this.cannotEnterHiveTicks > 0) {
                 this.cannotEnterHiveTicks--;
             }
@@ -497,7 +497,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
             return false;
         }
 
-        BlockEntity blockEntity = this.method_48926().getBlockEntity(this.hivePos);
+        BlockEntity blockEntity = this.getWorld().getBlockEntity(this.hivePos);
         return blockEntity != null && blockEntity.getType() == BlockEntityType.BEEHIVE;
     }
 
@@ -581,7 +581,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     }
 
     boolean isFlowers(BlockPos pos) {
-        return this.method_48926().canSetBlock(pos) && this.method_48926().getBlockState(pos).isIn(BlockTags.FLOWERS);
+        return this.getWorld().canSetBlock(pos) && this.getWorld().getBlockState(pos).isIn(BlockTags.FLOWERS);
     }
 
     @Override
@@ -638,7 +638,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
             return false;
         }
 
-        if (!this.method_48926().isClient) {
+        if (!this.getWorld().isClient) {
             this.pollinateGoal.cancel();
         }
 
@@ -746,7 +746,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
             if (BeeEntity.this.hasHive()
                 && BeeEntity.this.canEnterHive()
                 && BeeEntity.this.hivePos.isWithinDistance(BeeEntity.this.getPos(), 2.0)
-                && BeeEntity.this.method_48926().getBlockEntity(BeeEntity.this.hivePos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
+                && BeeEntity.this.getWorld().getBlockEntity(BeeEntity.this.hivePos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
                 if (!beehiveBlockEntity.isFullOfBees()) {
                     return true;
                 }
@@ -764,7 +764,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
         @Override
         public void start() {
-            if (BeeEntity.this.method_48926().getBlockEntity(BeeEntity.this.hivePos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
+            if (BeeEntity.this.getWorld().getBlockEntity(BeeEntity.this.hivePos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
                 beehiveBlockEntity.tryEnterHive(BeeEntity.this);
             }
         }
@@ -800,7 +800,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
         private List<BlockPos> getNearbyFreeHives() {
             BlockPos blockPos = BeeEntity.this.getBlockPos();
-            PointOfInterestStorage pointOfInterestStorage = ((ServerWorld)BeeEntity.this.method_48926()).getPointOfInterestStorage();
+            PointOfInterestStorage pointOfInterestStorage = ((ServerWorld)BeeEntity.this.getWorld()).getPointOfInterestStorage();
             Stream<PointOfInterest> stream = pointOfInterestStorage.getInCircle(
                 poiType -> poiType.isIn(PointOfInterestTypeTags.BEE_HOME), blockPos, 20, PointOfInterestStorage.OccupationStatus.ANY
             );
@@ -833,7 +833,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
             if (BeeEntity.this.random.nextInt(this.getTickCount(30)) == 0) {
                 for (int i = 1; i <= 2; i++) {
                     BlockPos blockPos = BeeEntity.this.getBlockPos().down(i);
-                    BlockState blockState = BeeEntity.this.method_48926().getBlockState(blockPos);
+                    BlockState blockState = BeeEntity.this.getWorld().getBlockState(blockPos);
                     Block block = blockState.getBlock();
                     BlockState blockState2 = null;
                     if (blockState.isIn(BlockTags.BEE_GROWABLES)) {
@@ -852,12 +852,12 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
                                 blockState2 = blockState.with(SweetBerryBushBlock.AGE, k + 1);
                             }
                         } else if (blockState.isOf(Blocks.CAVE_VINES) || blockState.isOf(Blocks.CAVE_VINES_PLANT)) {
-                            ((Fertilizable)blockState.getBlock()).grow((ServerWorld)BeeEntity.this.method_48926(), BeeEntity.this.random, blockPos, blockState);
+                            ((Fertilizable)blockState.getBlock()).grow((ServerWorld)BeeEntity.this.getWorld(), BeeEntity.this.random, blockPos, blockState);
                         }
 
                         if (blockState2 != null) {
-                            BeeEntity.this.method_48926().syncWorldEvent(WorldEvents.BEE_FERTILIZES_PLANT, blockPos, 15);
-                            BeeEntity.this.method_48926().setBlockState(blockPos, blockState2);
+                            BeeEntity.this.getWorld().syncWorldEvent(WorldEvents.BEE_FERTILIZES_PLANT, blockPos, 15);
+                            BeeEntity.this.getWorld().setBlockState(blockPos, blockState2);
                             BeeEntity.this.addCropCounter();
                         }
                     }
@@ -868,7 +868,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
     public class MoveToFlowerGoal extends BeeEntity.NotAngryGoal {
         private static final int MAX_FLOWER_NAVIGATION_TICKS = 600;
-        int ticks = BeeEntity.this.method_48926().random.nextInt(10);
+        int ticks = BeeEntity.this.getWorld().random.nextInt(10);
 
         MoveToFlowerGoal() {
             this.setControls(EnumSet.of(Goal.Control.MOVE));
@@ -925,7 +925,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Debug
     public class MoveToHiveGoal extends BeeEntity.NotAngryGoal {
         public static final int field_30295 = 600;
-        int ticks = BeeEntity.this.method_48926().random.nextInt(10);
+        int ticks = BeeEntity.this.getWorld().random.nextInt(10);
         private static final int field_30296 = 3;
         final List<BlockPos> possibleHives = Lists.newArrayList();
         @Nullable
@@ -943,7 +943,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
                 && !BeeEntity.this.hasPositionTarget()
                 && BeeEntity.this.canEnterHive()
                 && !this.isCloseEnough(BeeEntity.this.hivePos)
-                && BeeEntity.this.method_48926().getBlockState(BeeEntity.this.hivePos).isIn(BlockTags.BEEHIVES);
+                && BeeEntity.this.getWorld().getBlockState(BeeEntity.this.hivePos).isIn(BlockTags.BEEHIVES);
         }
 
         @Override
@@ -1094,7 +1094,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
                 return false;
             } else if (BeeEntity.this.hasNectar()) {
                 return false;
-            } else if (BeeEntity.this.method_48926().isRaining()) {
+            } else if (BeeEntity.this.getWorld().isRaining()) {
                 return false;
             } else {
                 Optional<BlockPos> optional = this.getFlower();
@@ -1118,7 +1118,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
                 return false;
             } else if (!BeeEntity.this.hasFlower()) {
                 return false;
-            } else if (BeeEntity.this.method_48926().isRaining()) {
+            } else if (BeeEntity.this.getWorld().isRaining()) {
                 return false;
             } else if (this.completedPollination()) {
                 return BeeEntity.this.random.nextFloat() < 0.2F;
@@ -1234,7 +1234,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
                     for (int k = 0; k <= j; k = k > 0 ? -k : 1 - k) {
                         for (int l = k < j && k > -j ? j : 0; l <= j; l = l > 0 ? -l : 1 - l) {
                             mutable.set(blockPos, k, i - 1, l);
-                            if (blockPos.isWithinDistance(mutable, searchDistance) && predicate.test(BeeEntity.this.method_48926().getBlockState(mutable))) {
+                            if (blockPos.isWithinDistance(mutable, searchDistance) && predicate.test(BeeEntity.this.getWorld().getBlockState(mutable))) {
                                 return Optional.of(mutable);
                             }
                         }

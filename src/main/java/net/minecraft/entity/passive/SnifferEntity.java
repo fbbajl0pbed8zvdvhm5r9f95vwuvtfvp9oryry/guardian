@@ -230,7 +230,7 @@ public class SnifferEntity extends AnimalEntity {
 
     private SnifferEntity setDigging() {
         this.dataTracker.set(FINISH_DIG_TIME, this.age + 120);
-        this.method_48926().sendEntityStatus(this, EntityStatuses.START_DIGGING);
+        this.getWorld().sendEntityStatus(this, EntityStatuses.START_DIGGING);
         return this;
     }
 
@@ -247,7 +247,7 @@ public class SnifferEntity extends AnimalEntity {
             .mapToObj(i -> FuzzyTargeting.find(this, 10 + 2 * i, 3))
             .filter(Objects::nonNull)
             .map(BlockPos::ofFloored)
-            .filter(pos -> this.method_48926().getWorldBorder().contains(pos))
+            .filter(pos -> this.getWorld().getWorldBorder().contains(pos))
             .map(BlockPos::down)
             .filter(this::isDiggable)
             .findFirst();
@@ -264,14 +264,14 @@ public class SnifferEntity extends AnimalEntity {
     }
 
     private boolean isDiggable(BlockPos pos) {
-        return this.method_48926().getBlockState(pos).isIn(BlockTags.SNIFFER_DIGGABLE_BLOCK)
-            && this.getExploredPositions().noneMatch(globalPos -> GlobalPos.create(this.method_48926().getRegistryKey(), pos).equals(globalPos))
+        return this.getWorld().getBlockState(pos).isIn(BlockTags.SNIFFER_DIGGABLE_BLOCK)
+            && this.getExploredPositions().noneMatch(globalPos -> GlobalPos.create(this.getWorld().getRegistryKey(), pos).equals(globalPos))
             && Optional.ofNullable(this.getNavigation().findPathTo(pos, 1)).map(Path::reachesTarget).orElse(false);
     }
 
     private void dropSeeds() {
-        if (!this.method_48926().isClient() && this.dataTracker.get(FINISH_DIG_TIME) == this.age) {
-            ServerWorld serverWorld = (ServerWorld)this.method_48926();
+        if (!this.getWorld().isClient() && this.dataTracker.get(FINISH_DIG_TIME) == this.age) {
+            ServerWorld serverWorld = (ServerWorld)this.getWorld();
             LootTable lootTable = serverWorld.getServer().getReloadableRegistries().getLootTable(LootTables.SNIFFER_DIGGING_GAMEPLAY);
             LootContextParameterSet lootContextParameterSet = new LootContextParameterSet.Builder(serverWorld)
                 .add(LootContextParameters.ORIGIN, this.getDigLocation())
@@ -294,22 +294,22 @@ public class SnifferEntity extends AnimalEntity {
         boolean bl = diggingAnimationState.getTimeRunning() > 1700L && diggingAnimationState.getTimeRunning() < 6000L;
         if (bl) {
             BlockPos blockPos = this.getDigPos();
-            BlockState blockState = this.method_48926().getBlockState(blockPos.down());
+            BlockState blockState = this.getWorld().getBlockState(blockPos.down());
             if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
                 for (int i = 0; i < 30; i++) {
                     Vec3d vec3d = Vec3d.ofCenter(blockPos).add(0.0, -0.65F, 0.0);
-                    this.method_48926().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
+                    this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), vec3d.x, vec3d.y, vec3d.z, 0.0, 0.0, 0.0);
                 }
 
                 if (this.age % 10 == 0) {
-                    this.method_48926()
+                    this.getWorld()
                         .playSound(this.getX(), this.getY(), this.getZ(), blockState.getSoundGroup().getHitSound(), this.getSoundCategory(), 0.5F, 0.5F, false);
                 }
             }
         }
 
         if (this.age % 10 == 0) {
-            this.method_48926().emitGameEvent(GameEvent.ENTITY_ACTION, this.getDigPos(), GameEvent.Emitter.of(this));
+            this.getWorld().emitGameEvent(GameEvent.ENTITY_ACTION, this.getDigPos(), GameEvent.Emitter.of(this));
         }
 
         return this;
@@ -317,7 +317,7 @@ public class SnifferEntity extends AnimalEntity {
 
     private SnifferEntity addExploredPosition(BlockPos pos) {
         List<GlobalPos> list = this.getExploredPositions().limit(20L).collect(Collectors.toList());
-        list.add(0, GlobalPos.create(this.method_48926().getRegistryKey(), pos));
+        list.add(0, GlobalPos.create(this.getWorld().getRegistryKey(), pos));
         this.getBrain().remember(MemoryModuleType.SNIFFER_EXPLORED_POSITIONS, list);
         return this;
     }
@@ -373,9 +373,9 @@ public class SnifferEntity extends AnimalEntity {
         boolean bl = this.isBreedingItem(itemStack);
         ActionResult actionResult = super.interactMob(player, hand);
         if (actionResult.isAccepted() && bl) {
-            this.method_48926()
+            this.getWorld()
                 .playSoundFromEntity(
-                    null, this, this.getEatSound(itemStack), SoundCategory.NEUTRAL, 1.0F, MathHelper.nextBetween(this.method_48926().random, 0.8F, 1.2F)
+                    null, this, this.getEatSound(itemStack), SoundCategory.NEUTRAL, 1.0F, MathHelper.nextBetween(this.getWorld().random, 0.8F, 1.2F)
                 );
         }
 
@@ -383,9 +383,8 @@ public class SnifferEntity extends AnimalEntity {
     }
 
     private void playSearchingSound() {
-        if (this.method_48926().isClient() && this.age % 20 == 0) {
-            this.method_48926()
-                .playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_SNIFFER_SEARCHING, this.getSoundCategory(), 1.0F, 1.0F, false);
+        if (this.getWorld().isClient() && this.age % 20 == 0) {
+            this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_SNIFFER_SEARCHING, this.getSoundCategory(), 1.0F, 1.0F, false);
         }
     }
 
@@ -466,11 +465,11 @@ public class SnifferEntity extends AnimalEntity {
 
     @Override
     protected void mobTick() {
-        this.method_48926().getProfiler().push("snifferBrain");
-        this.getBrain().tick((ServerWorld)this.method_48926(), this);
-        this.method_48926().getProfiler().swap("snifferActivityUpdate");
+        this.getWorld().getProfiler().push("snifferBrain");
+        this.getBrain().tick((ServerWorld)this.getWorld(), this);
+        this.getWorld().getProfiler().swap("snifferActivityUpdate");
         SnifferBrain.updateActivities(this);
-        this.method_48926().getProfiler().pop();
+        this.getWorld().getProfiler().pop();
         super.mobTick();
     }
 

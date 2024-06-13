@@ -140,13 +140,13 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
 
     @Override
     protected void mobTick() {
-        this.method_48926().getProfiler().push("camelBrain");
+        this.getWorld().getProfiler().push("camelBrain");
         Brain<?> brain = this.getBrain();
-        ((Brain<CamelEntity>)brain).tick((ServerWorld)this.method_48926(), this);
-        this.method_48926().getProfiler().pop();
-        this.method_48926().getProfiler().push("camelActivityUpdate");
+        ((Brain<CamelEntity>)brain).tick((ServerWorld)this.getWorld(), this);
+        this.getWorld().getProfiler().pop();
+        this.getWorld().getProfiler().push("camelActivityUpdate");
         CamelBrain.updateActivities(this);
-        this.method_48926().getProfiler().pop();
+        this.getWorld().getProfiler().pop();
         super.mobTick();
     }
 
@@ -160,11 +160,11 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
             if (this.dashCooldown == 0) {
-                this.method_48926().playSound((PlayerEntity)null, this.getBlockPos(), SoundEvents.ENTITY_CAMEL_DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                this.getWorld().playSound((PlayerEntity)null, this.getBlockPos(), SoundEvents.ENTITY_CAMEL_DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
             }
         }
 
-        if (this.method_48926().isClient()) {
+        if (this.getWorld().isClient()) {
             this.updateAnimations();
         }
 
@@ -343,7 +343,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
         ItemStack itemStack = player.getStackInHand(hand);
         if (player.shouldCancelInteraction() && !this.isBaby()) {
             this.openInventory(player);
-            return ActionResult.success(this.method_48926().isClient);
+            return ActionResult.success(this.getWorld().isClient);
         }
 
         ActionResult actionResult = itemStack.useOnEntity(player, this, hand);
@@ -359,11 +359,11 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
             this.putPlayerOnBack(player);
         }
 
-        return ActionResult.success(this.method_48926().isClient);
+        return ActionResult.success(this.getWorld().isClient);
     }
 
     @Override
-    public boolean shouldTickLeash(Entity leashHolder, float distance) {
+    public boolean beforeLeashTick(Entity leashHolder, float distance) {
         if (distance > 6.0F && this.isSitting() && !this.isChangingPose() && this.canChangePose()) {
             this.startStanding();
         }
@@ -393,9 +393,9 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
 
         boolean bl3 = this.isBaby();
         if (bl3) {
-            this.method_48926()
+            this.getWorld()
                 .addParticle(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.method_48926().isClient) {
+            if (!this.getWorld().isClient) {
                 this.growUp(10);
             }
         }
@@ -407,7 +407,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
         if (!this.isSilent()) {
             SoundEvent soundEvent = this.getEatSound();
             if (soundEvent != null) {
-                this.method_48926()
+                this.getWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -554,7 +554,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
             this.playSound(SoundEvents.ENTITY_CAMEL_SIT);
             this.setPose(EntityPose.SITTING);
             this.emitGameEvent(GameEvent.ENTITY_ACTION);
-            this.setLastPoseTick(-this.method_48926().getTime());
+            this.setLastPoseTick(-this.getWorld().getTime());
         }
     }
 
@@ -563,14 +563,14 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
             this.playSound(SoundEvents.ENTITY_CAMEL_STAND);
             this.setPose(EntityPose.STANDING);
             this.emitGameEvent(GameEvent.ENTITY_ACTION);
-            this.setLastPoseTick(this.method_48926().getTime());
+            this.setLastPoseTick(this.getWorld().getTime());
         }
     }
 
     public void setStanding() {
         this.setPose(EntityPose.STANDING);
         this.emitGameEvent(GameEvent.ENTITY_ACTION);
-        this.initLastPoseTick(this.method_48926().getTime());
+        this.initLastPoseTick(this.getWorld().getTime());
     }
 
     @VisibleForTesting
@@ -583,7 +583,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
     }
 
     public long getLastPoseTickDelta() {
-        return this.method_48926().getTime() - Math.abs(this.dataTracker.get(LAST_POSE_TICK));
+        return this.getWorld().getTime() - Math.abs(this.dataTracker.get(LAST_POSE_TICK));
     }
 
     @Override
@@ -607,7 +607,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, Sa
 
     @Override
     public void openInventory(PlayerEntity player) {
-        if (!this.method_48926().isClient) {
+        if (!this.getWorld().isClient) {
             player.openHorseInventory(this, this.items);
         }
     }

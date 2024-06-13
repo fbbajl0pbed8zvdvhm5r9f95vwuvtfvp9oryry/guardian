@@ -136,7 +136,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
 
     @Override
     public void tickMovement() {
-        if (this.method_48926().isClient) {
+        if (this.getWorld().isClient) {
             this.eatGrassTimer = Math.max(0, this.eatGrassTimer - 1);
         }
 
@@ -211,7 +211,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isOf(Items.SHEARS)) {
-            if (!this.method_48926().isClient && this.isShearable()) {
+            if (!this.getWorld().isClient && this.isShearable()) {
                 this.sheared(SoundCategory.PLAYERS);
                 this.emitGameEvent(GameEvent.SHEAR, player);
                 itemStack.damage(1, player, getSlotForHand(hand));
@@ -226,7 +226,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
 
     @Override
     public void sheared(SoundCategory shearedSoundCategory) {
-        this.method_48926().playSoundFromEntity(null, this, SoundEvents.ENTITY_SHEEP_SHEAR, shearedSoundCategory, 1.0F, 1.0F);
+        this.getWorld().playSoundFromEntity(null, this, SoundEvents.ENTITY_SHEEP_SHEAR, shearedSoundCategory, 1.0F, 1.0F);
         this.setSheared(true);
         int i = 1 + this.random.nextInt(3);
 
@@ -351,15 +351,15 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         DyeColor dyeColor = ((SheepEntity)firstParent).getColor();
         DyeColor dyeColor2 = ((SheepEntity)secondParent).getColor();
         CraftingRecipeInput craftingRecipeInput = createChildColorRecipeInput(dyeColor, dyeColor2);
-        return this.method_48926()
+        return this.getWorld()
             .getRecipeManager()
-            .getFirstMatch(RecipeType.CRAFTING, craftingRecipeInput, this.method_48926())
-            .map(recipe -> recipe.value().craft(craftingRecipeInput, this.method_48926().getRegistryManager()))
+            .getFirstMatch(RecipeType.CRAFTING, craftingRecipeInput, this.getWorld())
+            .map(recipe -> recipe.value().craft(craftingRecipeInput, this.getWorld().getRegistryManager()))
             .map(ItemStack::getItem)
             .filter(DyeItem.class::isInstance)
             .map(DyeItem.class::cast)
             .map(DyeItem::getColor)
-            .orElseGet(() -> this.method_48926().random.nextBoolean() ? dyeColor : dyeColor2);
+            .orElseGet(() -> this.getWorld().random.nextBoolean() ? dyeColor : dyeColor2);
     }
 
     private static CraftingRecipeInput createChildColorRecipeInput(DyeColor firstColor, DyeColor secondColor) {

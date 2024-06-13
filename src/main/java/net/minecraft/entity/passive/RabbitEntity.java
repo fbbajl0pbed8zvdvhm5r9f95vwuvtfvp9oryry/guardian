@@ -95,7 +95,7 @@ public class RabbitEntity extends AnimalEntity implements VariantHolder<RabbitEn
     @Override
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.method_48926()));
+        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.getWorld()));
         this.goalSelector.add(1, new RabbitEntity.EscapeDangerGoal(this, 2.2));
         this.goalSelector.add(2, new AnimalMateGoal(this, 0.8));
         this.goalSelector.add(3, new TemptGoal(this, 1.0, stack -> stack.isIn(ItemTags.RABBIT_FOOD), false));
@@ -140,8 +140,8 @@ public class RabbitEntity extends AnimalEntity implements VariantHolder<RabbitEn
             }
         }
 
-        if (!this.method_48926().isClient) {
-            this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_SPRINTING_PARTICLES_OR_RESET_SPAWNER_MINECART_SPAWN_DELAY);
+        if (!this.getWorld().isClient) {
+            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_SPRINTING_PARTICLES_OR_RESET_SPAWNER_MINECART_SPAWN_DELAY);
         }
     }
 
@@ -427,7 +427,7 @@ public class RabbitEntity extends AnimalEntity implements VariantHolder<RabbitEn
         @Override
         public boolean canStart() {
             if (this.cooldown <= 0) {
-                if (!this.rabbit.method_48926().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (!this.rabbit.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                     return false;
                 }
 
@@ -450,7 +450,7 @@ public class RabbitEntity extends AnimalEntity implements VariantHolder<RabbitEn
                 .getLookControl()
                 .lookAt(this.targetPos.getX() + 0.5, this.targetPos.getY() + 1, this.targetPos.getZ() + 0.5, 10.0F, this.rabbit.getMaxLookPitchChange());
             if (this.hasReached()) {
-                World world = this.rabbit.method_48926();
+                World world = this.rabbit.getWorld();
                 BlockPos blockPos = this.targetPos.up();
                 BlockState blockState = world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
