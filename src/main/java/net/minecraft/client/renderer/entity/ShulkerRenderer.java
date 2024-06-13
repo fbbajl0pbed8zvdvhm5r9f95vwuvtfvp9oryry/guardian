@@ -18,12 +18,12 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>> {
-    private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = new ResourceLocation(
-        "textures/" + Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION.texture().getPath() + ".png"
-    );
+    private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION
+        .texture()
+        .withPath(string -> "textures/" + string + ".png");
     private static final ResourceLocation[] TEXTURE_LOCATION = Sheets.SHULKER_TEXTURE_LOCATION
         .stream()
-        .map(material -> new ResourceLocation("textures/" + material.texture().getPath() + ".png"))
+        .map(material -> material.texture().withPath(string -> "textures/" + string + ".png"))
         .toArray(ResourceLocation[]::new);
 
     public ShulkerRenderer(EntityRendererProvider.Context context) {

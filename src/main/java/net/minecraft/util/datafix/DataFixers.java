@@ -7,11 +7,13 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.DataFixerBuilder;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.DSL.TypeReference;
+import com.mojang.datafixers.DataFixerBuilder.Result;
 import com.mojang.datafixers.schemas.Schema;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.function.BiFunction;
@@ -27,6 +29,7 @@ import net.minecraft.util.datafix.fixes.AddNewChoices;
 import net.minecraft.util.datafix.fixes.AdvancementsFix;
 import net.minecraft.util.datafix.fixes.AdvancementsRenameFix;
 import net.minecraft.util.datafix.fixes.AreaEffectCloudPotionFix;
+import net.minecraft.util.datafix.fixes.AttributeModifierIdFix;
 import net.minecraft.util.datafix.fixes.AttributesRename;
 import net.minecraft.util.datafix.fixes.BannerEntityCustomNameToOverrideComponentFix;
 import net.minecraft.util.datafix.fixes.BannerPatternFormatFix;
@@ -142,6 +145,7 @@ import net.minecraft.util.datafix.fixes.ItemWaterPotionFix;
 import net.minecraft.util.datafix.fixes.ItemWrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.JigsawPropertiesFix;
 import net.minecraft.util.datafix.fixes.JigsawRotationFix;
+import net.minecraft.util.datafix.fixes.JukeboxTicksSinceSongStartedFix;
 import net.minecraft.util.datafix.fixes.LeavesFix;
 import net.minecraft.util.datafix.fixes.LegacyDragonFightFix;
 import net.minecraft.util.datafix.fixes.LevelDataGeneratorOptionsFix;
@@ -169,6 +173,7 @@ import net.minecraft.util.datafix.fixes.OptionsForceVBOFix;
 import net.minecraft.util.datafix.fixes.OptionsKeyLwjgl3Fix;
 import net.minecraft.util.datafix.fixes.OptionsKeyTranslationFix;
 import net.minecraft.util.datafix.fixes.OptionsLowerCaseLanguageFix;
+import net.minecraft.util.datafix.fixes.OptionsMenuBlurrinessFix;
 import net.minecraft.util.datafix.fixes.OptionsProgrammerArtFix;
 import net.minecraft.util.datafix.fixes.OptionsRenameFieldFix;
 import net.minecraft.util.datafix.fixes.OverreachingTickFix;
@@ -178,6 +183,7 @@ import net.minecraft.util.datafix.fixes.PlayerUUIDFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRemoveFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRenameFix;
 import net.minecraft.util.datafix.fixes.PrimedTntBlockStateFixer;
+import net.minecraft.util.datafix.fixes.ProjectileStoredWeaponFix;
 import net.minecraft.util.datafix.fixes.RandomSequenceSettingsFix;
 import net.minecraft.util.datafix.fixes.RecipesFix;
 import net.minecraft.util.datafix.fixes.RecipesRenameningFix;
@@ -295,6 +301,7 @@ import net.minecraft.util.datafix.schemas.V3818_3;
 import net.minecraft.util.datafix.schemas.V3818_4;
 import net.minecraft.util.datafix.schemas.V3818_5;
 import net.minecraft.util.datafix.schemas.V3825;
+import net.minecraft.util.datafix.schemas.V3938;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -308,27 +315,31 @@ import net.minecraft.util.datafix.schemas.V99;
 public class DataFixers {
     private static final BiFunction<Integer, Schema, Schema> SAME = Schema::new;
     private static final BiFunction<Integer, Schema, Schema> SAME_NAMESPACED = NamespacedSchema::new;
-    private static final DataFixer dataFixer = createFixerUpper(SharedConstants.DATA_FIX_TYPES_TO_OPTIMIZE);
+    private static final Result DATA_FIXER = createFixerUpper();
     public static final int BLENDING_VERSION = 3441;
 
     private DataFixers() {
     }
 
     public static DataFixer getDataFixer() {
-        return dataFixer;
+        return DATA_FIXER.fixer();
     }
 
-    private static synchronized DataFixer createFixerUpper(Set<TypeReference> typeReferences) {
+    private static Result createFixerUpper() {
         DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(SharedConstants.getCurrentVersion().getDataVersion().getVersion());
         addFixers(dataFixerBuilder);
-        if (typeReferences.isEmpty()) {
-            return dataFixerBuilder.buildUnoptimized();
+        return dataFixerBuilder.build();
+    }
+
+    public static CompletableFuture<?> optimize(Set<TypeReference> references) {
+        if (references.isEmpty()) {
+            return CompletableFuture.completedFuture(null);
         }
 
         Executor executor = Executors.newSingleThreadExecutor(
             new ThreadFactoryBuilder().setNameFormat("Datafixer Bootstrap").setDaemon(true).setPriority(1).build()
         );
-        return dataFixerBuilder.buildOptimized(typeReferences, executor);
+        return DATA_FIXER.optimize(references, executor);
     }
 
     private static void addFixers(DataFixerBuilder builder) {
@@ -1339,6 +1350,15 @@ public class DataFixers {
         builder.addFixer(new EmptyItemInVillagerTradeFix(schema221));
         Schema schema222 = builder.addSchema(3833, SAME_NAMESPACED);
         builder.addFixer(new RemoveEmptyItemInBrushableBlockFix(schema222));
+        Schema schema223 = builder.addSchema(3938, V3938::new);
+        builder.addFixer(new ProjectileStoredWeaponFix(schema223));
+        Schema schema224 = builder.addSchema(3939, SAME_NAMESPACED);
+        builder.addFixer(new FeatureFlagRemoveFix(schema224, "Remove 1.21 feature toggle", Set.of("minecraft:update_1_21")));
+        Schema schema225 = builder.addSchema(3943, SAME_NAMESPACED);
+        builder.addFixer(new OptionsMenuBlurrinessFix(schema225));
+        Schema schema226 = builder.addSchema(3945, SAME_NAMESPACED);
+        builder.addFixer(new AttributeModifierIdFix(schema226));
+        builder.addFixer(new JukeboxTicksSinceSongStartedFix(schema226));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> renameMap) {

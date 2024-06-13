@@ -14,6 +14,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -375,7 +376,7 @@ public class FishingHook extends Projectile {
             }
         } else {
             this.timeUntilLured = Mth.nextInt(this.random, 100, 600);
-            this.timeUntilLured = this.timeUntilLured - this.lureSpeed * 20 * 5;
+            this.timeUntilLured = this.timeUntilLured - this.lureSpeed;
         }
     }
 
@@ -548,18 +549,15 @@ public class FishingHook extends Projectile {
         return this.hookedIn;
     }
 
-    /**
-     * Returns false if this Entity can't move between dimensions. True if it can.
-     */
     @Override
-    public boolean canChangeDimensions() {
+    public boolean canUsePortal(boolean allowPassengers) {
         return false;
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? this.getId() : entity.getId());
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+        Entity entity2 = this.getOwner();
+        return new ClientboundAddEntityPacket(this, entity, entity2 == null ? this.getId() : entity2.getId());
     }
 
     @Override

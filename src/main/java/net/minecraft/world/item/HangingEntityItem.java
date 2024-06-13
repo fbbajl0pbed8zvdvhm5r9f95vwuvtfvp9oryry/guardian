@@ -5,9 +5,10 @@ import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
@@ -88,10 +89,11 @@ public class HangingEntityItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        if (this.type == EntityType.PAINTING) {
+        HolderLookup.Provider provider = context.registries();
+        if (provider != null && this.type == EntityType.PAINTING) {
             CustomData customData = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
             if (!customData.isEmpty()) {
-                customData.read(Painting.VARIANT_MAP_CODEC)
+                customData.read(provider.createSerializationContext(NbtOps.INSTANCE), Painting.VARIANT_MAP_CODEC)
                     .result()
                     .ifPresentOrElse(
                         holder -> {
@@ -106,13 +108,7 @@ public class HangingEntityItem extends Item {
                                         );
                                     }
                                 );
-                            tooltipComponents.add(
-                                Component.translatable(
-                                    "painting.dimensions",
-                                    Mth.positiveCeilDiv(holder.value().getWidth(), 16),
-                                    Mth.positiveCeilDiv(holder.value().getHeight(), 16)
-                                )
-                            );
+                            tooltipComponents.add(Component.translatable("painting.dimensions", holder.value().width(), holder.value().height()));
                         },
                         () -> tooltipComponents.add(TOOLTIP_RANDOM_VARIANT)
                     );

@@ -24,12 +24,13 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.CommonLinks;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsScreen extends Screen {
     private static final Component TITLE = Component.translatable("gui.socialInteractions.title");
-    private static final ResourceLocation BACKGROUND_SPRITE = new ResourceLocation("social_interactions/background");
-    private static final ResourceLocation SEARCH_SPRITE = new ResourceLocation("icon/search");
+    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("social_interactions/background");
+    private static final ResourceLocation SEARCH_SPRITE = ResourceLocation.withDefaultNamespace("icon/search");
     private static final Component TAB_ALL = Component.translatable("gui.socialInteractions.tab_all");
     private static final Component TAB_HIDDEN = Component.translatable("gui.socialInteractions.tab_hidden");
     private static final Component TAB_BLOCKED = Component.translatable("gui.socialInteractions.tab_blocked");
@@ -66,7 +67,6 @@ public class SocialInteractionsScreen extends Screen {
     @Nullable
     private Component serverLabel;
     private int playerCount;
-    private boolean initialized;
 
     public SocialInteractionsScreen() {
         this(null);
@@ -98,12 +98,7 @@ public class SocialInteractionsScreen extends Screen {
     @Override
     protected void init() {
         this.layout.addTitleHeader(TITLE, this.font);
-        if (this.initialized) {
-            this.socialInteractionsPlayerList.setRectangle(this.width, this.windowHeight(), 0, 88);
-        } else {
-            this.socialInteractionsPlayerList = new SocialInteractionsPlayerList(this, this.minecraft, this.width, this.windowHeight(), 88, 36);
-        }
-
+        this.socialInteractionsPlayerList = new SocialInteractionsPlayerList(this, this.minecraft, this.width, this.listEnd() - 88, 88, 36);
         int i = this.socialInteractionsPlayerList.getRowWidth() / 3;
         int j = this.socialInteractionsPlayerList.getRowLeft();
         int k = this.socialInteractionsPlayerList.getRowRight();
@@ -134,11 +129,10 @@ public class SocialInteractionsScreen extends Screen {
         this.addRenderableWidget(this.searchBox);
         this.addWidget(this.socialInteractionsPlayerList);
         this.blockingHintButton = this.addRenderableWidget(
-            Button.builder(BLOCKING_HINT, ConfirmLinkScreen.confirmLink(this, "https://aka.ms/javablocking"))
+            Button.builder(BLOCKING_HINT, ConfirmLinkScreen.confirmLink(this, CommonLinks.BLOCKING_HELP))
                 .bounds(this.width / 2 - 100, 64 + this.windowHeight(), 200, 20)
                 .build()
         );
-        this.initialized = true;
         this.showPage(this.page);
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
         this.layout.visitWidgets(guiEventListener -> {
@@ -150,7 +144,7 @@ public class SocialInteractionsScreen extends Screen {
     @Override
     protected void repositionElements() {
         this.layout.arrangeElements();
-        this.socialInteractionsPlayerList.updateSizeAndPosition(this.width, this.windowHeight(), 88);
+        this.socialInteractionsPlayerList.updateSizeAndPosition(this.width, this.listEnd() - 88, 88);
         this.searchBox.setPosition(this.marginX() + 28, 74);
         int i = this.socialInteractionsPlayerList.getRowLeft();
         int j = this.socialInteractionsPlayerList.getRowRight();

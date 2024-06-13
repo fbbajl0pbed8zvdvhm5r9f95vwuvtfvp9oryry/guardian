@@ -65,7 +65,7 @@ public class MultiVariant implements UnbakedModel {
 
     @Nullable
     @Override
-    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ResourceLocation location) {
+    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state) {
         if (this.getVariants().isEmpty()) {
             return null;
         }

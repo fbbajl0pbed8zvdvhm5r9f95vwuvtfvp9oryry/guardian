@@ -4,6 +4,7 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
 public class ExtraDataFixUtils {
@@ -18,6 +19,17 @@ public class ExtraDataFixUtils {
 
     public static <T, R> Typed<R> cast(Type<R> type, Typed<T> data) {
         return new Typed<>(type, data.getOps(), (R)data.getValue());
+    }
+
+    @SafeVarargs
+    public static <T> Function<Typed<?>, Typed<?>> chainAllFilters(Function<Typed<?>, Typed<?>>... filters) {
+        return typed -> {
+            for (Function<Typed<?>, Typed<?>> function : filters) {
+                typed = function.apply(typed);
+            }
+
+            return typed;
+        };
     }
 }
 

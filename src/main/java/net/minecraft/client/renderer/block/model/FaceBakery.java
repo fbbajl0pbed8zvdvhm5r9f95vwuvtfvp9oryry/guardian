@@ -10,7 +10,6 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.core.BlockMath;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -34,13 +33,12 @@ public class FaceBakery {
         TextureAtlasSprite sprite,
         Direction facing,
         ModelState transform,
-        @Nullable BlockElementRotation partRotation,
-        boolean shade,
-        ResourceLocation modelLocation
+        @Nullable BlockElementRotation rotation,
+        boolean shade
     ) {
-        BlockFaceUV blockFaceUV = face.uv;
+        BlockFaceUV blockFaceUV = face.uv();
         if (transform.isUvLocked()) {
-            blockFaceUV = recomputeUVs(face.uv, facing, transform.getRotation(), modelLocation);
+            blockFaceUV = recomputeUVs(face.uv(), facing, transform.getRotation());
         }
 
         float[] fs = new float[blockFaceUV.uvs.length];
@@ -52,18 +50,18 @@ public class FaceBakery {
         blockFaceUV.uvs[2] = Mth.lerp(f, blockFaceUV.uvs[2], g);
         blockFaceUV.uvs[1] = Mth.lerp(f, blockFaceUV.uvs[1], h);
         blockFaceUV.uvs[3] = Mth.lerp(f, blockFaceUV.uvs[3], h);
-        int[] is = this.makeVertices(blockFaceUV, sprite, facing, this.setupShape(posFrom, posTo), transform.getRotation(), partRotation, shade);
+        int[] is = this.makeVertices(blockFaceUV, sprite, facing, this.setupShape(posFrom, posTo), transform.getRotation(), rotation, shade);
         Direction direction = calculateFacing(is);
         System.arraycopy(fs, 0, blockFaceUV.uvs, 0, fs.length);
-        if (partRotation == null) {
+        if (rotation == null) {
             this.recalculateWinding(is, direction);
         }
 
-        return new BakedQuad(is, face.tintIndex, direction, sprite, shade);
+        return new BakedQuad(is, face.tintIndex(), direction, sprite, shade);
     }
 
-    public static BlockFaceUV recomputeUVs(BlockFaceUV uv, Direction facing, Transformation modelRotation, ResourceLocation modelLocation) {
-        Matrix4f matrix4f = BlockMath.getUVLockTransform(modelRotation, facing, () -> "Unable to resolve UVLock for model: " + modelLocation).getMatrix();
+    public static BlockFaceUV recomputeUVs(BlockFaceUV uv, Direction facing, Transformation rotation) {
+        Matrix4f matrix4f = BlockMath.getUVLockTransform(rotation, facing).getMatrix();
         float f = uv.getU(uv.getReverseIndex(0));
         float g = uv.getV(uv.getReverseIndex(0));
         Vector4f vector4f = matrix4f.transform(new Vector4f(f / 16.0F, g / 16.0F, 0.0F, 1.0F));

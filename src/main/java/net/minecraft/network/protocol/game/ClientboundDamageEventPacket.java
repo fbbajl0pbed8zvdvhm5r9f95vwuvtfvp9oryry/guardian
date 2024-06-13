@@ -2,10 +2,8 @@ package net.minecraft.network.protocol.game;
 
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
@@ -19,9 +17,6 @@ public record ClientboundDamageEventPacket(int entityId, Holder<DamageType> sour
     implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundDamageEventPacket> STREAM_CODEC = Packet.codec(
         ClientboundDamageEventPacket::write, ClientboundDamageEventPacket::new
-    );
-    private static final StreamCodec<RegistryFriendlyByteBuf, Holder<DamageType>> DAMAGE_TYPE_ID_STREAM_CODEC = ByteBufCodecs.holderRegistry(
-        Registries.DAMAGE_TYPE
     );
 
     public ClientboundDamageEventPacket(Entity entity, DamageSource damageSource) {
@@ -37,7 +32,7 @@ public record ClientboundDamageEventPacket(int entityId, Holder<DamageType> sour
     private ClientboundDamageEventPacket(RegistryFriendlyByteBuf buffer) {
         this(
             buffer.readVarInt(),
-            DAMAGE_TYPE_ID_STREAM_CODEC.decode(buffer),
+            DamageType.STREAM_CODEC.decode(buffer),
             readOptionalEntityId(buffer),
             readOptionalEntityId(buffer),
             buffer.readOptional(friendlyByteBuf -> new Vec3(friendlyByteBuf.readDouble(), friendlyByteBuf.readDouble(), friendlyByteBuf.readDouble()))
@@ -54,7 +49,7 @@ public record ClientboundDamageEventPacket(int entityId, Holder<DamageType> sour
 
     private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
-        DAMAGE_TYPE_ID_STREAM_CODEC.encode(buffer, this.sourceType);
+        DamageType.STREAM_CODEC.encode(buffer, this.sourceType);
         writeOptionalEntityId(buffer, this.sourceCauseId);
         writeOptionalEntityId(buffer, this.sourceDirectId);
         buffer.writeOptional(this.sourcePosition, (bufferx, vec3) -> {

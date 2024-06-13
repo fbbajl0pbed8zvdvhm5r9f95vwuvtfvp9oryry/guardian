@@ -14,7 +14,7 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
 
     public DefaultedMappedRegistry(String defaultKey, ResourceKey<? extends Registry<T>> key, Lifecycle registryLifecycle, boolean hasIntrusiveHolders) {
         super(key, registryLifecycle, hasIntrusiveHolders);
-        this.defaultKey = new ResourceLocation(defaultKey);
+        this.defaultKey = ResourceLocation.parse(defaultKey);
     }
 
     @Override
@@ -56,6 +56,11 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
     @Override
     public Optional<T> getOptional(@Nullable ResourceLocation name) {
         return Optional.ofNullable(super.get(name));
+    }
+
+    @Override
+    public Optional<Holder.Reference<T>> getAny() {
+        return Optional.ofNullable(this.defaultValue);
     }
 
     @Nonnull

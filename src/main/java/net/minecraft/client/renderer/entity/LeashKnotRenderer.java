@@ -13,7 +13,7 @@ import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 
 @Environment(EnvType.CLIENT)
 public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity> {
-    private static final ResourceLocation KNOT_LOCATION = new ResourceLocation("textures/entity/lead_knot.png");
+    private static final ResourceLocation KNOT_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/lead_knot.png");
     private final LeashKnotModel<LeashFenceKnotEntity> model;
 
     public LeashKnotRenderer(EntityRendererProvider.Context context) {
@@ -26,7 +26,7 @@ public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity> {
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.model.setupAnim(entity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(KNOT_LOCATION));
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }

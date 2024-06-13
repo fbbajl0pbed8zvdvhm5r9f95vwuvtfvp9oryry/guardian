@@ -21,6 +21,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.slf4j.Logger;
 
@@ -32,6 +34,7 @@ public class PoolElementStructurePiece extends StructurePiece {
     protected final Rotation rotation;
     private final List<JigsawJunction> junctions = Lists.newArrayList();
     private final StructureTemplateManager structureTemplateManager;
+    private final LiquidSettings liquidSettings;
 
     public PoolElementStructurePiece(
         StructureTemplateManager structureTemplateManager,
@@ -39,14 +42,16 @@ public class PoolElementStructurePiece extends StructurePiece {
         BlockPos position,
         int groundLevelDelta,
         Rotation rotation,
-        BoundingBox box
+        BoundingBox boundingBox,
+        LiquidSettings liquidSettings
     ) {
-        super(StructurePieceType.JIGSAW, 0, box);
+        super(StructurePieceType.JIGSAW, 0, boundingBox);
         this.structureTemplateManager = structureTemplateManager;
         this.element = element;
         this.position = position;
         this.groundLevelDelta = groundLevelDelta;
         this.rotation = rotation;
+        this.liquidSettings = liquidSettings;
     }
 
     public PoolElementStructurePiece(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -57,13 +62,13 @@ public class PoolElementStructurePiece extends StructurePiece {
         DynamicOps<Tag> dynamicOps = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.element = StructurePoolElement.CODEC
             .parse(dynamicOps, tag.getCompound("pool_element"))
-            .resultOrPartial(LOGGER::error)
-            .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
+            .getPartialOrThrow(string -> new IllegalStateException("Invalid pool element found: " + string));
         this.rotation = Rotation.valueOf(tag.getString("rotation"));
         this.boundingBox = this.element.getBoundingBox(this.structureTemplateManager, this.position, this.rotation);
         ListTag listTag = tag.getList("junctions", 10);
         this.junctions.clear();
         listTag.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, junctionTag))));
+        this.liquidSettings = LiquidSettings.CODEC.parse(NbtOps.INSTANCE, tag.get("liquid_settings")).result().orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);
     }
 
     @Override
@@ -85,6 +90,9 @@ public class PoolElementStructurePiece extends StructurePiece {
         }
 
         tag.put("junctions", listTag);
+        if (this.liquidSettings != JigsawStructure.DEFAULT_LIQUID_SETTINGS) {
+            tag.put("liquid_settings", LiquidSettings.CODEC.encodeStart(NbtOps.INSTANCE, this.liquidSettings).getOrThrow());
+        }
     }
 
     @Override
@@ -103,7 +111,20 @@ public class PoolElementStructurePiece extends StructurePiece {
         BlockPos pos,
         boolean keepJigsaws
     ) {
-        this.element.place(this.structureTemplateManager, level, structureManager, generator, this.position, pos, this.rotation, box, random, keepJigsaws);
+        this.element
+            .place(
+                this.structureTemplateManager,
+                level,
+                structureManager,
+                generator,
+                this.position,
+                pos,
+                this.rotation,
+                box,
+                random,
+                this.liquidSettings,
+                keepJigsaws
+            );
     }
 
     @Override

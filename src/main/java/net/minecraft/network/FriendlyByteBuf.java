@@ -710,7 +710,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #writeResourceLocation
      */
     public ResourceLocation readResourceLocation() {
-        return new ResourceLocation(this.readUtf(32767));
+        return ResourceLocation.parse(this.readUtf(32767));
     }
 
     /**

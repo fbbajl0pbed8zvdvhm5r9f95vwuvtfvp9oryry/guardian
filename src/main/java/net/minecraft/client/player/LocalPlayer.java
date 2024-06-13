@@ -14,6 +14,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.CommandBlockEditScreen;
@@ -65,6 +66,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
@@ -73,9 +75,9 @@ import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
@@ -98,7 +100,6 @@ public class LocalPlayer extends AbstractClientPlayer {
     private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
     private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
     private static final double MINOR_COLLISION_ANGLE_THRESHOLD_RADIAN = 0.13962634F;
-    private static final float DEFAULT_SNEAKING_MOVEMENT_FACTOR = 0.3F;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
@@ -426,11 +427,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         return !this.getAbilities().flying && super.canSpawnSprintParticle();
     }
 
-    @Override
-    public boolean canSpawnSoulSpeedParticle() {
-        return !this.getAbilities().flying && super.canSpawnSoulSpeedParticle();
-    }
-
     protected void sendRidingJump() {
         this.connection
             .send(
@@ -670,6 +666,9 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.minecraft.particleEngine.createTrackingEmitter(entityHit, ParticleTypes.CRIT);
     }
 
+    /**
+     * Called when the entity hit is dealt extra melee damage due to an enchantment.
+     */
     @Override
     public void magicCrit(Entity entityHit) {
         this.minecraft.particleEngine.createTrackingEmitter(entityHit, ParticleTypes.ENCHANTED_HIT);
@@ -735,7 +734,8 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         if (!(this.minecraft.screen instanceof ReceivingLevelScreen)) {
-            this.handleNetherPortalClient();
+            this.handleConfusionTransitionEffect(this.getActivePortalLocalTransition() == Portal.Transition.CONFUSION);
+            this.processPortalCooldown();
         }
 
         boolean bl = this.input.jumping;
@@ -747,7 +747,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             && !this.isPassenger()
             && this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING)
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
-        float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this), 0.0F, 1.0F);
+        float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
         this.input.tick(this.isMovingSlowly(), f);
         this.minecraft.getTutorial().onInput(this.input);
         if (this.isUsingItem() && !this.isPassenger()) {
@@ -895,6 +895,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
+    public Portal.Transition getActivePortalLocalTransition() {
+        return this.portalProcess == null ? Portal.Transition.NONE : this.portalProcess.getPortalLocalTransition();
+    }
+
     /**
      * Handles entity death timer, experience orb, and particle creation.
      */
@@ -906,11 +910,14 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    private void handleNetherPortalClient() {
+    private void handleConfusionTransitionEffect(boolean useConfusion) {
         this.oSpinningEffectIntensity = this.spinningEffectIntensity;
         float f = 0.0F;
-        if (this.isInsidePortal) {
-            if (this.minecraft.screen != null && !this.minecraft.screen.isPauseScreen() && !(this.minecraft.screen instanceof DeathScreen)) {
+        if (useConfusion && this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
+            if (this.minecraft.screen != null
+                && !this.minecraft.screen.isPauseScreen()
+                && !(this.minecraft.screen instanceof DeathScreen)
+                && !(this.minecraft.screen instanceof WinScreen)) {
                 if (this.minecraft.screen instanceof AbstractContainerScreen) {
                     this.closeContainer();
                 }
@@ -925,7 +932,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
 
             f = 0.0125F;
-            this.isInsidePortal = false;
+            this.portalProcess.setAsInsidePortalThisTick(false);
         } else if (this.hasEffect(MobEffects.CONFUSION) && !this.getEffect(MobEffects.CONFUSION).endsWithin(60)) {
             f = 0.006666667F;
         } else if (this.spinningEffectIntensity > 0.0F) {
@@ -933,7 +940,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         this.spinningEffectIntensity = Mth.clamp(this.spinningEffectIntensity + f, 0.0F, 1.0F);
-        this.processPortalCooldown();
     }
 
     /**

@@ -37,22 +37,30 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>> {
             return Collections.emptyIterator();
         }
     };
-    Codec<DataComponentMap> CODEC = DataComponentType.VALUE_MAP_CODEC.flatComapMap(DataComponentMap.Builder::buildFromMapTrusted, dataComponentMap -> {
-        int i = dataComponentMap.size();
-        if (i == 0) {
-            return DataResult.success(Reference2ObjectMaps.emptyMap());
-        }
+    Codec<DataComponentMap> CODEC = makeCodecFromMap(DataComponentType.VALUE_MAP_CODEC);
 
-        Reference2ObjectMap<DataComponentType<?>, Object> reference2ObjectMap = new Reference2ObjectArrayMap<>(i);
+    static Codec<DataComponentMap> makeCodec(Codec<DataComponentType<?>> codec) {
+        return makeCodecFromMap(Codec.dispatchedMap(codec, DataComponentType::codecOrThrow));
+    }
 
-        for (TypedDataComponent<?> typedDataComponent : dataComponentMap) {
-            if (!typedDataComponent.type().isTransient()) {
-                reference2ObjectMap.put(typedDataComponent.type(), typedDataComponent.value());
+    static Codec<DataComponentMap> makeCodecFromMap(Codec<Map<DataComponentType<?>, Object>> codec) {
+        return codec.flatComapMap(DataComponentMap.Builder::buildFromMapTrusted, map -> {
+            int i = map.size();
+            if (i == 0) {
+                return DataResult.success(Reference2ObjectMaps.emptyMap());
             }
-        }
 
-        return DataResult.success(reference2ObjectMap);
-    });
+            Reference2ObjectMap<DataComponentType<?>, Object> reference2ObjectMap = new Reference2ObjectArrayMap<>(i);
+
+            for (TypedDataComponent<?> typedDataComponent : map) {
+                if (!typedDataComponent.type().isTransient()) {
+                    reference2ObjectMap.put(typedDataComponent.type(), typedDataComponent.value());
+                }
+            }
+
+            return DataResult.success(reference2ObjectMap);
+        });
+    }
 
     static DataComponentMap composite(final DataComponentMap map1, final DataComponentMap map2) {
         return new DataComponentMap() {

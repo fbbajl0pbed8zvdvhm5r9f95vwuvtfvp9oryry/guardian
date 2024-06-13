@@ -16,16 +16,16 @@ import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 public class TreeConfiguration implements FeatureConfiguration {
     public static final Codec<TreeConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(treeConfiguration -> treeConfiguration.trunkProvider),
-                TrunkPlacer.CODEC.fieldOf("trunk_placer").forGetter(treeConfiguration -> treeConfiguration.trunkPlacer),
-                BlockStateProvider.CODEC.fieldOf("foliage_provider").forGetter(treeConfiguration -> treeConfiguration.foliageProvider),
-                FoliagePlacer.CODEC.fieldOf("foliage_placer").forGetter(treeConfiguration -> treeConfiguration.foliagePlacer),
-                RootPlacer.CODEC.optionalFieldOf("root_placer").forGetter(treeConfiguration -> treeConfiguration.rootPlacer),
-                BlockStateProvider.CODEC.fieldOf("dirt_provider").forGetter(treeConfiguration -> treeConfiguration.dirtProvider),
-                FeatureSize.CODEC.fieldOf("minimum_size").forGetter(treeConfiguration -> treeConfiguration.minimumSize),
-                TreeDecorator.CODEC.listOf().fieldOf("decorators").forGetter(treeConfiguration -> treeConfiguration.decorators),
-                Codec.BOOL.fieldOf("ignore_vines").orElse(false).forGetter(treeConfiguration -> treeConfiguration.ignoreVines),
-                Codec.BOOL.fieldOf("force_dirt").orElse(false).forGetter(treeConfiguration -> treeConfiguration.forceDirt)
+                BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(config -> config.trunkProvider),
+                TrunkPlacer.CODEC.fieldOf("trunk_placer").forGetter(config -> config.trunkPlacer),
+                BlockStateProvider.CODEC.fieldOf("foliage_provider").forGetter(config -> config.foliageProvider),
+                FoliagePlacer.CODEC.fieldOf("foliage_placer").forGetter(config -> config.foliagePlacer),
+                RootPlacer.CODEC.optionalFieldOf("root_placer").forGetter(config -> config.rootPlacer),
+                BlockStateProvider.CODEC.fieldOf("dirt_provider").forGetter(config -> config.dirtProvider),
+                FeatureSize.CODEC.fieldOf("minimum_size").forGetter(config -> config.minimumSize),
+                TreeDecorator.CODEC.listOf().fieldOf("decorators").forGetter(config -> config.decorators),
+                Codec.BOOL.fieldOf("ignore_vines").orElse(false).forGetter(config -> config.ignoreVines),
+                Codec.BOOL.fieldOf("force_dirt").orElse(false).forGetter(config -> config.forceDirt)
             )
             .apply(instance, TreeConfiguration::new)
     );

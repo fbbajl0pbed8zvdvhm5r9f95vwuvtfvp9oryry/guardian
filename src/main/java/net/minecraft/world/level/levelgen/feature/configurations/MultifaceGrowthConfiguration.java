@@ -24,21 +24,13 @@ public class MultifaceGrowthConfiguration implements FeatureConfiguration {
                     .fieldOf("block")
                     .flatXmap(MultifaceGrowthConfiguration::apply, DataResult::success)
                     .orElse((MultifaceBlock)Blocks.GLOW_LICHEN)
-                    .forGetter(multifaceGrowthConfiguration -> multifaceGrowthConfiguration.placeBlock),
-                Codec.intRange(1, 64).fieldOf("search_range").orElse(10).forGetter(multifaceGrowthConfiguration -> multifaceGrowthConfiguration.searchRange),
-                Codec.BOOL.fieldOf("can_place_on_floor").orElse(false).forGetter(multifaceGrowthConfiguration -> multifaceGrowthConfiguration.canPlaceOnFloor),
-                Codec.BOOL
-                    .fieldOf("can_place_on_ceiling")
-                    .orElse(false)
-                    .forGetter(multifaceGrowthConfiguration -> multifaceGrowthConfiguration.canPlaceOnCeiling),
-                Codec.BOOL.fieldOf("can_place_on_wall").orElse(false).forGetter(multifaceGrowthConfiguration -> multifaceGrowthConfiguration.canPlaceOnWall),
-                Codec.floatRange(0.0F, 1.0F)
-                    .fieldOf("chance_of_spreading")
-                    .orElse(0.5F)
-                    .forGetter(multifaceGrowthConfiguration -> multifaceGrowthConfiguration.chanceOfSpreading),
-                RegistryCodecs.homogeneousList(Registries.BLOCK)
-                    .fieldOf("can_be_placed_on")
-                    .forGetter(multifaceGrowthConfiguration -> multifaceGrowthConfiguration.canBePlacedOn)
+                    .forGetter(config -> config.placeBlock),
+                Codec.intRange(1, 64).fieldOf("search_range").orElse(10).forGetter(config -> config.searchRange),
+                Codec.BOOL.fieldOf("can_place_on_floor").orElse(false).forGetter(config -> config.canPlaceOnFloor),
+                Codec.BOOL.fieldOf("can_place_on_ceiling").orElse(false).forGetter(config -> config.canPlaceOnCeiling),
+                Codec.BOOL.fieldOf("can_place_on_wall").orElse(false).forGetter(config -> config.canPlaceOnWall),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_spreading").orElse(0.5F).forGetter(config -> config.chanceOfSpreading),
+                RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_be_placed_on").forGetter(config -> config.canBePlacedOn)
             )
             .apply(instance, MultifaceGrowthConfiguration::new)
     );

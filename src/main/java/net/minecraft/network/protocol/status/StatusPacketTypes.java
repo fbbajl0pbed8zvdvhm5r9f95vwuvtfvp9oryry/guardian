@@ -10,11 +10,11 @@ public class StatusPacketTypes {
     public static final PacketType<ServerboundStatusRequestPacket> SERVERBOUND_STATUS_REQUEST = createServerbound("status_request");
 
     private static <T extends Packet<ClientStatusPacketListener>> PacketType<T> createClientbound(String name) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 
     private static <T extends Packet<ServerStatusPacketListener>> PacketType<T> createServerbound(String name) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

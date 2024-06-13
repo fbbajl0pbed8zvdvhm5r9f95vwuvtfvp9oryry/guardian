@@ -1,5 +1,6 @@
 package net.minecraft.world.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,13 +14,13 @@ public class ArrowItem extends Item implements ProjectileItem {
         super(properties);
     }
 
-    public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter) {
-        return new Arrow(level, shooter, stack.copyWithCount(1));
+    public AbstractArrow createArrow(Level level, ItemStack ammo, LivingEntity shooter, @Nullable ItemStack weapon) {
+        return new Arrow(level, shooter, ammo.copyWithCount(1), weapon);
     }
 
     @Override
     public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
-        Arrow arrow = new Arrow(level, pos.x(), pos.y(), pos.z(), stack.copyWithCount(1));
+        Arrow arrow = new Arrow(level, pos.x(), pos.y(), pos.z(), stack.copyWithCount(1), null);
         arrow.pickup = AbstractArrow.Pickup.ALLOWED;
         return arrow;
     }

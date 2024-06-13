@@ -14,7 +14,7 @@ import net.minecraft.world.entity.projectile.EvokerFangs;
 
 @Environment(EnvType.CLIENT)
 public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs> {
-    private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("textures/entity/illager/evoker_fangs.png");
+    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/illager/evoker_fangs.png");
     private final EvokerFangsModel<EvokerFangs> model;
 
     public EvokerFangsRenderer(EntityRendererProvider.Context context) {
@@ -38,7 +38,7 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs> {
             poseStack.scale(0.5F, 0.5F, 0.5F);
             this.model.setupAnim(entity, f, 0.0F, 0.0F, entity.getYRot(), entity.getXRot());
             VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(TEXTURE_LOCATION));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
             super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         }

@@ -61,7 +61,7 @@ public class CrossbowAttack<E extends Mob & CrossbowAttackMob, T extends LivingE
 
             int i = shooter.getTicksUsingItem();
             ItemStack itemStack = shooter.getUseItem();
-            if (i >= CrossbowItem.getChargeDuration(itemStack)) {
+            if (i >= CrossbowItem.getChargeDuration(itemStack, shooter)) {
                 shooter.releaseUsingItem();
                 this.crossbowState = CrossbowAttack.CrossbowState.CHARGED;
                 this.attackDelay = 20 + shooter.getRandom().nextInt(20);

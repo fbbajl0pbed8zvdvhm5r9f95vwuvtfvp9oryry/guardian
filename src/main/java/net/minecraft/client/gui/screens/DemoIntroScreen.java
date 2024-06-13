@@ -9,10 +9,11 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.CommonLinks;
 
 @Environment(EnvType.CLIENT)
 public class DemoIntroScreen extends Screen {
-    private static final ResourceLocation DEMO_BACKGROUND_LOCATION = new ResourceLocation("textures/gui/demo_background.png");
+    private static final ResourceLocation DEMO_BACKGROUND_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/demo_background.png");
     private MultiLineLabel movementMessage = MultiLineLabel.EMPTY;
     private MultiLineLabel durationMessage = MultiLineLabel.EMPTY;
 
@@ -25,7 +26,7 @@ public class DemoIntroScreen extends Screen {
         int i = -16;
         this.addRenderableWidget(Button.builder(Component.translatable("demo.help.buy"), button -> {
             button.active = false;
-            Util.getPlatform().openUri("https://aka.ms/BuyMinecraftJava");
+            Util.getPlatform().openUri(CommonLinks.BUY_MINECRAFT_JAVA);
         }).bounds(this.width / 2 - 116, this.height / 2 + 62 + -16, 114, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("demo.help.later"), button -> {
             this.minecraft.setScreen(null);

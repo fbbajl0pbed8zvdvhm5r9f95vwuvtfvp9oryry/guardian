@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.monster;
 
+import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -22,7 +23,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -110,14 +110,11 @@ public class Bogged extends AbstractSkeleton implements Shearable {
         return SoundEvents.BOGGED_STEP;
     }
 
-    /**
-     * Fires an arrow
-     */
     @Override
-    protected AbstractArrow getArrow(ItemStack arrowStack, float velocity) {
-        AbstractArrow abstractArrow = super.getArrow(arrowStack, velocity);
-        if (abstractArrow instanceof Arrow arrow) {
-            arrow.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
+    protected AbstractArrow getArrow(ItemStack arrow, float velocity, @Nullable ItemStack weapon) {
+        AbstractArrow abstractArrow = super.getArrow(arrow, velocity, weapon);
+        if (abstractArrow instanceof Arrow arrow2) {
+            arrow2.addEffect(new MobEffectInstance(MobEffects.POISON, 100));
         }
 
         return abstractArrow;
@@ -141,7 +138,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
     }
 
     private void spawnShearedMushrooms() {
-        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.BOGGED_SHEAR);
             LootParams lootParams = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.ORIGIN, this.position())
@@ -149,7 +146,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
                 .create(LootContextParamSets.SHEARING);
 
             for (ItemStack itemStack : lootTable.getRandomItems(lootParams)) {
-                this.spawnAtLocation(itemStack);
+                this.spawnAtLocation(itemStack, this.getBbHeight());
             }
         }
     }

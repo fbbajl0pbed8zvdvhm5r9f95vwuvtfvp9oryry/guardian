@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.nbt.CompoundTag;
@@ -39,28 +40,34 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
 
     @Override
     public CompletableFuture<ChunkEntities<Entity>> loadEntities(ChunkPos pos) {
-        return this.emptyChunks.contains(pos.toLong())
-            ? CompletableFuture.completedFuture(emptyChunk(pos))
-            : this.simpleRegionStorage.read(pos).thenApplyAsync(entitiesTag -> {
-                if (entitiesTag.isEmpty()) {
-                    this.emptyChunks.add(pos.toLong());
-                    return emptyChunk(pos);
-                }
+        if (this.emptyChunks.contains(pos.toLong())) {
+            return CompletableFuture.completedFuture(emptyChunk(pos));
+        }
 
-                try {
-                    ChunkPos chunkPos2 = readChunkPos(entitiesTag.get());
-                    if (!Objects.equals(pos, chunkPos2)) {
-                        LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", pos, pos, chunkPos2);
-                    }
-                } catch (Exception exception) {
-                    LOGGER.warn("Failed to parse chunk {} position info", pos, exception);
-                }
+        CompletableFuture<Optional<CompoundTag>> completableFuture = this.simpleRegionStorage.read(pos);
+        this.reportLoadFailureIfPresent(completableFuture, pos);
+        return completableFuture.thenApplyAsync(entitiesTag -> {
+            if (entitiesTag.isEmpty()) {
+                this.emptyChunks.add(pos.toLong());
+                return emptyChunk(pos);
+            }
 
-                CompoundTag compoundTag = this.simpleRegionStorage.upgradeChunkTag(entitiesTag.get(), -1);
-                ListTag listTag = compoundTag.getList("Entities", 10);
-                List<Entity> list = EntityType.loadEntitiesRecursive(listTag, this.level).collect(ImmutableList.toImmutableList());
-                return new ChunkEntities<>(pos, list);
-            }, this.entityDeserializerQueue::tell);
+            try {
+                ChunkPos chunkPos2 = readChunkPos(entitiesTag.get());
+                if (!Objects.equals(pos, chunkPos2)) {
+                    LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", pos, pos, chunkPos2);
+                    this.level.getServer().reportMisplacedChunk(chunkPos2, pos, this.simpleRegionStorage.storageInfo());
+                }
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to parse chunk {} position info", pos, exception);
+                this.level.getServer().reportChunkLoadFailure(exception, this.simpleRegionStorage.storageInfo(), pos);
+            }
+
+            CompoundTag compoundTag = this.simpleRegionStorage.upgradeChunkTag(entitiesTag.get(), -1);
+            ListTag listTag = compoundTag.getList("Entities", 10);
+            List<Entity> list = EntityType.loadEntitiesRecursive(listTag, this.level).collect(ImmutableList.toImmutableList());
+            return new ChunkEntities<>(pos, list);
+        }, this.entityDeserializerQueue::tell);
     }
 
     private static ChunkPos readChunkPos(CompoundTag tag) {
@@ -81,7 +88,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
         ChunkPos chunkPos = entities.getPos();
         if (entities.isEmpty()) {
             if (this.emptyChunks.add(chunkPos.toLong())) {
-                this.simpleRegionStorage.write(chunkPos, null);
+                this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(chunkPos, null), chunkPos);
             }
         } else {
             ListTag listTag = new ListTag();
@@ -94,12 +101,25 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
             CompoundTag compoundTag = NbtUtils.addCurrentDataVersion(new CompoundTag());
             compoundTag.put("Entities", listTag);
             writeChunkPos(compoundTag, chunkPos);
-            this.simpleRegionStorage.write(chunkPos, compoundTag).exceptionally(exception -> {
-                LOGGER.error("Failed to store chunk {}", chunkPos, exception);
-                return null;
-            });
+            this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(chunkPos, compoundTag), chunkPos);
             this.emptyChunks.remove(chunkPos.toLong());
         }
+    }
+
+    private void reportSaveFailureIfPresent(CompletableFuture<?> future, ChunkPos pos) {
+        future.exceptionally(throwable -> {
+            LOGGER.error("Failed to store entity chunk {}", pos, throwable);
+            this.level.getServer().reportChunkSaveFailure(throwable, this.simpleRegionStorage.storageInfo(), pos);
+            return null;
+        });
+    }
+
+    private void reportLoadFailureIfPresent(CompletableFuture<?> future, ChunkPos pos) {
+        future.exceptionally(throwable -> {
+            LOGGER.error("Failed to load entity chunk {}", pos, throwable);
+            this.level.getServer().reportChunkLoadFailure(throwable, this.simpleRegionStorage.storageInfo(), pos);
+            return null;
+        });
     }
 
     @Override

@@ -88,7 +88,7 @@ public class Shoot extends Behavior<Breeze> {
                 brain.setMemoryWithExpiry(MemoryModuleType.BREEZE_SHOOT_RECOVERING, Unit.INSTANCE, SHOOT_RECOVER_DELAY_TICKS);
                 if (isFacingTarget(owner, livingEntity)) {
                     double d = livingEntity.getX() - owner.getX();
-                    double e = livingEntity.getY(0.3) - owner.getY(0.5);
+                    double e = livingEntity.getY(livingEntity.isPassenger() ? 0.8 : 0.3) - owner.getY(0.5);
                     double f = livingEntity.getZ() - owner.getZ();
                     BreezeWindCharge breezeWindCharge = new BreezeWindCharge(owner, level);
                     owner.playSound(SoundEvents.BREEZE_SHOOT, 1.5F, 1.0F);

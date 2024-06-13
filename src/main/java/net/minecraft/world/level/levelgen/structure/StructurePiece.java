@@ -71,10 +71,7 @@ public abstract class StructurePiece {
         this(
             type,
             tag.getInt("GD"),
-            BoundingBox.CODEC
-                .parse(NbtOps.INSTANCE, tag.get("BB"))
-                .resultOrPartial(LOGGER::error)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid boundingbox"))
+            BoundingBox.CODEC.parse(NbtOps.INSTANCE, tag.get("BB")).getOrThrow(string -> new IllegalArgumentException("Invalid boundingbox: " + string))
         );
         int i = tag.getInt("O");
         this.setOrientation(i == -1 ? null : Direction.from2DDataValue(i));

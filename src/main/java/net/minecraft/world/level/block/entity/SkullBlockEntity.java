@@ -143,7 +143,7 @@ public class SkullBlockEntity extends BlockEntity {
         }
 
         if (tag.contains("custom_name", 8)) {
-            this.customName = Component.Serializer.fromJson(tag.getString("custom_name"), registries);
+            this.customName = parseCustomNameSafe(tag.getString("custom_name"), registries);
         } else {
             this.customName = null;
         }

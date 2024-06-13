@@ -31,12 +31,12 @@ public class CherryTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance)
             .and(
                 instance.group(
-                    IntProvider.codec(1, 3).fieldOf("branch_count").forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchCount),
-                    IntProvider.codec(2, 16).fieldOf("branch_horizontal_length").forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchHorizontalLength),
+                    IntProvider.codec(1, 3).fieldOf("branch_count").forGetter(trunkPlacer -> trunkPlacer.branchCount),
+                    IntProvider.codec(2, 16).fieldOf("branch_horizontal_length").forGetter(trunkPlacer -> trunkPlacer.branchHorizontalLength),
                     IntProvider.validateCodec(-16, 0, BRANCH_START_CODEC)
                         .fieldOf("branch_start_offset_from_top")
-                        .forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchStartOffsetFromTop),
-                    IntProvider.codec(-16, 16).fieldOf("branch_end_offset_from_top").forGetter(cherryTrunkPlacer -> cherryTrunkPlacer.branchEndOffsetFromTop)
+                        .forGetter(trunkPlacer -> trunkPlacer.branchStartOffsetFromTop),
+                    IntProvider.codec(-16, 16).fieldOf("branch_end_offset_from_top").forGetter(trunkPlacer -> trunkPlacer.branchEndOffsetFromTop)
                 )
             )
             .apply(instance, CherryTrunkPlacer::new)

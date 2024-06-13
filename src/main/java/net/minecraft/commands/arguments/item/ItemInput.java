@@ -8,8 +8,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -24,9 +25,9 @@ public class ItemInput {
         (item, quantity) -> Component.translatableEscape("arguments.item.overstacked", item, quantity)
     );
     private final Holder<Item> item;
-    private final DataComponentMap components;
+    private final DataComponentPatch components;
 
-    public ItemInput(Holder<Item> item, DataComponentMap components) {
+    public ItemInput(Holder<Item> item, DataComponentPatch components) {
         this.item = item;
         this.components = components;
     }
@@ -59,11 +60,20 @@ public class ItemInput {
 
     private String serializeComponents(HolderLookup.Provider levelRegistries) {
         DynamicOps<Tag> dynamicOps = levelRegistries.createSerializationContext(NbtOps.INSTANCE);
-        return this.components.stream().flatMap(typedDataComponent -> {
-            DataComponentType<?> dataComponentType = typedDataComponent.type();
+        return this.components.entrySet().stream().flatMap(entry -> {
+            DataComponentType<?> dataComponentType = entry.getKey();
             ResourceLocation resourceLocation = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
-            Optional<Tag> optional = typedDataComponent.encodeValue(dynamicOps).result();
-            return resourceLocation != null && !optional.isEmpty() ? Stream.of(resourceLocation.toString() + "=" + optional.get()) : Stream.empty();
+            if (resourceLocation == null) {
+                return Stream.empty();
+            } else {
+                Optional<?> optional = entry.getValue();
+                if (optional.isPresent()) {
+                    TypedDataComponent<?> typedDataComponent = TypedDataComponent.createUnchecked(dataComponentType, optional.get());
+                    return typedDataComponent.encodeValue(dynamicOps).result().stream().map(tag -> resourceLocation.toString() + "=" + tag);
+                } else {
+                    return Stream.of("!" + resourceLocation.toString());
+                }
+            }
         }).collect(Collectors.joining(String.valueOf(',')));
     }
 

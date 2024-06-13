@@ -23,7 +23,7 @@ public class VaultRenderer implements BlockEntityRenderer<VaultBlockEntity> {
         this.itemRenderer = context.getItemRenderer();
     }
 
-    public void render(VaultBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(VaultBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         if (VaultBlockEntity.Client.shouldDisplayActiveEffects(blockEntity.getSharedData())) {
             Level level = blockEntity.getLevel();
             if (level != null) {
@@ -35,7 +35,7 @@ public class VaultRenderer implements BlockEntityRenderer<VaultBlockEntity> {
                         partialTick,
                         level,
                         poseStack,
-                        buffer,
+                        bufferSource,
                         packedLight,
                         itemStack,
                         this.itemRenderer,

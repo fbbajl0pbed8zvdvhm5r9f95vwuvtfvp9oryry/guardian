@@ -21,7 +21,7 @@ public abstract class AbstractDragonSittingPhase extends AbstractDragonPhaseInst
             return super.onHurt(damageSource, amount);
         }
 
-        damageSource.getDirectEntity().igniteForSeconds(1);
+        damageSource.getDirectEntity().igniteForSeconds(1.0F);
         return 0.0F;
     }
 }

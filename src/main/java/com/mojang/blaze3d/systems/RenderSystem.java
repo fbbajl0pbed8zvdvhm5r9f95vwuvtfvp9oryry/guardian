@@ -19,7 +19,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
-import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -48,9 +47,6 @@ public class RenderSystem {
     private static final ConcurrentLinkedQueue<RenderCall> recordingQueue = Queues.newConcurrentLinkedQueue();
     private static final Tesselator RENDER_THREAD_TESSELATOR = new Tesselator(1536);
     private static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
-    private static boolean isReplayingQueue;
-    @Nullable
-    private static Thread gameThread;
     @Nullable
     private static Thread renderThread;
     private static int MAX_SUPPORTED_TEXTURE_SIZE = -1;
@@ -97,11 +93,11 @@ public class RenderSystem {
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
 
     public static void initRenderThread() {
-        if (renderThread == null && gameThread != Thread.currentThread()) {
-            renderThread = Thread.currentThread();
-        } else {
+        if (renderThread != null) {
             throw new IllegalStateException("Could not initialize render thread");
         }
+
+        renderThread = Thread.currentThread();
     }
 
     public static boolean isOnRenderThread() {
@@ -110,31 +106,6 @@ public class RenderSystem {
 
     public static boolean isOnRenderThreadOrInit() {
         return isInInit || isOnRenderThread();
-    }
-
-    public static void initGameThread(boolean renderOffThread) {
-        boolean bl = renderThread == Thread.currentThread();
-        if (gameThread == null && renderThread != null && bl != renderOffThread) {
-            gameThread = Thread.currentThread();
-        } else {
-            throw new IllegalStateException("Could not initialize tick thread");
-        }
-    }
-
-    public static boolean isOnGameThread() {
-        return true;
-    }
-
-    public static void assertInInitPhase() {
-        if (!isInInitPhase()) {
-            throw constructThreadException();
-        }
-    }
-
-    public static void assertOnGameThreadOrInit() {
-        if (!isInInit && !isOnGameThread()) {
-            throw constructThreadException();
-        }
     }
 
     public static void assertOnRenderThreadOrInit() {
@@ -149,18 +120,8 @@ public class RenderSystem {
         }
     }
 
-    public static void assertOnGameThread() {
-        if (!isOnGameThread()) {
-            throw constructThreadException();
-        }
-    }
-
     private static IllegalStateException constructThreadException() {
         return new IllegalStateException("Rendersystem called from wrong thread");
-    }
-
-    public static boolean isInInitPhase() {
-        return true;
     }
 
     public static void recordRenderCall(RenderCall renderCall) {
@@ -181,20 +142,16 @@ public class RenderSystem {
     public static void flipFrame(long windowId) {
         pollEvents();
         replayQueue();
-        Tesselator.getInstance().getBuilder().clear();
+        Tesselator.getInstance().clear();
         GLFW.glfwSwapBuffers(windowId);
         pollEvents();
     }
 
     public static void replayQueue() {
-        isReplayingQueue = true;
-
         while (!recordingQueue.isEmpty()) {
             RenderCall renderCall = recordingQueue.poll();
             renderCall.execute();
         }
-
-        isReplayingQueue = false;
     }
 
     public static void limitDisplayFPS(int frameRateLimit) {
@@ -214,18 +171,15 @@ public class RenderSystem {
     }
 
     public static void enableDepthTest() {
-        assertOnGameThreadOrInit();
         GlStateManager._enableDepthTest();
     }
 
     public static void enableScissor(int x, int y, int width, int height) {
-        assertOnGameThreadOrInit();
         GlStateManager._enableScissorTest();
         GlStateManager._scissorBox(x, y, width, height);
     }
 
     public static void disableScissor() {
-        assertOnGameThreadOrInit();
         GlStateManager._disableScissorTest();
     }
 
@@ -334,7 +288,6 @@ public class RenderSystem {
     }
 
     public static void deleteTexture(int texture) {
-        assertOnGameThreadOrInit();
         GlStateManager._deleteTexture(texture);
     }
 
@@ -347,7 +300,6 @@ public class RenderSystem {
     }
 
     public static void viewport(int x, int y, int width, int height) {
-        assertOnGameThreadOrInit();
         GlStateManager._viewport(x, y, width, height);
     }
 
@@ -372,12 +324,10 @@ public class RenderSystem {
     }
 
     public static void clearDepth(double depth) {
-        assertOnGameThreadOrInit();
         GlStateManager._clearDepth(depth);
     }
 
     public static void clearColor(float red, float green, float blue, float alpha) {
-        assertOnGameThreadOrInit();
         GlStateManager._clearColor(red, green, blue, alpha);
     }
 
@@ -387,16 +337,11 @@ public class RenderSystem {
     }
 
     public static void clear(int mask, boolean checkError) {
-        assertOnGameThreadOrInit();
         GlStateManager._clear(mask, checkError);
     }
 
     public static void setShaderFogStart(float shaderFogStart) {
         assertOnRenderThread();
-        _setShaderFogStart(shaderFogStart);
-    }
-
-    private static void _setShaderFogStart(float shaderFogStart) {
         RenderSystem.shaderFogStart = shaderFogStart;
     }
 
@@ -411,10 +356,6 @@ public class RenderSystem {
 
     public static void setShaderGlintAlpha(float shaderGlintAlpha) {
         assertOnRenderThread();
-        _setShaderGlintAlpha(shaderGlintAlpha);
-    }
-
-    private static void _setShaderGlintAlpha(float shaderGlintAlpha) {
         RenderSystem.shaderGlintAlpha = shaderGlintAlpha;
     }
 
@@ -425,10 +366,6 @@ public class RenderSystem {
 
     public static void setShaderFogEnd(float shaderFogEnd) {
         assertOnRenderThread();
-        _setShaderFogEnd(shaderFogEnd);
-    }
-
-    private static void _setShaderFogEnd(float shaderFogEnd) {
         RenderSystem.shaderFogEnd = shaderFogEnd;
     }
 
@@ -439,18 +376,14 @@ public class RenderSystem {
 
     public static void setShaderFogColor(float red, float green, float blue, float alpha) {
         assertOnRenderThread();
-        _setShaderFogColor(red, green, blue, alpha);
-    }
-
-    public static void setShaderFogColor(float red, float green, float blue) {
-        setShaderFogColor(red, green, blue, 1.0F);
-    }
-
-    private static void _setShaderFogColor(float red, float green, float blue, float alpha) {
         shaderFogColor[0] = red;
         shaderFogColor[1] = green;
         shaderFogColor[2] = blue;
         shaderFogColor[3] = alpha;
+    }
+
+    public static void setShaderFogColor(float red, float green, float blue) {
+        setShaderFogColor(red, green, blue, 1.0F);
     }
 
     public static float[] getShaderFogColor() {
@@ -460,10 +393,6 @@ public class RenderSystem {
 
     public static void setShaderFogShape(FogShape shaderFogShape) {
         assertOnRenderThread();
-        _setShaderFogShape(shaderFogShape);
-    }
-
-    private static void _setShaderFogShape(FogShape shaderFogShape) {
         RenderSystem.shaderFogShape = shaderFogShape;
     }
 
@@ -474,10 +403,6 @@ public class RenderSystem {
 
     public static void setShaderLights(Vector3f lightingVector0, Vector3f lightingVector1) {
         assertOnRenderThread();
-        _setShaderLights(lightingVector0, lightingVector1);
-    }
-
-    public static void _setShaderLights(Vector3f lightingVector0, Vector3f lightingVector1) {
         shaderLightDirections[0] = lightingVector0;
         shaderLightDirections[1] = lightingVector1;
     }
@@ -532,7 +457,6 @@ public class RenderSystem {
     }
 
     public static void pixelStore(int parameterName, int parameter) {
-        assertOnGameThreadOrInit();
         GlStateManager._pixelStore(parameterName, parameter);
     }
 
@@ -547,7 +471,6 @@ public class RenderSystem {
     }
 
     public static String getBackendDescription() {
-        assertInInitPhase();
         return String.format(Locale.ROOT, "LWJGL version %s", GLX._getLWJGLVersion());
     }
 
@@ -556,18 +479,15 @@ public class RenderSystem {
     }
 
     public static TimeSource.NanoTimeSource initBackendSystem() {
-        assertInInitPhase();
         return GLX._initGlfw()::getAsLong;
     }
 
     public static void initRenderer(int debugVerbosity, boolean synchronous) {
-        assertInInitPhase();
         GLX._init(debugVerbosity, synchronous);
         apiDescription = GLX.getOpenGLVersionString();
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI callback) {
-        assertInInitPhase();
         GLX._setGlfwErrorCallback(callback);
     }
 
@@ -582,7 +502,6 @@ public class RenderSystem {
     }
 
     public static void setupDefaultState(int x, int y, int width, int height) {
-        assertInInitPhase();
         GlStateManager._clearDepth(1.0);
         GlStateManager._enableDepthTest();
         GlStateManager._depthFunc(515);
@@ -614,12 +533,12 @@ public class RenderSystem {
         return MAX_SUPPORTED_TEXTURE_SIZE;
     }
 
-    public static void glBindBuffer(int target, IntSupplier buffer) {
-        GlStateManager._glBindBuffer(target, buffer.getAsInt());
+    public static void glBindBuffer(int target, int buffer) {
+        GlStateManager._glBindBuffer(target, buffer);
     }
 
-    public static void glBindVertexArray(Supplier<Integer> array) {
-        GlStateManager._glBindVertexArray(array.get());
+    public static void glBindVertexArray(int array) {
+        GlStateManager._glBindVertexArray(array);
     }
 
     public static void glBufferData(int target, ByteBuffer data, int usage) {
@@ -697,10 +616,9 @@ public class RenderSystem {
         GlStateManager._glUniformMatrix4(location, transpose, value);
     }
 
-    public static void setupOverlayColor(IntSupplier textureId, int shaderTexture) {
+    public static void setupOverlayColor(int textureId, int color) {
         assertOnRenderThread();
-        int i = textureId.getAsInt();
-        setShaderTexture(1, i);
+        setShaderTexture(1, textureId);
     }
 
     public static void teardownOverlayColor() {

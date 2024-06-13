@@ -29,11 +29,11 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyC
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
-public class VanillaFishingLoot implements LootTableSubProvider {
+public record VanillaFishingLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
-        HolderLookup.RegistryLookup<Biome> registryLookup = registries.lookupOrThrow(Registries.BIOME);
-        generator.accept(
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        HolderLookup.RegistryLookup<Biome> registryLookup = this.registries.lookupOrThrow(Registries.BIOME);
+        output.accept(
             BuiltInLootTables.FISHING,
             LootTable.lootTable()
                 .withPool(
@@ -53,8 +53,8 @@ public class VanillaFishingLoot implements LootTableSubProvider {
                         .add(NestedLootTable.lootTableReference(BuiltInLootTables.FISHING_FISH).setWeight(85).setQuality(-1))
                 )
         );
-        generator.accept(BuiltInLootTables.FISHING_FISH, fishingFishLootTable());
-        generator.accept(
+        output.accept(BuiltInLootTables.FISHING_FISH, fishingFishLootTable());
+        output.accept(
             BuiltInLootTables.FISHING_JUNK,
             LootTable.lootTable()
                 .withPool(
@@ -95,7 +95,7 @@ public class VanillaFishingLoot implements LootTableSubProvider {
                         )
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.FISHING_TREASURE,
             LootTable.lootTable()
                 .withPool(
@@ -105,15 +105,16 @@ public class VanillaFishingLoot implements LootTableSubProvider {
                         .add(
                             LootItem.lootTableItem(Items.BOW)
                                 .apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.0F, 0.25F)))
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(ConstantValue.exactly(30.0F)).allowTreasure())
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(this.registries, ConstantValue.exactly(30.0F)))
                         )
                         .add(
                             LootItem.lootTableItem(Items.FISHING_ROD)
                                 .apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.0F, 0.25F)))
-                                .apply(EnchantWithLevelsFunction.enchantWithLevels(ConstantValue.exactly(30.0F)).allowTreasure())
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(this.registries, ConstantValue.exactly(30.0F)))
                         )
                         .add(
-                            LootItem.lootTableItem(Items.BOOK).apply(EnchantWithLevelsFunction.enchantWithLevels(ConstantValue.exactly(30.0F)).allowTreasure())
+                            LootItem.lootTableItem(Items.BOOK)
+                                .apply(EnchantWithLevelsFunction.enchantWithLevels(this.registries, ConstantValue.exactly(30.0F)))
                         )
                         .add(LootItem.lootTableItem(Items.NAUTILUS_SHELL))
                 )

@@ -377,10 +377,12 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
     }
 
     @Override
-    protected void onLeashDistance(float distance) {
+    public boolean handleLeashAtDistance(Entity leashHolder, float distance) {
         if (distance > 6.0F && this.isCamelSitting() && !this.isInPoseTransition() && this.canCamelChangePose()) {
             this.standUp();
         }
+
+        return true;
     }
 
     public boolean canCamelChangePose() {

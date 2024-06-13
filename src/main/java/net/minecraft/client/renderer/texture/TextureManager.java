@@ -4,7 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import com.mojang.realmsclient.gui.screens.RealmsPopupScreen;
+import com.mojang.realmsclient.gui.screens.AddRealmPopupScreen;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,7 +31,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class TextureManager implements PreparableReloadListener, Tickable, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final ResourceLocation INTENTIONAL_MISSING_TEXTURE = new ResourceLocation("");
+    public static final ResourceLocation INTENTIONAL_MISSING_TEXTURE = ResourceLocation.withDefaultNamespace("");
     private final Map<ResourceLocation, AbstractTexture> byPath = Maps.newHashMap();
     private final Set<Tickable> tickableTextures = Sets.newHashSet();
     private final Map<String, Integer> prefixRegister = Maps.newHashMap();
@@ -129,7 +129,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         }
 
         this.prefixRegister.put(name, integer);
-        ResourceLocation resourceLocation = new ResourceLocation(String.format(Locale.ROOT, "dynamic/%s_%d", name, integer));
+        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(String.format(Locale.ROOT, "dynamic/%s_%d", name, integer));
         this.register(resourceLocation, texture);
         return resourceLocation;
     }
@@ -182,7 +182,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         CompletableFuture<Void> completableFuture = new CompletableFuture<>();
         TitleScreen.preloadResources(this, backgroundExecutor).thenCompose(stage::wait).thenAcceptAsync(void_ -> {
             MissingTextureAtlasSprite.getTexture();
-            RealmsPopupScreen.updateCarouselImages(this.resourceManager);
+            AddRealmPopupScreen.updateCarouselImages(this.resourceManager);
             Iterator<Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();
 
             while (iterator.hasNext()) {

@@ -16,10 +16,10 @@ import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
-public class VanillaGiftLoot implements LootTableSubProvider {
+public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
-        generator.accept(
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        output.accept(
             BuiltInLootTables.CAT_MORNING_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -34,7 +34,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.PHANTOM_MEMBRANE).setWeight(2))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.ARMORER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -46,7 +46,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.CHAINMAIL_BOOTS))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.BUTCHER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -59,14 +59,14 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COOKED_MUTTON))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.CARTOGRAPHER_GIFT,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.MAP)).add(LootItem.lootTableItem(Items.PAPER))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.CLERIC_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -76,7 +76,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.LAPIS_LAZULI))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.FARMER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -87,14 +87,14 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.COOKIE))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.FISHERMAN_GIFT,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.COD)).add(LootItem.lootTableItem(Items.SALMON))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.FLETCHER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -168,19 +168,19 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         )
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.LEATHERWORKER_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.LEATHER)))
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.LIBRARIAN_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.BOOK)))
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.MASON_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.CLAY)))
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.SHEPHERD_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -204,7 +204,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.BLACK_WOOL))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.TOOLSMITH_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -216,7 +216,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.STONE_SHOVEL))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.WEAPONSMITH_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -227,7 +227,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.IRON_AXE))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.SNIFFER_DIGGING,
             LootTable.lootTable()
                 .withPool(
@@ -237,7 +237,7 @@ public class VanillaGiftLoot implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(Items.PITCHER_POD))
                 )
         );
-        generator.accept(
+        output.accept(
             BuiltInLootTables.PANDA_SNEEZE,
             LootTable.lootTable()
                 .withPool(

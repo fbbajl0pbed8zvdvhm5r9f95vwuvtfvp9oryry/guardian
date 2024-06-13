@@ -9,7 +9,7 @@ import net.minecraft.world.entity.animal.camel.Camel;
 
 @Environment(EnvType.CLIENT)
 public class CamelRenderer extends MobRenderer<Camel, CamelModel<Camel>> {
-    private static final ResourceLocation CAMEL_LOCATION = new ResourceLocation("textures/entity/camel/camel.png");
+    private static final ResourceLocation CAMEL_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/camel/camel.png");
 
     public CamelRenderer(EntityRendererProvider.Context context, ModelLayerLocation layerLocation) {
         super(context, new CamelModel<>(context.bakeLayer(layerLocation)), 0.7F);

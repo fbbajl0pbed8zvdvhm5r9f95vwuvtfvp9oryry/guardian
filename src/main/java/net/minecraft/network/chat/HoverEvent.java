@@ -181,7 +181,7 @@ public class HoverEvent {
                 CompoundTag compoundTag = TagParser.parseTag(name.getString());
                 DynamicOps<JsonElement> dynamicOps = ops != null ? ops.withParent(JsonOps.INSTANCE) : JsonOps.INSTANCE;
                 DataResult<Component> dataResult = ComponentSerialization.CODEC.parse(dynamicOps, JsonParser.parseString(compoundTag.getString("name")));
-                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(compoundTag.getString("type")));
+                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(compoundTag.getString("type")));
                 UUID uUID = UUID.fromString(compoundTag.getString("id"));
                 return dataResult.map(component -> new HoverEvent.EntityTooltipInfo(entityType, uUID, component));
             } catch (Exception exception) {
@@ -286,9 +286,9 @@ public class HoverEvent {
 
     record TypedHoverEvent<T>(HoverEvent.Action<T> action, T value) {
         public static final MapCodec<HoverEvent.TypedHoverEvent<?>> CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.codec);
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, hoverEvent -> hoverEvent.codec);
         public static final MapCodec<HoverEvent.TypedHoverEvent<?>> LEGACY_CODEC = HoverEvent.Action.CODEC
-            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, action -> action.legacyCodec);
+            .dispatchMap("action", HoverEvent.TypedHoverEvent::action, hoverEvent -> hoverEvent.legacyCodec);
     }
 }
 

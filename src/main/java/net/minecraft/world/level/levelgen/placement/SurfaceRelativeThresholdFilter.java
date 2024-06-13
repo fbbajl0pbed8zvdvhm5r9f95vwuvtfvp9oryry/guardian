@@ -10,13 +10,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public class SurfaceRelativeThresholdFilter extends PlacementFilter {
     public static final MapCodec<SurfaceRelativeThresholdFilter> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Heightmap.Types.CODEC.fieldOf("heightmap").forGetter(surfaceRelativeThresholdFilter -> surfaceRelativeThresholdFilter.heightmap),
-                Codec.INT
-                    .optionalFieldOf("min_inclusive", Integer.MIN_VALUE)
-                    .forGetter(surfaceRelativeThresholdFilter -> surfaceRelativeThresholdFilter.minInclusive),
-                Codec.INT
-                    .optionalFieldOf("max_inclusive", Integer.MAX_VALUE)
-                    .forGetter(surfaceRelativeThresholdFilter -> surfaceRelativeThresholdFilter.maxInclusive)
+                Heightmap.Types.CODEC.fieldOf("heightmap").forGetter(filter -> filter.heightmap),
+                Codec.INT.optionalFieldOf("min_inclusive", Integer.MIN_VALUE).forGetter(filter -> filter.minInclusive),
+                Codec.INT.optionalFieldOf("max_inclusive", Integer.MAX_VALUE).forGetter(filter -> filter.maxInclusive)
             )
             .apply(instance, SurfaceRelativeThresholdFilter::new)
     );

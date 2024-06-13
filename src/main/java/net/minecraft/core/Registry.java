@@ -89,6 +89,8 @@ public interface Registry<T> extends Keyable, IdMap<T> {
         return Optional.ofNullable(this.get(registryKey));
     }
 
+    Optional<Holder.Reference<T>> getAny();
+
     default T getOrThrow(ResourceKey<T> key) {
         T object = this.get(key);
         if (object == null) {
@@ -118,7 +120,7 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     boolean containsKey(ResourceKey<T> key);
 
     static <T> T register(Registry<? super T> registry, String name, T value) {
-        return register(registry, new ResourceLocation(name), value);
+        return register(registry, ResourceLocation.parse(name), value);
     }
 
     static <V, T extends V> T register(Registry<V> registry, ResourceLocation name, T value) {

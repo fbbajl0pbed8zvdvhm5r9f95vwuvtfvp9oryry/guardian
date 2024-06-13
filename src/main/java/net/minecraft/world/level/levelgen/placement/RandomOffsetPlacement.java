@@ -11,8 +11,8 @@ import net.minecraft.util.valueproviders.IntProvider;
 public class RandomOffsetPlacement extends PlacementModifier {
     public static final MapCodec<RandomOffsetPlacement> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                IntProvider.codec(-16, 16).fieldOf("xz_spread").forGetter(randomOffsetPlacement -> randomOffsetPlacement.xzSpread),
-                IntProvider.codec(-16, 16).fieldOf("y_spread").forGetter(randomOffsetPlacement -> randomOffsetPlacement.ySpread)
+                IntProvider.codec(-16, 16).fieldOf("xz_spread").forGetter(placement -> placement.xzSpread),
+                IntProvider.codec(-16, 16).fieldOf("y_spread").forGetter(placement -> placement.ySpread)
             )
             .apply(instance, RandomOffsetPlacement::new)
     );

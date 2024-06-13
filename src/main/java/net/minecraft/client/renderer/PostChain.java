@@ -157,7 +157,7 @@ public class PostChain implements AutoCloseable {
                             throw new ChainedJsonException("Render target '" + string6 + "' can't be used as depth buffer");
                         }
 
-                        ResourceLocation resourceLocation = new ResourceLocation("textures/effect/" + string6 + ".png");
+                        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("textures/effect/" + string6 + ".png");
                         this.resourceProvider
                             .getResource(resourceLocation)
                             .orElseThrow(() -> new ChainedJsonException("Render target or texture '" + string6 + "' does not exist"));
@@ -309,14 +309,7 @@ public class PostChain implements AutoCloseable {
     }
 
     public void process(float partialTicks) {
-        if (partialTicks < this.lastStamp) {
-            this.time = this.time + (1.0F - this.lastStamp);
-            this.time += partialTicks;
-        } else {
-            this.time = this.time + (partialTicks - this.lastStamp);
-        }
-
-        this.lastStamp = partialTicks;
+        this.time += partialTicks;
 
         while (this.time > 20.0F) {
             this.time -= 20.0F;

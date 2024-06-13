@@ -21,39 +21,29 @@ public class BufferUploader {
         lastImmediateBuffer = null;
     }
 
-    public static void drawWithShader(BufferBuilder.RenderedBuffer buffer) {
+    public static void drawWithShader(MeshData meshData) {
         if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> _drawWithShader(buffer));
+            RenderSystem.recordRenderCall(() -> _drawWithShader(meshData));
         } else {
-            _drawWithShader(buffer);
+            _drawWithShader(meshData);
         }
     }
 
-    private static void _drawWithShader(BufferBuilder.RenderedBuffer buffer) {
-        VertexBuffer vertexBuffer = upload(buffer);
-        if (vertexBuffer != null) {
-            vertexBuffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-        }
+    private static void _drawWithShader(MeshData meshData) {
+        VertexBuffer vertexBuffer = upload(meshData);
+        vertexBuffer.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
     }
 
-    public static void draw(BufferBuilder.RenderedBuffer buffer) {
-        VertexBuffer vertexBuffer = upload(buffer);
-        if (vertexBuffer != null) {
-            vertexBuffer.draw();
-        }
+    public static void draw(MeshData meshData) {
+        VertexBuffer vertexBuffer = upload(meshData);
+        vertexBuffer.draw();
     }
 
-    @Nullable
-    private static VertexBuffer upload(BufferBuilder.RenderedBuffer buffer) {
+    private static VertexBuffer upload(MeshData meshData) {
         RenderSystem.assertOnRenderThread();
-        if (buffer.isEmpty()) {
-            buffer.release();
-            return null;
-        } else {
-            VertexBuffer vertexBuffer = bindImmediateBuffer(buffer.drawState().format());
-            vertexBuffer.upload(buffer);
-            return vertexBuffer;
-        }
+        VertexBuffer vertexBuffer = bindImmediateBuffer(meshData.drawState().format());
+        vertexBuffer.upload(meshData);
+        return vertexBuffer;
     }
 
     private static VertexBuffer bindImmediateBuffer(VertexFormat format) {

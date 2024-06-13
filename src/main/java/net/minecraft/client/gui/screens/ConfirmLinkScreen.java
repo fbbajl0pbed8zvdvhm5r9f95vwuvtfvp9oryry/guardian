@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+import java.net.URI;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -24,6 +25,14 @@ public class ConfirmLinkScreen extends ConfirmScreen {
 
     public ConfirmLinkScreen(BooleanConsumer callback, Component title, String url, boolean trusted) {
         this(callback, title, confirmMessage(trusted, url), url, trusted ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO, trusted);
+    }
+
+    public ConfirmLinkScreen(BooleanConsumer callback, Component title, URI uri, boolean trusted) {
+        this(callback, title, uri.toString(), trusted);
+    }
+
+    public ConfirmLinkScreen(BooleanConsumer callback, Component title, Component message, URI uri, Component noButton, boolean trusted) {
+        this(callback, title, message, uri.toString(), noButton, true);
     }
 
     public ConfirmLinkScreen(BooleanConsumer callback, Component title, Component message, String url, Component noButton, boolean trusted) {
@@ -75,7 +84,7 @@ public class ConfirmLinkScreen extends ConfirmScreen {
         }
     }
 
-    public static void confirmLinkNow(Screen lastScreen, String url) {
+    public static void confirmLinkNow(Screen lastScreen, String url, boolean trusted) {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.setScreen(new ConfirmLinkScreen(bl -> {
             if (bl) {
@@ -83,11 +92,42 @@ public class ConfirmLinkScreen extends ConfirmScreen {
             }
 
             minecraft.setScreen(lastScreen);
-        }, url, true));
+        }, url, trusted));
+    }
+
+    public static void confirmLinkNow(Screen lastScreen, URI uri, boolean trusted) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.setScreen(new ConfirmLinkScreen(bl -> {
+            if (bl) {
+                Util.getPlatform().openUri(uri);
+            }
+
+            minecraft.setScreen(lastScreen);
+        }, uri.toString(), trusted));
+    }
+
+    public static void confirmLinkNow(Screen lastScreen, URI uri) {
+        confirmLinkNow(lastScreen, uri, true);
+    }
+
+    public static void confirmLinkNow(Screen lastScreen, String url) {
+        confirmLinkNow(lastScreen, url, true);
+    }
+
+    public static Button.OnPress confirmLink(Screen lastScreen, String url, boolean trusted) {
+        return button -> confirmLinkNow(lastScreen, url, trusted);
+    }
+
+    public static Button.OnPress confirmLink(Screen lastScreen, URI uri, boolean trusted) {
+        return button -> confirmLinkNow(lastScreen, uri, trusted);
     }
 
     public static Button.OnPress confirmLink(Screen lastScreen, String url) {
-        return button -> confirmLinkNow(lastScreen, url);
+        return confirmLink(lastScreen, url, true);
+    }
+
+    public static Button.OnPress confirmLink(Screen lastScreen, URI uri) {
+        return confirmLink(lastScreen, uri, true);
     }
 }
 

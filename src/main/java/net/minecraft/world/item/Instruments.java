@@ -19,7 +19,7 @@ public interface Instruments {
     ResourceKey<Instrument> DREAM_GOAT_HORN = create("dream_goat_horn");
 
     private static ResourceKey<Instrument> create(String name) {
-        return ResourceKey.create(Registries.INSTRUMENT, new ResourceLocation(name));
+        return ResourceKey.create(Registries.INSTRUMENT, ResourceLocation.withDefaultNamespace(name));
     }
 
     static Instrument bootstrap(Registry<Instrument> registry) {

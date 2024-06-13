@@ -70,7 +70,7 @@ public class Noises {
     public static final ResourceKey<NormalNoise.NoiseParameters> NETHER_STATE_SELECTOR = createKey("nether_state_selector");
 
     private static ResourceKey<NormalNoise.NoiseParameters> createKey(String key) {
-        return ResourceKey.create(Registries.NOISE, new ResourceLocation(key));
+        return ResourceKey.create(Registries.NOISE, ResourceLocation.withDefaultNamespace(key));
     }
 
     public static NormalNoise instantiate(

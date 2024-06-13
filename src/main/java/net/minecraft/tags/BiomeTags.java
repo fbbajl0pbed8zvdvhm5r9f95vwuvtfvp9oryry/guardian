@@ -80,7 +80,7 @@ public class BiomeTags {
     }
 
     private static TagKey<Biome> create(String name) {
-        return TagKey.create(Registries.BIOME, new ResourceLocation(name));
+        return TagKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

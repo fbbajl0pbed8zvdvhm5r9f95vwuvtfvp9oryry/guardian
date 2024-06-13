@@ -35,7 +35,7 @@ public class SpriteSources {
 
     private static SpriteSourceType register(String name, MapCodec<? extends SpriteSource> codec) {
         SpriteSourceType spriteSourceType = new SpriteSourceType(codec);
-        ResourceLocation resourceLocation = new ResourceLocation(name);
+        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(name);
         SpriteSourceType spriteSourceType2 = TYPES.putIfAbsent(resourceLocation, spriteSourceType);
         if (spriteSourceType2 != null) {
             throw new IllegalStateException("Duplicate registration " + resourceLocation);

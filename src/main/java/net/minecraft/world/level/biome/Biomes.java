@@ -71,7 +71,7 @@ public abstract class Biomes {
     public static final ResourceKey<Biome> END_BARRENS = register("end_barrens");
 
     private static ResourceKey<Biome> register(String key) {
-        return ResourceKey.create(Registries.BIOME, new ResourceLocation(key));
+        return ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(key));
     }
 }
 

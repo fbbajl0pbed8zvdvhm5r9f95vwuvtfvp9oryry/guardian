@@ -13,7 +13,7 @@ public class ContainerScreen extends AbstractContainerScreen<ChestMenu> implemen
     /**
      * The ResourceLocation containing the chest GUI texture.
      */
-    private static final ResourceLocation CONTAINER_BACKGROUND = new ResourceLocation("textures/gui/container/generic_54.png");
+    private static final ResourceLocation CONTAINER_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/container/generic_54.png");
     /**
      * Window height is calculated with these values" the more rows, the higher
      */

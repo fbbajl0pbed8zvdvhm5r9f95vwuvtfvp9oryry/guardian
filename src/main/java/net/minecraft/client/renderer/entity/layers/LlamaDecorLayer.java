@@ -18,24 +18,24 @@ import net.minecraft.world.item.DyeColor;
 @Environment(EnvType.CLIENT)
 public class LlamaDecorLayer extends RenderLayer<Llama, LlamaModel<Llama>> {
     private static final ResourceLocation[] TEXTURE_LOCATION = new ResourceLocation[]{
-        new ResourceLocation("textures/entity/llama/decor/white.png"),
-        new ResourceLocation("textures/entity/llama/decor/orange.png"),
-        new ResourceLocation("textures/entity/llama/decor/magenta.png"),
-        new ResourceLocation("textures/entity/llama/decor/light_blue.png"),
-        new ResourceLocation("textures/entity/llama/decor/yellow.png"),
-        new ResourceLocation("textures/entity/llama/decor/lime.png"),
-        new ResourceLocation("textures/entity/llama/decor/pink.png"),
-        new ResourceLocation("textures/entity/llama/decor/gray.png"),
-        new ResourceLocation("textures/entity/llama/decor/light_gray.png"),
-        new ResourceLocation("textures/entity/llama/decor/cyan.png"),
-        new ResourceLocation("textures/entity/llama/decor/purple.png"),
-        new ResourceLocation("textures/entity/llama/decor/blue.png"),
-        new ResourceLocation("textures/entity/llama/decor/brown.png"),
-        new ResourceLocation("textures/entity/llama/decor/green.png"),
-        new ResourceLocation("textures/entity/llama/decor/red.png"),
-        new ResourceLocation("textures/entity/llama/decor/black.png")
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/white.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/orange.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/magenta.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/light_blue.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/yellow.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/lime.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/pink.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/gray.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/light_gray.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/cyan.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/purple.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/blue.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/brown.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/green.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/red.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/black.png")
     };
-    private static final ResourceLocation TRADER_LLAMA = new ResourceLocation("textures/entity/llama/decor/trader_llama.png");
+    private static final ResourceLocation TRADER_LLAMA = ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/trader_llama.png");
     private final LlamaModel<Llama> model;
 
     public LlamaDecorLayer(RenderLayerParent<Llama, LlamaModel<Llama>> renderer, EntityModelSet modelSet) {
@@ -70,7 +70,7 @@ public class LlamaDecorLayer extends RenderLayer<Llama, LlamaModel<Llama>> {
         this.getParentModel().copyPropertiesTo(this.model);
         this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(resourceLocation));
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
     }
 }
 

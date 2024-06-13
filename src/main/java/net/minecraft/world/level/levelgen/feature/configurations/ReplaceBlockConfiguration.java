@@ -9,11 +9,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockStateMat
 
 public class ReplaceBlockConfiguration implements FeatureConfiguration {
     public static final Codec<ReplaceBlockConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.list(OreConfiguration.TargetBlockState.CODEC)
-                    .fieldOf("targets")
-                    .forGetter(replaceBlockConfiguration -> replaceBlockConfiguration.targetStates)
-            )
+        instance -> instance.group(Codec.list(OreConfiguration.TargetBlockState.CODEC).fieldOf("targets").forGetter(config -> config.targetStates))
             .apply(instance, ReplaceBlockConfiguration::new)
     );
     public final List<OreConfiguration.TargetBlockState> targetStates;

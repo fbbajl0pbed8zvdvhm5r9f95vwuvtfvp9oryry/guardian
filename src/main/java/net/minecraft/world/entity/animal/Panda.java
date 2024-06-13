@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
@@ -115,7 +116,7 @@ public class Panda extends Animal {
 
     @Override
     public boolean canTakeItem(ItemStack itemstack) {
-        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemstack);
+        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemstack);
         return !this.getItemBySlot(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAINHAND && super.canTakeItem(itemstack);
     }
 
@@ -321,18 +322,22 @@ public class Panda extends Animal {
     }
 
     @Override
-    public boolean canBeLeashed(Player player) {
+    public boolean canBeLeashed() {
         return false;
     }
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        this.playSound(SoundEvents.PANDA_BITE, 1.0F, 1.0F);
         if (!this.isAggressive()) {
             this.didBite = true;
         }
 
         return super.doHurtTarget(entity);
+    }
+
+    @Override
+    public void playAttackSound() {
+        this.playSound(SoundEvents.PANDA_BITE, 1.0F, 1.0F);
     }
 
     /**
@@ -1048,13 +1053,8 @@ public class Panda extends Animal {
         private final Panda panda;
 
         public PandaPanicGoal(Panda panda, double speedModifier) {
-            super(panda, speedModifier);
+            super(panda, speedModifier, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES);
             this.panda = panda;
-        }
-
-        @Override
-        protected boolean shouldPanic() {
-            return this.mob.isFreezing() || this.mob.isOnFire();
         }
 
         /**

@@ -236,8 +236,8 @@ public class LeavesFix extends DataFix {
         @Nullable
         private Int2IntMap stateToIdMap;
 
-        public LeavesSection(Typed<?> typed, Schema schema) {
-            super(typed, schema);
+        public LeavesSection(Typed<?> data, Schema schema) {
+            super(data, schema);
         }
 
         @Override
@@ -281,8 +281,8 @@ public class LeavesFix extends DataFix {
             return this.leaveIds.contains(id);
         }
 
-        int getDistance(int i) {
-            return this.isLog(i) ? 0 : Integer.parseInt(this.palette.get(i).get("Properties").get("distance").asString(""));
+        int getDistance(int index) {
+            return this.isLog(index) ? 0 : Integer.parseInt(this.palette.get(index).get("Properties").get("distance").asString(""));
         }
 
         void setDistance(int index, int block, int distance) {
@@ -323,32 +323,32 @@ public class LeavesFix extends DataFix {
         @Nullable
         protected PackedBitStorage storage;
 
-        public Section(Typed<?> typed, Schema schema) {
+        public Section(Typed<?> data, Schema schema) {
             if (!Objects.equals(schema.getType(References.BLOCK_STATE), this.blockStateType)) {
                 throw new IllegalStateException("Block state type is not what was expected.");
             }
 
-            Optional<List<Pair<String, Dynamic<?>>>> optional = typed.getOptional(this.paletteFinder);
+            Optional<List<Pair<String, Dynamic<?>>>> optional = data.getOptional(this.paletteFinder);
             this.palette = optional.<List>map(list -> list.stream().map(Pair::getSecond).collect(Collectors.toList())).orElse(ImmutableList.of());
-            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
+            Dynamic<?> dynamic = data.get(DSL.remainderFinder());
             this.index = dynamic.get("Y").asInt(0);
             this.readStorage(dynamic);
         }
 
-        protected void readStorage(Dynamic<?> dynamic) {
+        protected void readStorage(Dynamic<?> data) {
             if (this.skippable()) {
                 this.storage = null;
             } else {
-                long[] ls = dynamic.get("BlockStates").asLongStream().toArray();
+                long[] ls = data.get("BlockStates").asLongStream().toArray();
                 int i = Math.max(4, DataFixUtils.ceillog2(this.palette.size()));
                 this.storage = new PackedBitStorage(i, 4096, ls);
             }
         }
 
-        public Typed<?> write(Typed<?> typed) {
+        public Typed<?> write(Typed<?> data) {
             return this.isSkippable()
-                ? typed
-                : typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.storage.getRaw()))))
+                ? data
+                : data.update(DSL.remainderFinder(), dynamic -> dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.storage.getRaw()))))
                     .set(
                         this.paletteFinder,
                         this.palette.stream().map(dynamic -> Pair.of(References.BLOCK_STATE.typeName(), dynamic)).collect(Collectors.toList())

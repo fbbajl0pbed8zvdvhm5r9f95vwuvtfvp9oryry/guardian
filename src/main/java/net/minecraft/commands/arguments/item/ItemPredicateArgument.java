@@ -62,7 +62,7 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
     static final Dynamic2CommandExceptionType ERROR_MALFORMED_PREDICATE = new Dynamic2CommandExceptionType(
         (predicate, value) -> Component.translatableEscape("arguments.item.predicate.malformed", predicate, value)
     );
-    private static final ResourceLocation COUNT_ID = new ResourceLocation("count");
+    private static final ResourceLocation COUNT_ID = ResourceLocation.withDefaultNamespace("count");
     static final Map<ResourceLocation, ItemPredicateArgument.ComponentWrapper> PSEUDO_COMPONENTS = Stream.of(
             new ItemPredicateArgument.ComponentWrapper(
                 COUNT_ID, itemStack -> true, MinMaxBounds.Ints.CODEC.map(ints -> itemStack -> ints.matches(itemStack.getCount()))

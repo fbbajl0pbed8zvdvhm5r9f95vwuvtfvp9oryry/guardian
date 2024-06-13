@@ -141,7 +141,6 @@ public abstract class CrossCollisionBlock extends Block implements SimpleWaterlo
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
@@ -168,7 +167,6 @@ public abstract class CrossCollisionBlock extends Block implements SimpleWaterlo
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {

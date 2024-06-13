@@ -40,17 +40,17 @@ public interface StreamCodec<B, V> extends StreamDecoder<B, V>, StreamEncoder<B,
         };
     }
 
-    static <B, V> StreamCodec<B, V> unit(final V object) {
+    static <B, V> StreamCodec<B, V> unit(final V expectedValue) {
         return new StreamCodec<B, V>() {
             @Override
             public V decode(B buffer) {
-                return object;
+                return expectedValue;
             }
 
             @Override
             public void encode(B buffer, V value) {
-                if (!value.equals(object)) {
-                    throw new IllegalStateException("Can't encode '" + value + "', expected '" + object + "'");
+                if (!value.equals(expectedValue)) {
+                    throw new IllegalStateException("Can't encode '" + value + "', expected '" + expectedValue + "'");
                 }
             }
         };

@@ -7,7 +7,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -19,15 +18,13 @@ public record VibrationInfo(
 ) {
     public static final Codec<VibrationInfo> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BuiltInRegistries.GAME_EVENT.holderByNameCodec().fieldOf("game_event").forGetter(VibrationInfo::gameEvent),
+                GameEvent.CODEC.fieldOf("game_event").forGetter(VibrationInfo::gameEvent),
                 Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("distance").forGetter(VibrationInfo::distance),
                 Vec3.CODEC.fieldOf("pos").forGetter(VibrationInfo::pos),
                 UUIDUtil.CODEC.lenientOptionalFieldOf("source").forGetter(info -> Optional.ofNullable(info.uuid())),
                 UUIDUtil.CODEC.lenientOptionalFieldOf("projectile_owner").forGetter(info -> Optional.ofNullable(info.projectileOwnerUuid()))
             )
-            .apply(
-                instance, (holder, float_, vec3, optional, optional2) -> new VibrationInfo(holder, float_, vec3, optional.orElse(null), optional2.orElse(null))
-            )
+            .apply(instance, (gameEvent, distance, pos, uuid, entity) -> new VibrationInfo(gameEvent, distance, pos, uuid.orElse(null), entity.orElse(null)))
     );
 
     public VibrationInfo(Holder<GameEvent> gameEvent, float distance, Vec3 pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid) {

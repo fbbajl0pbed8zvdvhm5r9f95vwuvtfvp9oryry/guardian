@@ -27,9 +27,9 @@ public class JigsawBlockEntity extends BlockEntity {
     public static final String SELECTION_PRIORITY = "selection_priority";
     public static final String NAME = "name";
     public static final String FINAL_STATE = "final_state";
-    private ResourceLocation name = new ResourceLocation("empty");
-    private ResourceLocation target = new ResourceLocation("empty");
-    private ResourceKey<StructureTemplatePool> pool = ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation("empty"));
+    private ResourceLocation name = ResourceLocation.withDefaultNamespace("empty");
+    private ResourceLocation target = ResourceLocation.withDefaultNamespace("empty");
+    private ResourceKey<StructureTemplatePool> pool = ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.withDefaultNamespace("empty"));
     private JigsawBlockEntity.JointType joint = JigsawBlockEntity.JointType.ROLLABLE;
     private String finalState = "minecraft:air";
     private int placementPriority;
@@ -110,9 +110,9 @@ public class JigsawBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.name = new ResourceLocation(tag.getString("name"));
-        this.target = new ResourceLocation(tag.getString("target"));
-        this.pool = ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(tag.getString("pool")));
+        this.name = ResourceLocation.parse(tag.getString("name"));
+        this.target = ResourceLocation.parse(tag.getString("target"));
+        this.pool = ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.parse(tag.getString("pool")));
         this.finalState = tag.getString("final_state");
         this.joint = JigsawBlockEntity.JointType.byName(tag.getString("joint"))
             .orElseGet(

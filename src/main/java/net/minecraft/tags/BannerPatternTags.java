@@ -19,7 +19,7 @@ public class BannerPatternTags {
     }
 
     private static TagKey<BannerPattern> create(String name) {
-        return TagKey.create(Registries.BANNER_PATTERN, new ResourceLocation(name));
+        return TagKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

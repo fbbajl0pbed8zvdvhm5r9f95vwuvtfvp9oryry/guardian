@@ -7,8 +7,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -25,13 +23,9 @@ public record CommonPlayerSpawnInfo(
     Optional<GlobalPos> lastDeathLocation,
     int portalCooldown
 ) {
-    private static final StreamCodec<RegistryFriendlyByteBuf, Holder<DimensionType>> DIMENSION_TYPE_ID_STREAM_CODEC = ByteBufCodecs.holderRegistry(
-        Registries.DIMENSION_TYPE
-    );
-
     public CommonPlayerSpawnInfo(RegistryFriendlyByteBuf buffer) {
         this(
-            DIMENSION_TYPE_ID_STREAM_CODEC.decode(buffer),
+            DimensionType.STREAM_CODEC.decode(buffer),
             buffer.readResourceKey(Registries.DIMENSION),
             buffer.readLong(),
             GameType.byId(buffer.readByte()),
@@ -44,7 +38,7 @@ public record CommonPlayerSpawnInfo(
     }
 
     public void write(RegistryFriendlyByteBuf buffer) {
-        DIMENSION_TYPE_ID_STREAM_CODEC.encode(buffer, this.dimensionType);
+        DimensionType.STREAM_CODEC.encode(buffer, this.dimensionType);
         buffer.writeResourceKey(this.dimension);
         buffer.writeLong(this.seed);
         buffer.writeByte(this.gameType.getId());

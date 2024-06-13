@@ -26,10 +26,8 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.spi.FileSystemProvider;
@@ -45,6 +43,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.BlockingQueue;
@@ -94,6 +93,7 @@ public class Util {
     private static final ExecutorService DOWNLOAD_POOL = makeIoExecutor("Download-", true);
     private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
     public static final int LINEAR_LOOKUP_THRESHOLD = 8;
+    private static final Set<String> ALLOWED_UNTRUSTED_LINK_PROTOCOLS = Set.of("http", "https");
     public static final long NANOS_PER_MILLI = 1000000L;
     public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
     public static final Ticker TICKER = new Ticker() {
@@ -242,7 +242,7 @@ public class Util {
         }
 
         if (throwable instanceof ReportedException reportedException) {
-            Bootstrap.realStdoutPrintln(reportedException.getReport().getFriendlyReport());
+            Bootstrap.realStdoutPrintln(reportedException.getReport().getFriendlyReport(ReportType.CRASH));
             System.exit(-1);
         }
 
@@ -306,41 +306,64 @@ public class Util {
     }
 
     public static <T> Predicate<T> allOf(List<? extends Predicate<T>> predicates) {
-        List<Predicate<T>> list = List.copyOf(predicates);
-
-        return switch (list.size()) {
+        return switch (predicates.size()) {
             case 0 -> object -> true;
-            case 1 -> (Predicate)list.get(0);
-            case 2 -> list.get(0).and(list.get(1));
-            default -> object -> {
-                for (Predicate<T> predicate : list) {
-                    if (!predicate.test((T)object)) {
-                        return false;
+            case 1 -> (Predicate)predicates.get(0);
+            case 2 -> predicates.get(0).and((Predicate<? super T>)predicates.get(1));
+            default -> {
+                Predicate<T>[] predicates2 = predicates.toArray(Predicate[]::new);
+                yield object -> {
+                    for (Predicate<T> predicate : predicates2) {
+                        if (!predicate.test((T)object)) {
+                            return false;
+                        }
                     }
-                }
 
-                return true;
-            };
+                    return true;
+                };
+            }
         };
     }
 
     public static <T> Predicate<T> anyOf(List<? extends Predicate<T>> predicates) {
-        List<Predicate<T>> list = List.copyOf(predicates);
-
-        return switch (list.size()) {
+        return switch (predicates.size()) {
             case 0 -> object -> false;
-            case 1 -> (Predicate)list.get(0);
-            case 2 -> list.get(0).or(list.get(1));
-            default -> object -> {
-                for (Predicate<T> predicate : list) {
-                    if (predicate.test((T)object)) {
-                        return true;
+            case 1 -> (Predicate)predicates.get(0);
+            case 2 -> predicates.get(0).or((Predicate<? super T>)predicates.get(1));
+            default -> {
+                Predicate<T>[] predicates2 = predicates.toArray(Predicate[]::new);
+                yield object -> {
+                    for (Predicate<T> predicate : predicates2) {
+                        if (predicate.test((T)object)) {
+                            return true;
+                        }
                     }
-                }
 
-                return false;
-            };
+                    return false;
+                };
+            }
         };
+    }
+
+    public static <T> boolean isSymmetrical(int width, int height, List<T> list) {
+        if (width == 1) {
+            return true;
+        }
+
+        int i = width / 2;
+
+        for (int j = 0; j < height; j++) {
+            for (int k = 0; k < i; k++) {
+                int l = width - 1 - k;
+                T object = list.get(k + j * width);
+                T object2 = list.get(l + j * width);
+                if (!object.equals(object2)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     public static Util.OS getPlatform() {
@@ -357,6 +380,21 @@ public class Util {
             return Util.OS.LINUX;
         } else {
             return string.contains("unix") ? Util.OS.LINUX : Util.OS.UNKNOWN;
+        }
+    }
+
+    public static URI parseAndValidateUntrustedUri(String uri) throws URISyntaxException {
+        URI uRI = new URI(uri);
+        String string = uRI.getScheme();
+        if (string == null) {
+            throw new URISyntaxException(uri, "Missing protocol in URI: " + uri);
+        } else {
+            String string2 = string.toLowerCase(Locale.ROOT);
+            if (!ALLOWED_UNTRUSTED_LINK_PROTOCOLS.contains(string2)) {
+                throw new URISyntaxException(uri, "Unsupported protocol in URI: " + uri);
+            } else {
+                return uRI;
+            }
         }
     }
 
@@ -918,14 +956,14 @@ public class Util {
         SOLARIS("solaris"),
         WINDOWS("windows") {
             @Override
-            protected String[] getOpenUrlArguments(URL url) {
-                return new String[]{"rundll32", "url.dll,FileProtocolHandler", url.toString()};
+            protected String[] getOpenUriArguments(URI uri) {
+                return new String[]{"rundll32", "url.dll,FileProtocolHandler", uri.toString()};
             }
         },
         OSX("mac") {
             @Override
-            protected String[] getOpenUrlArguments(URL url) {
-                return new String[]{"open", url.toString()};
+            protected String[] getOpenUriArguments(URI uri) {
+                return new String[]{"open", uri.toString()};
             }
         },
         UNKNOWN("unknown");
@@ -936,36 +974,28 @@ public class Util {
             this.telemetryName = telemetryName;
         }
 
-        public void openUrl(URL url) {
+        public void openUri(URI uri) {
             try {
-                Process process = AccessController.doPrivileged(() -> Runtime.getRuntime().exec(this.getOpenUrlArguments(url)));
+                Process process = AccessController.doPrivileged(() -> Runtime.getRuntime().exec(this.getOpenUriArguments(uri)));
                 process.getInputStream().close();
                 process.getErrorStream().close();
                 process.getOutputStream().close();
             } catch (PrivilegedActionException | IOException exception) {
-                Util.LOGGER.error("Couldn't open url '{}'", url, exception);
-            }
-        }
-
-        public void openUri(URI uri) {
-            try {
-                this.openUrl(uri.toURL());
-            } catch (MalformedURLException malformedURLException) {
-                Util.LOGGER.error("Couldn't open uri '{}'", uri, malformedURLException);
+                Util.LOGGER.error("Couldn't open location '{}'", uri, exception);
             }
         }
 
         public void openFile(File file) {
-            try {
-                this.openUrl(file.toURI().toURL());
-            } catch (MalformedURLException malformedURLException) {
-                Util.LOGGER.error("Couldn't open file '{}'", file, malformedURLException);
-            }
+            this.openUri(file.toURI());
         }
 
-        protected String[] getOpenUrlArguments(URL url) {
-            String string = url.toString();
-            if ("file".equals(url.getProtocol())) {
+        public void openPath(Path path) {
+            this.openUri(path.toUri());
+        }
+
+        protected String[] getOpenUriArguments(URI uri) {
+            String string = uri.toString();
+            if ("file".equals(uri.getScheme())) {
                 string = string.replace("file:", "file://");
             }
 
@@ -974,8 +1004,8 @@ public class Util {
 
         public void openUri(String uri) {
             try {
-                this.openUrl(new URI(uri).toURL());
-            } catch (URISyntaxException | MalformedURLException | IllegalArgumentException exception) {
+                this.openUri(new URI(uri));
+            } catch (URISyntaxException | IllegalArgumentException exception) {
                 Util.LOGGER.error("Couldn't open uri '{}'", uri, exception);
             }
         }

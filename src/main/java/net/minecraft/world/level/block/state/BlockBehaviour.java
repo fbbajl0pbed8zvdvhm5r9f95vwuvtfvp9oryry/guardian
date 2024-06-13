@@ -8,7 +8,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -221,7 +220,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     /**
      * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing block entities or effects such as sounds or particles
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#triggerEvent} whenever possible. Implementing/overriding is fine.
      */
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
         return false;
@@ -229,7 +227,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
@@ -241,8 +238,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     /**
      * Returns whether this block is capable of emitting redstone signals.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     protected boolean isSignalSource(BlockState state) {
         return false;
@@ -252,9 +247,6 @@ public abstract class BlockBehaviour implements FeatureElement {
         return Fluids.EMPTY.defaultFluidState();
     }
 
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
-     */
     protected boolean hasAnalogOutputSignal(BlockState state) {
         return false;
     }
@@ -274,7 +266,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state;
@@ -282,7 +273,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state;
@@ -350,8 +340,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     /**
      * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return 0;
@@ -388,7 +376,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
     /**
      * Get the hardness of this Block relative to the ability of the given player
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
      */
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         float f = state.getDestroySpeed(level, pos);
@@ -415,8 +402,6 @@ public abstract class BlockBehaviour implements FeatureElement {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
@@ -431,8 +416,6 @@ public abstract class BlockBehaviour implements FeatureElement {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return 0;
@@ -493,7 +476,8 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final BlockBehaviour.StatePredicate isViewBlocking;
         private final BlockBehaviour.StatePredicate hasPostProcess;
         private final BlockBehaviour.StatePredicate emissiveRendering;
-        private final Optional<BlockBehaviour.OffsetFunction> offsetFunction;
+        @Nullable
+        private final BlockBehaviour.OffsetFunction offsetFunction;
         private final boolean spawnTerrainParticles;
         private final NoteBlockInstrument instrument;
         private final boolean replaceable;
@@ -747,11 +731,12 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public Vec3 getOffset(BlockGetter level, BlockPos pos) {
-            return this.offsetFunction.<Vec3>map(offsetFunction -> offsetFunction.evaluate(this.asState(), level, pos)).orElse(Vec3.ZERO);
+            BlockBehaviour.OffsetFunction offsetFunction = this.offsetFunction;
+            return offsetFunction != null ? offsetFunction.evaluate(this.asState(), level, pos) : Vec3.ZERO;
         }
 
         public boolean hasOffsetFunction() {
-            return this.offsetFunction.isPresent();
+            return this.offsetFunction != null;
         }
 
         public boolean triggerEvent(Level level, BlockPos pos, int id, int param) {
@@ -1069,7 +1054,8 @@ public abstract class BlockBehaviour implements FeatureElement {
         BlockBehaviour.StatePredicate emissiveRendering = (blockState, blockGetter, blockPos) -> false;
         boolean dynamicShape;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
-        Optional<BlockBehaviour.OffsetFunction> offsetFunction = Optional.empty();
+        @Nullable
+        BlockBehaviour.OffsetFunction offsetFunction;
 
         private Properties() {
         }
@@ -1286,32 +1272,26 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public BlockBehaviour.Properties offsetType(BlockBehaviour.OffsetType offsetType) {
-            switch (offsetType) {
-                case XZ:
-                    this.offsetFunction = Optional.of((blockState, blockGetter, blockPos) -> {
-                        Block block = blockState.getBlock();
-                        long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
-                        float f = block.getMaxHorizontalOffset();
-                        double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        double e = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        return new Vec3(d, 0.0, e);
-                    });
-                    break;
-                case XYZ:
-                    this.offsetFunction = Optional.of((blockState, blockGetter, blockPos) -> {
-                        Block block = blockState.getBlock();
-                        long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
-                        double d = ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset();
-                        float f = block.getMaxHorizontalOffset();
-                        double e = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-                        return new Vec3(e, d, g);
-                    });
-                    break;
-                default:
-                    this.offsetFunction = Optional.empty();
-            }
-
+            this.offsetFunction = switch (offsetType) {
+                case NONE -> null;
+                case XZ -> (blockState, blockGetter, blockPos) -> {
+                    Block block = blockState.getBlock();
+                    long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
+                    float f = block.getMaxHorizontalOffset();
+                    double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                    double e = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                    return new Vec3(d, 0.0, e);
+                };
+                case XYZ -> (blockState, blockGetter, blockPos) -> {
+                    Block block = blockState.getBlock();
+                    long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
+                    double d = ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset();
+                    float f = block.getMaxHorizontalOffset();
+                    double e = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                    double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                    return new Vec3(e, d, g);
+                };
+            };
             return this;
         }
 

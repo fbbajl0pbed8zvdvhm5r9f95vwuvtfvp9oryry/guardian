@@ -35,7 +35,7 @@ public class FlatLevelGeneratorPresets {
     }
 
     private static ResourceKey<FlatLevelGeneratorPreset> register(String name) {
-        return ResourceKey.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, new ResourceLocation(name));
+        return ResourceKey.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, ResourceLocation.withDefaultNamespace(name));
     }
 
     static class Bootstrap {

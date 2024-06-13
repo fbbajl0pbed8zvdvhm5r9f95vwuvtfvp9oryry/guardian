@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.recipebook;
 import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -23,9 +22,9 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
-import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
 import net.minecraft.recipebook.PlaceRecipe;
@@ -41,15 +40,15 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 @Environment(EnvType.CLIENT)
 public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable, GuiEventListener, NarratableEntry, RecipeShownListener {
     public static final WidgetSprites RECIPE_BUTTON_SPRITES = new WidgetSprites(
-        new ResourceLocation("recipe_book/button"), new ResourceLocation("recipe_book/button_highlighted")
+        ResourceLocation.withDefaultNamespace("recipe_book/button"), ResourceLocation.withDefaultNamespace("recipe_book/button_highlighted")
     );
     private static final WidgetSprites FILTER_BUTTON_SPRITES = new WidgetSprites(
-        new ResourceLocation("recipe_book/filter_enabled"),
-        new ResourceLocation("recipe_book/filter_disabled"),
-        new ResourceLocation("recipe_book/filter_enabled_highlighted"),
-        new ResourceLocation("recipe_book/filter_disabled_highlighted")
+        ResourceLocation.withDefaultNamespace("recipe_book/filter_enabled"),
+        ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled"),
+        ResourceLocation.withDefaultNamespace("recipe_book/filter_enabled_highlighted"),
+        ResourceLocation.withDefaultNamespace("recipe_book/filter_disabled_highlighted")
     );
-    protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
+    protected static final ResourceLocation RECIPE_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/recipe_book.png");
     private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint")
         .withStyle(ChatFormatting.ITALIC)
         .withStyle(ChatFormatting.GRAY);
@@ -66,7 +65,7 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
     @Nullable
     private RecipeBookTabButton selectedTab;
     protected StateSwitchingButton filterButton;
-    protected RecipeBookMenu<?> menu;
+    protected RecipeBookMenu<?, ?> menu;
     protected Minecraft minecraft;
     @Nullable
     private EditBox searchBox;
@@ -79,7 +78,7 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
     private boolean visible;
     private boolean widthTooNarrow;
 
-    public void init(int width, int height, Minecraft minecraft, boolean widthTooNarrow, RecipeBookMenu<?> menu) {
+    public void init(int width, int height, Minecraft minecraft, boolean widthTooNarrow, RecipeBookMenu<?, ?> menu) {
         this.minecraft = minecraft;
         this.width = width;
         this.height = height;
@@ -198,10 +197,13 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
         list2.removeIf(recipeCollection -> !recipeCollection.hasFitting());
         String string = this.searchBox.getValue();
         if (!string.isEmpty()) {
-            ObjectSet<RecipeCollection> objectSet = new ObjectLinkedOpenHashSet<>(
-                this.minecraft.getSearchTree(SearchRegistry.RECIPE_COLLECTIONS).search(string.toLowerCase(Locale.ROOT))
-            );
-            list2.removeIf(recipeCollection -> !objectSet.contains(recipeCollection));
+            ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+            if (clientPacketListener != null) {
+                ObjectSet<RecipeCollection> objectSet = new ObjectLinkedOpenHashSet<>(
+                    clientPacketListener.searchTrees().recipes().search(string.toLowerCase(Locale.ROOT))
+                );
+                list2.removeIf(recipeCollection -> !objectSet.contains(recipeCollection));
+            }
         }
 
         if (this.book.isFiltering(this.menu)) {
@@ -547,12 +549,10 @@ public class RecipeBookComponent implements PlaceRecipe<Ingredient>, Renderable,
         );
     }
 
-    @Override
-    public void addItemToSlot(Iterator<Ingredient> ingredients, int slot, int maxAmount, int y, int x) {
-        Ingredient ingredient = ingredients.next();
-        if (!ingredient.isEmpty()) {
+    public void addItemToSlot(Ingredient item, int slot, int maxAmount, int x, int y) {
+        if (!item.isEmpty()) {
             Slot slot2 = this.menu.slots.get(slot);
-            this.ghostRecipe.addIngredient(ingredient, slot2.x, slot2.y);
+            this.ghostRecipe.addIngredient(item, slot2.x, slot2.y);
         }
     }
 

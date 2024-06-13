@@ -2,7 +2,6 @@ package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -14,15 +13,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         super(category);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
+    public boolean matches(CraftingInput input, Level level) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack3 = inv.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack3 = input.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     if (!itemStack2.isEmpty()) {
@@ -52,12 +48,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && !itemStack2.isEmpty();
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
-            ItemStack itemStack3 = craftingContainer.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack3 = input.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     itemStack = itemStack3;

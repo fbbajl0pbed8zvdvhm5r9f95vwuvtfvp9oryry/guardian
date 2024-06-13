@@ -8,8 +8,7 @@ import net.minecraft.core.BlockPos;
 public class EndGatewayConfiguration implements FeatureConfiguration {
     public static final Codec<EndGatewayConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BlockPos.CODEC.optionalFieldOf("exit").forGetter(endGatewayConfiguration -> endGatewayConfiguration.exit),
-                Codec.BOOL.fieldOf("exact").forGetter(endGatewayConfiguration -> endGatewayConfiguration.exact)
+                BlockPos.CODEC.optionalFieldOf("exit").forGetter(config -> config.exit), Codec.BOOL.fieldOf("exact").forGetter(config -> config.exact)
             )
             .apply(instance, EndGatewayConfiguration::new)
     );

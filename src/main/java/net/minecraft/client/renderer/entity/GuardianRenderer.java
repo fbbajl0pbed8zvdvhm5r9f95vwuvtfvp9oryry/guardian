@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
-    private static final ResourceLocation GUARDIAN_LOCATION = new ResourceLocation("textures/entity/guardian.png");
-    private static final ResourceLocation GUARDIAN_BEAM_LOCATION = new ResourceLocation("textures/entity/guardian_beam.png");
+    private static final ResourceLocation GUARDIAN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian.png");
+    private static final ResourceLocation GUARDIAN_BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
     private static final RenderType BEAM_RENDER_TYPE = RenderType.entityCutoutNoCull(GUARDIAN_BEAM_LOCATION);
 
     public GuardianRenderer(EntityRendererProvider.Context context) {
@@ -129,13 +129,12 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, int red, int green, int blue, float u, float v) {
-        consumer.vertex(pose, x, y, z)
-            .color(red, green, blue, 255)
-            .uv(u, v)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(15728880)
-            .normal(pose, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        consumer.addVertex(pose, x, y, z)
+            .setColor(red, green, blue, 255)
+            .setUv(u, v)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(15728880)
+            .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     /**

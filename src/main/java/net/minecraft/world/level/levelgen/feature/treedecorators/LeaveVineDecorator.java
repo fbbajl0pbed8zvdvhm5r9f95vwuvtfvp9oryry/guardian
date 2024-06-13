@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 public class LeaveVineDecorator extends TreeDecorator {
     public static final MapCodec<LeaveVineDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
         .fieldOf("probability")
-        .xmap(LeaveVineDecorator::new, leaveVineDecorator -> leaveVineDecorator.probability);
+        .xmap(LeaveVineDecorator::new, decorator -> decorator.probability);
     private final float probability;
 
     @Override

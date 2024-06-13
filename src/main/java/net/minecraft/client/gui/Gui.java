@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.BossHealthOverlay;
@@ -70,47 +71,54 @@ import org.joml.Matrix4fStack;
 
 @Environment(EnvType.CLIENT)
 public class Gui {
-    private static final ResourceLocation CROSSHAIR_SPRITE = new ResourceLocation("hud/crosshair");
-    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE = new ResourceLocation("hud/crosshair_attack_indicator_full");
-    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE = new ResourceLocation("hud/crosshair_attack_indicator_background");
-    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE = new ResourceLocation("hud/crosshair_attack_indicator_progress");
-    private static final ResourceLocation EFFECT_BACKGROUND_AMBIENT_SPRITE = new ResourceLocation("hud/effect_background_ambient");
-    private static final ResourceLocation EFFECT_BACKGROUND_SPRITE = new ResourceLocation("hud/effect_background");
-    private static final ResourceLocation HOTBAR_SPRITE = new ResourceLocation("hud/hotbar");
-    private static final ResourceLocation HOTBAR_SELECTION_SPRITE = new ResourceLocation("hud/hotbar_selection");
-    private static final ResourceLocation HOTBAR_OFFHAND_LEFT_SPRITE = new ResourceLocation("hud/hotbar_offhand_left");
-    private static final ResourceLocation HOTBAR_OFFHAND_RIGHT_SPRITE = new ResourceLocation("hud/hotbar_offhand_right");
-    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE = new ResourceLocation("hud/hotbar_attack_indicator_background");
-    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE = new ResourceLocation("hud/hotbar_attack_indicator_progress");
-    private static final ResourceLocation JUMP_BAR_BACKGROUND_SPRITE = new ResourceLocation("hud/jump_bar_background");
-    private static final ResourceLocation JUMP_BAR_COOLDOWN_SPRITE = new ResourceLocation("hud/jump_bar_cooldown");
-    private static final ResourceLocation JUMP_BAR_PROGRESS_SPRITE = new ResourceLocation("hud/jump_bar_progress");
-    private static final ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE = new ResourceLocation("hud/experience_bar_background");
-    private static final ResourceLocation EXPERIENCE_BAR_PROGRESS_SPRITE = new ResourceLocation("hud/experience_bar_progress");
-    private static final ResourceLocation ARMOR_EMPTY_SPRITE = new ResourceLocation("hud/armor_empty");
-    private static final ResourceLocation ARMOR_HALF_SPRITE = new ResourceLocation("hud/armor_half");
-    private static final ResourceLocation ARMOR_FULL_SPRITE = new ResourceLocation("hud/armor_full");
-    private static final ResourceLocation FOOD_EMPTY_HUNGER_SPRITE = new ResourceLocation("hud/food_empty_hunger");
-    private static final ResourceLocation FOOD_HALF_HUNGER_SPRITE = new ResourceLocation("hud/food_half_hunger");
-    private static final ResourceLocation FOOD_FULL_HUNGER_SPRITE = new ResourceLocation("hud/food_full_hunger");
-    private static final ResourceLocation FOOD_EMPTY_SPRITE = new ResourceLocation("hud/food_empty");
-    private static final ResourceLocation FOOD_HALF_SPRITE = new ResourceLocation("hud/food_half");
-    private static final ResourceLocation FOOD_FULL_SPRITE = new ResourceLocation("hud/food_full");
-    private static final ResourceLocation AIR_SPRITE = new ResourceLocation("hud/air");
-    private static final ResourceLocation AIR_BURSTING_SPRITE = new ResourceLocation("hud/air_bursting");
-    private static final ResourceLocation HEART_VEHICLE_CONTAINER_SPRITE = new ResourceLocation("hud/heart/vehicle_container");
-    private static final ResourceLocation HEART_VEHICLE_FULL_SPRITE = new ResourceLocation("hud/heart/vehicle_full");
-    private static final ResourceLocation HEART_VEHICLE_HALF_SPRITE = new ResourceLocation("hud/heart/vehicle_half");
-    private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
-    private static final ResourceLocation PUMPKIN_BLUR_LOCATION = new ResourceLocation("textures/misc/pumpkinblur.png");
-    private static final ResourceLocation SPYGLASS_SCOPE_LOCATION = new ResourceLocation("textures/misc/spyglass_scope.png");
-    private static final ResourceLocation POWDER_SNOW_OUTLINE_LOCATION = new ResourceLocation("textures/misc/powder_snow_outline.png");
+    private static final ResourceLocation CROSSHAIR_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair");
+    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_full");
+    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace(
+        "hud/crosshair_attack_indicator_background"
+    );
+    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace(
+        "hud/crosshair_attack_indicator_progress"
+    );
+    private static final ResourceLocation EFFECT_BACKGROUND_AMBIENT_SPRITE = ResourceLocation.withDefaultNamespace("hud/effect_background_ambient");
+    private static final ResourceLocation EFFECT_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("hud/effect_background");
+    private static final ResourceLocation HOTBAR_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar");
+    private static final ResourceLocation HOTBAR_SELECTION_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
+    private static final ResourceLocation HOTBAR_OFFHAND_LEFT_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_offhand_left");
+    private static final ResourceLocation HOTBAR_OFFHAND_RIGHT_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_offhand_right");
+    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace(
+        "hud/hotbar_attack_indicator_background"
+    );
+    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace(
+        "hud/hotbar_attack_indicator_progress"
+    );
+    private static final ResourceLocation JUMP_BAR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_background");
+    private static final ResourceLocation JUMP_BAR_COOLDOWN_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_cooldown");
+    private static final ResourceLocation JUMP_BAR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_progress");
+    private static final ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
+    private static final ResourceLocation EXPERIENCE_BAR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
+    private static final ResourceLocation ARMOR_EMPTY_SPRITE = ResourceLocation.withDefaultNamespace("hud/armor_empty");
+    private static final ResourceLocation ARMOR_HALF_SPRITE = ResourceLocation.withDefaultNamespace("hud/armor_half");
+    private static final ResourceLocation ARMOR_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/armor_full");
+    private static final ResourceLocation FOOD_EMPTY_HUNGER_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_empty_hunger");
+    private static final ResourceLocation FOOD_HALF_HUNGER_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_half_hunger");
+    private static final ResourceLocation FOOD_FULL_HUNGER_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_full_hunger");
+    private static final ResourceLocation FOOD_EMPTY_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_empty");
+    private static final ResourceLocation FOOD_HALF_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_half");
+    private static final ResourceLocation FOOD_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_full");
+    private static final ResourceLocation AIR_SPRITE = ResourceLocation.withDefaultNamespace("hud/air");
+    private static final ResourceLocation AIR_BURSTING_SPRITE = ResourceLocation.withDefaultNamespace("hud/air_bursting");
+    private static final ResourceLocation HEART_VEHICLE_CONTAINER_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/vehicle_container");
+    private static final ResourceLocation HEART_VEHICLE_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/vehicle_full");
+    private static final ResourceLocation HEART_VEHICLE_HALF_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/vehicle_half");
+    private static final ResourceLocation VIGNETTE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/vignette.png");
+    private static final ResourceLocation PUMPKIN_BLUR_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/pumpkinblur.png");
+    private static final ResourceLocation SPYGLASS_SCOPE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/spyglass_scope.png");
+    private static final ResourceLocation POWDER_SNOW_OUTLINE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/powder_snow_outline.png");
     private static final Comparator<PlayerScoreEntry> SCORE_DISPLAY_ORDER = Comparator.comparing(PlayerScoreEntry::value)
         .reversed()
         .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
     private static final Component DEMO_EXPIRED_TEXT = Component.translatable("demo.demoExpired");
     private static final Component SAVING_TEXT = Component.translatable("menu.savingLevel");
-    private static final int COLOR_WHITE = 16777215;
     private static final float MIN_CROSSHAIR_ATTACK_SPEED = 5.0F;
     private static final int NUM_HEARTS_PER_ROW = 10;
     private static final int LINE_HEIGHT = 10;
@@ -195,10 +203,10 @@ public class Gui {
             .add(this::renderHotbarAndDecorations)
             .add(this::renderExperienceLevel)
             .add(this::renderEffects)
-            .add((guiGraphics, f) -> this.bossOverlay.render(guiGraphics));
+            .add((guiGraphics, deltaTracker) -> this.bossOverlay.render(guiGraphics));
         LayeredDraw layeredDraw2 = new LayeredDraw()
             .add(this::renderDemoOverlay)
-            .add((guiGraphics, f) -> {
+            .add((guiGraphics, deltaTracker) -> {
                 if (this.debugOverlay.showDebugScreen()) {
                     this.debugOverlay.render(guiGraphics);
                 }
@@ -208,7 +216,7 @@ public class Gui {
             .add(this::renderTitle)
             .add(this::renderChat)
             .add(this::renderTabList)
-            .add((guiGraphics, f) -> this.subtitleOverlay.render(guiGraphics));
+            .add((guiGraphics, deltaTracker) -> this.subtitleOverlay.render(guiGraphics));
         this.layers.add(layeredDraw, () -> !minecraft.options.hideGui).add(this::renderSleepOverlay).add(layeredDraw2, () -> !minecraft.options.hideGui);
     }
 
@@ -221,24 +229,18 @@ public class Gui {
         this.titleFadeOutTime = 20;
     }
 
-    /**
-     * Renders the GUI using the provided GuiGraphics object and partial tick value.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param partialTick the partial tick value for smooth animations.
-     */
-    public void render(GuiGraphics guiGraphics, float partialTick) {
+    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         RenderSystem.enableDepthTest();
-        this.layers.render(guiGraphics, partialTick);
+        this.layers.render(guiGraphics, deltaTracker);
         RenderSystem.disableDepthTest();
     }
 
-    private void renderCameraOverlays(GuiGraphics guiGraphics, float partialTick) {
+    private void renderCameraOverlays(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (Minecraft.useFancyGraphics()) {
             this.renderVignette(guiGraphics, this.minecraft.getCameraEntity());
         }
 
-        float f = this.minecraft.getDeltaFrameTime();
+        float f = deltaTracker.getGameTimeDeltaTicks();
         this.scopeScale = Mth.lerp(0.5F * f, this.scopeScale, 1.125F);
         if (this.minecraft.options.getCameraType().isFirstPerson()) {
             if (this.minecraft.player.isScoping()) {
@@ -256,13 +258,15 @@ public class Gui {
             this.renderTextureOverlay(guiGraphics, POWDER_SNOW_OUTLINE_LOCATION, this.minecraft.player.getPercentFrozen());
         }
 
-        float g = Mth.lerp(partialTick, this.minecraft.player.oSpinningEffectIntensity, this.minecraft.player.spinningEffectIntensity);
+        float g = Mth.lerp(
+            deltaTracker.getGameTimeDeltaPartialTick(false), this.minecraft.player.oSpinningEffectIntensity, this.minecraft.player.spinningEffectIntensity
+        );
         if (g > 0.0F && !this.minecraft.player.hasEffect(MobEffects.CONFUSION)) {
             this.renderPortalOverlay(guiGraphics, g);
         }
     }
 
-    private void renderSleepOverlay(GuiGraphics guiGraphics, float partialTick) {
+    private void renderSleepOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (this.minecraft.player.getSleepTimer() > 0) {
             this.minecraft.getProfiler().push("sleep");
             float f = this.minecraft.player.getSleepTimer();
@@ -277,11 +281,11 @@ public class Gui {
         }
     }
 
-    private void renderOverlayMessage(GuiGraphics guiGraphics, float partialTick) {
+    private void renderOverlayMessage(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Font font = this.getFont();
         if (this.overlayMessageString != null && this.overlayMessageTime > 0) {
             this.minecraft.getProfiler().push("overlayMessage");
-            float f = this.overlayMessageTime - partialTick;
+            float f = this.overlayMessageTime - deltaTracker.getGameTimeDeltaPartialTick(false);
             int i = (int)(f * 255.0F / 20.0F);
             if (i > 255) {
                 i = 255;
@@ -290,15 +294,15 @@ public class Gui {
             if (i > 8) {
                 guiGraphics.pose().pushPose();
                 guiGraphics.pose().translate(guiGraphics.guiWidth() / 2, guiGraphics.guiHeight() - 68, 0.0F);
-                int j = 16777215;
+                int j;
                 if (this.animateOverlayMessageColor) {
-                    j = Mth.hsvToRgb(f / 50.0F, 0.7F, 0.6F) & 16777215;
+                    j = Mth.hsvToArgb(f / 50.0F, 0.7F, 0.6F, i);
+                } else {
+                    j = FastColor.ARGB32.color(i, -1);
                 }
 
-                int k = i << 24 & 0xFF000000;
                 int l = font.width(this.overlayMessageString);
-                this.drawBackdrop(guiGraphics, font, -4, l, 16777215 | k);
-                guiGraphics.drawString(font, this.overlayMessageString, -l / 2, -4, j | k);
+                guiGraphics.drawStringWithBackdrop(font, this.overlayMessageString, -l / 2, -4, l, j);
                 guiGraphics.pose().popPose();
             }
 
@@ -306,11 +310,11 @@ public class Gui {
         }
     }
 
-    private void renderTitle(GuiGraphics guiGraphics, float partialTick) {
+    private void renderTitle(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (this.title != null && this.titleTime > 0) {
             Font font = this.getFont();
             this.minecraft.getProfiler().push("titleAndSubtitle");
-            float f = this.titleTime - partialTick;
+            float f = this.titleTime - deltaTracker.getGameTimeDeltaPartialTick(false);
             int i = 255;
             if (this.titleTime > this.titleFadeOutTime + this.titleStayTime) {
                 float g = this.titleFadeInTime + this.titleStayTime + this.titleFadeOutTime - f;
@@ -327,17 +331,15 @@ public class Gui {
                 guiGraphics.pose().translate(guiGraphics.guiWidth() / 2, guiGraphics.guiHeight() / 2, 0.0F);
                 guiGraphics.pose().pushPose();
                 guiGraphics.pose().scale(4.0F, 4.0F, 4.0F);
-                int j = i << 24 & 0xFF000000;
-                int k = font.width(this.title);
-                this.drawBackdrop(guiGraphics, font, -10, k, 16777215 | j);
-                guiGraphics.drawString(font, this.title, -k / 2, -10, 16777215 | j);
+                int j = font.width(this.title);
+                int k = FastColor.ARGB32.color(i, -1);
+                guiGraphics.drawStringWithBackdrop(font, this.title, -j / 2, -10, j, k);
                 guiGraphics.pose().popPose();
                 if (this.subtitle != null) {
                     guiGraphics.pose().pushPose();
                     guiGraphics.pose().scale(2.0F, 2.0F, 2.0F);
                     int l = font.width(this.subtitle);
-                    this.drawBackdrop(guiGraphics, font, 5, l, 16777215 | j);
-                    guiGraphics.drawString(font, this.subtitle, -l / 2, 5, 16777215 | j);
+                    guiGraphics.drawStringWithBackdrop(font, this.subtitle, -l / 2, 5, l, k);
                     guiGraphics.pose().popPose();
                 }
 
@@ -348,7 +350,7 @@ public class Gui {
         }
     }
 
-    private void renderChat(GuiGraphics guiGraphics, float partialTick) {
+    private void renderChat(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (!this.chat.isChatFocused()) {
             Window window = this.minecraft.getWindow();
             int i = Mth.floor(this.minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
@@ -357,7 +359,7 @@ public class Gui {
         }
     }
 
-    private void renderScoreboardSidebar(GuiGraphics guiGraphics, float partialTick) {
+    private void renderScoreboardSidebar(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Scoreboard scoreboard = this.minecraft.level.getScoreboard();
         Objective objective = null;
         PlayerTeam playerTeam = scoreboard.getPlayersTeam(this.minecraft.player.getScoreboardName());
@@ -374,7 +376,7 @@ public class Gui {
         }
     }
 
-    private void renderTabList(GuiGraphics guiGraphics, float partialTick) {
+    private void renderTabList(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Scoreboard scoreboard = this.minecraft.level.getScoreboard();
         Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
         if (!this.minecraft.options.keyPlayerList.isDown()
@@ -386,24 +388,7 @@ public class Gui {
         }
     }
 
-    /**
-     * Draws a backdrop for text with the provided GuiGraphics object, font, and dimensions, at the specified y-coordinate.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param font the Font used for calculating the height of the backdrop.
-     * @param yPosition the vertical position (Y-coordinate) of the backdrop.
-     * @param width the width of the backdrop.
-     * @param height the height of the backdrop.
-     */
-    private void drawBackdrop(GuiGraphics guiGraphics, Font font, int yPosition, int width, int height) {
-        int i = this.minecraft.options.getBackgroundColor(0.0F);
-        if (i != 0) {
-            int j = -width / 2;
-            guiGraphics.fill(j - 2, yPosition - 2, j + width + 2, yPosition + 9 + 2, FastColor.ARGB32.multiply(i, height));
-        }
-    }
-
-    private void renderCrosshair(GuiGraphics guiGraphics, float partialTick) {
+    private void renderCrosshair(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Options options = this.minecraft.options;
         if (options.getCameraType().isFirstPerson()) {
             if (this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR || this.canRenderCrosshairForSpectator(this.minecraft.hitResult)) {
@@ -478,7 +463,7 @@ public class Gui {
         }
     }
 
-    private void renderEffects(GuiGraphics guiGraphics, float partialTick) {
+    private void renderEffects(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
         if (!collection.isEmpty()
             && !(
@@ -539,11 +524,11 @@ public class Gui {
         }
     }
 
-    private void renderHotbarAndDecorations(GuiGraphics guiGraphics, float partialTick) {
+    private void renderHotbarAndDecorations(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (this.minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR) {
             this.spectatorGui.renderHotbar(guiGraphics);
         } else {
-            this.renderItemHotbar(guiGraphics, partialTick);
+            this.renderItemHotbar(guiGraphics, deltaTracker);
         }
 
         int i = guiGraphics.guiWidth() / 2 - 91;
@@ -566,7 +551,7 @@ public class Gui {
         }
     }
 
-    private void renderItemHotbar(GuiGraphics guiGraphics, float partialTick) {
+    private void renderItemHotbar(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         Player player = this.getCameraPlayer();
         if (player != null) {
             ItemStack itemStack = player.getOffhandItem();
@@ -594,15 +579,15 @@ public class Gui {
             for (int m = 0; m < 9; m++) {
                 int n = i - 90 + m * 20 + 2;
                 int o = guiGraphics.guiHeight() - 16 - 3;
-                this.renderSlot(guiGraphics, n, o, partialTick, player, player.getInventory().items.get(m), l++);
+                this.renderSlot(guiGraphics, n, o, deltaTracker, player, player.getInventory().items.get(m), l++);
             }
 
             if (!itemStack.isEmpty()) {
                 int p = guiGraphics.guiHeight() - 16 - 3;
                 if (humanoidArm == HumanoidArm.LEFT) {
-                    this.renderSlot(guiGraphics, i - 91 - 26, p, partialTick, player, itemStack, l++);
+                    this.renderSlot(guiGraphics, i - 91 - 26, p, deltaTracker, player, itemStack, l++);
                 } else {
-                    this.renderSlot(guiGraphics, i + 91 + 10, p, partialTick, player, itemStack, l++);
+                    this.renderSlot(guiGraphics, i + 91 + 10, p, deltaTracker, player, itemStack, l++);
                 }
             }
 
@@ -676,7 +661,7 @@ public class Gui {
         this.minecraft.getProfiler().pop();
     }
 
-    private void renderExperienceLevel(GuiGraphics guiGraphics, float partialTick) {
+    private void renderExperienceLevel(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         int i = this.minecraft.player.experienceLevel;
         if (this.isExperienceBarVisible() && i > 0) {
             this.minecraft.getProfiler().push("expLevel");
@@ -724,15 +709,14 @@ public class Gui {
             }
 
             if (l > 0) {
-                guiGraphics.fill(j - 2, k - 2, j + i + 2, k + 9 + 2, this.minecraft.options.getBackgroundColor(0));
-                guiGraphics.drawString(this.getFont(), mutableComponent, j, k, 16777215 + (l << 24));
+                guiGraphics.drawStringWithBackdrop(this.getFont(), mutableComponent, j, k, i, FastColor.ARGB32.color(l, -1));
             }
         }
 
         this.minecraft.getProfiler().pop();
     }
 
-    private void renderDemoOverlay(GuiGraphics guiGraphics, float partialTick) {
+    private void renderDemoOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (this.minecraft.isDemo()) {
             this.minecraft.getProfiler().push("demo");
             Component component;
@@ -746,7 +730,9 @@ public class Gui {
             }
 
             int i = this.getFont().width(component);
-            guiGraphics.drawString(this.getFont(), component, guiGraphics.guiWidth() - i - 10, 5, 16777215);
+            int j = guiGraphics.guiWidth() - i - 10;
+            int k = 5;
+            guiGraphics.drawStringWithBackdrop(this.getFont(), component, j, 5, i, -1);
             this.minecraft.getProfiler().pop();
         }
     }
@@ -767,14 +753,14 @@ public class Gui {
 
         DisplayEntry[] displayEntrys = scoreboard.listPlayerScores(objective)
             .stream()
-            .filter(playerScoreEntry -> !playerScoreEntry.isHidden())
+            .filter(entry -> !entry.isHidden())
             .sorted(SCORE_DISPLAY_ORDER)
             .limit(15L)
-            .map(playerScoreEntry -> {
-                PlayerTeam playerTeam = scoreboard.getPlayersTeam(playerScoreEntry.owner());
-                Component componentx = playerScoreEntry.ownerName();
+            .map(scoreEntry -> {
+                PlayerTeam playerTeam = scoreboard.getPlayersTeam(scoreEntry.owner());
+                Component componentx = scoreEntry.ownerName();
                 Component component2 = PlayerTeam.formatNameForTeam(playerTeam, componentx);
-                Component component3 = playerScoreEntry.formatValue(numberFormat);
+                Component component3 = scoreEntry.formatValue(numberFormat);
                 int ix = this.getFont().width(component3);
                 return new DisplayEntry(component2, component3, ix);
             })
@@ -1267,20 +1253,9 @@ public class Gui {
         guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    /**
-     * Renders a slot with the specified item stack at the given position on the screen.
-     * 
-     * @param guiGraphics the graphics object used for rendering.
-     * @param x the x-coordinate of the slot.
-     * @param y the y-coordinate of the slot.
-     * @param partialTick the partial tick value for smooth animation.
-     * @param player the player associated with the slot.
-     * @param stack the item stack to render in the slot.
-     * @param seed the seed value used for random rendering variations.
-     */
-    private void renderSlot(GuiGraphics guiGraphics, int x, int y, float partialTick, Player player, ItemStack stack, int seed) {
+    private void renderSlot(GuiGraphics guiGraphics, int x, int y, DeltaTracker deltaTracker, Player player, ItemStack stack, int seed) {
         if (!stack.isEmpty()) {
-            float f = stack.getPopTime() - partialTick;
+            float f = stack.getPopTime() - deltaTracker.getGameTimeDeltaPartialTick(false);
             if (f > 0.0F) {
                 float g = 1.0F + f / 5.0F;
                 guiGraphics.pose().pushPose();
@@ -1514,16 +1489,18 @@ public class Gui {
         this.debugOverlay.clearChunkCache();
     }
 
-    public void renderSavingIndicator(GuiGraphics guiGraphics, float partialTick) {
+    public void renderSavingIndicator(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (this.minecraft.options.showAutosaveIndicator().get() && (this.autosaveIndicatorValue > 0.0F || this.lastAutosaveIndicatorValue > 0.0F)) {
             int i = Mth.floor(
-                255.0F * Mth.clamp(Mth.lerp(this.minecraft.getFrameTime(), this.lastAutosaveIndicatorValue, this.autosaveIndicatorValue), 0.0F, 1.0F)
+                255.0F * Mth.clamp(Mth.lerp(deltaTracker.getRealtimeDeltaTicks(), this.lastAutosaveIndicatorValue, this.autosaveIndicatorValue), 0.0F, 1.0F)
             );
             if (i > 8) {
                 Font font = this.getFont();
                 int j = font.width(SAVING_TEXT);
-                int k = 16777215 | i << 24 & 0xFF000000;
-                guiGraphics.drawString(font, SAVING_TEXT, guiGraphics.guiWidth() - j - 10, guiGraphics.guiHeight() - 15, k);
+                int k = FastColor.ARGB32.color(i, -1);
+                int l = guiGraphics.guiWidth() - j - 2;
+                int m = guiGraphics.guiHeight() - 35;
+                guiGraphics.drawStringWithBackdrop(font, SAVING_TEXT, l, m, j, k);
             }
         }
     }
@@ -1531,64 +1508,64 @@ public class Gui {
     @Environment(EnvType.CLIENT)
     enum HeartType {
         CONTAINER(
-            new ResourceLocation("hud/heart/container"),
-            new ResourceLocation("hud/heart/container_blinking"),
-            new ResourceLocation("hud/heart/container"),
-            new ResourceLocation("hud/heart/container_blinking"),
-            new ResourceLocation("hud/heart/container_hardcore"),
-            new ResourceLocation("hud/heart/container_hardcore_blinking"),
-            new ResourceLocation("hud/heart/container_hardcore"),
-            new ResourceLocation("hud/heart/container_hardcore_blinking")
+            ResourceLocation.withDefaultNamespace("hud/heart/container"),
+            ResourceLocation.withDefaultNamespace("hud/heart/container_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/container"),
+            ResourceLocation.withDefaultNamespace("hud/heart/container_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore"),
+            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore"),
+            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore_blinking")
         ),
         NORMAL(
-            new ResourceLocation("hud/heart/full"),
-            new ResourceLocation("hud/heart/full_blinking"),
-            new ResourceLocation("hud/heart/half"),
-            new ResourceLocation("hud/heart/half_blinking"),
-            new ResourceLocation("hud/heart/hardcore_full"),
-            new ResourceLocation("hud/heart/hardcore_full_blinking"),
-            new ResourceLocation("hud/heart/hardcore_half"),
-            new ResourceLocation("hud/heart/hardcore_half_blinking")
+            ResourceLocation.withDefaultNamespace("hud/heart/full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/half_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_half_blinking")
         ),
         POISIONED(
-            new ResourceLocation("hud/heart/poisoned_full"),
-            new ResourceLocation("hud/heart/poisoned_full_blinking"),
-            new ResourceLocation("hud/heart/poisoned_half"),
-            new ResourceLocation("hud/heart/poisoned_half_blinking"),
-            new ResourceLocation("hud/heart/poisoned_hardcore_full"),
-            new ResourceLocation("hud/heart/poisoned_hardcore_full_blinking"),
-            new ResourceLocation("hud/heart/poisoned_hardcore_half"),
-            new ResourceLocation("hud/heart/poisoned_hardcore_half_blinking")
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_half_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_half_blinking")
         ),
         WITHERED(
-            new ResourceLocation("hud/heart/withered_full"),
-            new ResourceLocation("hud/heart/withered_full_blinking"),
-            new ResourceLocation("hud/heart/withered_half"),
-            new ResourceLocation("hud/heart/withered_half_blinking"),
-            new ResourceLocation("hud/heart/withered_hardcore_full"),
-            new ResourceLocation("hud/heart/withered_hardcore_full_blinking"),
-            new ResourceLocation("hud/heart/withered_hardcore_half"),
-            new ResourceLocation("hud/heart/withered_hardcore_half_blinking")
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_half_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_half_blinking")
         ),
         ABSORBING(
-            new ResourceLocation("hud/heart/absorbing_full"),
-            new ResourceLocation("hud/heart/absorbing_full_blinking"),
-            new ResourceLocation("hud/heart/absorbing_half"),
-            new ResourceLocation("hud/heart/absorbing_half_blinking"),
-            new ResourceLocation("hud/heart/absorbing_hardcore_full"),
-            new ResourceLocation("hud/heart/absorbing_hardcore_full_blinking"),
-            new ResourceLocation("hud/heart/absorbing_hardcore_half"),
-            new ResourceLocation("hud/heart/absorbing_hardcore_half_blinking")
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_half_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_half_blinking")
         ),
         FROZEN(
-            new ResourceLocation("hud/heart/frozen_full"),
-            new ResourceLocation("hud/heart/frozen_full_blinking"),
-            new ResourceLocation("hud/heart/frozen_half"),
-            new ResourceLocation("hud/heart/frozen_half_blinking"),
-            new ResourceLocation("hud/heart/frozen_hardcore_full"),
-            new ResourceLocation("hud/heart/frozen_hardcore_full_blinking"),
-            new ResourceLocation("hud/heart/frozen_hardcore_half"),
-            new ResourceLocation("hud/heart/frozen_hardcore_half_blinking")
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_half_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_full"),
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_full_blinking"),
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_half"),
+            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_half_blinking")
         );
 
         private final ResourceLocation full;

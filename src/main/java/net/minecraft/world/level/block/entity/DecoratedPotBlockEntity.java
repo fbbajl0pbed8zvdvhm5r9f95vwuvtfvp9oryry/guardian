@@ -86,9 +86,9 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
         return itemStack;
     }
 
-    public static ItemStack createDecoratedPotItem(PotDecorations potDecorations) {
+    public static ItemStack createDecoratedPotItem(PotDecorations decorations) {
         ItemStack itemStack = Items.DECORATED_POT.getDefaultInstance();
-        itemStack.set(DataComponents.POT_DECORATIONS, potDecorations);
+        itemStack.set(DataComponents.POT_DECORATIONS, decorations);
         return itemStack;
     }
 

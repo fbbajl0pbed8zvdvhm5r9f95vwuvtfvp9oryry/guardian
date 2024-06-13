@@ -16,9 +16,9 @@ public class OceanRuinStructure extends Structure {
     public static final MapCodec<OceanRuinStructure> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 settingsCodec(instance),
-                OceanRuinStructure.Type.CODEC.fieldOf("biome_temp").forGetter(oceanRuinStructure -> oceanRuinStructure.biomeTemp),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("large_probability").forGetter(oceanRuinStructure -> oceanRuinStructure.largeProbability),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("cluster_probability").forGetter(oceanRuinStructure -> oceanRuinStructure.clusterProbability)
+                OceanRuinStructure.Type.CODEC.fieldOf("biome_temp").forGetter(structure -> structure.biomeTemp),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("large_probability").forGetter(structure -> structure.largeProbability),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("cluster_probability").forGetter(structure -> structure.clusterProbability)
             )
             .apply(instance, OceanRuinStructure::new)
     );

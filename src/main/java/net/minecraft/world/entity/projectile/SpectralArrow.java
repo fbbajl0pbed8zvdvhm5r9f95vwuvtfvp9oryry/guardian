@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,12 +18,12 @@ public class SpectralArrow extends AbstractArrow {
         super(entityType, level);
     }
 
-    public SpectralArrow(Level level, LivingEntity owner, ItemStack pickupItemStack) {
-        super(EntityType.SPECTRAL_ARROW, owner, level, pickupItemStack);
+    public SpectralArrow(Level level, LivingEntity owner, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
+        super(EntityType.SPECTRAL_ARROW, owner, level, pickupItemStack, firedFromWeapon);
     }
 
-    public SpectralArrow(Level level, double x, double y, double z, ItemStack pickupItemStack) {
-        super(EntityType.SPECTRAL_ARROW, x, y, z, level, pickupItemStack);
+    public SpectralArrow(Level level, double x, double y, double z, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
+        super(EntityType.SPECTRAL_ARROW, x, y, z, level, pickupItemStack, firedFromWeapon);
     }
 
     /**

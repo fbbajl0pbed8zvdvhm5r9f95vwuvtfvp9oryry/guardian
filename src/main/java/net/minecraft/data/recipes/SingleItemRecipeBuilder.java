@@ -27,12 +27,12 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     private String group;
     private final SingleItemRecipe.Factory<?> factory;
 
-    public SingleItemRecipeBuilder(RecipeCategory recipeCategory, SingleItemRecipe.Factory<?> factory, Ingredient ingredient, ItemLike itemLike, int i) {
-        this.category = recipeCategory;
+    public SingleItemRecipeBuilder(RecipeCategory category, SingleItemRecipe.Factory<?> factory, Ingredient ingredient, ItemLike result, int count) {
+        this.category = category;
         this.factory = factory;
-        this.result = itemLike.asItem();
+        this.result = result.asItem();
         this.ingredient = ingredient;
-        this.count = i;
+        this.count = count;
     }
 
     public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, RecipeCategory category, ItemLike result) {

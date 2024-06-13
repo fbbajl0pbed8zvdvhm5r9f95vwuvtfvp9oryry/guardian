@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 public class SimpleRandomFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<SimpleRandomFeatureConfiguration> CODEC = ExtraCodecs.nonEmptyHolderSet(PlacedFeature.LIST_CODEC)
         .fieldOf("features")
-        .xmap(SimpleRandomFeatureConfiguration::new, simpleRandomFeatureConfiguration -> simpleRandomFeatureConfiguration.features)
+        .xmap(SimpleRandomFeatureConfiguration::new, config -> config.features)
         .codec();
     public final HolderSet<PlacedFeature> features;
 

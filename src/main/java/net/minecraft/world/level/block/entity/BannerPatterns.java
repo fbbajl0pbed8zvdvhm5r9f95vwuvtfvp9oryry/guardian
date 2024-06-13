@@ -51,7 +51,7 @@ public class BannerPatterns {
     public static final ResourceKey<BannerPattern> GUSTER = create("guster");
 
     private static ResourceKey<BannerPattern> create(String name) {
-        return ResourceKey.create(Registries.BANNER_PATTERN, new ResourceLocation(name));
+        return ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(name));
     }
 
     public static void bootstrap(BootstrapContext<BannerPattern> context) {
@@ -96,6 +96,8 @@ public class BannerPatterns {
         register(context, FLOWER);
         register(context, MOJANG);
         register(context, PIGLIN);
+        register(context, FLOW);
+        register(context, GUSTER);
     }
 
     public static void register(BootstrapContext<BannerPattern> context, ResourceKey<BannerPattern> resourceKey) {

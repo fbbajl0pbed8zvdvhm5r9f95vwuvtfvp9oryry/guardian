@@ -20,7 +20,9 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
     /**
      * The texture for the book above the enchantment table.
      */
-    public static final Material BOOK_LOCATION = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/enchanting_table_book"));
+    public static final Material BOOK_LOCATION = new Material(
+        TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("entity/enchanting_table_book")
+    );
     private final BookModel bookModel;
 
     public EnchantTableRenderer(BlockEntityRendererProvider.Context context) {
@@ -28,7 +30,7 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
     }
 
     public void render(
-        EnchantingTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
+        EnchantingTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.75F, 0.5F);
@@ -52,8 +54,8 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
         float k = Mth.frac(i + 0.75F) * 1.6F - 0.3F;
         float l = Mth.lerp(partialTick, blockEntity.oOpen, blockEntity.open);
         this.bookModel.setupAnim(f, Mth.clamp(j, 0.0F, 1.0F), Mth.clamp(k, 0.0F, 1.0F), l);
-        VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(buffer, RenderType::entitySolid);
-        this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(bufferSource, RenderType::entitySolid);
+        this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
         poseStack.popPose();
     }
 }

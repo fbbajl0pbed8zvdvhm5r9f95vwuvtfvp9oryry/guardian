@@ -274,7 +274,6 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.SPORE_BLOSSOM, renderType3);
         renderTypeByBlock.put(Blocks.FLOWERING_AZALEA, renderType3);
         renderTypeByBlock.put(Blocks.AZALEA, renderType3);
-        renderTypeByBlock.put(Blocks.MOSS_CARPET, renderType3);
         renderTypeByBlock.put(Blocks.PINK_PETALS, renderType3);
         renderTypeByBlock.put(Blocks.BIG_DRIPLEAF, renderType3);
         renderTypeByBlock.put(Blocks.BIG_DRIPLEAF_STEM, renderType3);

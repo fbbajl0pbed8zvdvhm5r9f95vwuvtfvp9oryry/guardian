@@ -222,7 +222,7 @@ public class Vex extends Monster implements TraceableEntity {
     ) {
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
-        this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, randomSource, difficulty);
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 

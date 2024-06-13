@@ -61,15 +61,15 @@ public class ClientboundLightUpdatePacketData {
     }
 
     private void prepareSectionData(
-        ChunkPos chunkPos, LevelLightEngine levelLightEngine, LightLayer lightLayer, int i, BitSet skyLight, BitSet blockLight, List<byte[]> updates
+        ChunkPos chunkPos, LevelLightEngine levelLightEngine, LightLayer lightLayer, int index, BitSet skyLight, BitSet blockLight, List<byte[]> updates
     ) {
         DataLayer dataLayer = levelLightEngine.getLayerListener(lightLayer)
-            .getDataLayerData(SectionPos.of(chunkPos, levelLightEngine.getMinLightSection() + i));
+            .getDataLayerData(SectionPos.of(chunkPos, levelLightEngine.getMinLightSection() + index));
         if (dataLayer != null) {
             if (dataLayer.isEmpty()) {
-                blockLight.set(i);
+                blockLight.set(index);
             } else {
-                skyLight.set(i);
+                skyLight.set(index);
                 updates.add(dataLayer.copy().getData());
             }
         }

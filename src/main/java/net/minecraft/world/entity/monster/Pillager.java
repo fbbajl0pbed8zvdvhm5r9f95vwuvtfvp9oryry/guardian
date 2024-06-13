@@ -6,6 +6,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -39,7 +41,9 @@ import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.providers.EnchantmentProvider;
+import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -149,7 +153,7 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     ) {
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
-        this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, randomSource, difficulty);
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
@@ -159,13 +163,14 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected void enchantSpawnedWeapon(RandomSource random, float chanceMultiplier) {
-        super.enchantSpawnedWeapon(random, chanceMultiplier);
+    protected void enchantSpawnedWeapon(ServerLevelAccessor level, RandomSource random, DifficultyInstance difficulty) {
+        super.enchantSpawnedWeapon(level, random, difficulty);
         if (random.nextInt(300) == 0) {
             ItemStack itemStack = this.getMainHandItem();
             if (itemStack.is(Items.CROSSBOW)) {
-                itemStack.enchant(Enchantments.PIERCING, 1);
-                this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+                EnchantmentHelper.enchantItemFromProvider(
+                    itemStack, level.registryAccess(), VanillaEnchantmentProviders.PILLAGER_SPAWN_CROSSBOW, difficulty, random
+                );
             }
         }
     }
@@ -228,19 +233,26 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(ServerLevel level, int wave, boolean unused) {
         Raid raid = this.getCurrentRaid();
         boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
         if (bl) {
             ItemStack itemStack = new ItemStack(Items.CROSSBOW);
+            ResourceKey<EnchantmentProvider> resourceKey;
             if (wave > raid.getNumGroups(Difficulty.NORMAL)) {
-                itemStack.enchant(Enchantments.QUICK_CHARGE, 2);
+                resourceKey = VanillaEnchantmentProviders.RAID_PILLAGER_POST_WAVE_5;
             } else if (wave > raid.getNumGroups(Difficulty.EASY)) {
-                itemStack.enchant(Enchantments.QUICK_CHARGE, 1);
+                resourceKey = VanillaEnchantmentProviders.RAID_PILLAGER_POST_WAVE_3;
+            } else {
+                resourceKey = null;
             }
 
-            itemStack.enchant(Enchantments.MULTISHOT, 1);
-            this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+            if (resourceKey != null) {
+                EnchantmentHelper.enchantItemFromProvider(
+                    itemStack, level.registryAccess(), resourceKey, level.getCurrentDifficultyAt(this.blockPosition()), this.getRandom()
+                );
+                this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+            }
         }
     }
 

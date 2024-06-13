@@ -33,7 +33,7 @@ public class ResourceKey<T> {
     }
 
     public static <T> StreamCodec<ByteBuf, ResourceKey<T>> streamCodec(ResourceKey<? extends Registry<T>> registryKey) {
-        return ResourceLocation.STREAM_CODEC.map(resourceLocation -> create(registryKey, resourceLocation), ResourceKey::location);
+        return ResourceLocation.STREAM_CODEC.map(location -> create(registryKey, location), ResourceKey::location);
     }
 
     /**
@@ -53,9 +53,7 @@ public class ResourceKey<T> {
     }
 
     private static <T> ResourceKey<T> create(ResourceLocation registryName, ResourceLocation location) {
-        return (ResourceKey<T>)VALUES.computeIfAbsent(
-            new ResourceKey.InternKey(registryName, location), internKey -> new ResourceKey(internKey.registry, internKey.location)
-        );
+        return (ResourceKey<T>)VALUES.computeIfAbsent(new ResourceKey.InternKey(registryName, location), key -> new ResourceKey(key.registry, key.location));
     }
 
     private ResourceKey(ResourceLocation registryName, ResourceLocation location) {

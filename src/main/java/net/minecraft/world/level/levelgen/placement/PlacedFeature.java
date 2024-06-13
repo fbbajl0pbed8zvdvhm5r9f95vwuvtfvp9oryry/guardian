@@ -20,8 +20,8 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placement) {
     public static final Codec<PlacedFeature> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ConfiguredFeature.CODEC.fieldOf("feature").forGetter(placedFeature -> placedFeature.feature),
-                PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(placedFeature -> placedFeature.placement)
+                ConfiguredFeature.CODEC.fieldOf("feature").forGetter(feature -> feature.feature),
+                PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(feature -> feature.placement)
             )
             .apply(instance, PlacedFeature::new)
     );

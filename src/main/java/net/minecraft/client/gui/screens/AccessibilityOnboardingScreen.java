@@ -7,13 +7,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommonButtons;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
+import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -31,8 +33,6 @@ public class AccessibilityOnboardingScreen extends Screen {
     private final Runnable onClose;
     @Nullable
     private FocusableTextWidget textWidget;
-    @Nullable
-    private AbstractWidget narrationButton;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, this.initTitleYPos(), 33);
 
     public AccessibilityOnboardingScreen(Options options, Runnable onClose) {
@@ -48,9 +48,12 @@ public class AccessibilityOnboardingScreen extends Screen {
         LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical());
         linearLayout.defaultCellSetting().alignHorizontallyCenter().padding(4);
         this.textWidget = linearLayout.addChild(new FocusableTextWidget(this.width, this.title, this.font), layoutSettings -> layoutSettings.padding(8));
-        this.narrationButton = this.options.narrator().createButton(this.options);
-        this.narrationButton.active = this.narratorAvailable;
-        linearLayout.addChild(this.narrationButton);
+        if (this.options.narrator().createButton(this.options) instanceof CycleButton cycleButton) {
+            this.narratorButton = cycleButton;
+            this.narratorButton.active = this.narratorAvailable;
+            linearLayout.addChild(this.narratorButton);
+        }
+
         linearLayout.addChild(
             CommonButtons.accessibility(150, button -> this.closeAndSetScreen(new AccessibilityOptionsScreen(this, this.minecraft.options)), false)
         );
@@ -75,8 +78,8 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     protected void setInitialFocus() {
-        if (this.narratorAvailable && this.narrationButton != null) {
-            this.setInitialFocus(this.narrationButton);
+        if (this.narratorAvailable && this.narratorButton != null) {
+            this.setInitialFocus(this.narratorButton);
         } else {
             super.setInitialFocus();
         }
@@ -88,16 +91,18 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.close(this.onClose);
+        this.close(true, this.onClose);
     }
 
     private void closeAndSetScreen(Screen screen) {
-        this.close(() -> this.minecraft.setScreen(screen));
+        this.close(false, () -> this.minecraft.setScreen(screen));
     }
 
-    private void close(Runnable onClose) {
-        this.options.onboardAccessibility = false;
-        this.options.save();
+    private void close(boolean markAsFinished, Runnable onClose) {
+        if (markAsFinished) {
+            this.options.onboardingAccessibilityFinished();
+        }
+
         Narrator.getNarrator().clear();
         onClose.run();
     }

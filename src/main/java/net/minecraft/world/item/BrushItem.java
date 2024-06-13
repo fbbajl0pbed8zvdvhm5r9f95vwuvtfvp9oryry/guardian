@@ -53,11 +53,8 @@ public class BrushItem extends Item {
         return UseAnim.BRUSH;
     }
 
-    /**
-     * How long it takes to use or consume an item
-     */
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 200;
     }
 
@@ -69,7 +66,7 @@ public class BrushItem extends Item {
         if (remainingUseDuration >= 0 && livingEntity instanceof Player player) {
             HitResult hitResult = this.calculateHitResult(player);
             if (hitResult instanceof BlockHitResult blockHitResult && hitResult.getType() == HitResult.Type.BLOCK) {
-                int i = this.getUseDuration(stack) - remainingUseDuration + 1;
+                int i = this.getUseDuration(stack, livingEntity) - remainingUseDuration + 1;
                 boolean bl = i % 10 == 5;
                 if (bl) {
                     BlockPos blockPos = blockHitResult.getBlockPos();

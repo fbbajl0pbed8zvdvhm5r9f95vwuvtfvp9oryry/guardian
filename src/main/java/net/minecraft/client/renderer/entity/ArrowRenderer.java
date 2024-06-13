@@ -66,13 +66,12 @@ public abstract class ArrowRenderer<T extends AbstractArrow> extends EntityRende
     public void vertex(
         PoseStack.Pose pose, VertexConsumer consumer, int x, int y, int z, float u, float v, int normalX, int normalY, int normalZ, int packedLight
     ) {
-        consumer.vertex(pose, x, y, z)
-            .color(255, 255, 255, 255)
-            .uv(u, v)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(pose, normalX, normalZ, normalY)
-            .endVertex();
+        consumer.addVertex(pose, x, y, z)
+            .setColor(-1)
+            .setUv(u, v)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(pose, normalX, normalZ, normalY);
     }
 }
 

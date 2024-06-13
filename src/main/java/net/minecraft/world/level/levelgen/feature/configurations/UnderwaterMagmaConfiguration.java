@@ -6,13 +6,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 public class UnderwaterMagmaConfiguration implements FeatureConfiguration {
     public static final Codec<UnderwaterMagmaConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.intRange(0, 512).fieldOf("floor_search_range").forGetter(underwaterMagmaConfiguration -> underwaterMagmaConfiguration.floorSearchRange),
-                Codec.intRange(0, 64)
-                    .fieldOf("placement_radius_around_floor")
-                    .forGetter(underwaterMagmaConfiguration -> underwaterMagmaConfiguration.placementRadiusAroundFloor),
+                Codec.intRange(0, 512).fieldOf("floor_search_range").forGetter(config -> config.floorSearchRange),
+                Codec.intRange(0, 64).fieldOf("placement_radius_around_floor").forGetter(config -> config.placementRadiusAroundFloor),
                 Codec.floatRange(0.0F, 1.0F)
                     .fieldOf("placement_probability_per_valid_position")
-                    .forGetter(underwaterMagmaConfiguration -> underwaterMagmaConfiguration.placementProbabilityPerValidPosition)
+                    .forGetter(config -> config.placementProbabilityPerValidPosition)
             )
             .apply(instance, UnderwaterMagmaConfiguration::new)
     );

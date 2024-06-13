@@ -13,9 +13,9 @@ import org.slf4j.Logger;
 public class TrapezoidHeight extends HeightProvider {
     public static final MapCodec<TrapezoidHeight> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(trapezoidHeight -> trapezoidHeight.minInclusive),
-                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(trapezoidHeight -> trapezoidHeight.maxInclusive),
-                Codec.INT.optionalFieldOf("plateau", 0).forGetter(trapezoidHeight -> trapezoidHeight.plateau)
+                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(provider -> provider.minInclusive),
+                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(provider -> provider.maxInclusive),
+                Codec.INT.optionalFieldOf("plateau", 0).forGetter(provider -> provider.plateau)
             )
             .apply(instance, TrapezoidHeight::new)
     );

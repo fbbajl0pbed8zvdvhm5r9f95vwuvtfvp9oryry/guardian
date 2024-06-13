@@ -18,7 +18,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 @Environment(EnvType.CLIENT)
 public class RecipeBookTabButton extends StateSwitchingButton {
-    private static final WidgetSprites SPRITES = new WidgetSprites(new ResourceLocation("recipe_book/tab"), new ResourceLocation("recipe_book/tab_selected"));
+    private static final WidgetSprites SPRITES = new WidgetSprites(
+        ResourceLocation.withDefaultNamespace("recipe_book/tab"), ResourceLocation.withDefaultNamespace("recipe_book/tab_selected")
+    );
     private final RecipeBookCategories category;
     private static final float ANIMATION_TIME = 15.0F;
     private float animationTime;
@@ -34,7 +36,9 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         List<RecipeCollection> list = clientRecipeBook.getCollection(this.category);
         if (minecraft.player.containerMenu instanceof RecipeBookMenu) {
             for (RecipeCollection recipeCollection : list) {
-                for (RecipeHolder<?> recipeHolder : recipeCollection.getRecipes(clientRecipeBook.isFiltering((RecipeBookMenu<?>)minecraft.player.containerMenu))) {
+                for (RecipeHolder<?> recipeHolder : recipeCollection.getRecipes(
+                    clientRecipeBook.isFiltering((RecipeBookMenu<?, ?>)minecraft.player.containerMenu)
+                )) {
                     if (clientRecipeBook.willHighlight(recipeHolder)) {
                         this.animationTime = 15.0F;
                         return;

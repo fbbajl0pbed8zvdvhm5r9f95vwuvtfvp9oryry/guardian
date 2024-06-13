@@ -28,10 +28,10 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsPendingInvitesScreen extends RealmsScreen {
-    static final ResourceLocation ACCEPT_HIGHLIGHTED_SPRITE = new ResourceLocation("pending_invite/accept_highlighted");
-    static final ResourceLocation ACCEPT_SPRITE = new ResourceLocation("pending_invite/accept");
-    static final ResourceLocation REJECT_HIGHLIGHTED_SPRITE = new ResourceLocation("pending_invite/reject_highlighted");
-    static final ResourceLocation REJECT_SPRITE = new ResourceLocation("pending_invite/reject");
+    static final ResourceLocation ACCEPT_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("pending_invite/accept_highlighted");
+    static final ResourceLocation ACCEPT_SPRITE = ResourceLocation.withDefaultNamespace("pending_invite/accept");
+    static final ResourceLocation REJECT_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("pending_invite/reject_highlighted");
+    static final ResourceLocation REJECT_SPRITE = ResourceLocation.withDefaultNamespace("pending_invite/reject");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component NO_PENDING_INVITES_TEXT = Component.translatable("mco.invites.nopending");
     static final Component ACCEPT_INVITE = Component.translatable("mco.invites.button.accept");
@@ -90,13 +90,13 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    void handleInvitation(int i, boolean bl) {
-        if (i < this.pendingInvitationSelectionList.getItemCount()) {
-            String string = this.pendingInvitationSelectionList.children().get(i).pendingInvite.invitationId;
+    void handleInvitation(int index, boolean shouldAccept) {
+        if (index < this.pendingInvitationSelectionList.getItemCount()) {
+            String string = this.pendingInvitationSelectionList.children().get(index).pendingInvite.invitationId;
             CompletableFuture.<Boolean>supplyAsync(() -> {
                 try {
                     RealmsClient realmsClient = RealmsClient.create();
-                    if (bl) {
+                    if (shouldAccept) {
                         realmsClient.acceptInvitation(string);
                     } else {
                         realmsClient.rejectInvitation(string);
@@ -109,9 +109,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
                 }
             }, Util.ioPool()).thenAcceptAsync(boolean_ -> {
                 if (boolean_) {
-                    this.pendingInvitationSelectionList.removeAtIndex(i);
+                    this.pendingInvitationSelectionList.removeAtIndex(index);
                     RealmsDataFetcher realmsDataFetcher = this.minecraft.realmsDataFetcher();
-                    if (bl) {
+                    if (shouldAccept) {
                         realmsDataFetcher.serverListUpdateTask.reset();
                     }
 

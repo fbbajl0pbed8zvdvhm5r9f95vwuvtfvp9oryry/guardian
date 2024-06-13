@@ -56,6 +56,7 @@ public class ChorusFruitItem extends Item {
             }
 
             if (entityLiving instanceof Player player) {
+                player.resetCurrentImpulseContext();
                 player.getCooldowns().addCooldown(this, 20);
             }
         }

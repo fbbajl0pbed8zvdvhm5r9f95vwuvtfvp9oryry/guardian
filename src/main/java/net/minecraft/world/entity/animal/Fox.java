@@ -491,7 +491,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
 
     @Override
     public boolean canTakeItem(ItemStack itemstack) {
-        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemstack);
+        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemstack);
         return !this.getItemBySlot(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAINHAND && super.canTakeItem(itemstack);
     }
 
@@ -711,14 +711,14 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     @Override
-    protected void dropAllDeathLoot(DamageSource damageSource) {
+    protected void dropAllDeathLoot(ServerLevel level, DamageSource damageSource) {
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!itemStack.isEmpty()) {
             this.spawnAtLocation(itemStack);
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
 
-        super.dropAllDeathLoot(damageSource);
+        super.dropAllDeathLoot(level, damageSource);
     }
 
     public static boolean isPathClear(Fox fox, LivingEntity livingEntity) {

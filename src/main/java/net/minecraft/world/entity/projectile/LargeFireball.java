@@ -1,13 +1,17 @@
 package net.minecraft.world.entity.projectile;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class LargeFireball extends Fireball {
     private int explosionPower = 1;
@@ -16,8 +20,8 @@ public class LargeFireball extends Fireball {
         super(entityType, level);
     }
 
-    public LargeFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ, int explosionPower) {
-        super(EntityType.FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
+    public LargeFireball(Level level, LivingEntity owner, Vec3 movement, int explosionPower) {
+        super(EntityType.FIREBALL, owner, movement, level);
         this.explosionPower = explosionPower;
     }
 
@@ -40,13 +44,12 @@ public class LargeFireball extends Fireball {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (!this.level().isClientSide) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             Entity entity = result.getEntity();
             Entity entity2 = this.getOwner();
-            entity.hurt(this.damageSources().fireball(this, entity2), 6.0F);
-            if (entity2 instanceof LivingEntity) {
-                this.doEnchantDamageEffects((LivingEntity)entity2, entity);
-            }
+            DamageSource damageSource = this.damageSources().fireball(this, entity2);
+            entity.hurt(damageSource, 6.0F);
+            EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
         }
     }
 

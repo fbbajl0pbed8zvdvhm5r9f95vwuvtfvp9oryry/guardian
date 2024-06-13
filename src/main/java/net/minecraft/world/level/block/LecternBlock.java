@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -86,7 +87,6 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
@@ -142,7 +142,6 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
@@ -151,7 +150,6 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
@@ -168,7 +166,7 @@ public class LecternBlock extends BaseEntityBlock {
         return new LecternBlockEntity(pos, state);
     }
 
-    public static boolean tryPlaceBook(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, ItemStack stack) {
+    public static boolean tryPlaceBook(@Nullable LivingEntity entity, Level level, BlockPos pos, BlockState state, ItemStack stack) {
         if (!state.getValue(HAS_BOOK)) {
             if (!level.isClientSide) {
                 placeBook(entity, level, pos, state, stack);
@@ -180,9 +178,9 @@ public class LecternBlock extends BaseEntityBlock {
         }
     }
 
-    private static void placeBook(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, ItemStack stack) {
+    private static void placeBook(@Nullable LivingEntity entity, Level level, BlockPos pos, BlockState state, ItemStack stack) {
         if (level.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
-            lecternBlockEntity.setBook(stack.split(1));
+            lecternBlockEntity.setBook(stack.consumeAndReturn(1, entity));
             resetBookState(entity, level, pos, state, true);
             level.playSound((Player)null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
@@ -245,8 +243,6 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * Returns whether this block is capable of emitting redstone signals.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected boolean isSignalSource(BlockState state) {
@@ -259,8 +255,6 @@ public class LecternBlock extends BaseEntityBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -273,17 +267,12 @@ public class LecternBlock extends BaseEntityBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return side == Direction.UP && blockState.getValue(POWERED) ? 15 : 0;
     }
 
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
-     */
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -291,8 +280,6 @@ public class LecternBlock extends BaseEntityBlock {
 
     /**
      * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {

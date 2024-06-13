@@ -100,11 +100,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      */
     @Nullable
     private volatile PacketListener packetListener;
-    /**
-     * A Component indicating why the network has shutdown.
-     */
     @Nullable
-    private Component disconnectedReason;
+    private DisconnectionDetails disconnectionDetails;
     private boolean encrypted;
     private boolean disconnectionHandled;
     private int receivedPackets;
@@ -114,7 +111,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private int tickCount;
     private boolean handlingFault;
     @Nullable
-    private volatile Component delayedDisconnect;
+    private volatile DisconnectionDetails delayedDisconnect;
     @Nullable
     BandwidthDebugMonitor bandwidthDebugMonitor;
 
@@ -150,21 +147,29 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                     this.disconnect(Component.translatable("disconnect.timeout"));
                 } else {
                     Component component = Component.translatable("disconnect.genericReason", "Internal Exception: " + exception);
+                    PacketListener packetListener = this.packetListener;
+                    DisconnectionDetails disconnectionDetails;
+                    if (packetListener != null) {
+                        disconnectionDetails = packetListener.createDisconnectionInfo(component, exception);
+                    } else {
+                        disconnectionDetails = new DisconnectionDetails(component);
+                    }
+
                     if (bl) {
                         LOGGER.debug("Failed to sent packet", exception);
                         if (this.getSending() == PacketFlow.CLIENTBOUND) {
                             Packet<?> packet = this.sendLoginDisconnect
                                 ? new ClientboundLoginDisconnectPacket(component)
                                 : new ClientboundDisconnectPacket(component);
-                            this.send(packet, PacketSendListener.thenRun(() -> this.disconnect(component)));
+                            this.send(packet, PacketSendListener.thenRun(() -> this.disconnect(disconnectionDetails)));
                         } else {
-                            this.disconnect(component);
+                            this.disconnect(disconnectionDetails);
                         }
 
                         this.setReadOnly();
                     } else {
                         LOGGER.debug("Double fault", exception);
-                        this.disconnect(component);
+                        this.disconnect(disconnectionDetails);
                     }
                 }
             }
@@ -444,13 +449,17 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      * Closing the channel this way does not send any disconnection packets, it simply terminates the underlying netty channel.
      */
     public void disconnect(Component message) {
+        this.disconnect(new DisconnectionDetails(message));
+    }
+
+    public void disconnect(DisconnectionDetails disconnectionDetails) {
         if (this.channel == null) {
-            this.delayedDisconnect = message;
+            this.delayedDisconnect = disconnectionDetails;
         }
 
         if (this.isConnected()) {
             this.channel.close().awaitUninterruptibly();
-            this.disconnectedReason = message;
+            this.disconnectionDetails = disconnectionDetails;
         }
     }
 
@@ -529,23 +538,25 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }).addLast("packet_handler", this);
     }
 
-    public static void configureSerialization(ChannelPipeline pipeline, PacketFlow flow, boolean bl, @Nullable BandwidthDebugMonitor bandwithDebugMonitor) {
+    public static void configureSerialization(
+        ChannelPipeline pipeline, PacketFlow flow, boolean memoryOnly, @Nullable BandwidthDebugMonitor bandwithDebugMonitor
+    ) {
         PacketFlow packetFlow = flow.getOpposite();
-        boolean bl2 = flow == PacketFlow.SERVERBOUND;
-        boolean bl3 = packetFlow == PacketFlow.SERVERBOUND;
-        pipeline.addLast("splitter", createFrameDecoder(bandwithDebugMonitor, bl))
+        boolean bl = flow == PacketFlow.SERVERBOUND;
+        boolean bl2 = packetFlow == PacketFlow.SERVERBOUND;
+        pipeline.addLast("splitter", createFrameDecoder(bandwithDebugMonitor, memoryOnly))
             .addLast(new FlowControlHandler())
-            .addLast(inboundHandlerName(bl2), bl2 ? new PacketDecoder<>(INITIAL_PROTOCOL) : new UnconfiguredPipelineHandler.Inbound())
-            .addLast("prepender", createFrameEncoder(bl))
-            .addLast(outboundHandlerName(bl3), bl3 ? new PacketEncoder<>(INITIAL_PROTOCOL) : new UnconfiguredPipelineHandler.Outbound());
+            .addLast(inboundHandlerName(bl), bl ? new PacketDecoder<>(INITIAL_PROTOCOL) : new UnconfiguredPipelineHandler.Inbound())
+            .addLast("prepender", createFrameEncoder(memoryOnly))
+            .addLast(outboundHandlerName(bl2), bl2 ? new PacketEncoder<>(INITIAL_PROTOCOL) : new UnconfiguredPipelineHandler.Outbound());
     }
 
-    private static ChannelOutboundHandler createFrameEncoder(boolean bl) {
-        return bl ? new NoOpFrameEncoder() : new Varint21LengthFieldPrepender();
+    private static ChannelOutboundHandler createFrameEncoder(boolean memoryOnly) {
+        return memoryOnly ? new NoOpFrameEncoder() : new Varint21LengthFieldPrepender();
     }
 
-    private static ChannelInboundHandler createFrameDecoder(@Nullable BandwidthDebugMonitor bandwithDebugMonitor, boolean bl) {
-        if (!bl) {
+    private static ChannelInboundHandler createFrameDecoder(@Nullable BandwidthDebugMonitor bandwithDebugMonitor, boolean memoryOnly) {
+        if (!memoryOnly) {
             return new Varint21FrameDecoder(bandwithDebugMonitor);
         } else {
             return bandwithDebugMonitor != null ? new MonitorFrameDecoder(bandwithDebugMonitor) : new NoOpFrameDecoder();
@@ -614,12 +625,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         return this.packetListener;
     }
 
-    /**
-     * If this channel is closed, returns the exit message, null otherwise.
-     */
     @Nullable
-    public Component getDisconnectedReason() {
-        return this.disconnectedReason;
+    public DisconnectionDetails getDisconnectionDetails() {
+        return this.disconnectionDetails;
     }
 
     /**
@@ -675,10 +683,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 PacketListener packetListener = this.getPacketListener();
                 PacketListener packetListener2 = packetListener != null ? packetListener : this.disconnectListener;
                 if (packetListener2 != null) {
-                    Component component = Objects.requireNonNullElseGet(
-                        this.getDisconnectedReason(), () -> Component.translatable("multiplayer.disconnect.generic")
+                    DisconnectionDetails disconnectionDetails = Objects.requireNonNullElseGet(
+                        this.getDisconnectionDetails(), () -> new DisconnectionDetails(Component.translatable("multiplayer.disconnect.generic"))
                     );
-                    packetListener2.onDisconnect(component);
+                    packetListener2.onDisconnect(disconnectionDetails);
                 }
             }
         }

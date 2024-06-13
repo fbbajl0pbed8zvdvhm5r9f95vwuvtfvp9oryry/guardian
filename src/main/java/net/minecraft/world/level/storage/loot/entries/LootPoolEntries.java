@@ -23,7 +23,7 @@ public class LootPoolEntries {
     public static final LootPoolEntryType GROUP = register("group", EntryGroup.CODEC);
 
     private static LootPoolEntryType register(String name, MapCodec<? extends LootPoolEntryContainer> codec) {
-        return Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, new ResourceLocation(name), new LootPoolEntryType(codec));
+        return Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, ResourceLocation.withDefaultNamespace(name), new LootPoolEntryType(codec));
     }
 }
 

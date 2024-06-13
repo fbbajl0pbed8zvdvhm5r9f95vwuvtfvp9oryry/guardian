@@ -30,7 +30,9 @@ public record ConditionReference(ResourceKey<LootItemCondition> name) implements
      */
     @Override
     public void validate(ValidationContext context) {
-        if (context.hasVisitedElement(this.name)) {
+        if (!context.allowsReferences()) {
+            context.reportProblem("Uses reference to " + this.name.location() + ", but references are not allowed");
+        } else if (context.hasVisitedElement(this.name)) {
             context.reportProblem("Condition " + this.name.location() + " is recursively called");
         } else {
             LootItemCondition.super.validate(context);

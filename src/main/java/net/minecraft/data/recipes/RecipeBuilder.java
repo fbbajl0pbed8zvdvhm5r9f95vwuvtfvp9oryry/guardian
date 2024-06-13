@@ -9,7 +9,7 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.level.ItemLike;
 
 public interface RecipeBuilder {
-    ResourceLocation ROOT_RECIPE_ADVANCEMENT = new ResourceLocation("recipes/root");
+    ResourceLocation ROOT_RECIPE_ADVANCEMENT = ResourceLocation.withDefaultNamespace("recipes/root");
 
     RecipeBuilder unlockedBy(String name, Criterion<?> criterion);
 
@@ -25,7 +25,7 @@ public interface RecipeBuilder {
 
     default void save(RecipeOutput recipeOutput, String id) {
         ResourceLocation resourceLocation = getDefaultRecipeId(this.getResult());
-        ResourceLocation resourceLocation2 = new ResourceLocation(id);
+        ResourceLocation resourceLocation2 = ResourceLocation.parse(id);
         if (resourceLocation2.equals(resourceLocation)) {
             throw new IllegalStateException("Recipe " + id + " should remove its 'save' argument as it is equal to default one");
         }

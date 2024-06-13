@@ -46,8 +46,8 @@ import net.minecraft.world.level.block.StainedGlassPaneBlock;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer implements ResourceManagerReloadListener {
-    public static final ResourceLocation ENCHANTED_GLINT_ENTITY = new ResourceLocation("textures/misc/enchanted_glint_entity.png");
-    public static final ResourceLocation ENCHANTED_GLINT_ITEM = new ResourceLocation("textures/misc/enchanted_glint_item.png");
+    public static final ResourceLocation ENCHANTED_GLINT_ENTITY = ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_entity.png");
+    public static final ResourceLocation ENCHANTED_GLINT_ITEM = ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
     private static final Set<Item> IGNORED = Sets.newHashSet(Items.AIR);
     public static final int GUI_SLOT_CENTER_X = 8;
     public static final int GUI_SLOT_CENTER_Y = 8;
@@ -55,10 +55,12 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     public static final float COMPASS_FOIL_UI_SCALE = 0.5F;
     public static final float COMPASS_FOIL_FIRST_PERSON_SCALE = 0.75F;
     public static final float COMPASS_FOIL_TEXTURE_SCALE = 0.0078125F;
-    private static final ModelResourceLocation TRIDENT_MODEL = ModelResourceLocation.vanilla("trident", "inventory");
-    public static final ModelResourceLocation TRIDENT_IN_HAND_MODEL = ModelResourceLocation.vanilla("trident_in_hand", "inventory");
-    private static final ModelResourceLocation SPYGLASS_MODEL = ModelResourceLocation.vanilla("spyglass", "inventory");
-    public static final ModelResourceLocation SPYGLASS_IN_HAND_MODEL = ModelResourceLocation.vanilla("spyglass_in_hand", "inventory");
+    private static final ModelResourceLocation TRIDENT_MODEL = ModelResourceLocation.inventory(ResourceLocation.withDefaultNamespace("trident"));
+    public static final ModelResourceLocation TRIDENT_IN_HAND_MODEL = ModelResourceLocation.inventory(ResourceLocation.withDefaultNamespace("trident_in_hand"));
+    private static final ModelResourceLocation SPYGLASS_MODEL = ModelResourceLocation.inventory(ResourceLocation.withDefaultNamespace("spyglass"));
+    public static final ModelResourceLocation SPYGLASS_IN_HAND_MODEL = ModelResourceLocation.inventory(
+        ResourceLocation.withDefaultNamespace("spyglass_in_hand")
+    );
     private final Minecraft minecraft;
     private final ItemModelShaper itemModelShaper;
     private final TextureManager textureManager;
@@ -79,7 +81,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
         for (Item item : BuiltInRegistries.ITEM) {
             if (!IGNORED.contains(item)) {
-                this.itemModelShaper.register(item, new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(item), "inventory"));
+                this.itemModelShaper.register(item, ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(item)));
             }
         }
 
@@ -108,7 +110,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         ItemDisplayContext displayContext,
         boolean leftHand,
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         int combinedLight,
         int combinedOverlay,
         BakedModel model
@@ -128,8 +130,8 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             poseStack.translate(-0.5F, -0.5F, -0.5F);
             if (!model.isCustomRenderer() && (!itemStack.is(Items.TRIDENT) || bl)) {
                 boolean bl2;
-                if (displayContext != ItemDisplayContext.GUI && !displayContext.firstPerson() && itemStack.getItem() instanceof BlockItem) {
-                    Block block = ((BlockItem)itemStack.getItem()).getBlock();
+                if (displayContext != ItemDisplayContext.GUI && !displayContext.firstPerson() && itemStack.getItem() instanceof BlockItem blockItem) {
+                    Block block = blockItem.getBlock();
                     bl2 = !(block instanceof HalfTransparentBlock) && !(block instanceof StainedGlassPaneBlock);
                 } else {
                     bl2 = true;
@@ -145,20 +147,16 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                         MatrixUtil.mulComponentWise(pose.pose(), 0.75F);
                     }
 
-                    if (bl2) {
-                        vertexConsumer = getCompassFoilBufferDirect(buffer, renderType, pose);
-                    } else {
-                        vertexConsumer = getCompassFoilBuffer(buffer, renderType, pose);
-                    }
+                    vertexConsumer = getCompassFoilBuffer(bufferSource, renderType, pose);
                 } else if (bl2) {
-                    vertexConsumer = getFoilBufferDirect(buffer, renderType, true, itemStack.hasFoil());
+                    vertexConsumer = getFoilBufferDirect(bufferSource, renderType, true, itemStack.hasFoil());
                 } else {
-                    vertexConsumer = getFoilBuffer(buffer, renderType, true, itemStack.hasFoil());
+                    vertexConsumer = getFoilBuffer(bufferSource, renderType, true, itemStack.hasFoil());
                 }
 
                 this.renderModelLists(model, itemStack, combinedLight, combinedOverlay, poseStack, vertexConsumer);
             } else {
-                this.blockEntityRenderer.renderByItem(itemStack, displayContext, poseStack, buffer, combinedLight, combinedOverlay);
+                this.blockEntityRenderer.renderByItem(itemStack, displayContext, poseStack, bufferSource, combinedLight, combinedOverlay);
             }
 
             poseStack.popPose();
@@ -169,38 +167,34 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         return stack.is(ItemTags.COMPASSES) || stack.is(Items.CLOCK);
     }
 
-    public static VertexConsumer getArmorFoilBuffer(MultiBufferSource buffer, RenderType renderType, boolean noEntity, boolean withGlint) {
-        return withGlint
-            ? VertexMultiConsumer.create(buffer.getBuffer(noEntity ? RenderType.armorGlint() : RenderType.armorEntityGlint()), buffer.getBuffer(renderType))
-            : buffer.getBuffer(renderType);
+    public static VertexConsumer getArmorFoilBuffer(MultiBufferSource bufferSource, RenderType renderType, boolean hasFoil) {
+        return hasFoil
+            ? VertexMultiConsumer.create(bufferSource.getBuffer(RenderType.armorEntityGlint()), bufferSource.getBuffer(renderType))
+            : bufferSource.getBuffer(renderType);
     }
 
-    public static VertexConsumer getCompassFoilBuffer(MultiBufferSource buffer, RenderType renderType, PoseStack.Pose matrixEntry) {
+    public static VertexConsumer getCompassFoilBuffer(MultiBufferSource bufferSource, RenderType renderType, PoseStack.Pose pose) {
         return VertexMultiConsumer.create(
-            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glint()), matrixEntry, 0.0078125F), buffer.getBuffer(renderType)
+            new SheetedDecalTextureGenerator(bufferSource.getBuffer(RenderType.glint()), pose, 0.0078125F), bufferSource.getBuffer(renderType)
         );
     }
 
-    public static VertexConsumer getCompassFoilBufferDirect(MultiBufferSource buffer, RenderType renderType, PoseStack.Pose matrixEntry) {
-        return VertexMultiConsumer.create(
-            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glintDirect()), matrixEntry, 0.0078125F), buffer.getBuffer(renderType)
-        );
-    }
-
-    public static VertexConsumer getFoilBuffer(MultiBufferSource buffer, RenderType renderType, boolean isItem, boolean glint) {
+    public static VertexConsumer getFoilBuffer(MultiBufferSource bufferSource, RenderType renderType, boolean isItem, boolean glint) {
         if (glint) {
             return Minecraft.useShaderTransparency() && renderType == Sheets.translucentItemSheet()
-                ? VertexMultiConsumer.create(buffer.getBuffer(RenderType.glintTranslucent()), buffer.getBuffer(renderType))
-                : VertexMultiConsumer.create(buffer.getBuffer(isItem ? RenderType.glint() : RenderType.entityGlint()), buffer.getBuffer(renderType));
+                ? VertexMultiConsumer.create(bufferSource.getBuffer(RenderType.glintTranslucent()), bufferSource.getBuffer(renderType))
+                : VertexMultiConsumer.create(bufferSource.getBuffer(isItem ? RenderType.glint() : RenderType.entityGlint()), bufferSource.getBuffer(renderType));
         } else {
-            return buffer.getBuffer(renderType);
+            return bufferSource.getBuffer(renderType);
         }
     }
 
-    public static VertexConsumer getFoilBufferDirect(MultiBufferSource buffer, RenderType renderType, boolean noEntity, boolean withGlint) {
+    public static VertexConsumer getFoilBufferDirect(MultiBufferSource bufferSource, RenderType renderType, boolean noEntity, boolean withGlint) {
         return withGlint
-            ? VertexMultiConsumer.create(buffer.getBuffer(noEntity ? RenderType.glintDirect() : RenderType.entityGlintDirect()), buffer.getBuffer(renderType))
-            : buffer.getBuffer(renderType);
+            ? VertexMultiConsumer.create(
+                bufferSource.getBuffer(noEntity ? RenderType.glint() : RenderType.entityGlintDirect()), bufferSource.getBuffer(renderType)
+            )
+            : bufferSource.getBuffer(renderType);
     }
 
     private void renderQuadList(PoseStack poseStack, VertexConsumer buffer, List<BakedQuad> quads, ItemStack itemStack, int combinedLight, int combinedOverlay) {
@@ -242,11 +236,11 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         int combinedLight,
         int combinedOverlay,
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         @Nullable Level level,
         int seed
     ) {
-        this.renderStatic(null, stack, displayContext, false, poseStack, buffer, level, combinedLight, combinedOverlay, seed);
+        this.renderStatic(null, stack, displayContext, false, poseStack, bufferSource, level, combinedLight, combinedOverlay, seed);
     }
 
     public void renderStatic(
@@ -255,7 +249,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         ItemDisplayContext diplayContext,
         boolean leftHand,
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         @Nullable Level level,
         int combinedLight,
         int combinedOverlay,
@@ -263,7 +257,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     ) {
         if (!itemStack.isEmpty()) {
             BakedModel bakedModel = this.getModel(itemStack, level, entity, seed);
-            this.render(itemStack, diplayContext, leftHand, poseStack, buffer, combinedLight, combinedOverlay, bakedModel);
+            this.render(itemStack, diplayContext, leftHand, poseStack, bufferSource, combinedLight, combinedOverlay, bakedModel);
         }
     }
 

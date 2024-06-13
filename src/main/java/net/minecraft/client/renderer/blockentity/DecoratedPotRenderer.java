@@ -4,9 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.EnumSet;
-import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -24,7 +22,6 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.minecraft.world.level.block.entity.PotDecorations;
@@ -45,7 +42,6 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     private final ModelPart rightSide;
     private final ModelPart top;
     private final ModelPart bottom;
-    private final Material baseMaterial = Objects.requireNonNull(Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.BASE));
     private static final float WOBBLE_AMPLITUDE = 0.125F;
 
     public DecoratedPotRenderer(BlockEntityRendererProvider.Context context) {
@@ -93,20 +89,19 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         return LayerDefinition.create(meshDefinition, 16, 16);
     }
 
-    @Nullable
-    private static Material getMaterial(Optional<Item> item) {
+    private static Material getSideMaterial(Optional<Item> item) {
         if (item.isPresent()) {
-            Material material = Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.getResourceKey(item.get()));
+            Material material = Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.getPatternFromItem(item.get()));
             if (material != null) {
                 return material;
             }
         }
 
-        return Sheets.getDecoratedPotMaterial(DecoratedPotPatterns.getResourceKey(Items.BRICK));
+        return Sheets.DECORATED_POT_SIDE;
     }
 
     public void render(
-        DecoratedPotBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
+        DecoratedPotBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         poseStack.pushPose();
         Direction direction = blockEntity.getDirection();
@@ -132,26 +127,20 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             }
         }
 
-        VertexConsumer vertexConsumer = this.baseMaterial.buffer(buffer, RenderType::entitySolid);
+        VertexConsumer vertexConsumer = Sheets.DECORATED_POT_BASE.buffer(bufferSource, RenderType::entitySolid);
         this.neck.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.top.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.bottom.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         PotDecorations potDecorations = blockEntity.getDecorations();
-        this.renderSide(this.frontSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.front()));
-        this.renderSide(this.backSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.back()));
-        this.renderSide(this.leftSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.left()));
-        this.renderSide(this.rightSide, poseStack, buffer, packedLight, packedOverlay, getMaterial(potDecorations.right()));
+        this.renderSide(this.frontSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(potDecorations.front()));
+        this.renderSide(this.backSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(potDecorations.back()));
+        this.renderSide(this.leftSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(potDecorations.left()));
+        this.renderSide(this.rightSide, poseStack, bufferSource, packedLight, packedOverlay, getSideMaterial(potDecorations.right()));
         poseStack.popPose();
     }
 
-    private void renderSide(ModelPart modelPart, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, @Nullable Material material) {
-        if (material == null) {
-            material = getMaterial(Optional.empty());
-        }
-
-        if (material != null) {
-            modelPart.render(poseStack, material.buffer(buffer, RenderType::entitySolid), packedLight, packedOverlay);
-        }
+    private void renderSide(ModelPart modelPart, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, Material material) {
+        modelPart.render(poseStack, material.buffer(buffer, RenderType::entitySolid), packedLight, packedOverlay);
     }
 }
 

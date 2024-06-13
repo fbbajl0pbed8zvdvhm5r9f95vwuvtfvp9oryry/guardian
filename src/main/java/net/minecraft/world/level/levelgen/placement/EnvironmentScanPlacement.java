@@ -17,12 +17,12 @@ public class EnvironmentScanPlacement extends PlacementModifier {
     private final int maxSteps;
     public static final MapCodec<EnvironmentScanPlacement> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Direction.VERTICAL_CODEC.fieldOf("direction_of_search").forGetter(environmentScanPlacement -> environmentScanPlacement.directionOfSearch),
-                BlockPredicate.CODEC.fieldOf("target_condition").forGetter(environmentScanPlacement -> environmentScanPlacement.targetCondition),
+                Direction.VERTICAL_CODEC.fieldOf("direction_of_search").forGetter(placement -> placement.directionOfSearch),
+                BlockPredicate.CODEC.fieldOf("target_condition").forGetter(placement -> placement.targetCondition),
                 BlockPredicate.CODEC
                     .optionalFieldOf("allowed_search_condition", BlockPredicate.alwaysTrue())
-                    .forGetter(environmentScanPlacement -> environmentScanPlacement.allowedSearchCondition),
-                Codec.intRange(1, 32).fieldOf("max_steps").forGetter(environmentScanPlacement -> environmentScanPlacement.maxSteps)
+                    .forGetter(placement -> placement.allowedSearchCondition),
+                Codec.intRange(1, 32).fieldOf("max_steps").forGetter(placement -> placement.maxSteps)
             )
             .apply(instance, EnvironmentScanPlacement::new)
     );

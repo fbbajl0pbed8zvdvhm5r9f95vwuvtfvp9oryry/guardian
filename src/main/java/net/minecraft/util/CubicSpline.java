@@ -233,9 +233,9 @@ public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFun
             return new CubicSpline.Multipoint<>(coordinate, locations, values, derivatives, f, g);
         }
 
-        private static float linearExtend(float f, float[] locations, float g, float[] derivatives, int i) {
-            float h = derivatives[i];
-            return h == 0.0F ? g : g + h * (f - locations[i]);
+        private static float linearExtend(float coordinate, float[] locations, float value, float[] derivatives, int index) {
+            float f = derivatives[index];
+            return f == 0.0F ? value : value + f * (coordinate - locations[index]);
         }
 
         private static <C, I extends ToFloatFunction<C>> void validateSizes(float[] locations, List<CubicSpline<C, I>> values, float[] derivatives) {

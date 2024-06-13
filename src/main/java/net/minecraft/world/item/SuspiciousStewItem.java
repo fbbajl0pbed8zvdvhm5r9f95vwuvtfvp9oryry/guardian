@@ -43,8 +43,7 @@ public class SuspiciousStewItem extends Item {
             entityLiving.addEffect(entry.createEffectInstance());
         }
 
-        super.finishUsingItem(stack, level, entityLiving);
-        return entityLiving.hasInfiniteMaterials() ? stack : new ItemStack(Items.BOWL);
+        return super.finishUsingItem(stack, level, entityLiving);
     }
 }
 

@@ -28,10 +28,10 @@ import net.minecraft.util.Mth;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerWidget {
     protected static final int SCROLLBAR_WIDTH = 6;
-    private static final ResourceLocation SCROLLER_SPRITE = new ResourceLocation("widget/scroller");
-    private static final ResourceLocation SCROLLER_BACKGROUND_SPRITE = new ResourceLocation("widget/scroller_background");
-    private static final ResourceLocation MENU_LIST_BACKGROUND = new ResourceLocation("textures/gui/menu_list_background.png");
-    private static final ResourceLocation INWORLD_MENU_LIST_BACKGROUND = new ResourceLocation("textures/gui/inworld_menu_list_background.png");
+    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller");
+    private static final ResourceLocation SCROLLER_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller_background");
+    private static final ResourceLocation MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_list_background.png");
+    private static final ResourceLocation INWORLD_MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
@@ -150,6 +150,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     public void updateSizeAndPosition(int width, int height, int y) {
         this.setSize(width, height);
         this.setPosition(0, y);
+        this.clampScrollAmount();
     }
 
     protected int getMaxPosition() {
@@ -258,8 +259,16 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.scrollAmount;
     }
 
-    public void setScrollAmount(double scroll) {
+    public void setClampedScrollAmount(double scroll) {
         this.scrollAmount = Mth.clamp(scroll, 0.0, this.getMaxScroll());
+    }
+
+    public void setScrollAmount(double scroll) {
+        this.setClampedScrollAmount(scroll);
+    }
+
+    public void clampScrollAmount() {
+        this.setClampedScrollAmount(this.getScrollAmount());
     }
 
     public int getMaxScroll() {
@@ -320,11 +329,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.getFocused() != null) {
-            this.getFocused().mouseReleased(mouseX, mouseY, button);
-        }
-
-        return false;
+        return this.getFocused() != null ? this.getFocused().mouseReleased(mouseX, mouseY, button) : false;
     }
 
     @Override

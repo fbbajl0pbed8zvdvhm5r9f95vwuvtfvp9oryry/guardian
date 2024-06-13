@@ -10,7 +10,7 @@ public class CommonButtons {
     public static SpriteIconButton language(int width, Button.OnPress onPress, boolean iconOnly) {
         return SpriteIconButton.builder(Component.translatable("options.language"), onPress, iconOnly)
             .width(width)
-            .sprite(new ResourceLocation("icon/language"), 15, 15)
+            .sprite(ResourceLocation.withDefaultNamespace("icon/language"), 15, 15)
             .build();
     }
 
@@ -18,7 +18,10 @@ public class CommonButtons {
         Component component = iconOnly
             ? Component.translatable("options.accessibility")
             : Component.translatable("accessibility.onboarding.accessibility.button");
-        return SpriteIconButton.builder(component, onPress, iconOnly).width(width).sprite(new ResourceLocation("icon/accessibility"), 15, 15).build();
+        return SpriteIconButton.builder(component, onPress, iconOnly)
+            .width(width)
+            .sprite(ResourceLocation.withDefaultNamespace("icon/accessibility"), 15, 15)
+            .build();
     }
 }
 

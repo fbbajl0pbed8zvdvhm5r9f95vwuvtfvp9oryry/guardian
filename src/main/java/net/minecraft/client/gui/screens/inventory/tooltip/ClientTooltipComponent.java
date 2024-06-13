@@ -19,6 +19,8 @@ public interface ClientTooltipComponent {
     static ClientTooltipComponent create(TooltipComponent visualTooltipComponent) {
         if (visualTooltipComponent instanceof BundleTooltip bundleTooltip) {
             return new ClientBundleTooltip(bundleTooltip.contents());
+        } else if (visualTooltipComponent instanceof ClientActivePlayersTooltip.ActivePlayersTooltip activePlayersTooltip) {
+            return new ClientActivePlayersTooltip(activePlayersTooltip);
         } else {
             throw new IllegalArgumentException("Unknown TooltipComponent");
         }

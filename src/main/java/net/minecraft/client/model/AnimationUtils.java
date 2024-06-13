@@ -26,7 +26,7 @@ public class AnimationUtils {
         modelPart.yRot = rightHanded ? -0.8F : 0.8F;
         modelPart.xRot = -0.97079635F;
         modelPart2.xRot = modelPart.xRot;
-        float f = CrossbowItem.getChargeDuration(livingEntity.getUseItem());
+        float f = CrossbowItem.getChargeDuration(livingEntity.getUseItem(), livingEntity);
         float g = Mth.clamp(livingEntity.getTicksUsingItem(), 0.0F, f);
         float h = g / f;
         modelPart2.yRot = Mth.lerp(h, 0.4F, 0.85F) * (rightHanded ? 1 : -1);

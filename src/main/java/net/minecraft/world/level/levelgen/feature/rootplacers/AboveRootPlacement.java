@@ -7,10 +7,8 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 public record AboveRootPlacement(BlockStateProvider aboveRootProvider, float aboveRootPlacementChance) {
     public static final Codec<AboveRootPlacement> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("above_root_provider").forGetter(aboveRootPlacement -> aboveRootPlacement.aboveRootProvider),
-                Codec.floatRange(0.0F, 1.0F)
-                    .fieldOf("above_root_placement_chance")
-                    .forGetter(aboveRootPlacement -> aboveRootPlacement.aboveRootPlacementChance)
+                BlockStateProvider.CODEC.fieldOf("above_root_provider").forGetter(placement -> placement.aboveRootProvider),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("above_root_placement_chance").forGetter(placement -> placement.aboveRootPlacementChance)
             )
             .apply(instance, AboveRootPlacement::new)
     );

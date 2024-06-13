@@ -91,9 +91,7 @@ public class BlockModelGenerators {
         .put(Blocks.SMOOTH_RED_SANDSTONE, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top")))
         .put(
             Blocks.CUT_SANDSTONE,
-            TexturedModel.COLUMN
-                .get(Blocks.SANDSTONE)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_SANDSTONE)))
+            TexturedModel.COLUMN.get(Blocks.SANDSTONE).updateTextures(map -> map.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_SANDSTONE)))
         )
         .put(
             Blocks.CUT_RED_SANDSTONE,

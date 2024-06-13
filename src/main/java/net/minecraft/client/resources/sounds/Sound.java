@@ -22,8 +22,17 @@ public class Sound implements Weighted<Sound> {
     private final boolean preload;
     private final int attenuationDistance;
 
-    public Sound(String path, SampledFloat volume, SampledFloat pitch, int weight, Sound.Type type, boolean stream, boolean preload, int attenuationDistance) {
-        this.location = new ResourceLocation(path);
+    public Sound(
+        ResourceLocation location,
+        SampledFloat volume,
+        SampledFloat pitch,
+        int weight,
+        Sound.Type type,
+        boolean stream,
+        boolean preload,
+        int attenuationDistance
+    ) {
+        this.location = location;
         this.volume = volume;
         this.pitch = pitch;
         this.weight = weight;

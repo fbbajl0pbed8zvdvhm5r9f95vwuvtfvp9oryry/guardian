@@ -166,10 +166,10 @@ public final class ProjectileUtil {
         return shooter.getMainHandItem().is(weapon) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
-    public static AbstractArrow getMobArrow(LivingEntity shooter, ItemStack arrowStack, float velocity) {
-        ArrowItem arrowItem = (ArrowItem)(arrowStack.getItem() instanceof ArrowItem ? arrowStack.getItem() : Items.ARROW);
-        AbstractArrow abstractArrow = arrowItem.createArrow(shooter.level(), arrowStack, shooter);
-        abstractArrow.setEnchantmentEffectsFromEntity(shooter, velocity);
+    public static AbstractArrow getMobArrow(LivingEntity shooter, ItemStack arrow, float velocity, @Nullable ItemStack weapon) {
+        ArrowItem arrowItem = (ArrowItem)(arrow.getItem() instanceof ArrowItem ? arrow.getItem() : Items.ARROW);
+        AbstractArrow abstractArrow = arrowItem.createArrow(shooter.level(), arrow, shooter, weapon);
+        abstractArrow.setBaseDamageFromMob(velocity);
         return abstractArrow;
     }
 }

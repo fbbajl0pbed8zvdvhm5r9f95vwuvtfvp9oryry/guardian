@@ -17,9 +17,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 
 public class NetherFossilStructure extends Structure {
     public static final MapCodec<NetherFossilStructure> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                settingsCodec(instance), HeightProvider.CODEC.fieldOf("height").forGetter(netherFossilStructure -> netherFossilStructure.height)
-            )
+        instance -> instance.group(settingsCodec(instance), HeightProvider.CODEC.fieldOf("height").forGetter(structure -> structure.height))
             .apply(instance, NetherFossilStructure::new)
     );
     public final HeightProvider height;

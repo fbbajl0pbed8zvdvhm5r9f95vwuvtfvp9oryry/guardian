@@ -37,6 +37,10 @@ public class FastColor {
         public static int color(int alpha, int packedColor) {
             return alpha << 24 | packedColor & 16777215;
         }
+
+        public static int fromArgb32(int color) {
+            return color & -16711936 | (color & 0xFF0000) >> 16 | (color & 0xFF) << 16;
+        }
     }
 
     public static class ARGB32 {
@@ -91,6 +95,12 @@ public class FastColor {
 
         public static int colorFromFloat(float alpha, float red, float green, float blue) {
             return color(FastColor.as8BitChannel(alpha), FastColor.as8BitChannel(red), FastColor.as8BitChannel(green), FastColor.as8BitChannel(blue));
+        }
+
+        public static int average(int color1, int color2) {
+            return color(
+                (alpha(color1) + alpha(color2)) / 2, (red(color1) + red(color2)) / 2, (green(color1) + green(color2)) / 2, (blue(color1) + blue(color2)) / 2
+            );
         }
     }
 }

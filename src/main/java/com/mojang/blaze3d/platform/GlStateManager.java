@@ -505,7 +505,6 @@ public class GlStateManager {
     }
 
     public static int _getTexLevelParameter(int target, int level, int parameterName) {
-        RenderSystem.assertInInitPhase();
         return GL11.glGetTexLevelParameteri(target, level, parameterName);
     }
 

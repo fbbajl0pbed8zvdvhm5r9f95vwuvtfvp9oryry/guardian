@@ -3,7 +3,6 @@ package net.minecraft.world.item.crafting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -15,17 +14,14 @@ public class SuspiciousStewRecipe extends CustomRecipe {
         super(category);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
+    public boolean matches(CraftingInput input, Level level) {
         boolean bl = false;
         boolean bl2 = false;
         boolean bl3 = false;
         boolean bl4 = false;
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack = inv.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack = input.getItem(i);
             if (!itemStack.isEmpty()) {
                 if (itemStack.is(Blocks.BROWN_MUSHROOM.asItem()) && !bl3) {
                     bl3 = true;
@@ -46,11 +42,11 @@ public class SuspiciousStewRecipe extends CustomRecipe {
         return bl && bl3 && bl2 && bl4;
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
 
-        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
-            ItemStack itemStack2 = craftingContainer.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack2 = input.getItem(i);
             if (!itemStack2.isEmpty()) {
                 SuspiciousEffectHolder suspiciousEffectHolder = SuspiciousEffectHolder.tryGet(itemStack2.getItem());
                 if (suspiciousEffectHolder != null) {

@@ -58,13 +58,13 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         this.font = context.getFont();
     }
 
-    public void render(SignBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(SignBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockState blockState = blockEntity.getBlockState();
         SignBlock signBlock = (SignBlock)blockState.getBlock();
         WoodType woodType = SignBlock.getWoodType(signBlock);
         SignRenderer.SignModel signModel = this.signModels.get(woodType);
         signModel.stick.visible = blockState.getBlock() instanceof StandingSignBlock;
-        this.renderSignWithText(blockEntity, poseStack, buffer, packedLight, packedOverlay, blockState, signBlock, woodType, signModel);
+        this.renderSignWithText(blockEntity, poseStack, bufferSource, packedLight, packedOverlay, blockState, signBlock, woodType, signModel);
     }
 
     public float getSignModelRenderScale() {
@@ -243,10 +243,8 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         }
 
         @Override
-        public void renderToBuffer(
-            PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-        ) {
-            this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+            this.root.render(poseStack, buffer, packedLight, packedOverlay, color);
         }
     }
 }

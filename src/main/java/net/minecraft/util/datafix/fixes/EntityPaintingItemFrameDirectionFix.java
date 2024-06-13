@@ -15,8 +15,8 @@ public class EntityPaintingItemFrameDirectionFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    private Dynamic<?> doFix(Dynamic<?> dynamic, boolean bl, boolean bl2) {
-        if ((bl || bl2) && dynamic.get("Facing").asNumber().result().isEmpty()) {
+    private Dynamic<?> doFix(Dynamic<?> dynamic, boolean fixDirection, boolean fixItemRotation) {
+        if ((fixDirection || fixItemRotation) && dynamic.get("Facing").asNumber().result().isEmpty()) {
             int i;
             if (dynamic.get("Direction").asNumber().result().isPresent()) {
                 i = dynamic.get("Direction").asByte((byte)0) % DIRECTIONS.length;
@@ -25,7 +25,7 @@ public class EntityPaintingItemFrameDirectionFix extends DataFix {
                 dynamic = dynamic.set("TileY", dynamic.createInt(dynamic.get("TileY").asInt(0) + is[1]));
                 dynamic = dynamic.set("TileZ", dynamic.createInt(dynamic.get("TileZ").asInt(0) + is[2]));
                 dynamic = dynamic.remove("Direction");
-                if (bl2 && dynamic.get("ItemRotation").asNumber().result().isPresent()) {
+                if (fixItemRotation && dynamic.get("ItemRotation").asNumber().result().isPresent()) {
                     dynamic = dynamic.set("ItemRotation", dynamic.createByte((byte)(dynamic.get("ItemRotation").asByte((byte)0) * 2)));
                 }
             } else {

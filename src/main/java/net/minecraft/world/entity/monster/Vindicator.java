@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -37,7 +38,9 @@ import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.providers.EnchantmentProvider;
+import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
@@ -128,7 +131,7 @@ public class Vindicator extends AbstractIllager {
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
-        this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, randomSource, difficulty);
         return spawnGroupData2;
     }
 
@@ -163,17 +166,17 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(ServerLevel level, int wave, boolean unused) {
         ItemStack itemStack = new ItemStack(Items.IRON_AXE);
         Raid raid = this.getCurrentRaid();
-        int i = 1;
-        if (wave > raid.getNumGroups(Difficulty.NORMAL)) {
-            i = 2;
-        }
-
         boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
         if (bl) {
-            itemStack.enchant(Enchantments.SHARPNESS, i);
+            ResourceKey<EnchantmentProvider> resourceKey = wave > raid.getNumGroups(Difficulty.NORMAL)
+                ? VanillaEnchantmentProviders.RAID_VINDICATOR_POST_WAVE_5
+                : VanillaEnchantmentProviders.RAID_VINDICATOR;
+            EnchantmentHelper.enchantItemFromProvider(
+                itemStack, level.registryAccess(), resourceKey, level.getCurrentDifficultyAt(this.blockPosition()), this.random
+            );
         }
 
         this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);

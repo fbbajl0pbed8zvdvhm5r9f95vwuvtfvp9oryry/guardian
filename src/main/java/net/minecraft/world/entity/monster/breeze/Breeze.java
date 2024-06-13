@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
@@ -51,7 +51,7 @@ public class Breeze extends Monster {
     private int jumpTrailStartedTick = 0;
     private int soundTick = 0;
     private static final ProjectileDeflection PROJECTILE_DEFLECTION = (projectile, entity, randomSource) -> {
-        entity.level().playLocalSound(entity, SoundEvents.BREEZE_DEFLECT, entity.getSoundSource(), 1.0F, 1.0F);
+        entity.level().playSound(null, entity, SoundEvents.BREEZE_DEFLECT, entity.getSoundSource(), 1.0F, 1.0F);
         ProjectileDeflection.REVERSE.deflect(projectile, entity, randomSource);
     };
 
@@ -72,7 +72,7 @@ public class Breeze extends Monster {
 
     @Override
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return BreezeAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+        return BreezeAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
     }
 
     @Override
@@ -192,9 +192,11 @@ public class Breeze extends Monster {
 
     @Override
     public ProjectileDeflection deflection(Projectile projectile) {
-        return projectile.getType() != EntityType.BREEZE_WIND_CHARGE && projectile.getType() != EntityType.WIND_CHARGE
-            ? PROJECTILE_DEFLECTION
-            : ProjectileDeflection.NONE;
+        if (projectile.getType() != EntityType.BREEZE_WIND_CHARGE && projectile.getType() != EntityType.WIND_CHARGE) {
+            return this.getType().is(EntityTypeTags.DEFLECTS_PROJECTILES) ? PROJECTILE_DEFLECTION : ProjectileDeflection.NONE;
+        } else {
+            return ProjectileDeflection.NONE;
+        }
     }
 
     @Override
@@ -271,7 +273,7 @@ public class Breeze extends Monster {
      */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypeTags.BREEZE_IMMUNE_TO) || source.getEntity() instanceof Breeze || super.isInvulnerableTo(source);
+        return source.getEntity() instanceof Breeze || super.isInvulnerableTo(source);
     }
 
     @Override

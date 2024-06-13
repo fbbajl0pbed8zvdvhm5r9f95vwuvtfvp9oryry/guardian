@@ -21,12 +21,12 @@ public class ParticleUtils {
     }
 
     public static void spawnParticlesOnBlockFace(
-        Level level, BlockPos pos, ParticleOptions particle, IntProvider count, Direction direction, Supplier<Vec3> speedSupplier, double d
+        Level level, BlockPos pos, ParticleOptions particle, IntProvider count, Direction direction, Supplier<Vec3> speedSupplier, double spread
     ) {
         int i = count.sample(level.random);
 
         for (int j = 0; j < i; j++) {
-            spawnParticleOnFace(level, pos, direction, particle, speedSupplier.get(), d);
+            spawnParticleOnFace(level, pos, direction, particle, speedSupplier.get(), spread);
         }
     }
 
@@ -34,7 +34,7 @@ public class ParticleUtils {
         return new Vec3(Mth.nextDouble(random, -0.5, 0.5), Mth.nextDouble(random, -0.5, 0.5), Mth.nextDouble(random, -0.5, 0.5));
     }
 
-    public static void spawnParticlesAlongAxis(Direction.Axis axis, Level level, BlockPos pos, double d, ParticleOptions particle, UniformInt count) {
+    public static void spawnParticlesAlongAxis(Direction.Axis axis, Level level, BlockPos pos, double spread, ParticleOptions particle, UniformInt count) {
         Vec3 vec3 = Vec3.atCenterOf(pos);
         boolean bl = axis == Direction.Axis.X;
         boolean bl2 = axis == Direction.Axis.Y;
@@ -42,28 +42,28 @@ public class ParticleUtils {
         int i = count.sample(level.random);
 
         for (int j = 0; j < i; j++) {
-            double e = vec3.x + Mth.nextDouble(level.random, -1.0, 1.0) * (bl ? 0.5 : d);
-            double f = vec3.y + Mth.nextDouble(level.random, -1.0, 1.0) * (bl2 ? 0.5 : d);
-            double g = vec3.z + Mth.nextDouble(level.random, -1.0, 1.0) * (bl3 ? 0.5 : d);
-            double h = bl ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
-            double k = bl2 ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
-            double l = bl3 ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
-            level.addParticle(particle, e, f, g, h, k, l);
+            double d = vec3.x + Mth.nextDouble(level.random, -1.0, 1.0) * (bl ? 0.5 : spread);
+            double e = vec3.y + Mth.nextDouble(level.random, -1.0, 1.0) * (bl2 ? 0.5 : spread);
+            double f = vec3.z + Mth.nextDouble(level.random, -1.0, 1.0) * (bl3 ? 0.5 : spread);
+            double g = bl ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
+            double h = bl2 ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
+            double k = bl3 ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
+            level.addParticle(particle, d, e, f, g, h, k);
         }
     }
 
-    public static void spawnParticleOnFace(Level level, BlockPos pos, Direction direction, ParticleOptions particle, Vec3 speed, double d) {
+    public static void spawnParticleOnFace(Level level, BlockPos pos, Direction direction, ParticleOptions particle, Vec3 speed, double spread) {
         Vec3 vec3 = Vec3.atCenterOf(pos);
         int i = direction.getStepX();
         int j = direction.getStepY();
         int k = direction.getStepZ();
-        double e = vec3.x + (i == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : i * d);
-        double f = vec3.y + (j == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : j * d);
-        double g = vec3.z + (k == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : k * d);
-        double h = i == 0 ? speed.x() : 0.0;
-        double l = j == 0 ? speed.y() : 0.0;
-        double m = k == 0 ? speed.z() : 0.0;
-        level.addParticle(particle, e, f, g, h, l, m);
+        double d = vec3.x + (i == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : i * spread);
+        double e = vec3.y + (j == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : j * spread);
+        double f = vec3.z + (k == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : k * spread);
+        double g = i == 0 ? speed.x() : 0.0;
+        double h = j == 0 ? speed.y() : 0.0;
+        double l = k == 0 ? speed.z() : 0.0;
+        level.addParticle(particle, d, e, f, g, h, l);
     }
 
     public static void spawnParticleBelow(Level level, BlockPos pos, RandomSource random, ParticleOptions particle) {

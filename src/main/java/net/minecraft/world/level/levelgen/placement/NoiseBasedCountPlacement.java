@@ -10,9 +10,9 @@ import net.minecraft.world.level.biome.Biome;
 public class NoiseBasedCountPlacement extends RepeatingPlacement {
     public static final MapCodec<NoiseBasedCountPlacement> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.INT.fieldOf("noise_to_count_ratio").forGetter(noiseBasedCountPlacement -> noiseBasedCountPlacement.noiseToCountRatio),
-                Codec.DOUBLE.fieldOf("noise_factor").forGetter(noiseBasedCountPlacement -> noiseBasedCountPlacement.noiseFactor),
-                Codec.DOUBLE.fieldOf("noise_offset").orElse(0.0).forGetter(noiseBasedCountPlacement -> noiseBasedCountPlacement.noiseOffset)
+                Codec.INT.fieldOf("noise_to_count_ratio").forGetter(placement -> placement.noiseToCountRatio),
+                Codec.DOUBLE.fieldOf("noise_factor").forGetter(placement -> placement.noiseFactor),
+                Codec.DOUBLE.fieldOf("noise_offset").orElse(0.0).forGetter(placement -> placement.noiseOffset)
             )
             .apply(instance, NoiseBasedCountPlacement::new)
     );

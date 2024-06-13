@@ -36,7 +36,7 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         BlockPos blockPos = BlockPos.containing(camera.getPosition().x, 0.0, camera.getPosition().z);
 
@@ -49,7 +49,7 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
                     double e = blockPos2.getY() + 2.0 + i * 0.25;
                     double f = blockPos2.getZ() + 0.5;
                     int j = debugGoal.isRunning() ? -16711936 : -3355444;
-                    DebugRenderer.renderFloatingText(poseStack, buffer, debugGoal.name(), d, e, f, j);
+                    DebugRenderer.renderFloatingText(poseStack, bufferSource, debugGoal.name(), d, e, f, j);
                 }
             }
         }

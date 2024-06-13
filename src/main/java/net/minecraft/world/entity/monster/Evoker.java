@@ -145,7 +145,7 @@ public class Evoker extends SpellcasterIllager {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(ServerLevel level, int wave, boolean unused) {
     }
 
     class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {

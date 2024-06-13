@@ -12,7 +12,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
@@ -43,7 +42,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         instance -> commonFields(instance)
             .and(
                 instance.group(
-                    BuiltInRegistries.ENCHANTMENT.holderByNameCodec().fieldOf("enchantment").forGetter(applyBonusCount -> applyBonusCount.enchantment),
+                    Enchantment.CODEC.fieldOf("enchantment").forGetter(applyBonusCount -> applyBonusCount.enchantment),
                     FORMULA_CODEC.forGetter(applyBonusCount -> applyBonusCount.formula)
                 )
             )
@@ -78,7 +77,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     public ItemStack run(ItemStack stack, LootContext context) {
         ItemStack itemStack = context.getParamOrNull(LootContextParams.TOOL);
         if (itemStack != null) {
-            int i = EnchantmentHelper.getItemEnchantmentLevel(this.enchantment.value(), itemStack);
+            int i = EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemStack);
             int j = this.formula.calculateNewCount(context.getRandom(), stack.getCount(), i);
             stack.setCount(j);
         }
@@ -86,22 +85,20 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         return stack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> addBonusBinomialDistributionCount(Enchantment enchantment, float probability, int extraRounds) {
-        return simpleBuilder(
-            list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.BinomialWithBonusCount(extraRounds, probability))
-        );
+    public static LootItemConditionalFunction.Builder<?> addBonusBinomialDistributionCount(Holder<Enchantment> enchantment, float probability, int extraRounds) {
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment, new ApplyBonusCount.BinomialWithBonusCount(extraRounds, probability)));
     }
 
-    public static LootItemConditionalFunction.Builder<?> addOreBonusCount(Enchantment enchantment) {
-        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.OreDrops()));
+    public static LootItemConditionalFunction.Builder<?> addOreBonusCount(Holder<Enchantment> enchantment) {
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment, new ApplyBonusCount.OreDrops()));
     }
 
-    public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment enchantment) {
-        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.UniformBonusCount(1)));
+    public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Holder<Enchantment> enchantment) {
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment, new ApplyBonusCount.UniformBonusCount(1)));
     }
 
-    public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Enchantment enchantment, int bonusMultiplier) {
-        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment.builtInRegistryHolder(), new ApplyBonusCount.UniformBonusCount(bonusMultiplier)));
+    public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Holder<Enchantment> enchantment, int bonusMultiplier) {
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment, new ApplyBonusCount.UniformBonusCount(bonusMultiplier)));
     }
 
     /**
@@ -115,7 +112,9 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
                 )
                 .apply(instance, ApplyBonusCount.BinomialWithBonusCount::new)
         );
-        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(new ResourceLocation("binomial_with_bonus_count"), CODEC);
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(
+            ResourceLocation.withDefaultNamespace("binomial_with_bonus_count"), CODEC
+        );
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
@@ -148,7 +147,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
      */
     record OreDrops() implements ApplyBonusCount.Formula {
         public static final Codec<ApplyBonusCount.OreDrops> CODEC = Codec.unit(ApplyBonusCount.OreDrops::new);
-        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(new ResourceLocation("ore_drops"), CODEC);
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(ResourceLocation.withDefaultNamespace("ore_drops"), CODEC);
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
@@ -178,7 +177,9 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
             instance -> instance.group(Codec.INT.fieldOf("bonusMultiplier").forGetter(ApplyBonusCount.UniformBonusCount::bonusMultiplier))
                 .apply(instance, ApplyBonusCount.UniformBonusCount::new)
         );
-        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(new ResourceLocation("uniform_bonus_count"), CODEC);
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(
+            ResourceLocation.withDefaultNamespace("uniform_bonus_count"), CODEC
+        );
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {

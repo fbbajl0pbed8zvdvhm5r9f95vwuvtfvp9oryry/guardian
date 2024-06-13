@@ -33,9 +33,9 @@ public class OverreachingTickFix extends DataFix {
         });
     }
 
-    private static Dynamic<?> extractOverreachingTicks(Dynamic<?> tag, int x, int z, Optional<? extends Dynamic<?>> optional, String id) {
-        if (optional.isPresent()) {
-            List<? extends Dynamic<?>> list = optional.get().asStream().filter(dynamic -> {
+    private static Dynamic<?> extractOverreachingTicks(Dynamic<?> tag, int x, int z, Optional<? extends Dynamic<?>> ticks, String id) {
+        if (ticks.isPresent()) {
+            List<? extends Dynamic<?>> list = ticks.get().asStream().filter(dynamic -> {
                 int k = dynamic.get("x").asInt(0);
                 int l = dynamic.get("z").asInt(0);
                 int m = Math.abs(x - (k >> 4));

@@ -27,7 +27,7 @@ public interface BuiltinStructureSets {
     ResourceKey<StructureSet> TRIAL_CHAMBERS = register("trial_chambers");
 
     private static ResourceKey<StructureSet> register(String name) {
-        return ResourceKey.create(Registries.STRUCTURE_SET, new ResourceLocation(name));
+        return ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

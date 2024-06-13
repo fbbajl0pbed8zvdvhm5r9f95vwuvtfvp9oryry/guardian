@@ -10,18 +10,18 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
         ClientboundHorseScreenOpenPacket::write, ClientboundHorseScreenOpenPacket::new
     );
     private final int containerId;
-    private final int size;
+    private final int inventoryColumns;
     private final int entityId;
 
     public ClientboundHorseScreenOpenPacket(int containerId, int size, int entityId) {
         this.containerId = containerId;
-        this.size = size;
+        this.inventoryColumns = size;
         this.entityId = entityId;
     }
 
     private ClientboundHorseScreenOpenPacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readUnsignedByte();
-        this.size = buffer.readVarInt();
+        this.inventoryColumns = buffer.readVarInt();
         this.entityId = buffer.readInt();
     }
 
@@ -30,7 +30,7 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
      */
     private void write(FriendlyByteBuf buffer) {
         buffer.writeByte(this.containerId);
-        buffer.writeVarInt(this.size);
+        buffer.writeVarInt(this.inventoryColumns);
         buffer.writeInt(this.entityId);
     }
 
@@ -50,8 +50,8 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
         return this.containerId;
     }
 
-    public int getSize() {
-        return this.size;
+    public int getInventoryColumns() {
+        return this.inventoryColumns;
     }
 
     public int getEntityId() {

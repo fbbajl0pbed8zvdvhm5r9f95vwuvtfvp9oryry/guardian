@@ -59,8 +59,6 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -106,8 +104,6 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -116,8 +112,6 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
 
     /**
      * Returns whether this block is capable of emitting redstone signals.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected boolean isSignalSource(BlockState state) {

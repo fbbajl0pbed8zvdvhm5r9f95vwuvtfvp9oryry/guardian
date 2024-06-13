@@ -2,19 +2,24 @@ package net.minecraft.client;
 
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.logging.LogUtils;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SmoothDouble;
 import org.lwjgl.glfw.GLFWDropCallback;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class MouseHandler {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Minecraft minecraft;
     private boolean isLeftPressed;
     private boolean isMiddlePressed;
@@ -173,9 +178,13 @@ public class MouseHandler {
         }
     }
 
-    private void onDrop(long window, List<Path> paths) {
+    private void onDrop(long windowPointer, List<Path> files, int failedFiles) {
         if (this.minecraft.screen != null) {
-            this.minecraft.screen.onFilesDrop(paths);
+            this.minecraft.screen.onFilesDrop(files);
+        }
+
+        if (failedFiles > 0) {
+            SystemToast.onFileDropFailure(this.minecraft, failedFiles);
         }
     }
 
@@ -186,13 +195,24 @@ public class MouseHandler {
             (windowPointerx, button, action, modifiers) -> this.minecraft.execute(() -> this.onPress(windowPointerx, button, action, modifiers)),
             (windowPointerx, xOffset, yOffset) -> this.minecraft.execute(() -> this.onScroll(windowPointerx, xOffset, yOffset)),
             (window, count, names) -> {
-                Path[] paths = new Path[count];
+                List<Path> list = new ArrayList<>(count);
+                int i = 0;
 
-                for (int i = 0; i < count; i++) {
-                    paths[i] = Paths.get(GLFWDropCallback.getName(names, i));
+                for (int j = 0; j < count; j++) {
+                    String string = GLFWDropCallback.getName(names, j);
+
+                    try {
+                        list.add(Paths.get(string));
+                    } catch (InvalidPathException invalidPathException) {
+                        i++;
+                        LOGGER.error("Failed to parse path '{}'", string, invalidPathException);
+                    }
                 }
 
-                this.minecraft.execute(() -> this.onDrop(window, Arrays.asList(paths)));
+                if (!list.isEmpty()) {
+                    int k = i;
+                    this.minecraft.execute(() -> this.onDrop(window, list, k));
+                }
             }
         );
     }

@@ -30,8 +30,8 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
         instance -> commonFields(instance)
             .and(
                 instance.group(
-                    NbtProviders.CODEC.fieldOf("source").forGetter(copyCustomDataFunction -> copyCustomDataFunction.source),
-                    CopyCustomDataFunction.CopyOperation.CODEC.listOf().fieldOf("ops").forGetter(copyCustomDataFunction -> copyCustomDataFunction.operations)
+                    NbtProviders.CODEC.fieldOf("source").forGetter(function -> function.source),
+                    CopyCustomDataFunction.CopyOperation.CODEC.listOf().fieldOf("ops").forGetter(function -> function.operations)
                 )
             )
             .apply(instance, CopyCustomDataFunction::new)
@@ -140,11 +140,11 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
                 .apply(instance, CopyCustomDataFunction.CopyOperation::new)
         );
 
-        public void apply(Supplier<Tag> supplier, Tag tag) {
+        public void apply(Supplier<Tag> sourceTag, Tag tag) {
             try {
                 List<Tag> list = this.sourcePath.get(tag);
                 if (!list.isEmpty()) {
-                    this.op.merge(supplier.get(), this.targetPath, list);
+                    this.op.merge(sourceTag.get(), this.targetPath, list);
                 }
             } catch (CommandSyntaxException var4) {
             }

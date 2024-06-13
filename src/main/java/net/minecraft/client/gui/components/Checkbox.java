@@ -12,24 +12,39 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class Checkbox extends AbstractButton {
-    private static final ResourceLocation CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE = new ResourceLocation("widget/checkbox_selected_highlighted");
-    private static final ResourceLocation CHECKBOX_SELECTED_SPRITE = new ResourceLocation("widget/checkbox_selected");
-    private static final ResourceLocation CHECKBOX_HIGHLIGHTED_SPRITE = new ResourceLocation("widget/checkbox_highlighted");
-    private static final ResourceLocation CHECKBOX_SPRITE = new ResourceLocation("widget/checkbox");
+    private static final ResourceLocation CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_selected_highlighted");
+    private static final ResourceLocation CHECKBOX_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_selected");
+    private static final ResourceLocation CHECKBOX_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox_highlighted");
+    private static final ResourceLocation CHECKBOX_SPRITE = ResourceLocation.withDefaultNamespace("widget/checkbox");
     private static final int TEXT_COLOR = 14737632;
     private static final int SPACING = 4;
     private static final int BOX_PADDING = 8;
     private boolean selected;
     private final Checkbox.OnValueChange onValueChange;
+    private final MultiLineTextWidget textWidget;
 
-    Checkbox(int x, int y, Component message, Font font, boolean selected, Checkbox.OnValueChange onValueChange) {
-        super(x, y, getBoxSize(font) + 4 + font.width(message), getBoxSize(font), message);
+    Checkbox(int x, int y, int maxWidth, Component message, Font font, boolean selected, Checkbox.OnValueChange onValueChange) {
+        super(x, y, 0, 0, message);
+        this.width = this.getAdjustedWidth(maxWidth, message, font);
+        this.textWidget = new MultiLineTextWidget(message, font).setMaxWidth(this.width).setColor(14737632);
+        this.height = this.getAdjustedHeight(font);
         this.selected = selected;
         this.onValueChange = onValueChange;
+    }
+
+    private int getAdjustedWidth(int maxWidth, Component message, Font font) {
+        return Math.min(getDefaultWidth(message, font), maxWidth);
+    }
+
+    private int getAdjustedHeight(Font font) {
+        return Math.max(getBoxSize(font), this.textWidget.getHeight());
+    }
+
+    static int getDefaultWidth(Component message, Font font) {
+        return getBoxSize(font) + 4 + font.width(message);
     }
 
     public static Checkbox.Builder builder(Component message, Font font) {
@@ -77,17 +92,18 @@ public class Checkbox extends AbstractButton {
         }
 
         int i = getBoxSize(font);
-        int j = this.getX() + i + 4;
-        int k = this.getY() + (this.height >> 1) - (9 >> 1);
         guiGraphics.blitSprite(resourceLocation, this.getX(), this.getY(), i, i);
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        guiGraphics.drawString(font, this.getMessage(), j, k, 14737632 | Mth.ceil(this.alpha * 255.0F) << 24);
+        int j = this.getX() + i + 4;
+        int k = this.getY() + i / 2 - this.textWidget.getHeight() / 2;
+        this.textWidget.setPosition(j, k);
+        this.textWidget.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final Component message;
         private final Font font;
+        private int maxWidth;
         private int x = 0;
         private int y = 0;
         private Checkbox.OnValueChange onValueChange = Checkbox.OnValueChange.NOP;
@@ -100,6 +116,7 @@ public class Checkbox extends AbstractButton {
         Builder(Component message, Font font) {
             this.message = message;
             this.font = font;
+            this.maxWidth = Checkbox.getDefaultWidth(message, font);
         }
 
         public Checkbox.Builder pos(int x, int y) {
@@ -130,12 +147,17 @@ public class Checkbox extends AbstractButton {
             return this;
         }
 
+        public Checkbox.Builder maxWidth(int maxWidth) {
+            this.maxWidth = maxWidth;
+            return this;
+        }
+
         public Checkbox build() {
             Checkbox.OnValueChange onValueChange = this.option == null ? this.onValueChange : (checkboxx, value) -> {
                 this.option.set(value);
                 this.onValueChange.onValueChange(checkboxx, value);
             };
-            Checkbox checkbox = new Checkbox(this.x, this.y, this.message, this.font, this.selected, onValueChange);
+            Checkbox checkbox = new Checkbox(this.x, this.y, this.maxWidth, this.message, this.font, this.selected, onValueChange);
             checkbox.setTooltip(this.tooltip);
             return checkbox;
         }

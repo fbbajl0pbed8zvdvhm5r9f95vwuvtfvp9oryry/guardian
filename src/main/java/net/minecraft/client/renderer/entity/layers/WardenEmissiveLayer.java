@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.warden.Warden;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +37,7 @@ public class WardenEmissiveLayer<T extends Warden, M extends WardenModel<T>> ext
 
     public void render(
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         int packedLight,
         T livingEntity,
         float limbSwing,
@@ -47,18 +49,10 @@ public class WardenEmissiveLayer<T extends Warden, M extends WardenModel<T>> ext
     ) {
         if (!livingEntity.isInvisible()) {
             this.onlyDrawSelectedParts();
-            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucentEmissive(this.texture));
-            this.getParentModel()
-                .renderToBuffer(
-                    poseStack,
-                    vertexConsumer,
-                    packedLight,
-                    LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F),
-                    1.0F,
-                    1.0F,
-                    1.0F,
-                    this.alphaFunction.apply(livingEntity, partialTick, ageInTicks)
-                );
+            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(this.texture));
+            float f = this.alphaFunction.apply(livingEntity, partialTick, ageInTicks);
+            int i = FastColor.ARGB32.color(Mth.floor(f * 255.0F), 255, 255, 255);
+            this.getParentModel().renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F), i);
             this.resetDrawForAllParts();
         }
     }

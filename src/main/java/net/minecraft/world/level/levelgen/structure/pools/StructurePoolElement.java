@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -58,6 +60,7 @@ public abstract class StructurePoolElement {
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
+        LiquidSettings liquidSettings,
         boolean keepJigsaws
     );
 
@@ -91,19 +94,29 @@ public abstract class StructurePoolElement {
     }
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String id) {
-        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(id)), EMPTY, projection);
+        return projection -> new LegacySinglePoolElement(Either.left(ResourceLocation.parse(id)), EMPTY, projection, Optional.empty());
     }
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String id, Holder<StructureProcessorList> processors) {
-        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(id)), processors, projection);
+        return projection -> new LegacySinglePoolElement(Either.left(ResourceLocation.parse(id)), processors, projection, Optional.empty());
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String id) {
-        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(id)), EMPTY, projection);
+        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(id)), EMPTY, projection, Optional.empty());
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String id, Holder<StructureProcessorList> processors) {
-        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(id)), processors, projection);
+        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(id)), processors, projection, Optional.empty());
+    }
+
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String id, LiquidSettings liquidSettings) {
+        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(id)), EMPTY, projection, Optional.of(liquidSettings));
+    }
+
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(
+        String id, Holder<StructureProcessorList> processors, LiquidSettings liquidSettings
+    ) {
+        return projection -> new SinglePoolElement(Either.left(ResourceLocation.parse(id)), processors, projection, Optional.of(liquidSettings));
     }
 
     public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> feature) {

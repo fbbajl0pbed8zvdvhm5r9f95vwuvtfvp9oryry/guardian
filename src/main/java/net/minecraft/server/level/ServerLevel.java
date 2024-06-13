@@ -36,6 +36,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportType;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -891,15 +892,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public void addDuringTeleport(Entity entity) {
-        this.addEntity(entity);
-    }
-
-    public void addDuringCommandTeleport(ServerPlayer player) {
-        this.addPlayer(player);
-    }
-
-    public void addDuringPortalTeleport(ServerPlayer player) {
-        this.addPlayer(player);
+        if (entity instanceof ServerPlayer serverPlayer) {
+            this.addPlayer(serverPlayer);
+        } else {
+            this.addEntity(entity);
+        }
     }
 
     public void addNewPlayer(ServerPlayer player) {
@@ -1301,11 +1298,13 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Nullable
-    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(Predicate<Holder<Biome>> biomePredicate, BlockPos pos, int i, int j, int k) {
+    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
+        Predicate<Holder<Biome>> biomePredicate, BlockPos pos, int radius, int horizontalStep, int verticalStep
+    ) {
         return this.getChunkSource()
             .getGenerator()
             .getBiomeSource()
-            .findClosestBiome3d(pos, i, j, k, biomePredicate, this.getChunkSource().randomState().sampler(), this);
+            .findClosestBiome3d(pos, radius, horizontalStep, verticalStep, biomePredicate, this.getChunkSource().randomState().sampler(), this);
     }
 
     @Override
@@ -1473,7 +1472,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.fillReportDetails(crashReport);
 
         try (Writer writer2 = Files.newBufferedWriter(path.resolve("example_crash.txt"))) {
-            writer2.write(crashReport.getFriendlyReport());
+            writer2.write(crashReport.getFriendlyReport(ReportType.TEST));
         }
 
         Path path2 = path.resolve("chunks.csv");
@@ -1540,7 +1539,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @VisibleForTesting
     public void clearBlockEvents(BoundingBox boundingBox) {
-        this.blockEvents.removeIf(blockEventData -> boundingBox.isInside(blockEventData.pos()));
+        this.blockEvents.removeIf(event -> boundingBox.isInside(event.pos()));
     }
 
     @Override
@@ -1623,17 +1622,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
         } catch (Exception exception) {
             return "";
         }
-    }
-
-    public static void makeObsidianPlatform(ServerLevel serverLevel) {
-        BlockPos blockPos = END_SPAWN_POINT;
-        int i = blockPos.getX();
-        int j = blockPos.getY() - 2;
-        int k = blockPos.getZ();
-        BlockPos.betweenClosed(i - 2, j + 1, k - 2, i + 2, j + 3, k + 2)
-            .forEach(blockPosx -> serverLevel.setBlockAndUpdate(blockPosx, Blocks.AIR.defaultBlockState()));
-        BlockPos.betweenClosed(i - 2, j, k - 2, i + 2, j, k + 2)
-            .forEach(blockPosx -> serverLevel.setBlockAndUpdate(blockPosx, Blocks.OBSIDIAN.defaultBlockState()));
     }
 
     @Override

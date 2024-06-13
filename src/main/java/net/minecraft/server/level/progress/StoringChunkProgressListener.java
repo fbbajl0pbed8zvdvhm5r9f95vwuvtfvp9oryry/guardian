@@ -2,6 +2,7 @@ package net.minecraft.server.level.progress;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
@@ -28,7 +29,7 @@ public class StoringChunkProgressListener implements ChunkProgressListener {
     public static StoringChunkProgressListener create(int radius) {
         LoggerChunkProgressListener loggerChunkProgressListener = LoggerChunkProgressListener.create(radius);
         int i = ChunkProgressListener.calculateDiameter(radius);
-        int j = radius + ChunkStatus.maxDistance();
+        int j = radius + ChunkLevel.RADIUS_AROUND_FULL_CHUNK;
         int k = ChunkProgressListener.calculateDiameter(j);
         return new StoringChunkProgressListener(loggerChunkProgressListener, i, j, k);
     }

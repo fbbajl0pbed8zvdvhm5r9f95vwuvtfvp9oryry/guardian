@@ -7,9 +7,7 @@ import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 
 public class CountPlacement extends RepeatingPlacement {
-    public static final MapCodec<CountPlacement> CODEC = IntProvider.codec(0, 256)
-        .fieldOf("count")
-        .xmap(CountPlacement::new, countPlacement -> countPlacement.count);
+    public static final MapCodec<CountPlacement> CODEC = IntProvider.codec(0, 256).fieldOf("count").xmap(CountPlacement::new, placement -> placement.count);
     private final IntProvider count;
 
     private CountPlacement(IntProvider count) {

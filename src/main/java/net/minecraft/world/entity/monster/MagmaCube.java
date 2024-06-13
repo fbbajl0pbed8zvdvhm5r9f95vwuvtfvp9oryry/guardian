@@ -75,7 +75,7 @@ public class MagmaCube extends Slime {
      * Causes this entity to do an upwards motion (jumping).
      */
     @Override
-    protected void jumpFromGround() {
+    public void jumpFromGround() {
         Vec3 vec3 = this.getDeltaMovement();
         float f = this.getSize() * 0.1F;
         this.setDeltaMovement(vec3.x, this.getJumpPower() + f, vec3.z);

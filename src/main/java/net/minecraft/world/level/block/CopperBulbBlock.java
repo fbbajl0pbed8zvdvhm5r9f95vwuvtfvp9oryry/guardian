@@ -59,9 +59,6 @@ public class CopperBulbBlock extends Block {
         builder.add(LIT, POWERED);
     }
 
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
-     */
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -69,8 +66,6 @@ public class CopperBulbBlock extends Block {
 
     /**
      * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {

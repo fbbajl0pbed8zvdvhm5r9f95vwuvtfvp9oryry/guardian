@@ -1,7 +1,6 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -15,15 +14,12 @@ public class ShulkerBoxColoring extends CustomRecipe {
         super(category);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
+    public boolean matches(CraftingInput input, Level level) {
         int i = 0;
         int j = 0;
 
-        for (int k = 0; k < inv.getContainerSize(); k++) {
-            ItemStack itemStack = inv.getItem(k);
+        for (int k = 0; k < input.size(); k++) {
+            ItemStack itemStack = input.getItem(k);
             if (!itemStack.isEmpty()) {
                 if (Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock) {
                     i++;
@@ -44,12 +40,12 @@ public class ShulkerBoxColoring extends CustomRecipe {
         return i == 1 && j == 1;
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack itemStack = ItemStack.EMPTY;
         DyeItem dyeItem = (DyeItem)Items.WHITE_DYE;
 
-        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
-            ItemStack itemStack2 = craftingContainer.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack2 = input.getItem(i);
             if (!itemStack2.isEmpty()) {
                 Item item = itemStack2.getItem();
                 if (Block.byItem(item) instanceof ShulkerBoxBlock) {

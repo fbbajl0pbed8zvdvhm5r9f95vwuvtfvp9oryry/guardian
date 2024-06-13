@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.decoration;
 
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -36,42 +36,86 @@ public class PaintingVariants {
     public static final ResourceKey<PaintingVariant> WIND = create("wind");
     public static final ResourceKey<PaintingVariant> WATER = create("water");
     public static final ResourceKey<PaintingVariant> FIRE = create("fire");
+    public static final ResourceKey<PaintingVariant> BAROQUE = create("baroque");
+    public static final ResourceKey<PaintingVariant> HUMBLE = create("humble");
+    public static final ResourceKey<PaintingVariant> MEDITATIVE = create("meditative");
+    public static final ResourceKey<PaintingVariant> PRAIRIE_RIDE = create("prairie_ride");
+    public static final ResourceKey<PaintingVariant> UNPACKED = create("unpacked");
+    public static final ResourceKey<PaintingVariant> BACKYARD = create("backyard");
+    public static final ResourceKey<PaintingVariant> BOUQUET = create("bouquet");
+    public static final ResourceKey<PaintingVariant> CAVEBIRD = create("cavebird");
+    public static final ResourceKey<PaintingVariant> CHANGING = create("changing");
+    public static final ResourceKey<PaintingVariant> COTAN = create("cotan");
+    public static final ResourceKey<PaintingVariant> ENDBOSS = create("endboss");
+    public static final ResourceKey<PaintingVariant> FERN = create("fern");
+    public static final ResourceKey<PaintingVariant> FINDING = create("finding");
+    public static final ResourceKey<PaintingVariant> LOWMIST = create("lowmist");
+    public static final ResourceKey<PaintingVariant> ORB = create("orb");
+    public static final ResourceKey<PaintingVariant> OWLEMONS = create("owlemons");
+    public static final ResourceKey<PaintingVariant> PASSAGE = create("passage");
+    public static final ResourceKey<PaintingVariant> POND = create("pond");
+    public static final ResourceKey<PaintingVariant> SUNFLOWERS = create("sunflowers");
+    public static final ResourceKey<PaintingVariant> TIDES = create("tides");
 
-    public static PaintingVariant bootstrap(Registry<PaintingVariant> registry) {
-        Registry.register(registry, KEBAB, new PaintingVariant(16, 16));
-        Registry.register(registry, AZTEC, new PaintingVariant(16, 16));
-        Registry.register(registry, ALBAN, new PaintingVariant(16, 16));
-        Registry.register(registry, AZTEC2, new PaintingVariant(16, 16));
-        Registry.register(registry, BOMB, new PaintingVariant(16, 16));
-        Registry.register(registry, PLANT, new PaintingVariant(16, 16));
-        Registry.register(registry, WASTELAND, new PaintingVariant(16, 16));
-        Registry.register(registry, POOL, new PaintingVariant(32, 16));
-        Registry.register(registry, COURBET, new PaintingVariant(32, 16));
-        Registry.register(registry, SEA, new PaintingVariant(32, 16));
-        Registry.register(registry, SUNSET, new PaintingVariant(32, 16));
-        Registry.register(registry, CREEBET, new PaintingVariant(32, 16));
-        Registry.register(registry, WANDERER, new PaintingVariant(16, 32));
-        Registry.register(registry, GRAHAM, new PaintingVariant(16, 32));
-        Registry.register(registry, MATCH, new PaintingVariant(32, 32));
-        Registry.register(registry, BUST, new PaintingVariant(32, 32));
-        Registry.register(registry, STAGE, new PaintingVariant(32, 32));
-        Registry.register(registry, VOID, new PaintingVariant(32, 32));
-        Registry.register(registry, SKULL_AND_ROSES, new PaintingVariant(32, 32));
-        Registry.register(registry, WITHER, new PaintingVariant(32, 32));
-        Registry.register(registry, FIGHTERS, new PaintingVariant(64, 32));
-        Registry.register(registry, POINTER, new PaintingVariant(64, 64));
-        Registry.register(registry, PIGSCENE, new PaintingVariant(64, 64));
-        Registry.register(registry, BURNING_SKULL, new PaintingVariant(64, 64));
-        Registry.register(registry, SKELETON, new PaintingVariant(64, 48));
-        Registry.register(registry, EARTH, new PaintingVariant(32, 32));
-        Registry.register(registry, WIND, new PaintingVariant(32, 32));
-        Registry.register(registry, WATER, new PaintingVariant(32, 32));
-        Registry.register(registry, FIRE, new PaintingVariant(32, 32));
-        return Registry.register(registry, DONKEY_KONG, new PaintingVariant(64, 48));
+    public static void bootstrap(BootstrapContext<PaintingVariant> context) {
+        register(context, KEBAB, 1, 1);
+        register(context, AZTEC, 1, 1);
+        register(context, ALBAN, 1, 1);
+        register(context, AZTEC2, 1, 1);
+        register(context, BOMB, 1, 1);
+        register(context, PLANT, 1, 1);
+        register(context, WASTELAND, 1, 1);
+        register(context, POOL, 2, 1);
+        register(context, COURBET, 2, 1);
+        register(context, SEA, 2, 1);
+        register(context, SUNSET, 2, 1);
+        register(context, CREEBET, 2, 1);
+        register(context, WANDERER, 1, 2);
+        register(context, GRAHAM, 1, 2);
+        register(context, MATCH, 2, 2);
+        register(context, BUST, 2, 2);
+        register(context, STAGE, 2, 2);
+        register(context, VOID, 2, 2);
+        register(context, SKULL_AND_ROSES, 2, 2);
+        register(context, WITHER, 2, 2);
+        register(context, FIGHTERS, 4, 2);
+        register(context, POINTER, 4, 4);
+        register(context, PIGSCENE, 4, 4);
+        register(context, BURNING_SKULL, 4, 4);
+        register(context, SKELETON, 4, 3);
+        register(context, EARTH, 2, 2);
+        register(context, WIND, 2, 2);
+        register(context, WATER, 2, 2);
+        register(context, FIRE, 2, 2);
+        register(context, DONKEY_KONG, 4, 3);
+        register(context, BAROQUE, 2, 2);
+        register(context, HUMBLE, 2, 2);
+        register(context, MEDITATIVE, 1, 1);
+        register(context, PRAIRIE_RIDE, 1, 2);
+        register(context, UNPACKED, 4, 4);
+        register(context, BACKYARD, 3, 4);
+        register(context, BOUQUET, 3, 3);
+        register(context, CAVEBIRD, 3, 3);
+        register(context, CHANGING, 4, 2);
+        register(context, COTAN, 3, 3);
+        register(context, ENDBOSS, 3, 3);
+        register(context, FERN, 3, 3);
+        register(context, FINDING, 4, 2);
+        register(context, LOWMIST, 4, 2);
+        register(context, ORB, 4, 4);
+        register(context, OWLEMONS, 3, 3);
+        register(context, PASSAGE, 4, 2);
+        register(context, POND, 3, 4);
+        register(context, SUNFLOWERS, 3, 3);
+        register(context, TIDES, 3, 3);
+    }
+
+    private static void register(BootstrapContext<PaintingVariant> context, ResourceKey<PaintingVariant> key, int width, int height) {
+        context.register(key, new PaintingVariant(width, height, key.location()));
     }
 
     private static ResourceKey<PaintingVariant> create(String name) {
-        return ResourceKey.create(Registries.PAINTING_VARIANT, new ResourceLocation(name));
+        return ResourceKey.create(Registries.PAINTING_VARIANT, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

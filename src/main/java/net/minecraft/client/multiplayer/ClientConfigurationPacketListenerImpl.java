@@ -11,9 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.TickablePacketListener;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -119,7 +119,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
         );
         this.connection
             .setupInboundProtocol(
-                GameProtocols.CLIENTBOUND.bind(RegistryFriendlyByteBuf.decorator(frozen)),
+                GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(frozen)),
                 new ClientPacketListener(
                     this.minecraft,
                     this.connection,
@@ -133,12 +133,14 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
                         this.postDisconnectScreen,
                         this.serverCookies,
                         this.chatState,
-                        this.strictErrorHandling
+                        this.strictErrorHandling,
+                        this.customReportDetails,
+                        this.serverLinks
                     )
                 )
             );
         this.connection.send(ServerboundFinishConfigurationPacket.INSTANCE);
-        this.connection.setupOutboundProtocol(GameProtocols.SERVERBOUND.bind(RegistryFriendlyByteBuf.decorator(frozen)));
+        this.connection.setupOutboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(frozen)));
     }
 
     @Override
@@ -146,12 +148,9 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
         this.sendDeferredPackets();
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a Component describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
-        super.onDisconnect(reason);
+    public void onDisconnect(DisconnectionDetails details) {
+        super.onDisconnect(details);
         this.minecraft.clearDownloadedResourcePacks();
     }
 }

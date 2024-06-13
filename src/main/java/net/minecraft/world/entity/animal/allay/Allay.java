@@ -16,10 +16,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -55,6 +57,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -462,7 +465,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.dropEquipment();
         this.inventory.removeAllItems().forEach(this::spawnAtLocation);
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
-        if (!itemStack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemStack)) {
+        if (!itemStack.isEmpty() && !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
             this.spawnAtLocation(itemStack);
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
@@ -477,9 +480,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         this.writeInventoryToTag(compound, this.registryAccess());
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         VibrationSystem.Data.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.vibrationData)
-            .resultOrPartial(LOGGER::error)
+            .encodeStart(registryOps, this.vibrationData)
+            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Allay: '{}'", string))
             .ifPresent(tag -> compound.put("listener", tag));
         compound.putLong("DuplicationCooldown", this.duplicationCooldown);
         compound.putBoolean("CanDuplicate", this.canDuplicate());
@@ -492,11 +496,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.readInventoryFromTag(compound, this.registryAccess());
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         if (compound.contains("listener", 10)) {
             VibrationSystem.Data.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, compound.getCompound("listener")))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(vibrationData -> this.vibrationData = vibrationData);
+                .parse(registryOps, compound.getCompound("listener"))
+                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Allay: '{}'", string))
+                .ifPresent(data -> this.vibrationData = data);
         }
 
         this.duplicationCooldown = compound.getInt("DuplicationCooldown");

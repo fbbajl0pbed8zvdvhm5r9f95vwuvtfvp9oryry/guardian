@@ -26,11 +26,11 @@ public class WolfArmorLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
     private final WolfModel<Wolf> model;
     private static final Map<Crackiness.Level, ResourceLocation> ARMOR_CRACK_LOCATIONS = Map.of(
         Crackiness.Level.LOW,
-        new ResourceLocation("textures/entity/wolf/wolf_armor_crackiness_low.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_low.png"),
         Crackiness.Level.MEDIUM,
-        new ResourceLocation("textures/entity/wolf/wolf_armor_crackiness_medium.png"),
+        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_medium.png"),
         Crackiness.Level.HIGH,
-        new ResourceLocation("textures/entity/wolf/wolf_armor_crackiness_high.png")
+        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_high.png")
     );
 
     public WolfArmorLayer(RenderLayerParent<Wolf, WolfModel<Wolf>> renderer, EntityModelSet models) {
@@ -40,7 +40,7 @@ public class WolfArmorLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
 
     public void render(
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         int packedLight,
         Wolf livingEntity,
         float limbSwing,
@@ -56,10 +56,10 @@ public class WolfArmorLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
                 this.getParentModel().copyPropertiesTo(this.model);
                 this.model.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTick);
                 this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-                VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(animalArmorItem.getTexture()));
-                this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-                this.maybeRenderColoredLayer(poseStack, buffer, packedLight, itemStack, animalArmorItem);
-                this.maybeRenderCracks(poseStack, buffer, packedLight, itemStack);
+                VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(animalArmorItem.getTexture()));
+                this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+                this.maybeRenderColoredLayer(poseStack, bufferSource, packedLight, itemStack, animalArmorItem);
+                this.maybeRenderCracks(poseStack, bufferSource, packedLight, itemStack);
             }
         }
     }
@@ -76,12 +76,13 @@ public class WolfArmorLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
                 return;
             }
 
-            float f = FastColor.ARGB32.red(i) / 255.0F;
-            float g = FastColor.ARGB32.green(i) / 255.0F;
-            float h = FastColor.ARGB32.blue(i) / 255.0F;
             this.model
                 .renderToBuffer(
-                    poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(resourceLocation)), packedLight, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F
+                    poseStack,
+                    buffer.getBuffer(RenderType.entityCutoutNoCull(resourceLocation)),
+                    packedLight,
+                    OverlayTexture.NO_OVERLAY,
+                    FastColor.ARGB32.opaque(i)
                 );
         }
     }
@@ -91,7 +92,7 @@ public class WolfArmorLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
         if (level != Crackiness.Level.NONE) {
             ResourceLocation resourceLocation = ARMOR_CRACK_LOCATIONS.get(level);
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(resourceLocation));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
         }
     }
 }

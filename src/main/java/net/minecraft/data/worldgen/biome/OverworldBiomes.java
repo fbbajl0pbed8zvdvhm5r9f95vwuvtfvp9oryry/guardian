@@ -1,6 +1,5 @@
 package net.minecraft.data.worldgen.biome;
 
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.worldgen.BiomeDefaultFeatures;
@@ -29,6 +28,7 @@ public class OverworldBiomes {
     private static final int OVERWORLD_FOG_COLOR = 12638463;
     @Nullable
     private static final Music NORMAL_MUSIC = null;
+    public static final int SWAMP_SKELETON_WEIGHT = 70;
 
     protected static int calculateSkyColor(float temperature) {
         float f = temperature;
@@ -601,17 +601,13 @@ public class OverworldBiomes {
             .build();
     }
 
-    public static Biome swamp(
-        HolderGetter<PlacedFeature> placedFeatures,
-        HolderGetter<ConfiguredWorldCarver<?>> worldCarvers,
-        Consumer<MobSpawnSettings.Builder> experimentalMobSpawnsAdder
-    ) {
+    public static Biome swamp(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.farmAnimals(builder);
-        BiomeDefaultFeatures.commonSpawns(builder);
+        BiomeDefaultFeatures.commonSpawns(builder, 70);
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 1, 1, 1));
+        builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.BOGGED, 30, 4, 4));
         builder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.FROG, 10, 2, 5));
-        experimentalMobSpawnsAdder.accept(builder);
         BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
         BiomeDefaultFeatures.addFossilDecoration(builder2);
         globalOverworldGeneration(builder2);
@@ -643,17 +639,13 @@ public class OverworldBiomes {
             .build();
     }
 
-    public static Biome mangroveSwamp(
-        HolderGetter<PlacedFeature> placedFeatures,
-        HolderGetter<ConfiguredWorldCarver<?>> worldCarvers,
-        Consumer<MobSpawnSettings.Builder> experimentalMobSpawnsAdder
-    ) {
+    public static Biome mangroveSwamp(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
-        BiomeDefaultFeatures.commonSpawns(builder);
+        BiomeDefaultFeatures.commonSpawns(builder, 70);
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 1, 1, 1));
+        builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.BOGGED, 30, 4, 4));
         builder.addSpawn(MobCategory.CREATURE, new MobSpawnSettings.SpawnerData(EntityType.FROG, 10, 2, 5));
         builder.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.TROPICAL_FISH, 25, 8, 8));
-        experimentalMobSpawnsAdder.accept(builder);
         BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
         BiomeDefaultFeatures.addFossilDecoration(builder2);
         globalOverworldGeneration(builder2);

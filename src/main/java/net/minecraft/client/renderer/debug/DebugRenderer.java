@@ -130,36 +130,36 @@ public class DebugRenderer {
         }
     }
 
-    public static void renderFilledUnitCube(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, float red, float green, float blue, float alpha) {
-        renderFilledBox(poseStack, buffer, pos, pos.offset(1, 1, 1), red, green, blue, alpha);
+    public static void renderFilledUnitCube(PoseStack poseStack, MultiBufferSource bufferSource, BlockPos pos, float red, float green, float blue, float alpha) {
+        renderFilledBox(poseStack, bufferSource, pos, pos.offset(1, 1, 1), red, green, blue, alpha);
     }
 
     public static void renderFilledBox(
-        PoseStack poseStack, MultiBufferSource buffer, BlockPos startPos, BlockPos endPos, float red, float green, float blue, float alpha
+        PoseStack poseStack, MultiBufferSource bufferSource, BlockPos startPos, BlockPos endPos, float red, float green, float blue, float alpha
     ) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera.isInitialized()) {
             Vec3 vec3 = camera.getPosition().reverse();
             AABB aABB = AABB.encapsulatingFullBlocks(startPos, endPos).move(vec3);
-            renderFilledBox(poseStack, buffer, aABB, red, green, blue, alpha);
+            renderFilledBox(poseStack, bufferSource, aABB, red, green, blue, alpha);
         }
     }
 
     public static void renderFilledBox(
-        PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, float scale, float red, float green, float blue, float alpha
+        PoseStack poseStack, MultiBufferSource bufferSource, BlockPos pos, float scale, float red, float green, float blue, float alpha
     ) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera.isInitialized()) {
             Vec3 vec3 = camera.getPosition().reverse();
             AABB aABB = new AABB(pos).move(vec3).inflate(scale);
-            renderFilledBox(poseStack, buffer, aABB, red, green, blue, alpha);
+            renderFilledBox(poseStack, bufferSource, aABB, red, green, blue, alpha);
         }
     }
 
-    public static void renderFilledBox(PoseStack poseStack, MultiBufferSource buffer, AABB boundingBox, float red, float green, float blue, float alpha) {
+    public static void renderFilledBox(PoseStack poseStack, MultiBufferSource bufferSource, AABB boundingBox, float red, float green, float blue, float alpha) {
         renderFilledBox(
             poseStack,
-            buffer,
+            bufferSource,
             boundingBox.minX,
             boundingBox.minY,
             boundingBox.minZ,
@@ -175,7 +175,7 @@ public class DebugRenderer {
 
     public static void renderFilledBox(
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         double minX,
         double minY,
         double minZ,
@@ -187,25 +187,27 @@ public class DebugRenderer {
         float blue,
         float alpha
     ) {
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugFilledBox());
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.debugFilledBox());
         LevelRenderer.addChainedFilledBoxVertices(poseStack, vertexConsumer, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha);
     }
 
-    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource buffer, String text, int x, int y, int z, int color) {
-        renderFloatingText(poseStack, buffer, text, x + 0.5, y + 0.5, z + 0.5, color);
+    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource bufferSource, String text, int x, int y, int z, int color) {
+        renderFloatingText(poseStack, bufferSource, text, x + 0.5, y + 0.5, z + 0.5, color);
     }
 
-    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource buffer, String text, double x, double y, double z, int color) {
-        renderFloatingText(poseStack, buffer, text, x, y, z, color, 0.02F);
+    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource bufferSource, String text, double x, double y, double z, int color) {
+        renderFloatingText(poseStack, bufferSource, text, x, y, z, color, 0.02F);
     }
 
-    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource buffer, String text, double x, double y, double z, int color, float scale) {
-        renderFloatingText(poseStack, buffer, text, x, y, z, color, scale, true, 0.0F, false);
+    public static void renderFloatingText(
+        PoseStack poseStack, MultiBufferSource bufferSource, String text, double x, double y, double z, int color, float scale
+    ) {
+        renderFloatingText(poseStack, bufferSource, text, x, y, z, color, scale, true, 0.0F, false);
     }
 
     public static void renderFloatingText(
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         String text,
         double x,
         double y,
@@ -226,11 +228,20 @@ public class DebugRenderer {
             poseStack.pushPose();
             poseStack.translate((float)(x - d), (float)(y - e) + 0.07F, (float)(z - g));
             poseStack.mulPose(camera.rotation());
-            poseStack.scale(-scale, -scale, scale);
+            poseStack.scale(scale, -scale, scale);
             float h = bl ? -font.width(text) / 2.0F : 0.0F;
             h -= f / scale;
             font.drawInBatch(
-                text, h, 0.0F, color, false, poseStack.last().pose(), buffer, transparent ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, 0, 15728880
+                text,
+                h,
+                0.0F,
+                color,
+                false,
+                poseStack.last().pose(),
+                bufferSource,
+                transparent ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL,
+                0,
+                15728880
             );
             poseStack.popPose();
         }
@@ -238,7 +249,7 @@ public class DebugRenderer {
 
     @Environment(EnvType.CLIENT)
     public interface SimpleDebugRenderer {
-        void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ);
+        void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ);
 
         default void clear() {
         }

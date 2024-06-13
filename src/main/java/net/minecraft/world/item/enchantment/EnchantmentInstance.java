@@ -1,5 +1,6 @@
 package net.minecraft.world.item.enchantment;
 
+import net.minecraft.core.Holder;
 import net.minecraft.util.random.WeightedEntry;
 
 /**
@@ -9,14 +10,14 @@ public class EnchantmentInstance extends WeightedEntry.IntrusiveBase {
     /**
      * The enchantment being represented.
      */
-    public final Enchantment enchantment;
+    public final Holder<Enchantment> enchantment;
     /**
      * The level of the enchantment.
      */
     public final int level;
 
-    public EnchantmentInstance(Enchantment enchantment, int level) {
-        super(enchantment.getWeight());
+    public EnchantmentInstance(Holder<Enchantment> enchantment, int level) {
+        super(enchantment.value().getWeight());
         this.enchantment = enchantment;
         this.level = level;
     }

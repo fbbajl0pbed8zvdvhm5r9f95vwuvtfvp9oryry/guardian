@@ -221,8 +221,8 @@ public class StructureTemplate {
             && this.size.getY() >= 1
             && this.size.getZ() >= 1) {
             BoundingBox boundingBox = settings.getBoundingBox();
-            List<BlockPos> list2 = Lists.newArrayListWithCapacity(settings.shouldKeepLiquids() ? list.size() : 0);
-            List<BlockPos> list3 = Lists.newArrayListWithCapacity(settings.shouldKeepLiquids() ? list.size() : 0);
+            List<BlockPos> list2 = Lists.newArrayListWithCapacity(settings.shouldApplyWaterlogging() ? list.size() : 0);
+            List<BlockPos> list3 = Lists.newArrayListWithCapacity(settings.shouldApplyWaterlogging() ? list.size() : 0);
             List<Pair<BlockPos, CompoundTag>> list4 = Lists.newArrayListWithCapacity(list.size());
             int i = Integer.MAX_VALUE;
             int j = Integer.MAX_VALUE;
@@ -234,7 +234,7 @@ public class StructureTemplate {
             for (StructureTemplate.StructureBlockInfo structureBlockInfo : processBlockInfos(serverLevel, offset, pos, settings, list)) {
                 BlockPos blockPos = structureBlockInfo.pos;
                 if (boundingBox == null || boundingBox.isInside(blockPos)) {
-                    FluidState fluidState = settings.shouldKeepLiquids() ? serverLevel.getFluidState(blockPos) : null;
+                    FluidState fluidState = settings.shouldApplyWaterlogging() ? serverLevel.getFluidState(blockPos) : null;
                     BlockState blockState = structureBlockInfo.state.mirror(settings.getMirror()).rotate(settings.getRotation());
                     if (structureBlockInfo.nbt != null) {
                         BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);

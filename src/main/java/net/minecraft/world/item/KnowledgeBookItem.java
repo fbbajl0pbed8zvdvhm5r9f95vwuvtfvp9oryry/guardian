@@ -28,11 +28,8 @@ public class KnowledgeBookItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (!player.hasInfiniteMaterials()) {
-            player.setItemInHand(hand, ItemStack.EMPTY);
-        }
-
         List<ResourceLocation> list = itemStack.getOrDefault(DataComponents.RECIPES, List.of());
+        itemStack.consume(1, player);
         if (list.isEmpty()) {
             return InteractionResultHolder.fail(itemStack);
         }

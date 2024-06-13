@@ -62,7 +62,7 @@ public class SensorType<U extends Sensor<?>> {
     }
 
     private static <U extends Sensor<?>> SensorType<U> register(String key, Supplier<U> sensorSupplier) {
-        return Registry.register(BuiltInRegistries.SENSOR_TYPE, new ResourceLocation(key), new SensorType<>(sensorSupplier));
+        return Registry.register(BuiltInRegistries.SENSOR_TYPE, ResourceLocation.withDefaultNamespace(key), new SensorType<>(sensorSupplier));
     }
 }
 

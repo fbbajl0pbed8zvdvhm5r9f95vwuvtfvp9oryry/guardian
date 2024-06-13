@@ -26,12 +26,12 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         BlockPos blockPos = this.getCamera().getBlockPosition();
 
         for (BlockPos blockPos2 : this.raidCenters) {
             if (blockPos.closerThan(blockPos2, 160.0)) {
-                highlightRaidCenter(poseStack, buffer, blockPos2);
+                highlightRaidCenter(poseStack, bufferSource, blockPos2);
             }
         }
     }

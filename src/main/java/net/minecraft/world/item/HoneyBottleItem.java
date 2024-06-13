@@ -48,11 +48,8 @@ public class HoneyBottleItem extends Item {
         return stack;
     }
 
-    /**
-     * How long it takes to use or consume an item
-     */
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 40;
     }
 

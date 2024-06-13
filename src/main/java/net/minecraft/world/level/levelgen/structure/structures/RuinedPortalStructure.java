@@ -52,9 +52,7 @@ public class RuinedPortalStructure extends Structure {
     public static final MapCodec<RuinedPortalStructure> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 settingsCodec(instance),
-                ExtraCodecs.nonEmptyList(RuinedPortalStructure.Setup.CODEC.listOf())
-                    .fieldOf("setups")
-                    .forGetter(ruinedPortalStructure -> ruinedPortalStructure.setups)
+                ExtraCodecs.nonEmptyList(RuinedPortalStructure.Setup.CODEC.listOf()).fieldOf("setups").forGetter(structure -> structure.setups)
             )
             .apply(instance, RuinedPortalStructure::new)
     );
@@ -105,9 +103,11 @@ public class RuinedPortalStructure extends Structure {
         properties.replaceWithBlackstone = setup4.replaceWithBlackstone();
         ResourceLocation resourceLocation;
         if (worldgenRandom.nextFloat() < 0.05F) {
-            resourceLocation = new ResourceLocation(STRUCTURE_LOCATION_GIANT_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]);
+            resourceLocation = ResourceLocation.withDefaultNamespace(
+                STRUCTURE_LOCATION_GIANT_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]
+            );
         } else {
-            resourceLocation = new ResourceLocation(STRUCTURE_LOCATION_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_PORTALS.length)]);
+            resourceLocation = ResourceLocation.withDefaultNamespace(STRUCTURE_LOCATION_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_PORTALS.length)]);
         }
 
         StructureTemplate structureTemplate = context.structureTemplateManager().getOrCreate(resourceLocation);

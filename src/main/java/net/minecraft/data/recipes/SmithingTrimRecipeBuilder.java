@@ -18,11 +18,11 @@ public class SmithingTrimRecipeBuilder {
     private final Ingredient addition;
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
-    public SmithingTrimRecipeBuilder(RecipeCategory recipeCategory, Ingredient ingredient, Ingredient ingredient2, Ingredient ingredient3) {
-        this.category = recipeCategory;
-        this.template = ingredient;
-        this.base = ingredient2;
-        this.addition = ingredient3;
+    public SmithingTrimRecipeBuilder(RecipeCategory category, Ingredient template, Ingredient base, Ingredient addition) {
+        this.category = category;
+        this.template = template;
+        this.base = base;
+        this.addition = addition;
     }
 
     public static SmithingTrimRecipeBuilder smithingTrim(Ingredient template, Ingredient base, Ingredient addition, RecipeCategory category) {

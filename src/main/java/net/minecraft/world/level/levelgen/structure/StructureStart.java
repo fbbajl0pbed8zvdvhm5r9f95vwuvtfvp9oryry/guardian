@@ -45,7 +45,7 @@ public final class StructureStart {
         }
 
         Registry<Structure> registry = context.registryAccess().registryOrThrow(Registries.STRUCTURE);
-        Structure structure = registry.get(new ResourceLocation(string));
+        Structure structure = registry.get(ResourceLocation.parse(string));
         if (structure == null) {
             LOGGER.error("Unknown stucture id: {}", string);
             return null;

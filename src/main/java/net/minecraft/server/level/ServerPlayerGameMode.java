@@ -14,8 +14,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class ServerPlayerGameMode {
@@ -160,6 +163,16 @@ public class ServerPlayerGameMode {
                 float f = 1.0F;
                 BlockState blockState = this.level.getBlockState(pos);
                 if (!blockState.isAir()) {
+                    EnchantmentHelper.onHitBlock(
+                        this.level,
+                        this.player.getMainHandItem(),
+                        this.player,
+                        this.player,
+                        EquipmentSlot.MAINHAND,
+                        Vec3.atCenterOf(pos),
+                        blockState,
+                        item -> this.player.onEquippedItemBroken(item, EquipmentSlot.MAINHAND)
+                    );
                     blockState.attack(this.level, pos, this.player);
                     f = blockState.getDestroyProgress(this.player, this.player.level(), pos);
                 }
@@ -279,11 +292,11 @@ public class ServerPlayerGameMode {
         int j = stack.getDamageValue();
         InteractionResultHolder<ItemStack> interactionResultHolder = stack.use(level, player, hand);
         ItemStack itemStack = interactionResultHolder.getObject();
-        if (itemStack == stack && itemStack.getCount() == i && itemStack.getUseDuration() <= 0 && itemStack.getDamageValue() == j) {
+        if (itemStack == stack && itemStack.getCount() == i && itemStack.getUseDuration(player) <= 0 && itemStack.getDamageValue() == j) {
             return interactionResultHolder.getResult();
         }
 
-        if (interactionResultHolder.getResult() == InteractionResult.FAIL && itemStack.getUseDuration() > 0 && !player.isUsingItem()) {
+        if (interactionResultHolder.getResult() == InteractionResult.FAIL && itemStack.getUseDuration(player) > 0 && !player.isUsingItem()) {
             return interactionResultHolder.getResult();
         }
 

@@ -123,8 +123,8 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     @Nullable
-    private static ClientboundCommandsPacket.NodeStub read(FriendlyByteBuf buffer, byte b) {
-        int i = b & 3;
+    private static ClientboundCommandsPacket.NodeStub read(FriendlyByteBuf buffer, byte flags) {
+        int i = flags & 3;
         if (i == 2) {
             String string = buffer.readUtf();
             int j = buffer.readVarInt();
@@ -134,7 +134,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             }
 
             ArgumentTypeInfo.Template<?> template = argumentTypeInfo.deserializeFromNetwork(buffer);
-            ResourceLocation resourceLocation = (b & 16) != 0 ? buffer.readResourceLocation() : null;
+            ResourceLocation resourceLocation = (flags & 16) != 0 ? buffer.readResourceLocation() : null;
             return new ClientboundCommandsPacket.ArgumentNodeStub(string, template, resourceLocation);
         } else if (i == 1) {
             String string2 = buffer.readUtf();
@@ -278,13 +278,13 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             }
         }
 
-        public boolean canBuild(IntSet intSet) {
-            return (this.flags & 8) != 0 ? !intSet.contains(this.redirect) : true;
+        public boolean canBuild(IntSet children) {
+            return (this.flags & 8) != 0 ? !children.contains(this.redirect) : true;
         }
 
-        public boolean canResolve(IntSet intSet) {
+        public boolean canResolve(IntSet children) {
             for (int i : this.children) {
-                if (intSet.contains(i)) {
+                if (children.contains(i)) {
                     return false;
                 }
             }

@@ -2,6 +2,7 @@ package net.minecraft.world.entity.monster;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
@@ -174,7 +175,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean unusedFalse) {
+    public void applyRaidBuffs(ServerLevel level, int wave, boolean unused) {
     }
 
     /**
@@ -182,8 +183,9 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
      */
     @Override
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
-        ItemStack itemStack = this.getProjectile(this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)));
-        AbstractArrow abstractArrow = ProjectileUtil.getMobArrow(this, itemStack, distanceFactor);
+        ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
+        ItemStack itemStack2 = this.getProjectile(itemStack);
+        AbstractArrow abstractArrow = ProjectileUtil.getMobArrow(this, itemStack2, distanceFactor, itemStack);
         double d = target.getX() - this.getX();
         double e = target.getY(0.3333333333333333) - abstractArrow.getY();
         double f = target.getZ() - this.getZ();

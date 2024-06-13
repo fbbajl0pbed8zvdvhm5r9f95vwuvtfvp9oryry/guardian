@@ -24,6 +24,7 @@ import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -31,9 +32,9 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class IglooPieces {
     public static final int GENERATION_HEIGHT = 90;
-    static final ResourceLocation STRUCTURE_LOCATION_IGLOO = new ResourceLocation("igloo/top");
-    private static final ResourceLocation STRUCTURE_LOCATION_LADDER = new ResourceLocation("igloo/middle");
-    private static final ResourceLocation STRUCTURE_LOCATION_LABORATORY = new ResourceLocation("igloo/bottom");
+    static final ResourceLocation STRUCTURE_LOCATION_IGLOO = ResourceLocation.withDefaultNamespace("igloo/top");
+    private static final ResourceLocation STRUCTURE_LOCATION_LADDER = ResourceLocation.withDefaultNamespace("igloo/middle");
+    private static final ResourceLocation STRUCTURE_LOCATION_LABORATORY = ResourceLocation.withDefaultNamespace("igloo/bottom");
     static final Map<ResourceLocation, BlockPos> PIVOTS = ImmutableMap.of(
         STRUCTURE_LOCATION_IGLOO, new BlockPos(3, 5, 5), STRUCTURE_LOCATION_LADDER, new BlockPos(1, 3, 1), STRUCTURE_LOCATION_LABORATORY, new BlockPos(3, 6, 7)
     );
@@ -83,7 +84,8 @@ public class IglooPieces {
                 .setRotation(rotation)
                 .setMirror(Mirror.NONE)
                 .setRotationPivot(IglooPieces.PIVOTS.get(location))
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
+                .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING);
         }
 
         private static BlockPos makePosition(ResourceLocation location, BlockPos pos, int down) {
@@ -117,7 +119,7 @@ public class IglooPieces {
             ChunkPos chunkPos,
             BlockPos pos
         ) {
-            ResourceLocation resourceLocation = new ResourceLocation(this.templateName);
+            ResourceLocation resourceLocation = ResourceLocation.parse(this.templateName);
             StructurePlaceSettings structurePlaceSettings = makeSettings(this.placeSettings.getRotation(), resourceLocation);
             BlockPos blockPos = IglooPieces.OFFSETS.get(resourceLocation);
             BlockPos blockPos2 = this.templatePosition

@@ -128,6 +128,11 @@ public class XoroshiroRandomSource implements RandomSource {
             return new XoroshiroRandomSource(seed128bit.xor(this.seedLo, this.seedHi));
         }
 
+        @Override
+        public RandomSource fromSeed(long seed) {
+            return new XoroshiroRandomSource(seed ^ this.seedLo, seed ^ this.seedHi);
+        }
+
         @VisibleForTesting
         @Override
         public void parityConfigString(StringBuilder builder) {

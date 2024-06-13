@@ -47,5 +47,9 @@ public class VecDeltaCodec {
     public void setBase(Vec3 base) {
         this.base = base;
     }
+
+    public Vec3 getBase() {
+        return this.base;
+    }
 }
 

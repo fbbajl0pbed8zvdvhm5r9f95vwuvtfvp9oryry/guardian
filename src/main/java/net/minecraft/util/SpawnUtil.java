@@ -16,14 +16,14 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class SpawnUtil {
     public static <T extends Mob> Optional<T> trySpawnMob(
-        EntityType<T> entityType, MobSpawnType spawnType, ServerLevel level, BlockPos pos, int attempts, int i, int yOffset, SpawnUtil.Strategy strategy
+        EntityType<T> entityType, MobSpawnType spawnType, ServerLevel level, BlockPos pos, int attempts, int spread, int yOffset, SpawnUtil.Strategy strategy
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (int j = 0; j < attempts; j++) {
-            int k = Mth.randomBetweenInclusive(level.random, -i, i);
-            int l = Mth.randomBetweenInclusive(level.random, -i, i);
-            mutableBlockPos.setWithOffset(pos, k, yOffset, l);
+        for (int i = 0; i < attempts; i++) {
+            int j = Mth.randomBetweenInclusive(level.random, -spread, spread);
+            int k = Mth.randomBetweenInclusive(level.random, -spread, spread);
+            mutableBlockPos.setWithOffset(pos, j, yOffset, k);
             if (level.getWorldBorder().isWithinBounds(mutableBlockPos) && moveToPossibleSpawnPosition(level, yOffset, mutableBlockPos, strategy)) {
                 T mob = (T)entityType.create(level, null, mutableBlockPos, spawnType, false, false);
                 if (mob != null) {
@@ -84,7 +84,7 @@ public class SpawnUtil {
                 .isEmpty()
             && Block.isFaceFull(blockState.getCollisionShape(serverLevel, blockPos), Direction.UP);
 
-        boolean canSpawnOn(ServerLevel level, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2);
+        boolean canSpawnOn(ServerLevel level, BlockPos targetPos, BlockState targetState, BlockPos attemptedPos, BlockState attemptedState);
     }
 }
 

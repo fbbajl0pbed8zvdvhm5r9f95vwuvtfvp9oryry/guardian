@@ -84,7 +84,7 @@ public class SurfaceRules {
     }
 
     public static SurfaceRules.ConditionSource verticalGradient(String randomName, VerticalAnchor trueAtAndBelow, VerticalAnchor falseAtAndAbove) {
-        return new SurfaceRules.VerticalGradientConditionSource(new ResourceLocation(randomName), trueAtAndBelow, falseAtAndAbove);
+        return new SurfaceRules.VerticalGradientConditionSource(ResourceLocation.parse(randomName), trueAtAndBelow, falseAtAndAbove);
     }
 
     public static SurfaceRules.ConditionSource steep() {

@@ -76,7 +76,13 @@ public interface ContainerEventHandler extends GuiEventListener {
      */
     @Override
     default boolean mouseReleased(double mouseX, double mouseY, int button) {
-        this.setDragging(false);
+        if (button == 0 && this.isDragging()) {
+            this.setDragging(false);
+            if (this.getFocused() != null) {
+                return this.getFocused().mouseReleased(mouseX, mouseY, button);
+            }
+        }
+
         return this.getChildAt(mouseX, mouseY).filter(guiEventListener -> guiEventListener.mouseReleased(mouseX, mouseY, button)).isPresent();
     }
 

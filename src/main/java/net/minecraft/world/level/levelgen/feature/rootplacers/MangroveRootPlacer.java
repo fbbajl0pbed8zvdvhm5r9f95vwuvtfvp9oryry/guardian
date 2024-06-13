@@ -20,7 +20,7 @@ public class MangroveRootPlacer extends RootPlacer {
     public static final int ROOT_LENGTH_LIMIT = 15;
     public static final MapCodec<MangroveRootPlacer> CODEC = RecordCodecBuilder.mapCodec(
         instance -> rootPlacerParts(instance)
-            .and(MangroveRootPlacement.CODEC.fieldOf("mangrove_root_placement").forGetter(mangroveRootPlacer -> mangroveRootPlacer.mangroveRootPlacement))
+            .and(MangroveRootPlacement.CODEC.fieldOf("mangrove_root_placement").forGetter(placement -> placement.mangroveRootPlacement))
             .apply(instance, MangroveRootPlacer::new)
     );
     private final MangroveRootPlacement mangroveRootPlacement;

@@ -21,12 +21,12 @@ public class SmithingTransformRecipeBuilder {
     private final Item result;
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
-    public SmithingTransformRecipeBuilder(Ingredient ingredient, Ingredient ingredient2, Ingredient ingredient3, RecipeCategory recipeCategory, Item item) {
-        this.category = recipeCategory;
-        this.template = ingredient;
-        this.base = ingredient2;
-        this.addition = ingredient3;
-        this.result = item;
+    public SmithingTransformRecipeBuilder(Ingredient template, Ingredient base, Ingredient addition, RecipeCategory category, Item result) {
+        this.category = category;
+        this.template = template;
+        this.base = base;
+        this.addition = addition;
+        this.result = result;
     }
 
     public static SmithingTransformRecipeBuilder smithing(Ingredient template, Ingredient base, Ingredient addition, RecipeCategory category, Item result) {
@@ -39,7 +39,7 @@ public class SmithingTransformRecipeBuilder {
     }
 
     public void save(RecipeOutput recipeOutput, String recipeId) {
-        this.save(recipeOutput, new ResourceLocation(recipeId));
+        this.save(recipeOutput, ResourceLocation.parse(recipeId));
     }
 
     public void save(RecipeOutput recipeOutput, ResourceLocation recipeId) {

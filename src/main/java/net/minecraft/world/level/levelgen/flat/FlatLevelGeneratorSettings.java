@@ -232,10 +232,10 @@ public class FlatLevelGeneratorSettings {
         return biomes.getOrThrow(Biomes.PLAINS);
     }
 
-    public static List<Holder<PlacedFeature>> createLakesList(HolderGetter<PlacedFeature> placedFEatureGetter) {
+    public static List<Holder<PlacedFeature>> createLakesList(HolderGetter<PlacedFeature> placedFeatureGetter) {
         return List.of(
-            placedFEatureGetter.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND),
-            placedFEatureGetter.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_SURFACE)
+            placedFeatureGetter.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND),
+            placedFeatureGetter.getOrThrow(MiscOverworldPlacements.LAKE_LAVA_SURFACE)
         );
     }
 }

@@ -208,7 +208,7 @@ public class SimpleBitStorage implements BitStorage {
     private final int divideAdd;
     private final int divideShift;
 
-    public SimpleBitStorage(int bits, int size, int[] is) {
+    public SimpleBitStorage(int bits, int size, int[] data) {
         this(bits, size);
         int i = 0;
 
@@ -218,7 +218,7 @@ public class SimpleBitStorage implements BitStorage {
 
             for (int k = this.valuesPerLong - 1; k >= 0; k--) {
                 l <<= bits;
-                l |= is[j + k] & this.mask;
+                l |= data[j + k] & this.mask;
             }
 
             this.data[i++] = l;
@@ -230,7 +230,7 @@ public class SimpleBitStorage implements BitStorage {
 
             for (int o = m - 1; o >= 0; o--) {
                 n <<= bits;
-                n |= is[j + o] & this.mask;
+                n |= data[j + o] & this.mask;
             }
 
             this.data[i] = n;
@@ -263,10 +263,10 @@ public class SimpleBitStorage implements BitStorage {
         }
     }
 
-    private int cellIndex(int i) {
+    private int cellIndex(int index) {
         long l = Integer.toUnsignedLong(this.divideMul);
         long m = Integer.toUnsignedLong(this.divideAdd);
-        return (int)(i * l + m >> 32 >> this.divideShift);
+        return (int)(index * l + m >> 32 >> this.divideShift);
     }
 
     @Override

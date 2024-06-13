@@ -30,7 +30,7 @@ public record WritableBookContent(List<Filterable<String>> pages) implements Boo
     }
 
     public Stream<String> getPages(boolean filtered) {
-        return this.pages.stream().map(filterable -> filterable.get(filtered));
+        return this.pages.stream().map(page -> page.get(filtered));
     }
 
     public WritableBookContent withReplacedPages(List<Filterable<String>> newPages) {

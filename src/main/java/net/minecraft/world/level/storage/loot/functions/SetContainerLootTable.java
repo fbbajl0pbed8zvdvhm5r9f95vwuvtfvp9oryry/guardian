@@ -67,8 +67,12 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
     @Override
     public void validate(ValidationContext context) {
         super.validate(context);
-        if (context.resolver().get(Registries.LOOT_TABLE, this.name).isEmpty()) {
-            context.reportProblem("Missing loot table used for container: " + this.name.location());
+        if (!context.allowsReferences()) {
+            context.reportProblem("Uses reference to " + this.name.location() + ", but references are not allowed");
+        } else {
+            if (context.resolver().get(Registries.LOOT_TABLE, this.name).isEmpty()) {
+                context.reportProblem("Missing loot table used for container: " + this.name.location());
+            }
         }
     }
 

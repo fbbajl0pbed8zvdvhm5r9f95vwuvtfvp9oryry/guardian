@@ -151,6 +151,9 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return true;
     }
 
+    /**
+     * Gets an item stack available to this entity to be loaded into the provided weapon, or an empty item stack if no such item stack is available.
+     */
     @Override
     public ItemStack getProjectile(ItemStack shootable) {
         if (shootable.getItem() instanceof ProjectileWeaponItem) {

@@ -172,14 +172,8 @@ public class Dolphin extends WaterAnimal {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        boolean bl = entity.hurt(this.damageSources().mobAttack(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        if (bl) {
-            this.doEnchantDamageEffects(this, entity);
-            this.playSound(SoundEvents.DOLPHIN_ATTACK, 1.0F, 1.0F);
-        }
-
-        return bl;
+    public void playAttackSound() {
+        this.playSound(SoundEvents.DOLPHIN_ATTACK, 1.0F, 1.0F);
     }
 
     @Override
@@ -212,7 +206,7 @@ public class Dolphin extends WaterAnimal {
 
     @Override
     public boolean canTakeItem(ItemStack itemstack) {
-        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemstack);
+        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemstack);
         return !this.getItemBySlot(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAINHAND && super.canTakeItem(itemstack);
     }
 
@@ -360,7 +354,7 @@ public class Dolphin extends WaterAnimal {
     }
 
     @Override
-    public boolean canBeLeashed(Player player) {
+    public boolean canBeLeashed() {
         return true;
     }
 

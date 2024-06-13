@@ -15,11 +15,11 @@ public class ConfigurationPacketTypes {
     public static final PacketType<ServerboundSelectKnownPacks> SERVERBOUND_SELECT_KNOWN_PACKS = createServerbound("select_known_packs");
 
     private static <T extends Packet<ClientConfigurationPacketListener>> PacketType<T> createClientbound(String name) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 
     private static <T extends Packet<ServerConfigurationPacketListener>> PacketType<T> createServerbound(String name) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

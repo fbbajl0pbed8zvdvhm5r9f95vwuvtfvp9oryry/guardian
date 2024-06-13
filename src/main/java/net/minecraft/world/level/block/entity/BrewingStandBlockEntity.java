@@ -111,11 +111,11 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
             boolean bl3 = blockEntity.brewTime == 0;
             if (bl3 && bl) {
                 doBrew(level, pos, blockEntity.items);
-                setChanged(level, pos, state);
             } else if (!bl || !itemStack2.is(blockEntity.ingredient)) {
                 blockEntity.brewTime = 0;
-                setChanged(level, pos, state);
             }
+
+            setChanged(level, pos, state);
         } else if (bl && blockEntity.fuel > 0) {
             blockEntity.fuel--;
             blockEntity.brewTime = 400;
@@ -202,6 +202,10 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, this.items, registries);
         this.brewTime = tag.getShort("BrewTime");
+        if (this.brewTime > 0) {
+            this.ingredient = this.items.get(3).getItem();
+        }
+
         this.fuel = tag.getByte("Fuel");
     }
 

@@ -55,7 +55,9 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void render(BannerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(
+        BannerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
+    ) {
         float f = 0.6666667F;
         boolean bl = blockEntity.getLevel() == null;
         poseStack.pushPose();
@@ -83,7 +85,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
 
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        VertexConsumer vertexConsumer = ModelBakery.BANNER_BASE.buffer(buffer, RenderType::entitySolid);
+        VertexConsumer vertexConsumer = ModelBakery.BANNER_BASE.buffer(bufferSource, RenderType::entitySolid);
         this.pole.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         this.bar.render(poseStack, vertexConsumer, packedLight, packedOverlay);
         BlockPos blockPos = blockEntity.getBlockPos();
@@ -91,7 +93,15 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * i)) * (float) Math.PI;
         this.flag.y = -32.0F;
         renderPatterns(
-            poseStack, buffer, packedLight, packedOverlay, this.flag, ModelBakery.BANNER_BASE, true, blockEntity.getBaseColor(), blockEntity.getPatterns()
+            poseStack,
+            bufferSource,
+            packedLight,
+            packedOverlay,
+            this.flag,
+            ModelBakery.BANNER_BASE,
+            true,
+            blockEntity.getBaseColor(),
+            blockEntity.getPatterns()
         );
         poseStack.popPose();
         poseStack.popPose();
@@ -142,8 +152,8 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
     private static void renderPatternLayer(
         PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, ModelPart flagPart, Material material, DyeColor color
     ) {
-        float[] fs = color.getTextureDiffuseColors();
-        flagPart.render(poseStack, material.buffer(buffer, RenderType::entityNoOutline), packedLight, packedOverlay, fs[0], fs[1], fs[2], 1.0F);
+        int i = color.getTextureDiffuseColor();
+        flagPart.render(poseStack, material.buffer(buffer, RenderType::entityNoOutline), packedLight, packedOverlay, i);
     }
 }
 

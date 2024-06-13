@@ -12,7 +12,7 @@ public record SculkChargeParticleOptions(float roll) implements ParticleOptions 
         instance -> instance.group(Codec.FLOAT.fieldOf("roll").forGetter(sculkOptions -> sculkOptions.roll)).apply(instance, SculkChargeParticleOptions::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, SculkChargeParticleOptions> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.FLOAT, sculkChargeParticleOptions -> sculkChargeParticleOptions.roll, SculkChargeParticleOptions::new
+        ByteBufCodecs.FLOAT, particleOptions -> particleOptions.roll, SculkChargeParticleOptions::new
     );
 
     @Override

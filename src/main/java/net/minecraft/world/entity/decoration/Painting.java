@@ -10,7 +10,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
@@ -19,7 +19,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.world.entity.Entity;
@@ -30,19 +30,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class Painting extends HangingEntity implements VariantHolder<Holder<PaintingVariant>> {
     private static final EntityDataAccessor<Holder<PaintingVariant>> DATA_PAINTING_VARIANT_ID = SynchedEntityData.defineId(
         Painting.class, EntityDataSerializers.PAINTING_VARIANT
     );
-    private static final ResourceKey<PaintingVariant> DEFAULT_VARIANT = PaintingVariants.KEBAB;
-    public static final MapCodec<Holder<PaintingVariant>> VARIANT_MAP_CODEC = BuiltInRegistries.PAINTING_VARIANT.holderByNameCodec().fieldOf("variant");
+    public static final MapCodec<Holder<PaintingVariant>> VARIANT_MAP_CODEC = PaintingVariant.CODEC.fieldOf("variant");
     public static final Codec<Holder<PaintingVariant>> VARIANT_CODEC = VARIANT_MAP_CODEC.codec();
-
-    private static Holder<PaintingVariant> getDefaultVariant() {
-        return BuiltInRegistries.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
-    }
+    public static final float DEPTH = 0.0625F;
 
     public Painting(EntityType<? extends Painting> entityType, Level level) {
         super(entityType, level);
@@ -50,7 +47,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_PAINTING_VARIANT_ID, getDefaultVariant());
+        builder.define(DATA_PAINTING_VARIANT_ID, this.registryAccess().registryOrThrow(Registries.PAINTING_VARIANT).getAny().orElseThrow());
     }
 
     @Override
@@ -71,7 +68,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
     public static Optional<Painting> create(Level level, BlockPos pos, Direction direction) {
         Painting painting = new Painting(level, pos);
         List<Holder<PaintingVariant>> list = new ArrayList<>();
-        BuiltInRegistries.PAINTING_VARIANT.getTagOrEmpty(PaintingVariantTags.PLACEABLE).forEach(list::add);
+        level.registryAccess().registryOrThrow(Registries.PAINTING_VARIANT).getTagOrEmpty(PaintingVariantTags.PLACEABLE).forEach(list::add);
         if (list.isEmpty()) {
             return Optional.empty();
         }
@@ -98,7 +95,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
     }
 
     private static int variantArea(Holder<PaintingVariant> variant) {
-        return variant.value().getWidth() * variant.value().getHeight();
+        return variant.value().area();
     }
 
     private Painting(Level level, BlockPos pos) {
@@ -113,7 +110,8 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
-        storeVariant(compound, this.getVariant());
+        VARIANT_CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.getVariant())
+            .ifSuccess(tag -> compound.merge((CompoundTag)tag));
         compound.putByte("facing", (byte)this.direction.get2DDataValue());
         super.addAdditionalSaveData(compound);
     }
@@ -123,25 +121,30 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        Holder<PaintingVariant> holder = VARIANT_CODEC.parse(NbtOps.INSTANCE, compound).result().orElseGet(Painting::getDefaultVariant);
-        this.setVariant(holder);
+        VARIANT_CODEC.parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), compound).ifSuccess(this::setVariant);
         this.direction = Direction.from2DDataValue(compound.getByte("facing"));
         super.readAdditionalSaveData(compound);
         this.setDirection(this.direction);
     }
 
-    public static void storeVariant(CompoundTag tag, Holder<PaintingVariant> variant) {
-        VARIANT_CODEC.encodeStart(NbtOps.INSTANCE, variant).ifSuccess(tagx -> tag.merge((CompoundTag)tagx));
+    @Override
+    protected AABB calculateBoundingBox(BlockPos pos, Direction direction) {
+        float f = 0.46875F;
+        Vec3 vec3 = Vec3.atCenterOf(pos).relative(direction, -0.46875);
+        PaintingVariant paintingVariant = this.getVariant().value();
+        double d = this.offsetForPaintingSize(paintingVariant.width());
+        double e = this.offsetForPaintingSize(paintingVariant.height());
+        Direction direction2 = direction.getCounterClockWise();
+        Vec3 vec32 = vec3.relative(direction2, d).relative(Direction.UP, e);
+        Direction.Axis axis = direction.getAxis();
+        double g = axis == Direction.Axis.X ? 0.0625 : paintingVariant.width();
+        double h = paintingVariant.height();
+        double i = axis == Direction.Axis.Z ? 0.0625 : paintingVariant.width();
+        return AABB.ofSize(vec32, g, h, i);
     }
 
-    @Override
-    public int getWidth() {
-        return this.getVariant().value().getWidth();
-    }
-
-    @Override
-    public int getHeight() {
-        return this.getVariant().value().getHeight();
+    private double offsetForPaintingSize(int size) {
+        return size % 2 == 0 ? 0.5 : 0.0;
     }
 
     /**
@@ -181,7 +184,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
         return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
     }
 

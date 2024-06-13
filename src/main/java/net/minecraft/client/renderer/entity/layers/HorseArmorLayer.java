@@ -44,22 +44,15 @@ public class HorseArmorLayer extends RenderLayer<Horse, HorseModel<Horse>> {
             this.getParentModel().copyPropertiesTo(this.model);
             this.model.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTicks);
             this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            float g;
-            float h;
-            float f;
+            int i;
             if (itemStack.is(ItemTags.DYEABLE)) {
-                int i = DyedItemColor.getOrDefault(itemStack, -6265536);
-                f = FastColor.ARGB32.red(i) / 255.0F;
-                g = FastColor.ARGB32.green(i) / 255.0F;
-                h = FastColor.ARGB32.blue(i) / 255.0F;
+                i = FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(itemStack, -6265536));
             } else {
-                f = 1.0F;
-                g = 1.0F;
-                h = 1.0F;
+                i = -1;
             }
 
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(animalArmorItem.getTexture()));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, i);
         }
     }
 }

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -13,6 +14,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -28,26 +31,30 @@ import net.minecraft.world.item.enchantment.Enchantment;
 @Environment(EnvType.CLIENT)
 public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> {
     private static final ResourceLocation[] ENABLED_LEVEL_SPRITES = new ResourceLocation[]{
-        new ResourceLocation("container/enchanting_table/level_1"),
-        new ResourceLocation("container/enchanting_table/level_2"),
-        new ResourceLocation("container/enchanting_table/level_3")
+        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_1"),
+        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_2"),
+        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_3")
     };
     private static final ResourceLocation[] DISABLED_LEVEL_SPRITES = new ResourceLocation[]{
-        new ResourceLocation("container/enchanting_table/level_1_disabled"),
-        new ResourceLocation("container/enchanting_table/level_2_disabled"),
-        new ResourceLocation("container/enchanting_table/level_3_disabled")
+        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_1_disabled"),
+        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_2_disabled"),
+        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_3_disabled")
     };
-    private static final ResourceLocation ENCHANTMENT_SLOT_DISABLED_SPRITE = new ResourceLocation("container/enchanting_table/enchantment_slot_disabled");
-    private static final ResourceLocation ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE = new ResourceLocation("container/enchanting_table/enchantment_slot_highlighted");
-    private static final ResourceLocation ENCHANTMENT_SLOT_SPRITE = new ResourceLocation("container/enchanting_table/enchantment_slot");
+    private static final ResourceLocation ENCHANTMENT_SLOT_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace(
+        "container/enchanting_table/enchantment_slot_disabled"
+    );
+    private static final ResourceLocation ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace(
+        "container/enchanting_table/enchantment_slot_highlighted"
+    );
+    private static final ResourceLocation ENCHANTMENT_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/enchanting_table/enchantment_slot");
     /**
      * The ResourceLocation containing the Enchantment GUI texture location
      */
-    private static final ResourceLocation ENCHANTING_TABLE_LOCATION = new ResourceLocation("textures/gui/container/enchanting_table.png");
+    private static final ResourceLocation ENCHANTING_TABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/enchanting_table.png");
     /**
      * The ResourceLocation containing the texture for the Book rendered above the enchantment table
      */
-    private static final ResourceLocation ENCHANTING_BOOK_LOCATION = new ResourceLocation("textures/entity/enchanting_table_book.png");
+    private static final ResourceLocation ENCHANTING_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enchanting_table_book.png");
     /**
      * A Random instance for use with the enchantment gui
      */
@@ -172,7 +179,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         float k = Mth.clamp(Mth.frac(g + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
         this.bookModel.setupAnim(0.0F, j, k, f);
         VertexConsumer vertexConsumer = guiGraphics.bufferSource().getBuffer(this.bookModel.renderType(ENCHANTING_BOOK_LOCATION));
-        this.bookModel.renderToBuffer(guiGraphics.pose(), vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.bookModel.renderToBuffer(guiGraphics.pose(), vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
         guiGraphics.flush();
         guiGraphics.pose().popPose();
         Lighting.setupFor3DItems();
@@ -188,7 +195,6 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        partialTick = this.minecraft.getFrameTime();
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
         boolean bl = this.minecraft.player.getAbilities().instabuild;
@@ -196,38 +202,44 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
 
         for (int j = 0; j < 3; j++) {
             int k = this.menu.costs[j];
-            Enchantment enchantment = Enchantment.byId(this.menu.enchantClue[j]);
-            int l = this.menu.levelClue[j];
-            int m = j + 1;
-            if (this.isHovering(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0 && enchantment != null) {
-                List<Component> list = Lists.newArrayList();
-                list.add(Component.translatable("container.enchant.clue", enchantment.getFullname(l)).withStyle(ChatFormatting.WHITE));
-                if (!bl) {
-                    list.add(CommonComponents.EMPTY);
-                    if (this.minecraft.player.experienceLevel < k) {
-                        list.add(Component.translatable("container.enchant.level.requirement", this.menu.costs[j]).withStyle(ChatFormatting.RED));
-                    } else {
-                        MutableComponent mutableComponent;
-                        if (m == 1) {
-                            mutableComponent = Component.translatable("container.enchant.lapis.one");
+            Optional<Holder.Reference<Enchantment>> optional = this.minecraft
+                .level
+                .registryAccess()
+                .registryOrThrow(Registries.ENCHANTMENT)
+                .getHolder(this.menu.enchantClue[j]);
+            if (!optional.isEmpty()) {
+                int l = this.menu.levelClue[j];
+                int m = j + 1;
+                if (this.isHovering(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0 && optional != null) {
+                    List<Component> list = Lists.newArrayList();
+                    list.add(Component.translatable("container.enchant.clue", Enchantment.getFullname(optional.get(), l)).withStyle(ChatFormatting.WHITE));
+                    if (!bl) {
+                        list.add(CommonComponents.EMPTY);
+                        if (this.minecraft.player.experienceLevel < k) {
+                            list.add(Component.translatable("container.enchant.level.requirement", this.menu.costs[j]).withStyle(ChatFormatting.RED));
                         } else {
-                            mutableComponent = Component.translatable("container.enchant.lapis.many", m);
-                        }
+                            MutableComponent mutableComponent;
+                            if (m == 1) {
+                                mutableComponent = Component.translatable("container.enchant.lapis.one");
+                            } else {
+                                mutableComponent = Component.translatable("container.enchant.lapis.many", m);
+                            }
 
-                        list.add(mutableComponent.withStyle(i >= m ? ChatFormatting.GRAY : ChatFormatting.RED));
-                        MutableComponent mutableComponent3;
-                        if (m == 1) {
-                            mutableComponent3 = Component.translatable("container.enchant.level.one");
-                        } else {
-                            mutableComponent3 = Component.translatable("container.enchant.level.many", m);
-                        }
+                            list.add(mutableComponent.withStyle(i >= m ? ChatFormatting.GRAY : ChatFormatting.RED));
+                            MutableComponent mutableComponent3;
+                            if (m == 1) {
+                                mutableComponent3 = Component.translatable("container.enchant.level.one");
+                            } else {
+                                mutableComponent3 = Component.translatable("container.enchant.level.many", m);
+                            }
 
-                        list.add(mutableComponent3.withStyle(ChatFormatting.GRAY));
+                            list.add(mutableComponent3.withStyle(ChatFormatting.GRAY));
+                        }
                     }
-                }
 
-                guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
-                break;
+                    guiGraphics.renderComponentTooltip(this.font, list, mouseX, mouseY);
+                    break;
+                }
             }
         }
     }

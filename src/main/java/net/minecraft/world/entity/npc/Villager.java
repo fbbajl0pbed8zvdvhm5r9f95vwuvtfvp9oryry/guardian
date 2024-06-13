@@ -339,20 +339,20 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
 
-        boolean bl = this.getOffers().isEmpty();
-        if (hand == InteractionHand.MAIN_HAND) {
-            if (bl && !this.level().isClientSide) {
-                this.setUnhappy();
+        if (!this.level().isClientSide) {
+            boolean bl = this.getOffers().isEmpty();
+            if (hand == InteractionHand.MAIN_HAND) {
+                if (bl) {
+                    this.setUnhappy();
+                }
+
+                player.awardStat(Stats.TALKED_TO_VILLAGER);
             }
 
-            player.awardStat(Stats.TALKED_TO_VILLAGER);
-        }
+            if (bl) {
+                return InteractionResult.CONSUME;
+            }
 
-        if (bl) {
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
-        }
-
-        if (!this.level().isClientSide && !this.offers.isEmpty()) {
             this.startTrading(player);
         }
 
@@ -388,8 +388,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     private void resetSpecialPrices() {
-        for (MerchantOffer merchantOffer : this.getOffers()) {
-            merchantOffer.resetSpecialPriceDiff();
+        if (!this.level().isClientSide()) {
+            for (MerchantOffer merchantOffer : this.getOffers()) {
+                merchantOffer.resetSpecialPriceDiff();
+            }
         }
     }
 

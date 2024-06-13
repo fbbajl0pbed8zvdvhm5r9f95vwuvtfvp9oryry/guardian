@@ -39,7 +39,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
@@ -521,7 +520,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     @Override
     public String toString() {
-        return "Block{" + BuiltInRegistries.BLOCK.getKey(this) + "}";
+        return "Block{" + BuiltInRegistries.BLOCK.wrapAsHolder(this).getRegisteredName() + "}";
     }
 
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
@@ -542,11 +541,9 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     protected void tryDropExperience(ServerLevel level, BlockPos pos, ItemStack heldItem, IntProvider amount) {
-        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, heldItem) == 0) {
-            int i = amount.sample(level.random);
-            if (i > 0) {
-                this.popExperience(level, pos, i);
-            }
+        int i = EnchantmentHelper.processBlockExperience(level, heldItem, amount.sample(level.getRandom()));
+        if (i > 0) {
+            this.popExperience(level, pos, i);
         }
     }
 

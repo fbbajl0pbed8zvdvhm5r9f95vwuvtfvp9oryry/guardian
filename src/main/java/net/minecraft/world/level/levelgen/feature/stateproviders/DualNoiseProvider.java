@@ -18,9 +18,9 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public class DualNoiseProvider extends NoiseProvider {
     public static final MapCodec<DualNoiseProvider> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                InclusiveRange.codec(Codec.INT, 1, 64).fieldOf("variety").forGetter(dualNoiseProvider -> dualNoiseProvider.variety),
-                NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("slow_noise").forGetter(dualNoiseProvider -> dualNoiseProvider.slowNoiseParameters),
-                ExtraCodecs.POSITIVE_FLOAT.fieldOf("slow_scale").forGetter(dualNoiseProvider -> dualNoiseProvider.slowScale)
+                InclusiveRange.codec(Codec.INT, 1, 64).fieldOf("variety").forGetter(provider -> provider.variety),
+                NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("slow_noise").forGetter(provider -> provider.slowNoiseParameters),
+                ExtraCodecs.POSITIVE_FLOAT.fieldOf("slow_scale").forGetter(provider -> provider.slowScale)
             )
             .and(noiseProviderCodec(instance))
             .apply(instance, DualNoiseProvider::new)

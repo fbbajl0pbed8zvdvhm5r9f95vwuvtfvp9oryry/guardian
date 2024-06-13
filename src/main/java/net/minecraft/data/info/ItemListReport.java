@@ -1,21 +1,17 @@
 package net.minecraft.data.info;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.TypedDataComponent;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
 
 public class ItemListReport implements DataProvider {
     private final PackOutput output;
@@ -39,27 +35,18 @@ public class ItemListReport implements DataProvider {
                         .forEach(
                             reference -> {
                                 JsonObject jsonObject2 = new JsonObject();
-                                JsonArray jsonArray = new JsonArray();
-                                reference.value()
-                                    .components()
-                                    .forEach(typedDataComponent -> jsonArray.add(dumpComponent((TypedDataComponent<?>)typedDataComponent, registryOps)));
-                                jsonObject2.add("components", jsonArray);
+                                jsonObject2.add(
+                                    "components",
+                                    DataComponentMap.CODEC
+                                        .encodeStart(registryOps, reference.value().components())
+                                        .getOrThrow(string -> new IllegalStateException("Failed to encode components: " + string))
+                                );
                                 jsonObject.add(reference.getRegisteredName(), jsonObject2);
                             }
                         );
                     return DataProvider.saveStable(output, jsonObject, path);
                 }
             );
-    }
-
-    private static <T> JsonElement dumpComponent(TypedDataComponent<T> component, DynamicOps<JsonElement> ops) {
-        ResourceLocation resourceLocation = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(component.type());
-        JsonElement jsonElement = component.encodeValue(ops)
-            .getOrThrow(string -> new IllegalStateException("Failed to serialize component " + resourceLocation + ": " + string));
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("type", resourceLocation.toString());
-        jsonObject.add("value", jsonElement);
-        return jsonObject;
     }
 
     /**

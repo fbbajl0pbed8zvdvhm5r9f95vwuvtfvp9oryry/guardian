@@ -38,7 +38,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         Level level = this.minecraft.level;
         if (level == null) {
             this.trackedGameEvents.clear();
@@ -47,7 +47,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             Vec3 vec3 = new Vec3(camX, 0.0, camZ);
             this.trackedGameEvents.removeIf(GameEventListenerRenderer.TrackedGameEvent::isExpired);
             this.trackedListeners.removeIf(trackedListenerx -> trackedListenerx.isExpired(level, vec3));
-            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
+            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
 
             for (GameEventListenerRenderer.TrackedListener trackedListener : this.trackedListeners) {
                 trackedListener.getPosition(level)
@@ -66,7 +66,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                     );
             }
 
-            VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.debugFilledBox());
+            VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.debugFilledBox());
 
             for (GameEventListenerRenderer.TrackedListener trackedListener2 : this.trackedListeners) {
                 trackedListener2.getPosition(level)
@@ -92,9 +92,18 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                 trackedListener3.getPosition(level)
                     .ifPresent(
                         position -> {
-                            DebugRenderer.renderFloatingText(poseStack, buffer, "Listener Origin", position.x(), position.y() + 1.8F, position.z(), -1, 0.025F);
                             DebugRenderer.renderFloatingText(
-                                poseStack, buffer, BlockPos.containing(position).toString(), position.x(), position.y() + 1.5, position.z(), -6959665, 0.025F
+                                poseStack, bufferSource, "Listener Origin", position.x(), position.y() + 1.8F, position.z(), -1, 0.025F
+                            );
+                            DebugRenderer.renderFloatingText(
+                                poseStack,
+                                bufferSource,
+                                BlockPos.containing(position).toString(),
+                                position.x(),
+                                position.y() + 1.5,
+                                position.z(),
+                                -6959665,
+                                0.025F
                             );
                         }
                     );
@@ -109,9 +118,9 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                 double h = vec32.x + 0.2F;
                 double i = vec32.y + 0.2F + 0.5;
                 double j = vec32.z + 0.2F;
-                renderFilledBox(poseStack, buffer, new AABB(e, f, g, h, i, j), 1.0F, 1.0F, 1.0F, 0.2F);
+                renderFilledBox(poseStack, bufferSource, new AABB(e, f, g, h, i, j), 1.0F, 1.0F, 1.0F, 0.2F);
                 DebugRenderer.renderFloatingText(
-                    poseStack, buffer, trackedGameEvent.gameEvent.location().toString(), vec32.x, vec32.y + 0.85F, vec32.z, -7564911, 0.0075F
+                    poseStack, bufferSource, trackedGameEvent.gameEvent.location().toString(), vec32.x, vec32.y + 0.85F, vec32.z, -7564911, 0.0075F
                 );
             }
         }

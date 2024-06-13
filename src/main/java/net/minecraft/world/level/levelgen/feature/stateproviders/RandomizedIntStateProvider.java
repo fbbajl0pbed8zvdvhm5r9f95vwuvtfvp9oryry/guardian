@@ -16,9 +16,9 @@ import net.minecraft.world.level.block.state.properties.Property;
 public class RandomizedIntStateProvider extends BlockStateProvider {
     public static final MapCodec<RandomizedIntStateProvider> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("source").forGetter(randomizedIntStateProvider -> randomizedIntStateProvider.source),
-                Codec.STRING.fieldOf("property").forGetter(randomizedIntStateProvider -> randomizedIntStateProvider.propertyName),
-                IntProvider.CODEC.fieldOf("values").forGetter(randomizedIntStateProvider -> randomizedIntStateProvider.values)
+                BlockStateProvider.CODEC.fieldOf("source").forGetter(provider -> provider.source),
+                Codec.STRING.fieldOf("property").forGetter(provider -> provider.propertyName),
+                IntProvider.CODEC.fieldOf("values").forGetter(provider -> provider.values)
             )
             .apply(instance, RandomizedIntStateProvider::new)
     );
@@ -57,12 +57,18 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
     public BlockState getState(RandomSource random, BlockPos pos) {
         BlockState blockState = this.source.getState(random, pos);
         if (this.property == null || !blockState.hasProperty(this.property)) {
-            this.property = findProperty(blockState, this.propertyName);
+            IntegerProperty integerProperty = findProperty(blockState, this.propertyName);
+            if (integerProperty == null) {
+                return blockState;
+            }
+
+            this.property = integerProperty;
         }
 
         return blockState.setValue(this.property, this.values.sample(random));
     }
 
+    @Nullable
     private static IntegerProperty findProperty(BlockState state, String propertyName) {
         Collection<Property<?>> collection = state.getProperties();
         Optional<IntegerProperty> optional = collection.stream()
@@ -70,7 +76,7 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
             .filter(property -> property instanceof IntegerProperty)
             .map(property -> (IntegerProperty)property)
             .findAny();
-        return optional.orElseThrow(() -> new IllegalArgumentException("Illegal property: " + propertyName));
+        return optional.orElse(null);
     }
 }
 

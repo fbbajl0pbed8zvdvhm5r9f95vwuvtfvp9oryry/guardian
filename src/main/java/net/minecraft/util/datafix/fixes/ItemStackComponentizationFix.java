@@ -427,9 +427,10 @@ public class ItemStackComponentizationFix extends DataFix {
     }
 
     private static void fixAttributeModifiers(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> tag, int hideFlags) {
-        List<? extends Dynamic<?>> list = itemStackData.removeTag("AttributeModifiers").asList(ItemStackComponentizationFix::fixAttributeModifier);
-        boolean bl = (hideFlags & 2) != 0;
-        if (!list.isEmpty() || bl) {
+        OptionalDynamic<?> optionalDynamic = itemStackData.removeTag("AttributeModifiers");
+        if (!optionalDynamic.result().isEmpty()) {
+            boolean bl = (hideFlags & 2) != 0;
+            List<? extends Dynamic<?>> list = optionalDynamic.asList(ItemStackComponentizationFix::fixAttributeModifier);
             Dynamic<?> dynamic = tag.emptyMap().set("modifiers", tag.createList(list.stream()));
             if (bl) {
                 dynamic = dynamic.set("show_in_tooltip", tag.createBoolean(false));

@@ -87,7 +87,7 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
         return true;
     }
 
-    protected abstract int getTreeRadiusForHeight(int i, int j, int foliageRadius, int y);
+    protected abstract int getTreeRadiusForHeight(int i, int height, int foliageRadius, int y);
 
     protected abstract void makeCap(
         LevelAccessor level, RandomSource random, BlockPos pos, int treeHeight, BlockPos.MutableBlockPos mutablePos, HugeMushroomFeatureConfiguration config

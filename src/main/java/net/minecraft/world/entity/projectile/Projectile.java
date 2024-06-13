@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.projectile;
 
 import com.google.common.base.MoreObjects;
+import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -8,11 +9,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
@@ -31,6 +35,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     private Entity cachedOwner;
     private boolean leftOwner;
     private boolean hasBeenShot;
+    @Nullable
+    private Entity lastDeflectedBy;
 
     Projectile(EntityType<? extends Projectile> entityType, Level level) {
         super(entityType, level);
@@ -152,6 +158,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
         Vec3 vec3 = this.getMovementToShoot(x, y, z, velocity, inaccuracy);
         this.setDeltaMovement(vec3);
+        this.hasImpulse = true;
         double d = vec3.horizontalDistance();
         this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
         this.setXRot((float)(Mth.atan2(vec3.y, d) * 180.0F / (float)Math.PI));
@@ -164,16 +171,20 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         float g = -Mth.sin((x + z) * (float) (Math.PI / 180.0));
         float h = Mth.cos(y * (float) (Math.PI / 180.0)) * Mth.cos(x * (float) (Math.PI / 180.0));
         this.shoot(f, g, h, velocity, inaccuracy);
-        Vec3 vec3 = shooter.getDeltaMovement();
+        Vec3 vec3 = shooter.getKnownMovement();
         this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, shooter.onGround() ? 0.0 : vec3.y, vec3.z));
     }
 
     protected ProjectileDeflection hitTargetOrDeflectSelf(HitResult hitResult) {
         if (hitResult.getType() == HitResult.Type.ENTITY) {
             EntityHitResult entityHitResult = (EntityHitResult)hitResult;
-            ProjectileDeflection projectileDeflection = entityHitResult.getEntity().deflection(this);
+            Entity entity = entityHitResult.getEntity();
+            ProjectileDeflection projectileDeflection = entity.deflection(this);
             if (projectileDeflection != ProjectileDeflection.NONE) {
-                this.deflect(projectileDeflection, entityHitResult.getEntity(), this.getOwner(), false);
+                if (entity != this.lastDeflectedBy && this.deflect(projectileDeflection, entity, this.getOwner(), false)) {
+                    this.lastDeflectedBy = entity;
+                }
+
                 return projectileDeflection;
             }
         }
@@ -182,15 +193,17 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return ProjectileDeflection.NONE;
     }
 
-    public void deflect(ProjectileDeflection deflection, @Nullable Entity entity, @Nullable Entity owner, boolean bl) {
+    public boolean deflect(ProjectileDeflection deflection, @Nullable Entity entity, @Nullable Entity owner, boolean deflectedByPlayer) {
         if (!this.level().isClientSide) {
             deflection.deflect(this, entity, this.random);
             this.setOwner(owner);
-            this.onDeflection(entity, bl);
+            this.onDeflection(entity, deflectedByPlayer);
         }
+
+        return true;
     }
 
-    protected void onDeflection(@Nullable Entity entity, boolean bl) {
+    protected void onDeflection(@Nullable Entity entity, boolean deflectedByPlayer) {
     }
 
     /**
@@ -271,9 +284,9 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, entity == null ? 0 : entity.getId());
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+        Entity entity2 = this.getOwner();
+        return new ClientboundAddEntityPacket(this, entity, entity2 == null ? 0 : entity2.getId());
     }
 
     @Override
@@ -306,6 +319,12 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     @Override
     public float getPickRadius() {
         return this.isPickable() ? 1.0F : 0.0F;
+    }
+
+    public DoubleDoubleImmutablePair calculateHorizontalHurtKnockbackDirection(LivingEntity entity, DamageSource damageSource) {
+        double d = this.getDeltaMovement().x;
+        double e = this.getDeltaMovement().z;
+        return DoubleDoubleImmutablePair.of(d, e);
     }
 }
 

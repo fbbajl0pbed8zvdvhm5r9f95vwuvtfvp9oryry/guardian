@@ -1,7 +1,6 @@
 package com.mojang.blaze3d.vertex;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
@@ -33,24 +32,36 @@ public class VertexBuffer implements AutoCloseable {
         this.arrayObjectId = GlStateManager._glGenVertexArrays();
     }
 
-    public void upload(BufferBuilder.RenderedBuffer buffer) {
-        try {
-            if (!this.isInvalid()) {
-                RenderSystem.assertOnRenderThread();
-                BufferBuilder.DrawState drawState = buffer.drawState();
-                this.format = this.uploadVertexBuffer(drawState, buffer.vertexBuffer());
-                this.sequentialIndices = this.uploadIndexBuffer(drawState, buffer.indexBuffer());
-                this.indexCount = drawState.indexCount();
-                this.indexType = drawState.indexType();
-                this.mode = drawState.mode();
+    public void upload(MeshData meshData) {
+        try (meshData) {
+            if (this.isInvalid()) {
                 return;
             }
-        } finally {
-            buffer.release();
+
+            RenderSystem.assertOnRenderThread();
+            MeshData.DrawState drawState = meshData.drawState();
+            this.format = this.uploadVertexBuffer(drawState, meshData.vertexBuffer());
+            this.sequentialIndices = this.uploadIndexBuffer(drawState, meshData.indexBuffer());
+            this.indexCount = drawState.indexCount();
+            this.indexType = drawState.indexType();
+            this.mode = drawState.mode();
         }
     }
 
-    private VertexFormat uploadVertexBuffer(BufferBuilder.DrawState drawState, @Nullable ByteBuffer buffer) {
+    public void uploadIndexBuffer(ByteBufferBuilder.Result result) {
+        try (result) {
+            if (this.isInvalid()) {
+                return;
+            }
+
+            RenderSystem.assertOnRenderThread();
+            GlStateManager._glBindBuffer(34963, this.indexBufferId);
+            RenderSystem.glBufferData(34963, result.byteBuffer(), this.usage.id);
+            this.sequentialIndices = null;
+        }
+    }
+
+    private VertexFormat uploadVertexBuffer(MeshData.DrawState drawState, @Nullable ByteBuffer buffer) {
         boolean bl = false;
         if (!drawState.format().equals(this.format)) {
             if (this.format != null) {
@@ -74,7 +85,7 @@ public class VertexBuffer implements AutoCloseable {
     }
 
     @Nullable
-    private RenderSystem.AutoStorageIndexBuffer uploadIndexBuffer(BufferBuilder.DrawState drawState, @Nullable ByteBuffer buffer) {
+    private RenderSystem.AutoStorageIndexBuffer uploadIndexBuffer(MeshData.DrawState drawState, @Nullable ByteBuffer buffer) {
         if (buffer != null) {
             GlStateManager._glBindBuffer(34963, this.indexBufferId);
             RenderSystem.glBufferData(34963, buffer, this.usage.id);
@@ -117,61 +128,7 @@ public class VertexBuffer implements AutoCloseable {
     }
 
     private void _drawWithShader(Matrix4f modelViewMatrix, Matrix4f projectionMatrix, ShaderInstance shader) {
-        for (int i = 0; i < 12; i++) {
-            int j = RenderSystem.getShaderTexture(i);
-            shader.setSampler("Sampler" + i, j);
-        }
-
-        if (shader.MODEL_VIEW_MATRIX != null) {
-            shader.MODEL_VIEW_MATRIX.set(modelViewMatrix);
-        }
-
-        if (shader.PROJECTION_MATRIX != null) {
-            shader.PROJECTION_MATRIX.set(projectionMatrix);
-        }
-
-        if (shader.COLOR_MODULATOR != null) {
-            shader.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
-        }
-
-        if (shader.GLINT_ALPHA != null) {
-            shader.GLINT_ALPHA.set(RenderSystem.getShaderGlintAlpha());
-        }
-
-        if (shader.FOG_START != null) {
-            shader.FOG_START.set(RenderSystem.getShaderFogStart());
-        }
-
-        if (shader.FOG_END != null) {
-            shader.FOG_END.set(RenderSystem.getShaderFogEnd());
-        }
-
-        if (shader.FOG_COLOR != null) {
-            shader.FOG_COLOR.set(RenderSystem.getShaderFogColor());
-        }
-
-        if (shader.FOG_SHAPE != null) {
-            shader.FOG_SHAPE.set(RenderSystem.getShaderFogShape().getIndex());
-        }
-
-        if (shader.TEXTURE_MATRIX != null) {
-            shader.TEXTURE_MATRIX.set(RenderSystem.getTextureMatrix());
-        }
-
-        if (shader.GAME_TIME != null) {
-            shader.GAME_TIME.set(RenderSystem.getShaderGameTime());
-        }
-
-        if (shader.SCREEN_SIZE != null) {
-            Window window = Minecraft.getInstance().getWindow();
-            shader.SCREEN_SIZE.set((float)window.getWidth(), (float)window.getHeight());
-        }
-
-        if (shader.LINE_WIDTH != null && (this.mode == VertexFormat.Mode.LINES || this.mode == VertexFormat.Mode.LINE_STRIP)) {
-            shader.LINE_WIDTH.set(RenderSystem.getShaderLineWidth());
-        }
-
-        RenderSystem.setupShaderLights(shader);
+        shader.setDefaultUniforms(this.mode, modelViewMatrix, projectionMatrix, Minecraft.getInstance().getWindow());
         shader.apply();
         this.draw();
         shader.clear();

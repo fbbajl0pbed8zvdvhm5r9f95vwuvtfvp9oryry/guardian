@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 
 public class ItemEntity extends Entity implements TraceableEntity {
@@ -195,7 +196,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected BlockPos getBlockPosBelowThatAffectsMyMovement() {
+    public BlockPos getBlockPosBelowThatAffectsMyMovement() {
         return this.getOnPos(0.999999F);
     }
 
@@ -395,10 +396,10 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     @Nullable
     @Override
-    public Entity changeDimension(ServerLevel server) {
-        Entity entity = super.changeDimension(server);
-        if (!this.level().isClientSide && entity instanceof ItemEntity) {
-            ((ItemEntity)entity).mergeWithNeighbours();
+    public Entity changeDimension(DimensionTransition transition) {
+        Entity entity = super.changeDimension(transition);
+        if (!this.level().isClientSide && entity instanceof ItemEntity itemEntity) {
+            itemEntity.mergeWithNeighbours();
         }
 
         return entity;

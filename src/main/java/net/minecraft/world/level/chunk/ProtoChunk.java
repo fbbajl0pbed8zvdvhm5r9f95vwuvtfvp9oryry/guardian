@@ -137,7 +137,7 @@ public class ProtoChunk extends ChunkAccess {
                 }
             }
 
-            EnumSet<Heightmap.Types> enumSet = this.getStatus().heightmapsAfter();
+            EnumSet<Heightmap.Types> enumSet = this.getPersistedStatus().heightmapsAfter();
             EnumSet<Heightmap.Types> enumSet2 = null;
 
             for (Heightmap.Types types : enumSet) {
@@ -212,11 +212,11 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Override
-    public ChunkStatus getStatus() {
+    public ChunkStatus getPersistedStatus() {
         return this.status;
     }
 
-    public void setStatus(ChunkStatus status) {
+    public void setPersistedStatus(ChunkStatus status) {
         this.status = status;
         if (this.belowZeroRetrogen != null && status.isOrAfter(this.belowZeroRetrogen.targetStatus())) {
             this.setBelowZeroRetrogen(null);

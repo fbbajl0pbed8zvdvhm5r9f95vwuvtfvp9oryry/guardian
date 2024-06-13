@@ -21,6 +21,7 @@ import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.data.CachedOutput;
@@ -67,8 +68,8 @@ public abstract class RecipeProvider implements DataProvider {
         .build();
 
     public RecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        this.recipePathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipes");
-        this.advancementPathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "advancements");
+        this.recipePathProvider = output.createRegistryElementsPathProvider(Registries.RECIPE);
+        this.advancementPathProvider = output.createRegistryElementsPathProvider(Registries.ADVANCEMENT);
         this.registries = registries;
     }
 
@@ -307,7 +308,7 @@ public abstract class RecipeProvider implements DataProvider {
         return ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, stairs, 4).define('#', material).pattern("#  ").pattern("## ").pattern("###");
     }
 
-    private static RecipeBuilder trapdoorBuilder(ItemLike trapdoor, Ingredient material) {
+    protected static RecipeBuilder trapdoorBuilder(ItemLike trapdoor, Ingredient material) {
         return ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, trapdoor, 2).define('#', material).pattern("###").pattern("###");
     }
 
@@ -551,7 +552,7 @@ public abstract class RecipeProvider implements DataProvider {
             .requires(packed)
             .group(unpackedGroup)
             .unlockedBy(getHasName(packed), has(packed))
-            .save(recipeOutput, new ResourceLocation(unpackedName));
+            .save(recipeOutput, ResourceLocation.parse(unpackedName));
         ShapedRecipeBuilder.shaped(packedCategory, packed)
             .define('#', unpacked)
             .pattern("###")
@@ -559,7 +560,7 @@ public abstract class RecipeProvider implements DataProvider {
             .pattern("###")
             .group(packedGroup)
             .unlockedBy(getHasName(unpacked), has(unpacked))
-            .save(recipeOutput, new ResourceLocation(packedName));
+            .save(recipeOutput, ResourceLocation.parse(packedName));
     }
 
     protected static void copySmithingTemplate(RecipeOutput recipeOutput, ItemLike template, TagKey<Item> baseMaterial) {
@@ -575,6 +576,18 @@ public abstract class RecipeProvider implements DataProvider {
     }
 
     protected static void copySmithingTemplate(RecipeOutput recipeOutput, ItemLike template, ItemLike baseItem) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, template, 2)
+            .define('#', Items.DIAMOND)
+            .define('C', baseItem)
+            .define('S', template)
+            .pattern("#S#")
+            .pattern("#C#")
+            .pattern("###")
+            .unlockedBy(getHasName(template), has(template))
+            .save(recipeOutput);
+    }
+
+    protected static void copySmithingTemplate(RecipeOutput recipeOutput, ItemLike template, Ingredient baseItem) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, template, 2)
             .define('#', Items.DIAMOND)
             .define('C', baseItem)

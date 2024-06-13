@@ -4,6 +4,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public class ResultSlot extends Slot {
@@ -72,24 +73,31 @@ public class ResultSlot extends Slot {
     @Override
     public void onTake(Player player, ItemStack stack) {
         this.checkTakeAchievements(stack);
-        NonNullList<ItemStack> nonNullList = player.level().getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, this.craftSlots, player.level());
+        CraftingInput.Positioned positioned = this.craftSlots.asPositionedCraftInput();
+        CraftingInput craftingInput = positioned.input();
+        int i = positioned.left();
+        int j = positioned.top();
+        NonNullList<ItemStack> nonNullList = player.level().getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, craftingInput, player.level());
 
-        for (int i = 0; i < nonNullList.size(); i++) {
-            ItemStack itemStack = this.craftSlots.getItem(i);
-            ItemStack itemStack2 = nonNullList.get(i);
-            if (!itemStack.isEmpty()) {
-                this.craftSlots.removeItem(i, 1);
-                itemStack = this.craftSlots.getItem(i);
-            }
+        for (int k = 0; k < craftingInput.height(); k++) {
+            for (int l = 0; l < craftingInput.width(); l++) {
+                int m = l + i + (k + j) * this.craftSlots.getWidth();
+                ItemStack itemStack = this.craftSlots.getItem(m);
+                ItemStack itemStack2 = nonNullList.get(l + k * craftingInput.width());
+                if (!itemStack.isEmpty()) {
+                    this.craftSlots.removeItem(m, 1);
+                    itemStack = this.craftSlots.getItem(m);
+                }
 
-            if (!itemStack2.isEmpty()) {
-                if (itemStack.isEmpty()) {
-                    this.craftSlots.setItem(i, itemStack2);
-                } else if (ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
-                    itemStack2.grow(itemStack.getCount());
-                    this.craftSlots.setItem(i, itemStack2);
-                } else if (!this.player.getInventory().add(itemStack2)) {
-                    this.player.drop(itemStack2, false);
+                if (!itemStack2.isEmpty()) {
+                    if (itemStack.isEmpty()) {
+                        this.craftSlots.setItem(m, itemStack2);
+                    } else if (ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
+                        itemStack2.grow(itemStack.getCount());
+                        this.craftSlots.setItem(m, itemStack2);
+                    } else if (!this.player.getInventory().add(itemStack2)) {
+                        this.player.drop(itemStack2, false);
+                    }
                 }
             }
         }

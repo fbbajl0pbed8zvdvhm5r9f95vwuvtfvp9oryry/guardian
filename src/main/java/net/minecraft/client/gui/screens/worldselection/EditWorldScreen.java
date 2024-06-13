@@ -78,9 +78,7 @@ public class EditWorldScreen extends Screen {
             buttonx.active = false;
         }).width(200).build()).active = levelAccess.getIconFile().filter(path -> Files.isRegularFile(path)).isPresent();
         this.layout
-            .addChild(
-                Button.builder(FOLDER_BUTTON, buttonx -> Util.getPlatform().openFile(levelAccess.getLevelPath(LevelResource.ROOT).toFile())).width(200).build()
-            );
+            .addChild(Button.builder(FOLDER_BUTTON, buttonx -> Util.getPlatform().openPath(levelAccess.getLevelPath(LevelResource.ROOT))).width(200).build());
         this.layout.addChild(Button.builder(BACKUP_BUTTON, buttonx -> {
             boolean bl = makeBackupAndShowToast(levelAccess);
             this.callback.accept(!bl);
@@ -95,7 +93,7 @@ public class EditWorldScreen extends Screen {
                 throw new RuntimeException(iOException);
             }
 
-            Util.getPlatform().openFile(path.toFile());
+            Util.getPlatform().openPath(path);
         }).width(200).build());
         this.layout
             .addChild(Button.builder(OPTIMIZE_BUTTON, buttonx -> minecraft.setScreen(new BackupConfirmScreen(() -> minecraft.setScreen(this), (bl, bl2) -> {

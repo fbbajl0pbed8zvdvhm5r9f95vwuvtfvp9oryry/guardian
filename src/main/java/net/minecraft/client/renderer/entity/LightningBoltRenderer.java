@@ -104,10 +104,10 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
         boolean bl3,
         boolean bl4
     ) {
-        consumer.vertex(matrix, x1 + (bl ? g : -g), index * 16, z1 + (bl2 ? g : -g)).color(red, green, blue, 0.3F).endVertex();
-        consumer.vertex(matrix, x2 + (bl ? f : -f), (index + 1) * 16, z2 + (bl2 ? f : -f)).color(red, green, blue, 0.3F).endVertex();
-        consumer.vertex(matrix, x2 + (bl3 ? f : -f), (index + 1) * 16, z2 + (bl4 ? f : -f)).color(red, green, blue, 0.3F).endVertex();
-        consumer.vertex(matrix, x1 + (bl3 ? g : -g), index * 16, z1 + (bl4 ? g : -g)).color(red, green, blue, 0.3F).endVertex();
+        consumer.addVertex(matrix, x1 + (bl ? g : -g), index * 16, z1 + (bl2 ? g : -g)).setColor(red, green, blue, 0.3F);
+        consumer.addVertex(matrix, x2 + (bl ? f : -f), (index + 1) * 16, z2 + (bl2 ? f : -f)).setColor(red, green, blue, 0.3F);
+        consumer.addVertex(matrix, x2 + (bl3 ? f : -f), (index + 1) * 16, z2 + (bl4 ? f : -f)).setColor(red, green, blue, 0.3F);
+        consumer.addVertex(matrix, x1 + (bl3 ? g : -g), index * 16, z1 + (bl4 ? g : -g)).setColor(red, green, blue, 0.3F);
     }
 
     /**

@@ -162,15 +162,15 @@ public class CamelModel<T extends Camel> extends HierarchicalModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         if (this.young) {
             poseStack.pushPose();
             poseStack.scale(0.45F, 0.45F, 0.45F);
             poseStack.translate(0.0F, 1.834375F, 0.0F);
-            this.root().render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            this.root().render(poseStack, buffer, packedLight, packedOverlay, color);
             poseStack.popPose();
         } else {
-            this.root().render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            this.root().render(poseStack, buffer, packedLight, packedOverlay, color);
         }
     }
 

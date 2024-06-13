@@ -20,9 +20,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class NestedLootTable extends LootPoolSingletonContainer {
     public static final MapCodec<NestedLootTable> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.either(ResourceKey.codec(Registries.LOOT_TABLE), LootTable.DIRECT_CODEC)
-                    .fieldOf("value")
-                    .forGetter(nestedLootTable -> nestedLootTable.contents)
+                Codec.either(ResourceKey.codec(Registries.LOOT_TABLE), LootTable.DIRECT_CODEC).fieldOf("value").forGetter(lootTable -> lootTable.contents)
             )
             .and(singletonFields(instance))
             .apply(instance, NestedLootTable::new)
@@ -63,6 +61,11 @@ public class NestedLootTable extends LootPoolSingletonContainer {
         Optional<ResourceKey<LootTable>> optional = this.contents.left();
         if (optional.isPresent()) {
             ResourceKey<LootTable> resourceKey = optional.get();
+            if (!validationContext.allowsReferences()) {
+                validationContext.reportProblem("Uses reference to " + resourceKey.location() + ", but references are not allowed");
+                return;
+            }
+
             if (validationContext.hasVisitedElement(resourceKey)) {
                 validationContext.reportProblem("Table " + resourceKey.location() + " is recursively called");
                 return;
@@ -83,11 +86,11 @@ public class NestedLootTable extends LootPoolSingletonContainer {
     }
 
     public static LootPoolSingletonContainer.Builder<?> lootTableReference(ResourceKey<LootTable> lootTable) {
-        return simpleBuilder((i, j, list, list2) -> new NestedLootTable(Either.left(lootTable), i, j, list, list2));
+        return simpleBuilder((weight, quality, conditions, functions) -> new NestedLootTable(Either.left(lootTable), weight, quality, conditions, functions));
     }
 
     public static LootPoolSingletonContainer.Builder<?> inlineLootTable(LootTable lootTable) {
-        return simpleBuilder((i, j, list, list2) -> new NestedLootTable(Either.right(lootTable), i, j, list, list2));
+        return simpleBuilder((weight, quality, conditions, functions) -> new NestedLootTable(Either.right(lootTable), weight, quality, conditions, functions));
     }
 }
 

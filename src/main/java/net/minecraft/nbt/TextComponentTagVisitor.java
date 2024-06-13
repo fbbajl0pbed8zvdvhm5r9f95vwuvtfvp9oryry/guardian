@@ -12,7 +12,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.slf4j.Logger;
@@ -21,14 +20,13 @@ public class TextComponentTagVisitor implements TagVisitor {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int INLINE_LIST_THRESHOLD = 8;
     private static final int MAX_DEPTH = 64;
+    private static final int MAX_LENGTH = 128;
     private static final ByteCollection INLINE_ELEMENT_TYPES = new ByteOpenHashSet(Arrays.asList((byte)1, (byte)2, (byte)3, (byte)4, (byte)5, (byte)6));
     private static final ChatFormatting SYNTAX_HIGHLIGHTING_KEY = ChatFormatting.AQUA;
     private static final ChatFormatting SYNTAX_HIGHLIGHTING_STRING = ChatFormatting.GREEN;
     private static final ChatFormatting SYNTAX_HIGHLIGHTING_NUMBER = ChatFormatting.GOLD;
     private static final ChatFormatting SYNTAX_HIGHLIGHTING_NUMBER_TYPE = ChatFormatting.RED;
     private static final Pattern SIMPLE_VALUE = Pattern.compile("[A-Za-z0-9._+-]+");
-    private static final String NAME_VALUE_SEPARATOR = String.valueOf(':');
-    private static final String ELEMENT_SEPARATOR = String.valueOf(',');
     private static final String LIST_OPEN = "[";
     private static final String LIST_CLOSE = "]";
     private static final String LIST_TYPE_SEPARATOR = ";";
@@ -36,20 +34,25 @@ public class TextComponentTagVisitor implements TagVisitor {
     private static final String STRUCT_OPEN = "{";
     private static final String STRUCT_CLOSE = "}";
     private static final String NEWLINE = "\n";
-    private static final Component TOO_DEEP = Component.literal("<...>").withStyle(ChatFormatting.GRAY);
+    private static final String NAME_VALUE_SEPARATOR = ": ";
+    private static final String ELEMENT_SEPARATOR = String.valueOf(',');
+    private static final String WRAPPED_ELEMENT_SEPARATOR = ELEMENT_SEPARATOR + "\n";
+    private static final String SPACED_ELEMENT_SEPARATOR = ELEMENT_SEPARATOR + " ";
+    private static final Component FOLDED = Component.literal("<...>").withStyle(ChatFormatting.GRAY);
+    private static final Component BYTE_TYPE = Component.literal("b").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
+    private static final Component SHORT_TYPE = Component.literal("s").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
+    private static final Component INT_TYPE = Component.literal("I").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
+    private static final Component LONG_TYPE = Component.literal("L").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
+    private static final Component FLOAT_TYPE = Component.literal("f").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
+    private static final Component DOUBLE_TYPE = Component.literal("d").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
+    private static final Component BYTE_ARRAY_TYPE = Component.literal("B").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
     private final String indentation;
-    private final int indentDepth;
-    private final int depth;
-    private Component result = CommonComponents.EMPTY;
+    private int indentDepth;
+    private int depth;
+    private final MutableComponent result = Component.empty();
 
     public TextComponentTagVisitor(String indentation) {
-        this(indentation, 0, 0);
-    }
-
-    private TextComponentTagVisitor(String indentation, int indentDepth, int depth) {
         this.indentation = indentation;
-        this.indentDepth = indentDepth;
-        this.depth = depth;
     }
 
     public Component visit(Tag tag) {
@@ -62,152 +65,152 @@ public class TextComponentTagVisitor implements TagVisitor {
         String string = StringTag.quoteAndEscape(tag.getAsString());
         String string2 = string.substring(0, 1);
         Component component = Component.literal(string.substring(1, string.length() - 1)).withStyle(SYNTAX_HIGHLIGHTING_STRING);
-        this.result = Component.literal(string2).append(component).append(string2);
+        this.result.append(string2).append(component).append(string2);
     }
 
     @Override
     public void visitByte(ByteTag tag) {
-        Component component = Component.literal("b").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        this.result = Component.literal(String.valueOf(tag.getAsNumber())).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+        this.result.append(Component.literal(String.valueOf(tag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(BYTE_TYPE);
     }
 
     @Override
     public void visitShort(ShortTag tag) {
-        Component component = Component.literal("s").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        this.result = Component.literal(String.valueOf(tag.getAsNumber())).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+        this.result.append(Component.literal(String.valueOf(tag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(SHORT_TYPE);
     }
 
     @Override
     public void visitInt(IntTag tag) {
-        this.result = Component.literal(String.valueOf(tag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+        this.result.append(Component.literal(String.valueOf(tag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
     }
 
     @Override
     public void visitLong(LongTag tag) {
-        Component component = Component.literal("L").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        this.result = Component.literal(String.valueOf(tag.getAsNumber())).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+        this.result.append(Component.literal(String.valueOf(tag.getAsNumber())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(LONG_TYPE);
     }
 
     @Override
     public void visitFloat(FloatTag tag) {
-        Component component = Component.literal("f").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        this.result = Component.literal(String.valueOf(tag.getAsFloat())).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+        this.result.append(Component.literal(String.valueOf(tag.getAsFloat())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(FLOAT_TYPE);
     }
 
     @Override
     public void visitDouble(DoubleTag tag) {
-        Component component = Component.literal("d").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        this.result = Component.literal(String.valueOf(tag.getAsDouble())).append(component).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+        this.result.append(Component.literal(String.valueOf(tag.getAsDouble())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(DOUBLE_TYPE);
     }
 
     @Override
     public void visitByteArray(ByteArrayTag tag) {
-        Component component = Component.literal("B").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        MutableComponent mutableComponent = Component.literal("[").append(component).append(";");
+        this.result.append("[").append(BYTE_ARRAY_TYPE).append(";");
         byte[] bs = tag.getAsByteArray();
 
-        for (int i = 0; i < bs.length; i++) {
-            MutableComponent mutableComponent2 = Component.literal(String.valueOf(bs[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
-            mutableComponent.append(" ").append(mutableComponent2).append(component);
+        for (int i = 0; i < bs.length && i < 128; i++) {
+            MutableComponent mutableComponent = Component.literal(String.valueOf(bs[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+            this.result.append(" ").append(mutableComponent).append(BYTE_ARRAY_TYPE);
             if (i != bs.length - 1) {
-                mutableComponent.append(ELEMENT_SEPARATOR);
+                this.result.append(ELEMENT_SEPARATOR);
             }
         }
 
-        mutableComponent.append("]");
-        this.result = mutableComponent;
+        if (bs.length > 128) {
+            this.result.append(FOLDED);
+        }
+
+        this.result.append("]");
     }
 
     @Override
     public void visitIntArray(IntArrayTag tag) {
-        Component component = Component.literal("I").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        MutableComponent mutableComponent = Component.literal("[").append(component).append(";");
+        this.result.append("[").append(INT_TYPE).append(";");
         int[] is = tag.getAsIntArray();
 
-        for (int i = 0; i < is.length; i++) {
-            mutableComponent.append(" ").append(Component.literal(String.valueOf(is[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
+        for (int i = 0; i < is.length && i < 128; i++) {
+            this.result.append(" ").append(Component.literal(String.valueOf(is[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
             if (i != is.length - 1) {
-                mutableComponent.append(ELEMENT_SEPARATOR);
+                this.result.append(ELEMENT_SEPARATOR);
             }
         }
 
-        mutableComponent.append("]");
-        this.result = mutableComponent;
+        if (is.length > 128) {
+            this.result.append(FOLDED);
+        }
+
+        this.result.append("]");
     }
 
     @Override
     public void visitLongArray(LongArrayTag tag) {
-        Component component = Component.literal("L").withStyle(SYNTAX_HIGHLIGHTING_NUMBER_TYPE);
-        MutableComponent mutableComponent = Component.literal("[").append(component).append(";");
+        this.result.append("[").append(LONG_TYPE).append(";");
         long[] ls = tag.getAsLongArray();
 
-        for (int i = 0; i < ls.length; i++) {
-            Component component2 = Component.literal(String.valueOf(ls[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
-            mutableComponent.append(" ").append(component2).append(component);
+        for (int i = 0; i < ls.length && i < 128; i++) {
+            Component component = Component.literal(String.valueOf(ls[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+            this.result.append(" ").append(component).append(LONG_TYPE);
             if (i != ls.length - 1) {
-                mutableComponent.append(ELEMENT_SEPARATOR);
+                this.result.append(ELEMENT_SEPARATOR);
             }
         }
 
-        mutableComponent.append("]");
-        this.result = mutableComponent;
+        if (ls.length > 128) {
+            this.result.append(FOLDED);
+        }
+
+        this.result.append("]");
     }
 
     @Override
     public void visitList(ListTag tag) {
         if (tag.isEmpty()) {
-            this.result = Component.literal("[]");
+            this.result.append("[]");
         } else if (this.depth >= 64) {
-            this.result = Component.literal("[").append(TOO_DEEP).append("]");
+            this.result.append("[").append(FOLDED).append("]");
         } else if (INLINE_ELEMENT_TYPES.contains(tag.getElementType()) && tag.size() <= 8) {
-            String string = ELEMENT_SEPARATOR + " ";
-            MutableComponent mutableComponent = Component.literal("[");
+            this.result.append("[");
 
             for (int i = 0; i < tag.size(); i++) {
                 if (i != 0) {
-                    mutableComponent.append(string);
+                    this.result.append(SPACED_ELEMENT_SEPARATOR);
                 }
 
-                mutableComponent.append(this.buildSubTag(tag.get(i), false));
+                this.appendSubTag(tag.get(i), false);
             }
 
-            mutableComponent.append("]");
-            this.result = mutableComponent;
+            this.result.append("]");
         } else {
-            MutableComponent mutableComponent2 = Component.literal("[");
+            this.result.append("[");
             if (!this.indentation.isEmpty()) {
-                mutableComponent2.append("\n");
+                this.result.append("\n");
             }
 
-            String string2 = Strings.repeat(this.indentation, this.indentDepth + 1);
+            String string = Strings.repeat(this.indentation, this.indentDepth + 1);
 
-            for (int j = 0; j < tag.size(); j++) {
-                MutableComponent mutableComponent3 = Component.literal(string2);
-                mutableComponent3.append(this.buildSubTag(tag.get(j), true));
+            for (int j = 0; j < tag.size() && j < 128; j++) {
+                this.result.append(string);
+                this.appendSubTag(tag.get(j), true);
                 if (j != tag.size() - 1) {
-                    mutableComponent3.append(ELEMENT_SEPARATOR).append(this.indentation.isEmpty() ? " " : "\n");
+                    this.result.append(this.indentation.isEmpty() ? SPACED_ELEMENT_SEPARATOR : WRAPPED_ELEMENT_SEPARATOR);
                 }
+            }
 
-                mutableComponent2.append(mutableComponent3);
+            if (tag.size() > 128) {
+                this.result.append(string).append(FOLDED);
             }
 
             if (!this.indentation.isEmpty()) {
-                mutableComponent2.append("\n").append(Strings.repeat(this.indentation, this.indentDepth));
+                this.result.append("\n" + Strings.repeat(this.indentation, this.indentDepth));
             }
 
-            mutableComponent2.append("]");
-            this.result = mutableComponent2;
+            this.result.append("]");
         }
     }
 
     @Override
     public void visitCompound(CompoundTag tag) {
         if (tag.isEmpty()) {
-            this.result = Component.literal("{}");
+            this.result.append("{}");
         } else if (this.depth >= 64) {
-            this.result = Component.literal("{").append(TOO_DEEP).append("}");
+            this.result.append("{").append(FOLDED).append("}");
         } else {
-            MutableComponent mutableComponent = Component.literal("{");
+            this.result.append("{");
             Collection<String> collection = tag.getAllKeys();
             if (LOGGER.isDebugEnabled()) {
                 List<String> list = Lists.newArrayList(tag.getAllKeys());
@@ -216,7 +219,7 @@ public class TextComponentTagVisitor implements TagVisitor {
             }
 
             if (!this.indentation.isEmpty()) {
-                mutableComponent.append("\n");
+                this.result.append("\n");
             }
 
             String string = Strings.repeat(this.indentation, this.indentDepth + 1);
@@ -224,29 +227,37 @@ public class TextComponentTagVisitor implements TagVisitor {
 
             while (iterator.hasNext()) {
                 String string2 = iterator.next();
-                MutableComponent mutableComponent2 = Component.literal(string)
-                    .append(handleEscapePretty(string2))
-                    .append(NAME_VALUE_SEPARATOR)
-                    .append(" ")
-                    .append(this.buildSubTag(tag.get(string2), true));
+                this.result.append(string).append(handleEscapePretty(string2)).append(": ");
+                this.appendSubTag(tag.get(string2), true);
                 if (iterator.hasNext()) {
-                    mutableComponent2.append(ELEMENT_SEPARATOR).append(this.indentation.isEmpty() ? " " : "\n");
+                    this.result.append(this.indentation.isEmpty() ? SPACED_ELEMENT_SEPARATOR : WRAPPED_ELEMENT_SEPARATOR);
                 }
-
-                mutableComponent.append(mutableComponent2);
             }
 
             if (!this.indentation.isEmpty()) {
-                mutableComponent.append("\n").append(Strings.repeat(this.indentation, this.indentDepth));
+                this.result.append("\n" + Strings.repeat(this.indentation, this.indentDepth));
             }
 
-            mutableComponent.append("}");
-            this.result = mutableComponent;
+            this.result.append("}");
         }
     }
 
-    private Component buildSubTag(Tag tag, boolean indent) {
-        return new TextComponentTagVisitor(this.indentation, indent ? this.indentDepth + 1 : this.indentDepth, this.depth + 1).visit(tag);
+    private void appendSubTag(Tag tag, boolean indent) {
+        if (indent) {
+            this.indentDepth++;
+        }
+
+        this.depth++;
+
+        try {
+            tag.accept(this);
+        } finally {
+            if (indent) {
+                this.indentDepth--;
+            }
+
+            this.depth--;
+        }
     }
 
     protected static Component handleEscapePretty(String text) {
@@ -262,7 +273,6 @@ public class TextComponentTagVisitor implements TagVisitor {
 
     @Override
     public void visitEnd(EndTag tag) {
-        this.result = CommonComponents.EMPTY;
     }
 }
 

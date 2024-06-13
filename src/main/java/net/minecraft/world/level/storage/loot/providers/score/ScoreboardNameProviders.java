@@ -27,7 +27,7 @@ public class ScoreboardNameProviders {
     public static final LootScoreProviderType CONTEXT = register("context", ContextScoreboardNameProvider.CODEC);
 
     private static LootScoreProviderType register(String name, MapCodec<? extends ScoreboardNameProvider> codec) {
-        return Registry.register(BuiltInRegistries.LOOT_SCORE_PROVIDER_TYPE, new ResourceLocation(name), new LootScoreProviderType(codec));
+        return Registry.register(BuiltInRegistries.LOOT_SCORE_PROVIDER_TYPE, ResourceLocation.withDefaultNamespace(name), new LootScoreProviderType(codec));
     }
 }
 

@@ -130,5 +130,13 @@ public interface BlockPredicate extends BiPredicate<WorldGenLevel, BlockPos> {
     static BlockPredicate alwaysTrue() {
         return TrueBlockPredicate.INSTANCE;
     }
+
+    static BlockPredicate unobstructed(Vec3i offset) {
+        return new UnobstructedPredicate(offset);
+    }
+
+    static BlockPredicate unobstructed() {
+        return unobstructed(Vec3i.ZERO);
+    }
 }
 

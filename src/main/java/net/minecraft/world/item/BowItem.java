@@ -3,6 +3,7 @@ package net.minecraft.world.item;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -29,12 +30,12 @@ public class BowItem extends ProjectileWeaponItem {
         if (entityLiving instanceof Player player) {
             ItemStack itemStack = player.getProjectile(stack);
             if (!itemStack.isEmpty()) {
-                int i = this.getUseDuration(stack) - timeLeft;
+                int i = this.getUseDuration(stack, entityLiving) - timeLeft;
                 float f = getPowerForTime(i);
                 if (!(f < 0.1)) {
                     List<ItemStack> list = draw(stack, itemStack, player);
-                    if (!level.isClientSide() && !list.isEmpty()) {
-                        this.shoot(level, player, player.getUsedItemHand(), stack, list, f * 3.0F, 1.0F, f == 1.0F, null);
+                    if (level instanceof ServerLevel serverLevel && !list.isEmpty()) {
+                        this.shoot(serverLevel, player, player.getUsedItemHand(), stack, list, f * 3.0F, 1.0F, f == 1.0F, null);
                     }
 
                     level.playSound(
@@ -73,11 +74,8 @@ public class BowItem extends ProjectileWeaponItem {
         return f;
     }
 
-    /**
-     * How long it takes to use or consume an item
-     */
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 

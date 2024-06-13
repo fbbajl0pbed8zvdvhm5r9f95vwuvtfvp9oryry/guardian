@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
@@ -29,9 +28,8 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
     public InteractionResult useOn(UseOnContext context) {
         InteractionResult interactionResult = super.useOn(context);
         Player player = context.getPlayer();
-        if (interactionResult.consumesAction() && player != null && !player.isCreative()) {
-            InteractionHand interactionHand = context.getHand();
-            player.setItemInHand(interactionHand, Items.BUCKET.getDefaultInstance());
+        if (interactionResult.consumesAction() && player != null) {
+            player.setItemInHand(context.getHand(), BucketItem.getEmptySuccessItem(context.getItemInHand(), player));
         }
 
         return interactionResult;

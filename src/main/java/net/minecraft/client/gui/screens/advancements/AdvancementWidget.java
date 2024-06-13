@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget {
-    private static final ResourceLocation TITLE_BOX_SPRITE = new ResourceLocation("advancements/title_box");
+    private static final ResourceLocation TITLE_BOX_SPRITE = ResourceLocation.withDefaultNamespace("advancements/title_box");
     private static final int HEIGHT = 26;
     private static final int BOX_X = 0;
     private static final int BOX_WIDTH = 200;
@@ -60,20 +60,29 @@ public class AdvancementWidget {
         this.title = Language.getInstance().getVisualOrder(minecraft.font.substrByWidth(display.getTitle(), 163));
         this.x = Mth.floor(display.getX() * 28.0F);
         this.y = Mth.floor(display.getY() * 27.0F);
-        int i = advancementNode.advancement().requirements().size();
-        int j = String.valueOf(i).length();
-        int k = i > 1 ? minecraft.font.width("  ") + minecraft.font.width("0") * j * 2 + minecraft.font.width("/") : 0;
-        int l = 29 + minecraft.font.width(this.title) + k;
+        int i = this.getMaxProgressWidth();
+        int j = 29 + minecraft.font.width(this.title) + i;
         this.description = Language.getInstance()
             .getVisualOrder(
-                this.findOptimalLines(ComponentUtils.mergeStyles(display.getDescription().copy(), Style.EMPTY.withColor(display.getType().getChatColor())), l)
+                this.findOptimalLines(ComponentUtils.mergeStyles(display.getDescription().copy(), Style.EMPTY.withColor(display.getType().getChatColor())), j)
             );
 
         for (FormattedCharSequence formattedCharSequence : this.description) {
-            l = Math.max(l, minecraft.font.width(formattedCharSequence));
+            j = Math.max(j, minecraft.font.width(formattedCharSequence));
         }
 
-        this.width = l + 3 + 5;
+        this.width = j + 3 + 5;
+    }
+
+    private int getMaxProgressWidth() {
+        int i = this.advancementNode.advancement().requirements().size();
+        if (i <= 1) {
+            return 0;
+        }
+
+        int j = 8;
+        Component component = Component.translatable("advancements.progress", i, i);
+        return this.minecraft.font.width(component) + 8;
     }
 
     private static float getMaxWidth(StringSplitter manager, List<FormattedText> text) {

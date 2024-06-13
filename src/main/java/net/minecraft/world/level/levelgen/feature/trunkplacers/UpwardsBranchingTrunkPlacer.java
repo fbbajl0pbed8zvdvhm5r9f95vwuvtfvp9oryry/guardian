@@ -24,18 +24,10 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance)
             .and(
                 instance.group(
-                    IntProvider.POSITIVE_CODEC
-                        .fieldOf("extra_branch_steps")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.extraBranchSteps),
-                    Codec.floatRange(0.0F, 1.0F)
-                        .fieldOf("place_branch_per_log_probability")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.placeBranchPerLogProbability),
-                    IntProvider.NON_NEGATIVE_CODEC
-                        .fieldOf("extra_branch_length")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.extraBranchLength),
-                    RegistryCodecs.homogeneousList(Registries.BLOCK)
-                        .fieldOf("can_grow_through")
-                        .forGetter(upwardsBranchingTrunkPlacer -> upwardsBranchingTrunkPlacer.canGrowThrough)
+                    IntProvider.POSITIVE_CODEC.fieldOf("extra_branch_steps").forGetter(trunkPlacer -> trunkPlacer.extraBranchSteps),
+                    Codec.floatRange(0.0F, 1.0F).fieldOf("place_branch_per_log_probability").forGetter(trunkPlacer -> trunkPlacer.placeBranchPerLogProbability),
+                    IntProvider.NON_NEGATIVE_CODEC.fieldOf("extra_branch_length").forGetter(trunkPlacer -> trunkPlacer.extraBranchLength),
+                    RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_grow_through").forGetter(trunkPlacer -> trunkPlacer.canGrowThrough)
                 )
             )
             .apply(instance, UpwardsBranchingTrunkPlacer::new)

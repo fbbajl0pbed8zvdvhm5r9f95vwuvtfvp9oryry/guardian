@@ -10,6 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,30 +30,43 @@ public class WorldBorder {
     public static final WorldBorder.Settings DEFAULT_SETTINGS = new WorldBorder.Settings(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
 
     public boolean isWithinBounds(BlockPos pos) {
-        return pos.getX() + 1 > this.getMinX() && pos.getX() < this.getMaxX() && pos.getZ() + 1 > this.getMinZ() && pos.getZ() < this.getMaxZ();
+        return this.isWithinBounds(pos.getX(), pos.getZ());
+    }
+
+    public boolean isWithinBounds(Vec3 pos) {
+        return this.isWithinBounds(pos.x, pos.z);
     }
 
     public boolean isWithinBounds(ChunkPos chunkPos) {
-        return chunkPos.getMaxBlockX() > this.getMinX()
-            && chunkPos.getMinBlockX() < this.getMaxX()
-            && chunkPos.getMaxBlockZ() > this.getMinZ()
-            && chunkPos.getMinBlockZ() < this.getMaxZ();
-    }
-
-    public boolean isWithinBounds(double x, double z) {
-        return x > this.getMinX() && x < this.getMaxX() && z > this.getMinZ() && z < this.getMaxZ();
-    }
-
-    public boolean isWithinBounds(double x, double z, double offset) {
-        return x > this.getMinX() - offset && x < this.getMaxX() + offset && z > this.getMinZ() - offset && z < this.getMaxZ() + offset;
+        return this.isWithinBounds(chunkPos.getMinBlockX(), chunkPos.getMinBlockZ()) && this.isWithinBounds(chunkPos.getMaxBlockX(), chunkPos.getMaxBlockZ());
     }
 
     public boolean isWithinBounds(AABB box) {
-        return box.maxX > this.getMinX() && box.minX < this.getMaxX() && box.maxZ > this.getMinZ() && box.minZ < this.getMaxZ();
+        return this.isWithinBounds(box.minX, box.minZ, box.maxX - 1.0E-5F, box.maxZ - 1.0E-5F);
+    }
+
+    private boolean isWithinBounds(double x1, double z1, double x2, double z2) {
+        return this.isWithinBounds(x1, z1) && this.isWithinBounds(x2, z2);
+    }
+
+    public boolean isWithinBounds(double x, double z) {
+        return this.isWithinBounds(x, z, 0.0);
+    }
+
+    public boolean isWithinBounds(double x, double z, double offset) {
+        return x >= this.getMinX() - offset && x < this.getMaxX() + offset && z >= this.getMinZ() - offset && z < this.getMaxZ() + offset;
+    }
+
+    public BlockPos clampToBounds(BlockPos pos) {
+        return this.clampToBounds(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    public BlockPos clampToBounds(Vec3 pos) {
+        return this.clampToBounds(pos.x(), pos.y(), pos.z());
     }
 
     public BlockPos clampToBounds(double x, double y, double z) {
-        return BlockPos.containing(Mth.clamp(x, this.getMinX(), this.getMaxX()), y, Mth.clamp(z, this.getMinZ(), this.getMaxZ()));
+        return BlockPos.containing(Mth.clamp(x, this.getMinX(), this.getMaxX() - 1.0), y, Mth.clamp(z, this.getMinZ(), this.getMaxZ() - 1.0));
     }
 
     public double getDistanceToBorder(Entity entity) {

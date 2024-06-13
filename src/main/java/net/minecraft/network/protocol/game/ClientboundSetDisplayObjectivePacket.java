@@ -16,8 +16,8 @@ public class ClientboundSetDisplayObjectivePacket implements Packet<ClientGamePa
     private final DisplaySlot slot;
     private final String objectiveName;
 
-    public ClientboundSetDisplayObjectivePacket(DisplaySlot displaySlot, @Nullable Objective objective) {
-        this.slot = displaySlot;
+    public ClientboundSetDisplayObjectivePacket(DisplaySlot slot, @Nullable Objective objective) {
+        this.slot = slot;
         if (objective == null) {
             this.objectiveName = "";
         } else {

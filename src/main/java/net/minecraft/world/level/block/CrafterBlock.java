@@ -16,9 +16,9 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeCache;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -58,9 +58,6 @@ public class CrafterBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
-     */
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
@@ -68,8 +65,6 @@ public class CrafterBlock extends BaseEntityBlock {
 
     /**
      * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
@@ -161,12 +156,13 @@ public class CrafterBlock extends BaseEntityBlock {
 
     protected void dispenseFrom(BlockState state, ServerLevel level, BlockPos pos) {
         if (level.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity) {
-            Optional<RecipeHolder<CraftingRecipe>> optional = getPotentialResults(level, crafterBlockEntity);
+            CraftingInput craftingInput = crafterBlockEntity.asCraftInput();
+            Optional<RecipeHolder<CraftingRecipe>> optional = getPotentialResults(level, craftingInput);
             if (optional.isEmpty()) {
                 level.levelEvent(1050, pos, 0);
             } else {
                 RecipeHolder<CraftingRecipe> recipeHolder = optional.get();
-                ItemStack itemStack = recipeHolder.value().assemble(crafterBlockEntity, level.registryAccess());
+                ItemStack itemStack = recipeHolder.value().assemble(craftingInput, level.registryAccess());
                 if (itemStack.isEmpty()) {
                     level.levelEvent(1050, pos, 0);
                 } else {
@@ -175,7 +171,7 @@ public class CrafterBlock extends BaseEntityBlock {
                     itemStack.onCraftedBySystem(level);
                     this.dispenseItem(level, pos, crafterBlockEntity, itemStack, state, recipeHolder);
 
-                    for (ItemStack itemStack2 : recipeHolder.value().getRemainingItems(crafterBlockEntity)) {
+                    for (ItemStack itemStack2 : recipeHolder.value().getRemainingItems(craftingInput)) {
                         if (!itemStack2.isEmpty()) {
                             this.dispenseItem(level, pos, crafterBlockEntity, itemStack2, state, recipeHolder);
                         }
@@ -192,8 +188,8 @@ public class CrafterBlock extends BaseEntityBlock {
         }
     }
 
-    public static Optional<RecipeHolder<CraftingRecipe>> getPotentialResults(Level level, CraftingContainer container) {
-        return RECIPE_CACHE.get(level, container);
+    public static Optional<RecipeHolder<CraftingRecipe>> getPotentialResults(Level level, CraftingInput input) {
+        return RECIPE_CACHE.get(level, input);
     }
 
     private void dispenseItem(
@@ -238,7 +234,6 @@ public class CrafterBlock extends BaseEntityBlock {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
@@ -247,7 +242,6 @@ public class CrafterBlock extends BaseEntityBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
@@ -256,7 +250,6 @@ public class CrafterBlock extends BaseEntityBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {

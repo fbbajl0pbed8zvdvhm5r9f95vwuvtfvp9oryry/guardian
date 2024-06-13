@@ -81,10 +81,11 @@ public class ChunkSerializer {
     public static final String BLOCK_LIGHT_TAG = "BlockLight";
     public static final String SKY_LIGHT_TAG = "SkyLight";
 
-    public static ProtoChunk read(ServerLevel level, PoiManager poiManager, ChunkPos pos, CompoundTag tag) {
+    public static ProtoChunk read(ServerLevel level, PoiManager poiManager, RegionStorageInfo regionStorageInfo, ChunkPos pos, CompoundTag tag) {
         ChunkPos chunkPos = new ChunkPos(tag.getInt("xPos"), tag.getInt("zPos"));
         if (!Objects.equals(pos, chunkPos)) {
             LOGGER.error("Chunk file at {} is in the wrong location; relocating. (Expected {}, got {})", pos, pos, chunkPos);
+            level.getServer().reportMisplacedChunk(chunkPos, pos, regionStorageInfo);
         }
 
         UpgradeData upgradeData = tag.contains("UpgradeData", 10) ? new UpgradeData(tag.getCompound("UpgradeData"), level) : UpgradeData.EMPTY;
@@ -191,7 +192,7 @@ public class ChunkSerializer {
             }
 
             ChunkStatus chunkStatus = ChunkStatus.byName(tag.getString("Status"));
-            protoChunk.setStatus(chunkStatus);
+            protoChunk.setPersistedStatus(chunkStatus);
             if (chunkStatus.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
                 protoChunk.setLightEngine(levelLightEngine);
             }
@@ -201,7 +202,7 @@ public class ChunkSerializer {
         CompoundTag compoundTag2 = tag.getCompound("Heightmaps");
         EnumSet<Heightmap.Types> enumSet = EnumSet.noneOf(Heightmap.Types.class);
 
-        for (Heightmap.Types types : chunkAccess.getStatus().heightmapsAfter()) {
+        for (Heightmap.Types types : chunkAccess.getPersistedStatus().heightmapsAfter()) {
             String string = types.getSerializationKey();
             if (compoundTag2.contains(string, 12)) {
                 chunkAccess.setHeightmap(types, compoundTag2.getLongArray(string));
@@ -257,7 +258,7 @@ public class ChunkSerializer {
     }
 
     private static void logErrors(ChunkPos chunkPos, int chunkSectionY, String errorMessage) {
-        LOGGER.error("Recoverable errors when loading section [" + chunkPos.x + ", " + chunkSectionY + ", " + chunkPos.z + "]: " + errorMessage);
+        LOGGER.error("Recoverable errors when loading section [{}, {}, {}]: {}", chunkPos.x, chunkSectionY, chunkPos.z, errorMessage);
     }
 
     private static Codec<PalettedContainerRO<Holder<Biome>>> makeBiomeCodec(Registry<Biome> biomeRegistry) {
@@ -277,7 +278,7 @@ public class ChunkSerializer {
         compoundTag.putInt("zPos", chunkPos.z);
         compoundTag.putLong("LastUpdate", level.getGameTime());
         compoundTag.putLong("InhabitedTime", chunk.getInhabitedTime());
-        compoundTag.putString("Status", BuiltInRegistries.CHUNK_STATUS.getKey(chunk.getStatus()).toString());
+        compoundTag.putString("Status", BuiltInRegistries.CHUNK_STATUS.getKey(chunk.getPersistedStatus()).toString());
         BlendingData blendingData = chunk.getBlendingData();
         if (blendingData != null) {
             BlendingData.CODEC
@@ -349,7 +350,7 @@ public class ChunkSerializer {
         }
 
         compoundTag.put("block_entities", listTag2);
-        if (chunk.getStatus().getChunkType() == ChunkType.PROTOCHUNK) {
+        if (chunk.getPersistedStatus().getChunkType() == ChunkType.PROTOCHUNK) {
             ProtoChunk protoChunk = (ProtoChunk)chunk;
             ListTag listTag3 = new ListTag();
             listTag3.addAll(protoChunk.getEntities());
@@ -371,7 +372,7 @@ public class ChunkSerializer {
         CompoundTag compoundTag5 = new CompoundTag();
 
         for (Entry<Heightmap.Types, Heightmap> entry : chunk.getHeightmaps()) {
-            if (chunk.getStatus().heightmapsAfter().contains(entry.getKey())) {
+            if (chunk.getPersistedStatus().heightmapsAfter().contains(entry.getKey())) {
                 compoundTag5.put(entry.getKey().getSerializationKey(), new LongArrayTag(entry.getValue().getRawData()));
             }
         }

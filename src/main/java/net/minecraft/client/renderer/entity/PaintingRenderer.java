@@ -29,16 +29,14 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         PaintingVariant paintingVariant = entity.getVariant().value();
-        float f = 0.0625F;
-        poseStack.scale(0.0625F, 0.0625F, 0.0625F);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(this.getTextureLocation(entity)));
         PaintingTextureManager paintingTextureManager = Minecraft.getInstance().getPaintingTextures();
         this.renderPainting(
             poseStack,
             vertexConsumer,
             entity,
-            paintingVariant.getWidth(),
-            paintingVariant.getHeight(),
+            paintingVariant.width(),
+            paintingVariant.height(),
             paintingTextureManager.get(paintingVariant),
             paintingTextureManager.getBackSprite()
         );
@@ -65,7 +63,7 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
         PoseStack.Pose pose = poseStack.last();
         float f = -width / 2.0F;
         float g = -height / 2.0F;
-        float h = 0.5F;
+        float h = 0.03125F;
         float i = backSprite.getU0();
         float j = backSprite.getU1();
         float k = backSprite.getV0();
@@ -78,66 +76,64 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
         float r = backSprite.getU(0.0625F);
         float s = backSprite.getV0();
         float t = backSprite.getV1();
-        int u = width / 16;
-        int v = height / 16;
-        double d = 1.0 / u;
-        double e = 1.0 / v;
+        double d = 1.0 / width;
+        double e = 1.0 / height;
 
-        for (int w = 0; w < u; w++) {
-            for (int x = 0; x < v; x++) {
-                float y = f + (w + 1) * 16;
-                float z = f + w * 16;
-                float ab = g + (x + 1) * 16;
-                float bb = g + x * 16;
-                int cb = painting.getBlockX();
-                int db = Mth.floor(painting.getY() + (ab + bb) / 2.0F / 16.0F);
-                int eb = painting.getBlockZ();
+        for (int u = 0; u < width; u++) {
+            for (int v = 0; v < height; v++) {
+                float w = f + (u + 1);
+                float x = f + u;
+                float y = g + (v + 1);
+                float z = g + v;
+                int ab = painting.getBlockX();
+                int bb = Mth.floor(painting.getY() + (y + z) / 2.0F);
+                int cb = painting.getBlockZ();
                 Direction direction = painting.getDirection();
                 if (direction == Direction.NORTH) {
-                    cb = Mth.floor(painting.getX() + (y + z) / 2.0F / 16.0F);
+                    ab = Mth.floor(painting.getX() + (w + x) / 2.0F);
                 }
 
                 if (direction == Direction.WEST) {
-                    eb = Mth.floor(painting.getZ() - (y + z) / 2.0F / 16.0F);
+                    cb = Mth.floor(painting.getZ() - (w + x) / 2.0F);
                 }
 
                 if (direction == Direction.SOUTH) {
-                    cb = Mth.floor(painting.getX() - (y + z) / 2.0F / 16.0F);
+                    ab = Mth.floor(painting.getX() - (w + x) / 2.0F);
                 }
 
                 if (direction == Direction.EAST) {
-                    eb = Mth.floor(painting.getZ() + (y + z) / 2.0F / 16.0F);
+                    cb = Mth.floor(painting.getZ() + (w + x) / 2.0F);
                 }
 
-                int fb = LevelRenderer.getLightColor(painting.level(), new BlockPos(cb, db, eb));
-                float gb = paintingSprite.getU((float)(d * (u - w)));
-                float hb = paintingSprite.getU((float)(d * (u - (w + 1))));
-                float ib = paintingSprite.getV((float)(e * (v - x)));
-                float jb = paintingSprite.getV((float)(e * (v - (x + 1))));
-                this.vertex(pose, consumer, y, bb, hb, ib, -0.5F, 0, 0, -1, fb);
-                this.vertex(pose, consumer, z, bb, gb, ib, -0.5F, 0, 0, -1, fb);
-                this.vertex(pose, consumer, z, ab, gb, jb, -0.5F, 0, 0, -1, fb);
-                this.vertex(pose, consumer, y, ab, hb, jb, -0.5F, 0, 0, -1, fb);
-                this.vertex(pose, consumer, y, ab, j, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(pose, consumer, z, ab, i, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(pose, consumer, z, bb, i, l, 0.5F, 0, 0, 1, fb);
-                this.vertex(pose, consumer, y, bb, j, l, 0.5F, 0, 0, 1, fb);
-                this.vertex(pose, consumer, y, ab, m, o, -0.5F, 0, 1, 0, fb);
-                this.vertex(pose, consumer, z, ab, n, o, -0.5F, 0, 1, 0, fb);
-                this.vertex(pose, consumer, z, ab, n, p, 0.5F, 0, 1, 0, fb);
-                this.vertex(pose, consumer, y, ab, m, p, 0.5F, 0, 1, 0, fb);
-                this.vertex(pose, consumer, y, bb, m, o, 0.5F, 0, -1, 0, fb);
-                this.vertex(pose, consumer, z, bb, n, o, 0.5F, 0, -1, 0, fb);
-                this.vertex(pose, consumer, z, bb, n, p, -0.5F, 0, -1, 0, fb);
-                this.vertex(pose, consumer, y, bb, m, p, -0.5F, 0, -1, 0, fb);
-                this.vertex(pose, consumer, y, ab, r, s, 0.5F, -1, 0, 0, fb);
-                this.vertex(pose, consumer, y, bb, r, t, 0.5F, -1, 0, 0, fb);
-                this.vertex(pose, consumer, y, bb, q, t, -0.5F, -1, 0, 0, fb);
-                this.vertex(pose, consumer, y, ab, q, s, -0.5F, -1, 0, 0, fb);
-                this.vertex(pose, consumer, z, ab, r, s, -0.5F, 1, 0, 0, fb);
-                this.vertex(pose, consumer, z, bb, r, t, -0.5F, 1, 0, 0, fb);
-                this.vertex(pose, consumer, z, bb, q, t, 0.5F, 1, 0, 0, fb);
-                this.vertex(pose, consumer, z, ab, q, s, 0.5F, 1, 0, 0, fb);
+                int db = LevelRenderer.getLightColor(painting.level(), new BlockPos(ab, bb, cb));
+                float eb = paintingSprite.getU((float)(d * (width - u)));
+                float fb = paintingSprite.getU((float)(d * (width - (u + 1))));
+                float gb = paintingSprite.getV((float)(e * (height - v)));
+                float hb = paintingSprite.getV((float)(e * (height - (v + 1))));
+                this.vertex(pose, consumer, w, z, fb, gb, -0.03125F, 0, 0, -1, db);
+                this.vertex(pose, consumer, x, z, eb, gb, -0.03125F, 0, 0, -1, db);
+                this.vertex(pose, consumer, x, y, eb, hb, -0.03125F, 0, 0, -1, db);
+                this.vertex(pose, consumer, w, y, fb, hb, -0.03125F, 0, 0, -1, db);
+                this.vertex(pose, consumer, w, y, j, k, 0.03125F, 0, 0, 1, db);
+                this.vertex(pose, consumer, x, y, i, k, 0.03125F, 0, 0, 1, db);
+                this.vertex(pose, consumer, x, z, i, l, 0.03125F, 0, 0, 1, db);
+                this.vertex(pose, consumer, w, z, j, l, 0.03125F, 0, 0, 1, db);
+                this.vertex(pose, consumer, w, y, m, o, -0.03125F, 0, 1, 0, db);
+                this.vertex(pose, consumer, x, y, n, o, -0.03125F, 0, 1, 0, db);
+                this.vertex(pose, consumer, x, y, n, p, 0.03125F, 0, 1, 0, db);
+                this.vertex(pose, consumer, w, y, m, p, 0.03125F, 0, 1, 0, db);
+                this.vertex(pose, consumer, w, z, m, o, 0.03125F, 0, -1, 0, db);
+                this.vertex(pose, consumer, x, z, n, o, 0.03125F, 0, -1, 0, db);
+                this.vertex(pose, consumer, x, z, n, p, -0.03125F, 0, -1, 0, db);
+                this.vertex(pose, consumer, w, z, m, p, -0.03125F, 0, -1, 0, db);
+                this.vertex(pose, consumer, w, y, r, s, 0.03125F, -1, 0, 0, db);
+                this.vertex(pose, consumer, w, z, r, t, 0.03125F, -1, 0, 0, db);
+                this.vertex(pose, consumer, w, z, q, t, -0.03125F, -1, 0, 0, db);
+                this.vertex(pose, consumer, w, y, q, s, -0.03125F, -1, 0, 0, db);
+                this.vertex(pose, consumer, x, y, r, s, -0.03125F, 1, 0, 0, db);
+                this.vertex(pose, consumer, x, z, r, t, -0.03125F, 1, 0, 0, db);
+                this.vertex(pose, consumer, x, z, q, t, 0.03125F, 1, 0, 0, db);
+                this.vertex(pose, consumer, x, y, q, s, 0.03125F, 1, 0, 0, db);
             }
         }
     }
@@ -145,13 +141,12 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
     private void vertex(
         PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float u, float v, float z, int normalX, int normalY, int normalZ, int packedLight
     ) {
-        consumer.vertex(pose, x, y, z)
-            .color(255, 255, 255, 255)
-            .uv(u, v)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(pose, normalX, normalY, normalZ)
-            .endVertex();
+        consumer.addVertex(pose, x, y, z)
+            .setColor(-1)
+            .setUv(u, v)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(pose, normalX, normalY, normalZ);
     }
 }
 

@@ -41,6 +41,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
@@ -398,7 +399,7 @@ public class ServerGamePacketListenerImpl
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.serverLevel());
         if (containsInvalidValues(packet.getX(), packet.getY(), packet.getZ(), packet.getYRot(), packet.getXRot())) {
             this.disconnect(Component.translatable("multiplayer.disconnect.invalid_vehicle_movement"));
-        } else {
+        } else if (!this.updateAwaitingTeleport()) {
             Entity entity = this.player.getRootVehicle();
             if (entity != this.player && entity.getControllingPassenger() == this.player && entity == this.lastVehicle) {
                 ServerLevel serverLevel = this.player.serverLevel();
@@ -455,7 +456,9 @@ public class ServerGamePacketListenerImpl
                 }
 
                 this.player.serverLevel().getChunkSource().move(this.player);
-                this.player.checkMovementStatistics(this.player.getX() - d, this.player.getY() - e, this.player.getZ() - f);
+                Vec3 vec3 = new Vec3(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
+                this.player.setKnownMovement(vec3);
+                this.player.checkMovementStatistics(vec3.x, vec3.y, vec3.z);
                 this.clientVehicleIsFloating = q >= -0.03125 && !bl2 && !this.server.isFlightAllowed() && !entity.isNoGravity() && this.noBlocksAround(entity);
                 this.vehicleLastGoodX = entity.getX();
                 this.vehicleLastGoodY = entity.getY();
@@ -790,7 +793,7 @@ public class ServerGamePacketListenerImpl
     private void signBook(FilteredText title, List<FilteredText> pages, int index) {
         ItemStack itemStack = this.player.getInventory().getItem(index);
         if (itemStack.is(Items.WRITABLE_BOOK)) {
-            ItemStack itemStack2 = itemStack.transmuteCopy(Items.WRITTEN_BOOK, 1);
+            ItemStack itemStack2 = itemStack.transmuteCopy(Items.WRITTEN_BOOK);
             itemStack2.remove(DataComponents.WRITABLE_BOOK_CONTENT);
             List<Filterable<Component>> list = pages.stream().map(filteredText -> this.filterableFromOutgoing(filteredText).map(Component::literal)).toList();
             itemStack2.set(
@@ -852,19 +855,7 @@ public class ServerGamePacketListenerImpl
                     this.resetPosition();
                 }
 
-                if (this.awaitingPositionFromClient != null) {
-                    if (this.tickCount - this.awaitingTeleportTime > 20) {
-                        this.awaitingTeleportTime = this.tickCount;
-                        this.teleport(
-                            this.awaitingPositionFromClient.x,
-                            this.awaitingPositionFromClient.y,
-                            this.awaitingPositionFromClient.z,
-                            this.player.getYRot(),
-                            this.player.getXRot()
-                        );
-                    }
-                } else {
-                    this.awaitingTeleportTime = this.tickCount;
+                if (!this.updateAwaitingTeleport()) {
                     double d = clampHorizontal(packet.getX(this.player.getX()));
                     double e = clampVertical(packet.getY(this.player.getY()));
                     double f = clampHorizontal(packet.getZ(this.player.getZ()));
@@ -952,17 +943,21 @@ public class ServerGamePacketListenerImpl
                                     && !bl5
                                     && this.noBlocksAround(this.player);
                                 this.player.serverLevel().getChunkSource().move(this.player);
+                                Vec3 vec3 = new Vec3(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
+                                this.player.setOnGroundWithMovement(packet.isOnGround(), vec3);
                                 this.player.doCheckFallDamage(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, packet.isOnGround());
-                                this.player
-                                    .setOnGroundWithKnownMovement(
-                                        packet.isOnGround(), new Vec3(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k)
-                                    );
+                                this.player.setKnownMovement(vec3);
                                 if (bl2) {
                                     this.player.resetFallDistance();
                                 }
 
-                                if (packet.isOnGround() || this.player.isInLiquid() || this.player.onClimbable() || this.player.isSpectator() || bl || bl5) {
-                                    this.player.resetCurrentImpulseContext();
+                                if (packet.isOnGround()
+                                    || this.player.hasLandedInLiquid()
+                                    || this.player.onClimbable()
+                                    || this.player.isSpectator()
+                                    || bl
+                                    || bl5) {
+                                    this.player.tryResetCurrentImpulseContext();
                                 }
 
                                 this.player.checkMovementStatistics(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
@@ -977,6 +972,26 @@ public class ServerGamePacketListenerImpl
                     }
                 }
             }
+        }
+    }
+
+    private boolean updateAwaitingTeleport() {
+        if (this.awaitingPositionFromClient != null) {
+            if (this.tickCount - this.awaitingTeleportTime > 20) {
+                this.awaitingTeleportTime = this.tickCount;
+                this.teleport(
+                    this.awaitingPositionFromClient.x,
+                    this.awaitingPositionFromClient.y,
+                    this.awaitingPositionFromClient.z,
+                    this.player.getYRot(),
+                    this.player.getXRot()
+                );
+            }
+
+            return true;
+        } else {
+            this.awaitingTeleportTime = this.tickCount;
+            return false;
         }
     }
 
@@ -1013,7 +1028,6 @@ public class ServerGamePacketListenerImpl
         }
 
         this.awaitingTeleportTime = this.tickCount;
-        this.player.resetCurrentImpulseContext();
         this.player.absMoveTo(x, y, z, yaw, pitch);
         this.player.connection.send(new ClientboundPlayerPositionPacket(x - d, y - e, z - f, yaw - g, pitch - h, relativeSet, this.awaitingTeleport));
     }
@@ -1142,6 +1156,12 @@ public class ServerGamePacketListenerImpl
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
         this.player.resetLastActionTime();
         if (!itemStack.isEmpty() && itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
+            float f = Mth.wrapDegrees(packet.getYRot());
+            float g = Mth.wrapDegrees(packet.getXRot());
+            if (g != this.player.getXRot() || f != this.player.getYRot()) {
+                this.player.absRotateTo(f, g);
+            }
+
             InteractionResult interactionResult = this.player.gameMode.useItem(this.player, serverLevel, itemStack, interactionHand);
             if (interactionResult.shouldSwing()) {
                 this.player.swing(interactionHand, true);
@@ -1171,14 +1191,11 @@ public class ServerGamePacketListenerImpl
         }
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a ChatComponent describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
-        LOGGER.info("{} lost connection: {}", this.player.getName().getString(), reason.getString());
+    public void onDisconnect(DisconnectionDetails details) {
+        LOGGER.info("{} lost connection: {}", this.player.getName().getString(), details.reason().getString());
         this.removePlayerFromWorld();
-        super.onDisconnect(reason);
+        super.onDisconnect(details);
     }
 
     private void removePlayerFromWorld() {
@@ -1299,10 +1316,10 @@ public class ServerGamePacketListenerImpl
     }
 
     private <S> Map<String, PlayerChatMessage> collectSignedArguments(
-        ServerboundChatCommandSignedPacket serverboundChatCommandSignedPacket, SignableCommand<S> signableCommand, LastSeenMessages lastSeenMessages
+        ServerboundChatCommandSignedPacket packet, SignableCommand<S> command, LastSeenMessages lastSeenMessages
     ) throws SignedMessageChain.DecodeException {
-        List<ArgumentSignatures.Entry> list = serverboundChatCommandSignedPacket.argumentSignatures().entries();
-        List<SignableCommand.Argument<S>> list2 = signableCommand.arguments();
+        List<ArgumentSignatures.Entry> list = packet.argumentSignatures().entries();
+        List<SignableCommand.Argument<S>> list2 = command.arguments();
         if (list.isEmpty()) {
             return this.collectUnsignedArguments(list2);
         }
@@ -1310,31 +1327,29 @@ public class ServerGamePacketListenerImpl
         Map<String, PlayerChatMessage> map = new Object2ObjectOpenHashMap<>();
 
         for (ArgumentSignatures.Entry entry : list) {
-            SignableCommand.Argument<S> argument = signableCommand.getArgument(entry.name());
+            SignableCommand.Argument<S> argument = command.getArgument(entry.name());
             if (argument == null) {
                 this.signedMessageDecoder.setChainBroken();
-                throw createSignedArgumentMismatchException(serverboundChatCommandSignedPacket.command(), list, list2);
+                throw createSignedArgumentMismatchException(packet.command(), list, list2);
             }
 
-            SignedMessageBody signedMessageBody = new SignedMessageBody(
-                argument.value(), serverboundChatCommandSignedPacket.timeStamp(), serverboundChatCommandSignedPacket.salt(), lastSeenMessages
-            );
+            SignedMessageBody signedMessageBody = new SignedMessageBody(argument.value(), packet.timeStamp(), packet.salt(), lastSeenMessages);
             map.put(argument.name(), this.signedMessageDecoder.unpack(entry.signature(), signedMessageBody));
         }
 
         for (SignableCommand.Argument<S> argument2 : list2) {
             if (!map.containsKey(argument2.name())) {
-                throw createSignedArgumentMismatchException(serverboundChatCommandSignedPacket.command(), list, list2);
+                throw createSignedArgumentMismatchException(packet.command(), list, list2);
             }
         }
 
         return map;
     }
 
-    private <S> Map<String, PlayerChatMessage> collectUnsignedArguments(List<SignableCommand.Argument<S>> list) throws SignedMessageChain.DecodeException {
+    private <S> Map<String, PlayerChatMessage> collectUnsignedArguments(List<SignableCommand.Argument<S>> arguments) throws SignedMessageChain.DecodeException {
         Map<String, PlayerChatMessage> map = new HashMap<>();
 
-        for (SignableCommand.Argument<S> argument : list) {
+        for (SignableCommand.Argument<S> argument : arguments) {
             SignedMessageBody signedMessageBody = SignedMessageBody.unsigned(argument.value());
             map.put(argument.name(), this.signedMessageDecoder.unpack(null, signedMessageBody));
         }
@@ -1343,11 +1358,11 @@ public class ServerGamePacketListenerImpl
     }
 
     private static <S> SignedMessageChain.DecodeException createSignedArgumentMismatchException(
-        String string, List<ArgumentSignatures.Entry> list, List<SignableCommand.Argument<S>> list2
+        String command, List<ArgumentSignatures.Entry> signedArguments, List<SignableCommand.Argument<S>> unsignedArguments
     ) {
-        String string2 = list.stream().map(ArgumentSignatures.Entry::name).collect(Collectors.joining(", "));
-        String string3 = list2.stream().map(SignableCommand.Argument::name).collect(Collectors.joining(", "));
-        LOGGER.error("Signed command mismatch between server and client ('{}'): got [{}] from client, but expected [{}]", string, string2, string3);
+        String string = signedArguments.stream().map(ArgumentSignatures.Entry::name).collect(Collectors.joining(", "));
+        String string2 = unsignedArguments.stream().map(SignableCommand.Argument::name).collect(Collectors.joining(", "));
+        LOGGER.error("Signed command mismatch between server and client ('{}'): got [{}] from client, but expected [{}]", command, string, string2);
         return new SignedMessageChain.DecodeException(INVALID_COMMAND_SIGNATURE);
     }
 
@@ -1401,7 +1416,9 @@ public class ServerGamePacketListenerImpl
 
     private void detectRateSpam() {
         this.chatSpamTickCount += 20;
-        if (this.chatSpamTickCount > 200 && !this.server.getPlayerList().isOp(this.player.getGameProfile())) {
+        if (this.chatSpamTickCount > 200
+            && !this.server.getPlayerList().isOp(this.player.getGameProfile())
+            && !this.server.isSingleplayerOwner(this.player.getGameProfile())) {
             this.disconnect(Component.translatable("disconnect.spam"));
         }
     }
@@ -1612,14 +1629,14 @@ public class ServerGamePacketListenerImpl
             case PERFORM_RESPAWN:
                 if (this.player.wonGame) {
                     this.player.wonGame = false;
-                    this.player = this.server.getPlayerList().respawn(this.player, true);
+                    this.player = this.server.getPlayerList().respawn(this.player, true, Entity.RemovalReason.CHANGED_DIMENSION);
                     CriteriaTriggers.CHANGED_DIMENSION.trigger(this.player, Level.END, Level.OVERWORLD);
                 } else {
                     if (this.player.getHealth() > 0.0F) {
                         return;
                     }
 
-                    this.player = this.server.getPlayerList().respawn(this.player, false);
+                    this.player = this.server.getPlayerList().respawn(this.player, false, Entity.RemovalReason.KILLED);
                     if (this.server.isHardcore()) {
                         this.player.setGameMode(GameType.SPECTATOR);
                         this.player.level().getGameRules().getRule(GameRules.RULE_SPECTATORSGENERATECHUNKS).set(false, this.server);

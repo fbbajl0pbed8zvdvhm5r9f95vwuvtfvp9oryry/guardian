@@ -8,8 +8,7 @@ import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 
 public class BlockPredicateFilter extends PlacementFilter {
     public static final MapCodec<BlockPredicateFilter> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockPredicate.CODEC.fieldOf("predicate").forGetter(blockPredicateFilter -> blockPredicateFilter.predicate))
-            .apply(instance, BlockPredicateFilter::new)
+        instance -> instance.group(BlockPredicate.CODEC.fieldOf("predicate").forGetter(filter -> filter.predicate)).apply(instance, BlockPredicateFilter::new)
     );
     private final BlockPredicate predicate;
 

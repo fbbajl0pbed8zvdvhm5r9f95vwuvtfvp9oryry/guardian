@@ -18,7 +18,7 @@ public interface CustomPacketPayload {
     }
 
     static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> createType(String id) {
-        return new CustomPacketPayload.Type<>(new ResourceLocation(id));
+        return new CustomPacketPayload.Type<>(ResourceLocation.withDefaultNamespace(id));
     }
 
     static <B extends FriendlyByteBuf> StreamCodec<B, CustomPacketPayload> codec(

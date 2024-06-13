@@ -32,7 +32,7 @@ public class DirectoryValidator {
         return list;
     }
 
-    public List<ForbiddenSymlinkInfo> validateDirectory(Path directory, boolean bl) throws IOException {
+    public List<ForbiddenSymlinkInfo> validateDirectory(Path directory, boolean validateSymlinks) throws IOException {
         List<ForbiddenSymlinkInfo> list = new ArrayList<>();
 
         BasicFileAttributes basicFileAttributes;
@@ -47,7 +47,7 @@ public class DirectoryValidator {
         }
 
         if (basicFileAttributes.isSymbolicLink()) {
-            if (!bl) {
+            if (!validateSymlinks) {
                 this.validateSymlink(directory, list);
                 return list;
             }

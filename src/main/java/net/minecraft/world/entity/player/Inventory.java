@@ -123,9 +123,9 @@ public class Inventory implements Container, Nameable {
     public int findSlotMatchingUnusedItem(ItemStack stack) {
         for (int i = 0; i < this.items.size(); i++) {
             ItemStack itemStack = this.items.get(i);
-            if (!this.items.get(i).isEmpty()
-                && ItemStack.isSameItemSameComponents(stack, this.items.get(i))
-                && !this.items.get(i).isDamaged()
+            if (!itemStack.isEmpty()
+                && ItemStack.isSameItemSameComponents(stack, itemStack)
+                && !itemStack.isDamaged()
                 && !itemStack.isEnchanted()
                 && !itemStack.has(DataComponents.CUSTOM_NAME)) {
                 return i;

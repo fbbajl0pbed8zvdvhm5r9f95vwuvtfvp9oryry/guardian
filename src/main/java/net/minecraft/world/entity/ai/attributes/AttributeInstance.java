@@ -8,22 +8,27 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 
 public class AttributeInstance {
+    private static final String BASE_FIELD = "base";
+    private static final String MODIFIERS_FIELD = "modifiers";
+    public static final String ID_FIELD = "id";
     /**
      * The Attribute this is an instance of
      */
     private final Holder<Attribute> attribute;
-    private final Map<AttributeModifier.Operation, Map<UUID, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(AttributeModifier.Operation.class);
-    private final Map<UUID, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
-    private final Map<UUID, AttributeModifier> permanentModifiers = new Object2ObjectArrayMap<>();
+    private final Map<AttributeModifier.Operation, Map<ResourceLocation, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(
+        AttributeModifier.Operation.class
+    );
+    private final Map<ResourceLocation, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
+    private final Map<ResourceLocation, AttributeModifier> permanentModifiers = new Object2ObjectArrayMap<>();
     private double baseValue;
     private boolean dirty = true;
     private double cachedValue;
@@ -51,7 +56,7 @@ public class AttributeInstance {
     }
 
     @VisibleForTesting
-    Map<UUID, AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
+    Map<ResourceLocation, AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
         return this.modifiersByOperation.computeIfAbsent(operation, operationx -> new Object2ObjectOpenHashMap<>());
     }
 
@@ -59,16 +64,13 @@ public class AttributeInstance {
         return ImmutableSet.copyOf(this.modifierById.values());
     }
 
-    /**
-     * Returns attribute modifier, if any, by the given UUID
-     */
     @Nullable
-    public AttributeModifier getModifier(UUID uuid) {
-        return this.modifierById.get(uuid);
+    public AttributeModifier getModifier(ResourceLocation id) {
+        return this.modifierById.get(id);
     }
 
-    public boolean hasModifier(AttributeModifier modifier) {
-        return this.modifierById.get(modifier.id()) != null;
+    public boolean hasModifier(ResourceLocation id) {
+        return this.modifierById.get(id) != null;
     }
 
     private void addModifier(AttributeModifier modifier) {
@@ -93,6 +95,12 @@ public class AttributeInstance {
         this.addModifier(modifier);
     }
 
+    public void addOrReplacePermanentModifier(AttributeModifier modifier) {
+        this.removeModifier(modifier.id());
+        this.addModifier(modifier);
+        this.permanentModifiers.put(modifier.id(), modifier);
+    }
+
     public void addPermanentModifier(AttributeModifier modifier) {
         this.addModifier(modifier);
         this.permanentModifiers.put(modifier.id(), modifier);
@@ -107,23 +115,14 @@ public class AttributeInstance {
         this.removeModifier(modifier.id());
     }
 
-    public void removeModifier(UUID identifier) {
-        AttributeModifier attributeModifier = this.modifierById.remove(identifier);
-        if (attributeModifier != null) {
-            this.getModifiers(attributeModifier.operation()).remove(identifier);
-            this.permanentModifiers.remove(identifier);
-            this.setDirty();
-        }
-    }
-
-    public boolean removePermanentModifier(UUID identifier) {
-        AttributeModifier attributeModifier = this.permanentModifiers.remove(identifier);
+    public boolean removeModifier(ResourceLocation id) {
+        AttributeModifier attributeModifier = this.modifierById.remove(id);
         if (attributeModifier == null) {
             return false;
         }
 
-        this.getModifiers(attributeModifier.operation()).remove(attributeModifier.id());
-        this.modifierById.remove(identifier);
+        this.getModifiers(attributeModifier.operation()).remove(id);
+        this.permanentModifiers.remove(id);
         this.setDirty();
         return true;
     }
@@ -174,7 +173,8 @@ public class AttributeInstance {
         this.permanentModifiers.clear();
         this.permanentModifiers.putAll(instance.permanentModifiers);
         this.modifiersByOperation.clear();
-        instance.modifiersByOperation.forEach((operation, map) -> this.getModifiers(operation).putAll((Map<? extends UUID, ? extends AttributeModifier>)map));
+        instance.modifiersByOperation
+            .forEach((operation, map) -> this.getModifiers(operation).putAll((Map<? extends ResourceLocation, ? extends AttributeModifier>)map));
         this.setDirty();
     }
 
@@ -183,8 +183,8 @@ public class AttributeInstance {
         ResourceKey<Attribute> resourceKey = this.attribute
             .unwrapKey()
             .orElseThrow(() -> new IllegalStateException("Tried to serialize unregistered attribute"));
-        compoundTag.putString("Name", resourceKey.location().toString());
-        compoundTag.putDouble("Base", this.baseValue);
+        compoundTag.putString("id", resourceKey.location().toString());
+        compoundTag.putDouble("base", this.baseValue);
         if (!this.permanentModifiers.isEmpty()) {
             ListTag listTag = new ListTag();
 
@@ -192,16 +192,16 @@ public class AttributeInstance {
                 listTag.add(attributeModifier.save());
             }
 
-            compoundTag.put("Modifiers", listTag);
+            compoundTag.put("modifiers", listTag);
         }
 
         return compoundTag;
     }
 
     public void load(CompoundTag nbt) {
-        this.baseValue = nbt.getDouble("Base");
-        if (nbt.contains("Modifiers", 9)) {
-            ListTag listTag = nbt.getList("Modifiers", 10);
+        this.baseValue = nbt.getDouble("base");
+        if (nbt.contains("modifiers", 9)) {
+            ListTag listTag = nbt.getList("modifiers", 10);
 
             for (int i = 0; i < listTag.size(); i++) {
                 AttributeModifier attributeModifier = AttributeModifier.load(listTag.getCompound(i));

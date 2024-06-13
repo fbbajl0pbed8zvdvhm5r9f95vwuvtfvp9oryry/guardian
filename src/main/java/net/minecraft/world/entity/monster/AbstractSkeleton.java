@@ -34,6 +34,7 @@ import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -100,9 +101,10 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
             if (!itemStack.isEmpty()) {
                 if (itemStack.isDamageableItem()) {
+                    Item item = itemStack.getItem();
                     itemStack.setDamageValue(itemStack.getDamageValue() + this.random.nextInt(2));
                     if (itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
-                        this.broadcastBreakEvent(EquipmentSlot.HEAD);
+                        this.onEquippedItemBroken(item, EquipmentSlot.HEAD);
                         this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
                     }
                 }
@@ -111,7 +113,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
             }
 
             if (bl) {
-                this.igniteForSeconds(8);
+                this.igniteForSeconds(8.0F);
             }
         }
 
@@ -143,7 +145,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         spawnGroupData = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
-        this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, randomSource, difficulty);
         this.reassessWeaponGoal();
         this.setCanPickUpLoot(randomSource.nextFloat() < 0.55F * difficulty.getSpecialMultiplier());
         if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
@@ -194,8 +196,9 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
      */
     @Override
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
-        ItemStack itemStack = this.getProjectile(this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW)));
-        AbstractArrow abstractArrow = this.getArrow(itemStack, distanceFactor);
+        ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
+        ItemStack itemStack2 = this.getProjectile(itemStack);
+        AbstractArrow abstractArrow = this.getArrow(itemStack2, distanceFactor, itemStack);
         double d = target.getX() - this.getX();
         double e = target.getY(0.3333333333333333) - abstractArrow.getY();
         double f = target.getZ() - this.getZ();
@@ -205,11 +208,8 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         this.level().addFreshEntity(abstractArrow);
     }
 
-    /**
-     * Fires an arrow
-     */
-    protected AbstractArrow getArrow(ItemStack arrowStack, float velocity) {
-        return ProjectileUtil.getMobArrow(this, arrowStack, velocity);
+    protected AbstractArrow getArrow(ItemStack arrow, float velocity, @Nullable ItemStack weapon) {
+        return ProjectileUtil.getMobArrow(this, arrow, velocity, weapon);
     }
 
     @Override

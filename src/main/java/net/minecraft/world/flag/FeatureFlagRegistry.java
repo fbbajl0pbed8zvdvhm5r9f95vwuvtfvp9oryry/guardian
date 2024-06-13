@@ -85,7 +85,7 @@ public class FeatureFlagRegistry {
         }
 
         public FeatureFlag createVanilla(String id) {
-            return this.create(new ResourceLocation("minecraft", id));
+            return this.create(ResourceLocation.withDefaultNamespace(id));
         }
 
         public FeatureFlag create(ResourceLocation location) {

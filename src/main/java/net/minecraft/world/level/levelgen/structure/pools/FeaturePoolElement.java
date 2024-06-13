@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
@@ -84,6 +85,7 @@ public class FeaturePoolElement extends StructurePoolElement {
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
+        LiquidSettings liquidSettings,
         boolean keepJigsaws
     ) {
         return this.feature.value().place(level, generator, random, offset);

@@ -33,7 +33,6 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     }
 
     public DynamicTexture(int width, int height, boolean useCalloc) {
-        RenderSystem.assertOnGameThreadOrInit();
         this.pixels = new NativeImage(width, height, useCalloc);
         TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
     }

@@ -12,7 +12,7 @@ public final class FluidTags {
     }
 
     private static TagKey<Fluid> create(String name) {
-        return TagKey.create(Registries.FLUID, new ResourceLocation(name));
+        return TagKey.create(Registries.FLUID, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

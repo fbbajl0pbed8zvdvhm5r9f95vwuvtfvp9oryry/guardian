@@ -1,23 +1,29 @@
 package net.minecraft.client.multiplayer;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportType;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -30,6 +36,7 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.ServerboundPacketListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -37,11 +44,13 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ClientboundCustomReportDetailsPacket;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
+import net.minecraft.network.protocol.common.ClientboundServerLinksPacket;
 import net.minecraft.network.protocol.common.ClientboundStoreCookiePacket;
 import net.minecraft.network.protocol.common.ClientboundTransferPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
@@ -54,6 +63,7 @@ import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.ServerLinks;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -74,6 +84,8 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     protected final boolean strictErrorHandling;
     private final List<ClientCommonPacketListenerImpl.DeferredPacket> deferredPackets = new ArrayList<>();
     protected final Map<ResourceLocation, byte[]> serverCookies;
+    protected Map<String, String> customReportDetails;
+    protected ServerLinks serverLinks;
 
     protected ClientCommonPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         this.minecraft = minecraft;
@@ -84,14 +96,35 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.postDisconnectScreen = commonListenerCookie.postDisconnectScreen();
         this.serverCookies = commonListenerCookie.serverCookies();
         this.strictErrorHandling = commonListenerCookie.strictErrorHandling();
+        this.customReportDetails = commonListenerCookie.customReportDetails();
+        this.serverLinks = commonListenerCookie.serverLinks();
     }
 
     @Override
     public void onPacketError(Packet packet, Exception exception) {
         LOGGER.error("Failed to handle packet {}", packet, exception);
+        Optional<Path> optional = this.storeDisconnectionReport(packet, exception);
+        Optional<URI> optional2 = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
         if (this.strictErrorHandling) {
-            this.connection.disconnect(Component.translatable("disconnect.packetError"));
+            this.connection.disconnect(new DisconnectionDetails(Component.translatable("disconnect.packetError"), optional, optional2));
         }
+    }
+
+    @Override
+    public DisconnectionDetails createDisconnectionInfo(Component reason, Throwable error) {
+        Optional<Path> optional = this.storeDisconnectionReport(null, error);
+        Optional<URI> optional2 = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
+        return new DisconnectionDetails(reason, optional, optional2);
+    }
+
+    private Optional<Path> storeDisconnectionReport(@Nullable Packet packet, Throwable error) {
+        CrashReport crashReport = CrashReport.forThrowable(error, "Packet handling error");
+        PacketUtils.fillCrashReport(crashReport, this, packet);
+        Path path = this.minecraft.gameDirectory.toPath().resolve("debug");
+        Path path2 = path.resolve("disconnect-" + Util.getFilenameFormattedDateTime() + "-client.txt");
+        Optional<ServerLinks.Entry> optional = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT);
+        List<String> list = optional.<List<String>>map(entry -> List.of("Server bug reporting link: " + entry.link())).orElse(List.of());
+        return crashReport.saveToFile(path2, ReportType.NETWORK_PROTOCOL_ERROR, list) ? Optional.of(path2) : Optional.empty();
     }
 
     @Override
@@ -152,7 +185,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void handleResourcePackPop(ClientboundResourcePackPopPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        packet.id().ifPresentOrElse(id -> this.minecraft.getDownloadedPackSource().popPack(id), () -> this.minecraft.getDownloadedPackSource().popAll());
+        packet.id().ifPresentOrElse(uUID -> this.minecraft.getDownloadedPackSource().popPack(uUID), () -> this.minecraft.getDownloadedPackSource().popAll());
     }
 
     static Component preparePackPrompt(Component line1, @Nullable Component line2) {
@@ -180,6 +213,30 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     public void handleStoreCookie(ClientboundStoreCookiePacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         this.serverCookies.put(packet.key(), packet.payload());
+    }
+
+    @Override
+    public void handleCustomReportDetails(ClientboundCustomReportDetailsPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.customReportDetails = packet.details();
+    }
+
+    @Override
+    public void handleServerLinks(ClientboundServerLinksPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        List<ServerLinks.UntrustedEntry> list = packet.links();
+        Builder<ServerLinks.Entry> builder = ImmutableList.builderWithExpectedSize(list.size());
+
+        for (ServerLinks.UntrustedEntry untrustedEntry : list) {
+            try {
+                URI uRI = Util.parseAndValidateUntrustedUri(untrustedEntry.link());
+                builder.add(new ServerLinks.Entry(untrustedEntry.type(), uRI));
+            } catch (Exception exception) {
+                LOGGER.warn("Received invalid link for type {}:{}", untrustedEntry.type(), untrustedEntry.link(), exception);
+            }
+        }
+
+        this.serverLinks = new ServerLinks(builder.build());
     }
 
     @Override
@@ -227,27 +284,28 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.connection.send(packet);
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a Component describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
+    public void onDisconnect(DisconnectionDetails details) {
         this.telemetryManager.onDisconnect();
-        this.minecraft.disconnect(this.createDisconnectScreen(reason), this.isTransferring);
-        LOGGER.warn("Client disconnected with reason: {}", reason.getString());
+        this.minecraft.disconnect(this.createDisconnectScreen(details), this.isTransferring);
+        LOGGER.warn("Client disconnected with reason: {}", details.reason().getString());
     }
 
     @Override
-    public void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<none>");
-        crashReportCategory.setDetail("Server brand", () -> this.serverBrand);
+    public void fillListenerSpecificCrashDetails(CrashReport crashReport, CrashReportCategory category) {
+        category.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<none>");
+        category.setDetail("Server brand", () -> this.serverBrand);
+        if (!this.customReportDetails.isEmpty()) {
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Custom Server Details");
+            this.customReportDetails.forEach(crashReportCategory::setDetail);
+        }
     }
 
-    protected Screen createDisconnectScreen(Component reason) {
+    protected Screen createDisconnectScreen(DisconnectionDetails details) {
         Screen screen = Objects.requireNonNullElseGet(this.postDisconnectScreen, () -> new JoinMultiplayerScreen(new TitleScreen()));
         return this.serverData != null && this.serverData.isRealm()
-            ? new DisconnectedRealmsScreen(screen, GENERIC_DISCONNECT_MESSAGE, reason)
-            : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, reason);
+            ? new DisconnectedRealmsScreen(screen, GENERIC_DISCONNECT_MESSAGE, details.reason())
+            : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, details);
     }
 
     @Nullable

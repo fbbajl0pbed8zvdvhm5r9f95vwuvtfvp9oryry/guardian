@@ -57,16 +57,11 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         Instance<T> instance
     ) {
         return instance.group(
-                Codec.INT.optionalFieldOf("weight", 1).forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.weight),
+                Codec.INT.optionalFieldOf("weight", 1).forGetter(container -> container.weight),
                 Codec.INT.optionalFieldOf("quality", 0).forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.quality)
             )
             .and(commonFields(instance).t1())
-            .and(
-                LootItemFunctions.ROOT_CODEC
-                    .listOf()
-                    .optionalFieldOf("functions", List.of())
-                    .forGetter(lootPoolSingletonContainer -> lootPoolSingletonContainer.functions)
-            );
+            .and(LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(container -> container.functions));
     }
 
     @Override

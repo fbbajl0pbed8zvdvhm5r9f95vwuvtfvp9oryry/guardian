@@ -31,7 +31,7 @@ public class ArrowLayer<T extends LivingEntity, M extends PlayerModel<T>> extend
     @Override
     protected void renderStuckItem(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float x, float y, float z, float partialTick) {
         float f = Mth.sqrt(x * x + z * z);
-        Arrow arrow = new Arrow(entity.level(), entity.getX(), entity.getY(), entity.getZ(), ItemStack.EMPTY);
+        Arrow arrow = new Arrow(entity.level(), entity.getX(), entity.getY(), entity.getZ(), ItemStack.EMPTY, null);
         arrow.setYRot((float)(Math.atan2(x, z) * 180.0F / (float)Math.PI));
         arrow.setXRot((float)(Math.atan2(y, f) * 180.0F / (float)Math.PI));
         arrow.yRotO = arrow.getYRot();

@@ -1,21 +1,24 @@
 package net.minecraft.world.entity;
 
 import java.util.List;
-import java.util.Map.Entry;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
@@ -123,7 +126,7 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    protected BlockPos getBlockPosBelowThatAffectsMyMovement() {
+    public BlockPos getBlockPosBelowThatAffectsMyMovement() {
         return this.getOnPos(0.999999F);
     }
 
@@ -236,11 +239,11 @@ public class ExperienceOrb extends Entity {
      */
     @Override
     public void playerTouch(Player entity) {
-        if (!this.level().isClientSide) {
+        if (entity instanceof ServerPlayer serverPlayer) {
             if (entity.takeXpDelay == 0) {
                 entity.takeXpDelay = 2;
                 entity.take(this, 1);
-                int i = this.repairPlayerItems(entity, this.value);
+                int i = this.repairPlayerItems(serverPlayer, this.value);
                 if (i > 0) {
                     entity.giveExperiencePoints(i);
                 }
@@ -253,25 +256,24 @@ public class ExperienceOrb extends Entity {
         }
     }
 
-    private int repairPlayerItems(Player player, int repairAmount) {
-        Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, player, ItemStack::isDamaged);
-        if (entry != null) {
-            ItemStack itemStack = entry.getValue();
-            int i = Math.min(this.xpToDurability(repairAmount), itemStack.getDamageValue());
-            itemStack.setDamageValue(itemStack.getDamageValue() - i);
-            int j = repairAmount - this.durabilityToXp(i);
-            return j > 0 ? this.repairPlayerItems(player, j) : 0;
+    private int repairPlayerItems(ServerPlayer player, int value) {
+        Optional<EnchantedItemInUse> optional = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
+        if (optional.isPresent()) {
+            ItemStack itemStack = optional.get().itemStack();
+            int i = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.serverLevel(), itemStack, value);
+            int j = Math.min(i, itemStack.getDamageValue());
+            itemStack.setDamageValue(itemStack.getDamageValue() - j);
+            if (j > 0) {
+                int k = value - j * value / i;
+                if (k > 0) {
+                    return this.repairPlayerItems(player, k);
+                }
+            }
+
+            return 0;
         } else {
-            return repairAmount;
+            return value;
         }
-    }
-
-    private int durabilityToXp(int durability) {
-        return durability / 2;
-    }
-
-    private int xpToDurability(int xp) {
-        return xp * 2;
     }
 
     /**
@@ -344,8 +346,8 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddExperienceOrbPacket(this);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+        return new ClientboundAddExperienceOrbPacket(this, entity);
     }
 
     @Override

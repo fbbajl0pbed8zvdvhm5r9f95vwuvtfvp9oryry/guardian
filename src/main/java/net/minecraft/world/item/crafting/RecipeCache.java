@@ -2,11 +2,9 @@ package net.minecraft.world.item.crafting;
 
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -18,8 +16,8 @@ public class RecipeCache {
         this.entries = new RecipeCache.Entry[size];
     }
 
-    public Optional<RecipeHolder<CraftingRecipe>> get(Level level, CraftingContainer container) {
-        if (container.isEmpty()) {
+    public Optional<RecipeHolder<CraftingRecipe>> get(Level level, CraftingInput input) {
+        if (input.isEmpty()) {
             return Optional.empty();
         }
 
@@ -27,13 +25,13 @@ public class RecipeCache {
 
         for (int i = 0; i < this.entries.length; i++) {
             RecipeCache.Entry entry = this.entries[i];
-            if (entry != null && entry.matches(container.getItems())) {
+            if (entry != null && entry.matches(input)) {
                 this.moveEntryToFront(i);
                 return Optional.ofNullable(entry.value());
             }
         }
 
-        return this.compute(container, level);
+        return this.compute(input, level);
     }
 
     private void validateRecipeManager(Level level) {
@@ -44,9 +42,9 @@ public class RecipeCache {
         }
     }
 
-    private Optional<RecipeHolder<CraftingRecipe>> compute(CraftingContainer container, Level level) {
-        Optional<RecipeHolder<CraftingRecipe>> optional = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, container, level);
-        this.insert(container.getItems(), optional.orElse(null));
+    private Optional<RecipeHolder<CraftingRecipe>> compute(CraftingInput input, Level level) {
+        Optional<RecipeHolder<CraftingRecipe>> optional = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        this.insert(input, optional.orElse(null));
         return optional;
     }
 
@@ -58,30 +56,30 @@ public class RecipeCache {
         }
     }
 
-    private void insert(List<ItemStack> items, @Nullable RecipeHolder<CraftingRecipe> recipe) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(items.size(), ItemStack.EMPTY);
+    private void insert(CraftingInput input, @Nullable RecipeHolder<CraftingRecipe> recipe) {
+        NonNullList<ItemStack> nonNullList = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
-        for (int i = 0; i < items.size(); i++) {
-            nonNullList.set(i, items.get(i).copyWithCount(1));
+        for (int i = 0; i < input.size(); i++) {
+            nonNullList.set(i, input.getItem(i).copyWithCount(1));
         }
 
         System.arraycopy(this.entries, 0, this.entries, 1, this.entries.length - 1);
-        this.entries[0] = new RecipeCache.Entry(nonNullList, recipe);
+        this.entries[0] = new RecipeCache.Entry(nonNullList, input.width(), input.height(), recipe);
     }
 
-    record Entry(NonNullList<ItemStack> key, @Nullable RecipeHolder<CraftingRecipe> value) {
-        public boolean matches(List<ItemStack> key) {
-            if (this.key.size() != key.size()) {
+    record Entry(NonNullList<ItemStack> key, int width, int height, @Nullable RecipeHolder<CraftingRecipe> value) {
+        public boolean matches(CraftingInput input) {
+            if (this.width == input.width() && this.height == input.height()) {
+                for (int i = 0; i < this.key.size(); i++) {
+                    if (!ItemStack.isSameItemSameComponents(this.key.get(i), input.getItem(i))) {
+                        return false;
+                    }
+                }
+
+                return true;
+            } else {
                 return false;
             }
-
-            for (int i = 0; i < this.key.size(); i++) {
-                if (!ItemStack.isSameItemSameComponents(this.key.get(i), key.get(i))) {
-                    return false;
-                }
-            }
-
-            return true;
         }
     }
 }

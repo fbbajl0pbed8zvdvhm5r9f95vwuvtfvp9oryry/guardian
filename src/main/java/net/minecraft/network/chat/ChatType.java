@@ -24,6 +24,10 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
             )
             .apply(instance, ChatType::new)
     );
+    public static final StreamCodec<RegistryFriendlyByteBuf, ChatType> DIRECT_STREAM_CODEC = StreamCodec.composite(
+        ChatTypeDecoration.STREAM_CODEC, ChatType::chat, ChatTypeDecoration.STREAM_CODEC, ChatType::narration, ChatType::new
+    );
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<ChatType>> STREAM_CODEC = ByteBufCodecs.holder(Registries.CHAT_TYPE, DIRECT_STREAM_CODEC);
     public static final ChatTypeDecoration DEFAULT_CHAT_DECORATION = ChatTypeDecoration.withSender("chat.type.text");
     public static final ResourceKey<ChatType> CHAT = create("chat");
     public static final ResourceKey<ChatType> SAY_COMMAND = create("say_command");
@@ -34,33 +38,31 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
     public static final ResourceKey<ChatType> EMOTE_COMMAND = create("emote_command");
 
     private static ResourceKey<ChatType> create(String key) {
-        return ResourceKey.create(Registries.CHAT_TYPE, new ResourceLocation(key));
+        return ResourceKey.create(Registries.CHAT_TYPE, ResourceLocation.withDefaultNamespace(key));
     }
 
-    public static void bootstrap(BootstrapContext<ChatType> bootstrapContext) {
-        bootstrapContext.register(CHAT, new ChatType(DEFAULT_CHAT_DECORATION, ChatTypeDecoration.withSender("chat.type.text.narrate")));
-        bootstrapContext.register(
+    public static void bootstrap(BootstrapContext<ChatType> context) {
+        context.register(CHAT, new ChatType(DEFAULT_CHAT_DECORATION, ChatTypeDecoration.withSender("chat.type.text.narrate")));
+        context.register(
             SAY_COMMAND, new ChatType(ChatTypeDecoration.withSender("chat.type.announcement"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        bootstrapContext.register(
+        context.register(
             MSG_COMMAND_INCOMING,
             new ChatType(ChatTypeDecoration.incomingDirectMessage("commands.message.display.incoming"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        bootstrapContext.register(
+        context.register(
             MSG_COMMAND_OUTGOING,
             new ChatType(ChatTypeDecoration.outgoingDirectMessage("commands.message.display.outgoing"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        bootstrapContext.register(
+        context.register(
             TEAM_MSG_COMMAND_INCOMING,
             new ChatType(ChatTypeDecoration.teamMessage("chat.type.team.text"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        bootstrapContext.register(
+        context.register(
             TEAM_MSG_COMMAND_OUTGOING,
             new ChatType(ChatTypeDecoration.teamMessage("chat.type.team.sent"), ChatTypeDecoration.withSender("chat.type.text.narrate"))
         );
-        bootstrapContext.register(
-            EMOTE_COMMAND, new ChatType(ChatTypeDecoration.withSender("chat.type.emote"), ChatTypeDecoration.withSender("chat.type.emote"))
-        );
+        context.register(EMOTE_COMMAND, new ChatType(ChatTypeDecoration.withSender("chat.type.emote"), ChatTypeDecoration.withSender("chat.type.emote")));
     }
 
     public static ChatType.Bound bind(ResourceKey<ChatType> chatTypeKey, Entity entity) {
@@ -78,7 +80,7 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
 
     public record Bound(Holder<ChatType> chatType, Component name, Optional<Component> targetName) {
         public static final StreamCodec<RegistryFriendlyByteBuf, ChatType.Bound> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.holderRegistry(Registries.CHAT_TYPE),
+            ChatType.STREAM_CODEC,
             ChatType.Bound::chatType,
             ComponentSerialization.TRUSTED_STREAM_CODEC,
             ChatType.Bound::name,
@@ -87,8 +89,8 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
             ChatType.Bound::new
         );
 
-        Bound(Holder<ChatType> holder, Component component) {
-            this(holder, component, Optional.empty());
+        Bound(Holder<ChatType> chatType, Component name) {
+            this(chatType, name, Optional.empty());
         }
 
         public Component decorate(Component content) {

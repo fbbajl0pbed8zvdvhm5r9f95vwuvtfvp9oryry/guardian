@@ -23,17 +23,20 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class Camera {
     private static final float DEFAULT_CAMERA_DISTANCE = 4.0F;
+    private static final Vector3f FORWARDS = new Vector3f(0.0F, 0.0F, -1.0F);
+    private static final Vector3f UP = new Vector3f(0.0F, 1.0F, 0.0F);
+    private static final Vector3f LEFT = new Vector3f(-1.0F, 0.0F, 0.0F);
     private boolean initialized;
     private BlockGetter level;
     private Entity entity;
     private Vec3 position = Vec3.ZERO;
     private final BlockPos.MutableBlockPos blockPosition = new BlockPos.MutableBlockPos();
-    private final Vector3f forwards = new Vector3f(0.0F, 0.0F, 1.0F);
-    private final Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F);
-    private final Vector3f left = new Vector3f(1.0F, 0.0F, 0.0F);
+    private final Vector3f forwards = new Vector3f(FORWARDS);
+    private final Vector3f up = new Vector3f(UP);
+    private final Vector3f left = new Vector3f(LEFT);
     private float xRot;
     private float yRot;
-    private final Quaternionf rotation = new Quaternionf(0.0F, 0.0F, 0.0F, 1.0F);
+    private final Quaternionf rotation = new Quaternionf();
     private boolean detached;
     private float eyeHeight;
     private float eyeHeightOld;
@@ -58,11 +61,11 @@ public class Camera {
             }
 
             float f = entity instanceof LivingEntity livingEntity ? livingEntity.getScale() : 1.0F;
-            this.move(-this.getMaxZoom(4.0F * f), 0.0, 0.0);
+            this.move(-this.getMaxZoom(4.0F * f), 0.0F, 0.0F);
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
             Direction direction = ((LivingEntity)entity).getBedOrientation();
             this.setRotation(direction != null ? direction.toYRot() - 180.0F : 0.0F, 0.0F);
-            this.move(0.0, 0.3, 0.0);
+            this.move(0.0F, 0.3F, 0.0F);
         }
     }
 
@@ -73,52 +76,39 @@ public class Camera {
         }
     }
 
-    /**
-     * Checks for collision of the third person camera and returns the distance
-     */
-    private double getMaxZoom(double startingDistance) {
+    private float getMaxZoom(float maxZoom) {
+        float f = 0.1F;
+
         for (int i = 0; i < 8; i++) {
-            float f = (i & 1) * 2 - 1;
-            float g = (i >> 1 & 1) * 2 - 1;
-            float h = (i >> 2 & 1) * 2 - 1;
-            f *= 0.1F;
-            g *= 0.1F;
-            h *= 0.1F;
-            Vec3 vec3 = this.position.add(f, g, h);
-            Vec3 vec32 = new Vec3(
-                this.position.x - this.forwards.x() * startingDistance + f,
-                this.position.y - this.forwards.y() * startingDistance + g,
-                this.position.z - this.forwards.z() * startingDistance + h
-            );
+            float g = (i & 1) * 2 - 1;
+            float h = (i >> 1 & 1) * 2 - 1;
+            float j = (i >> 2 & 1) * 2 - 1;
+            Vec3 vec3 = this.position.add(g * 0.1F, h * 0.1F, j * 0.1F);
+            Vec3 vec32 = vec3.add(new Vec3(this.forwards).scale(-maxZoom));
             HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, this.entity));
             if (hitResult.getType() != HitResult.Type.MISS) {
-                double d = hitResult.getLocation().distanceTo(this.position);
-                if (d < startingDistance) {
-                    startingDistance = d;
+                float k = (float)hitResult.getLocation().distanceToSqr(this.position);
+                if (k < Mth.square(maxZoom)) {
+                    maxZoom = Mth.sqrt(k);
                 }
             }
         }
 
-        return startingDistance;
+        return maxZoom;
     }
 
-    /**
-     * Moves the render position relative to the view direction, for third person camera
-     */
-    protected void move(double distanceOffset, double verticalOffset, double horizontalOffset) {
-        double d = this.forwards.x() * distanceOffset + this.up.x() * verticalOffset + this.left.x() * horizontalOffset;
-        double e = this.forwards.y() * distanceOffset + this.up.y() * verticalOffset + this.left.y() * horizontalOffset;
-        double f = this.forwards.z() * distanceOffset + this.up.z() * verticalOffset + this.left.z() * horizontalOffset;
-        this.setPosition(new Vec3(this.position.x + d, this.position.y + e, this.position.z + f));
+    protected void move(float zoom, float dy, float dx) {
+        Vector3f vector3f = new Vector3f(dx, dy, -zoom).rotate(this.rotation);
+        this.setPosition(new Vec3(this.position.x + vector3f.x, this.position.y + vector3f.y, this.position.z + vector3f.z));
     }
 
     protected void setRotation(float yRot, float xRot) {
         this.xRot = xRot;
         this.yRot = yRot;
-        this.rotation.rotationYXZ(-yRot * (float) (Math.PI / 180.0), xRot * (float) (Math.PI / 180.0), 0.0F);
-        this.forwards.set(0.0F, 0.0F, 1.0F).rotate(this.rotation);
-        this.up.set(0.0F, 1.0F, 0.0F).rotate(this.rotation);
-        this.left.set(1.0F, 0.0F, 0.0F).rotate(this.rotation);
+        this.rotation.rotationYXZ((float) Math.PI - yRot * (float) (Math.PI / 180.0), -xRot * (float) (Math.PI / 180.0), 0.0F);
+        FORWARDS.rotate(this.rotation, this.forwards);
+        UP.rotate(this.rotation, this.up);
+        LEFT.rotate(this.rotation, this.left);
     }
 
     /**

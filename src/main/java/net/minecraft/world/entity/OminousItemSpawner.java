@@ -76,6 +76,7 @@ public class OminousItemSpawner extends Entity {
             if (itemStack.getItem() instanceof ProjectileItem projectileItem) {
                 Direction direction = Direction.DOWN;
                 Projectile projectile = projectileItem.asProjectile(level, this.position(), itemStack, direction);
+                projectile.setOwner(this);
                 ProjectileItem.DispenseConfig dispenseConfig = projectileItem.createDispenseConfig();
                 projectileItem.shoot(
                     projectile, direction.getStepX(), direction.getStepY(), direction.getStepZ(), dispenseConfig.power(), dispenseConfig.uncertainty()
@@ -107,7 +108,7 @@ public class OminousItemSpawner extends Entity {
             ? ItemStack.parse(this.registryAccess(), compound.getCompound("item")).orElse(ItemStack.EMPTY)
             : ItemStack.EMPTY;
         this.setItem(itemStack);
-        compound.getLong("spawn_item_after_ticks");
+        this.spawnItemAfterTicks = compound.getLong("spawn_item_after_ticks");
     }
 
     @Override

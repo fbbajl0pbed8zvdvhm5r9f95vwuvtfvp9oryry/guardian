@@ -10,11 +10,11 @@ public class CookiePacketTypes {
     public static final PacketType<ServerboundCookieResponsePacket> SERVERBOUND_COOKIE_RESPONSE = createServerbound("cookie_response");
 
     private static <T extends Packet<ClientCookiePacketListener>> PacketType<T> createClientbound(String name) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 
     private static <T extends Packet<ServerCookiePacketListener>> PacketType<T> createServerbound(String name) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

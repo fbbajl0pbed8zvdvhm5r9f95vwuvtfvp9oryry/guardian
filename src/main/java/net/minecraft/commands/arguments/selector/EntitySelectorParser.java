@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -42,6 +43,7 @@ public class EntitySelectorParser {
     private static final char SELECTOR_RANDOM_PLAYERS = 'r';
     private static final char SELECTOR_CURRENT_ENTITY = 's';
     private static final char SELECTOR_ALL_ENTITIES = 'e';
+    private static final char SELECTOR_NEAREST_ENTITY = 'n';
     public static final SimpleCommandExceptionType ERROR_INVALID_NAME_OR_UUID = new SimpleCommandExceptionType(
         Component.translatable("argument.entity.invalid")
     );
@@ -89,7 +91,7 @@ public class EntitySelectorParser {
     private Double deltaZ;
     private WrappedMinMaxBounds rotX = WrappedMinMaxBounds.ANY;
     private WrappedMinMaxBounds rotY = WrappedMinMaxBounds.ANY;
-    private Predicate<Entity> predicate = entity -> true;
+    private final List<Predicate<Entity>> predicates = new ArrayList<>();
     private BiConsumer<Vec3, List<? extends Entity>> order = EntitySelector.ORDER_ARBITRARY;
     private boolean currentEntity;
     @Nullable
@@ -137,16 +139,16 @@ public class EntitySelectorParser {
 
         Function<Vec3, Vec3> function;
         if (this.x == null && this.y == null && this.z == null) {
-            function = vec -> vec;
+            function = vec3 -> vec3;
         } else {
-            function = vec -> new Vec3(this.x == null ? vec.x : this.x, this.y == null ? vec.y : this.y, this.z == null ? vec.z : this.z);
+            function = vec3 -> new Vec3(this.x == null ? vec3.x : this.x, this.y == null ? vec3.y : this.y, this.z == null ? vec3.z : this.z);
         }
 
         return new EntitySelector(
             this.maxResults,
             this.includesEntities,
             this.worldLimited,
-            this.predicate,
+            List.copyOf(this.predicates),
             this.distance,
             function,
             aABB2,
@@ -174,16 +176,15 @@ public class EntitySelectorParser {
 
     private void finalizePredicates() {
         if (this.rotX != WrappedMinMaxBounds.ANY) {
-            this.predicate = this.predicate.and(this.createRotationPredicate(this.rotX, Entity::getXRot));
+            this.predicates.add(this.createRotationPredicate(this.rotX, Entity::getXRot));
         }
 
         if (this.rotY != WrappedMinMaxBounds.ANY) {
-            this.predicate = this.predicate.and(this.createRotationPredicate(this.rotY, Entity::getYRot));
+            this.predicates.add(this.createRotationPredicate(this.rotY, Entity::getYRot));
         }
 
         if (!this.level.isAny()) {
-            this.predicate = this.predicate
-                .and(entity -> !(entity instanceof ServerPlayer) ? false : this.level.matches(((ServerPlayer)entity).experienceLevel));
+            this.predicates.add(entity -> !(entity instanceof ServerPlayer) ? false : this.level.matches(((ServerPlayer)entity).experienceLevel));
         }
     }
 
@@ -205,35 +206,53 @@ public class EntitySelectorParser {
 
         int i = this.reader.getCursor();
         char c = this.reader.read();
-        if (c == 'p') {
-            this.maxResults = 1;
-            this.includesEntities = false;
-            this.order = ORDER_NEAREST;
-            this.limitToType(EntityType.PLAYER);
-        } else if (c == 'a') {
-            this.maxResults = Integer.MAX_VALUE;
-            this.includesEntities = false;
-            this.order = EntitySelector.ORDER_ARBITRARY;
-            this.limitToType(EntityType.PLAYER);
-        } else if (c == 'r') {
-            this.maxResults = 1;
-            this.includesEntities = false;
-            this.order = ORDER_RANDOM;
-            this.limitToType(EntityType.PLAYER);
-        } else if (c == 's') {
-            this.maxResults = 1;
-            this.includesEntities = true;
-            this.currentEntity = true;
-        } else {
-            if (c != 'e') {
+
+        if (switch (c) {
+            case 'a' -> {
+                this.maxResults = Integer.MAX_VALUE;
+                this.includesEntities = false;
+                this.order = EntitySelector.ORDER_ARBITRARY;
+                this.limitToType(EntityType.PLAYER);
+                yield false;
+            }
+            default -> {
                 this.reader.setCursor(i);
                 throw ERROR_UNKNOWN_SELECTOR_TYPE.createWithContext(this.reader, "@" + c);
             }
-
-            this.maxResults = Integer.MAX_VALUE;
-            this.includesEntities = true;
-            this.order = EntitySelector.ORDER_ARBITRARY;
-            this.predicate = Entity::isAlive;
+            case 'e' -> {
+                this.maxResults = Integer.MAX_VALUE;
+                this.includesEntities = true;
+                this.order = EntitySelector.ORDER_ARBITRARY;
+                yield true;
+            }
+            case 'n' -> {
+                this.maxResults = 1;
+                this.includesEntities = true;
+                this.order = ORDER_NEAREST;
+                yield true;
+            }
+            case 'p' -> {
+                this.maxResults = 1;
+                this.includesEntities = false;
+                this.order = ORDER_NEAREST;
+                this.limitToType(EntityType.PLAYER);
+                yield false;
+            }
+            case 'r' -> {
+                this.maxResults = 1;
+                this.includesEntities = false;
+                this.order = ORDER_RANDOM;
+                this.limitToType(EntityType.PLAYER);
+                yield false;
+            }
+            case 's' -> {
+                this.maxResults = 1;
+                this.includesEntities = true;
+                this.currentEntity = true;
+                yield false;
+            }
+        }) {
+            this.predicates.add(Entity::isAlive);
         }
 
         this.suggestions = this::suggestOpenOptions;
@@ -337,7 +356,7 @@ public class EntitySelectorParser {
     }
 
     public void addPredicate(Predicate<Entity> predicate) {
-        this.predicate = this.predicate.and(predicate);
+        this.predicates.add(predicate);
     }
 
     public void setWorldLimited() {
@@ -470,6 +489,7 @@ public class EntitySelectorParser {
         builder.suggest("@r", Component.translatable("argument.entity.selector.randomPlayer"));
         builder.suggest("@s", Component.translatable("argument.entity.selector.self"));
         builder.suggest("@e", Component.translatable("argument.entity.selector.allEntities"));
+        builder.suggest("@n", Component.translatable("argument.entity.selector.nearestEntity"));
     }
 
     private CompletableFuture<Suggestions> suggestNameOrSelector(SuggestionsBuilder builder, Consumer<SuggestionsBuilder> consumer) {

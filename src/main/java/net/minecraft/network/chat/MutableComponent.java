@@ -65,7 +65,7 @@ public class MutableComponent implements Component {
      * Note: If this component turns the text bold, that will apply to all the siblings until a later sibling turns the text something else.
      */
     public MutableComponent append(String string) {
-        return this.append(Component.literal(string));
+        return string.isEmpty() ? this : this.append(Component.literal(string));
     }
 
     /**

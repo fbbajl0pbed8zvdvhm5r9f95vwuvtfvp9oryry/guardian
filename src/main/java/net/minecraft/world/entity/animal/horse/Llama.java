@@ -150,11 +150,6 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Llama.V
         this.entityData.set(DATA_VARIANT_ID, variant.id);
     }
 
-    @Override
-    protected int getInventorySize() {
-        return this.hasChest() ? 1 + 3 * this.getInventoryColumns() : super.getInventorySize();
-    }
-
     /**
      * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
      */
@@ -294,11 +289,11 @@ public class Llama extends AbstractChestedHorse implements VariantHolder<Llama.V
 
     @Override
     public int getInventoryColumns() {
-        return this.getStrength();
+        return this.hasChest() ? this.getStrength() : 0;
     }
 
     @Override
-    public boolean canWearBodyArmor() {
+    public boolean canUseSlot(EquipmentSlot slot) {
         return true;
     }
 

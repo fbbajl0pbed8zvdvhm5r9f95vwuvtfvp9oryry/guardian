@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.ai.attributes;
 
+import com.google.common.collect.Multimap;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -20,7 +20,8 @@ import org.slf4j.Logger;
 public class AttributeMap {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<Holder<Attribute>, AttributeInstance> attributes = new Object2ObjectOpenHashMap<>();
-    private final Set<AttributeInstance> dirtyAttributes = new ObjectOpenHashSet<>();
+    private final Set<AttributeInstance> attributesToSync = new ObjectOpenHashSet<>();
+    private final Set<AttributeInstance> attributesToUpdate = new ObjectOpenHashSet<>();
     private final AttributeSupplier supplier;
 
     public AttributeMap(AttributeSupplier supplier) {
@@ -28,13 +29,18 @@ public class AttributeMap {
     }
 
     private void onAttributeModified(AttributeInstance instance) {
+        this.attributesToUpdate.add(instance);
         if (instance.getAttribute().value().isClientSyncable()) {
-            this.dirtyAttributes.add(instance);
+            this.attributesToSync.add(instance);
         }
     }
 
-    public Set<AttributeInstance> getDirtyAttributes() {
-        return this.dirtyAttributes;
+    public Set<AttributeInstance> getAttributesToSync() {
+        return this.attributesToSync;
+    }
+
+    public Set<AttributeInstance> getAttributesToUpdate() {
+        return this.attributesToUpdate;
     }
 
     public Collection<AttributeInstance> getSyncableAttributes() {
@@ -50,9 +56,9 @@ public class AttributeMap {
         return this.attributes.get(attribute) != null || this.supplier.hasAttribute(attribute);
     }
 
-    public boolean hasModifier(Holder<Attribute> attribute, UUID uuid) {
+    public boolean hasModifier(Holder<Attribute> attribute, ResourceLocation id) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
-        return attributeInstance != null ? attributeInstance.getModifier(uuid) != null : this.supplier.hasModifier(attribute, uuid);
+        return attributeInstance != null ? attributeInstance.getModifier(id) != null : this.supplier.hasModifier(attribute, id);
     }
 
     public double getValue(Holder<Attribute> attribute) {
@@ -65,16 +71,44 @@ public class AttributeMap {
         return attributeInstance != null ? attributeInstance.getBaseValue() : this.supplier.getBaseValue(attribute);
     }
 
-    public double getModifierValue(Holder<Attribute> attribute, UUID uuid) {
+    public double getModifierValue(Holder<Attribute> attribute, ResourceLocation id) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
-        return attributeInstance != null ? attributeInstance.getModifier(uuid).amount() : this.supplier.getModifierValue(attribute, uuid);
+        return attributeInstance != null ? attributeInstance.getModifier(id).amount() : this.supplier.getModifierValue(attribute, id);
     }
 
-    public void assignValues(AttributeMap manager) {
-        manager.attributes.values().forEach(attributeInstance -> {
+    public void addTransientAttributeModifiers(Multimap<Holder<Attribute>, AttributeModifier> modifiers) {
+        modifiers.forEach((holder, attributeModifier) -> {
+            AttributeInstance attributeInstance = this.getInstance((Holder<Attribute>)holder);
+            if (attributeInstance != null) {
+                attributeInstance.removeModifier(attributeModifier.id());
+                attributeInstance.addTransientModifier(attributeModifier);
+            }
+        });
+    }
+
+    public void removeAttributeModifiers(Multimap<Holder<Attribute>, AttributeModifier> modifiers) {
+        modifiers.asMap().forEach((holder, collection) -> {
+            AttributeInstance attributeInstance = this.attributes.get(holder);
+            if (attributeInstance != null) {
+                collection.forEach(attributeModifier -> attributeInstance.removeModifier(attributeModifier.id()));
+            }
+        });
+    }
+
+    public void assignAllValues(AttributeMap map) {
+        map.attributes.values().forEach(attributeInstance -> {
             AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
             if (attributeInstance2 != null) {
                 attributeInstance2.replaceFrom(attributeInstance);
+            }
+        });
+    }
+
+    public void assignBaseValues(AttributeMap map) {
+        map.attributes.values().forEach(attributeInstance -> {
+            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
+            if (attributeInstance2 != null) {
+                attributeInstance2.setBaseValue(attributeInstance.getBaseValue());
             }
         });
     }
@@ -92,7 +126,7 @@ public class AttributeMap {
     public void load(ListTag nbt) {
         for (int i = 0; i < nbt.size(); i++) {
             CompoundTag compoundTag = nbt.getCompound(i);
-            String string = compoundTag.getString("Name");
+            String string = compoundTag.getString("id");
             ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
             if (resourceLocation != null) {
                 Util.ifElse(BuiltInRegistries.ATTRIBUTE.getHolder(resourceLocation), reference -> {

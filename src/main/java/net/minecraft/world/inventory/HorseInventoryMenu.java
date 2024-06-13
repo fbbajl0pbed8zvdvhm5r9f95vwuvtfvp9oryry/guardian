@@ -1,7 +1,7 @@
 package net.minecraft.world.inventory;
 
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -15,15 +15,15 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
     private static final int SLOT_BODY_ARMOR = 1;
     private static final int SLOT_HORSE_INVENTORY_START = 2;
 
-    public HorseInventoryMenu(int containerId, Inventory playerInventory, Container container, final AbstractHorse horse) {
+    public HorseInventoryMenu(int containerId, Inventory inventory, Container horseContainer, final AbstractHorse horse, int columns) {
         super(null, containerId);
-        this.horseContainer = container;
+        this.horseContainer = horseContainer;
         this.armorContainer = horse.getBodyArmorAccess();
         this.horse = horse;
         int i = 3;
-        container.startOpen(playerInventory.player);
+        horseContainer.startOpen(inventory.player);
         int j = -18;
-        this.addSlot(new Slot(container, 0, 8, 18) {
+        this.addSlot(new Slot(horseContainer, 0, 8, 18) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.SADDLE) && !this.hasItem() && horse.isSaddleable();
@@ -34,7 +34,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                 return horse.isSaddleable();
             }
         });
-        this.addSlot(new Slot(this.armorContainer, 0, 8, 36) {
+        this.addSlot(new ArmorSlot(this.armorContainer, horse, EquipmentSlot.BODY, 0, 8, 36, null) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return horse.isBodyArmorItem(stack);
@@ -42,30 +42,25 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
 
             @Override
             public boolean isActive() {
-                return horse.canWearBodyArmor();
-            }
-
-            @Override
-            public int getMaxStackSize() {
-                return 1;
+                return horse.canUseSlot(EquipmentSlot.BODY);
             }
         });
-        if (this.hasChest(horse)) {
+        if (columns > 0) {
             for (int k = 0; k < 3; k++) {
-                for (int l = 0; l < ((AbstractChestedHorse)horse).getInventoryColumns(); l++) {
-                    this.addSlot(new Slot(container, 1 + l + k * ((AbstractChestedHorse)horse).getInventoryColumns(), 80 + l * 18, 18 + k * 18));
+                for (int l = 0; l < columns; l++) {
+                    this.addSlot(new Slot(horseContainer, 1 + l + k * columns, 80 + l * 18, 18 + k * 18));
                 }
             }
         }
 
         for (int m = 0; m < 3; m++) {
             for (int n = 0; n < 9; n++) {
-                this.addSlot(new Slot(playerInventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + -18));
+                this.addSlot(new Slot(inventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + -18));
             }
         }
 
         for (int o = 0; o < 9; o++) {
-            this.addSlot(new Slot(playerInventory, o, 8 + o * 18, 142));
+            this.addSlot(new Slot(inventory, o, 8 + o * 18, 142));
         }
     }
 
@@ -79,10 +74,6 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
             && this.armorContainer.stillValid(player)
             && this.horse.isAlive()
             && player.canInteractWithEntity(this.horse, 4.0);
-    }
-
-    private boolean hasChest(AbstractHorse horse) {
-        return horse instanceof AbstractChestedHorse abstractChestedHorse && abstractChestedHorse.hasChest();
     }
 
     /**

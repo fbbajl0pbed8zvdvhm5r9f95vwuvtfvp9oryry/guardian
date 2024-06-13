@@ -10,8 +10,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 public class RandomBooleanFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<RandomBooleanFeatureConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                PlacedFeature.CODEC.fieldOf("feature_true").forGetter(randomBooleanFeatureConfiguration -> randomBooleanFeatureConfiguration.featureTrue),
-                PlacedFeature.CODEC.fieldOf("feature_false").forGetter(randomBooleanFeatureConfiguration -> randomBooleanFeatureConfiguration.featureFalse)
+                PlacedFeature.CODEC.fieldOf("feature_true").forGetter(config -> config.featureTrue),
+                PlacedFeature.CODEC.fieldOf("feature_false").forGetter(config -> config.featureFalse)
             )
             .apply(instance, RandomBooleanFeatureConfiguration::new)
     );

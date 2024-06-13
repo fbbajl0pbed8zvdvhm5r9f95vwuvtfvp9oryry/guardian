@@ -168,7 +168,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
-        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK && !level.isClientSide() && !state.getValue(POWERED)) {
+        if (explosion.canTriggerBlocks() && !state.getValue(POWERED)) {
             boolean bl = state.getValue(OPEN);
             level.setBlockAndUpdate(pos, state.setValue(OPEN, !bl));
             level.playSound(

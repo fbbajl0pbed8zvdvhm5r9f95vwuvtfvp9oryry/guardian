@@ -61,7 +61,7 @@ public class ItemCombinerMenuSlotDefinition {
         }
 
         public ItemCombinerMenuSlotDefinition.Builder withResultSlot(int slotIndex, int x, int y) {
-            this.resultSlot = new ItemCombinerMenuSlotDefinition.SlotDefinition(slotIndex, x, y, itemStack -> false);
+            this.resultSlot = new ItemCombinerMenuSlotDefinition.SlotDefinition(slotIndex, x, y, stack -> false);
             return this;
         }
 
@@ -71,7 +71,7 @@ public class ItemCombinerMenuSlotDefinition {
     }
 
     public record SlotDefinition(int slotIndex, int x, int y, Predicate<ItemStack> mayPlace) {
-        static final ItemCombinerMenuSlotDefinition.SlotDefinition EMPTY = new ItemCombinerMenuSlotDefinition.SlotDefinition(0, 0, 0, itemStack -> true);
+        static final ItemCombinerMenuSlotDefinition.SlotDefinition EMPTY = new ItemCombinerMenuSlotDefinition.SlotDefinition(0, 0, 0, stack -> true);
     }
 }
 

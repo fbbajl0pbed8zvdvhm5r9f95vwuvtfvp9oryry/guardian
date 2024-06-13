@@ -48,7 +48,7 @@ public class CustomBossEvents {
 
     public void load(CompoundTag tag, HolderLookup.Provider levelRegistry) {
         for (String string : tag.getAllKeys()) {
-            ResourceLocation resourceLocation = new ResourceLocation(string);
+            ResourceLocation resourceLocation = ResourceLocation.parse(string);
             this.events.put(resourceLocation, CustomBossEvent.load(tag.getCompound(string), resourceLocation, levelRegistry));
         }
     }

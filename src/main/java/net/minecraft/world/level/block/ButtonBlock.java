@@ -111,25 +111,25 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
             return InteractionResult.CONSUME;
         }
 
-        this.press(state, level, pos);
-        this.playSound(player, level, pos, true);
-        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
+        this.press(state, level, pos, player);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
     protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
-        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK && !level.isClientSide() && !state.getValue(POWERED)) {
-            this.press(state, level, pos);
+        if (explosion.canTriggerBlocks() && !state.getValue(POWERED)) {
+            this.press(state, level, pos, null);
         }
 
         super.onExplosionHit(state, level, pos, explosion, dropConsumer);
     }
 
-    public void press(BlockState state, Level level, BlockPos pos) {
+    public void press(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
         level.setBlock(pos, state.setValue(POWERED, true), 3);
         this.updateNeighbours(state, level, pos);
         level.scheduleTick(pos, this, this.ticksToStayPressed);
+        this.playSound(player, level, pos, true);
+        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
     }
 
     protected void playSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean hitByArrow) {
@@ -157,8 +157,6 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -171,8 +169,6 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -181,8 +177,6 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
 
     /**
      * Returns whether this block is capable of emitting redstone signals.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected boolean isSignalSource(BlockState state) {

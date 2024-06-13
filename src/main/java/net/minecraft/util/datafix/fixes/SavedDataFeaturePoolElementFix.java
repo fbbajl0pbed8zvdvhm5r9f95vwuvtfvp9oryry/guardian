@@ -41,12 +41,12 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
         return tag.update("Children", SavedDataFeaturePoolElementFix::updateChildren);
     }
 
-    private static <T> Dynamic<T> updateChildren(Dynamic<T> dynamic) {
-        return dynamic.asStreamOpt().map(SavedDataFeaturePoolElementFix::updateChildren).map(dynamic::createList).result().orElse(dynamic);
+    private static <T> Dynamic<T> updateChildren(Dynamic<T> data) {
+        return data.asStreamOpt().map(SavedDataFeaturePoolElementFix::updateChildren).map(data::createList).result().orElse(data);
     }
 
-    private static Stream<? extends Dynamic<?>> updateChildren(Stream<? extends Dynamic<?>> dynamicStream) {
-        return dynamicStream.map(
+    private static Stream<? extends Dynamic<?>> updateChildren(Stream<? extends Dynamic<?>> children) {
+        return children.map(
             dynamic -> {
                 String string = dynamic.get("id").asString("");
                 if (!PIECE_TYPE.contains(string)) {
@@ -102,25 +102,25 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
     }
 
     private static Optional<String> getReplacement(
-        String type, String name, String stateProviderType, String state, String string, String foliagePlacerType, String leavesState
+        String type, String name, String stateProviderType, String state, String stateProviderName, String foliagePlacerType, String leavesState
     ) {
-        String string2;
+        String string;
         if (!type.isEmpty()) {
-            string2 = type;
+            string = type;
         } else {
             if (name.isEmpty()) {
                 return Optional.empty();
             }
 
             if ("minecraft:normal_tree".equals(name)) {
-                string2 = "minecraft:tree";
+                string = "minecraft:tree";
             } else {
-                string2 = name;
+                string = name;
             }
         }
 
-        if (FEATURES.contains(string2)) {
-            if ("minecraft:random_patch".equals(string2)) {
+        if (FEATURES.contains(string)) {
+            if ("minecraft:random_patch".equals(string)) {
                 if ("minecraft:simple_state_provider".equals(stateProviderType)) {
                     if ("minecraft:sweet_berry_bush".equals(state)) {
                         return Optional.of("minecraft:patch_berry_bush");
@@ -130,17 +130,17 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
                         return Optional.of("minecraft:patch_cactus");
                     }
                 } else if ("minecraft:weighted_state_provider".equals(stateProviderType)
-                    && ("minecraft:grass".equals(string) || "minecraft:fern".equals(string))) {
+                    && ("minecraft:grass".equals(stateProviderName) || "minecraft:fern".equals(stateProviderName))) {
                     return Optional.of("minecraft:patch_taiga_grass");
                 }
-            } else if ("minecraft:block_pile".equals(string2)) {
+            } else if ("minecraft:block_pile".equals(string)) {
                 if (!"minecraft:simple_state_provider".equals(stateProviderType) && !"minecraft:rotated_block_provider".equals(stateProviderType)) {
                     if ("minecraft:weighted_state_provider".equals(stateProviderType)) {
-                        if ("minecraft:packed_ice".equals(string) || "minecraft:blue_ice".equals(string)) {
+                        if ("minecraft:packed_ice".equals(stateProviderName) || "minecraft:blue_ice".equals(stateProviderName)) {
                             return Optional.of("minecraft:pile_ice");
                         }
 
-                        if ("minecraft:jack_o_lantern".equals(string) || "minecraft:pumpkin".equals(string)) {
+                        if ("minecraft:jack_o_lantern".equals(stateProviderName) || "minecraft:pumpkin".equals(stateProviderName)) {
                             return Optional.of("minecraft:pile_pumpkin");
                         }
                     }
@@ -158,11 +158,11 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
                     }
                 }
             } else {
-                if ("minecraft:flower".equals(string2)) {
+                if ("minecraft:flower".equals(string)) {
                     return Optional.of("minecraft:flower_plain");
                 }
 
-                if ("minecraft:tree".equals(string2)) {
+                if ("minecraft:tree".equals(string)) {
                     if ("minecraft:acacia_foliage_placer".equals(foliagePlacerType)) {
                         return Optional.of("minecraft:acacia");
                     }

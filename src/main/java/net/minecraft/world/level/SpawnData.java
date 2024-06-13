@@ -19,7 +19,7 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
         instance -> instance.group(
                 CompoundTag.CODEC.fieldOf("entity").forGetter(data -> data.entityToSpawn),
                 SpawnData.CustomSpawnRules.CODEC.optionalFieldOf("custom_spawn_rules").forGetter(data -> data.customSpawnRules),
-                EquipmentTable.CODEC.optionalFieldOf("equipment").forGetter(spawnData -> spawnData.equipment)
+                EquipmentTable.CODEC.optionalFieldOf("equipment").forGetter(data -> data.equipment)
             )
             .apply(instance, SpawnData::new)
     );
@@ -61,7 +61,7 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
         public static final Codec<SpawnData.CustomSpawnRules> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     lightLimit("block_light_limit").forGetter(rules -> rules.blockLightLimit),
-                    lightLimit("sky_light_limit").forGetter(customSpawnRules -> customSpawnRules.skyLightLimit)
+                    lightLimit("sky_light_limit").forGetter(rules -> rules.skyLightLimit)
                 )
                 .apply(instance, SpawnData.CustomSpawnRules::new)
         );

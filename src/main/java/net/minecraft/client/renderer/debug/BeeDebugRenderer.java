@@ -84,10 +84,10 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         this.clearRemovedHives();
         this.clearRemovedBees();
-        this.doRender(poseStack, buffer);
+        this.doRender(poseStack, bufferSource);
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }

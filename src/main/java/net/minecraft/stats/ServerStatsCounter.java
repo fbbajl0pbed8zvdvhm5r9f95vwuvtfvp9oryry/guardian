@@ -89,7 +89,7 @@ public class ServerStatsCounter extends StatsCounter {
                     for (String string : compoundTag2.getAllKeys()) {
                         if (compoundTag2.contains(string, 10)) {
                             Util.ifElse(
-                                BuiltInRegistries.STAT_TYPE.getOptional(new ResourceLocation(string)),
+                                BuiltInRegistries.STAT_TYPE.getOptional(ResourceLocation.parse(string)),
                                 type -> {
                                     CompoundTag compoundTag2x = compoundTag2.getCompound(string);
 

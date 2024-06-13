@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class SurfaceWaterDepthFilter extends PlacementFilter {
     public static final MapCodec<SurfaceWaterDepthFilter> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.INT.fieldOf("max_water_depth").forGetter(surfaceWaterDepthFilter -> surfaceWaterDepthFilter.maxWaterDepth))
+        instance -> instance.group(Codec.INT.fieldOf("max_water_depth").forGetter(filter -> filter.maxWaterDepth))
             .apply(instance, SurfaceWaterDepthFilter::new)
     );
     private final int maxWaterDepth;

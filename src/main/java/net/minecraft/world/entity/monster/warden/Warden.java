@@ -13,6 +13,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -20,6 +21,8 @@ import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -126,8 +129,8 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this, this.hasPose(Pose.EMERGING) ? 1 : 0);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+        return new ClientboundAddEntityPacket(this, entity, this.hasPose(Pose.EMERGING) ? 1 : 0);
     }
 
     @Override
@@ -418,13 +421,14 @@ public class Warden extends Monster implements VibrationSystem {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         AngerManagement.codec(this::canTargetEntity)
-            .encodeStart(NbtOps.INSTANCE, this.angerManagement)
-            .resultOrPartial(LOGGER::error)
+            .encodeStart(registryOps, this.angerManagement)
+            .resultOrPartial(string -> LOGGER.error("Failed to encode anger state for Warden: '{}'", string))
             .ifPresent(tag -> compound.put("anger", tag));
         VibrationSystem.Data.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.vibrationData)
-            .resultOrPartial(LOGGER::error)
+            .encodeStart(registryOps, this.vibrationData)
+            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Warden: '{}'", string))
             .ifPresent(tag -> compound.put("listener", tag));
     }
 
@@ -434,19 +438,20 @@ public class Warden extends Monster implements VibrationSystem {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         if (compound.contains("anger")) {
             AngerManagement.codec(this::canTargetEntity)
-                .parse(new Dynamic<>(NbtOps.INSTANCE, compound.get("anger")))
-                .resultOrPartial(LOGGER::error)
+                .parse(registryOps, compound.get("anger"))
+                .resultOrPartial(string -> LOGGER.error("Failed to parse anger state for Warden: '{}'", string))
                 .ifPresent(angerManagement -> this.angerManagement = angerManagement);
             this.syncClientAngerLevel();
         }
 
         if (compound.contains("listener", 10)) {
             VibrationSystem.Data.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, compound.getCompound("listener")))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(vibrationData -> this.vibrationData = vibrationData);
+                .parse(registryOps, compound.getCompound("listener"))
+                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Warden: '{}'", string))
+                .ifPresent(data -> this.vibrationData = data);
         }
     }
 
@@ -532,7 +537,7 @@ public class Warden extends Monster implements VibrationSystem {
             this.increaseAngerAt(entity, AngerLevel.ANGRY.getMinimumAnger() + 20, false);
             if (this.brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty()
                 && entity instanceof LivingEntity livingEntity
-                && (!source.isIndirect() || this.closerThan(livingEntity, 5.0))) {
+                && (source.isDirect() || this.closerThan(livingEntity, 5.0))) {
                 this.setAttackTarget(livingEntity);
             }
         }

@@ -88,9 +88,11 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
      */
     @Override
     public void setFocused(@Nullable GuiEventListener focused) {
-        super.setFocused(focused);
-        if (focused == null) {
-            this.setSelected(null);
+        if (this.getFocused() != focused) {
+            super.setFocused(focused);
+            if (focused == null) {
+                this.setSelected(null);
+            }
         }
     }
 

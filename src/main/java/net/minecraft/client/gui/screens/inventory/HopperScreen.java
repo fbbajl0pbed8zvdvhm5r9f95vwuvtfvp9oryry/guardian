@@ -13,7 +13,7 @@ public class HopperScreen extends AbstractContainerScreen<HopperMenu> {
     /**
      * The ResourceLocation containing the gui texture for the hopper
      */
-    private static final ResourceLocation HOPPER_LOCATION = new ResourceLocation("textures/gui/container/hopper.png");
+    private static final ResourceLocation HOPPER_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/hopper.png");
 
     public HopperScreen(HopperMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

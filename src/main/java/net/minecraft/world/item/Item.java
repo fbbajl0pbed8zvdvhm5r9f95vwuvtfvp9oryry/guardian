@@ -7,7 +7,6 @@ import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -19,6 +18,8 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -26,6 +27,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,8 +59,8 @@ import org.slf4j.Logger;
 public class Item implements FeatureElement, ItemLike {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
-    public static final UUID BASE_ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
-    public static final UUID BASE_ATTACK_SPEED_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+    public static final ResourceLocation BASE_ATTACK_DAMAGE_ID = ResourceLocation.withDefaultNamespace("base_attack_damage");
+    public static final ResourceLocation BASE_ATTACK_SPEED_ID = ResourceLocation.withDefaultNamespace("base_attack_speed");
     public static final int DEFAULT_MAX_STACK_SIZE = 64;
     public static final int ABSOLUTE_MAX_STACK_SIZE = 99;
     public static final int MAX_BAR_WIDTH = 13;
@@ -163,7 +165,8 @@ public class Item implements FeatureElement, ItemLike {
      * Called when the player finishes using this Item (E.g. finishes eating.). Not called when the player stops using the Item before the action is complete.
      */
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity livingEntity) {
-        return stack.has(DataComponents.FOOD) ? livingEntity.eat(level, stack) : stack;
+        FoodProperties foodProperties = stack.get(DataComponents.FOOD);
+        return foodProperties != null ? livingEntity.eat(level, stack, foodProperties) : stack;
     }
 
     public boolean isBarVisible(ItemStack stack) {
@@ -188,7 +191,7 @@ public class Item implements FeatureElement, ItemLike {
         return false;
     }
 
-    public float getAttackDamageBonus(Player player, float baseAttackDamage) {
+    public float getAttackDamageBonus(Entity target, float damage, DamageSource damageSource) {
         return 0.0F;
     }
 
@@ -197,6 +200,9 @@ public class Item implements FeatureElement, ItemLike {
      */
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         return false;
+    }
+
+    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
     }
 
     /**
@@ -233,7 +239,7 @@ public class Item implements FeatureElement, ItemLike {
 
     @Override
     public String toString() {
-        return BuiltInRegistries.ITEM.getKey(this).getPath();
+        return BuiltInRegistries.ITEM.wrapAsHolder(this).getRegisteredName();
     }
 
     protected String getOrCreateDescriptionId() {
@@ -300,10 +306,7 @@ public class Item implements FeatureElement, ItemLike {
         return stack.has(DataComponents.FOOD) ? UseAnim.EAT : UseAnim.NONE;
     }
 
-    /**
-     * How long it takes to use or consume an item
-     */
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         FoodProperties foodProperties = stack.get(DataComponents.FOOD);
         return foodProperties != null ? foodProperties.eatDurationTicks() : 0;
     }
@@ -432,6 +435,10 @@ public class Item implements FeatureElement, ItemLike {
 
         public Item.Properties fireResistant() {
             return this.component(DataComponents.FIRE_RESISTANT, Unit.INSTANCE);
+        }
+
+        public Item.Properties jukeboxPlayable(ResourceKey<JukeboxSong> song) {
+            return this.component(DataComponents.JUKEBOX_PLAYABLE, new JukeboxPlayable(new EitherHolder<>(song), true));
         }
 
         public Item.Properties requiredFeatures(FeatureFlag... requiredFeatures) {

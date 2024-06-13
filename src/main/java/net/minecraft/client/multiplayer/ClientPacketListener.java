@@ -59,7 +59,6 @@ import net.minecraft.client.resources.sounds.BeeSoundInstance;
 import net.minecraft.client.resources.sounds.GuardianAttackSoundInstance;
 import net.minecraft.client.resources.sounds.MinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SnifferSoundInstance;
-import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ArgumentSignatures;
@@ -234,6 +233,7 @@ import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.ServerLinks;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stat;
@@ -251,8 +251,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
@@ -274,6 +274,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionBrewing;
@@ -355,6 +356,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private boolean seenInsecureChatWarning = false;
     private volatile boolean closed;
     private final Scoreboard scoreboard = new Scoreboard();
+    private final SessionSearchTrees searchTrees = new SessionSearchTrees();
 
     public ClientPacketListener(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         super(minecraft, connection, commonListenerCookie);
@@ -539,7 +541,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Entity entity = this.level.getEntity(packet.getId());
         if (entity != null) {
-            entity.lerpMotion(packet.getXa() / 8000.0, packet.getYa() / 8000.0, packet.getZa() / 8000.0);
+            entity.lerpMotion(packet.getXa(), packet.getYa(), packet.getZa());
         }
     }
 
@@ -848,7 +850,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                         this.postDisconnectScreen,
                         this.serverCookies,
                         state,
-                        this.strictErrorHandling
+                        this.strictErrorHandling,
+                        this.customReportDetails,
+                        this.serverLinks
                     )
                 )
             );
@@ -1052,9 +1056,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleEntityLinkPacket(ClientboundSetEntityLinkPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        Entity entity = this.level.getEntity(packet.getSourceId());
-        if (entity instanceof Mob) {
-            ((Mob)entity).setDelayedLeashHolderId(packet.getDestId());
+        if (this.level.getEntity(packet.getSourceId()) instanceof Leashable leashable) {
+            leashable.setDelayedLeashHolderId(packet.getDestId());
         }
     }
 
@@ -1183,7 +1186,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
 
         if (packet.shouldKeep((byte)1)) {
-            localPlayer2.getAttributes().assignValues(localPlayer.getAttributes());
+            localPlayer2.getAttributes().assignAllValues(localPlayer.getAttributes());
+        } else {
+            localPlayer2.getAttributes().assignBaseValues(localPlayer.getAttributes());
         }
 
         localPlayer2.resetPos();
@@ -1247,10 +1252,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         if (this.level.getEntity(packet.getEntityId()) instanceof AbstractHorse abstractHorse) {
             LocalPlayer localPlayer = this.minecraft.player;
-            SimpleContainer simpleContainer = new SimpleContainer(packet.getSize());
-            HorseInventoryMenu horseInventoryMenu = new HorseInventoryMenu(packet.getContainerId(), localPlayer.getInventory(), simpleContainer, abstractHorse);
+            int i = packet.getInventoryColumns();
+            SimpleContainer simpleContainer = new SimpleContainer(AbstractHorse.getInventorySize(i));
+            HorseInventoryMenu horseInventoryMenu = new HorseInventoryMenu(
+                packet.getContainerId(), localPlayer.getInventory(), simpleContainer, abstractHorse, i
+            );
             localPlayer.containerMenu = horseInventoryMenu;
-            this.minecraft.setScreen(new HorseInventoryScreen(horseInventoryMenu, localPlayer.getInventory(), abstractHorse));
+            this.minecraft.setScreen(new HorseInventoryScreen(horseInventoryMenu, localPlayer.getInventory(), abstractHorse, i));
         }
     }
 
@@ -1412,15 +1420,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         } else if (type == ClientboundGameEventPacket.CHANGE_GAME_MODE) {
             this.minecraft.gameMode.setLocalMode(GameType.byId(i));
         } else if (type == ClientboundGameEventPacket.WIN_GAME) {
-            if (i == 0) {
+            this.minecraft.setScreen(new WinScreen(true, () -> {
                 this.minecraft.player.connection.send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
-                this.minecraft.setScreen(new ReceivingLevelScreen(() -> false, ReceivingLevelScreen.Reason.END_PORTAL));
-            } else if (i == 1) {
-                this.minecraft.setScreen(new WinScreen(true, () -> {
-                    this.minecraft.player.connection.send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
-                    this.minecraft.setScreen(null);
-                }));
-            }
+                this.minecraft.setScreen(null);
+            }));
         } else if (type == ClientboundGameEventPacket.DEMO_EVENT) {
             Options options = this.minecraft.options;
             if (f == 0.0F) {
@@ -1545,7 +1548,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.recipeManager.replaceRecipes(packet.getRecipes());
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
         clientRecipeBook.setupCollections(this.recipeManager.getOrderedRecipes(), this.minecraft.level.registryAccess());
-        this.minecraft.populateSearchTree(SearchRegistry.RECIPE_COLLECTIONS, clientRecipeBook.getCollections());
+        this.searchTrees.updateRecipes(clientRecipeBook, this.registryAccess);
     }
 
     @Override
@@ -1616,7 +1619,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 }
         }
 
-        clientRecipeBook.getCollections().forEach(collection -> collection.updateKnownRecipes(clientRecipeBook));
+        clientRecipeBook.getCollections().forEach(recipeCollection -> recipeCollection.updateKnownRecipes(clientRecipeBook));
         if (this.minecraft.screen instanceof RecipeUpdateListener) {
             ((RecipeUpdateListener)this.minecraft.screen).recipesUpdated();
         }
@@ -1651,6 +1654,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         TagCollector tagCollector = new TagCollector();
         packet.getTags().forEach(tagCollector::append);
         tagCollector.updateTags(this.registryAccess, this.connection.isMemoryConnection());
+        List<ItemStack> list = List.copyOf(CreativeModeTabs.searchTab().getDisplayItems());
+        this.searchTrees.updateCreativeTags(list);
     }
 
     @Override
@@ -2327,9 +2332,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleProjectilePowerPacket(ClientboundProjectilePowerPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         if (this.level.getEntity(packet.getId()) instanceof AbstractHurtingProjectile abstractHurtingProjectile) {
-            abstractHurtingProjectile.xPower = packet.getXPower();
-            abstractHurtingProjectile.yPower = packet.getYPower();
-            abstractHurtingProjectile.zPower = packet.getZPower();
+            abstractHurtingProjectile.accelerationPower = packet.getAccelerationPower();
         }
     }
 
@@ -2473,8 +2476,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             Instant instant = Instant.now();
             long l = Crypt.SaltSupplier.getLong();
             LastSeenMessagesTracker.Update update = this.lastSeenMessages.generateAndApplyUpdate();
-            ArgumentSignatures argumentSignatures = ArgumentSignatures.signCommand(signableCommand, content -> {
-                SignedMessageBody signedMessageBody = new SignedMessageBody(content, instant, l, update.lastSeen());
+            ArgumentSignatures argumentSignatures = ArgumentSignatures.signCommand(signableCommand, string -> {
+                SignedMessageBody signedMessageBody = new SignedMessageBody(string, instant, l, update.lastSeen());
                 return this.signedMessageEncoder.pack(signedMessageBody);
             });
             this.send(new ServerboundChatCommandSignedPacket(command, instant, l, argumentSignatures, update.update()));
@@ -2499,7 +2502,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         if (this.connection.isEncrypted()) {
             ProfileKeyPairManager profileKeyPairManager = this.minecraft.getProfileKeyPairManager();
             if (profileKeyPairManager.shouldRefreshKeyPair()) {
-                profileKeyPairManager.prepareKeyPair().thenAcceptAsync(pair -> pair.ifPresent(this::setKeyPair), this.minecraft);
+                profileKeyPairManager.prepareKeyPair().thenAcceptAsync(optional -> optional.ifPresent(this::setKeyPair), this.minecraft);
             }
         }
 
@@ -2544,6 +2547,18 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public PotionBrewing potionBrewing() {
         return this.potionBrewing;
+    }
+
+    public void updateSearchTrees() {
+        this.searchTrees.rebuildAfterLanguageChange();
+    }
+
+    public SessionSearchTrees searchTrees() {
+        return this.searchTrees;
+    }
+
+    public ServerLinks serverLinks() {
+        return this.serverLinks;
     }
 }
 

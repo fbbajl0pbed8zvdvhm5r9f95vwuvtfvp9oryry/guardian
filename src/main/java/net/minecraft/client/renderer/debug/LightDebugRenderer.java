@@ -23,7 +23,7 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         Level level = this.minecraft.level;
         BlockPos blockPos = BlockPos.containing(camX, camY, camZ);
         LongSet longSet = new LongOpenHashSet();
@@ -36,7 +36,7 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             if (longSet.add(l)) {
                 DebugRenderer.renderFloatingText(
                     poseStack,
-                    buffer,
+                    bufferSource,
                     level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(l)),
                     SectionPos.sectionToBlockCoord(SectionPos.x(l), 8),
                     SectionPos.sectionToBlockCoord(SectionPos.y(l), 8),
@@ -48,7 +48,7 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
             if (i != 15) {
                 DebugRenderer.renderFloatingText(
-                    poseStack, buffer, String.valueOf(i), blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, j
+                    poseStack, bufferSource, String.valueOf(i), blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, j
                 );
             }
         }

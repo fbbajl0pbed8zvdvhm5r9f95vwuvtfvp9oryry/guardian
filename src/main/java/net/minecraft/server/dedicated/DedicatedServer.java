@@ -10,6 +10,7 @@ import java.io.InputStreamReader;
 import java.io.Writer;
 import java.net.InetAddress;
 import java.net.Proxy;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.ConsoleInput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
+import net.minecraft.server.ServerLinks;
 import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
@@ -77,6 +79,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private RemoteSampleLogger tickTimeLogger;
     @Nullable
     private DebugSampleSubscriptionTracker debugSampleSubscriptionTracker;
+    private final ServerLinks serverLinks;
 
     public DedicatedServer(
         Thread serverThread,
@@ -92,6 +95,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         this.settings = settings;
         this.rconConsoleSource = new RconConsoleSource(this);
         this.textFilterClient = TextFilterClient.createFromConfig(settings.getProperties().textFilteringConfig);
+        this.serverLinks = createServerLinks(settings);
     }
 
     /**
@@ -307,8 +311,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public boolean isNetherEnabled() {
-        return this.getProperties().allowNether;
+    public boolean isLevelEnabled(Level level) {
+        return level.dimension() == Level.NETHER ? this.getProperties().allowNether : true;
     }
 
     public void handleConsoleInput(String msg, CommandSourceStack source) {
@@ -655,6 +659,30 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public boolean acceptsTransfers() {
         return this.settings.getProperties().acceptsTransfers;
+    }
+
+    @Override
+    public ServerLinks serverLinks() {
+        return this.serverLinks;
+    }
+
+    private static ServerLinks createServerLinks(DedicatedServerSettings settings) {
+        Optional<URI> optional = parseBugReportLink(settings.getProperties());
+        return optional.<ServerLinks>map(uRI -> new ServerLinks(List.of(ServerLinks.KnownLinkType.BUG_REPORT.create(uRI)))).orElse(ServerLinks.EMPTY);
+    }
+
+    private static Optional<URI> parseBugReportLink(DedicatedServerProperties properties) {
+        String string = properties.bugReportLink;
+        if (string.isEmpty()) {
+            return Optional.empty();
+        }
+
+        try {
+            return Optional.of(Util.parseAndValidateUntrustedUri(string));
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to parse bug link {}", string, exception);
+            return Optional.empty();
+        }
     }
 }
 

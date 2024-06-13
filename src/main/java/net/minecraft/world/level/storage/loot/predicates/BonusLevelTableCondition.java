@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -25,7 +24,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Float> values) implements LootItemCondition {
     public static final MapCodec<BonusLevelTableCondition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                BuiltInRegistries.ENCHANTMENT.holderByNameCodec().fieldOf("enchantment").forGetter(BonusLevelTableCondition::enchantment),
+                Enchantment.CODEC.fieldOf("enchantment").forGetter(BonusLevelTableCondition::enchantment),
                 ExtraCodecs.nonEmptyList(Codec.FLOAT.listOf()).fieldOf("chances").forGetter(BonusLevelTableCondition::values)
             )
             .apply(instance, BonusLevelTableCondition::new)
@@ -46,19 +45,19 @@ public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Flo
 
     public boolean test(LootContext context) {
         ItemStack itemStack = context.getParamOrNull(LootContextParams.TOOL);
-        int i = itemStack != null ? EnchantmentHelper.getItemEnchantmentLevel(this.enchantment.value(), itemStack) : 0;
+        int i = itemStack != null ? EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemStack) : 0;
         float f = this.values.get(Math.min(i, this.values.size() - 1));
         return context.getRandom().nextFloat() < f;
     }
 
-    public static LootItemCondition.Builder bonusLevelFlatChance(Enchantment enchantment, float... chances) {
-        List<Float> list = new ArrayList<>(chances.length);
+    public static LootItemCondition.Builder bonusLevelFlatChance(Holder<Enchantment> enchantment, float... values) {
+        List<Float> list = new ArrayList<>(values.length);
 
-        for (float f : chances) {
+        for (float f : values) {
             list.add(f);
         }
 
-        return () -> new BonusLevelTableCondition(enchantment.builtInRegistryHolder(), list);
+        return () -> new BonusLevelTableCondition(enchantment, list);
     }
 }
 

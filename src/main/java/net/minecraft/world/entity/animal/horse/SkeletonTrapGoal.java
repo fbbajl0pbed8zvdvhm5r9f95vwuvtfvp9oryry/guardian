@@ -10,11 +10,11 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Skeleton;
-import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
 
 public class SkeletonTrapGoal extends Goal {
     private final SkeletonHorse horse;
@@ -93,35 +93,20 @@ public class SkeletonTrapGoal extends Goal {
                 skeleton.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             }
 
-            FeatureFlagSet featureFlagSet = horse.level().enabledFeatures();
-            skeleton.setItemSlot(
-                EquipmentSlot.MAINHAND,
-                EnchantmentHelper.enchantItem(
-                    featureFlagSet,
-                    skeleton.getRandom(),
-                    this.disenchant(skeleton.getMainHandItem()),
-                    (int)(5.0F + difficulty.getSpecialMultiplier() * skeleton.getRandom().nextInt(18)),
-                    false
-                )
-            );
-            skeleton.setItemSlot(
-                EquipmentSlot.HEAD,
-                EnchantmentHelper.enchantItem(
-                    featureFlagSet,
-                    skeleton.getRandom(),
-                    this.disenchant(skeleton.getItemBySlot(EquipmentSlot.HEAD)),
-                    (int)(5.0F + difficulty.getSpecialMultiplier() * skeleton.getRandom().nextInt(18)),
-                    false
-                )
-            );
+            this.enchant(skeleton, EquipmentSlot.MAINHAND, difficulty);
+            this.enchant(skeleton, EquipmentSlot.HEAD, difficulty);
         }
 
         return skeleton;
     }
 
-    private ItemStack disenchant(ItemStack stack) {
-        stack.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        return stack;
+    private void enchant(Skeleton skeleton, EquipmentSlot slot, DifficultyInstance difficulty) {
+        ItemStack itemStack = skeleton.getItemBySlot(slot);
+        itemStack.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        EnchantmentHelper.enchantItemFromProvider(
+            itemStack, skeleton.level().registryAccess(), VanillaEnchantmentProviders.MOB_SPAWN_EQUIPMENT, difficulty, skeleton.getRandom()
+        );
+        skeleton.setItemSlot(slot, itemStack);
     }
 }
 

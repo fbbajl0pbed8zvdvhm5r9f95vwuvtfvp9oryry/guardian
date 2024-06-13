@@ -174,7 +174,6 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         }, () -> "lightChunk " + chunkPos + " " + isLighted));
         return CompletableFuture.supplyAsync(() -> {
             chunk.setLightCorrect(true);
-            this.chunkMap.releaseLightTicket(chunkPos);
             return chunk;
         }, task -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, task));
     }

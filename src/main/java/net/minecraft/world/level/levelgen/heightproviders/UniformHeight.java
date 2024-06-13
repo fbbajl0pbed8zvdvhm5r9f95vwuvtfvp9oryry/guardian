@@ -14,8 +14,8 @@ import org.slf4j.Logger;
 public class UniformHeight extends HeightProvider {
     public static final MapCodec<UniformHeight> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(uniformHeight -> uniformHeight.minInclusive),
-                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(uniformHeight -> uniformHeight.maxInclusive)
+                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(provider -> provider.minInclusive),
+                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(provider -> provider.maxInclusive)
             )
             .apply(instance, UniformHeight::new)
     );

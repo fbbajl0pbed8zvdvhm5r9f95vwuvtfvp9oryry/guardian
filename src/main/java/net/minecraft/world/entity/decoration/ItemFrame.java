@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.decoration;
 
-import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -38,13 +38,14 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
-import org.slf4j.Logger;
 
 public class ItemFrame extends HangingEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> DATA_ROTATION = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.INT);
     public static final int NUM_ROTATIONS = 8;
+    private static final float DEPTH = 0.0625F;
+    private static final float WIDTH = 0.75F;
+    private static final float HEIGHT = 0.75F;
     private float dropChance = 1.0F;
     private boolean fixed;
 
@@ -87,37 +88,15 @@ public class ItemFrame extends HangingEntity {
         this.recalculateBoundingBox();
     }
 
-    /**
-     * Updates the entity bounding box based on current facing
-     */
     @Override
-    protected void recalculateBoundingBox() {
-        if (this.direction != null) {
-            double d = 0.46875;
-            double e = this.pos.getX() + 0.5 - this.direction.getStepX() * 0.46875;
-            double f = this.pos.getY() + 0.5 - this.direction.getStepY() * 0.46875;
-            double g = this.pos.getZ() + 0.5 - this.direction.getStepZ() * 0.46875;
-            this.setPosRaw(e, f, g);
-            double h = this.getWidth();
-            double i = this.getHeight();
-            double j = this.getWidth();
-            Direction.Axis axis = this.direction.getAxis();
-            switch (axis) {
-                case X:
-                    h = 1.0;
-                    break;
-                case Y:
-                    i = 1.0;
-                    break;
-                case Z:
-                    j = 1.0;
-            }
-
-            h /= 32.0;
-            i /= 32.0;
-            j /= 32.0;
-            this.setBoundingBox(new AABB(e - h, f - i, g - j, e + h, f + i, g + j));
-        }
+    protected AABB calculateBoundingBox(BlockPos pos, Direction direction) {
+        float f = 0.46875F;
+        Vec3 vec3 = Vec3.atCenterOf(pos).relative(direction, -0.46875);
+        Direction.Axis axis = direction.getAxis();
+        double d = axis == Direction.Axis.X ? 0.0625 : 0.75;
+        double e = axis == Direction.Axis.Y ? 0.0625 : 0.75;
+        double g = axis == Direction.Axis.Z ? 0.0625 : 0.75;
+        return AABB.ofSize(vec3, d, e, g);
     }
 
     /**
@@ -195,16 +174,6 @@ public class ItemFrame extends HangingEntity {
         return SoundEvents.ITEM_FRAME_REMOVE_ITEM;
     }
 
-    @Override
-    public int getWidth() {
-        return 12;
-    }
-
-    @Override
-    public int getHeight() {
-        return 12;
-    }
-
     /**
      * Checks if the entity is in range to render.
      */
@@ -268,7 +237,7 @@ public class ItemFrame extends HangingEntity {
      * Removes the dot representing this frame's position from the map when the item frame is broken.
      */
     private void removeFramedMap(ItemStack stack) {
-        MapId mapId = this.getFramedMapId();
+        MapId mapId = this.getFramedMapId(stack);
         if (mapId != null) {
             MapItemSavedData mapItemSavedData = MapItem.getSavedData(mapId, this.level());
             if (mapItemSavedData != null) {
@@ -285,8 +254,8 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Nullable
-    public MapId getFramedMapId() {
-        return this.getItem().get(DataComponents.MAP_ID);
+    public MapId getFramedMapId(ItemStack stack) {
+        return stack.get(DataComponents.MAP_ID);
     }
 
     public boolean hasFramedMap() {
@@ -445,7 +414,7 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
         return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
     }
 

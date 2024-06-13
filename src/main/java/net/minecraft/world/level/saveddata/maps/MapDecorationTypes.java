@@ -63,8 +63,10 @@ public class MapDecorationTypes {
     private static Holder<MapDecorationType> register(
         String name, String assetId, boolean showOnItemFrame, int mapColor, boolean explorationMapElement, boolean trackCount
     ) {
-        ResourceKey<MapDecorationType> resourceKey = ResourceKey.create(Registries.MAP_DECORATION_TYPE, new ResourceLocation(name));
-        MapDecorationType mapDecorationType = new MapDecorationType(new ResourceLocation(assetId), showOnItemFrame, mapColor, trackCount, explorationMapElement);
+        ResourceKey<MapDecorationType> resourceKey = ResourceKey.create(Registries.MAP_DECORATION_TYPE, ResourceLocation.withDefaultNamespace(name));
+        MapDecorationType mapDecorationType = new MapDecorationType(
+            ResourceLocation.withDefaultNamespace(assetId), showOnItemFrame, mapColor, trackCount, explorationMapElement
+        );
         return Registry.registerForHolder(BuiltInRegistries.MAP_DECORATION_TYPE, resourceKey, mapDecorationType);
     }
 }

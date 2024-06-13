@@ -27,10 +27,10 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         long l = Util.getMillis();
         this.markers.entrySet().removeIf(marker -> l > marker.getValue().removeAtTime);
-        this.markers.forEach((blockPos, marker) -> this.renderMarker(poseStack, buffer, blockPos, marker));
+        this.markers.forEach((blockPos, marker) -> this.renderMarker(poseStack, bufferSource, blockPos, marker));
     }
 
     private void renderMarker(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, GameTestDebugRenderer.Marker marker) {

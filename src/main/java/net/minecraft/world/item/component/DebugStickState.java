@@ -13,13 +13,13 @@ public record DebugStickState(Map<Holder<Block>, Property<?>> properties) {
     public static final DebugStickState EMPTY = new DebugStickState(Map.of());
     public static final Codec<DebugStickState> CODEC = Codec.<Holder<Block>, Property<?>>dispatchedMap(
             BuiltInRegistries.BLOCK.holderByNameCodec(),
-            holder -> Codec.STRING
+            block -> Codec.STRING
                 .comapFlatMap(
                     string -> {
-                        Property<?> property = holder.value().getStateDefinition().getProperty(string);
+                        Property<?> property = block.value().getStateDefinition().getProperty(string);
                         return property != null
                             ? DataResult.success(property)
-                            : DataResult.error(() -> "No property on " + holder.getRegisteredName() + " with name: " + string);
+                            : DataResult.error(() -> "No property on " + block.getRegisteredName() + " with name: " + string);
                     },
                     Property::getName
                 )

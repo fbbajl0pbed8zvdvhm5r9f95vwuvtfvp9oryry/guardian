@@ -123,7 +123,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         if (renderType != null) {
             VertexConsumer vertexConsumer = buffer.getBuffer(renderType);
             int p = getOverlayCoords(entity, this.getWhiteOverlayProgress(entity, partialTicks));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, p, 1.0F, 1.0F, 1.0F, bl2 ? 0.15F : 1.0F);
+            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, p, bl2 ? 654311423 : -1);
         }
 
         if (!entity.isSpectator()) {

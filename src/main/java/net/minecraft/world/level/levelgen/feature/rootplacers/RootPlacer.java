@@ -27,9 +27,9 @@ public abstract class RootPlacer {
 
     protected static <P extends RootPlacer> P3<Mu<P>, IntProvider, BlockStateProvider, Optional<AboveRootPlacement>> rootPlacerParts(Instance<P> instance) {
         return instance.group(
-            IntProvider.CODEC.fieldOf("trunk_offset_y").forGetter(rootPlacer -> rootPlacer.trunkOffsetY),
-            BlockStateProvider.CODEC.fieldOf("root_provider").forGetter(rootPlacer -> rootPlacer.rootProvider),
-            AboveRootPlacement.CODEC.optionalFieldOf("above_root_placement").forGetter(rootPlacer -> rootPlacer.aboveRootPlacement)
+            IntProvider.CODEC.fieldOf("trunk_offset_y").forGetter(placement -> placement.trunkOffsetY),
+            BlockStateProvider.CODEC.fieldOf("root_provider").forGetter(placement -> placement.rootProvider),
+            AboveRootPlacement.CODEC.optionalFieldOf("above_root_placement").forGetter(placement -> placement.aboveRootPlacement)
         );
     }
 

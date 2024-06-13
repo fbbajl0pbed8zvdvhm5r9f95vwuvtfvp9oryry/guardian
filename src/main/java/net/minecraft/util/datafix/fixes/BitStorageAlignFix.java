@@ -45,8 +45,8 @@ public class BitStorageAlignFix extends DataFix {
         );
     }
 
-    private Typed<?> updateHeightmaps(Typed<?> typed) {
-        return typed.update(
+    private Typed<?> updateHeightmaps(Typed<?> data) {
+        return data.update(
             DSL.remainderFinder(),
             dynamic -> dynamic.update(
                 "Heightmaps", dynamic2 -> dynamic2.updateMapValues(pair -> pair.mapSecond(dynamic2x -> updateBitStorage(dynamic, dynamic2x, 256, 9)))
@@ -55,28 +55,28 @@ public class BitStorageAlignFix extends DataFix {
     }
 
     private static Typed<?> updateSections(
-        OpticFinder<?> opticFinder, OpticFinder<?> opticFinder2, OpticFinder<List<Pair<String, Dynamic<?>>>> opticFinder3, Typed<?> typed
+        OpticFinder<?> sections, OpticFinder<?> opticFinder, OpticFinder<List<Pair<String, Dynamic<?>>>> palette, Typed<?> data
     ) {
-        return typed.updateTyped(
-            opticFinder,
-            typedx -> typedx.updateTyped(
-                opticFinder2,
-                typedxx -> {
-                    int i = typedxx.getOptional(opticFinder3).map(list -> Math.max(4, DataFixUtils.ceillog2(list.size()))).orElse(0);
+        return data.updateTyped(
+            sections,
+            typed -> typed.updateTyped(
+                opticFinder,
+                typedx -> {
+                    int i = typedx.getOptional(palette).map(list -> Math.max(4, DataFixUtils.ceillog2(list.size()))).orElse(0);
                     return i != 0 && !Mth.isPowerOfTwo(i)
-                        ? typedxx.update(
+                        ? typedx.update(
                             DSL.remainderFinder(), dynamic -> dynamic.update("BlockStates", dynamic2 -> updateBitStorage(dynamic, dynamic2, 4096, i))
                         )
-                        : typedxx;
+                        : typedx;
                 }
             )
         );
     }
 
-    private static Dynamic<?> updateBitStorage(Dynamic<?> dynamic, Dynamic<?> dynamic2, int numBits, int bitWidth) {
-        long[] ls = dynamic2.asLongStream().toArray();
+    private static Dynamic<?> updateBitStorage(Dynamic<?> output, Dynamic<?> data, int numBits, int bitWidth) {
+        long[] ls = data.asLongStream().toArray();
         long[] ms = addPadding(numBits, bitWidth, ls);
-        return dynamic.createLongList(LongStream.of(ms));
+        return output.createLongList(LongStream.of(ms));
     }
 
     public static long[] addPadding(int numBits, int bitWidth, long[] inputData) {

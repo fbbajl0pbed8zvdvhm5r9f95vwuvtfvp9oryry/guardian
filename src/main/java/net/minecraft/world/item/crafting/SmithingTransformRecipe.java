@@ -6,7 +6,6 @@ import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -23,17 +22,12 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         this.result = result;
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    @Override
-    public boolean matches(Container container, Level level) {
-        return this.template.test(container.getItem(0)) && this.base.test(container.getItem(1)) && this.addition.test(container.getItem(2));
+    public boolean matches(SmithingRecipeInput input, Level level) {
+        return this.template.test(input.template()) && this.base.test(input.base()) && this.addition.test(input.addition());
     }
 
-    @Override
-    public ItemStack assemble(Container craftingContainer, HolderLookup.Provider registries) {
-        ItemStack itemStack = craftingContainer.getItem(1).transmuteCopy(this.result.getItem(), this.result.getCount());
+    public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
+        ItemStack itemStack = input.base().transmuteCopy(this.result.getItem(), this.result.getCount());
         itemStack.applyComponents(this.result.getComponentsPatch());
         return itemStack;
     }

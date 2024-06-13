@@ -50,12 +50,12 @@ public class AngerManagement {
     @VisibleForTesting
     protected final Object2IntMap<UUID> angerByUuid;
 
-    public static Codec<AngerManagement> codec(Predicate<Entity> predicate) {
+    public static Codec<AngerManagement> codec(Predicate<Entity> filter) {
         return RecordCodecBuilder.create(
             instance -> instance.group(
                     SUSPECT_ANGER_PAIR.listOf().fieldOf("suspects").orElse(Collections.emptyList()).forGetter(AngerManagement::createUuidAngerPairs)
                 )
-                .apply(instance, list -> new AngerManagement(predicate, list))
+                .apply(instance, list -> new AngerManagement(filter, list))
         );
     }
 

@@ -3,14 +3,13 @@ package net.minecraft.advancements.critereon;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -42,8 +41,7 @@ public record ItemAttributeModifiersPredicate(
 
     public record EntryPredicate(
         Optional<HolderSet<Attribute>> attribute,
-        Optional<UUID> id,
-        Optional<String> name,
+        Optional<ResourceLocation> id,
         MinMaxBounds.Doubles amount,
         Optional<AttributeModifier.Operation> operation,
         Optional<EquipmentSlotGroup> slot
@@ -53,8 +51,7 @@ public record ItemAttributeModifiersPredicate(
                     RegistryCodecs.homogeneousList(Registries.ATTRIBUTE)
                         .optionalFieldOf("attribute")
                         .forGetter(ItemAttributeModifiersPredicate.EntryPredicate::attribute),
-                    UUIDUtil.LENIENT_CODEC.optionalFieldOf("uuid").forGetter(ItemAttributeModifiersPredicate.EntryPredicate::id),
-                    Codec.STRING.optionalFieldOf("name").forGetter(ItemAttributeModifiersPredicate.EntryPredicate::name),
+                    ResourceLocation.CODEC.optionalFieldOf("id").forGetter(ItemAttributeModifiersPredicate.EntryPredicate::id),
                     MinMaxBounds.Doubles.CODEC
                         .optionalFieldOf("amount", MinMaxBounds.Doubles.ANY)
                         .forGetter(ItemAttributeModifiersPredicate.EntryPredicate::amount),
@@ -68,8 +65,6 @@ public record ItemAttributeModifiersPredicate(
             if (this.attribute.isPresent() && !this.attribute.get().contains(entry.attribute())) {
                 return false;
             } else if (this.id.isPresent() && !this.id.get().equals(entry.modifier().id())) {
-                return false;
-            } else if (this.name.isPresent() && !this.name.get().equals(entry.modifier().name())) {
                 return false;
             } else if (!this.amount.matches(entry.modifier().amount())) {
                 return false;

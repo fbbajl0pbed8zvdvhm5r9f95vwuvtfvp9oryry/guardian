@@ -81,8 +81,8 @@ public class EnchantCommand {
                 ItemStack itemStack = livingEntity.getMainHandItem();
                 if (!itemStack.isEmpty()) {
                     if (enchantment2.canEnchant(itemStack)
-                        && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantmentsForCrafting(itemStack).keySet(), enchantment2)) {
-                        itemStack.enchant(enchantment2, level);
+                        && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantmentsForCrafting(itemStack).keySet(), enchantment)) {
+                        itemStack.enchant(enchantment, level);
                         i++;
                     } else if (targets.size() == 1) {
                         throw ERROR_INCOMPATIBLE.create(itemStack.getItem().getName(itemStack).getString());
@@ -101,11 +101,15 @@ public class EnchantCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                () -> Component.translatable("commands.enchant.success.single", enchantment2.getFullname(level), targets.iterator().next().getDisplayName()),
+                () -> Component.translatable(
+                    "commands.enchant.success.single", Enchantment.getFullname(enchantment, level), targets.iterator().next().getDisplayName()
+                ),
                 true
             );
         } else {
-            source.sendSuccess(() -> Component.translatable("commands.enchant.success.multiple", enchantment2.getFullname(level), targets.size()), true);
+            source.sendSuccess(
+                () -> Component.translatable("commands.enchant.success.multiple", Enchantment.getFullname(enchantment, level), targets.size()), true
+            );
         }
 
         return i;

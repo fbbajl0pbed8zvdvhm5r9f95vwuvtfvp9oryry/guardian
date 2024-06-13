@@ -17,11 +17,11 @@ public class LoginPacketTypes {
     public static final PacketType<ServerboundLoginAcknowledgedPacket> SERVERBOUND_LOGIN_ACKNOWLEDGED = createServerbound("login_acknowledged");
 
     private static <T extends Packet<ClientLoginPacketListener>> PacketType<T> createClientbound(String name) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 
     private static <T extends Packet<ServerLoginPacketListener>> PacketType<T> createServerbound(String name) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, new ResourceLocation(name));
+        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

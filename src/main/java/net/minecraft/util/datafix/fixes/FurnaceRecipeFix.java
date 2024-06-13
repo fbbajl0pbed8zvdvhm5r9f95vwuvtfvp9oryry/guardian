@@ -50,9 +50,9 @@ public class FurnaceRecipeFix extends DataFix {
     }
 
     private <R> Typed<?> updateFurnaceContents(
-        Type<R> type, Type<Pair<Either<Pair<List<Pair<R, Integer>>, Dynamic<?>>, Unit>, Dynamic<?>>> type2, Typed<?> typed
+        Type<R> type, Type<Pair<Either<Pair<List<Pair<R, Integer>>, Dynamic<?>>, Unit>, Dynamic<?>>> recipesUsed, Typed<?> data
     ) {
-        Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
+        Dynamic<?> dynamic = data.getOrCreate(DSL.remainderFinder());
         int i = dynamic.get("RecipesUsedSize").asInt(0);
         dynamic = dynamic.remove("RecipesUsedSize");
         List<Pair<R, Integer>> list = Lists.newArrayList();
@@ -72,7 +72,7 @@ public class FurnaceRecipeFix extends DataFix {
             dynamic = dynamic.remove(string).remove(string2);
         }
 
-        return typed.set(DSL.remainderFinder(), type2, Pair.of(Either.left(Pair.of(list, dynamic.emptyMap())), dynamic));
+        return data.set(DSL.remainderFinder(), recipesUsed, Pair.of(Either.left(Pair.of(list, dynamic.emptyMap())), dynamic));
     }
 }
 

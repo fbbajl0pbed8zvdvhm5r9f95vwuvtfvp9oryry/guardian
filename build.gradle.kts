@@ -40,7 +40,7 @@ dependencies {
     implementation("com.mojang:authlib:6.0.54")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.2.9")
-    implementation("com.mojang:datafixerupper:7.0.14")
+    implementation("com.mojang:datafixerupper:8.0.16")
     implementation("com.mojang:logging:1.2.7")
     implementation("com.mojang:patchy:2.2.10")
     implementation("com.mojang:text2speech:1.17.9")
@@ -81,8 +81,8 @@ dependencies {
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
-        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-jemalloc:3.3.3:natives-macos")

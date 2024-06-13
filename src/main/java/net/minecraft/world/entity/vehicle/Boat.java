@@ -27,6 +27,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
@@ -51,7 +52,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
+public class Boat extends VehicleEntity implements Leashable, VariantHolder<Boat.Type> {
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_LEFT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_RIGHT = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.BOOLEAN);
@@ -86,6 +87,8 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
     private float bubbleMultiplier;
     private float bubbleAngle;
     private float bubbleAngleO;
+    @Nullable
+    private Leashable.LeashData leashData;
 
     public Boat(EntityType<? extends Boat> entityType, Level level) {
         super(entityType, level);
@@ -137,7 +140,7 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
     }
 
     @Override
-    protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle portal) {
+    public Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle portal) {
         return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, portal));
     }
 
@@ -440,6 +443,30 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
         return this.getPaddleState(side) ? Mth.clampedLerp(this.paddlePositions[side] - (float) (Math.PI / 8), this.paddlePositions[side], limbSwing) : 0.0F;
     }
 
+    @Nullable
+    @Override
+    public Leashable.LeashData getLeashData() {
+        return this.leashData;
+    }
+
+    @Override
+    public void setLeashData(@Nullable Leashable.LeashData leashData) {
+        this.leashData = leashData;
+    }
+
+    @Override
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, 0.88F * this.getEyeHeight(), this.getBbWidth() * 0.64F);
+    }
+
+    @Override
+    public void elasticRangeLeashBehaviour(Entity leashHolder, float distance) {
+        Vec3 vec3 = leashHolder.position().subtract(this.position()).normalize().scale(distance - 6.0);
+        Vec3 vec32 = this.getDeltaMovement();
+        boolean bl = vec32.dot(vec3) > 0.0;
+        this.setDeltaMovement(vec32.add(vec3.scale(bl ? 0.15F : 0.2F)));
+    }
+
     /**
      * Determines whether the boat is in water, gliding on land, or in air
      */
@@ -614,9 +641,13 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
         this.invFriction = 0.05F;
         if (this.oldStatus == Boat.Status.IN_AIR && this.status != Boat.Status.IN_AIR && this.status != Boat.Status.ON_LAND) {
             this.waterLevel = this.getY(1.0);
-            this.setPos(this.getX(), this.getWaterLevelAbove() - this.getBbHeight() + 0.101, this.getZ());
-            this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.0, 1.0));
-            this.lastYd = 0.0;
+            double f = this.getWaterLevelAbove() - this.getBbHeight() + 0.101;
+            if (this.level().noCollision(this, this.getBoundingBox().move(0.0, f - this.getY(), 0.0))) {
+                this.setPos(this.getX(), f, this.getZ());
+                this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+                this.lastYd = 0.0;
+            }
+
             this.status = Boat.Status.IN_WATER;
         } else {
             if (this.status == Boat.Status.IN_WATER) {
@@ -756,6 +787,7 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
+        this.writeLeashData(compound, this.leashData);
         compound.putString("Type", this.getVariant().getSerializedName());
     }
 
@@ -764,6 +796,7 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
      */
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
+        this.leashData = this.readLeashData(compound);
         if (compound.contains("Type", 8)) {
             this.setVariant(Boat.Type.byName(compound.getString("Type")));
         }
@@ -771,6 +804,11 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
+        InteractionResult interactionResult = super.interact(player, hand);
+        if (interactionResult != InteractionResult.PASS) {
+            return interactionResult;
+        }
+
         if (player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }
@@ -784,6 +822,15 @@ public class Boat extends VehicleEntity implements VariantHolder<Boat.Type> {
         } else {
             return InteractionResult.PASS;
         }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (!this.level().isClientSide && reason.shouldDestroy() && this.isLeashed()) {
+            this.dropLeash(true, true);
+        }
+
+        super.remove(reason);
     }
 
     @Override

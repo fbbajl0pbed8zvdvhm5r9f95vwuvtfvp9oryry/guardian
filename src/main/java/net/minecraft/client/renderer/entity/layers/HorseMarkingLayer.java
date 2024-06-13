@@ -20,10 +20,10 @@ import net.minecraft.world.entity.animal.horse.Markings;
 public class HorseMarkingLayer extends RenderLayer<Horse, HorseModel<Horse>> {
     private static final Map<Markings, ResourceLocation> LOCATION_BY_MARKINGS = Util.make(Maps.newEnumMap(Markings.class), map -> {
         map.put(Markings.NONE, null);
-        map.put(Markings.WHITE, new ResourceLocation("textures/entity/horse/horse_markings_white.png"));
-        map.put(Markings.WHITE_FIELD, new ResourceLocation("textures/entity/horse/horse_markings_whitefield.png"));
-        map.put(Markings.WHITE_DOTS, new ResourceLocation("textures/entity/horse/horse_markings_whitedots.png"));
-        map.put(Markings.BLACK_DOTS, new ResourceLocation("textures/entity/horse/horse_markings_blackdots.png"));
+        map.put(Markings.WHITE, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_white.png"));
+        map.put(Markings.WHITE_FIELD, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_whitefield.png"));
+        map.put(Markings.WHITE_DOTS, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_whitedots.png"));
+        map.put(Markings.BLACK_DOTS, ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_blackdots.png"));
     });
 
     public HorseMarkingLayer(RenderLayerParent<Horse, HorseModel<Horse>> renderer) {
@@ -45,8 +45,7 @@ public class HorseMarkingLayer extends RenderLayer<Horse, HorseModel<Horse>> {
         ResourceLocation resourceLocation = LOCATION_BY_MARKINGS.get(livingEntity.getMarkings());
         if (resourceLocation != null && !livingEntity.isInvisible()) {
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(resourceLocation));
-            this.getParentModel()
-                .renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F), 1.0F, 1.0F, 1.0F, 1.0F);
+            this.getParentModel().renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F));
         }
     }
 }

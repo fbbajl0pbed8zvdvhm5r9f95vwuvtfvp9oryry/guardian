@@ -35,6 +35,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,6 +66,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -224,10 +226,12 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    protected void onLeashDistance(float distance) {
+    public boolean handleLeashAtDistance(Entity leashHolder, float distance) {
         if (distance > 6.0F && this.isEating()) {
             this.setEating(false);
         }
+
+        return true;
     }
 
     public boolean isEating() {
@@ -252,8 +256,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource source) {
-        this.inventory.setItem(0, new ItemStack(Items.SADDLE));
+    public void equipSaddle(ItemStack stack, @Nullable SoundSource soundSource) {
+        this.inventory.setItem(0, stack);
     }
 
     public void equipBodyArmor(Player player, ItemStack stack) {
@@ -332,8 +336,12 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return true;
     }
 
-    protected int getInventorySize() {
-        return 1;
+    public final int getInventorySize() {
+        return getInventorySize(this.getInventoryColumns());
+    }
+
+    public static int getInventorySize(int columns) {
+        return columns * 3 + 1;
     }
 
     protected void createInventory() {
@@ -594,7 +602,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         if (this.inventory != null) {
             for (int i = 0; i < this.inventory.getContainerSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
-                if (!itemStack.isEmpty() && !EnchantmentHelper.hasVanishingCurse(itemStack)) {
+                if (!itemStack.isEmpty() && !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
                     this.spawnAtLocation(itemStack);
                 }
             }
@@ -736,7 +744,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 return interactionResult;
             }
 
-            if (this.canWearBodyArmor() && this.isBodyArmorItem(itemStack) && !this.isWearingBodyArmor()) {
+            if (this.canUseSlot(EquipmentSlot.BODY) && this.isBodyArmorItem(itemStack) && !this.isWearingBodyArmor()) {
                 this.equipBodyArmor(player, itemStack);
                 return InteractionResult.sidedSuccess(this.level().isClientSide);
             }
@@ -1183,6 +1191,10 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     public final Container getBodyArmorAccess() {
         return this.bodyArmorAccess;
+    }
+
+    public int getInventoryColumns() {
+        return 0;
     }
 }
 

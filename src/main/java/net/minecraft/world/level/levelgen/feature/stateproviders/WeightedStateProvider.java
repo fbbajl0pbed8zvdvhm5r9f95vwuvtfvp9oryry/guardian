@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class WeightedStateProvider extends BlockStateProvider {
     public static final MapCodec<WeightedStateProvider> CODEC = SimpleWeightedRandomList.wrappedCodec(BlockState.CODEC)
-        .comapFlatMap(WeightedStateProvider::create, weightedStateProvider -> weightedStateProvider.weightedList)
+        .comapFlatMap(WeightedStateProvider::create, provider -> provider.weightedList)
         .fieldOf("entries");
     private final SimpleWeightedRandomList<BlockState> weightedList;
 

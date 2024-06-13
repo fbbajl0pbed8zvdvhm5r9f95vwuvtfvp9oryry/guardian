@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
@@ -31,6 +32,8 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public final class Window implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final int BASE_WIDTH = 320;
+    public static final int BASE_HEIGHT = 240;
     private final GLFWErrorCallback defaultErrorCallback = GLFWErrorCallback.create(this::defaultErrorCallback);
     private final WindowEventHandler eventHandler;
     private final ScreenManager screenManager;
@@ -59,7 +62,6 @@ public final class Window implements AutoCloseable {
     public Window(
         WindowEventHandler eventHandler, ScreenManager screenManager, DisplayData displayData, @Nullable String preferredFullscreenVideoMode, String title
     ) {
-        RenderSystem.assertInInitPhase();
         this.screenManager = screenManager;
         this.setBootErrorCallback();
         this.setErrorSection("Pre startup");
@@ -101,6 +103,8 @@ public final class Window implements AutoCloseable {
 
         GLFW.glfwMakeContextCurrent(this.window);
         GL.createCapabilities();
+        int i = RenderSystem.maxSupportedTextureSize();
+        GLFW.glfwSetWindowSizeLimits(this.window, -1, -1, i, i);
         this.setMode();
         this.refreshFramebufferSize();
         GLFW.glfwSetFramebufferSizeCallback(this.window, this::onFramebufferResize);
@@ -108,6 +112,20 @@ public final class Window implements AutoCloseable {
         GLFW.glfwSetWindowSizeCallback(this.window, this::onResize);
         GLFW.glfwSetWindowFocusCallback(this.window, this::onFocus);
         GLFW.glfwSetCursorEnterCallback(this.window, this::onEnter);
+    }
+
+    public static String getPlatform() {
+        int i = GLFW.glfwGetPlatform();
+
+        return switch (i) {
+            case 0 -> "<error>";
+            case 393217 -> "win32";
+            case 393218 -> "cocoa";
+            case 393219 -> "wayland";
+            case 393220 -> "x11";
+            case 393221 -> "null";
+            default -> String.format(Locale.ROOT, "unknown (%08X)", i);
+        };
     }
 
     public int getRefreshRate() {
@@ -120,8 +138,6 @@ public final class Window implements AutoCloseable {
     }
 
     public static void checkGlfwError(BiConsumer<Integer, String> errorConsumer) {
-        RenderSystem.assertInInitPhase();
-
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
             int i = GLFW.glfwGetError(pointerBuffer);
@@ -134,7 +150,6 @@ public final class Window implements AutoCloseable {
     }
 
     public void setIcon(PackResources packResources, IconSet iconSet) throws IOException {
-        RenderSystem.assertInInitPhase();
         int i = GLFW.glfwGetPlatform();
         switch (i) {
             case 393217:
@@ -177,12 +192,10 @@ public final class Window implements AutoCloseable {
     }
 
     private void setBootErrorCallback() {
-        RenderSystem.assertInInitPhase();
         GLFW.glfwSetErrorCallback(Window::bootCrash);
     }
 
     private static void bootCrash(int error, long description) {
-        RenderSystem.assertInInitPhase();
         String string = "GLFW error " + error + ": " + MemoryUtil.memUTF8(description);
         TinyFileDialogs.tinyfd_messageBox(
             "Minecraft", string + ".\n\nPlease make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).", "ok", "error", false
@@ -240,7 +253,6 @@ public final class Window implements AutoCloseable {
     }
 
     private void refreshFramebufferSize() {
-        RenderSystem.assertInInitPhase();
         int[] is = new int[1];
         int[] js = new int[1];
         GLFW.glfwGetFramebufferSize(this.window, is, js);
@@ -305,7 +317,6 @@ public final class Window implements AutoCloseable {
     }
 
     private void setMode() {
-        RenderSystem.assertInInitPhase();
         boolean bl = GLFW.glfwGetWindowMonitor(this.window) != 0L;
         if (this.fullscreen) {
             Monitor monitor = this.screenManager.findBestMonitor(this);

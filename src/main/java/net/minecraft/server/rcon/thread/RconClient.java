@@ -108,13 +108,13 @@ public class RconClient extends GenericThread {
     /**
      * Sends the given response message to the client
      */
-    private void send(int id, int i, String message) throws IOException {
+    private void send(int id, int type, String message) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(1248);
         DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream);
         byte[] bs = message.getBytes(StandardCharsets.UTF_8);
         dataOutputStream.writeInt(Integer.reverseBytes(bs.length + 10));
         dataOutputStream.writeInt(Integer.reverseBytes(id));
-        dataOutputStream.writeInt(Integer.reverseBytes(i));
+        dataOutputStream.writeInt(Integer.reverseBytes(type));
         dataOutputStream.write(bs);
         dataOutputStream.write(0);
         dataOutputStream.write(0);

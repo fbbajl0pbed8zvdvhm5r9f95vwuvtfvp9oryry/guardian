@@ -25,7 +25,7 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
             .apply(instance, ResolvableProfile::new)
     );
     public static final Codec<ResolvableProfile> CODEC = Codec.withAlternative(
-        FULL_CODEC, ExtraCodecs.PLAYER_NAME, string -> new ResolvableProfile(Optional.of(string), Optional.empty(), new PropertyMap())
+        FULL_CODEC, ExtraCodecs.PLAYER_NAME, name -> new ResolvableProfile(Optional.of(name), Optional.empty(), new PropertyMap())
     );
     public static final StreamCodec<ByteBuf, ResolvableProfile> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.stringUtf8(16).apply(ByteBufCodecs::optional),

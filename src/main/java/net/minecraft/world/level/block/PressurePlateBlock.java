@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 public class PressurePlateBlock extends BasePressurePlateBlock {
     public static final MapCodec<PressurePlateBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(pressurePlateBlock -> pressurePlateBlock.type), propertiesCodec())
+        instance -> instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(pressurePlate -> pressurePlate.type), propertiesCodec())
             .apply(instance, PressurePlateBlock::new)
     );
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -25,8 +25,8 @@ public class PressurePlateBlock extends BasePressurePlateBlock {
         return CODEC;
     }
 
-    protected PressurePlateBlock(BlockSetType blockSetType, BlockBehaviour.Properties properties) {
-        super(properties, blockSetType);
+    protected PressurePlateBlock(BlockSetType type, BlockBehaviour.Properties properties) {
+        super(properties, type);
         this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false));
     }
 

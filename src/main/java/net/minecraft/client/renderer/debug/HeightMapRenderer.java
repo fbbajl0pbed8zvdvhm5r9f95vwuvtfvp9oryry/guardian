@@ -28,9 +28,9 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         LevelAccessor levelAccessor = this.minecraft.level;
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugFilledBox());
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.debugFilledBox());
         BlockPos blockPos = BlockPos.containing(camX, 0.0, camZ);
 
         for (int i = -2; i <= 2; i++) {

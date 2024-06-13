@@ -22,6 +22,7 @@ import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.Util;
 import net.minecraft.client.ClientBrandRetriever;
@@ -29,6 +30,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -49,6 +51,7 @@ import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.ServerLinks;
 import net.minecraft.util.Crypt;
 import net.minecraft.world.flag.FeatureFlags;
 import org.slf4j.Logger;
@@ -190,7 +193,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                         this.parent,
                         this.cookies,
                         null,
-                        packet.strictErrorHandling()
+                        packet.strictErrorHandling(),
+                        Map.of(),
+                        ServerLinks.EMPTY
                     )
                 )
             );
@@ -200,16 +205,13 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.connection.send(new ServerboundClientInformationPacket(this.minecraft.options.buildPlayerInformation()));
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a ChatComponent describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
+    public void onDisconnect(DisconnectionDetails details) {
         Component component = this.wasTransferredTo ? CommonComponents.TRANSFER_CONNECT_FAILED : CommonComponents.CONNECT_FAILED;
         if (this.serverData != null && this.serverData.isRealm()) {
-            this.minecraft.setScreen(new DisconnectedRealmsScreen(this.parent, component, reason));
+            this.minecraft.setScreen(new DisconnectedRealmsScreen(this.parent, component, details.reason()));
         } else {
-            this.minecraft.setScreen(new DisconnectedScreen(this.parent, component, reason));
+            this.minecraft.setScreen(new DisconnectedScreen(this.parent, component, details));
         }
     }
 
@@ -246,9 +248,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     }
 
     @Override
-    public void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<unknown>");
-        crashReportCategory.setDetail("Login phase", () -> this.state.get().toString());
+    public void fillListenerSpecificCrashDetails(CrashReport crashReport, CrashReportCategory category) {
+        category.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<unknown>");
+        category.setDetail("Login phase", () -> this.state.get().toString());
     }
 
     @Environment(EnvType.CLIENT)

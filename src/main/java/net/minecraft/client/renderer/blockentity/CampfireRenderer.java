@@ -22,7 +22,9 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
         this.itemRenderer = context.getItemRenderer();
     }
 
-    public void render(CampfireBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(
+        CampfireBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
+    ) {
         Direction direction = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
         NonNullList<ItemStack> nonNullList = blockEntity.getItems();
         int i = (int)blockEntity.getBlockPos().asLong();
@@ -39,7 +41,7 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
                 poseStack.translate(-0.3125F, -0.3125F, 0.0F);
                 poseStack.scale(0.375F, 0.375F, 0.375F);
                 this.itemRenderer
-                    .renderStatic(itemStack, ItemDisplayContext.FIXED, packedLight, packedOverlay, poseStack, buffer, blockEntity.getLevel(), i + j);
+                    .renderStatic(itemStack, ItemDisplayContext.FIXED, packedLight, packedOverlay, poseStack, bufferSource, blockEntity.getLevel(), i + j);
                 poseStack.popPose();
             }
         }

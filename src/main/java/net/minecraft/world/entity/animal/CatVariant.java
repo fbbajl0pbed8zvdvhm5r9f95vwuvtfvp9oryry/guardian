@@ -1,11 +1,16 @@
 package net.minecraft.world.entity.animal;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 public record CatVariant(ResourceLocation texture) {
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<CatVariant>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.CAT_VARIANT);
     public static final ResourceKey<CatVariant> TABBY = createKey("tabby");
     public static final ResourceKey<CatVariant> BLACK = createKey("black");
     public static final ResourceKey<CatVariant> RED = createKey("red");
@@ -19,7 +24,7 @@ public record CatVariant(ResourceLocation texture) {
     public static final ResourceKey<CatVariant> ALL_BLACK = createKey("all_black");
 
     private static ResourceKey<CatVariant> createKey(String name) {
-        return ResourceKey.create(Registries.CAT_VARIANT, new ResourceLocation(name));
+        return ResourceKey.create(Registries.CAT_VARIANT, ResourceLocation.withDefaultNamespace(name));
     }
 
     public static CatVariant bootstrap(Registry<CatVariant> registry) {
@@ -37,7 +42,7 @@ public record CatVariant(ResourceLocation texture) {
     }
 
     private static CatVariant register(Registry<CatVariant> registry, ResourceKey<CatVariant> key, String texture) {
-        return Registry.register(registry, key, new CatVariant(new ResourceLocation(texture)));
+        return Registry.register(registry, key, new CatVariant(ResourceLocation.withDefaultNamespace(texture)));
     }
 }
 

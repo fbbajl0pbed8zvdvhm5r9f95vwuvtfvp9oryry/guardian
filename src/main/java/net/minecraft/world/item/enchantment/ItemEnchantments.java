@@ -15,7 +15,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -30,11 +29,8 @@ import net.minecraft.world.item.component.TooltipProvider;
 
 public class ItemEnchantments implements TooltipProvider {
     public static final ItemEnchantments EMPTY = new ItemEnchantments(new Object2IntOpenHashMap<>(), true);
-    public static final int MAX_LEVEL = 255;
     private static final Codec<Integer> LEVEL_CODEC = Codec.intRange(0, 255);
-    private static final Codec<Object2IntOpenHashMap<Holder<Enchantment>>> LEVELS_CODEC = Codec.unboundedMap(
-            BuiltInRegistries.ENCHANTMENT.holderByNameCodec(), LEVEL_CODEC
-        )
+    private static final Codec<Object2IntOpenHashMap<Holder<Enchantment>>> LEVELS_CODEC = Codec.unboundedMap(Enchantment.CODEC, LEVEL_CODEC)
         .xmap(Object2IntOpenHashMap::new, Function.identity());
     private static final Codec<ItemEnchantments> FULL_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -47,7 +43,7 @@ public class ItemEnchantments implements TooltipProvider {
         FULL_CODEC, LEVELS_CODEC, object2IntOpenHashMap -> new ItemEnchantments(object2IntOpenHashMap, true)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemEnchantments> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.map(Object2IntOpenHashMap::new, ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT), ByteBufCodecs.VAR_INT),
+        ByteBufCodecs.map(Object2IntOpenHashMap::new, Enchantment.STREAM_CODEC, ByteBufCodecs.VAR_INT),
         itemEnchantments -> itemEnchantments.enchantments,
         ByteBufCodecs.BOOL,
         itemEnchantments -> itemEnchantments.showInTooltip,
@@ -68,8 +64,8 @@ public class ItemEnchantments implements TooltipProvider {
         }
     }
 
-    public int getLevel(Enchantment enchantment) {
-        return this.enchantments.getInt(enchantment.builtInRegistryHolder());
+    public int getLevel(Holder<Enchantment> enchantment) {
+        return this.enchantments.getInt(enchantment);
     }
 
     @Override
@@ -81,14 +77,14 @@ public class ItemEnchantments implements TooltipProvider {
             for (Holder<Enchantment> holder : holderSet) {
                 int i = this.enchantments.getInt(holder);
                 if (i > 0) {
-                    tooltipAdder.accept(holder.value().getFullname(i));
+                    tooltipAdder.accept(Enchantment.getFullname(holder, i));
                 }
             }
 
             for (Entry<Holder<Enchantment>> entry : this.enchantments.object2IntEntrySet()) {
                 Holder<Enchantment> holder2 = entry.getKey();
                 if (!holderSet.contains(holder2)) {
-                    tooltipAdder.accept(holder2.value().getFullname(entry.getIntValue()));
+                    tooltipAdder.accept(Enchantment.getFullname(entry.getKey(), entry.getIntValue()));
                 }
             }
         }
@@ -156,17 +152,17 @@ public class ItemEnchantments implements TooltipProvider {
             this.showInTooltip = enchantments.showInTooltip;
         }
 
-        public void set(Enchantment enchantment, int level) {
+        public void set(Holder<Enchantment> enchantment, int level) {
             if (level <= 0) {
-                this.enchantments.removeInt(enchantment.builtInRegistryHolder());
+                this.enchantments.removeInt(enchantment);
             } else {
-                this.enchantments.put(enchantment.builtInRegistryHolder(), Math.min(level, 255));
+                this.enchantments.put(enchantment, Math.min(level, 255));
             }
         }
 
-        public void upgrade(Enchantment enchantment, int level) {
+        public void upgrade(Holder<Enchantment> enchantment, int level) {
             if (level > 0) {
-                this.enchantments.merge(enchantment.builtInRegistryHolder(), Math.min(level, 255), Integer::max);
+                this.enchantments.merge(enchantment, Math.min(level, 255), Integer::max);
             }
         }
 
@@ -174,8 +170,8 @@ public class ItemEnchantments implements TooltipProvider {
             this.enchantments.keySet().removeIf(predicate);
         }
 
-        public int getLevel(Enchantment enchantment) {
-            return this.enchantments.getOrDefault(enchantment.builtInRegistryHolder(), 0);
+        public int getLevel(Holder<Enchantment> enchantment) {
+            return this.enchantments.getOrDefault(enchantment, 0);
         }
 
         public Set<Holder<Enchantment>> keySet() {

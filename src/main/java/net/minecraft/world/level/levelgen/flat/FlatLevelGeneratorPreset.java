@@ -11,8 +11,8 @@ import net.minecraft.world.item.Item;
 public record FlatLevelGeneratorPreset(Holder<Item> displayItem, FlatLevelGeneratorSettings settings) {
     public static final Codec<FlatLevelGeneratorPreset> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                RegistryFixedCodec.create(Registries.ITEM).fieldOf("display").forGetter(flatLevelGeneratorPreset -> flatLevelGeneratorPreset.displayItem),
-                FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(flatLevelGeneratorPreset -> flatLevelGeneratorPreset.settings)
+                RegistryFixedCodec.create(Registries.ITEM).fieldOf("display").forGetter(preset -> preset.displayItem),
+                FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(preset -> preset.settings)
             )
             .apply(instance, FlatLevelGeneratorPreset::new)
     );

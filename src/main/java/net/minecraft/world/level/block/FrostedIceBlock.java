@@ -33,12 +33,9 @@ public class FrostedIceBlock extends IceBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        this.tick(state, level, pos, random);
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        level.scheduleTick(pos, this, Mth.nextInt(level.getRandom(), 60, 120));
     }
 
     @Override

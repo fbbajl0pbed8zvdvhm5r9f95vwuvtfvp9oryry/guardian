@@ -104,12 +104,10 @@ public class TntBlock extends Block {
         explode(level, pos, player);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
         Item item = stack.getItem();
-        if (!player.isCreative()) {
-            if (stack.is(Items.FLINT_AND_STEEL)) {
-                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            } else {
-                stack.shrink(1);
-            }
+        if (stack.is(Items.FLINT_AND_STEEL)) {
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+        } else {
+            stack.consume(1, player);
         }
 
         player.awardStat(Stats.ITEM_USED.get(item));

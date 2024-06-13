@@ -12,7 +12,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -34,6 +33,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -101,6 +101,10 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
 
     @Override
     public MerchantOffers getOffers() {
+        if (this.level().isClientSide) {
+            throw new IllegalStateException("Cannot load Villager offers on the client");
+        }
+
         if (this.offers == null) {
             this.offers = new MerchantOffers();
             this.updateTrades();
@@ -161,11 +165,13 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        MerchantOffers merchantOffers = this.getOffers();
-        if (!merchantOffers.isEmpty()) {
-            compound.put(
-                "Offers", MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), merchantOffers).getOrThrow()
-            );
+        if (!this.level().isClientSide) {
+            MerchantOffers merchantOffers = this.getOffers();
+            if (!merchantOffers.isEmpty()) {
+                compound.put(
+                    "Offers", MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), merchantOffers).getOrThrow()
+                );
+            }
         }
 
         this.writeInventoryToTag(compound, this.registryAccess());
@@ -189,9 +195,9 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
 
     @Nullable
     @Override
-    public Entity changeDimension(ServerLevel server) {
+    public Entity changeDimension(DimensionTransition transition) {
         this.stopTrading();
-        return super.changeDimension(server);
+        return super.changeDimension(transition);
     }
 
     protected void stopTrading() {
@@ -217,7 +223,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    public boolean canBeLeashed(Player player) {
+    public boolean canBeLeashed() {
         return false;
     }
 

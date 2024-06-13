@@ -168,8 +168,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
         Lighting.setupForEntityInInventory();
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         if (cameraOrientation != null) {
-            cameraOrientation.conjugate();
-            entityRenderDispatcher.overrideCameraOrientation(cameraOrientation);
+            entityRenderDispatcher.overrideCameraOrientation(cameraOrientation.conjugate(new Quaternionf()).rotateY((float) Math.PI));
         }
 
         entityRenderDispatcher.setRenderShadow(false);

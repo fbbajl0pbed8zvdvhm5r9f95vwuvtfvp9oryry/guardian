@@ -19,7 +19,9 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
@@ -56,6 +58,7 @@ public class ItemParser {
     public static final char SYNTAX_END_COMPONENTS = ']';
     public static final char SYNTAX_COMPONENT_SEPARATOR = ',';
     public static final char SYNTAX_COMPONENT_ASSIGNMENT = '=';
+    public static final char SYNTAX_REMOVED_COMPONENT = '!';
     static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_NOTHING = SuggestionsBuilder::buildFuture;
     final HolderLookup.RegistryLookup<Item> items;
     final DynamicOps<Tag> registryOps;
@@ -67,7 +70,7 @@ public class ItemParser {
 
     public ItemParser.ItemResult parse(StringReader reader) throws CommandSyntaxException {
         final MutableObject<Holder<Item>> mutableObject = new MutableObject<>();
-        final DataComponentMap.Builder builder = DataComponentMap.builder();
+        final DataComponentPatch.Builder builder = DataComponentPatch.builder();
         this.parse(reader, new ItemParser.Visitor() {
             @Override
             public void visitItem(Holder<Item> item) {
@@ -78,15 +81,20 @@ public class ItemParser {
             public <T> void visitComponent(DataComponentType<T> componentType, T value) {
                 builder.set(componentType, value);
             }
+
+            @Override
+            public <T> void visitRemovedComponent(DataComponentType<T> componentType) {
+                builder.remove(componentType);
+            }
         });
         Holder<Item> holder = Objects.requireNonNull(mutableObject.getValue(), "Parser gave no item");
-        DataComponentMap dataComponentMap = builder.build();
-        validateComponents(reader, holder, dataComponentMap);
-        return new ItemParser.ItemResult(holder, dataComponentMap);
+        DataComponentPatch dataComponentPatch = builder.build();
+        validateComponents(reader, holder, dataComponentPatch);
+        return new ItemParser.ItemResult(holder, dataComponentPatch);
     }
 
-    private static void validateComponents(StringReader reader, Holder<Item> item, DataComponentMap components) throws CommandSyntaxException {
-        DataComponentMap dataComponentMap = DataComponentMap.composite(item.value().components(), components);
+    private static void validateComponents(StringReader reader, Holder<Item> item, DataComponentPatch components) throws CommandSyntaxException {
+        DataComponentMap dataComponentMap = PatchedDataComponentMap.fromPatch(item.value().components(), components);
         DataResult<Unit> dataResult = ItemStack.validateComponents(dataComponentMap);
         dataResult.getOrThrow(string -> ERROR_MALFORMED_ITEM.createWithContext(reader, string));
     }
@@ -116,7 +124,7 @@ public class ItemParser {
         return suggestionsVisitor.resolveSuggestions(builder, stringReader);
     }
 
-    public record ItemResult(Holder<Item> item, DataComponentMap components) {
+    public record ItemResult(Holder<Item> item, DataComponentPatch components) {
     }
 
     class State {
@@ -149,23 +157,37 @@ public class ItemParser {
 
         private void readComponents() throws CommandSyntaxException {
             this.reader.expect('[');
-            this.visitor.visitSuggestions(this::suggestComponentAssignment);
+            this.visitor.visitSuggestions(this::suggestComponentAssignmentOrRemoval);
             Set<DataComponentType<?>> set = new ReferenceArraySet<>();
 
             while (this.reader.canRead() && this.reader.peek() != ']') {
                 this.reader.skipWhitespace();
-                DataComponentType<?> dataComponentType = readComponentType(this.reader);
-                if (!set.add(dataComponentType)) {
-                    throw ItemParser.ERROR_REPEATED_COMPONENT.create(dataComponentType);
+                if (this.reader.canRead() && this.reader.peek() == '!') {
+                    this.reader.skip();
+                    this.visitor.visitSuggestions(this::suggestComponent);
+                    DataComponentType<?> dataComponentType = readComponentType(this.reader);
+                    if (!set.add(dataComponentType)) {
+                        throw ItemParser.ERROR_REPEATED_COMPONENT.create(dataComponentType);
+                    }
+
+                    this.visitor.visitRemovedComponent(dataComponentType);
+                    this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
+                    this.reader.skipWhitespace();
+                } else {
+                    DataComponentType<?> dataComponentType2 = readComponentType(this.reader);
+                    if (!set.add(dataComponentType2)) {
+                        throw ItemParser.ERROR_REPEATED_COMPONENT.create(dataComponentType2);
+                    }
+
+                    this.visitor.visitSuggestions(this::suggestAssignment);
+                    this.reader.skipWhitespace();
+                    this.reader.expect('=');
+                    this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
+                    this.reader.skipWhitespace();
+                    this.readComponent(dataComponentType2);
+                    this.reader.skipWhitespace();
                 }
 
-                this.visitor.visitSuggestions(this::suggestAssignment);
-                this.reader.skipWhitespace();
-                this.reader.expect('=');
-                this.visitor.visitSuggestions(ItemParser.SUGGEST_NOTHING);
-                this.reader.skipWhitespace();
-                this.readComponent(dataComponentType);
-                this.reader.skipWhitespace();
                 this.visitor.visitSuggestions(this::suggestNextOrEndComponents);
                 if (!this.reader.canRead() || this.reader.peek() != ',') {
                     break;
@@ -173,7 +195,7 @@ public class ItemParser {
 
                 this.reader.skip();
                 this.reader.skipWhitespace();
-                this.visitor.visitSuggestions(this::suggestComponentAssignment);
+                this.visitor.visitSuggestions(this::suggestComponentAssignmentOrRemoval);
                 if (!this.reader.canRead()) {
                     throw ItemParser.ERROR_EXPECTED_COMPONENT.createWithContext(this.reader);
                 }
@@ -238,13 +260,22 @@ public class ItemParser {
             return SharedSuggestionProvider.suggestResource(ItemParser.this.items.listElementIds().map(ResourceKey::location), builder);
         }
 
-        private CompletableFuture<Suggestions> suggestComponentAssignment(SuggestionsBuilder builder) {
+        private CompletableFuture<Suggestions> suggestComponentAssignmentOrRemoval(SuggestionsBuilder builder) {
+            builder.suggest(String.valueOf('!'));
+            return this.suggestComponent(builder, String.valueOf('='));
+        }
+
+        private CompletableFuture<Suggestions> suggestComponent(SuggestionsBuilder builder) {
+            return this.suggestComponent(builder, "");
+        }
+
+        private CompletableFuture<Suggestions> suggestComponent(SuggestionsBuilder builder, String suffix) {
             String string = builder.getRemaining().toLowerCase(Locale.ROOT);
             SharedSuggestionProvider.filterResources(BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet(), string, entry -> entry.getKey().location(), entry -> {
                 DataComponentType<?> dataComponentType = entry.getValue();
                 if (dataComponentType.codec() != null) {
                     ResourceLocation resourceLocation = entry.getKey().location();
-                    builder.suggest(resourceLocation.toString() + "=");
+                    builder.suggest(resourceLocation + suffix);
                 }
             });
             return builder.buildFuture();
@@ -269,6 +300,9 @@ public class ItemParser {
         }
 
         default <T> void visitComponent(DataComponentType<T> componentType, T value) {
+        }
+
+        default <T> void visitRemovedComponent(DataComponentType<T> componentType) {
         }
 
         default void visitSuggestions(Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions) {

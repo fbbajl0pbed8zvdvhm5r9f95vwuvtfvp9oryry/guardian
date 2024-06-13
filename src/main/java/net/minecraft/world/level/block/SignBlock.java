@@ -96,10 +96,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                         signBlockEntity.executeClickCommandsIfPresent(player, level, pos, bl2);
                         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
                         level.gameEvent(GameEvent.BLOCK_CHANGE, signBlockEntity.getBlockPos(), GameEvent.Context.of(player, signBlockEntity.getBlockState()));
-                        if (!player.isCreative()) {
-                            stack.shrink(1);
-                        }
-
+                        stack.consume(1, player);
                         return ItemInteractionResult.SUCCESS;
                     } else {
                         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

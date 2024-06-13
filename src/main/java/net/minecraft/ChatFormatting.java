@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.util.StringRepresentable;
+import org.jetbrains.annotations.Contract;
 
 public enum ChatFormatting implements StringRepresentable {
     BLACK("BLACK", '0', 0, 0),
@@ -122,6 +123,7 @@ public enum ChatFormatting implements StringRepresentable {
      * Returns a copy of the given string, with formatting codes stripped away.
      */
     @Nullable
+    @Contract("!null->!null;_->_")
     public static String stripFormatting(@Nullable String text) {
         return text == null ? null : STRIP_FORMATTING_PATTERN.matcher(text).replaceAll("");
     }

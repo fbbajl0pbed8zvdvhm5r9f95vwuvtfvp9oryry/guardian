@@ -37,7 +37,9 @@ public class FunctionReference extends LootItemConditionalFunction {
      */
     @Override
     public void validate(ValidationContext context) {
-        if (context.hasVisitedElement(this.name)) {
+        if (!context.allowsReferences()) {
+            context.reportProblem("Uses reference to " + this.name.location() + ", but references are not allowed");
+        } else if (context.hasVisitedElement(this.name)) {
             context.reportProblem("Function " + this.name.location() + " is recursively called");
         } else {
             super.validate(context);

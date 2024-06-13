@@ -184,9 +184,9 @@ public class Creeper extends Monster implements PowerableMob {
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
-        Entity entity = source.getEntity();
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        Entity entity = damageSource.getEntity();
         if (entity != this && entity instanceof Creeper creeper && creeper.canDropMobsSkull()) {
             creeper.increaseDroppedSkulls();
             this.spawnAtLocation(Items.CREEPER_HEAD);
@@ -260,8 +260,9 @@ public class Creeper extends Monster implements PowerableMob {
             float f = this.isPowered() ? 2.0F : 1.0F;
             this.dead = true;
             this.level().explode(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * f, Level.ExplosionInteraction.MOB);
-            this.discard();
             this.spawnLingeringCloud();
+            this.triggerOnDeathMobEffects(Entity.RemovalReason.KILLED);
+            this.discard();
         }
     }
 

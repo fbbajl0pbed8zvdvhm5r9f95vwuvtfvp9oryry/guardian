@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ElderGuardianRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -39,14 +40,15 @@ public class MobAppearanceParticle extends Particle {
     public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
         float f = (this.age + partialTicks) / this.lifetime;
         float g = 0.05F + 0.5F * Mth.sin(f * (float) Math.PI);
+        int i = FastColor.ARGB32.colorFromFloat(g, 1.0F, 1.0F, 1.0F);
         PoseStack poseStack = new PoseStack();
         poseStack.mulPose(renderInfo.rotation());
         poseStack.mulPose(Axis.XP.rotationDegrees(150.0F * f - 60.0F));
-        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        poseStack.scale(1.0F, -1.0F, -1.0F);
         poseStack.translate(0.0F, -1.101F, 1.5F);
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer vertexConsumer = bufferSource.getBuffer(this.renderType);
-        this.model.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, g);
+        this.model.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, i);
         bufferSource.endBatch();
     }
 

@@ -41,7 +41,7 @@ public interface EntityTypeTags {
     TagKey<EntityType<?>> REDIRECTABLE_PROJECTILE = create("redirectable_projectile");
 
     private static TagKey<EntityType<?>> create(String name) {
-        return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(name));
+        return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

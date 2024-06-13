@@ -21,12 +21,16 @@ public class FileUtil {
     private static final Pattern RESERVED_WINDOWS_FILENAMES = Pattern.compile(".*\\.|(?:COM|CLOCK\\$|CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\..*)?", 2);
     private static final Pattern STRICT_PATH_SEGMENT_CHECK = Pattern.compile("[-._a-z0-9]+");
 
-    public static String findAvailableName(Path dirPath, String fileName, String fileFormat) throws IOException {
+    public static String sanitizeName(String name) {
         for (char c : SharedConstants.ILLEGAL_FILE_CHARACTERS) {
-            fileName = fileName.replace(c, '_');
+            name = name.replace(c, '_');
         }
 
-        fileName = fileName.replaceAll("[./\"]", "_");
+        return name.replaceAll("[./\"]", "_");
+    }
+
+    public static String findAvailableName(Path dirPath, String fileName, String fileFormat) throws IOException {
+        fileName = sanitizeName(fileName);
         if (RESERVED_WINDOWS_FILENAMES.matcher(fileName).matches()) {
             fileName = "_" + fileName + "_";
         }
@@ -140,26 +144,26 @@ public class FileUtil {
         }
     }
 
-    public static Path resolvePath(Path path, List<String> list) {
-        int i = list.size();
+    public static Path resolvePath(Path path, List<String> subdirectories) {
+        int i = subdirectories.size();
 
         return switch (i) {
             case 0 -> path;
-            case 1 -> path.resolve(list.get(0));
+            case 1 -> path.resolve(subdirectories.get(0));
             default -> {
                 String[] strings = new String[i - 1];
 
                 for (int j = 1; j < i; j++) {
-                    strings[j - 1] = list.get(j);
+                    strings[j - 1] = subdirectories.get(j);
                 }
 
-                yield path.resolve(path.getFileSystem().getPath(list.get(0), strings));
+                yield path.resolve(path.getFileSystem().getPath(subdirectories.get(0), strings));
             }
         };
     }
 
-    public static boolean isValidStrictPathSegment(String string) {
-        return STRICT_PATH_SEGMENT_CHECK.matcher(string).matches();
+    public static boolean isValidStrictPathSegment(String segment) {
+        return STRICT_PATH_SEGMENT_CHECK.matcher(segment).matches();
     }
 
     public static void validatePath(String... elements) {

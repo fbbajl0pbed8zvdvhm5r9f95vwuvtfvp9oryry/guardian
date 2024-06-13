@@ -9,9 +9,7 @@ import net.minecraft.world.level.levelgen.WorldGenerationContext;
 public class WeightedListHeight extends HeightProvider {
     public static final MapCodec<WeightedListHeight> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                SimpleWeightedRandomList.wrappedCodec(HeightProvider.CODEC)
-                    .fieldOf("distribution")
-                    .forGetter(weightedListHeight -> weightedListHeight.distribution)
+                SimpleWeightedRandomList.wrappedCodec(HeightProvider.CODEC).fieldOf("distribution").forGetter(provider -> provider.distribution)
             )
             .apply(instance, WeightedListHeight::new)
     );

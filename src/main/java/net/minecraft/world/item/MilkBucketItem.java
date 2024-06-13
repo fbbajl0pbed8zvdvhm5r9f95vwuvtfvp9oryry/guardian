@@ -26,19 +26,20 @@ public class MilkBucketItem extends Item {
             serverPlayer.awardStat(Stats.ITEM_USED.get(this));
         }
 
-        stack.consume(1, entityLiving);
         if (!level.isClientSide) {
             entityLiving.removeAllEffects();
         }
 
-        return stack.isEmpty() ? new ItemStack(Items.BUCKET) : stack;
+        if (entityLiving instanceof Player player) {
+            return ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET), false);
+        } else {
+            stack.consume(1, entityLiving);
+            return stack;
+        }
     }
 
-    /**
-     * How long it takes to use or consume an item
-     */
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 32;
     }
 

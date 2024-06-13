@@ -21,7 +21,7 @@ import org.slf4j.Logger;
 public class RealmsTextureManager {
     private static final Map<String, RealmsTextureManager.RealmsTexture> TEXTURES = Maps.newHashMap();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation TEMPLATE_ICON_LOCATION = new ResourceLocation("textures/gui/presets/isles.png");
+    private static final ResourceLocation TEMPLATE_ICON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/presets/isles.png");
 
     public static ResourceLocation worldTemplate(String key, @Nullable String image) {
         return image == null ? TEMPLATE_ICON_LOCATION : getTexture(key, image);
@@ -38,7 +38,7 @@ public class RealmsTextureManager {
                 TEXTURES.put(key, new RealmsTextureManager.RealmsTexture(image, resourceLocation));
                 return resourceLocation;
             } else {
-                ResourceLocation resourceLocation2 = new ResourceLocation("realms", "dynamic/" + key);
+                ResourceLocation resourceLocation2 = ResourceLocation.fromNamespaceAndPath("realms", "dynamic/" + key);
                 Minecraft.getInstance().getTextureManager().register(resourceLocation2, new DynamicTexture(nativeImage));
                 TEXTURES.put(key, new RealmsTextureManager.RealmsTexture(image, resourceLocation2));
                 return resourceLocation2;

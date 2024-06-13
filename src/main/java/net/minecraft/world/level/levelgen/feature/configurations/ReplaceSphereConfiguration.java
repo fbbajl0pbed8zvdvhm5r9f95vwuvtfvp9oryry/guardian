@@ -8,9 +8,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ReplaceSphereConfiguration implements FeatureConfiguration {
     public static final Codec<ReplaceSphereConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BlockState.CODEC.fieldOf("target").forGetter(replaceSphereConfiguration -> replaceSphereConfiguration.targetState),
-                BlockState.CODEC.fieldOf("state").forGetter(replaceSphereConfiguration -> replaceSphereConfiguration.replaceState),
-                IntProvider.codec(0, 12).fieldOf("radius").forGetter(replaceSphereConfiguration -> replaceSphereConfiguration.radius)
+                BlockState.CODEC.fieldOf("target").forGetter(config -> config.targetState),
+                BlockState.CODEC.fieldOf("state").forGetter(config -> config.replaceState),
+                IntProvider.codec(0, 12).fieldOf("radius").forGetter(config -> config.radius)
             )
             .apply(instance, ReplaceSphereConfiguration::new)
     );

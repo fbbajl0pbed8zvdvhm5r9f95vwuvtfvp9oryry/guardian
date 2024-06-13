@@ -20,7 +20,7 @@ public abstract class VoxelShape {
     @Nullable
     private VoxelShape[] faces;
 
-    VoxelShape(DiscreteVoxelShape shape) {
+    protected VoxelShape(DiscreteVoxelShape shape) {
         this.shape = shape;
     }
 
@@ -66,7 +66,7 @@ public abstract class VoxelShape {
         return this.getCoords(axis).getDouble(index);
     }
 
-    protected abstract DoubleList getCoords(Direction.Axis axis);
+    public abstract DoubleList getCoords(Direction.Axis axis);
 
     public boolean isEmpty() {
         return this.shape.isEmpty();

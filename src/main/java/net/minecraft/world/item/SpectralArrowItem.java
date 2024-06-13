@@ -1,5 +1,6 @@
 package net.minecraft.world.item;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,13 +15,13 @@ public class SpectralArrowItem extends ArrowItem {
     }
 
     @Override
-    public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter) {
-        return new SpectralArrow(level, shooter, stack.copyWithCount(1));
+    public AbstractArrow createArrow(Level level, ItemStack ammo, LivingEntity shooter, @Nullable ItemStack weapon) {
+        return new SpectralArrow(level, shooter, ammo.copyWithCount(1), weapon);
     }
 
     @Override
     public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
-        SpectralArrow spectralArrow = new SpectralArrow(level, pos.x(), pos.y(), pos.z(), stack.copyWithCount(1));
+        SpectralArrow spectralArrow = new SpectralArrow(level, pos.x(), pos.y(), pos.z(), stack.copyWithCount(1), null);
         spectralArrow.pickup = AbstractArrow.Pickup.ALLOWED;
         return spectralArrow;
     }

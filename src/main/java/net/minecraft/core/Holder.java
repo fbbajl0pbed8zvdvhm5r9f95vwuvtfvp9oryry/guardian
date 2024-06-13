@@ -38,7 +38,7 @@ public interface Holder<T> {
     boolean canSerializeIn(HolderOwner<T> owner);
 
     default String getRegisteredName() {
-        return this.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("[unregistered]");
+        return this.unwrapKey().map(key -> key.location().toString()).orElse("[unregistered]");
     }
 
     static <T> Holder<T> direct(T value) {

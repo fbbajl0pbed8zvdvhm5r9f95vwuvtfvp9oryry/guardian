@@ -58,7 +58,7 @@ public class EffectInstance implements Effect, AutoCloseable {
     private final EffectProgram fragmentProgram;
 
     public EffectInstance(ResourceProvider resourceProvider, String name) throws IOException {
-        ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + ".json");
+        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("shaders/program/" + name + ".json");
         this.name = name;
         Resource resource = resourceProvider.getResourceOrThrow(resourceLocation);
 
@@ -151,7 +151,7 @@ public class EffectInstance implements Effect, AutoCloseable {
 
         EffectProgram effectProgram;
         if (program == null) {
-            ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + type.getExtension());
+            ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("shaders/program/" + name + type.getExtension());
             Resource resource = resourceProvider.getResourceOrThrow(resourceLocation);
 
             try (InputStream inputStream = resource.open()) {
@@ -246,7 +246,6 @@ public class EffectInstance implements Effect, AutoCloseable {
     }
 
     public void apply() {
-        RenderSystem.assertOnGameThread();
         this.dirty = false;
         lastAppliedEffect = this;
         this.blend.apply();
@@ -285,7 +284,6 @@ public class EffectInstance implements Effect, AutoCloseable {
     }
 
     public AbstractUniform safeGetUniform(String name) {
-        RenderSystem.assertOnGameThread();
         Uniform uniform = this.getUniform(name);
         return uniform == null ? DUMMY_UNIFORM : uniform;
     }

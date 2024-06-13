@@ -33,8 +33,8 @@ public class DamageSource {
         return this.type().exhaustion();
     }
 
-    public boolean isIndirect() {
-        return this.causingEntity != this.directEntity;
+    public boolean isDirect() {
+        return this.causingEntity == this.directEntity;
     }
 
     private DamageSource(Holder<DamageType> type, @Nullable Entity directEntity, @Nullable Entity causingEntity, @Nullable Vec3 damageSourcePosition) {
@@ -74,6 +74,11 @@ public class DamageSource {
     @Nullable
     public Entity getEntity() {
         return this.causingEntity;
+    }
+
+    @Nullable
+    public ItemStack getWeaponItem() {
+        return this.directEntity != null ? this.directEntity.getWeaponItem() : null;
     }
 
     /**

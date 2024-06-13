@@ -30,8 +30,8 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugFilledBox());
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.debugFilledBox());
 
         for (int i = 0; i < this.toRender.size(); i++) {
             BlockPos blockPos = this.toRender.get(i);

@@ -52,7 +52,7 @@ public class SurfaceSystem {
         this.seaLevel = seaLevel;
         this.noiseRandom = noiseRandom;
         this.clayBandsOffsetNoise = randomState.getOrCreateNoise(Noises.CLAY_BANDS_OFFSET);
-        this.clayBands = generateBands(noiseRandom.fromHashOf(new ResourceLocation("clay_bands")));
+        this.clayBands = generateBands(noiseRandom.fromHashOf(ResourceLocation.withDefaultNamespace("clay_bands")));
         this.surfaceNoise = randomState.getOrCreateNoise(Noises.SURFACE);
         this.surfaceSecondaryNoise = randomState.getOrCreateNoise(Noises.SURFACE_SECONDARY);
         this.badlandsPillarNoise = randomState.getOrCreateNoise(Noises.BADLANDS_PILLAR);

@@ -37,8 +37,8 @@ public final class RandomState {
     private RandomState(NoiseGeneratorSettings settings, HolderGetter<NormalNoise.NoiseParameters> noiseParametersGetter, final long levelSeed) {
         this.random = settings.getRandomSource().newInstance(levelSeed).forkPositional();
         this.noises = noiseParametersGetter;
-        this.aquiferRandom = this.random.fromHashOf(new ResourceLocation("aquifer")).forkPositional();
-        this.oreRandom = this.random.fromHashOf(new ResourceLocation("ore")).forkPositional();
+        this.aquiferRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("aquifer")).forkPositional();
+        this.oreRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("ore")).forkPositional();
         this.noiseIntances = new ConcurrentHashMap<>();
         this.positionalRandoms = new ConcurrentHashMap<>();
         this.surfaceSystem = new SurfaceSystem(this, settings.defaultBlock(), settings.seaLevel(), this.random);
@@ -81,7 +81,9 @@ public final class RandomState {
 
             private DensityFunction wrapNew(DensityFunction densityFunction) {
                 if (densityFunction instanceof BlendedNoise blendedNoise) {
-                    RandomSource randomSource = bl ? this.newLegacyInstance(0L) : RandomState.this.random.fromHashOf(new ResourceLocation("terrain"));
+                    RandomSource randomSource = bl
+                        ? this.newLegacyInstance(0L)
+                        : RandomState.this.random.fromHashOf(ResourceLocation.withDefaultNamespace("terrain"));
                     return blendedNoise.withNewRandom(randomSource);
                 } else {
                     return densityFunction instanceof DensityFunctions.EndIslandDensityFunction

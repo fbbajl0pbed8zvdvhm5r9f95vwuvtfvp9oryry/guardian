@@ -7,6 +7,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.BundlerInfo;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.PacketType;
+import net.minecraft.util.VisibleForDebug;
 
 public interface ProtocolInfo<T extends PacketListener> {
     ConnectionProtocol id();
@@ -20,6 +22,18 @@ public interface ProtocolInfo<T extends PacketListener> {
 
     interface Unbound<T extends PacketListener, B extends ByteBuf> {
         ProtocolInfo<T> bind(Function<ByteBuf, B> bufferFactory);
+
+        ConnectionProtocol id();
+
+        PacketFlow flow();
+
+        @VisibleForDebug
+        void listPackets(ProtocolInfo.Unbound.PacketVisitor visitor);
+
+        @FunctionalInterface
+        interface PacketVisitor {
+            void accept(PacketType<?> packetType, int index);
+        }
     }
 }
 

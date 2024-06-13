@@ -13,8 +13,8 @@ public class RandomFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<RandomFeatureConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.apply2(
             RandomFeatureConfiguration::new,
-            WeightedPlacedFeature.CODEC.listOf().fieldOf("features").forGetter(randomFeatureConfiguration -> randomFeatureConfiguration.features),
-            PlacedFeature.CODEC.fieldOf("default").forGetter(randomFeatureConfiguration -> randomFeatureConfiguration.defaultFeature)
+            WeightedPlacedFeature.CODEC.listOf().fieldOf("features").forGetter(config -> config.features),
+            PlacedFeature.CODEC.fieldOf("default").forGetter(config -> config.defaultFeature)
         )
     );
     public final List<WeightedPlacedFeature> features;

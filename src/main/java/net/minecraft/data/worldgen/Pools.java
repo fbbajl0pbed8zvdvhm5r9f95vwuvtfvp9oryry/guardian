@@ -12,7 +12,11 @@ public class Pools {
     public static final ResourceKey<StructureTemplatePool> EMPTY = createKey("empty");
 
     public static ResourceKey<StructureTemplatePool> createKey(String name) {
-        return ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(name));
+        return ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.withDefaultNamespace(name));
+    }
+
+    public static ResourceKey<StructureTemplatePool> parseKey(String key) {
+        return ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.parse(key));
     }
 
     public static void register(BootstrapContext<StructureTemplatePool> context, String name, StructureTemplatePool pool) {
@@ -28,6 +32,7 @@ public class Pools {
         VillagePools.bootstrap(context);
         AncientCityStructurePieces.bootstrap(context);
         TrailRuinsStructurePools.bootstrap(context);
+        TrialChambersStructurePools.bootstrap(context);
     }
 }
 

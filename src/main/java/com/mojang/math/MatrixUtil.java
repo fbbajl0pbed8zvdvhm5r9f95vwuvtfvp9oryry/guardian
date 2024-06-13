@@ -41,17 +41,17 @@ public class MatrixUtil {
         return G * j * j < i * i ? GivensParameters.fromUnnormalized(j, i) : PI_4;
     }
 
-    private static GivensParameters qrGivensQuat(float f, float g) {
-        float h = (float)java.lang.Math.hypot(f, g);
-        float i = h > 1.0E-6F ? g : 0.0F;
-        float j = Math.abs(f) + Math.max(h, 1.0E-6F);
-        if (f < 0.0F) {
-            float k = i;
-            i = j;
-            j = k;
+    private static GivensParameters qrGivensQuat(float input1, float input2) {
+        float f = (float)java.lang.Math.hypot(input1, input2);
+        float g = f > 1.0E-6F ? input2 : 0.0F;
+        float h = Math.abs(input1) + Math.max(f, 1.0E-6F);
+        if (input1 < 0.0F) {
+            float i = g;
+            g = h;
+            h = i;
         }
 
-        return GivensParameters.fromUnnormalized(i, j);
+        return GivensParameters.fromUnnormalized(g, h);
     }
 
     private static void similarityTransform(Matrix3f input, Matrix3f tempStorage) {

@@ -256,6 +256,9 @@ public abstract class Structure {
     public record StructureSettings(
         HolderSet<Biome> biomes, Map<MobCategory, StructureSpawnOverride> spawnOverrides, GenerationStep.Decoration step, TerrainAdjustment terrainAdaptation
     ) {
+        static final Structure.StructureSettings DEFAULT = new Structure.StructureSettings(
+            HolderSet.direct(), Map.of(), GenerationStep.Decoration.SURFACE_STRUCTURES, TerrainAdjustment.NONE
+        );
         public static final MapCodec<Structure.StructureSettings> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     RegistryCodecs.homogeneousList(Registries.BIOME).fieldOf("biomes").forGetter(Structure.StructureSettings::biomes),
@@ -264,11 +267,48 @@ public abstract class Structure {
                         .forGetter(Structure.StructureSettings::spawnOverrides),
                     GenerationStep.Decoration.CODEC.fieldOf("step").forGetter(Structure.StructureSettings::step),
                     TerrainAdjustment.CODEC
-                        .optionalFieldOf("terrain_adaptation", TerrainAdjustment.NONE)
+                        .optionalFieldOf("terrain_adaptation", DEFAULT.terrainAdaptation)
                         .forGetter(Structure.StructureSettings::terrainAdaptation)
                 )
                 .apply(instance, Structure.StructureSettings::new)
         );
+
+        public StructureSettings(HolderSet<Biome> biomes) {
+            this(biomes, DEFAULT.spawnOverrides, DEFAULT.step, DEFAULT.terrainAdaptation);
+        }
+
+        public static class Builder {
+            private final HolderSet<Biome> biomes;
+            private Map<MobCategory, StructureSpawnOverride> spawnOverrides;
+            private GenerationStep.Decoration step;
+            private TerrainAdjustment terrainAdaption;
+
+            public Builder(HolderSet<Biome> biomes) {
+                this.spawnOverrides = Structure.StructureSettings.DEFAULT.spawnOverrides;
+                this.step = Structure.StructureSettings.DEFAULT.step;
+                this.terrainAdaption = Structure.StructureSettings.DEFAULT.terrainAdaptation;
+                this.biomes = biomes;
+            }
+
+            public Structure.StructureSettings.Builder spawnOverrides(Map<MobCategory, StructureSpawnOverride> spawnOverrides) {
+                this.spawnOverrides = spawnOverrides;
+                return this;
+            }
+
+            public Structure.StructureSettings.Builder generationStep(GenerationStep.Decoration generationStep) {
+                this.step = generationStep;
+                return this;
+            }
+
+            public Structure.StructureSettings.Builder terrainAdapation(TerrainAdjustment terrainAdaptation) {
+                this.terrainAdaption = terrainAdaptation;
+                return this;
+            }
+
+            public Structure.StructureSettings build() {
+                return new Structure.StructureSettings(this.biomes, this.spawnOverrides, this.step, this.terrainAdaption);
+            }
+        }
     }
 }
 

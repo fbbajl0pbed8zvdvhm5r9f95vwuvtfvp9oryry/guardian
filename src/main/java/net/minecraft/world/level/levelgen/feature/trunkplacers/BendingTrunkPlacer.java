@@ -21,8 +21,8 @@ public class BendingTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance)
             .and(
                 instance.group(
-                    ExtraCodecs.POSITIVE_INT.optionalFieldOf("min_height_for_leaves", 1).forGetter(bendingTrunkPlacer -> bendingTrunkPlacer.minHeightForLeaves),
-                    IntProvider.codec(1, 64).fieldOf("bend_length").forGetter(bendingTrunkPlacer -> bendingTrunkPlacer.bendLength)
+                    ExtraCodecs.POSITIVE_INT.optionalFieldOf("min_height_for_leaves", 1).forGetter(trunkPlacer -> trunkPlacer.minHeightForLeaves),
+                    IntProvider.codec(1, 64).fieldOf("bend_length").forGetter(trunkPlacer -> trunkPlacer.bendLength)
                 )
             )
             .apply(instance, BendingTrunkPlacer::new)

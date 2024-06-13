@@ -1,19 +1,19 @@
 package net.minecraft.world.inventory;
 
 import com.mojang.datafixers.util.Pair;
+import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
-public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
+public class InventoryMenu extends RecipeBookMenu<CraftingInput, CraftingRecipe> {
     public static final int CONTAINER_ID = 0;
     public static final int RESULT_SLOT = 0;
     public static final int CRAFT_SLOT_START = 1;
@@ -27,15 +27,22 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public static final int USE_ROW_SLOT_START = 36;
     public static final int USE_ROW_SLOT_END = 45;
     public static final int SHIELD_SLOT = 45;
-    public static final ResourceLocation BLOCK_ATLAS = new ResourceLocation("textures/atlas/blocks.png");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_HELMET = new ResourceLocation("item/empty_armor_slot_helmet");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_CHESTPLATE = new ResourceLocation("item/empty_armor_slot_chestplate");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_LEGGINGS = new ResourceLocation("item/empty_armor_slot_leggings");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_BOOTS = new ResourceLocation("item/empty_armor_slot_boots");
-    public static final ResourceLocation EMPTY_ARMOR_SLOT_SHIELD = new ResourceLocation("item/empty_armor_slot_shield");
-    static final ResourceLocation[] TEXTURE_EMPTY_SLOTS = new ResourceLocation[]{
-        EMPTY_ARMOR_SLOT_BOOTS, EMPTY_ARMOR_SLOT_LEGGINGS, EMPTY_ARMOR_SLOT_CHESTPLATE, EMPTY_ARMOR_SLOT_HELMET
-    };
+    public static final ResourceLocation BLOCK_ATLAS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
+    public static final ResourceLocation EMPTY_ARMOR_SLOT_HELMET = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_helmet");
+    public static final ResourceLocation EMPTY_ARMOR_SLOT_CHESTPLATE = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_chestplate");
+    public static final ResourceLocation EMPTY_ARMOR_SLOT_LEGGINGS = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_leggings");
+    public static final ResourceLocation EMPTY_ARMOR_SLOT_BOOTS = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_boots");
+    public static final ResourceLocation EMPTY_ARMOR_SLOT_SHIELD = ResourceLocation.withDefaultNamespace("item/empty_armor_slot_shield");
+    private static final Map<EquipmentSlot, ResourceLocation> TEXTURE_EMPTY_SLOTS = Map.of(
+        EquipmentSlot.FEET,
+        EMPTY_ARMOR_SLOT_BOOTS,
+        EquipmentSlot.LEGS,
+        EMPTY_ARMOR_SLOT_LEGGINGS,
+        EquipmentSlot.CHEST,
+        EMPTY_ARMOR_SLOT_CHESTPLATE,
+        EquipmentSlot.HEAD,
+        EMPTY_ARMOR_SLOT_HELMET
+    );
     private static final EquipmentSlot[] SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private final CraftingContainer craftSlots = new TransientCraftingContainer(this, 2, 2);
     private final ResultContainer resultSlots = new ResultContainer();
@@ -55,35 +62,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         }
 
         for (int k = 0; k < 4; k++) {
-            final EquipmentSlot equipmentSlot = SLOT_IDS[k];
-            this.addSlot(new Slot(playerInventory, 39 - k, 8, 8 + k * 18) {
-                @Override
-                public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
-                    InventoryMenu.onEquipItem(owner, equipmentSlot, newStack, oldStack);
-                    super.setByPlayer(newStack, oldStack);
-                }
-
-                @Override
-                public int getMaxStackSize() {
-                    return 1;
-                }
-
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return equipmentSlot == Mob.getEquipmentSlotForItem(stack);
-                }
-
-                @Override
-                public boolean mayPickup(Player player) {
-                    ItemStack itemStack = this.getItem();
-                    return !itemStack.isEmpty() && !player.isCreative() && EnchantmentHelper.hasBindingCurse(itemStack) ? false : super.mayPickup(player);
-                }
-
-                @Override
-                public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-                    return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.TEXTURE_EMPTY_SLOTS[equipmentSlot.getIndex()]);
-                }
-            });
+            EquipmentSlot equipmentSlot = SLOT_IDS[k];
+            ResourceLocation resourceLocation = TEXTURE_EMPTY_SLOTS.get(equipmentSlot);
+            this.addSlot(new ArmorSlot(playerInventory, owner, equipmentSlot, 39 - k, 8, 8 + k * 18, resourceLocation));
         }
 
         for (int l = 0; l < 3; l++) {
@@ -99,7 +80,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         this.addSlot(new Slot(playerInventory, 40, 77, 62) {
             @Override
             public void setByPlayer(ItemStack newStack, ItemStack oldStack) {
-                InventoryMenu.onEquipItem(owner, EquipmentSlot.OFFHAND, newStack, oldStack);
+                owner.onEquipItem(EquipmentSlot.OFFHAND, oldStack, newStack);
                 super.setByPlayer(newStack, oldStack);
             }
 
@@ -108,10 +89,6 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
                 return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
             }
         });
-    }
-
-    static void onEquipItem(Player player, EquipmentSlot slot, ItemStack newItem, ItemStack oldItem) {
-        player.onEquipItem(slot, oldItem, newItem);
     }
 
     public static boolean isHotbarSlot(int index) {
@@ -130,8 +107,8 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     }
 
     @Override
-    public boolean recipeMatches(RecipeHolder<? extends Recipe<CraftingContainer>> recipe) {
-        return recipe.value().matches(this.craftSlots, this.owner.level());
+    public boolean recipeMatches(RecipeHolder<CraftingRecipe> recipe) {
+        return recipe.value().matches(this.craftSlots.asCraftInput(), this.owner.level());
     }
 
     /**
@@ -139,7 +116,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
      */
     @Override
     public void slotsChanged(Container inventory) {
-        CraftingMenu.slotChangedCraftingGrid(this, this.owner.level(), this.owner, this.craftSlots, this.resultSlots);
+        CraftingMenu.slotChangedCraftingGrid(this, this.owner.level(), this.owner, this.craftSlots, this.resultSlots, null);
     }
 
     /**
@@ -172,7 +149,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         if (slot.hasItem()) {
             ItemStack itemStack2 = slot.getItem();
             itemStack = itemStack2.copy();
-            EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
+            EquipmentSlot equipmentSlot = player.getEquipmentSlotForItem(itemStack);
             if (index == 0) {
                 if (!this.moveItemStackTo(itemStack2, 9, 45, true)) {
                     return ItemStack.EMPTY;
@@ -187,7 +164,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
                 if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR && !this.slots.get(8 - equipmentSlot.getIndex()).hasItem()) {
+            } else if (equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !this.slots.get(8 - equipmentSlot.getIndex()).hasItem()) {
                 int i = 8 - equipmentSlot.getIndex();
                 if (!this.moveItemStackTo(itemStack2, i, i + 1, false)) {
                     return ItemStack.EMPTY;

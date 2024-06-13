@@ -31,11 +31,11 @@ public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRe
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         BlockPos blockPos = BlockPos.containing(camX, camY, camZ);
         this.villageSections.forEach(section -> {
             if (blockPos.closerThan(section.center(), 60.0)) {
-                highlightVillageSection(poseStack, buffer, section);
+                highlightVillageSection(poseStack, bufferSource, section);
             }
         });
     }

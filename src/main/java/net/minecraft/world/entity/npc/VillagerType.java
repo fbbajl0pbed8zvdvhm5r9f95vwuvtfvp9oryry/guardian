@@ -62,7 +62,7 @@ public final class VillagerType {
     }
 
     private static VillagerType register(String key) {
-        return Registry.register(BuiltInRegistries.VILLAGER_TYPE, new ResourceLocation(key), new VillagerType(key));
+        return Registry.register(BuiltInRegistries.VILLAGER_TYPE, ResourceLocation.withDefaultNamespace(key), new VillagerType(key));
     }
 
     public static VillagerType byBiome(Holder<Biome> biome) {

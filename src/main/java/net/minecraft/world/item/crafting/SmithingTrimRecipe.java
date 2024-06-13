@@ -10,7 +10,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.armortrim.ArmorTrim;
@@ -31,20 +30,15 @@ public class SmithingTrimRecipe implements SmithingRecipe {
         this.addition = addition;
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    @Override
-    public boolean matches(Container container, Level level) {
-        return this.template.test(container.getItem(0)) && this.base.test(container.getItem(1)) && this.addition.test(container.getItem(2));
+    public boolean matches(SmithingRecipeInput input, Level level) {
+        return this.template.test(input.template()) && this.base.test(input.base()) && this.addition.test(input.addition());
     }
 
-    @Override
-    public ItemStack assemble(Container craftingContainer, HolderLookup.Provider registries) {
-        ItemStack itemStack = craftingContainer.getItem(1);
+    public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
+        ItemStack itemStack = input.base();
         if (this.base.test(itemStack)) {
-            Optional<Holder.Reference<TrimMaterial>> optional = TrimMaterials.getFromIngredient(registries, craftingContainer.getItem(2));
-            Optional<Holder.Reference<TrimPattern>> optional2 = TrimPatterns.getFromTemplate(registries, craftingContainer.getItem(0));
+            Optional<Holder.Reference<TrimMaterial>> optional = TrimMaterials.getFromIngredient(registries, input.addition());
+            Optional<Holder.Reference<TrimPattern>> optional2 = TrimPatterns.getFromTemplate(registries, input.template());
             if (optional.isPresent() && optional2.isPresent()) {
                 ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);
                 if (armorTrim != null && armorTrim.hasPatternAndMaterial(optional2.get(), optional.get())) {

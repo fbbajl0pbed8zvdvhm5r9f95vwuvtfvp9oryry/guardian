@@ -224,10 +224,10 @@ public abstract class DisplayRenderer<T extends Display, S> extends EntityRender
             matrix4f.translate(1.0F - l / 2.0F, -m, 0.0F);
             if (i != 0) {
                 VertexConsumer vertexConsumer = buffer.getBuffer(bl ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground());
-                vertexConsumer.vertex(matrix4f, -1.0F, -1.0F, 0.0F).color(i).uv2(lightmapUV).endVertex();
-                vertexConsumer.vertex(matrix4f, -1.0F, m, 0.0F).color(i).uv2(lightmapUV).endVertex();
-                vertexConsumer.vertex(matrix4f, l, m, 0.0F).color(i).uv2(lightmapUV).endVertex();
-                vertexConsumer.vertex(matrix4f, l, -1.0F, 0.0F).color(i).uv2(lightmapUV).endVertex();
+                vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, 0.0F).setColor(i).setLight(lightmapUV);
+                vertexConsumer.addVertex(matrix4f, -1.0F, m, 0.0F).setColor(i).setLight(lightmapUV);
+                vertexConsumer.addVertex(matrix4f, l, m, 0.0F).setColor(i).setLight(lightmapUV);
+                vertexConsumer.addVertex(matrix4f, l, -1.0F, 0.0F).setColor(i).setLight(lightmapUV);
             }
 
             for (Display.TextDisplay.CachedLine cachedLine : cachedInfo.lines()) {

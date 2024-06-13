@@ -87,7 +87,7 @@ public class CommandStorage {
         }
 
         public Stream<ResourceLocation> getKeys(String namespace) {
-            return this.storage.keySet().stream().map(key -> new ResourceLocation(namespace, key));
+            return this.storage.keySet().stream().map(key -> ResourceLocation.fromNamespaceAndPath(namespace, key));
         }
     }
 }

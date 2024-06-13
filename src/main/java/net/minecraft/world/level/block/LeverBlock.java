@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.function.BiConsumer;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -96,28 +97,31 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
 
             return InteractionResult.SUCCESS;
         } else {
-            BlockState blockState2 = this.pull(state, level, pos);
-            float f = blockState2.getValue(POWERED) ? 0.6F : 0.5F;
-            level.playSound((Player)null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, f);
-            level.gameEvent(player, blockState2.getValue(POWERED) ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
+            this.pull(state, level, pos, null);
             return InteractionResult.CONSUME;
         }
     }
 
     @Override
     protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
-        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK && !level.isClientSide()) {
-            this.pull(state, level, pos);
+        if (explosion.canTriggerBlocks()) {
+            this.pull(state, level, pos, null);
         }
 
         super.onExplosionHit(state, level, pos, explosion, dropConsumer);
     }
 
-    public BlockState pull(BlockState state, Level level, BlockPos pos) {
+    public void pull(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
         state = state.cycle(POWERED);
         level.setBlock(pos, state, 3);
         this.updateNeighbours(state, level, pos);
-        return state;
+        playSound(player, level, pos, state);
+        level.gameEvent(player, state.getValue(POWERED) ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
+    }
+
+    protected static void playSound(@Nullable Player player, LevelAccessor level, BlockPos pos, BlockState state) {
+        float f = state.getValue(POWERED) ? 0.6F : 0.5F;
+        level.playSound(player, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, f);
     }
 
     private static void makeParticle(BlockState state, LevelAccessor level, BlockPos pos, float alpha) {
@@ -156,8 +160,6 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -170,8 +172,6 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
      * <p>
      * NOTE: directions in redstone signal related methods are backwards, so this method
      * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -180,8 +180,6 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
 
     /**
      * Returns whether this block is capable of emitting redstone signals.
-     * 
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected boolean isSignalSource(BlockState state) {

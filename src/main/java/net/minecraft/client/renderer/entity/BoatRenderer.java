@@ -36,8 +36,7 @@ public class BoatRenderer extends EntityRenderer<Boat> {
         this.boatResources = Stream.of(Boat.Type.values())
             .collect(
                 ImmutableMap.toImmutableMap(
-                    type -> (Boat.Type)type,
-                    type -> Pair.of(new ResourceLocation(getTextureLocation(type, chestBoat)), this.createBoatModel(context, type, chestBoat))
+                    type -> (Boat.Type)type, type -> Pair.of(getTextureLocation(type, chestBoat), this.createBoatModel(context, type, chestBoat))
                 )
             );
     }
@@ -52,8 +51,10 @@ public class BoatRenderer extends EntityRenderer<Boat> {
         }
     }
 
-    private static String getTextureLocation(Boat.Type type, boolean chestBoat) {
-        return chestBoat ? "textures/entity/chest_boat/" + type.getName() + ".png" : "textures/entity/boat/" + type.getName() + ".png";
+    private static ResourceLocation getTextureLocation(Boat.Type type, boolean chestBoat) {
+        return chestBoat
+            ? ResourceLocation.withDefaultNamespace("textures/entity/chest_boat/" + type.getName() + ".png")
+            : ResourceLocation.withDefaultNamespace("textures/entity/boat/" + type.getName() + ".png");
     }
 
     public void render(Boat entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
@@ -82,7 +83,7 @@ public class BoatRenderer extends EntityRenderer<Boat> {
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         listModel.setupAnim(entity, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F);
         VertexConsumer vertexConsumer = buffer.getBuffer(listModel.renderType(resourceLocation));
-        listModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        listModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
         if (!entity.isUnderWater()) {
             VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.waterMask());
             if (listModel instanceof WaterPatchModel waterPatchModel) {

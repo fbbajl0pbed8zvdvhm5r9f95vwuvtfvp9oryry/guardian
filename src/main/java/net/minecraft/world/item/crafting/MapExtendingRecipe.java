@@ -3,7 +3,6 @@ package net.minecraft.world.item.crafting;
 import java.util.Map;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
@@ -21,15 +20,12 @@ public class MapExtendingRecipe extends ShapedRecipe {
         );
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
     @Override
-    public boolean matches(CraftingContainer inv, Level level) {
-        if (!super.matches(inv, level)) {
+    public boolean matches(CraftingInput input, Level level) {
+        if (!super.matches(input, level)) {
             return false;
         } else {
-            ItemStack itemStack = findFilledMap(inv);
+            ItemStack itemStack = findFilledMap(input);
             if (itemStack.isEmpty()) {
                 return false;
             } else {
@@ -44,15 +40,15 @@ public class MapExtendingRecipe extends ShapedRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
-        ItemStack itemStack = findFilledMap(craftingContainer).copyWithCount(1);
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        ItemStack itemStack = findFilledMap(input).copyWithCount(1);
         itemStack.set(DataComponents.MAP_POST_PROCESSING, MapPostProcessing.SCALE);
         return itemStack;
     }
 
-    private static ItemStack findFilledMap(CraftingContainer container) {
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            ItemStack itemStack = container.getItem(i);
+    private static ItemStack findFilledMap(CraftingInput input) {
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack = input.getItem(i);
             if (itemStack.is(Items.FILLED_MAP)) {
                 return itemStack;
             }

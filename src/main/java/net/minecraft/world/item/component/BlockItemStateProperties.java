@@ -53,7 +53,7 @@ public record BlockItemStateProperties(Map<String, String> properties) {
     }
 
     private static <T extends Comparable<T>> BlockState updateState(BlockState state, Property<T> property, String propertyName) {
-        return property.getValue(propertyName).map(comparable -> state.setValue(property, comparable)).orElse(state);
+        return property.getValue(propertyName).map(value -> state.setValue(property, value)).orElse(state);
     }
 
     public boolean isEmpty() {

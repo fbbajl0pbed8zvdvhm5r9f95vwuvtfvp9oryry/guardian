@@ -1,41 +1,34 @@
 package net.minecraft.client.gui.components;
 
-import com.google.common.collect.ImmutableList;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public interface MultiLineLabel {
     MultiLineLabel EMPTY = new MultiLineLabel() {
         @Override
-        public int renderCentered(GuiGraphics guiGraphics, int width, int textWithWidthList) {
-            return textWithWidthList;
+        public void renderCentered(GuiGraphics guiGraphics, int x, int y) {
         }
 
         @Override
-        public int renderCentered(GuiGraphics guiGraphics, int width, int x, int y, int color) {
-            return x;
+        public void renderCentered(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
         }
 
         @Override
-        public int renderLeftAligned(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
-            return y;
+        public void renderLeftAligned(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
         }
 
         @Override
         public int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
             return y;
-        }
-
-        @Override
-        public void renderBackgroundCentered(GuiGraphics guiGraphics, int width, int x, int y, int lineHeight, int color) {
         }
 
         @Override
@@ -49,135 +42,110 @@ public interface MultiLineLabel {
         }
     };
 
-    static MultiLineLabel create(Font font, FormattedText formattedText, int maxWidth) {
-        return createFixed(
-            font,
-            font.split(formattedText, maxWidth)
-                .stream()
-                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
-                .collect(ImmutableList.toImmutableList())
-        );
-    }
-
-    static MultiLineLabel create(Font font, FormattedText formattedText, int maxWidth, int maxLines) {
-        return createFixed(
-            font,
-            font.split(formattedText, maxWidth)
-                .stream()
-                .limit(maxLines)
-                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
-                .collect(ImmutableList.toImmutableList())
-        );
-    }
-
     static MultiLineLabel create(Font font, Component... components) {
-        return createFixed(
-            font,
-            Arrays.stream(components)
-                .map(Component::getVisualOrderText)
-                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
-                .collect(ImmutableList.toImmutableList())
-        );
+        return create(font, Integer.MAX_VALUE, Integer.MAX_VALUE, components);
     }
 
-    static MultiLineLabel create(Font font, List<Component> components) {
-        return createFixed(
-            font,
-            components.stream()
-                .map(Component::getVisualOrderText)
-                .map(sequence -> new MultiLineLabel.TextWithWidth(sequence, font.width(sequence)))
-                .collect(ImmutableList.toImmutableList())
-        );
+    static MultiLineLabel create(Font font, int maxWidth, Component... components) {
+        return create(font, maxWidth, Integer.MAX_VALUE, components);
     }
 
-    static MultiLineLabel createFixed(final Font font, final List<MultiLineLabel.TextWithWidth> textList) {
-        return textList.isEmpty() ? EMPTY : new MultiLineLabel() {
-            private final int width = textList.stream().mapToInt(text -> text.width).max().orElse(0);
+    static MultiLineLabel create(Font font, Component component, int maxWidth) {
+        return create(font, maxWidth, Integer.MAX_VALUE, component);
+    }
+
+    static MultiLineLabel create(final Font font, final int maxWidth, final int maxRows, final Component... components) {
+        return components.length == 0 ? EMPTY : new MultiLineLabel() {
+            @Nullable
+            private List<MultiLineLabel.TextAndWidth> cachedTextAndWidth;
+            @Nullable
+            private Language splitWithLanguage;
 
             @Override
-            public int renderCentered(GuiGraphics guiGraphics, int width, int textWithWidthList) {
-                return this.renderCentered(guiGraphics, width, textWithWidthList, 9, 16777215);
+            public void renderCentered(GuiGraphics guiGraphics, int x, int y) {
+                this.renderCentered(guiGraphics, x, y, 9, -1);
             }
 
             @Override
-            public int renderCentered(GuiGraphics guiGraphics, int width, int x, int y, int color) {
-                int i = x;
-
-                for (MultiLineLabel.TextWithWidth textWithWidth : textList) {
-                    guiGraphics.drawString(font, textWithWidth.text, width - textWithWidth.width / 2, i, color);
-                    i += y;
-                }
-
-                return i;
-            }
-
-            @Override
-            public int renderLeftAligned(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
+            public void renderCentered(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
                 int i = y;
 
-                for (MultiLineLabel.TextWithWidth textWithWidth : textList) {
-                    guiGraphics.drawString(font, textWithWidth.text, x, i, color);
+                for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
+                    guiGraphics.drawCenteredString(font, textAndWidth.text, x, i, color);
                     i += lineHeight;
                 }
+            }
 
-                return i;
+            @Override
+            public void renderLeftAligned(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
+                int i = y;
+
+                for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
+                    guiGraphics.drawString(font, textAndWidth.text, x, i, color);
+                    i += lineHeight;
+                }
             }
 
             @Override
             public int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color) {
                 int i = y;
 
-                for (MultiLineLabel.TextWithWidth textWithWidth : textList) {
-                    guiGraphics.drawString(font, textWithWidth.text, x, i, color, false);
+                for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
+                    guiGraphics.drawString(font, textAndWidth.text, x, i, color, false);
                     i += lineHeight;
                 }
 
                 return i;
             }
 
-            @Override
-            public void renderBackgroundCentered(GuiGraphics guiGraphics, int width, int x, int y, int lineHeight, int color) {
-                int i = textList.stream().mapToInt(text -> text.width).max().orElse(0);
-                if (i > 0) {
-                    guiGraphics.fill(width - i / 2 - lineHeight, x - lineHeight, width + i / 2 + lineHeight, x + textList.size() * y + lineHeight, color);
+            private List<MultiLineLabel.TextAndWidth> getSplitMessage() {
+                Language language = Language.getInstance();
+                if (this.cachedTextAndWidth != null && language == this.splitWithLanguage) {
+                    return this.cachedTextAndWidth;
                 }
+
+                this.splitWithLanguage = language;
+                List<FormattedCharSequence> list = new ArrayList<>();
+
+                for (Component component : components) {
+                    list.addAll(font.split(component, maxWidth));
+                }
+
+                this.cachedTextAndWidth = new ArrayList<>();
+
+                for (FormattedCharSequence formattedCharSequence : list.subList(0, Math.min(list.size(), maxRows))) {
+                    this.cachedTextAndWidth.add(new MultiLineLabel.TextAndWidth(formattedCharSequence, font.width(formattedCharSequence)));
+                }
+
+                return this.cachedTextAndWidth;
             }
 
             @Override
             public int getLineCount() {
-                return textList.size();
+                return this.getSplitMessage().size();
             }
 
             @Override
             public int getWidth() {
-                return this.width;
+                return Math.min(maxWidth, this.getSplitMessage().stream().mapToInt(MultiLineLabel.TextAndWidth::width).max().orElse(0));
             }
         };
     }
 
-    int renderCentered(GuiGraphics guiGraphics, int width, int textWithWidthList);
+    void renderCentered(GuiGraphics guiGraphics, int x, int y);
 
-    int renderCentered(GuiGraphics guiGraphics, int width, int x, int y, int color);
+    void renderCentered(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color);
 
-    int renderLeftAligned(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color);
+    void renderLeftAligned(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color);
 
     int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color);
-
-    void renderBackgroundCentered(GuiGraphics guiGraphics, int width, int x, int y, int lineHeight, int color);
 
     int getLineCount();
 
     int getWidth();
 
     @Environment(EnvType.CLIENT)
-    class TextWithWidth {
-        final FormattedCharSequence text;
-        final int width;
-
-        TextWithWidth(FormattedCharSequence text, int width) {
-            this.text = text;
-            this.width = width;
-        }
+    record TextAndWidth(FormattedCharSequence text, int width) {
     }
 }
 

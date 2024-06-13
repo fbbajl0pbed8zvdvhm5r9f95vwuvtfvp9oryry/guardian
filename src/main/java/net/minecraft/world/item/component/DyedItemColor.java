@@ -26,7 +26,7 @@ public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipPr
             )
             .apply(instance, DyedItemColor::new)
     );
-    public static final Codec<DyedItemColor> CODEC = Codec.withAlternative(FULL_CODEC, Codec.INT, integer -> new DyedItemColor(integer, true));
+    public static final Codec<DyedItemColor> CODEC = Codec.withAlternative(FULL_CODEC, Codec.INT, color -> new DyedItemColor(color, true));
     public static final StreamCodec<ByteBuf, DyedItemColor> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.INT, DyedItemColor::rgb, ByteBufCodecs.BOOL, DyedItemColor::showInTooltip, DyedItemColor::new
     );
@@ -61,28 +61,28 @@ public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipPr
         }
 
         for (DyeItem dyeItem : dyes) {
-            float[] fs = dyeItem.getDyeColor().getTextureDiffuseColors();
-            int q = (int)(fs[0] * 255.0F);
-            int r = (int)(fs[1] * 255.0F);
-            int s = (int)(fs[2] * 255.0F);
-            l += Math.max(q, Math.max(r, s));
-            i += q;
-            j += r;
-            k += s;
+            int q = dyeItem.getDyeColor().getTextureDiffuseColor();
+            int r = FastColor.ARGB32.red(q);
+            int s = FastColor.ARGB32.green(q);
+            int t = FastColor.ARGB32.blue(q);
+            l += Math.max(r, Math.max(s, t));
+            i += r;
+            j += s;
+            k += t;
             m++;
         }
 
-        int t = i / m;
-        int u = j / m;
-        int v = k / m;
+        int u = i / m;
+        int v = j / m;
+        int w = k / m;
         float f = (float)l / m;
-        float g = Math.max(t, Math.max(u, v));
-        t = (int)(t * f / g);
+        float g = Math.max(u, Math.max(v, w));
         u = (int)(u * f / g);
         v = (int)(v * f / g);
-        int w = FastColor.ARGB32.color(0, t, u, v);
+        w = (int)(w * f / g);
+        int x = FastColor.ARGB32.color(0, u, v, w);
         boolean bl = dyedItemColor == null || dyedItemColor.showInTooltip();
-        itemStack.set(DataComponents.DYED_COLOR, new DyedItemColor(w, bl));
+        itemStack.set(DataComponents.DYED_COLOR, new DyedItemColor(x, bl));
         return itemStack;
     }
 

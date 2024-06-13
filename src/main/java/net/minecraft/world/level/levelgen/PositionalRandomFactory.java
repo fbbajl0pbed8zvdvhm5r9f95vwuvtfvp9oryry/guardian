@@ -16,6 +16,8 @@ public interface PositionalRandomFactory {
 
     RandomSource fromHashOf(String name);
 
+    RandomSource fromSeed(long seed);
+
     RandomSource at(int x, int y, int z);
 
     @VisibleForTesting

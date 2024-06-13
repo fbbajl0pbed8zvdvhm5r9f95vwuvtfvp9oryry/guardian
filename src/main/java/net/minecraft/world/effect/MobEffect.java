@@ -1,9 +1,9 @@
 package net.minecraft.world.effect;
 
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -14,7 +14,12 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -31,6 +36,8 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 
 public class MobEffect implements FeatureElement {
+    public static final Codec<Holder<MobEffect>> CODEC = BuiltInRegistries.MOB_EFFECT.holderByNameCodec();
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<MobEffect>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT);
     private static final int AMBIENT_ALPHA = Mth.floor(38.25F);
     /**
      * Contains a Map of the AttributeModifiers registered by potions
@@ -130,8 +137,8 @@ public class MobEffect implements FeatureElement {
         return this.color;
     }
 
-    public MobEffect addAttributeModifier(Holder<Attribute> attribute, String id, double amount, AttributeModifier.Operation operation) {
-        this.attributeModifiers.put(attribute, new MobEffect.AttributeTemplate(UUID.fromString(id), amount, operation));
+    public MobEffect addAttributeModifier(Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+        this.attributeModifiers.put(attribute, new MobEffect.AttributeTemplate(id, amount, operation));
         return this;
     }
 
@@ -141,8 +148,7 @@ public class MobEffect implements FeatureElement {
     }
 
     public void createModifiers(int amplifier, BiConsumer<Holder<Attribute>, AttributeModifier> output) {
-        this.attributeModifiers
-            .forEach((holder, attributeTemplate) -> output.accept((Holder<Attribute>)holder, attributeTemplate.create(this.getDescriptionId(), amplifier)));
+        this.attributeModifiers.forEach((holder, attributeTemplate) -> output.accept((Holder<Attribute>)holder, attributeTemplate.create(amplifier)));
     }
 
     public void removeAttributeModifiers(AttributeMap attributeMap) {
@@ -159,7 +165,7 @@ public class MobEffect implements FeatureElement {
             AttributeInstance attributeInstance = attributeMap.getInstance(entry.getKey());
             if (attributeInstance != null) {
                 attributeInstance.removeModifier(entry.getValue().id());
-                attributeInstance.addPermanentModifier(entry.getValue().create(this.getDescriptionId(), amplifier));
+                attributeInstance.addPermanentModifier(entry.getValue().create(amplifier));
             }
         }
     }
@@ -190,9 +196,9 @@ public class MobEffect implements FeatureElement {
         return this.requiredFeatures;
     }
 
-    record AttributeTemplate(UUID id, double amount, AttributeModifier.Operation operation) {
-        public AttributeModifier create(String description, int amplifier) {
-            return new AttributeModifier(this.id, description + " " + amplifier, this.amount * (amplifier + 1), this.operation);
+    record AttributeTemplate(ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+        public AttributeModifier create(int level) {
+            return new AttributeModifier(this.id, this.amount * (level + 1), this.operation);
         }
     }
 }

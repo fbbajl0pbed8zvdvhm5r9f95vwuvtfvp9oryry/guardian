@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 public class CarvingMaskPlacement extends PlacementModifier {
     public static final MapCodec<CarvingMaskPlacement> CODEC = GenerationStep.Carving.CODEC
         .fieldOf("step")
-        .xmap(CarvingMaskPlacement::new, carvingMaskPlacement -> carvingMaskPlacement.step);
+        .xmap(CarvingMaskPlacement::new, placement -> placement.step);
     private final GenerationStep.Carving step;
 
     private CarvingMaskPlacement(GenerationStep.Carving step) {

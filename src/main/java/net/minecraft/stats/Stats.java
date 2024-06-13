@@ -95,7 +95,7 @@ public class Stats {
     public static final ResourceLocation INTERACT_WITH_SMITHING_TABLE = makeCustomStat("interact_with_smithing_table", StatFormatter.DEFAULT);
 
     private static ResourceLocation makeCustomStat(String key, StatFormatter formatter) {
-        ResourceLocation resourceLocation = new ResourceLocation(key);
+        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(key);
         Registry.register(BuiltInRegistries.CUSTOM_STAT, key, resourceLocation);
         CUSTOM.get(resourceLocation, formatter);
         return resourceLocation;

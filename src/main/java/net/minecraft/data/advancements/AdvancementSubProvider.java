@@ -10,7 +10,7 @@ public interface AdvancementSubProvider {
     void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> writer);
 
     static AdvancementHolder createPlaceholder(String location) {
-        return Advancement.Builder.advancement().build(new ResourceLocation(location));
+        return Advancement.Builder.advancement().build(ResourceLocation.parse(location));
     }
 }
 

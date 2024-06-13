@@ -25,7 +25,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         Matrix4f matrix4f = poseStack.last().pose();
         BlockGetter blockGetter = this.minecraft.player.level();
         BlockPos blockPos = BlockPos.containing(camX, camY, camZ);
@@ -43,56 +43,53 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                     float i = (float)(aABB2.maxX - camX);
                     float j = (float)(aABB2.maxY - camY);
                     float k = (float)(aABB2.maxZ - camZ);
-                    float l = 1.0F;
-                    float m = 0.0F;
-                    float n = 0.0F;
-                    float o = 0.5F;
+                    int l = -2130771968;
                     if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.WEST)) {
-                        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer.vertex(matrix4f, f, g, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer.vertex(matrix4f, f, g, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer.vertex(matrix4f, f, j, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer.vertex(matrix4f, f, j, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.debugFilledBox());
+                        vertexConsumer.addVertex(matrix4f, f, g, h).setColor(-2130771968);
+                        vertexConsumer.addVertex(matrix4f, f, g, k).setColor(-2130771968);
+                        vertexConsumer.addVertex(matrix4f, f, j, h).setColor(-2130771968);
+                        vertexConsumer.addVertex(matrix4f, f, j, k).setColor(-2130771968);
                     }
 
                     if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.SOUTH)) {
-                        VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer2.vertex(matrix4f, f, j, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer2.vertex(matrix4f, f, g, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer2.vertex(matrix4f, i, j, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer2.vertex(matrix4f, i, g, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                        VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.debugFilledBox());
+                        vertexConsumer2.addVertex(matrix4f, f, j, k).setColor(-2130771968);
+                        vertexConsumer2.addVertex(matrix4f, f, g, k).setColor(-2130771968);
+                        vertexConsumer2.addVertex(matrix4f, i, j, k).setColor(-2130771968);
+                        vertexConsumer2.addVertex(matrix4f, i, g, k).setColor(-2130771968);
                     }
 
                     if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.EAST)) {
-                        VertexConsumer vertexConsumer3 = buffer.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer3.vertex(matrix4f, i, g, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer3.vertex(matrix4f, i, g, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer3.vertex(matrix4f, i, j, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer3.vertex(matrix4f, i, j, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                        VertexConsumer vertexConsumer3 = bufferSource.getBuffer(RenderType.debugFilledBox());
+                        vertexConsumer3.addVertex(matrix4f, i, g, k).setColor(-2130771968);
+                        vertexConsumer3.addVertex(matrix4f, i, g, h).setColor(-2130771968);
+                        vertexConsumer3.addVertex(matrix4f, i, j, k).setColor(-2130771968);
+                        vertexConsumer3.addVertex(matrix4f, i, j, h).setColor(-2130771968);
                     }
 
                     if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.NORTH)) {
-                        VertexConsumer vertexConsumer4 = buffer.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer4.vertex(matrix4f, i, j, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer4.vertex(matrix4f, i, g, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer4.vertex(matrix4f, f, j, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer4.vertex(matrix4f, f, g, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                        VertexConsumer vertexConsumer4 = bufferSource.getBuffer(RenderType.debugFilledBox());
+                        vertexConsumer4.addVertex(matrix4f, i, j, h).setColor(-2130771968);
+                        vertexConsumer4.addVertex(matrix4f, i, g, h).setColor(-2130771968);
+                        vertexConsumer4.addVertex(matrix4f, f, j, h).setColor(-2130771968);
+                        vertexConsumer4.addVertex(matrix4f, f, g, h).setColor(-2130771968);
                     }
 
                     if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.DOWN)) {
-                        VertexConsumer vertexConsumer5 = buffer.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer5.vertex(matrix4f, f, g, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer5.vertex(matrix4f, i, g, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer5.vertex(matrix4f, f, g, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer5.vertex(matrix4f, i, g, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                        VertexConsumer vertexConsumer5 = bufferSource.getBuffer(RenderType.debugFilledBox());
+                        vertexConsumer5.addVertex(matrix4f, f, g, h).setColor(-2130771968);
+                        vertexConsumer5.addVertex(matrix4f, i, g, h).setColor(-2130771968);
+                        vertexConsumer5.addVertex(matrix4f, f, g, k).setColor(-2130771968);
+                        vertexConsumer5.addVertex(matrix4f, i, g, k).setColor(-2130771968);
                     }
 
                     if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.UP)) {
-                        VertexConsumer vertexConsumer6 = buffer.getBuffer(RenderType.debugFilledBox());
-                        vertexConsumer6.vertex(matrix4f, f, j, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer6.vertex(matrix4f, f, j, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer6.vertex(matrix4f, i, j, h).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
-                        vertexConsumer6.vertex(matrix4f, i, j, k).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
+                        VertexConsumer vertexConsumer6 = bufferSource.getBuffer(RenderType.debugFilledBox());
+                        vertexConsumer6.addVertex(matrix4f, f, j, h).setColor(-2130771968);
+                        vertexConsumer6.addVertex(matrix4f, f, j, k).setColor(-2130771968);
+                        vertexConsumer6.addVertex(matrix4f, i, j, h).setColor(-2130771968);
+                        vertexConsumer6.addVertex(matrix4f, i, j, k).setColor(-2130771968);
                     }
                 }
             }

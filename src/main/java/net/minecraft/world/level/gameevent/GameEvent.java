@@ -1,9 +1,12 @@
 package net.minecraft.world.level.gameevent;
 
+import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -153,6 +156,7 @@ public record GameEvent(int notificationRadius) {
      * The default notification radius for events to be broadcasted. @see net.minecraft.world.level.gameevent.GameEvent#register
      */
     public static final int DEFAULT_NOTIFICATION_RADIUS = 16;
+    public static final Codec<Holder<GameEvent>> CODEC = RegistryFixedCodec.create(Registries.GAME_EVENT);
 
     public static Holder<GameEvent> bootstrap(Registry<GameEvent> registry) {
         return BLOCK_ACTIVATE;
@@ -163,7 +167,7 @@ public record GameEvent(int notificationRadius) {
     }
 
     private static Holder.Reference<GameEvent> register(String name, int notificationRadius) {
-        return Registry.registerForHolder(BuiltInRegistries.GAME_EVENT, new ResourceLocation(name), new GameEvent(notificationRadius));
+        return Registry.registerForHolder(BuiltInRegistries.GAME_EVENT, ResourceLocation.withDefaultNamespace(name), new GameEvent(notificationRadius));
     }
 
     public record Context(@Nullable Entity sourceEntity, @Nullable BlockState affectedState) {

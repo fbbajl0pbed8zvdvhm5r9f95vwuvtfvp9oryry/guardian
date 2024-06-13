@@ -28,7 +28,7 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
     }
 
     public void render(
-        PistonMovingBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay
+        PistonMovingBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         Level level = blockEntity.getLevel();
         if (level != null) {
@@ -40,7 +40,7 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
                 poseStack.translate(blockEntity.getXOff(partialTick), blockEntity.getYOff(partialTick), blockEntity.getZOff(partialTick));
                 if (blockState.is(Blocks.PISTON_HEAD) && blockEntity.getProgress(partialTick) <= 4.0F) {
                     blockState = blockState.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) <= 0.5F);
-                    this.renderBlock(blockPos, blockState, poseStack, buffer, level, false, packedOverlay);
+                    this.renderBlock(blockPos, blockState, poseStack, bufferSource, level, false, packedOverlay);
                 } else if (blockEntity.isSourcePiston() && !blockEntity.isExtending()) {
                     PistonType pistonType = blockState.is(Blocks.STICKY_PISTON) ? PistonType.STICKY : PistonType.DEFAULT;
                     BlockState blockState2 = Blocks.PISTON_HEAD
@@ -48,14 +48,14 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
                         .setValue(PistonHeadBlock.TYPE, pistonType)
                         .setValue(PistonHeadBlock.FACING, blockState.getValue(PistonBaseBlock.FACING));
                     blockState2 = blockState2.setValue(PistonHeadBlock.SHORT, blockEntity.getProgress(partialTick) >= 0.5F);
-                    this.renderBlock(blockPos, blockState2, poseStack, buffer, level, false, packedOverlay);
+                    this.renderBlock(blockPos, blockState2, poseStack, bufferSource, level, false, packedOverlay);
                     BlockPos blockPos2 = blockPos.relative(blockEntity.getMovementDirection());
                     poseStack.popPose();
                     poseStack.pushPose();
                     blockState = blockState.setValue(PistonBaseBlock.EXTENDED, true);
-                    this.renderBlock(blockPos2, blockState, poseStack, buffer, level, true, packedOverlay);
+                    this.renderBlock(blockPos2, blockState, poseStack, bufferSource, level, true, packedOverlay);
                 } else {
-                    this.renderBlock(blockPos, blockState, poseStack, buffer, level, false, packedOverlay);
+                    this.renderBlock(blockPos, blockState, poseStack, bufferSource, level, false, packedOverlay);
                 }
 
                 poseStack.popPose();

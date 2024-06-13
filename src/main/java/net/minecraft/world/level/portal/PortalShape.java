@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -198,27 +197,7 @@ public class PortalShape {
         return new Vec3(g, i, k);
     }
 
-    public static PortalInfo createPortalInfo(
-        ServerLevel level, BlockUtil.FoundRectangle portalPos, Direction.Axis axis, Vec3 relativePos, Entity entity, Vec3 velocity, float yRot, float xRot
-    ) {
-        BlockPos blockPos = portalPos.minCorner;
-        BlockState blockState = level.getBlockState(blockPos);
-        Direction.Axis axis2 = blockState.getOptionalValue(BlockStateProperties.HORIZONTAL_AXIS).orElse(Direction.Axis.X);
-        double d = portalPos.axis1Size;
-        double e = portalPos.axis2Size;
-        EntityDimensions entityDimensions = entity.getDimensions(entity.getPose());
-        int i = axis == axis2 ? 0 : 90;
-        Vec3 vec3 = axis == axis2 ? velocity : new Vec3(velocity.z, velocity.y, -velocity.x);
-        double f = entityDimensions.width() / 2.0 + (d - entityDimensions.width()) * relativePos.x();
-        double g = (e - entityDimensions.height()) * relativePos.y();
-        double h = 0.5 + relativePos.z();
-        boolean bl = axis2 == Direction.Axis.X;
-        Vec3 vec32 = new Vec3(blockPos.getX() + (bl ? f : h), blockPos.getY() + g, blockPos.getZ() + (bl ? h : f));
-        Vec3 vec33 = findCollisionFreePosition(vec32, level, entity, entityDimensions);
-        return new PortalInfo(vec33, vec3, yRot + i, xRot);
-    }
-
-    private static Vec3 findCollisionFreePosition(Vec3 pos, ServerLevel level, Entity entity, EntityDimensions dimensions) {
+    public static Vec3 findCollisionFreePosition(Vec3 pos, ServerLevel level, Entity entity, EntityDimensions dimensions) {
         if (!(dimensions.width() > 4.0F) && !(dimensions.height() > 4.0F)) {
             double d = dimensions.height() / 2.0;
             Vec3 vec3 = pos.add(0.0, d, 0.0);

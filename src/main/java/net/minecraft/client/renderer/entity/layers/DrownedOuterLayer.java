@@ -13,7 +13,7 @@ import net.minecraft.world.entity.monster.Drowned;
 
 @Environment(EnvType.CLIENT)
 public class DrownedOuterLayer<T extends Drowned> extends RenderLayer<T, DrownedModel<T>> {
-    private static final ResourceLocation DROWNED_OUTER_LAYER_LOCATION = new ResourceLocation("textures/entity/zombie/drowned_outer_layer.png");
+    private static final ResourceLocation DROWNED_OUTER_LAYER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/zombie/drowned_outer_layer.png");
     private final DrownedModel<T> model;
 
     public DrownedOuterLayer(RenderLayerParent<T, DrownedModel<T>> renderer, EntityModelSet modelSet) {
@@ -47,9 +47,7 @@ public class DrownedOuterLayer<T extends Drowned> extends RenderLayer<T, Drowned
             netHeadYaw,
             headPitch,
             partialTicks,
-            1.0F,
-            1.0F,
-            1.0F
+            -1
         );
     }
 }

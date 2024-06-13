@@ -1,7 +1,10 @@
 package net.minecraft.world.entity.monster.hoglin;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
 
 public interface HoglinBase {
@@ -18,9 +21,13 @@ public interface HoglinBase {
             g = f;
         }
 
-        boolean bl = target.hurt(hoglin.damageSources().mobAttack(hoglin), g);
+        DamageSource damageSource = hoglin.damageSources().mobAttack(hoglin);
+        boolean bl = target.hurt(damageSource, g);
         if (bl) {
-            hoglin.doEnchantDamageEffects(hoglin, target);
+            if (hoglin.level() instanceof ServerLevel serverLevel) {
+                EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSource);
+            }
+
             if (!hoglin.isBaby()) {
                 throwTarget(hoglin, target);
             }

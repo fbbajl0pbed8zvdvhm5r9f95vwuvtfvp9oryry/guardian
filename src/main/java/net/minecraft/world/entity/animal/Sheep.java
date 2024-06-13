@@ -2,6 +2,7 @@ package net.minecraft.world.entity.animal;
 
 import com.google.common.collect.Maps;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -17,6 +18,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -42,14 +44,11 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
@@ -81,27 +80,26 @@ public class Sheep extends Animal implements Shearable {
         map.put(DyeColor.RED, Blocks.RED_WOOL);
         map.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
     });
-    /**
-     * Map from EnumDyeColor to RGB values for passage to GlStateManager.color()
-     */
-    private static final Map<DyeColor, float[]> COLORARRAY_BY_COLOR = Maps.newEnumMap(
+    private static final Map<DyeColor, Integer> COLOR_BY_DYE = Maps.newEnumMap(
         Arrays.stream(DyeColor.values()).collect(Collectors.toMap(color -> (DyeColor)color, Sheep::createSheepColor))
     );
     private int eatAnimationTick;
     private EatBlockGoal eatBlockGoal;
 
-    private static float[] createSheepColor(DyeColor dyeColor) {
+    private static int createSheepColor(DyeColor dyeColor) {
         if (dyeColor == DyeColor.WHITE) {
-            return new float[]{0.9019608F, 0.9019608F, 0.9019608F};
+            return -1644826;
         }
 
-        float[] fs = dyeColor.getTextureDiffuseColors();
+        int i = dyeColor.getTextureDiffuseColor();
         float f = 0.75F;
-        return new float[]{fs[0] * 0.75F, fs[1] * 0.75F, fs[2] * 0.75F};
+        return FastColor.ARGB32.color(
+            255, Mth.floor(FastColor.ARGB32.red(i) * 0.75F), Mth.floor(FastColor.ARGB32.green(i) * 0.75F), Mth.floor(FastColor.ARGB32.blue(i) * 0.75F)
+        );
     }
 
-    public static float[] getColorArray(DyeColor dyeColor) {
-        return COLORARRAY_BY_COLOR.get(dyeColor);
+    public static int getColor(DyeColor dyeColor) {
+        return COLOR_BY_DYE.get(dyeColor);
     }
 
     public Sheep(EntityType<? extends Sheep> entityType, Level level) {
@@ -381,11 +379,11 @@ public class Sheep extends Animal implements Shearable {
     private DyeColor getOffspringColor(Animal father, Animal mother) {
         DyeColor dyeColor = ((Sheep)father).getColor();
         DyeColor dyeColor2 = ((Sheep)mother).getColor();
-        CraftingContainer craftingContainer = makeContainer(dyeColor, dyeColor2);
+        CraftingInput craftingInput = makeCraftInput(dyeColor, dyeColor2);
         return this.level()
             .getRecipeManager()
-            .getRecipeFor(RecipeType.CRAFTING, craftingContainer, this.level())
-            .map(recipeHolder -> recipeHolder.value().assemble(craftingContainer, this.level().registryAccess()))
+            .getRecipeFor(RecipeType.CRAFTING, craftingInput, this.level())
+            .map(recipeHolder -> recipeHolder.value().assemble(craftingInput, this.level().registryAccess()))
             .map(ItemStack::getItem)
             .filter(DyeItem.class::isInstance)
             .map(DyeItem.class::cast)
@@ -393,21 +391,8 @@ public class Sheep extends Animal implements Shearable {
             .orElseGet(() -> this.level().random.nextBoolean() ? dyeColor : dyeColor2);
     }
 
-    private static CraftingContainer makeContainer(DyeColor fatherColor, DyeColor motherColor) {
-        CraftingContainer craftingContainer = new TransientCraftingContainer(new AbstractContainerMenu(null, -1) {
-            @Override
-            public ItemStack quickMoveStack(Player player, int index) {
-                return ItemStack.EMPTY;
-            }
-
-            @Override
-            public boolean stillValid(Player player) {
-                return false;
-            }
-        }, 2, 1);
-        craftingContainer.setItem(0, new ItemStack(DyeItem.byColor(fatherColor)));
-        craftingContainer.setItem(1, new ItemStack(DyeItem.byColor(motherColor)));
-        return craftingContainer;
+    private static CraftingInput makeCraftInput(DyeColor color1, DyeColor color2) {
+        return CraftingInput.of(2, 1, List.of(new ItemStack(DyeItem.byColor(color1)), new ItemStack(DyeItem.byColor(color2))));
     }
 }
 

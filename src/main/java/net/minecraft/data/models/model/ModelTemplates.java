@@ -190,15 +190,15 @@ public class ModelTemplates {
     }
 
     private static ModelTemplate create(String blockModelLocation, TextureSlot... requiredSlots) {
-        return new ModelTemplate(Optional.of(new ResourceLocation("minecraft", "block/" + blockModelLocation)), Optional.empty(), requiredSlots);
+        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("block/" + blockModelLocation)), Optional.empty(), requiredSlots);
     }
 
     private static ModelTemplate createItem(String itemModelLocation, TextureSlot... requiredSlots) {
-        return new ModelTemplate(Optional.of(new ResourceLocation("minecraft", "item/" + itemModelLocation)), Optional.empty(), requiredSlots);
+        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("item/" + itemModelLocation)), Optional.empty(), requiredSlots);
     }
 
     private static ModelTemplate create(String blockModelLocation, String suffix, TextureSlot... requiredSlots) {
-        return new ModelTemplate(Optional.of(new ResourceLocation("minecraft", "block/" + blockModelLocation)), Optional.of(suffix), requiredSlots);
+        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("block/" + blockModelLocation)), Optional.of(suffix), requiredSlots);
     }
 }
 

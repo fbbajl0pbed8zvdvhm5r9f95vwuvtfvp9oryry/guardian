@@ -65,7 +65,7 @@ public class PackSelectionScreen extends Screen {
     private static final Component DRAG_AND_DROP = Component.translatable("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     private static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
     private static final int RELOAD_COOLDOWN = 20;
-    private static final ResourceLocation DEFAULT_ICON = new ResourceLocation("textures/misc/unknown_pack.png");
+    private static final ResourceLocation DEFAULT_ICON = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final PackSelectionModel model;
     @Nullable
@@ -110,7 +110,7 @@ public class PackSelectionScreen extends Screen {
         this.selectedPackList = this.addRenderableWidget(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
         LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         linearLayout2.addChild(
-            Button.builder(OPEN_PACK_FOLDER_TITLE, button -> Util.getPlatform().openUri(this.packDir.toUri()))
+            Button.builder(OPEN_PACK_FOLDER_TITLE, button -> Util.getPlatform().openPath(this.packDir))
                 .tooltip(Tooltip.create(DIRECTORY_BUTTON_TOOLTIP))
                 .build()
         );
@@ -287,8 +287,8 @@ public class PackSelectionScreen extends Screen {
             }
 
             String string = pack.getId();
-            ResourceLocation resourceLocation = new ResourceLocation(
-                "minecraft", "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+            ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(
+                "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
             );
 
             try (InputStream inputStream = ioSupplier.get()) {

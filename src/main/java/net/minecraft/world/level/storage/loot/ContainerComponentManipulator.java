@@ -27,7 +27,15 @@ public interface ContainerComponentManipulator<T> {
     default void modifyItems(ItemStack stack, UnaryOperator<ItemStack> modifier) {
         T object = stack.get(this.type());
         if (object != null) {
-            UnaryOperator<ItemStack> unaryOperator = itemStack -> itemStack.isEmpty() ? itemStack : modifier.apply(itemStack);
+            UnaryOperator<ItemStack> unaryOperator = itemStack -> {
+                if (itemStack.isEmpty()) {
+                    return itemStack;
+                }
+
+                ItemStack itemStack2 = modifier.apply(itemStack);
+                itemStack2.limitSize(itemStack2.getMaxStackSize());
+                return itemStack2;
+            };
             this.setContents(stack, this.getContents(object).map(unaryOperator));
         }
     }

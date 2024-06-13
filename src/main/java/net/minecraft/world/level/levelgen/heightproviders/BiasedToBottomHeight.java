@@ -12,9 +12,9 @@ import org.slf4j.Logger;
 public class BiasedToBottomHeight extends HeightProvider {
     public static final MapCodec<BiasedToBottomHeight> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(biasedToBottomHeight -> biasedToBottomHeight.minInclusive),
-                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(biasedToBottomHeight -> biasedToBottomHeight.maxInclusive),
-                Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("inner", 1).forGetter(biasedToBottomHeight -> biasedToBottomHeight.inner)
+                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(provider -> provider.minInclusive),
+                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(provider -> provider.maxInclusive),
+                Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("inner", 1).forGetter(provider -> provider.inner)
             )
             .apply(instance, BiasedToBottomHeight::new)
     );

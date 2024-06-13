@@ -52,7 +52,7 @@ public class PlacementUtils {
     }
 
     public static ResourceKey<PlacedFeature> createKey(String key) {
-        return ResourceKey.create(Registries.PLACED_FEATURE, new ResourceLocation(key));
+        return ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.withDefaultNamespace(key));
     }
 
     public static void register(
@@ -73,15 +73,15 @@ public class PlacementUtils {
         register(context, key, configuredFeature, List.of(placements));
     }
 
-    public static PlacementModifier countExtra(int i, float f, int j) {
-        float g = 1.0F / f;
-        if (Math.abs(g - (int)g) > 1.0E-5F) {
+    public static PlacementModifier countExtra(int baseValue, float chance, int addedAmount) {
+        float f = 1.0F / chance;
+        if (Math.abs(f - (int)f) > 1.0E-5F) {
             throw new IllegalStateException("Chance data cannot be represented as list weight");
         }
 
         SimpleWeightedRandomList<IntProvider> simpleWeightedRandomList = SimpleWeightedRandomList.<IntProvider>builder()
-            .add(ConstantInt.of(i), (int)g - 1)
-            .add(ConstantInt.of(i + j), 1)
+            .add(ConstantInt.of(baseValue), (int)f - 1)
+            .add(ConstantInt.of(baseValue + addedAmount), 1)
             .build();
         return CountPlacement.of(new WeightedListInt(simpleWeightedRandomList));
     }

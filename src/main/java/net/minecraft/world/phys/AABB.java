@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.joml.Vector3f;
 
 public class AABB {
     private static final double EPSILON = 1.0E-7;
@@ -308,6 +309,10 @@ public class AABB {
         return this.move(vec.x, vec.y, vec.z);
     }
 
+    public AABB move(Vector3f vec) {
+        return this.move(vec.x, vec.y, vec.z);
+    }
+
     /**
      * Checks if the bounding box intersects with another.
      */
@@ -495,6 +500,18 @@ public class AABB {
 
     public Vec3 getCenter() {
         return new Vec3(Mth.lerp(0.5, this.minX, this.maxX), Mth.lerp(0.5, this.minY, this.maxY), Mth.lerp(0.5, this.minZ, this.maxZ));
+    }
+
+    public Vec3 getBottomCenter() {
+        return new Vec3(Mth.lerp(0.5, this.minX, this.maxX), this.minY, Mth.lerp(0.5, this.minZ, this.maxZ));
+    }
+
+    public Vec3 getMinPosition() {
+        return new Vec3(this.minX, this.minY, this.minZ);
+    }
+
+    public Vec3 getMaxPosition() {
+        return new Vec3(this.maxX, this.maxY, this.maxZ);
     }
 
     public static AABB ofSize(Vec3 center, double xSize, double ySize, double zSize) {

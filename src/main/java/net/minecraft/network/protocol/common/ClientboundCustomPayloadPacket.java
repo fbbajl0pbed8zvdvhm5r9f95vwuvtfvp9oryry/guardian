@@ -33,7 +33,7 @@ import net.minecraft.network.protocol.common.custom.WorldGenAttemptDebugPayload;
 public record ClientboundCustomPayloadPacket(CustomPacketPayload payload) implements Packet<ClientCommonPacketListener> {
     private static final int MAX_PAYLOAD_SIZE = 1048576;
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundCustomPayloadPacket> GAMEPLAY_STREAM_CODEC = CustomPacketPayload.<RegistryFriendlyByteBuf>codec(
-            resourceLocation -> DiscardedPayload.codec(resourceLocation, 1048576),
+            location -> DiscardedPayload.codec(location, 1048576),
             Util.make(
                 Lists.newArrayList(
                     new CustomPacketPayload.TypeAndCodec<>(BrandPayload.TYPE, BrandPayload.STREAM_CODEC),
@@ -71,8 +71,11 @@ public record ClientboundCustomPayloadPacket(CustomPacketPayload payload) implem
         return CommonPacketTypes.CLIENTBOUND_CUSTOM_PAYLOAD;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleCustomPayload(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientCommonPacketListener handler) {
+        handler.handleCustomPayload(this);
     }
 }
 

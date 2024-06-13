@@ -143,10 +143,10 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         }
 
         @Override
-        public <A, R> Function<App<BehaviorBuilder.Mu<E>, A>, App<BehaviorBuilder.Mu<E>, R>> lift1(App<BehaviorBuilder.Mu<E>, Function<A, R>> app) {
+        public <A, R> Function<App<BehaviorBuilder.Mu<E>, A>, App<BehaviorBuilder.Mu<E>, R>> lift1(App<BehaviorBuilder.Mu<E>, Function<A, R>> behavior) {
             return app2 -> {
                 final BehaviorBuilder.TriggerWithResult<E, A> triggerWithResult = BehaviorBuilder.get(app2);
-                final BehaviorBuilder.TriggerWithResult<E, Function<A, R>> triggerWithResult2 = BehaviorBuilder.get(app);
+                final BehaviorBuilder.TriggerWithResult<E, Function<A, R>> triggerWithResult2 = BehaviorBuilder.get(behavior);
                 return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
                     @Override
                     public R tryTrigger(ServerLevel level, E entity, long gameTime) {
@@ -172,18 +172,18 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
             };
         }
 
-        public <T, R> BehaviorBuilder<E, R> map(final Function<? super T, ? extends R> function, App<BehaviorBuilder.Mu<E>, T> app) {
-            final BehaviorBuilder.TriggerWithResult<E, T> triggerWithResult = BehaviorBuilder.get(app);
+        public <T, R> BehaviorBuilder<E, R> map(final Function<? super T, ? extends R> mapper, App<BehaviorBuilder.Mu<E>, T> behavior) {
+            final BehaviorBuilder.TriggerWithResult<E, T> triggerWithResult = BehaviorBuilder.get(behavior);
             return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
                 @Override
                 public R tryTrigger(ServerLevel level, E entity, long gameTime) {
                     T object = triggerWithResult.tryTrigger(level, entity, gameTime);
-                    return (R)(object == null ? null : function.apply(object));
+                    return (R)(object == null ? null : mapper.apply(object));
                 }
 
                 @Override
                 public String debugString() {
-                    return triggerWithResult.debugString() + ".map[" + function + "]";
+                    return triggerWithResult.debugString() + ".map[" + mapper + "]";
                 }
 
                 @Override
@@ -194,11 +194,11 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         }
 
         public <A, B, R> BehaviorBuilder<E, R> ap2(
-            App<BehaviorBuilder.Mu<E>, BiFunction<A, B, R>> app, App<BehaviorBuilder.Mu<E>, A> app2, App<BehaviorBuilder.Mu<E>, B> app3
+            App<BehaviorBuilder.Mu<E>, BiFunction<A, B, R>> mapper, App<BehaviorBuilder.Mu<E>, A> behavior1, App<BehaviorBuilder.Mu<E>, B> behavior2
         ) {
-            final BehaviorBuilder.TriggerWithResult<E, A> triggerWithResult = BehaviorBuilder.get(app2);
-            final BehaviorBuilder.TriggerWithResult<E, B> triggerWithResult2 = BehaviorBuilder.get(app3);
-            final BehaviorBuilder.TriggerWithResult<E, BiFunction<A, B, R>> triggerWithResult3 = BehaviorBuilder.get(app);
+            final BehaviorBuilder.TriggerWithResult<E, A> triggerWithResult = BehaviorBuilder.get(behavior1);
+            final BehaviorBuilder.TriggerWithResult<E, B> triggerWithResult2 = BehaviorBuilder.get(behavior2);
+            final BehaviorBuilder.TriggerWithResult<E, BiFunction<A, B, R>> triggerWithResult3 = BehaviorBuilder.get(mapper);
             return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
                 @Override
                 public R tryTrigger(ServerLevel level, E entity, long gameTime) {
@@ -229,15 +229,15 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         }
 
         public <T1, T2, T3, R> BehaviorBuilder<E, R> ap3(
-            App<BehaviorBuilder.Mu<E>, Function3<T1, T2, T3, R>> app,
-            App<BehaviorBuilder.Mu<E>, T1> app2,
-            App<BehaviorBuilder.Mu<E>, T2> app3,
-            App<BehaviorBuilder.Mu<E>, T3> app4
+            App<BehaviorBuilder.Mu<E>, Function3<T1, T2, T3, R>> mapper,
+            App<BehaviorBuilder.Mu<E>, T1> behavior1,
+            App<BehaviorBuilder.Mu<E>, T2> behavior2,
+            App<BehaviorBuilder.Mu<E>, T3> behavior3
         ) {
-            final BehaviorBuilder.TriggerWithResult<E, T1> triggerWithResult = BehaviorBuilder.get(app2);
-            final BehaviorBuilder.TriggerWithResult<E, T2> triggerWithResult2 = BehaviorBuilder.get(app3);
-            final BehaviorBuilder.TriggerWithResult<E, T3> triggerWithResult3 = BehaviorBuilder.get(app4);
-            final BehaviorBuilder.TriggerWithResult<E, Function3<T1, T2, T3, R>> triggerWithResult4 = BehaviorBuilder.get(app);
+            final BehaviorBuilder.TriggerWithResult<E, T1> triggerWithResult = BehaviorBuilder.get(behavior1);
+            final BehaviorBuilder.TriggerWithResult<E, T2> triggerWithResult2 = BehaviorBuilder.get(behavior2);
+            final BehaviorBuilder.TriggerWithResult<E, T3> triggerWithResult3 = BehaviorBuilder.get(behavior3);
+            final BehaviorBuilder.TriggerWithResult<E, Function3<T1, T2, T3, R>> triggerWithResult4 = BehaviorBuilder.get(mapper);
             return BehaviorBuilder.create(
                 new BehaviorBuilder.TriggerWithResult<E, R>() {
                     @Override
@@ -281,17 +281,17 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         }
 
         public <T1, T2, T3, T4, R> BehaviorBuilder<E, R> ap4(
-            App<BehaviorBuilder.Mu<E>, Function4<T1, T2, T3, T4, R>> app,
-            App<BehaviorBuilder.Mu<E>, T1> app2,
-            App<BehaviorBuilder.Mu<E>, T2> app3,
-            App<BehaviorBuilder.Mu<E>, T3> app4,
-            App<BehaviorBuilder.Mu<E>, T4> app5
+            App<BehaviorBuilder.Mu<E>, Function4<T1, T2, T3, T4, R>> mapper,
+            App<BehaviorBuilder.Mu<E>, T1> behavior1,
+            App<BehaviorBuilder.Mu<E>, T2> behavior2,
+            App<BehaviorBuilder.Mu<E>, T3> behavior3,
+            App<BehaviorBuilder.Mu<E>, T4> behavior4
         ) {
-            final BehaviorBuilder.TriggerWithResult<E, T1> triggerWithResult = BehaviorBuilder.get(app2);
-            final BehaviorBuilder.TriggerWithResult<E, T2> triggerWithResult2 = BehaviorBuilder.get(app3);
-            final BehaviorBuilder.TriggerWithResult<E, T3> triggerWithResult3 = BehaviorBuilder.get(app4);
-            final BehaviorBuilder.TriggerWithResult<E, T4> triggerWithResult4 = BehaviorBuilder.get(app5);
-            final BehaviorBuilder.TriggerWithResult<E, Function4<T1, T2, T3, T4, R>> triggerWithResult5 = BehaviorBuilder.get(app);
+            final BehaviorBuilder.TriggerWithResult<E, T1> triggerWithResult = BehaviorBuilder.get(behavior1);
+            final BehaviorBuilder.TriggerWithResult<E, T2> triggerWithResult2 = BehaviorBuilder.get(behavior2);
+            final BehaviorBuilder.TriggerWithResult<E, T3> triggerWithResult3 = BehaviorBuilder.get(behavior3);
+            final BehaviorBuilder.TriggerWithResult<E, T4> triggerWithResult4 = BehaviorBuilder.get(behavior4);
+            final BehaviorBuilder.TriggerWithResult<E, Function4<T1, T2, T3, T4, R>> triggerWithResult5 = BehaviorBuilder.get(mapper);
             return BehaviorBuilder.create(
                 new BehaviorBuilder.TriggerWithResult<E, R>() {
                     @Override

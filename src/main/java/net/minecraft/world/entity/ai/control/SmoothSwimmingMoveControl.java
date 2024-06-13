@@ -68,8 +68,8 @@ public class SmoothSwimmingMoveControl extends MoveControl {
         }
     }
 
-    private static float getTurningSpeedFactor(float f) {
-        return 1.0F - Mth.clamp((f - 10.0F) / 50.0F, 0.0F, 1.0F);
+    private static float getTurningSpeedFactor(float degreesToTurn) {
+        return 1.0F - Mth.clamp((degreesToTurn - 10.0F) / 50.0F, 0.0F, 1.0F);
     }
 }
 

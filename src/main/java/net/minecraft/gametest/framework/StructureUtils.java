@@ -95,7 +95,7 @@ public class StructureUtils {
         serverLevel.setBlockAndUpdate(pos, Blocks.STRUCTURE_BLOCK.defaultBlockState());
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(pos);
         structureBlockEntity.setIgnoreEntities(false);
-        structureBlockEntity.setStructureName(new ResourceLocation(structureName));
+        structureBlockEntity.setStructureName(ResourceLocation.parse(structureName));
         structureBlockEntity.setStructureSize(size);
         structureBlockEntity.setMode(StructureMode.SAVE);
         structureBlockEntity.setShowBoundingBox(true);
@@ -103,7 +103,7 @@ public class StructureUtils {
 
     public static StructureBlockEntity prepareTestStructure(GameTestInfo gameTestInfo, BlockPos pos, Rotation rotation, ServerLevel level) {
         Vec3i vec3i = level.getStructureManager()
-            .get(new ResourceLocation(gameTestInfo.getStructureName()))
+            .get(ResourceLocation.parse(gameTestInfo.getStructureName()))
             .orElseThrow(() -> new IllegalStateException("Missing test structure: " + gameTestInfo.getStructureName()))
             .getSize();
         BoundingBox boundingBox = getStructureBoundingBox(pos, vec3i, rotation);
@@ -175,7 +175,7 @@ public class StructureUtils {
         BlockPos.betweenClosedStream(boundingBox2).forEach(blockPos -> clearBlock(i, blockPos, level));
         level.getBlockTicks().clearArea(boundingBox2);
         level.clearBlockEvents(boundingBox2);
-        AABB aABB = new AABB(boundingBox2.minX(), boundingBox2.minY(), boundingBox2.minZ(), boundingBox2.maxX(), boundingBox2.maxY(), boundingBox2.maxZ());
+        AABB aABB = AABB.of(boundingBox2);
         List<Entity> list = level.getEntitiesOfClass(Entity.class, aABB, entity -> !(entity instanceof Player));
         list.forEach(Entity::discard);
     }
@@ -222,7 +222,7 @@ public class StructureUtils {
         structureBlockEntity.setMode(StructureMode.LOAD);
         structureBlockEntity.setRotation(rotation);
         structureBlockEntity.setIgnoreEntities(false);
-        structureBlockEntity.setStructureName(new ResourceLocation(gameTestInfo.getStructureName()));
+        structureBlockEntity.setStructureName(ResourceLocation.parse(gameTestInfo.getStructureName()));
         structureBlockEntity.setMetaData(gameTestInfo.getTestName());
         if (!structureBlockEntity.loadStructureInfo(level)) {
             throw new RuntimeException(

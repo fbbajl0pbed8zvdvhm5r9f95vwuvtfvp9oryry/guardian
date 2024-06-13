@@ -9,31 +9,30 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
-import net.minecraft.world.item.enchantment.DensityEnchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class MaceItem extends Item {
-    private static final int DEFAULT_ATTACK_DAMAGE = 6;
-    private static final float DEFAULT_ATTACK_SPEED = -2.4F;
-    private static final float SMASH_ATTACK_FALL_THRESHOLD = 1.5F;
+    private static final int DEFAULT_ATTACK_DAMAGE = 5;
+    private static final float DEFAULT_ATTACK_SPEED = -3.4F;
+    public static final float SMASH_ATTACK_FALL_THRESHOLD = 1.5F;
     private static final float SMASH_ATTACK_HEAVY_THRESHOLD = 5.0F;
     public static final float SMASH_ATTACK_KNOCKBACK_RADIUS = 3.5F;
     private static final float SMASH_ATTACK_KNOCKBACK_POWER = 0.7F;
-    private static final float SMASH_ATTACK_FALL_DISTANCE_MULTIPLIER = 3.0F;
 
     public MaceItem(Item.Properties properties) {
         super(properties);
@@ -42,14 +41,10 @@ public class MaceItem extends Item {
     public static ItemAttributeModifiers createAttributes() {
         return ItemAttributeModifiers.builder()
             .add(
-                Attributes.ATTACK_DAMAGE,
-                new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", 6.0, AttributeModifier.Operation.ADD_VALUE),
-                EquipmentSlotGroup.MAINHAND
+                Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 5.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND
             )
             .add(
-                Attributes.ATTACK_SPEED,
-                new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", -2.4F, AttributeModifier.Operation.ADD_VALUE),
-                EquipmentSlotGroup.MAINHAND
+                Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -3.4F, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND
             )
             .build();
     }
@@ -76,11 +71,17 @@ public class MaceItem extends Item {
      */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
         if (attacker instanceof ServerPlayer serverPlayer && canSmashAttack(serverPlayer)) {
             ServerLevel serverLevel = (ServerLevel)attacker.level();
-            serverPlayer.currentImpulseImpactPos = serverPlayer.position();
-            serverPlayer.ignoreFallDamageFromCurrentImpulse = true;
+            if (serverPlayer.isIgnoringFallDamageFromCurrentImpulse() && serverPlayer.currentImpulseImpactPos != null) {
+                if (serverPlayer.currentImpulseImpactPos.y > serverPlayer.position().y) {
+                    serverPlayer.currentImpulseImpactPos = serverPlayer.position();
+                }
+            } else {
+                serverPlayer.currentImpulseImpactPos = serverPlayer.position();
+            }
+
+            serverPlayer.setIgnoreFallDamageFromCurrentImpulse(true);
             serverPlayer.setDeltaMovement(serverPlayer.getDeltaMovement().with(Direction.Axis.Y, 0.01F));
             serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
             if (target.onGround()) {
@@ -96,9 +97,16 @@ public class MaceItem extends Item {
             }
 
             knockback(serverLevel, serverPlayer, target);
-            return true;
-        } else {
-            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
+        if (canSmashAttack(attacker)) {
+            attacker.resetFallDistance();
         }
     }
 
@@ -111,10 +119,30 @@ public class MaceItem extends Item {
     }
 
     @Override
-    public float getAttackDamageBonus(Player player, float baseAttackDamage) {
-        int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.DENSITY, player);
-        float f = DensityEnchantment.calculateDamageAddition(i, player.fallDistance);
-        return canSmashAttack(player) ? 3.0F * player.fallDistance + f : 0.0F;
+    public float getAttackDamageBonus(Entity target, float damage, DamageSource damageSource) {
+        if (damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
+            if (!canSmashAttack(livingEntity)) {
+                return 0.0F;
+            }
+
+            float f = 3.0F;
+            float g = 8.0F;
+            float h = livingEntity.fallDistance;
+            float i;
+            if (h <= 3.0F) {
+                i = 4.0F * h;
+            } else if (h <= 8.0F) {
+                i = 12.0F + 2.0F * (h - 3.0F);
+            } else {
+                i = 22.0F + h - 8.0F;
+            }
+
+            return livingEntity.level() instanceof ServerLevel serverLevel
+                ? i + EnchantmentHelper.modifyFallBasedDamage(serverLevel, livingEntity.getWeaponItem(), target, damageSource, 0.0F) * h
+                : i;
+        } else {
+            return 0.0F;
+        }
     }
 
     private static void knockback(Level level, Player player, Entity entity) {
@@ -125,6 +153,9 @@ public class MaceItem extends Item {
             Vec3 vec32 = vec3.normalize().scale(d);
             if (d > 0.0) {
                 livingEntity.push(vec32.x, 0.7F, vec32.z);
+                if (livingEntity instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+                }
             }
         });
     }
@@ -134,9 +165,12 @@ public class MaceItem extends Item {
             boolean bl = !livingEntity.isSpectator();
             boolean bl2 = livingEntity != player && livingEntity != entity;
             boolean bl3 = !player.isAlliedTo(livingEntity);
-            boolean bl4 = !(livingEntity instanceof ArmorStand armorStand && armorStand.isMarker());
-            boolean bl5 = entity.distanceToSqr(livingEntity) <= Math.pow(3.5, 2.0);
-            return bl && bl2 && bl3 && bl4 && bl5;
+            boolean bl4 = !(
+                livingEntity instanceof TamableAnimal tamableAnimal && tamableAnimal.isTame() && player.getUUID().equals(tamableAnimal.getOwnerUUID())
+            );
+            boolean bl5 = !(livingEntity instanceof ArmorStand armorStand && armorStand.isMarker());
+            boolean bl6 = entity.distanceToSqr(livingEntity) <= Math.pow(3.5, 2.0);
+            return bl && bl2 && bl3 && bl4 && bl5 && bl6;
         };
     }
 
@@ -144,8 +178,8 @@ public class MaceItem extends Item {
         return (3.5 - entityPos.length()) * 0.7F * (player.fallDistance > 5.0F ? 2 : 1) * (1.0 - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
     }
 
-    public static boolean canSmashAttack(Player player) {
-        return player.fallDistance > 1.5F && !player.isFallFlying();
+    public static boolean canSmashAttack(LivingEntity entity) {
+        return entity.fallDistance > 1.5F && !entity.isFallFlying();
     }
 }
 

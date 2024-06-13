@@ -15,6 +15,7 @@ import com.mojang.brigadier.Message;
 import com.mojang.serialization.JsonOps;
 import java.io.StringReader;
 import java.lang.reflect.Type;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -229,6 +230,10 @@ public interface Component extends Message, FormattedText {
 
     static Component translationArg(ChunkPos chunkPos) {
         return literal(chunkPos.toString());
+    }
+
+    static Component translationArg(URI uri) {
+        return literal(uri.toString());
     }
 
     class Serializer {

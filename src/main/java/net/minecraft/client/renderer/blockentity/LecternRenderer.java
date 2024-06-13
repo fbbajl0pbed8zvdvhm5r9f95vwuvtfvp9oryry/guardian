@@ -21,7 +21,9 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> 
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
-    public void render(LecternBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(
+        LecternBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
+    ) {
         BlockState blockState = blockEntity.getBlockState();
         if (blockState.getValue(LecternBlock.HAS_BOOK)) {
             poseStack.pushPose();
@@ -31,8 +33,8 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> 
             poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
             poseStack.translate(0.0F, -0.125F, 0.0F);
             this.bookModel.setupAnim(0.0F, 0.1F, 0.9F, 1.2F);
-            VertexConsumer vertexConsumer = EnchantTableRenderer.BOOK_LOCATION.buffer(buffer, RenderType::entitySolid);
-            this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+            VertexConsumer vertexConsumer = EnchantTableRenderer.BOOK_LOCATION.buffer(bufferSource, RenderType::entitySolid);
+            this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
             poseStack.popPose();
         }
     }

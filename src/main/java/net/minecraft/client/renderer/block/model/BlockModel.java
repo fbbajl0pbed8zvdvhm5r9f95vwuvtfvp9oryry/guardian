@@ -193,18 +193,11 @@ public class BlockModel implements UnbakedModel {
     }
 
     @Override
-    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ResourceLocation location) {
-        return this.bake(baker, this, spriteGetter, state, location, true);
+    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state) {
+        return this.bake(baker, this, spriteGetter, state, true);
     }
 
-    public BakedModel bake(
-        ModelBaker baker,
-        BlockModel model,
-        Function<Material, TextureAtlasSprite> spriteGetter,
-        ModelState state,
-        ResourceLocation location,
-        boolean guiLight3d
-    ) {
+    public BakedModel bake(ModelBaker baker, BlockModel model, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, boolean guiLight3d) {
         TextureAtlasSprite textureAtlasSprite = spriteGetter.apply(this.getMaterial("particle"));
         if (this.getRootModel() == ModelBakery.BLOCK_ENTITY_MARKER) {
             return new BuiltInModel(this.getTransforms(), this.getItemOverrides(baker, model), textureAtlasSprite, this.getGuiLight().lightLikeBlock());
@@ -215,13 +208,13 @@ public class BlockModel implements UnbakedModel {
         for (BlockElement blockElement : this.getElements()) {
             for (Direction direction : blockElement.faces.keySet()) {
                 BlockElementFace blockElementFace = blockElement.faces.get(direction);
-                TextureAtlasSprite textureAtlasSprite2 = spriteGetter.apply(this.getMaterial(blockElementFace.texture));
-                if (blockElementFace.cullForDirection == null) {
-                    builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, state, location));
+                TextureAtlasSprite textureAtlasSprite2 = spriteGetter.apply(this.getMaterial(blockElementFace.texture()));
+                if (blockElementFace.cullForDirection() == null) {
+                    builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, state));
                 } else {
                     builder.addCulledFace(
-                        Direction.rotate(state.getRotation().getMatrix(), blockElementFace.cullForDirection),
-                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, state, location)
+                        Direction.rotate(state.getRotation().getMatrix(), blockElementFace.cullForDirection()),
+                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, state)
                     );
                 }
             }
@@ -230,10 +223,8 @@ public class BlockModel implements UnbakedModel {
         return builder.build();
     }
 
-    private static BakedQuad bakeFace(
-        BlockElement part, BlockElementFace partFace, TextureAtlasSprite sprite, Direction direction, ModelState transform, ResourceLocation location
-    ) {
-        return FACE_BAKERY.bakeQuad(part.from, part.to, partFace, sprite, direction, transform, part.rotation, part.shade, location);
+    private static BakedQuad bakeFace(BlockElement element, BlockElementFace face, TextureAtlasSprite sprite, Direction facing, ModelState state) {
+        return FACE_BAKERY.bakeQuad(element.from, element.to, face, sprite, facing, state, element.rotation, element.shade);
     }
 
     public boolean hasTexture(String textureName) {
@@ -326,7 +317,7 @@ public class BlockModel implements UnbakedModel {
                 guiLight = BlockModel.GuiLight.getByName(GsonHelper.getAsString(jsonObject, "gui_light"));
             }
 
-            ResourceLocation resourceLocation = string.isEmpty() ? null : new ResourceLocation(string);
+            ResourceLocation resourceLocation = string.isEmpty() ? null : ResourceLocation.parse(string);
             return new BlockModel(resourceLocation, list, map, boolean_, guiLight, itemTransforms, list2);
         }
 

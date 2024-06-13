@@ -77,9 +77,13 @@ public class GameTestHelper {
         return this.getLevel().getBlockState(this.absolutePos(pos));
     }
 
-    @Nullable
-    public BlockEntity getBlockEntity(BlockPos pos) {
-        return this.getLevel().getBlockEntity(this.absolutePos(pos));
+    public <T extends BlockEntity> T getBlockEntity(BlockPos pos) {
+        BlockEntity blockEntity = this.getLevel().getBlockEntity(this.absolutePos(pos));
+        if (blockEntity == null) {
+            throw new GameTestAssertPosException("Missing block entity", this.absolutePos(pos), pos, this.testInfo.getTick());
+        } else {
+            return (T)blockEntity;
+        }
     }
 
     public void killAllEntities() {
@@ -216,7 +220,7 @@ public class GameTestHelper {
         BlockPos blockPos = this.absolutePos(pos);
         BlockState blockState = this.getLevel().getBlockState(blockPos);
         ButtonBlock buttonBlock = (ButtonBlock)blockState.getBlock();
-        buttonBlock.press(blockState, this.getLevel(), blockPos);
+        buttonBlock.press(blockState, this.getLevel(), blockPos, null);
     }
 
     public void useBlock(BlockPos pos) {
@@ -305,7 +309,7 @@ public class GameTestHelper {
         BlockPos blockPos = this.absolutePos(pos);
         BlockState blockState = this.getLevel().getBlockState(blockPos);
         LeverBlock leverBlock = (LeverBlock)blockState.getBlock();
-        leverBlock.pull(blockState, this.getLevel(), blockPos);
+        leverBlock.pull(blockState, this.getLevel(), blockPos, null);
     }
 
     public void pulseRedstone(BlockPos pos, long delay) {
@@ -400,6 +404,13 @@ public class GameTestHelper {
     public void assertBlockState(BlockPos pos, Predicate<BlockState> predicate, Supplier<String> exceptionMessage) {
         BlockState blockState = this.getBlockState(pos);
         if (!predicate.test(blockState)) {
+            throw new GameTestAssertPosException(exceptionMessage.get(), this.absolutePos(pos), pos, this.testInfo.getTick());
+        }
+    }
+
+    public <T extends BlockEntity> void assertBlockEntityData(BlockPos pos, Predicate<T> predicate, Supplier<String> exceptionMessage) {
+        T blockEntity = this.getBlockEntity(pos);
+        if (!predicate.test(blockEntity)) {
             throw new GameTestAssertPosException(exceptionMessage.get(), this.absolutePos(pos), pos, this.testInfo.getTick());
         }
     }
@@ -706,6 +717,12 @@ public class GameTestHelper {
         this.succeedWhen(() -> this.assertEntityData(pos, type, entityDataGetter, testEntityData));
     }
 
+    public void assertEntityPosition(Entity entity, AABB box, String exceptionMessage) {
+        if (!box.contains(this.relativeVec(entity.position()))) {
+            this.fail(exceptionMessage);
+        }
+    }
+
     public <E extends Entity> void assertEntityProperty(E entity, Predicate<E> predicate, String name) {
         if (!predicate.test(entity)) {
             throw new GameTestAssertException("Entity " + entity + " failed " + name + " test");
@@ -855,15 +872,19 @@ public class GameTestHelper {
         return StructureTemplate.transform(absoluteVec3.subtract(vec3), Mirror.NONE, this.testInfo.getRotation(), this.testInfo.getStructureBlockPos());
     }
 
+    public Rotation getTestRotation() {
+        return this.testInfo.getRotation();
+    }
+
     public void assertTrue(boolean condition, String failureMessage) {
         if (!condition) {
             throw new GameTestAssertException(failureMessage);
         }
     }
 
-    public <N> void assertValueEqual(N value1, N value2, String valueName) {
-        if (!value1.equals(value2)) {
-            throw new GameTestAssertException("Expected " + valueName + " to be " + value2 + ", but was " + value1);
+    public <N> void assertValueEqual(N actual, N expected, String valueName) {
+        if (!actual.equals(expected)) {
+            throw new GameTestAssertException("Expected " + valueName + " to be " + expected + ", but was " + actual);
         }
     }
 

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
+import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -8,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -188,6 +190,13 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
             CampfireBlock.dowse(this.getOwner(), this.level(), pos, blockState);
             this.level().setBlockAndUpdate(pos, blockState.setValue(CampfireBlock.LIT, false));
         }
+    }
+
+    @Override
+    public DoubleDoubleImmutablePair calculateHorizontalHurtKnockbackDirection(LivingEntity entity, DamageSource damageSource) {
+        double d = entity.position().x - this.position().x;
+        double e = entity.position().z - this.position().z;
+        return DoubleDoubleImmutablePair.of(d, e);
     }
 }
 

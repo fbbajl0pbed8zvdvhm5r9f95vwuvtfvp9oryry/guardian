@@ -1,6 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -10,12 +9,8 @@ public class StonecutterRecipe extends SingleItemRecipe {
         super(RecipeType.STONECUTTING, RecipeSerializer.STONECUTTER, group, ingredient, result);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    @Override
-    public boolean matches(Container inv, Level level) {
-        return this.ingredient.test(inv.getItem(0));
+    public boolean matches(SingleRecipeInput input, Level level) {
+        return this.ingredient.test(input.item());
     }
 
     @Override

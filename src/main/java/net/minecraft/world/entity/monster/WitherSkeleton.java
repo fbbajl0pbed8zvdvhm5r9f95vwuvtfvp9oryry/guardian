@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -57,9 +58,9 @@ public class WitherSkeleton extends AbstractSkeleton {
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
-        if (source.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
             creeper.increaseDroppedSkulls();
             this.spawnAtLocation(Items.WITHER_SKELETON_SKULL);
         }
@@ -71,7 +72,7 @@ public class WitherSkeleton extends AbstractSkeleton {
     }
 
     @Override
-    protected void populateDefaultEquipmentEnchantments(RandomSource random, DifficultyInstance difficulty) {
+    protected void populateDefaultEquipmentEnchantments(ServerLevelAccessor level, RandomSource random, DifficultyInstance difficulty) {
     }
 
     @Nullable
@@ -98,13 +99,10 @@ public class WitherSkeleton extends AbstractSkeleton {
         return true;
     }
 
-    /**
-     * Fires an arrow
-     */
     @Override
-    protected AbstractArrow getArrow(ItemStack arrowStack, float distanceFactor) {
-        AbstractArrow abstractArrow = super.getArrow(arrowStack, distanceFactor);
-        abstractArrow.igniteForSeconds(100);
+    protected AbstractArrow getArrow(ItemStack arrow, float velocity, @Nullable ItemStack weapon) {
+        AbstractArrow abstractArrow = super.getArrow(arrow, velocity, weapon);
+        abstractArrow.igniteForSeconds(100.0F);
         return abstractArrow;
     }
 

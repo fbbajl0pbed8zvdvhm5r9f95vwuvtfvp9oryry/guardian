@@ -87,7 +87,7 @@ public class RandomSequences extends SavedData {
         for (String string : compoundTag.getAllKeys()) {
             try {
                 RandomSequence randomSequence = RandomSequence.CODEC.decode(NbtOps.INSTANCE, compoundTag.get(string)).result().get().getFirst();
-                randomSequences.sequences.put(new ResourceLocation(string), randomSequence);
+                randomSequences.sequences.put(ResourceLocation.parse(string), randomSequence);
             } catch (Exception exception) {
                 LOGGER.error("Failed to load random sequence {}", string, exception);
             }

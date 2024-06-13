@@ -28,7 +28,7 @@ public class SupportBlockRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         double d = Util.getNanos();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
@@ -38,12 +38,12 @@ public class SupportBlockRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         Player player = this.minecraft.player;
         if (player != null && player.mainSupportingBlockPos.isPresent()) {
-            this.drawHighlights(poseStack, buffer, camX, camY, camZ, player, () -> 0.0, 1.0F, 0.0F, 0.0F);
+            this.drawHighlights(poseStack, bufferSource, camX, camY, camZ, player, () -> 0.0, 1.0F, 0.0F, 0.0F);
         }
 
         for (Entity entity2 : this.surroundEntities) {
             if (entity2 != player) {
-                this.drawHighlights(poseStack, buffer, camX, camY, camZ, entity2, () -> this.getBias(entity2), 0.0F, 1.0F, 0.0F);
+                this.drawHighlights(poseStack, bufferSource, camX, camY, camZ, entity2, () -> this.getBias(entity2), 0.0F, 1.0F, 0.0F);
             }
         }
     }

@@ -30,7 +30,7 @@ public class ParticleDescription {
 
         List<ResourceLocation> list = Streams.stream(jsonArray)
             .map(jsonElement -> GsonHelper.convertToString(jsonElement, "texture"))
-            .map(ResourceLocation::new)
+            .map(ResourceLocation::parse)
             .collect(ImmutableList.toImmutableList());
         return new ParticleDescription(list);
     }

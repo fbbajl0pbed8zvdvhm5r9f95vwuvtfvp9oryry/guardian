@@ -7,7 +7,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -71,14 +70,11 @@ public class ShapedRecipe implements CraftingRecipe {
         return width >= this.pattern.width() && height >= this.pattern.height();
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
-        return this.pattern.matches(inv);
+    public boolean matches(CraftingInput input, Level level) {
+        return this.pattern.matches(input);
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return this.getResultItem(registries).copy();
     }
 

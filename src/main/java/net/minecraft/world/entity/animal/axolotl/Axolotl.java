@@ -56,6 +56,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
@@ -286,7 +287,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     }
 
     @Override
-    public boolean canBeLeashed(Player player) {
+    public boolean canBeLeashed() {
         return true;
     }
 
@@ -318,14 +319,8 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        boolean bl = entity.hurt(this.damageSources().mobAttack(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        if (bl) {
-            this.doEnchantDamageEffects(this, entity);
-            this.playSound(SoundEvents.AXOLOTL_ATTACK, 1.0F, 1.0F);
-        }
-
-        return bl;
+    public void playAttackSound() {
+        this.playSound(SoundEvents.AXOLOTL_ATTACK, 1.0F, 1.0F);
     }
 
     /**
@@ -502,7 +497,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
     @Override
     protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
         if (stack.is(Items.TROPICAL_FISH_BUCKET)) {
-            player.setItemInHand(hand, new ItemStack(Items.WATER_BUCKET));
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.WATER_BUCKET)));
         } else {
             super.usePlayerItem(player, hand, stack);
         }

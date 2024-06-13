@@ -73,7 +73,8 @@ public class BannerPatternFormatFix extends NamedEntityFix {
                 dynamic.asString().map(string -> PATTERN_ID_MAP.getOrDefault(string, string)).map(dynamic::createString).result(), dynamic
             )
         );
-        return tag.renameAndFixField("Color", "color", dynamic -> dynamic.createString(fixColor(dynamic.asInt(0))));
+        tag = tag.set("color", tag.createString(fixColor(tag.get("Color").asInt(0))));
+        return tag.remove("Color");
     }
 
     public static String fixColor(int color) {

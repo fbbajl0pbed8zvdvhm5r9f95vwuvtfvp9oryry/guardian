@@ -23,12 +23,12 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
@@ -42,7 +42,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     private boolean hasErrors;
 
     public RecipeManager(HolderLookup.Provider registries) {
-        super(GSON, "recipes");
+        super(GSON, Registries.elementsDirPath(Registries.RECIPE));
         this.registries = registries;
     }
 
@@ -74,49 +74,55 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         return this.hasErrors;
     }
 
-    public <C extends Container, T extends Recipe<C>> Optional<RecipeHolder<T>> getRecipeFor(RecipeType<T> recipeType, C inventory, Level level) {
-        return this.byType(recipeType).stream().filter(recipeHolder -> recipeHolder.value().matches(inventory, level)).findFirst();
+    public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(RecipeType<T> recipeType, I input, Level level) {
+        return this.getRecipeFor(recipeType, input, level, (RecipeHolder<T>)null);
     }
 
-    public <C extends Container, T extends Recipe<C>> Optional<RecipeHolder<T>> getRecipeFor(
-        RecipeType<T> recipeType, C inventory, Level level, @Nullable ResourceLocation lastRecipe
+    public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(
+        RecipeType<T> recipeType, I input, Level level, @Nullable ResourceLocation lastRecipe
     ) {
-        if (lastRecipe != null) {
-            RecipeHolder<T> recipeHolder = this.byKeyTyped(recipeType, lastRecipe);
-            if (recipeHolder != null && recipeHolder.value().matches(inventory, level)) {
-                return Optional.of(recipeHolder);
-            }
-        }
-
-        return this.byType(recipeType).stream().filter(recipeHolderx -> recipeHolderx.value().matches(inventory, level)).findFirst();
+        RecipeHolder<T> recipeHolder = lastRecipe != null ? this.byKeyTyped(recipeType, lastRecipe) : null;
+        return this.getRecipeFor(recipeType, input, level, recipeHolder);
     }
 
-    public <C extends Container, T extends Recipe<C>> List<RecipeHolder<T>> getAllRecipesFor(RecipeType<T> recipeType) {
+    public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(
+        RecipeType<T> recipeType, I input, Level level, @Nullable RecipeHolder<T> lastRecipe
+    ) {
+        if (input.isEmpty()) {
+            return Optional.empty();
+        } else {
+            return lastRecipe != null && lastRecipe.value().matches(input, level)
+                ? Optional.of(lastRecipe)
+                : this.byType(recipeType).stream().filter(recipeHolder -> recipeHolder.value().matches(input, level)).findFirst();
+        }
+    }
+
+    public <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> getAllRecipesFor(RecipeType<T> recipeType) {
         return List.copyOf(this.byType(recipeType));
     }
 
-    public <C extends Container, T extends Recipe<C>> List<RecipeHolder<T>> getRecipesFor(RecipeType<T> recipeType, C inventory, Level level) {
+    public <I extends RecipeInput, T extends Recipe<I>> List<RecipeHolder<T>> getRecipesFor(RecipeType<T> recipeType, I input, Level level) {
         return this.byType(recipeType)
             .stream()
-            .filter(recipeHolder -> recipeHolder.value().matches(inventory, level))
+            .filter(recipeHolder -> recipeHolder.value().matches(input, level))
             .sorted(Comparator.comparing(recipeHolder -> recipeHolder.value().getResultItem(level.registryAccess()).getDescriptionId()))
             .collect(Collectors.toList());
     }
 
-    private <C extends Container, T extends Recipe<C>> Collection<RecipeHolder<T>> byType(RecipeType<T> type) {
+    private <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(RecipeType<T> type) {
         return (Collection<RecipeHolder<T>>)this.byType.get(type);
     }
 
-    public <C extends Container, T extends Recipe<C>> NonNullList<ItemStack> getRemainingItemsFor(RecipeType<T> recipeType, C inventory, Level level) {
-        Optional<RecipeHolder<T>> optional = this.getRecipeFor(recipeType, inventory, level);
+    public <I extends RecipeInput, T extends Recipe<I>> NonNullList<ItemStack> getRemainingItemsFor(RecipeType<T> recipeType, I input, Level lvel) {
+        Optional<RecipeHolder<T>> optional = this.getRecipeFor(recipeType, input, lvel);
         if (optional.isPresent()) {
-            return optional.get().value().getRemainingItems(inventory);
+            return optional.get().value().getRemainingItems(input);
         }
 
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(inventory.getContainerSize(), ItemStack.EMPTY);
+        NonNullList<ItemStack> nonNullList = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
         for (int i = 0; i < nonNullList.size(); i++) {
-            nonNullList.set(i, inventory.getItem(i));
+            nonNullList.set(i, input.getItem(i));
         }
 
         return nonNullList;
@@ -165,15 +171,15 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         this.byName = builder2.build();
     }
 
-    public static <C extends Container, T extends Recipe<C>> RecipeManager.CachedCheck<C, T> createCheck(final RecipeType<T> recipeType) {
-        return new RecipeManager.CachedCheck<C, T>() {
+    public static <I extends RecipeInput, T extends Recipe<I>> RecipeManager.CachedCheck<I, T> createCheck(final RecipeType<T> recipeType) {
+        return new RecipeManager.CachedCheck<I, T>() {
             @Nullable
             private ResourceLocation lastRecipe;
 
             @Override
-            public Optional<RecipeHolder<T>> getRecipeFor(C container, Level level) {
+            public Optional<RecipeHolder<T>> getRecipeFor(I input, Level level) {
                 RecipeManager recipeManager = level.getRecipeManager();
-                Optional<RecipeHolder<T>> optional = recipeManager.getRecipeFor(recipeType, container, level, this.lastRecipe);
+                Optional<RecipeHolder<T>> optional = recipeManager.getRecipeFor(recipeType, input, level, this.lastRecipe);
                 if (optional.isPresent()) {
                     RecipeHolder<T> recipeHolder = optional.get();
                     this.lastRecipe = recipeHolder.id();
@@ -185,8 +191,8 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         };
     }
 
-    public interface CachedCheck<C extends Container, T extends Recipe<C>> {
-        Optional<RecipeHolder<T>> getRecipeFor(C container, Level level);
+    public interface CachedCheck<I extends RecipeInput, T extends Recipe<I>> {
+        Optional<RecipeHolder<T>> getRecipeFor(I input, Level level);
     }
 }
 

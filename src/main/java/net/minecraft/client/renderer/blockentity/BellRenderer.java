@@ -22,7 +22,9 @@ import net.minecraft.world.level.block.entity.BellBlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
-    public static final Material BELL_RESOURCE_LOCATION = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/bell/bell_body"));
+    public static final Material BELL_RESOURCE_LOCATION = new Material(
+        TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("entity/bell/bell_body")
+    );
     private static final String BELL_BODY = "bell_body";
     private final ModelPart bellBody;
 
@@ -43,7 +45,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    public void render(BellBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(BellBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         float f = blockEntity.ticks + partialTick;
         float g = 0.0F;
         float h = 0.0F;
@@ -62,7 +64,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
 
         this.bellBody.xRot = g;
         this.bellBody.zRot = h;
-        VertexConsumer vertexConsumer = BELL_RESOURCE_LOCATION.buffer(buffer, RenderType::entitySolid);
+        VertexConsumer vertexConsumer = BELL_RESOURCE_LOCATION.buffer(bufferSource, RenderType::entitySolid);
         this.bellBody.render(poseStack, vertexConsumer, packedLight, packedOverlay);
     }
 }

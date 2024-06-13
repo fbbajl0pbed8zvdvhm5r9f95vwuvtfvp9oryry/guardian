@@ -2,6 +2,12 @@ package net.minecraft.world.damagesource;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.RegistryFixedCodec;
 
 public record DamageType(String msgId, DamageScaling scaling, float exhaustion, DamageEffects effects, DeathMessageType deathMessageType) {
     public static final Codec<DamageType> DIRECT_CODEC = RecordCodecBuilder.create(
@@ -14,6 +20,8 @@ public record DamageType(String msgId, DamageScaling scaling, float exhaustion, 
             )
             .apply(instance, DamageType::new)
     );
+    public static final Codec<Holder<DamageType>> CODEC = RegistryFixedCodec.create(Registries.DAMAGE_TYPE);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<DamageType>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.DAMAGE_TYPE);
 
     public DamageType(String msgId, DamageScaling scaling, float exhaustion) {
         this(msgId, scaling, exhaustion, DamageEffects.HURT, DeathMessageType.DEFAULT);

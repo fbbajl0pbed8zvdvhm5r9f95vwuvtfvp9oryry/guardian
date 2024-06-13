@@ -22,7 +22,7 @@ public final class ItemContainerContents {
         .xmap(ItemContainerContents::fromSlots, ItemContainerContents::asSlots);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemContainerContents> STREAM_CODEC = ItemStack.OPTIONAL_STREAM_CODEC
         .apply(ByteBufCodecs.list(256))
-        .map(ItemContainerContents::new, itemContainerContents -> itemContainerContents.items);
+        .map(ItemContainerContents::new, contents -> contents.items);
     private final NonNullList<ItemStack> items;
     private final int hashCode;
 
@@ -116,11 +116,11 @@ public final class ItemContainerContents {
     }
 
     public Stream<ItemStack> nonEmptyStream() {
-        return this.items.stream().filter(itemStack -> !itemStack.isEmpty()).map(ItemStack::copy);
+        return this.items.stream().filter(stack -> !stack.isEmpty()).map(ItemStack::copy);
     }
 
     public Iterable<ItemStack> nonEmptyItems() {
-        return Iterables.filter(this.items, itemStack -> !itemStack.isEmpty());
+        return Iterables.filter(this.items, stack -> !stack.isEmpty());
     }
 
     public Iterable<ItemStack> nonEmptyItemsCopy() {

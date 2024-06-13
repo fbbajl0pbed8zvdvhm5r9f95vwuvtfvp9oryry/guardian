@@ -36,7 +36,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         double d = Util.getNanos();
         if (d - this.lastUpdateTime > 3.0E9) {
             this.lastUpdateTime = d;
@@ -65,7 +65,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 for (String string2 : strings) {
                     DebugRenderer.renderFloatingText(
                         poseStack,
-                        buffer,
+                        bufferSource,
                         string2,
                         SectionPos.sectionToBlockCoord(chunkPos.x, 8),
                         e + i,

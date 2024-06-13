@@ -24,15 +24,19 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -53,7 +57,7 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher implements ResourceManagerReloadListener {
-    private static final RenderType SHADOW_RENDER_TYPE = RenderType.entityShadow(new ResourceLocation("textures/misc/shadow.png"));
+    private static final RenderType SHADOW_RENDER_TYPE = RenderType.entityShadow(ResourceLocation.withDefaultNamespace("textures/misc/shadow.png"));
     private static final float MAX_SHADOW_RADIUS = 32.0F;
     private static final float SHADOW_POWER_FALLOFF_Y = 0.5F;
     private Map<EntityType<?>, EntityRenderer<?>> renderers = ImmutableMap.of();
@@ -165,7 +169,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             }
 
             if (this.renderHitBoxes && !entity.isInvisible() && !Minecraft.getInstance().showOnlyReducedInfo()) {
-                renderHitbox(poseStack, buffer.getBuffer(RenderType.lines()), entity, partialTicks);
+                renderHitbox(poseStack, buffer.getBuffer(RenderType.lines()), entity, partialTicks, 1.0F, 1.0F, 1.0F);
             }
 
             poseStack.popPose();
@@ -182,19 +186,45 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    private static void renderHitbox(PoseStack poseStack, VertexConsumer buffer, Entity entity, float partialTicks) {
+    private static void renderServerSideHitbox(PoseStack poseStack, Entity entity, MultiBufferSource bufferSource) {
+        Entity entity2 = getServerSideEntity(entity);
+        if (entity2 == null) {
+            DebugRenderer.renderFloatingText(poseStack, bufferSource, "Missing", entity.getX(), entity.getBoundingBox().maxY + 1.5, entity.getZ(), -65536);
+        } else {
+            poseStack.pushPose();
+            poseStack.translate(entity2.getX() - entity.getX(), entity2.getY() - entity.getY(), entity2.getZ() - entity.getZ());
+            renderHitbox(poseStack, bufferSource.getBuffer(RenderType.lines()), entity2, 1.0F, 0.0F, 1.0F, 0.0F);
+            renderVector(poseStack, bufferSource.getBuffer(RenderType.lines()), new Vector3f(), entity2.getDeltaMovement(), -256);
+            poseStack.popPose();
+        }
+    }
+
+    @Nullable
+    private static Entity getServerSideEntity(Entity entity) {
+        IntegratedServer integratedServer = Minecraft.getInstance().getSingleplayerServer();
+        if (integratedServer != null) {
+            ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());
+            if (serverLevel != null) {
+                return serverLevel.getEntity(entity.getId());
+            }
+        }
+
+        return null;
+    }
+
+    private static void renderHitbox(PoseStack poseStack, VertexConsumer buffer, Entity entity, float red, float green, float blue, float alpha) {
         AABB aABB = entity.getBoundingBox().move(-entity.getX(), -entity.getY(), -entity.getZ());
-        LevelRenderer.renderLineBox(poseStack, buffer, aABB, 1.0F, 1.0F, 1.0F, 1.0F);
+        LevelRenderer.renderLineBox(poseStack, buffer, aABB, green, blue, alpha, 1.0F);
         if (entity instanceof EnderDragon) {
-            double d = -Mth.lerp(partialTicks, entity.xOld, entity.getX());
-            double e = -Mth.lerp(partialTicks, entity.yOld, entity.getY());
-            double f = -Mth.lerp(partialTicks, entity.zOld, entity.getZ());
+            double d = -Mth.lerp(red, entity.xOld, entity.getX());
+            double e = -Mth.lerp(red, entity.yOld, entity.getY());
+            double f = -Mth.lerp(red, entity.zOld, entity.getZ());
 
             for (EnderDragonPart enderDragonPart : ((EnderDragon)entity).getSubEntities()) {
                 poseStack.pushPose();
-                double g = d + Mth.lerp(partialTicks, enderDragonPart.xOld, enderDragonPart.getX());
-                double h = e + Mth.lerp(partialTicks, enderDragonPart.yOld, enderDragonPart.getY());
-                double i = f + Mth.lerp(partialTicks, enderDragonPart.zOld, enderDragonPart.getZ());
+                double g = d + Mth.lerp(red, enderDragonPart.xOld, enderDragonPart.getX());
+                double h = e + Mth.lerp(red, enderDragonPart.yOld, enderDragonPart.getY());
+                double i = f + Mth.lerp(red, enderDragonPart.zOld, enderDragonPart.getZ());
                 poseStack.translate(g, h, i);
                 LevelRenderer.renderLineBox(
                     poseStack,
@@ -235,13 +265,15 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             LevelRenderer.renderLineBox(poseStack, buffer, vec3.x - k, vec3.y, vec3.z - k, vec3.x + k, vec3.y + 0.0625, vec3.z + k, 1.0F, 1.0F, 0.0F, 1.0F);
         }
 
-        Vec3 vec32 = entity.getViewVector(partialTicks);
+        renderVector(poseStack, buffer, new Vector3f(0.0F, entity.getEyeHeight(), 0.0F), entity.getViewVector(red).scale(2.0), -16776961);
+    }
+
+    private static void renderVector(PoseStack poseStack, VertexConsumer buffer, Vector3f startPos, Vec3 vector, int color) {
         PoseStack.Pose pose = poseStack.last();
-        buffer.vertex(pose, 0.0F, entity.getEyeHeight(), 0.0F).color(0, 0, 255, 255).normal(pose, (float)vec32.x, (float)vec32.y, (float)vec32.z).endVertex();
-        buffer.vertex(pose, (float)(vec32.x * 2.0), (float)(entity.getEyeHeight() + vec32.y * 2.0), (float)(vec32.z * 2.0))
-            .color(0, 0, 255, 255)
-            .normal(pose, (float)vec32.x, (float)vec32.y, (float)vec32.z)
-            .endVertex();
+        buffer.addVertex(pose, startPos).setColor(color).setNormal(pose, (float)vector.x, (float)vector.y, (float)vector.z);
+        buffer.addVertex(pose, (float)(startPos.x() + vector.x), (float)(startPos.y() + vector.y), (float)(startPos.z() + vector.z))
+            .setColor(color)
+            .setNormal(pose, (float)vector.x, (float)vector.y, (float)vector.z);
     }
 
     private void renderFlame(PoseStack poseStack, MultiBufferSource buffer, Entity entity, Quaternionf quaternion) {
@@ -255,7 +287,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         float i = entity.getBbHeight() / f;
         float j = 0.0F;
         poseStack.mulPose(quaternion);
-        poseStack.translate(0.0F, 0.0F, -0.3F + (int)i * 0.02F);
+        poseStack.translate(0.0F, 0.0F, 0.3F - (int)i * 0.02F);
         float k = 0.0F;
         int l = 0;
         VertexConsumer vertexConsumer = buffer.getBuffer(Sheets.cutoutBlockSheet());
@@ -273,14 +305,14 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 m = q;
             }
 
-            fireVertex(pose, vertexConsumer, g - 0.0F, 0.0F - j, k, o, p);
-            fireVertex(pose, vertexConsumer, -g - 0.0F, 0.0F - j, k, m, p);
-            fireVertex(pose, vertexConsumer, -g - 0.0F, 1.4F - j, k, m, n);
-            fireVertex(pose, vertexConsumer, g - 0.0F, 1.4F - j, k, o, n);
+            fireVertex(pose, vertexConsumer, -g - 0.0F, 0.0F - j, k, o, p);
+            fireVertex(pose, vertexConsumer, g - 0.0F, 0.0F - j, k, m, p);
+            fireVertex(pose, vertexConsumer, g - 0.0F, 1.4F - j, k, m, n);
+            fireVertex(pose, vertexConsumer, -g - 0.0F, 1.4F - j, k, o, n);
             i -= 0.45F;
             j -= 0.45F;
             g *= 0.9F;
-            k += 0.03F;
+            k -= 0.03F;
             l++;
         }
 
@@ -288,13 +320,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     private static void fireVertex(PoseStack.Pose matrixEntry, VertexConsumer buffer, float x, float y, float z, float texU, float texV) {
-        buffer.vertex(matrixEntry, x, y, z)
-            .color(255, 255, 255, 255)
-            .uv(texU, texV)
-            .overlayCoords(0, 10)
-            .uv2(240)
-            .normal(matrixEntry, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        buffer.addVertex(matrixEntry, x, y, z).setColor(-1).setUv(texU, texV).setUv1(0, 10).setLight(240).setNormal(matrixEntry, 0.0F, 1.0F, 0.0F);
     }
 
     private static void renderShadow(
@@ -338,7 +364,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         double y,
         double z,
         float size,
-        float f
+        float weight
     ) {
         BlockPos blockPos = pos.below();
         BlockState blockState = chunk.getBlockState(blockPos);
@@ -346,41 +372,42 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             if (blockState.isCollisionShapeFullBlock(chunk, blockPos)) {
                 VoxelShape voxelShape = blockState.getShape(chunk, blockPos);
                 if (!voxelShape.isEmpty()) {
-                    float g = LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(pos));
-                    float h = f * 0.5F * g;
-                    if (h >= 0.0F) {
-                        if (h > 1.0F) {
-                            h = 1.0F;
+                    float f = LightTexture.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(pos));
+                    float g = weight * 0.5F * f;
+                    if (g >= 0.0F) {
+                        if (g > 1.0F) {
+                            g = 1.0F;
                         }
 
+                        int i = FastColor.ARGB32.color(Mth.floor(g * 255.0F), 255, 255, 255);
                         AABB aABB = voxelShape.bounds();
                         double d = pos.getX() + aABB.minX;
                         double e = pos.getX() + aABB.maxX;
-                        double i = pos.getY() + aABB.minY;
+                        double h = pos.getY() + aABB.minY;
                         double j = pos.getZ() + aABB.minZ;
                         double k = pos.getZ() + aABB.maxZ;
                         float l = (float)(d - x);
                         float m = (float)(e - x);
-                        float n = (float)(i - y);
+                        float n = (float)(h - y);
                         float o = (float)(j - z);
                         float p = (float)(k - z);
                         float q = -l / 2.0F / size + 0.5F;
                         float r = -m / 2.0F / size + 0.5F;
                         float s = -o / 2.0F / size + 0.5F;
                         float t = -p / 2.0F / size + 0.5F;
-                        shadowVertex(pose, vertexConsumer, h, l, n, o, q, s);
-                        shadowVertex(pose, vertexConsumer, h, l, n, p, q, t);
-                        shadowVertex(pose, vertexConsumer, h, m, n, p, r, t);
-                        shadowVertex(pose, vertexConsumer, h, m, n, o, r, s);
+                        shadowVertex(pose, vertexConsumer, i, l, n, o, q, s);
+                        shadowVertex(pose, vertexConsumer, i, l, n, p, q, t);
+                        shadowVertex(pose, vertexConsumer, i, m, n, p, r, t);
+                        shadowVertex(pose, vertexConsumer, i, m, n, o, r, s);
                     }
                 }
             }
         }
     }
 
-    private static void shadowVertex(PoseStack.Pose matrixEntry, VertexConsumer buffer, float alpha, float x, float y, float z, float texU, float texV) {
-        Vector3f vector3f = matrixEntry.pose().transformPosition(x, y, z, new Vector3f());
-        buffer.vertex(vector3f.x(), vector3f.y(), vector3f.z(), 1.0F, 1.0F, 1.0F, alpha, texU, texV, OverlayTexture.NO_OVERLAY, 15728880, 0.0F, 1.0F, 0.0F);
+    private static void shadowVertex(PoseStack.Pose pose, VertexConsumer consumer, int color, float offsetX, float offsetY, float offsetZ, float u, float v) {
+        Vector3f vector3f = pose.pose().transformPosition(offsetX, offsetY, offsetZ, new Vector3f());
+        consumer.addVertex(vector3f.x(), vector3f.y(), vector3f.z(), color, u, v, OverlayTexture.NO_OVERLAY, 15728880, 0.0F, 1.0F, 0.0F);
     }
 
     /**

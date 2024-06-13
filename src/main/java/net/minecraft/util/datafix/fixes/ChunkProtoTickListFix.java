@@ -120,46 +120,46 @@ public class ChunkProtoTickListFix extends DataFix {
     }
 
     private Dynamic<?> makeTickList(
-        Dynamic<?> dynamic,
-        Int2ObjectMap<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> int2ObjectMap,
-        byte b,
+        Dynamic<?> data,
+        Int2ObjectMap<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> palette,
+        byte y,
         int x,
         int z,
         String name,
-        Function<Dynamic<?>, String> function
+        Function<Dynamic<?>, String> idGetter
     ) {
         Stream<Dynamic<?>> stream = Stream.empty();
-        List<? extends Dynamic<?>> list = dynamic.get(name).asList(Function.identity());
+        List<? extends Dynamic<?>> list = data.get(name).asList(Function.identity());
 
         for (int i = 0; i < list.size(); i++) {
-            int j = i + b;
-            Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier = int2ObjectMap.get(j);
+            int j = i + y;
+            Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier = palette.get(j);
             Stream<? extends Dynamic<?>> stream2 = list.get(i)
                 .asStream()
-                .mapToInt(dynamicx -> dynamicx.asShort((short)-1))
+                .mapToInt(dynamic -> dynamic.asShort((short)-1))
                 .filter(ix -> ix > 0)
-                .mapToObj(l -> this.createTick(dynamic, supplier, x, j, z, l, function));
+                .mapToObj(l -> this.createTick(data, supplier, x, j, z, l, idGetter));
             stream = Stream.concat(stream, stream2);
         }
 
-        return dynamic.createList(stream);
+        return data.createList(stream);
     }
 
-    private static String getBlock(@Nullable Dynamic<?> dynamic) {
-        return dynamic != null ? dynamic.get("Name").asString("minecraft:air") : "minecraft:air";
+    private static String getBlock(@Nullable Dynamic<?> data) {
+        return data != null ? data.get("Name").asString("minecraft:air") : "minecraft:air";
     }
 
-    private static String getLiquid(@Nullable Dynamic<?> dynamic) {
-        if (dynamic == null) {
+    private static String getLiquid(@Nullable Dynamic<?> data) {
+        if (data == null) {
             return "minecraft:empty";
         } else {
-            String string = dynamic.get("Name").asString("");
+            String string = data.get("Name").asString("");
             if ("minecraft:water".equals(string)) {
-                return dynamic.get("Properties").get("level").asInt(0) == 0 ? "minecraft:water" : "minecraft:flowing_water";
+                return data.get("Properties").get("level").asInt(0) == 0 ? "minecraft:water" : "minecraft:flowing_water";
             } else if ("minecraft:lava".equals(string)) {
-                return dynamic.get("Properties").get("level").asInt(0) == 0 ? "minecraft:lava" : "minecraft:flowing_lava";
+                return data.get("Properties").get("level").asInt(0) == 0 ? "minecraft:lava" : "minecraft:flowing_lava";
             } else {
-                return !ALWAYS_WATERLOGGED.contains(string) && !dynamic.get("Properties").get("waterlogged").asBoolean(false)
+                return !ALWAYS_WATERLOGGED.contains(string) && !data.get("Properties").get("waterlogged").asBoolean(false)
                     ? "minecraft:empty"
                     : "minecraft:water";
             }
@@ -167,26 +167,26 @@ public class ChunkProtoTickListFix extends DataFix {
     }
 
     private Dynamic<?> createTick(
-        Dynamic<?> dynamic,
-        @Nullable Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier,
+        Dynamic<?> data,
+        @Nullable Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> palette,
         int x,
         int y,
         int z,
-        int i,
-        Function<Dynamic<?>, String> function
+        int index,
+        Function<Dynamic<?>, String> idGetter
     ) {
-        int j = i & 15;
-        int k = i >>> 4 & 15;
-        int l = i >>> 8 & 15;
-        String string = function.apply(supplier != null ? supplier.get().get(j, k, l) : null);
-        return dynamic.createMap(
+        int i = index & 15;
+        int j = index >>> 4 & 15;
+        int k = index >>> 8 & 15;
+        String string = idGetter.apply(palette != null ? palette.get().get(i, j, k) : null);
+        return data.createMap(
             ImmutableMap.builder()
-                .put(dynamic.createString("i"), dynamic.createString(string))
-                .put(dynamic.createString("x"), dynamic.createInt(x * 16 + j))
-                .put(dynamic.createString("y"), dynamic.createInt(y * 16 + k))
-                .put(dynamic.createString("z"), dynamic.createInt(z * 16 + l))
-                .put(dynamic.createString("t"), dynamic.createInt(0))
-                .put(dynamic.createString("p"), dynamic.createInt(0))
+                .put(data.createString("i"), data.createString(string))
+                .put(data.createString("x"), data.createInt(x * 16 + i))
+                .put(data.createString("y"), data.createInt(y * 16 + j))
+                .put(data.createString("z"), data.createInt(z * 16 + k))
+                .put(data.createString("t"), data.createInt(0))
+                .put(data.createString("p"), data.createInt(0))
                 .build()
         );
     }
@@ -208,28 +208,28 @@ public class ChunkProtoTickListFix extends DataFix {
         }
 
         @Nullable
-        public Dynamic<?> get(int i, int j, int k) {
-            int l = this.palette.size();
-            if (l < 1) {
+        public Dynamic<?> get(int x, int y, int z) {
+            int i = this.palette.size();
+            if (i < 1) {
                 return null;
-            } else if (l == 1) {
+            } else if (i == 1) {
                 return (Dynamic<?>)this.palette.get(0);
             } else {
-                int m = this.getIndex(i, j, k);
-                int n = m / this.valuesPerLong;
-                if (n >= 0 && n < this.data.length) {
-                    long o = this.data[n];
-                    int p = (m - n * this.valuesPerLong) * this.bits;
-                    int q = (int)(o >> p & this.mask);
-                    return (Dynamic<?>)(q >= 0 && q < l ? this.palette.get(q) : null);
+                int j = this.getIndex(x, y, z);
+                int k = j / this.valuesPerLong;
+                if (k >= 0 && k < this.data.length) {
+                    long l = this.data[k];
+                    int m = (j - k * this.valuesPerLong) * this.bits;
+                    int n = (int)(l >> m & this.mask);
+                    return (Dynamic<?>)(n >= 0 && n < i ? this.palette.get(n) : null);
                 } else {
                     return null;
                 }
             }
         }
 
-        private int getIndex(int i, int j, int k) {
-            return (j << 4 | k) << 4 | i;
+        private int getIndex(int x, int y, int z) {
+            return (y << 4 | z) << 4 | x;
         }
 
         public List<? extends Dynamic<?>> palette() {

@@ -37,92 +37,59 @@ public class VertexMultiConsumer {
         }
 
         @Override
-        public VertexConsumer vertex(double x, double y, double z) {
-            this.first.vertex(x, y, z);
-            this.second.vertex(x, y, z);
+        public VertexConsumer addVertex(float x, float y, float z) {
+            this.first.addVertex(x, y, z);
+            this.second.addVertex(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer color(int red, int green, int blue, int alpha) {
-            this.first.color(red, green, blue, alpha);
-            this.second.color(red, green, blue, alpha);
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            this.first.setColor(red, green, blue, alpha);
+            this.second.setColor(red, green, blue, alpha);
             return this;
         }
 
         @Override
-        public VertexConsumer uv(float u, float v) {
-            this.first.uv(u, v);
-            this.second.uv(u, v);
+        public VertexConsumer setUv(float u, float v) {
+            this.first.setUv(u, v);
+            this.second.setUv(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer overlayCoords(int u, int v) {
-            this.first.overlayCoords(u, v);
-            this.second.overlayCoords(u, v);
+        public VertexConsumer setUv1(int u, int v) {
+            this.first.setUv1(u, v);
+            this.second.setUv1(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer uv2(int u, int v) {
-            this.first.uv2(u, v);
-            this.second.uv2(u, v);
+        public VertexConsumer setUv2(int u, int v) {
+            this.first.setUv2(u, v);
+            this.second.setUv2(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer normal(float x, float y, float z) {
-            this.first.normal(x, y, z);
-            this.second.normal(x, y, z);
+        public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
+            this.first.setNormal(normalX, normalY, normalZ);
+            this.second.setNormal(normalX, normalY, normalZ);
             return this;
         }
 
         @Override
-        public void vertex(
-            float x,
-            float y,
-            float z,
-            float red,
-            float green,
-            float blue,
-            float alpha,
-            float texU,
-            float texV,
-            int overlayUV,
-            int lightmapUV,
-            float normalX,
-            float normalY,
-            float normalZ
+        public void addVertex(
+            float x, float y, float z, int color, float u, float v, int packedOverlay, int packedLight, float normalX, float normalY, float normalZ
         ) {
-            this.first.vertex(x, y, z, red, green, blue, alpha, texU, texV, overlayUV, lightmapUV, normalX, normalY, normalZ);
-            this.second.vertex(x, y, z, red, green, blue, alpha, texU, texV, overlayUV, lightmapUV, normalX, normalY, normalZ);
-        }
-
-        @Override
-        public void endVertex() {
-            this.first.endVertex();
-            this.second.endVertex();
-        }
-
-        @Override
-        public void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA) {
-            this.first.defaultColor(defaultR, defaultG, defaultB, defaultA);
-            this.second.defaultColor(defaultR, defaultG, defaultB, defaultA);
-        }
-
-        @Override
-        public void unsetDefaultColor() {
-            this.first.unsetDefaultColor();
-            this.second.unsetDefaultColor();
+            this.first.addVertex(x, y, z, color, u, v, packedOverlay, packedLight, normalX, normalY, normalZ);
+            this.second.addVertex(x, y, z, color, u, v, packedOverlay, packedLight, normalX, normalY, normalZ);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Multiple implements VertexConsumer {
-        private final VertexConsumer[] delegates;
-
-        public Multiple(VertexConsumer[] delegates) {
+    record Multiple(VertexConsumer[] delegates) implements VertexConsumer {
+        Multiple(VertexConsumer[] delegates) {
             for (int i = 0; i < delegates.length; i++) {
                 for (int j = i + 1; j < delegates.length; j++) {
                     if (delegates[i] == delegates[j]) {
@@ -134,81 +101,53 @@ public class VertexMultiConsumer {
             this.delegates = delegates;
         }
 
-        private void forEach(Consumer<VertexConsumer> consumer) {
+        private void forEach(Consumer<VertexConsumer> action) {
             for (VertexConsumer vertexConsumer : this.delegates) {
-                consumer.accept(vertexConsumer);
+                action.accept(vertexConsumer);
             }
         }
 
         @Override
-        public VertexConsumer vertex(double x, double y, double z) {
-            this.forEach(consumer -> consumer.vertex(x, y, z));
+        public VertexConsumer addVertex(float x, float y, float z) {
+            this.forEach(consumer -> consumer.addVertex(x, y, z));
             return this;
         }
 
         @Override
-        public VertexConsumer color(int red, int green, int blue, int alpha) {
-            this.forEach(consumer -> consumer.color(red, green, blue, alpha));
+        public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+            this.forEach(consumer -> consumer.setColor(red, green, blue, alpha));
             return this;
         }
 
         @Override
-        public VertexConsumer uv(float u, float v) {
-            this.forEach(consumer -> consumer.uv(u, v));
+        public VertexConsumer setUv(float u, float v) {
+            this.forEach(consumer -> consumer.setUv(u, v));
             return this;
         }
 
         @Override
-        public VertexConsumer overlayCoords(int u, int v) {
-            this.forEach(consumer -> consumer.overlayCoords(u, v));
+        public VertexConsumer setUv1(int u, int v) {
+            this.forEach(consumer -> consumer.setUv1(u, v));
             return this;
         }
 
         @Override
-        public VertexConsumer uv2(int u, int v) {
-            this.forEach(consumer -> consumer.uv2(u, v));
+        public VertexConsumer setUv2(int u, int v) {
+            this.forEach(consumer -> consumer.setUv2(u, v));
             return this;
         }
 
         @Override
-        public VertexConsumer normal(float x, float y, float z) {
-            this.forEach(consumer -> consumer.normal(x, y, z));
+        public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
+            this.forEach(vertexConsumer -> vertexConsumer.setNormal(normalX, normalY, normalZ));
             return this;
         }
 
         @Override
-        public void vertex(
-            float x,
-            float y,
-            float z,
-            float red,
-            float green,
-            float blue,
-            float alpha,
-            float texU,
-            float texV,
-            int overlayUV,
-            int lightmapUV,
-            float normalX,
-            float normalY,
-            float normalZ
+        public void addVertex(
+            float x, float y, float z, int color, float u, float v, int packedOverlay, int packedLight, float normalX, float normalY, float normalZ
         ) {
-            this.forEach(consumer -> consumer.vertex(x, y, z, red, green, blue, alpha, texU, texV, overlayUV, lightmapUV, normalX, normalY, normalZ));
-        }
-
-        @Override
-        public void endVertex() {
-            this.forEach(VertexConsumer::endVertex);
-        }
-
-        @Override
-        public void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA) {
-            this.forEach(consumer -> consumer.defaultColor(defaultR, defaultG, defaultB, defaultA));
-        }
-
-        @Override
-        public void unsetDefaultColor() {
-            this.forEach(VertexConsumer::unsetDefaultColor);
+            this.forEach(vertexConsumer -> vertexConsumer.addVertex(x, y, z, color, u, v, packedOverlay, packedLight, normalX, normalY, normalZ));
         }
     }
 }

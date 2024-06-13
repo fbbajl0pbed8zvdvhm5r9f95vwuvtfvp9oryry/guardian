@@ -25,29 +25,17 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
     public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(Codec<T> codec, T min, T max) {
         return codec(codec)
             .validate(
-                inclusiveRange -> {
-                    if (inclusiveRange.minInclusive().compareTo(min) < 0) {
+                value -> {
+                    if (value.minInclusive().compareTo(min) < 0) {
                         return DataResult.error(
-                            () -> "Range limit too low, expected at least "
-                                + min
-                                + " ["
-                                + inclusiveRange.minInclusive()
-                                + "-"
-                                + inclusiveRange.maxInclusive()
-                                + "]"
+                            () -> "Range limit too low, expected at least " + min + " [" + value.minInclusive() + "-" + value.maxInclusive() + "]"
                         );
                     } else {
-                        return inclusiveRange.maxInclusive().compareTo(max) > 0
+                        return value.maxInclusive().compareTo(max) > 0
                             ? DataResult.error(
-                                () -> "Range limit too high, expected at most "
-                                    + max
-                                    + " ["
-                                    + inclusiveRange.minInclusive()
-                                    + "-"
-                                    + inclusiveRange.maxInclusive()
-                                    + "]"
+                                () -> "Range limit too high, expected at most " + max + " [" + value.minInclusive() + "-" + value.maxInclusive() + "]"
                             )
-                            : DataResult.success(inclusiveRange);
+                            : DataResult.success(value);
                     }
                 }
             );

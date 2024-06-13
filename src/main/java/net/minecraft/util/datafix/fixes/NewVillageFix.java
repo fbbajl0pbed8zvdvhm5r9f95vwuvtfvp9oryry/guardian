@@ -28,17 +28,17 @@ public class NewVillageFix extends DataFix {
         return this.cap(compoundListType);
     }
 
-    private <SF> TypeRewriteRule cap(CompoundListType<String, SF> compoundListType) {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        Type<?> type2 = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
-        OpticFinder<?> opticFinder = type.findField("Level");
+    private <SF> TypeRewriteRule cap(CompoundListType<String, SF> type) {
+        Type<?> type2 = this.getInputSchema().getType(References.CHUNK);
+        Type<?> type3 = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
+        OpticFinder<?> opticFinder = type2.findField("Level");
         OpticFinder<?> opticFinder2 = opticFinder.type().findField("Structures");
         OpticFinder<?> opticFinder3 = opticFinder2.type().findField("Starts");
-        OpticFinder<List<Pair<String, SF>>> opticFinder4 = compoundListType.finder();
+        OpticFinder<List<Pair<String, SF>>> opticFinder4 = type.finder();
         return TypeRewriteRule.seq(
             this.fixTypeEverywhereTyped(
                 "NewVillageFix",
-                type,
+                type2,
                 typed -> typed.updateTyped(
                     opticFinder,
                     typedx -> typedx.updateTyped(
@@ -71,7 +71,7 @@ public class NewVillageFix extends DataFix {
             ),
             this.fixTypeEverywhereTyped(
                 "NewVillageStartFix",
-                type2,
+                type3,
                 typed -> typed.update(
                     DSL.remainderFinder(),
                     dynamic -> dynamic.update(

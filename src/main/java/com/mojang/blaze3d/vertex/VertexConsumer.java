@@ -9,70 +9,51 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.util.FastColor;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public interface VertexConsumer {
-    VertexConsumer vertex(double x, double y, double z);
+    VertexConsumer addVertex(float x, float y, float z);
 
-    VertexConsumer color(int red, int green, int blue, int alpha);
+    VertexConsumer setColor(int red, int green, int blue, int alpha);
 
-    VertexConsumer uv(float u, float v);
+    VertexConsumer setUv(float u, float v);
 
-    VertexConsumer overlayCoords(int u, int v);
+    VertexConsumer setUv1(int u, int v);
 
-    VertexConsumer uv2(int u, int v);
+    VertexConsumer setUv2(int u, int v);
 
-    VertexConsumer normal(float x, float y, float z);
+    VertexConsumer setNormal(float normalX, float normalY, float normalZ);
 
-    void endVertex();
-
-    default void vertex(
-        float x,
-        float y,
-        float z,
-        float red,
-        float green,
-        float blue,
-        float alpha,
-        float texU,
-        float texV,
-        int overlayUV,
-        int lightmapUV,
-        float normalX,
-        float normalY,
-        float normalZ
+    default void addVertex(
+        float x, float y, float z, int color, float u, float v, int packedOverlay, int packedLight, float normalX, float normalY, float normalZ
     ) {
-        this.vertex(x, y, z);
-        this.color(red, green, blue, alpha);
-        this.uv(texU, texV);
-        this.overlayCoords(overlayUV);
-        this.uv2(lightmapUV);
-        this.normal(normalX, normalY, normalZ);
-        this.endVertex();
+        this.addVertex(x, y, z);
+        this.setColor(color);
+        this.setUv(u, v);
+        this.setOverlay(packedOverlay);
+        this.setLight(packedLight);
+        this.setNormal(normalX, normalY, normalZ);
     }
 
-    void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA);
-
-    void unsetDefaultColor();
-
-    default VertexConsumer color(float red, float green, float blue, float alpha) {
-        return this.color((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
+    default VertexConsumer setColor(float red, float green, float blue, float alpha) {
+        return this.setColor((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
     }
 
-    default VertexConsumer color(int colorARGB) {
-        return this.color(
-            FastColor.ARGB32.red(colorARGB), FastColor.ARGB32.green(colorARGB), FastColor.ARGB32.blue(colorARGB), FastColor.ARGB32.alpha(colorARGB)
-        );
+    default VertexConsumer setColor(int color) {
+        return this.setColor(FastColor.ARGB32.red(color), FastColor.ARGB32.green(color), FastColor.ARGB32.blue(color), FastColor.ARGB32.alpha(color));
     }
 
-    default VertexConsumer uv2(int lightmapUV) {
-        return this.uv2(lightmapUV & 65535, lightmapUV >> 16 & 65535);
+    default VertexConsumer setWhiteAlpha(int alpha) {
+        return this.setColor(FastColor.ARGB32.color(alpha, -1));
     }
 
-    default VertexConsumer overlayCoords(int overlayUV) {
-        return this.overlayCoords(overlayUV & 65535, overlayUV >> 16 & 65535);
+    default VertexConsumer setLight(int packedLight) {
+        return this.setUv2(packedLight & 65535, packedLight >> 16 & 65535);
+    }
+
+    default VertexConsumer setOverlay(int packedOverlay) {
+        return this.setUv1(packedOverlay & 65535, packedOverlay >> 16 & 65535);
     }
 
     default void putBulkData(PoseStack.Pose pose, BakedQuad quad, float red, float green, float blue, float alpha, int packedLight, int packedOverlay) {
@@ -91,64 +72,81 @@ public interface VertexConsumer {
     }
 
     default void putBulkData(
-        PoseStack.Pose pose, BakedQuad quad, float[] brightness, float red, float green, float blue, float alpha, int[] lightmap, int packedOverlay, boolean bl
+        PoseStack.Pose pose,
+        BakedQuad quad,
+        float[] brightness,
+        float red,
+        float green,
+        float blue,
+        float alpha,
+        int[] lightmap,
+        int packedOverlay,
+        boolean readAlpha
     ) {
-        float[] fs = new float[]{brightness[0], brightness[1], brightness[2], brightness[3]};
-        int[] is = new int[]{lightmap[0], lightmap[1], lightmap[2], lightmap[3]};
-        int[] js = quad.getVertices();
+        int[] is = quad.getVertices();
         Vec3i vec3i = quad.getDirection().getNormal();
         Matrix4f matrix4f = pose.pose();
         Vector3f vector3f = pose.transformNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ(), new Vector3f());
         int i = 8;
-        int j = js.length / 8;
+        int j = is.length / 8;
+        int k = (int)(alpha * 255.0F);
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
-            for (int k = 0; k < j; k++) {
+            for (int l = 0; l < j; l++) {
                 intBuffer.clear();
-                intBuffer.put(js, k * 8, 8);
+                intBuffer.put(is, l * 8, 8);
                 float f = byteBuffer.getFloat(0);
                 float g = byteBuffer.getFloat(4);
                 float h = byteBuffer.getFloat(8);
-                float o;
                 float p;
                 float q;
-                if (bl) {
-                    float l = (byteBuffer.get(12) & 0xFF) / 255.0F;
-                    float m = (byteBuffer.get(13) & 0xFF) / 255.0F;
-                    float n = (byteBuffer.get(14) & 0xFF) / 255.0F;
-                    o = l * fs[k] * red;
-                    p = m * fs[k] * green;
-                    q = n * fs[k] * blue;
+                float r;
+                if (readAlpha) {
+                    float m = byteBuffer.get(12) & 0xFF;
+                    float n = byteBuffer.get(13) & 0xFF;
+                    float o = byteBuffer.get(14) & 0xFF;
+                    p = m * brightness[l] * red;
+                    q = n * brightness[l] * green;
+                    r = o * brightness[l] * blue;
                 } else {
-                    o = fs[k] * red;
-                    p = fs[k] * green;
-                    q = fs[k] * blue;
+                    p = brightness[l] * red * 255.0F;
+                    q = brightness[l] * green * 255.0F;
+                    r = brightness[l] * blue * 255.0F;
                 }
 
-                int u = is[k];
-                float v = byteBuffer.getFloat(16);
-                float w = byteBuffer.getFloat(20);
-                Vector4f vector4f = matrix4f.transform(new Vector4f(f, g, h, 1.0F));
-                this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), o, p, q, alpha, v, w, packedOverlay, u, vector3f.x(), vector3f.y(), vector3f.z());
+                int v = FastColor.ARGB32.color(k, (int)p, (int)q, (int)r);
+                int w = lightmap[l];
+                float x = byteBuffer.getFloat(16);
+                float y = byteBuffer.getFloat(20);
+                Vector3f vector3f2 = matrix4f.transformPosition(f, g, h, new Vector3f());
+                this.addVertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), v, x, y, packedOverlay, w, vector3f.x(), vector3f.y(), vector3f.z());
             }
         }
     }
 
-    default VertexConsumer vertex(PoseStack.Pose pose, float x, float y, float z) {
-        return this.vertex(pose.pose(), x, y, z);
+    default VertexConsumer addVertex(Vector3f pos) {
+        return this.addVertex(pos.x(), pos.y(), pos.z());
     }
 
-    default VertexConsumer vertex(Matrix4f matrix, float x, float y, float z) {
-        Vector3f vector3f = matrix.transformPosition(x, y, z, new Vector3f());
-        return this.vertex(vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer addVertex(PoseStack.Pose pose, Vector3f pos) {
+        return this.addVertex(pose, pos.x(), pos.y(), pos.z());
     }
 
-    default VertexConsumer normal(PoseStack.Pose pose, float x, float y, float z) {
-        Vector3f vector3f = pose.transformNormal(x, y, z, new Vector3f());
-        return this.normal(vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer addVertex(PoseStack.Pose pose, float x, float y, float z) {
+        return this.addVertex(pose.pose(), x, y, z);
+    }
+
+    default VertexConsumer addVertex(Matrix4f pose, float x, float y, float z) {
+        Vector3f vector3f = pose.transformPosition(x, y, z, new Vector3f());
+        return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
+    }
+
+    default VertexConsumer setNormal(PoseStack.Pose pose, float normalX, float normalY, float normalZ) {
+        Vector3f vector3f = pose.transformNormal(normalX, normalY, normalZ, new Vector3f());
+        return this.setNormal(vector3f.x(), vector3f.y(), vector3f.z());
     }
 }
 

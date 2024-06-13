@@ -14,7 +14,7 @@ import net.minecraft.world.entity.animal.Wolf;
 
 @Environment(EnvType.CLIENT)
 public class WolfCollarLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
-    private static final ResourceLocation WOLF_COLLAR_LOCATION = new ResourceLocation("textures/entity/wolf/wolf_collar.png");
+    private static final ResourceLocation WOLF_COLLAR_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_collar.png");
 
     public WolfCollarLayer(RenderLayerParent<Wolf, WolfModel<Wolf>> renderer) {
         super(renderer);
@@ -33,9 +33,9 @@ public class WolfCollarLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
         float headPitch
     ) {
         if (livingEntity.isTame() && !livingEntity.isInvisible()) {
-            float[] fs = livingEntity.getCollarColor().getTextureDiffuseColors();
+            int i = livingEntity.getCollarColor().getTextureDiffuseColor();
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(WOLF_COLLAR_LOCATION));
-            this.getParentModel().renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, fs[0], fs[1], fs[2], 1.0F);
+            this.getParentModel().renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, i);
         }
     }
 }

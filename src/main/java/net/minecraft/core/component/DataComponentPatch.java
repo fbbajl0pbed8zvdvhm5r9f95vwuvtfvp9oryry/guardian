@@ -62,15 +62,16 @@ public final class DataComponentPatch {
                 return DataComponentPatch.EMPTY;
             }
 
-            Reference2ObjectMap<DataComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(i + j);
+            int k = i + j;
+            Reference2ObjectMap<DataComponentType<?>, Optional<?>> reference2ObjectMap = new Reference2ObjectArrayMap<>(Math.min(k, 65536));
 
-            for (int k = 0; k < i; k++) {
+            for (int l = 0; l < i; l++) {
                 DataComponentType<?> dataComponentType = DataComponentType.STREAM_CODEC.decode(buffer);
                 Object object = dataComponentType.streamCodec().decode(buffer);
                 reference2ObjectMap.put(dataComponentType, Optional.of(object));
             }
 
-            for (int l = 0; l < j; l++) {
+            for (int m = 0; m < j; m++) {
                 DataComponentType<?> dataComponentType2 = DataComponentType.STREAM_CODEC.decode(buffer);
                 reference2ObjectMap.put(dataComponentType2, Optional.empty());
             }

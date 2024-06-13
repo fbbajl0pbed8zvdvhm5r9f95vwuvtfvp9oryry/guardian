@@ -12,8 +12,7 @@ import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
 public class HeightRangePlacement extends PlacementModifier {
     public static final MapCodec<HeightRangePlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(HeightProvider.CODEC.fieldOf("height").forGetter(heightRangePlacement -> heightRangePlacement.height))
-            .apply(instance, HeightRangePlacement::new)
+        instance -> instance.group(HeightProvider.CODEC.fieldOf("height").forGetter(placement -> placement.height)).apply(instance, HeightRangePlacement::new)
     );
     private final HeightProvider height;
 

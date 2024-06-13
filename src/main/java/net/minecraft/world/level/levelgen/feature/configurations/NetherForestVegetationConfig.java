@@ -8,9 +8,9 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 public class NetherForestVegetationConfig extends BlockPileConfiguration {
     public static final Codec<NetherForestVegetationConfig> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("state_provider").forGetter(netherForestVegetationConfig -> netherForestVegetationConfig.stateProvider),
-                ExtraCodecs.POSITIVE_INT.fieldOf("spread_width").forGetter(netherForestVegetationConfig -> netherForestVegetationConfig.spreadWidth),
-                ExtraCodecs.POSITIVE_INT.fieldOf("spread_height").forGetter(netherForestVegetationConfig -> netherForestVegetationConfig.spreadHeight)
+                BlockStateProvider.CODEC.fieldOf("state_provider").forGetter(config -> config.stateProvider),
+                ExtraCodecs.POSITIVE_INT.fieldOf("spread_width").forGetter(config -> config.spreadWidth),
+                ExtraCodecs.POSITIVE_INT.fieldOf("spread_height").forGetter(config -> config.spreadHeight)
             )
             .apply(instance, NetherForestVegetationConfig::new)
     );

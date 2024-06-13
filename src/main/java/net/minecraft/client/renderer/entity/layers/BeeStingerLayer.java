@@ -17,7 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> extends StuckInBodyLayer<T, M> {
-    private static final ResourceLocation BEE_STINGER_LOCATION = new ResourceLocation("textures/entity/bee/bee_stinger.png");
+    private static final ResourceLocation BEE_STINGER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/bee/bee_stinger.png");
 
     public BeeStingerLayer(LivingEntityRenderer<T, M> renderer) {
         super(renderer);
@@ -57,13 +57,12 @@ public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> e
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, int y, float u, float v, int packedLight) {
-        consumer.vertex(pose, x, y, 0.0F)
-            .color(255, 255, 255, 255)
-            .uv(u, v)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(pose, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        consumer.addVertex(pose, x, y, 0.0F)
+            .setColor(-1)
+            .setUv(u, v)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 }
 

@@ -5,13 +5,12 @@ import java.util.Optional;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,8 +20,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class PortalForcer {
     public static final int TICKET_RADIUS = 3;
-    private static final int SEARCH_RADIUS = 128;
-    private static final int CREATE_RADIUS = 16;
+    private static final int NETHER_PORTAL_RADIUS = 16;
+    private static final int OVERWORLD_PORTAL_RADIUS = 128;
     private static final int FRAME_HEIGHT = 5;
     private static final int FRAME_WIDTH = 4;
     private static final int FRAME_BOX = 3;
@@ -39,32 +38,15 @@ public class PortalForcer {
         this.level = level;
     }
 
-    public Optional<BlockUtil.FoundRectangle> findPortalAround(BlockPos pos, boolean isNether, WorldBorder worldBorder) {
+    public Optional<BlockPos> findClosestPortalPosition(BlockPos exitPos, boolean isNether, WorldBorder worldBorder) {
         PoiManager poiManager = this.level.getPoiManager();
         int i = isNether ? 16 : 128;
-        poiManager.ensureLoadedAndValid(this.level, pos, i);
-        Optional<PoiRecord> optional = poiManager.getInSquare(poiType -> poiType.is(PoiTypes.NETHER_PORTAL), pos, i, PoiManager.Occupancy.ANY)
-            .filter(poiRecord -> worldBorder.isWithinBounds(poiRecord.getPos()))
-            .sorted(
-                Comparator.<PoiRecord>comparingDouble(poiRecord -> poiRecord.getPos().distSqr(pos)).thenComparingInt(poiRecord -> poiRecord.getPos().getY())
-            )
-            .filter(poiRecord -> this.level.getBlockState(poiRecord.getPos()).hasProperty(BlockStateProperties.HORIZONTAL_AXIS))
-            .findFirst();
-        return optional.map(
-            poiRecord -> {
-                BlockPos blockPos = poiRecord.getPos();
-                this.level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(blockPos), 3, blockPos);
-                BlockState blockState = this.level.getBlockState(blockPos);
-                return BlockUtil.getLargestRectangleAround(
-                    blockPos,
-                    blockState.getValue(BlockStateProperties.HORIZONTAL_AXIS),
-                    21,
-                    Direction.Axis.Y,
-                    21,
-                    possibleBlockPos -> this.level.getBlockState(possibleBlockPos) == blockState
-                );
-            }
-        );
+        poiManager.ensureLoadedAndValid(this.level, exitPos, i);
+        return poiManager.getInSquare(holder -> holder.is(PoiTypes.NETHER_PORTAL), exitPos, i, PoiManager.Occupancy.ANY)
+            .map(PoiRecord::getPos)
+            .filter(worldBorder::isWithinBounds)
+            .filter(blockPos -> this.level.getBlockState(blockPos).hasProperty(BlockStateProperties.HORIZONTAL_AXIS))
+            .min(Comparator.<BlockPos>comparingDouble(blockPos2 -> blockPos2.distSqr(exitPos)).thenComparingInt(Vec3i::getY));
     }
 
     public Optional<BlockUtil.FoundRectangle> createPortal(BlockPos pos, Direction.Axis axis) {
@@ -75,15 +57,15 @@ public class PortalForcer {
         BlockPos blockPos2 = null;
         WorldBorder worldBorder = this.level.getWorldBorder();
         int i = Math.min(this.level.getMaxBuildHeight(), this.level.getMinBuildHeight() + this.level.getLogicalHeight()) - 1;
+        int j = 1;
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
         for (BlockPos.MutableBlockPos mutableBlockPos2 : BlockPos.spiralAround(pos, 16, Direction.EAST, Direction.SOUTH)) {
-            int j = Math.min(i, this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos2.getX(), mutableBlockPos2.getZ()));
-            int k = 1;
+            int k = Math.min(i, this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos2.getX(), mutableBlockPos2.getZ()));
             if (worldBorder.isWithinBounds(mutableBlockPos2) && worldBorder.isWithinBounds(mutableBlockPos2.move(direction, 1))) {
                 mutableBlockPos2.move(direction.getOpposite(), 1);
 
-                for (int l = j; l >= this.level.getMinBuildHeight(); l--) {
+                for (int l = k; l >= this.level.getMinBuildHeight(); l--) {
                     mutableBlockPos2.setY(l);
                     if (this.canPortalReplaceBlock(mutableBlockPos2)) {
                         int m = l;
@@ -129,11 +111,9 @@ public class PortalForcer {
                 return Optional.empty();
             }
 
-            blockPos = new BlockPos(pos.getX(), Mth.clamp(pos.getY(), o, p), pos.getZ()).immutable();
+            blockPos = new BlockPos(pos.getX() - direction.getStepX() * 1, Mth.clamp(pos.getY(), o, p), pos.getZ() - direction.getStepZ() * 1).immutable();
+            blockPos = worldBorder.clampToBounds(blockPos);
             Direction direction2 = direction.getClockWise();
-            if (!worldBorder.isWithinBounds(blockPos)) {
-                return Optional.empty();
-            }
 
             for (int q = -1; q < 2; q++) {
                 for (int r = 0; r < 2; r++) {

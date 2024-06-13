@@ -34,6 +34,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
@@ -55,7 +57,9 @@ public class JigsawPlacement {
         boolean useExpansionHack,
         Optional<Heightmap.Types> projectStartToHeightmap,
         int maxDistanceFromCenter,
-        PoolAliasLookup aliasLookup
+        PoolAliasLookup aliasLookup,
+        DimensionPadding dimensionPadding,
+        LiquidSettings liquidSettings
     ) {
         RegistryAccess registryAccess = context.registryAccess();
         ChunkGenerator chunkGenerator = context.chunkGenerator();
@@ -98,7 +102,8 @@ public class JigsawPlacement {
             blockPos3,
             structurePoolElement.getGroundLevelDelta(),
             rotation,
-            structurePoolElement.getBoundingBox(structureTemplateManager, blockPos3, rotation)
+            structurePoolElement.getBoundingBox(structureTemplateManager, blockPos3, rotation),
+            liquidSettings
         );
         BoundingBox boundingBox = poolElementStructurePiece.getBoundingBox();
         int i = (boundingBox.maxX() + boundingBox.minX()) / 2;
@@ -122,10 +127,10 @@ public class JigsawPlacement {
                     if (maxDepth > 0) {
                         AABB aABB = new AABB(
                             i - maxDistanceFromCenter,
-                            n - maxDistanceFromCenter,
+                            Math.max(n - maxDistanceFromCenter, levelHeightAccessor.getMinBuildHeight() + dimensionPadding.bottom()),
                             j - maxDistanceFromCenter,
                             i + maxDistanceFromCenter + 1,
-                            n + maxDistanceFromCenter + 1,
+                            Math.min(n + maxDistanceFromCenter + 1, levelHeightAccessor.getMaxBuildHeight() - dimensionPadding.top()),
                             j + maxDistanceFromCenter + 1
                         );
                         VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);
@@ -141,7 +146,8 @@ public class JigsawPlacement {
                             poolElementStructurePiece,
                             list,
                             voxelShape,
-                            aliasLookup
+                            aliasLookup,
+                            liquidSettings
                         );
                         list.forEach(structurePiecesBuilder::addPiece);
                     }
@@ -183,17 +189,18 @@ public class JigsawPlacement {
         LevelHeightAccessor level,
         RandomSource random,
         Registry<StructureTemplatePool> pools,
-        PoolElementStructurePiece poolElementStructurePiece,
+        PoolElementStructurePiece startPiece,
         List<PoolElementStructurePiece> pieces,
         VoxelShape free,
-        PoolAliasLookup aliasLookup
+        PoolAliasLookup aliasLookup,
+        LiquidSettings liquidSettings
     ) {
         JigsawPlacement.Placer placer = new JigsawPlacement.Placer(pools, maxDepth, chunkGenerator, structureTemplateManager, pieces, random);
-        placer.tryPlacingChildren(poolElementStructurePiece, new MutableObject<>(free), 0, useExpansionHack, level, randomState, aliasLookup);
+        placer.tryPlacingChildren(startPiece, new MutableObject<>(free), 0, useExpansionHack, level, randomState, aliasLookup, liquidSettings);
 
         while (placer.placing.hasNext()) {
             JigsawPlacement.PieceState pieceState = placer.placing.next();
-            placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.depth, useExpansionHack, level, randomState, aliasLookup);
+            placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.depth, useExpansionHack, level, randomState, aliasLookup, liquidSettings);
         }
     }
 
@@ -216,7 +223,17 @@ public class JigsawPlacement {
             holder -> true
         );
         Optional<Structure.GenerationStub> optional = addPieces(
-            generationContext, startPool, Optional.of(startJigsawName), maxDepth, pos, false, Optional.empty(), 128, PoolAliasLookup.EMPTY
+            generationContext,
+            startPool,
+            Optional.of(startJigsawName),
+            maxDepth,
+            pos,
+            false,
+            Optional.empty(),
+            128,
+            PoolAliasLookup.EMPTY,
+            JigsawStructure.DEFAULT_DIMENSION_PADDING,
+            JigsawStructure.DEFAULT_LIQUID_SETTINGS
         );
         if (optional.isPresent()) {
             StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();
@@ -267,8 +284,9 @@ public class JigsawPlacement {
             int depth,
             boolean useExpansionHack,
             LevelHeightAccessor level,
-            RandomState randomState,
-            PoolAliasLookup poolAliasLookup
+            RandomState random,
+            PoolAliasLookup poolAliasLookup,
+            LiquidSettings liquidSettings
         ) {
             StructurePoolElement structurePoolElement = piece.getElement();
             BlockPos blockPos = piece.getPosition();
@@ -383,9 +401,7 @@ public class JigsawPlacement {
                                             } else {
                                                 if (k == -1) {
                                                     k = this.chunkGenerator
-                                                        .getFirstFreeHeight(
-                                                            blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, randomState
-                                                        );
+                                                        .getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, random);
                                                 }
 
                                                 r = k - p;
@@ -416,7 +432,7 @@ public class JigsawPlacement {
                                                 }
 
                                                 PoolElementStructurePiece poolElementStructurePiece = new PoolElementStructurePiece(
-                                                    this.structureTemplateManager, structurePoolElement2, blockPos6, w, rotation2, boundingBox4
+                                                    this.structureTemplateManager, structurePoolElement2, blockPos6, w, rotation2, boundingBox4, liquidSettings
                                                 );
                                                 int y;
                                                 if (bl) {
@@ -427,7 +443,7 @@ public class JigsawPlacement {
                                                     if (k == -1) {
                                                         k = this.chunkGenerator
                                                             .getFirstFreeHeight(
-                                                                blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, randomState
+                                                                blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level, random
                                                             );
                                                     }
 
@@ -459,7 +475,7 @@ public class JigsawPlacement {
 
         private static ResourceKey<StructureTemplatePool> readPoolKey(StructureTemplate.StructureBlockInfo blockInfo, PoolAliasLookup aliasLookup) {
             CompoundTag compoundTag = Objects.requireNonNull(blockInfo.nbt(), () -> blockInfo + " nbt was null");
-            ResourceKey<StructureTemplatePool> resourceKey = Pools.createKey(compoundTag.getString("pool"));
+            ResourceKey<StructureTemplatePool> resourceKey = Pools.parseKey(compoundTag.getString("pool"));
             return aliasLookup.lookup(resourceKey);
         }
     }

@@ -18,9 +18,9 @@ public abstract class NoiseBasedStateProvider extends BlockStateProvider {
 
     protected static <P extends NoiseBasedStateProvider> P3<Mu<P>, Long, NormalNoise.NoiseParameters, Float> noiseCodec(Instance<P> instance) {
         return instance.group(
-            Codec.LONG.fieldOf("seed").forGetter(noiseBasedStateProvider -> noiseBasedStateProvider.seed),
-            NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("noise").forGetter(noiseBasedStateProvider -> noiseBasedStateProvider.parameters),
-            ExtraCodecs.POSITIVE_FLOAT.fieldOf("scale").forGetter(noiseBasedStateProvider -> noiseBasedStateProvider.scale)
+            Codec.LONG.fieldOf("seed").forGetter(provider -> provider.seed),
+            NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("noise").forGetter(provider -> provider.parameters),
+            ExtraCodecs.POSITIVE_FLOAT.fieldOf("scale").forGetter(provider -> provider.scale)
         );
     }
 

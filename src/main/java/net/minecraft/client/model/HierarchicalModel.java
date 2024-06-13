@@ -28,8 +28,8 @@ public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E>
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        this.root().render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.root().render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     public abstract ModelPart root();

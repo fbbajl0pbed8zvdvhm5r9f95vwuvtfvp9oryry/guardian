@@ -114,6 +114,10 @@ public class LootTable {
         this.getRandomItemsRaw(contextData, createStackSplitter(contextData.getLevel(), output));
     }
 
+    public ObjectArrayList<ItemStack> getRandomItems(LootParams params, RandomSource random) {
+        return this.getRandomItems(new LootContext.Builder(params).withOptionalRandomSource(random).create(this.randomSequence));
+    }
+
     public ObjectArrayList<ItemStack> getRandomItems(LootParams params, long seed) {
         return this.getRandomItems(new LootContext.Builder(params).withOptionalRandomSeed(seed).create(this.randomSequence));
     }

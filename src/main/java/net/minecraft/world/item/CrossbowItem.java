@@ -1,19 +1,25 @@
 package net.minecraft.world.item;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -23,15 +29,15 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class CrossbowItem extends ProjectileWeaponItem {
-    private static final int MAX_CHARGE_DURATION = 25;
+    private static final float MAX_CHARGE_DURATION = 1.25F;
     public static final int DEFAULT_RANGE = 8;
     /**
      * Set to {@code true} when the crossbow is 20% charged.
@@ -46,6 +52,9 @@ public class CrossbowItem extends ProjectileWeaponItem {
     private static final float ARROW_POWER = 3.15F;
     private static final float FIREWORK_POWER = 1.6F;
     public static final float MOB_ARROW_POWER = 1.6F;
+    private static final CrossbowItem.ChargingSounds DEFAULT_SOUNDS = new CrossbowItem.ChargingSounds(
+        Optional.of(SoundEvents.CROSSBOW_LOADING_START), Optional.of(SoundEvents.CROSSBOW_LOADING_MIDDLE), Optional.of(SoundEvents.CROSSBOW_LOADING_END)
+    );
 
     public CrossbowItem(Item.Properties properties) {
         super(properties);
@@ -93,19 +102,23 @@ public class CrossbowItem extends ProjectileWeaponItem {
      */
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
-        int i = this.getUseDuration(stack) - timeLeft;
-        float f = getPowerForTime(i, stack);
+        int i = this.getUseDuration(stack, entityLiving) - timeLeft;
+        float f = getPowerForTime(i, stack, entityLiving);
         if (f >= 1.0F && !isCharged(stack) && tryLoadProjectiles(entityLiving, stack)) {
-            level.playSound(
-                null,
-                entityLiving.getX(),
-                entityLiving.getY(),
-                entityLiving.getZ(),
-                SoundEvents.CROSSBOW_LOADING_END,
-                entityLiving.getSoundSource(),
-                1.0F,
-                1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
-            );
+            CrossbowItem.ChargingSounds chargingSounds = this.getChargingSounds(stack);
+            chargingSounds.end()
+                .ifPresent(
+                    sound -> level.playSound(
+                        null,
+                        entityLiving.getX(),
+                        entityLiving.getY(),
+                        entityLiving.getZ(),
+                        sound.value(),
+                        entityLiving.getSoundSource(),
+                        1.0F,
+                        1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
+                    )
+                );
         }
     }
 
@@ -167,7 +180,6 @@ public class CrossbowItem extends ProjectileWeaponItem {
 
         Projectile projectile = super.createProjectile(level, shooter, weapon, ammo, isCrit);
         if (projectile instanceof AbstractArrow abstractArrow) {
-            abstractArrow.setShotFromCrossbow(true);
             abstractArrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
         }
 
@@ -182,10 +194,10 @@ public class CrossbowItem extends ProjectileWeaponItem {
     public void performShooting(
         Level level, LivingEntity shooter, InteractionHand hand, ItemStack weapon, float velocity, float inaccuracy, @Nullable LivingEntity target
     ) {
-        if (!level.isClientSide()) {
+        if (level instanceof ServerLevel serverLevel) {
             ChargedProjectiles chargedProjectiles = weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
             if (chargedProjectiles != null && !chargedProjectiles.isEmpty()) {
-                this.shoot(level, shooter, hand, weapon, chargedProjectiles.getItems(), velocity, inaccuracy, shooter instanceof Player, target);
+                this.shoot(serverLevel, shooter, hand, weapon, chargedProjectiles.getItems(), velocity, inaccuracy, shooter instanceof Player, target);
                 if (shooter instanceof ServerPlayer serverPlayer) {
                     CriteriaTriggers.SHOT_CROSSBOW.trigger(serverPlayer, weapon);
                     serverPlayer.awardStat(Stats.ITEM_USED.get(weapon.getItem()));
@@ -209,10 +221,8 @@ public class CrossbowItem extends ProjectileWeaponItem {
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int count) {
         if (!level.isClientSide) {
-            int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, stack);
-            SoundEvent soundEvent = this.getStartSound(i);
-            SoundEvent soundEvent2 = i == 0 ? SoundEvents.CROSSBOW_LOADING_MIDDLE : null;
-            float f = (float)(stack.getUseDuration() - count) / getChargeDuration(stack);
+            CrossbowItem.ChargingSounds chargingSounds = this.getChargingSounds(stack);
+            float f = (float)(stack.getUseDuration(livingEntity) - count) / getChargeDuration(stack, livingEntity);
             if (f < 0.2F) {
                 this.startSoundPlayed = false;
                 this.midLoadSoundPlayed = false;
@@ -220,30 +230,34 @@ public class CrossbowItem extends ProjectileWeaponItem {
 
             if (f >= 0.2F && !this.startSoundPlayed) {
                 this.startSoundPlayed = true;
-                level.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), soundEvent, SoundSource.PLAYERS, 0.5F, 1.0F);
+                chargingSounds.start()
+                    .ifPresent(
+                        sound -> level.playSound(
+                            null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), sound.value(), SoundSource.PLAYERS, 0.5F, 1.0F
+                        )
+                    );
             }
 
-            if (f >= 0.5F && soundEvent2 != null && !this.midLoadSoundPlayed) {
+            if (f >= 0.5F && !this.midLoadSoundPlayed) {
                 this.midLoadSoundPlayed = true;
-                level.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), soundEvent2, SoundSource.PLAYERS, 0.5F, 1.0F);
+                chargingSounds.mid()
+                    .ifPresent(
+                        sound -> level.playSound(
+                            null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), sound.value(), SoundSource.PLAYERS, 0.5F, 1.0F
+                        )
+                    );
             }
         }
     }
 
-    /**
-     * How long it takes to use or consume an item
-     */
     @Override
-    public int getUseDuration(ItemStack stack) {
-        return getChargeDuration(stack) + 3;
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return getChargeDuration(stack, entity) + 3;
     }
 
-    /**
-     * The time the crossbow must be used to reload it
-     */
-    public static int getChargeDuration(ItemStack crossbowStack) {
-        int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, crossbowStack);
-        return i == 0 ? 25 : 25 - 5 * i;
+    public static int getChargeDuration(ItemStack stack, LivingEntity shooter) {
+        float f = EnchantmentHelper.modifyCrossbowChargingTime(stack, shooter, 1.25F);
+        return Mth.floor(f * 20.0F);
     }
 
     /**
@@ -254,21 +268,12 @@ public class CrossbowItem extends ProjectileWeaponItem {
         return UseAnim.CROSSBOW;
     }
 
-    private SoundEvent getStartSound(int enchantmentLevel) {
-        switch (enchantmentLevel) {
-            case 1:
-                return SoundEvents.CROSSBOW_QUICK_CHARGE_1;
-            case 2:
-                return SoundEvents.CROSSBOW_QUICK_CHARGE_2;
-            case 3:
-                return SoundEvents.CROSSBOW_QUICK_CHARGE_3;
-            default:
-                return SoundEvents.CROSSBOW_LOADING_START;
-        }
+    CrossbowItem.ChargingSounds getChargingSounds(ItemStack stack) {
+        return EnchantmentHelper.pickHighestLevel(stack, EnchantmentEffectComponents.CROSSBOW_CHARGING_SOUNDS).orElse(DEFAULT_SOUNDS);
     }
 
-    private static float getPowerForTime(int useTime, ItemStack crossbowStack) {
-        float f = (float)useTime / getChargeDuration(crossbowStack);
+    private static float getPowerForTime(int timeLeft, ItemStack stack, LivingEntity shooter) {
+        float f = (float)timeLeft / getChargeDuration(stack, shooter);
         if (f > 1.0F) {
             f = 1.0F;
         }
@@ -309,6 +314,17 @@ public class CrossbowItem extends ProjectileWeaponItem {
     @Override
     public int getDefaultProjectileRange() {
         return 8;
+    }
+
+    public record ChargingSounds(Optional<Holder<SoundEvent>> start, Optional<Holder<SoundEvent>> mid, Optional<Holder<SoundEvent>> end) {
+        public static final Codec<CrossbowItem.ChargingSounds> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    SoundEvent.CODEC.optionalFieldOf("start").forGetter(CrossbowItem.ChargingSounds::start),
+                    SoundEvent.CODEC.optionalFieldOf("mid").forGetter(CrossbowItem.ChargingSounds::mid),
+                    SoundEvent.CODEC.optionalFieldOf("end").forGetter(CrossbowItem.ChargingSounds::end)
+                )
+                .apply(instance, CrossbowItem.ChargingSounds::new)
+        );
     }
 }
 

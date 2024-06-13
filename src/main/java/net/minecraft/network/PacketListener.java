@@ -16,13 +16,14 @@ public interface PacketListener {
 
     ConnectionProtocol protocol();
 
-    /**
-     * Invoked when disconnecting, the parameter is a Component describing the reason for termination
-     */
-    void onDisconnect(Component reason);
+    void onDisconnect(DisconnectionDetails details);
 
     default void onPacketError(Packet packet, Exception exception) throws ReportedException {
         throw PacketUtils.makeReportedException(exception, packet, this);
+    }
+
+    default DisconnectionDetails createDisconnectionInfo(Component reason, Throwable error) {
+        return new DisconnectionDetails(reason);
     }
 
     boolean isAcceptingMessages();
@@ -35,10 +36,10 @@ public interface PacketListener {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Connection");
         crashReportCategory.setDetail("Protocol", () -> this.protocol().id());
         crashReportCategory.setDetail("Flow", () -> this.flow().toString());
-        this.fillListenerSpecificCrashDetails(crashReportCategory);
+        this.fillListenerSpecificCrashDetails(crashReport, crashReportCategory);
     }
 
-    default void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
+    default void fillListenerSpecificCrashDetails(CrashReport crashReport, CrashReportCategory category) {
     }
 }
 

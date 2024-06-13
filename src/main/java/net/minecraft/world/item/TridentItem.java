@@ -3,6 +3,7 @@ package net.minecraft.world.item;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,14 +42,10 @@ public class TridentItem extends Item implements ProjectileItem {
     public static ItemAttributeModifiers createAttributes() {
         return ItemAttributeModifiers.builder()
             .add(
-                Attributes.ATTACK_DAMAGE,
-                new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", 8.0, AttributeModifier.Operation.ADD_VALUE),
-                EquipmentSlotGroup.MAINHAND
+                Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 8.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND
             )
             .add(
-                Attributes.ATTACK_SPEED,
-                new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", -2.9F, AttributeModifier.Operation.ADD_VALUE),
-                EquipmentSlotGroup.MAINHAND
+                Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.9F, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND
             )
             .build();
     }
@@ -69,11 +67,8 @@ public class TridentItem extends Item implements ProjectileItem {
         return UseAnim.SPEAR;
     }
 
-    /**
-     * How long it takes to use or consume an item
-     */
     @Override
-    public int getUseDuration(ItemStack stack) {
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 72000;
     }
 
@@ -83,56 +78,50 @@ public class TridentItem extends Item implements ProjectileItem {
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
         if (entityLiving instanceof Player player) {
-            int i = this.getUseDuration(stack) - timeLeft;
+            int i = this.getUseDuration(stack, entityLiving) - timeLeft;
             if (i >= 10) {
-                int j = EnchantmentHelper.getRiptide(stack);
-                if (j <= 0 || player.isInWaterOrRain()) {
-                    if (!level.isClientSide) {
-                        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(entityLiving.getUsedItemHand()));
-                        if (j == 0) {
-                            ThrownTrident thrownTrident = new ThrownTrident(level, player, stack);
-                            thrownTrident.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F + j * 0.5F, 1.0F);
-                            if (player.hasInfiniteMaterials()) {
-                                thrownTrident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                float f = EnchantmentHelper.getTridentSpinAttackStrength(stack, player);
+                if (!(f > 0.0F) || player.isInWaterOrRain()) {
+                    if (!isTooDamagedToUse(stack)) {
+                        Holder<SoundEvent> holder = EnchantmentHelper.pickHighestLevel(stack, EnchantmentEffectComponents.TRIDENT_SOUND)
+                            .orElse(SoundEvents.TRIDENT_THROW);
+                        if (!level.isClientSide) {
+                            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(entityLiving.getUsedItemHand()));
+                            if (f == 0.0F) {
+                                ThrownTrident thrownTrident = new ThrownTrident(level, player, stack);
+                                thrownTrident.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.5F, 1.0F);
+                                if (player.hasInfiniteMaterials()) {
+                                    thrownTrident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
+                                }
+
+                                level.addFreshEntity(thrownTrident);
+                                level.playSound(null, thrownTrident, holder.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                                if (!player.hasInfiniteMaterials()) {
+                                    player.getInventory().removeItem(stack);
+                                }
+                            }
+                        }
+
+                        player.awardStat(Stats.ITEM_USED.get(this));
+                        if (f > 0.0F) {
+                            float g = player.getYRot();
+                            float h = player.getXRot();
+                            float j = -Mth.sin(g * (float) (Math.PI / 180.0)) * Mth.cos(h * (float) (Math.PI / 180.0));
+                            float k = -Mth.sin(h * (float) (Math.PI / 180.0));
+                            float l = Mth.cos(g * (float) (Math.PI / 180.0)) * Mth.cos(h * (float) (Math.PI / 180.0));
+                            float m = Mth.sqrt(j * j + k * k + l * l);
+                            j *= f / m;
+                            k *= f / m;
+                            l *= f / m;
+                            player.push(j, k, l);
+                            player.startAutoSpinAttack(20, 8.0F, stack);
+                            if (player.onGround()) {
+                                float n = 1.1999999F;
+                                player.move(MoverType.SELF, new Vec3(0.0, 1.1999999F, 0.0));
                             }
 
-                            level.addFreshEntity(thrownTrident);
-                            level.playSound(null, thrownTrident, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.0F);
-                            if (!player.hasInfiniteMaterials()) {
-                                player.getInventory().removeItem(stack);
-                            }
+                            level.playSound(null, player, holder.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
                         }
-                    }
-
-                    player.awardStat(Stats.ITEM_USED.get(this));
-                    if (j > 0) {
-                        float f = player.getYRot();
-                        float g = player.getXRot();
-                        float h = -Mth.sin(f * (float) (Math.PI / 180.0)) * Mth.cos(g * (float) (Math.PI / 180.0));
-                        float k = -Mth.sin(g * (float) (Math.PI / 180.0));
-                        float l = Mth.cos(f * (float) (Math.PI / 180.0)) * Mth.cos(g * (float) (Math.PI / 180.0));
-                        float m = Mth.sqrt(h * h + k * k + l * l);
-                        float n = 3.0F * ((1.0F + j) / 4.0F);
-                        h *= n / m;
-                        k *= n / m;
-                        l *= n / m;
-                        player.push(h, k, l);
-                        player.startAutoSpinAttack(20);
-                        if (player.onGround()) {
-                            float o = 1.1999999F;
-                            player.move(MoverType.SELF, new Vec3(0.0, 1.1999999F, 0.0));
-                        }
-
-                        SoundEvent soundEvent;
-                        if (j >= 3) {
-                            soundEvent = SoundEvents.TRIDENT_RIPTIDE_3;
-                        } else if (j == 2) {
-                            soundEvent = SoundEvents.TRIDENT_RIPTIDE_2;
-                        } else {
-                            soundEvent = SoundEvents.TRIDENT_RIPTIDE_1;
-                        }
-
-                        level.playSound(null, player, soundEvent, SoundSource.PLAYERS, 1.0F, 1.0F);
                     }
                 }
             }
@@ -145,11 +134,11 @@ public class TridentItem extends Item implements ProjectileItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.getDamageValue() >= itemStack.getMaxDamage() - 1) {
+        if (isTooDamagedToUse(itemStack)) {
             return InteractionResultHolder.fail(itemStack);
         }
 
-        if (EnchantmentHelper.getRiptide(itemStack) > 0 && !player.isInWaterOrRain()) {
+        if (EnchantmentHelper.getTridentSpinAttackStrength(itemStack, player) > 0.0F && !player.isInWaterOrRain()) {
             return InteractionResultHolder.fail(itemStack);
         }
 
@@ -157,13 +146,21 @@ public class TridentItem extends Item implements ProjectileItem {
         return InteractionResultHolder.consume(itemStack);
     }
 
+    private static boolean isTooDamagedToUse(ItemStack stack) {
+        return stack.getDamageValue() >= stack.getMaxDamage() - 1;
+    }
+
     /**
      * Current implementations of this method in child classes do not use the entry argument beside ev. They just raise the damage on the stack.
      */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
         return true;
+    }
+
+    @Override
+    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
     }
 
     /**

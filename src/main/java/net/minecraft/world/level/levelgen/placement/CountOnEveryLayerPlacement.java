@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public class CountOnEveryLayerPlacement extends PlacementModifier {
     public static final MapCodec<CountOnEveryLayerPlacement> CODEC = IntProvider.codec(0, 256)
         .fieldOf("count")
-        .xmap(CountOnEveryLayerPlacement::new, countOnEveryLayerPlacement -> countOnEveryLayerPlacement.count);
+        .xmap(CountOnEveryLayerPlacement::new, placement -> placement.count);
     private final IntProvider count;
 
     private CountOnEveryLayerPlacement(IntProvider count) {

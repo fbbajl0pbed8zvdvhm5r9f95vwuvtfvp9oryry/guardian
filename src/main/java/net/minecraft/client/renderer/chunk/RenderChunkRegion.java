@@ -16,30 +16,28 @@ import net.minecraft.world.level.material.FluidState;
 
 @Environment(EnvType.CLIENT)
 public class RenderChunkRegion implements BlockAndTintGetter {
-    private final int centerX;
-    private final int centerZ;
-    protected final RenderChunk[][] chunks;
+    public static final int RADIUS = 1;
+    public static final int SIZE = 3;
+    private final int minChunkX;
+    private final int minChunkZ;
+    protected final RenderChunk[] chunks;
     protected final Level level;
 
-    RenderChunkRegion(Level level, int centerX, int centerZ, RenderChunk[][] chunks) {
+    RenderChunkRegion(Level level, int minChunkX, int minChunkZ, RenderChunk[] chunks) {
         this.level = level;
-        this.centerX = centerX;
-        this.centerZ = centerZ;
+        this.minChunkX = minChunkX;
+        this.minChunkZ = minChunkZ;
         this.chunks = chunks;
     }
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        int i = SectionPos.blockToSectionCoord(pos.getX()) - this.centerX;
-        int j = SectionPos.blockToSectionCoord(pos.getZ()) - this.centerZ;
-        return this.chunks[i][j].getBlockState(pos);
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())).getBlockState(pos);
     }
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        int i = SectionPos.blockToSectionCoord(pos.getX()) - this.centerX;
-        int j = SectionPos.blockToSectionCoord(pos.getZ()) - this.centerZ;
-        return this.chunks[i][j].getBlockState(pos).getFluidState();
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())).getBlockState(pos).getFluidState();
     }
 
     @Override
@@ -55,9 +53,11 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
-        int i = SectionPos.blockToSectionCoord(pos.getX()) - this.centerX;
-        int j = SectionPos.blockToSectionCoord(pos.getZ()) - this.centerZ;
-        return this.chunks[i][j].getBlockEntity(pos);
+        return this.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ())).getBlockEntity(pos);
+    }
+
+    private RenderChunk getChunk(int x, int z) {
+        return this.chunks[index(this.minChunkX, this.minChunkZ, x, z)];
     }
 
     @Override
@@ -73,6 +73,10 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     @Override
     public int getHeight() {
         return this.level.getHeight();
+    }
+
+    public static int index(int minX, int minZ, int x, int z) {
+        return x - minX + (z - minZ) * 3;
     }
 }
 

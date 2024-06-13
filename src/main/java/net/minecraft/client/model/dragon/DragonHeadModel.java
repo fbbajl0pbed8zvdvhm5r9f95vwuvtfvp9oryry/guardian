@@ -53,11 +53,11 @@ public class DragonHeadModel extends SkullModelBase {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         poseStack.pushPose();
         poseStack.translate(0.0F, -0.374375F, 0.0F);
         poseStack.scale(0.75F, 0.75F, 0.75F);
-        this.head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        this.head.render(poseStack, buffer, packedLight, packedOverlay, color);
         poseStack.popPose();
     }
 }

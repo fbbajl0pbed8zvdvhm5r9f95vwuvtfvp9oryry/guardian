@@ -10,29 +10,21 @@ public class ClientboundProjectilePowerPacket implements Packet<ClientGamePacket
         ClientboundProjectilePowerPacket::write, ClientboundProjectilePowerPacket::new
     );
     private final int id;
-    private final double xPower;
-    private final double yPower;
-    private final double zPower;
+    private final double accelerationPower;
 
-    public ClientboundProjectilePowerPacket(int id, double xPower, double yPower, double zPower) {
+    public ClientboundProjectilePowerPacket(int id, double accelerationPower) {
         this.id = id;
-        this.xPower = xPower;
-        this.yPower = yPower;
-        this.zPower = zPower;
+        this.accelerationPower = accelerationPower;
     }
 
     private ClientboundProjectilePowerPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readVarInt();
-        this.xPower = buffer.readDouble();
-        this.yPower = buffer.readDouble();
-        this.zPower = buffer.readDouble();
+        this.accelerationPower = buffer.readDouble();
     }
 
     private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
-        buffer.writeDouble(this.xPower);
-        buffer.writeDouble(this.yPower);
-        buffer.writeDouble(this.zPower);
+        buffer.writeDouble(this.accelerationPower);
     }
 
     @Override
@@ -51,16 +43,8 @@ public class ClientboundProjectilePowerPacket implements Packet<ClientGamePacket
         return this.id;
     }
 
-    public double getXPower() {
-        return this.xPower;
-    }
-
-    public double getYPower() {
-        return this.yPower;
-    }
-
-    public double getZPower() {
-        return this.zPower;
+    public double getAccelerationPower() {
+        return this.accelerationPower;
     }
 }
 

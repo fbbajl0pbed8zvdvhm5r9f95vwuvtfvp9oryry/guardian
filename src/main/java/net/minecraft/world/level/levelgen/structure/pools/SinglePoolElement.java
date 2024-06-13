@@ -30,6 +30,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
@@ -41,10 +42,12 @@ public class SinglePoolElement extends StructurePoolElement {
         SinglePoolElement::encodeTemplate, ResourceLocation.CODEC.map(Either::left)
     );
     public static final MapCodec<SinglePoolElement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(templateCodec(), processorsCodec(), projectionCodec()).apply(instance, SinglePoolElement::new)
+        instance -> instance.group(templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec())
+            .apply(instance, SinglePoolElement::new)
     );
     protected final Either<ResourceLocation, StructureTemplate> template;
     protected final Holder<StructureProcessorList> processors;
+    protected final Optional<LiquidSettings> overrideLiquidSettings;
 
     private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> template, DynamicOps<T> ops, T values) {
         Optional<ResourceLocation> optional = template.left();
@@ -57,16 +60,24 @@ public class SinglePoolElement extends StructurePoolElement {
         return StructureProcessorType.LIST_CODEC.fieldOf("processors").forGetter(singlePoolElement -> singlePoolElement.processors);
     }
 
+    protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Optional<LiquidSettings>> overrideLiquidSettingsCodec() {
+        return LiquidSettings.CODEC.optionalFieldOf("override_liquid_settings").forGetter(singlePoolElement -> singlePoolElement.overrideLiquidSettings);
+    }
+
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Either<ResourceLocation, StructureTemplate>> templateCodec() {
         return TEMPLATE_CODEC.fieldOf("location").forGetter(singlePoolElement -> singlePoolElement.template);
     }
 
     protected SinglePoolElement(
-        Either<ResourceLocation, StructureTemplate> template, Holder<StructureProcessorList> processors, StructureTemplatePool.Projection projection
+        Either<ResourceLocation, StructureTemplate> template,
+        Holder<StructureProcessorList> processors,
+        StructureTemplatePool.Projection projection,
+        Optional<LiquidSettings> overrideLiquidSettings
     ) {
         super(projection);
         this.template = template;
         this.processors = processors;
+        this.overrideLiquidSettings = overrideLiquidSettings;
     }
 
     @Override
@@ -141,10 +152,11 @@ public class SinglePoolElement extends StructurePoolElement {
         Rotation rotation,
         BoundingBox box,
         RandomSource random,
+        LiquidSettings liquidSettings,
         boolean keepJigsaws
     ) {
         StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
-        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, box, keepJigsaws);
+        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, box, liquidSettings, keepJigsaws);
         if (!structureTemplate.placeInWorld(level, offset, pos, structurePlaceSettings, random, 18)) {
             return false;
         }
@@ -158,7 +170,7 @@ public class SinglePoolElement extends StructurePoolElement {
         return true;
     }
 
-    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean offset) {
+    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, LiquidSettings liquidSettings, boolean offset) {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
         structurePlaceSettings.setBoundingBox(boundingBox);
         structurePlaceSettings.setRotation(rotation);
@@ -166,6 +178,7 @@ public class SinglePoolElement extends StructurePoolElement {
         structurePlaceSettings.setIgnoreEntities(false);
         structurePlaceSettings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
         structurePlaceSettings.setFinalizeEntities(true);
+        structurePlaceSettings.setLiquidSettings(this.overrideLiquidSettings.orElse(liquidSettings));
         if (!offset) {
             structurePlaceSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
         }

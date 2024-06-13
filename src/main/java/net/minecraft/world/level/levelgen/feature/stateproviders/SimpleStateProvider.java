@@ -6,9 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SimpleStateProvider extends BlockStateProvider {
-    public static final MapCodec<SimpleStateProvider> CODEC = BlockState.CODEC
-        .fieldOf("state")
-        .xmap(SimpleStateProvider::new, simpleStateProvider -> simpleStateProvider.state);
+    public static final MapCodec<SimpleStateProvider> CODEC = BlockState.CODEC.fieldOf("state").xmap(SimpleStateProvider::new, provider -> provider.state);
     private final BlockState state;
 
     protected SimpleStateProvider(BlockState state) {

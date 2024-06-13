@@ -10,7 +10,7 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 public class AlterGroundDecorator extends TreeDecorator {
     public static final MapCodec<AlterGroundDecorator> CODEC = BlockStateProvider.CODEC
         .fieldOf("provider")
-        .xmap(AlterGroundDecorator::new, alterGroundDecorator -> alterGroundDecorator.provider);
+        .xmap(AlterGroundDecorator::new, decorator -> decorator.provider);
     private final BlockStateProvider provider;
 
     public AlterGroundDecorator(BlockStateProvider provider) {

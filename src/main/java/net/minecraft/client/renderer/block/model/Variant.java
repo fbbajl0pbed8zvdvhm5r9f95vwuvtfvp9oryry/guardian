@@ -111,7 +111,7 @@ public class Variant implements ModelState {
         }
 
         protected ResourceLocation getModel(JsonObject json) {
-            return new ResourceLocation(GsonHelper.getAsString(json, "model"));
+            return ResourceLocation.parse(GsonHelper.getAsString(json, "model"));
         }
 
         protected int getWeight(JsonObject json) {

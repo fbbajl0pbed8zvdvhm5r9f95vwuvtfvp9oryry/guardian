@@ -22,8 +22,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class TagEntry extends LootPoolSingletonContainer {
     public static final MapCodec<TagEntry> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                TagKey.codec(Registries.ITEM).fieldOf("name").forGetter(tagEntry -> tagEntry.tag),
-                Codec.BOOL.fieldOf("expand").forGetter(tagEntry -> tagEntry.expand)
+                TagKey.codec(Registries.ITEM).fieldOf("name").forGetter(entry -> entry.tag), Codec.BOOL.fieldOf("expand").forGetter(entry -> entry.expand)
             )
             .and(singletonFields(instance))
             .apply(instance, TagEntry::new)
@@ -79,11 +78,11 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     public static LootPoolSingletonContainer.Builder<?> tagContents(TagKey<Item> tag) {
-        return simpleBuilder((i, j, list, list2) -> new TagEntry(tag, false, i, j, list, list2));
+        return simpleBuilder((weight, quality, conditions, functions) -> new TagEntry(tag, false, weight, quality, conditions, functions));
     }
 
     public static LootPoolSingletonContainer.Builder<?> expandTag(TagKey<Item> tag) {
-        return simpleBuilder((i, j, list, list2) -> new TagEntry(tag, true, i, j, list, list2));
+        return simpleBuilder((weight, quality, conditions, functions) -> new TagEntry(tag, true, weight, quality, conditions, functions));
     }
 }
 

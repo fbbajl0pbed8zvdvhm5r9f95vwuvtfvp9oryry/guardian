@@ -22,6 +22,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -264,17 +265,14 @@ public class VaultBlockEntity extends BlockEntity {
             VaultState vaultState = state.getValue(VaultBlock.STATE);
             if (canEjectReward(config, vaultState)) {
                 if (!isValidToInsert(config, stack)) {
-                    playInsertFailSound(level, serverData, pos);
+                    playInsertFailSound(level, serverData, pos, SoundEvents.VAULT_INSERT_ITEM_FAIL);
                 } else if (serverData.hasRewardedPlayer(player)) {
-                    playInsertFailSound(level, serverData, pos);
+                    playInsertFailSound(level, serverData, pos, SoundEvents.VAULT_REJECT_REWARDED_PLAYER);
                 } else {
                     List<ItemStack> list = resolveItemsToEject(level, config, pos, player);
                     if (!list.isEmpty()) {
                         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-                        if (!player.isCreative()) {
-                            stack.shrink(config.keyItem().getCount());
-                        }
-
+                        stack.consume(config.keyItem().getCount(), player);
                         unlock(level, state, pos, config, serverData, sharedData, list);
                         serverData.addToRewardedPlayers(player);
                         sharedData.updateConnectedPlayersWithinRange(level, pos, serverData, config, config.deactivationRange());
@@ -304,7 +302,7 @@ public class VaultBlockEntity extends BlockEntity {
             LootParams lootParams = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                 .create(LootContextParamSets.VAULT);
-            List<ItemStack> list = lootTable2.getRandomItems(lootParams);
+            List<ItemStack> list = lootTable2.getRandomItems(lootParams, level.getRandom());
             return list.isEmpty() ? ItemStack.EMPTY : Util.getRandom(list, level.getRandom());
         }
 
@@ -345,9 +343,9 @@ public class VaultBlockEntity extends BlockEntity {
             return gameTime % 20L == 0L && state == VaultState.ACTIVE;
         }
 
-        private static void playInsertFailSound(ServerLevel level, VaultServerData serverData, BlockPos pos) {
+        private static void playInsertFailSound(ServerLevel level, VaultServerData serverData, BlockPos pos, SoundEvent sound) {
             if (level.getGameTime() >= serverData.getLastInsertFailTimestamp() + 15L) {
-                level.playSound(null, pos, SoundEvents.VAULT_INSERT_ITEM_FAIL, SoundSource.BLOCKS);
+                level.playSound(null, pos, sound, SoundSource.BLOCKS);
                 serverData.setLastInsertFailTimestamp(level.getGameTime());
             }
         }

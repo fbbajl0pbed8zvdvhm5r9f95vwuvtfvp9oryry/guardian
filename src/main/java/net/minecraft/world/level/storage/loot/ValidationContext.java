@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.ImmutableSet;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
@@ -13,14 +14,20 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 public class ValidationContext {
     private final ProblemReporter reporter;
     private final LootContextParamSet params;
-    private final HolderGetter.Provider resolver;
+    private final Optional<HolderGetter.Provider> resolver;
     private final Set<ResourceKey<?>> visitedElements;
 
     public ValidationContext(ProblemReporter reporter, LootContextParamSet params, HolderGetter.Provider resolver) {
-        this(reporter, params, resolver, Set.of());
+        this(reporter, params, Optional.of(resolver), Set.of());
     }
 
-    private ValidationContext(ProblemReporter reporter, LootContextParamSet params, HolderGetter.Provider resolver, Set<ResourceKey<?>> visitedElements) {
+    public ValidationContext(ProblemReporter reporter, LootContextParamSet params) {
+        this(reporter, params, Optional.empty(), Set.of());
+    }
+
+    private ValidationContext(
+        ProblemReporter reporter, LootContextParamSet params, Optional<HolderGetter.Provider> resolver, Set<ResourceKey<?>> visitedElements
+    ) {
         this.reporter = reporter;
         this.params = params;
         this.resolver = resolver;
@@ -58,7 +65,11 @@ public class ValidationContext {
     }
 
     public HolderGetter.Provider resolver() {
-        return this.resolver;
+        return this.resolver.orElseThrow(() -> new UnsupportedOperationException("References not allowed"));
+    }
+
+    public boolean allowsReferences() {
+        return this.resolver.isPresent();
     }
 
     /**
@@ -66,6 +77,10 @@ public class ValidationContext {
      */
     public ValidationContext setParams(LootContextParamSet params) {
         return new ValidationContext(this.reporter, params, this.resolver, this.visitedElements);
+    }
+
+    public ProblemReporter reporter() {
+        return this.reporter;
     }
 }
 

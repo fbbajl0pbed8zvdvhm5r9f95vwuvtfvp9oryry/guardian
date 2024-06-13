@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.CocoaBlock;
 public class CocoaDecorator extends TreeDecorator {
     public static final MapCodec<CocoaDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
         .fieldOf("probability")
-        .xmap(CocoaDecorator::new, cocoaDecorator -> cocoaDecorator.probability);
+        .xmap(CocoaDecorator::new, decorator -> decorator.probability);
     private final float probability;
 
     public CocoaDecorator(float probability) {

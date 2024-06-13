@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -15,15 +14,12 @@ public class ArmorDyeRecipe extends CustomRecipe {
         super(category);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
+    public boolean matches(CraftingInput input, Level level) {
         ItemStack itemStack = ItemStack.EMPTY;
         List<ItemStack> list = Lists.newArrayList();
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack2 = inv.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack2 = input.getItem(i);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(ItemTags.DYEABLE)) {
                     if (!itemStack.isEmpty()) {
@@ -44,12 +40,12 @@ public class ArmorDyeRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && !list.isEmpty();
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         List<DyeItem> list = Lists.newArrayList();
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
-            ItemStack itemStack2 = craftingContainer.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack2 = input.getItem(i);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(ItemTags.DYEABLE)) {
                     if (!itemStack.isEmpty()) {

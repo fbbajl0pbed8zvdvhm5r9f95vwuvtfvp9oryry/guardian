@@ -5,6 +5,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -28,20 +29,16 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
         ItemStack itemStack = player.getItemInHand(hand);
         if (level.isClientSide) {
             return InteractionResultHolder.pass(itemStack);
-        }
-
-        Entity entity = player.getControlledVehicle();
-        if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.canInteractWith && itemSteerable.boost()) {
-            itemStack.hurtAndBreak(this.consumeItemDamage, player, LivingEntity.getSlotForHand(hand));
-            if (itemStack.isEmpty()) {
-                ItemStack itemStack2 = itemStack.transmuteCopyIgnoreEmpty(Items.FISHING_ROD, 1);
+        } else {
+            Entity entity = player.getControlledVehicle();
+            if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.canInteractWith && itemSteerable.boost()) {
+                EquipmentSlot equipmentSlot = LivingEntity.getSlotForHand(hand);
+                ItemStack itemStack2 = itemStack.hurtAndConvertOnBreak(this.consumeItemDamage, Items.FISHING_ROD, player, equipmentSlot);
                 return InteractionResultHolder.success(itemStack2);
             } else {
-                return InteractionResultHolder.success(itemStack);
+                player.awardStat(Stats.ITEM_USED.get(this));
+                return InteractionResultHolder.pass(itemStack);
             }
-        } else {
-            player.awardStat(Stats.ITEM_USED.get(this));
-            return InteractionResultHolder.pass(itemStack);
         }
     }
 }

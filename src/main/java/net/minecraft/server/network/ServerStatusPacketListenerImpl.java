@@ -1,6 +1,7 @@
 package net.minecraft.server.network;
 
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
@@ -20,11 +21,8 @@ public class ServerStatusPacketListenerImpl implements ServerStatusPacketListene
         this.connection = connection;
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a ChatComponent describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
+    public void onDisconnect(DisconnectionDetails details) {
     }
 
     @Override

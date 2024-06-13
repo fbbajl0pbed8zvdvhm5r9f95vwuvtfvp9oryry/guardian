@@ -84,7 +84,7 @@ public record VillagerProfession(
     ) {
         return Registry.register(
             BuiltInRegistries.VILLAGER_PROFESSION,
-            new ResourceLocation(name),
+            ResourceLocation.withDefaultNamespace(name),
             new VillagerProfession(name, heldJobSite, acquirableJobSites, requestedItems, secondaryPoi, workSound)
         );
     }

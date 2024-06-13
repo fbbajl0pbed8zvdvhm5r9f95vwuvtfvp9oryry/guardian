@@ -15,13 +15,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommonButtons;
 import net.minecraft.client.gui.components.LogoRenderer;
-import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.components.SpriteIconButton;
@@ -30,6 +28,9 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
+import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
+import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -61,8 +62,6 @@ public class TitleScreen extends Screen {
     private float panoramaFade = 1.0F;
     private boolean fading;
     private long fadeInStart;
-    @Nullable
-    private TitleScreen.WarningLabel warningLabel;
     private final LogoRenderer logoRenderer;
 
     public TitleScreen() {
@@ -301,10 +300,6 @@ public class TitleScreen extends Screen {
         if ((i & -67108864) != 0) {
             super.render(guiGraphics, mouseX, mouseY, partialTick);
             this.logoRenderer.renderLogo(guiGraphics, this.width, f);
-            if (this.warningLabel != null) {
-                this.warningLabel.render(guiGraphics, i);
-            }
-
             if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
                 this.splash.render(guiGraphics, this.width, this.font, i);
             }
@@ -342,7 +337,7 @@ public class TitleScreen extends Screen {
 
     @Override
     protected void renderPanorama(GuiGraphics guiGraphics, float partialTick) {
-        PANORAMA.render(guiGraphics, this.width, this.height, this.panoramaFade, this.advancePanoramaTime());
+        PANORAMA.render(guiGraphics, this.width, this.height, this.panoramaFade, partialTick);
     }
 
     /**
@@ -387,14 +382,6 @@ public class TitleScreen extends Screen {
         }
 
         this.minecraft.setScreen(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    record WarningLabel(Font font, MultiLineLabel label, int x, int y) {
-        public void render(GuiGraphics guiGraphics, int color) {
-            this.label.renderBackgroundCentered(guiGraphics, this.x, this.y, 9, 2, 2097152 | Math.min(color, 1426063360));
-            this.label.renderCentered(guiGraphics, this.x, this.y, 9, 16777215 | color);
-        }
     }
 }
 

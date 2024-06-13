@@ -114,7 +114,7 @@ public class RealmsNotification {
         public static RealmsNotification.InfoPopup parse(RealmsNotification notification, JsonObject json) {
             RealmsText realmsText = JsonUtils.getRequired("title", json, RealmsText::parse);
             RealmsText realmsText2 = JsonUtils.getRequired("message", json, RealmsText::parse);
-            ResourceLocation resourceLocation = new ResourceLocation(JsonUtils.getRequiredString("image", json));
+            ResourceLocation resourceLocation = ResourceLocation.parse(JsonUtils.getRequiredString("image", json));
             RealmsNotification.UrlButton urlButton = JsonUtils.getOptional("urlButton", json, RealmsNotification.UrlButton::parse);
             return new RealmsNotification.InfoPopup(notification, realmsText, realmsText2, resourceLocation, urlButton);
         }

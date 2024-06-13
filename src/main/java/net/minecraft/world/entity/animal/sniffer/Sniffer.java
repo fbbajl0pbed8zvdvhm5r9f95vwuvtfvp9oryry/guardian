@@ -327,7 +327,7 @@ public class Sniffer extends Animal {
      * Causes this entity to do an upwards motion (jumping).
      */
     @Override
-    protected void jumpFromGround() {
+    public void jumpFromGround() {
         super.jumpFromGround();
         double d = this.moveControl.getSpeedModifier();
         if (d > 0.0) {

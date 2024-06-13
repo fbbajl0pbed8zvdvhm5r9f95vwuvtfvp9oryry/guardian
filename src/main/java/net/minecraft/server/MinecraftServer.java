@@ -16,13 +16,13 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.net.Proxy;
+import java.nio.file.FileStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyPair;
@@ -49,6 +49,9 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.FileUtil;
+import net.minecraft.ReportType;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
@@ -142,6 +145,8 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter;
+import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.PatrolSpawner;
@@ -161,7 +166,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements ServerInfo, CommandSource, AutoCloseable {
+public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements ServerInfo, ChunkIOErrorReporter, CommandSource, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String VANILLA_BRAND = "vanilla";
     private static final float AVERAGE_TICK_TIME_SMOOTHING = 0.8F;
@@ -253,6 +258,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     protected final WorldData worldData;
     private final PotionBrewing potionBrewing;
     private volatile boolean isSaving;
+    private static final AtomicReference<RuntimeException> fatalException = new AtomicReference<>();
 
     public static <S extends MinecraftServer> S spin(Function<Thread, S> threadFunction) {
         AtomicReference<S> atomicReference = new AtomicReference<>();
@@ -725,9 +731,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             LOGGER.error("Encountered an unexpected exception", throwable2);
             CrashReport crashReport = constructOrExtractCrashReport(throwable2);
             this.fillSystemReport(crashReport.getSystemReport());
-            File file = new File(new File(this.getServerDirectory(), "crash-reports"), "crash-" + Util.getFilenameFormattedDateTime() + "-server.txt");
-            if (crashReport.saveToFile(file)) {
-                LOGGER.error("This crash report has been saved to: {}", file.getAbsolutePath());
+            Path path = this.getServerDirectory().resolve("crash-reports").resolve("crash-" + Util.getFilenameFormattedDateTime() + "-server.txt");
+            if (crashReport.saveToFile(path, ReportType.CRASH)) {
+                LOGGER.error("This crash report has been saved to: {}", path.toAbsolutePath());
             } else {
                 LOGGER.error("We were unable to save this crash report to disk.");
             }
@@ -799,6 +805,27 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.runningTask() || Util.getNanos() < (this.mayHaveDelayedTasks ? this.delayedTasksMaxNextTickTimeNanos : this.nextTickTimeNanos);
     }
 
+    public static boolean throwIfFatalException() {
+        RuntimeException runtimeException = fatalException.get();
+        if (runtimeException != null) {
+            throw runtimeException;
+        } else {
+            return true;
+        }
+    }
+
+    public static void setFatalException(RuntimeException fatalException) {
+        MinecraftServer.fatalException.compareAndSet(null, fatalException);
+    }
+
+    /**
+     * Drive the executor until the given BooleanSupplier returns true
+     */
+    @Override
+    public void managedBlock(BooleanSupplier isDone) {
+        super.managedBlock(() -> throwIfFatalException() && isDone.getAsBoolean());
+    }
+
     /**
      * Runs all pending tasks and waits for more tasks until serverTime is reached.
      */
@@ -854,7 +881,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private Optional<ServerStatus.Favicon> loadStatusIcon() {
-        Optional<Path> optional = Optional.of(this.getFile("server-icon.png").toPath())
+        Optional<Path> optional = Optional.of(this.getFile("server-icon.png"))
             .filter(path -> Files.isRegularFile(path))
             .or(() -> this.storageSource.getIconFile().filter(path -> Files.isRegularFile(path)));
         return optional.flatMap(path -> {
@@ -876,8 +903,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.storageSource.getIconFile();
     }
 
-    public File getServerDirectory() {
-        return new File(".");
+    public Path getServerDirectory() {
+        return Path.of("");
     }
 
     /**
@@ -992,7 +1019,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public void tickChildren(BooleanSupplier hasTimeLeft) {
-        this.getPlayerList().getPlayers().forEach(player -> player.connection.suspendFlushing());
+        this.getPlayerList().getPlayers().forEach(serverPlayerx -> serverPlayerx.connection.suspendFlushing());
         this.profiler.push("commandFunctions");
         this.getFunctions().tick();
         this.profiler.popPush("levels");
@@ -1061,7 +1088,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.profiler.pop();
     }
 
-    public boolean isNetherEnabled() {
+    public boolean isLevelEnabled(Level level) {
         return true;
     }
 
@@ -1077,11 +1104,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return !this.serverThread.isAlive();
     }
 
-    /**
-     * Returns a File object from the specified string.
-     */
-    public File getFile(String fileName) {
-        return new File(this.getServerDirectory(), fileName);
+    public Path getFile(String path) {
+        return this.getServerDirectory().resolve(path);
     }
 
     public final ServerLevel overworld() {
@@ -1640,7 +1664,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private static DataPackConfig getSelectedPacks(PackRepository packRepository, boolean safeMode) {
         Collection<String> collection = packRepository.getSelectedIds();
         List<String> list = ImmutableList.copyOf(collection);
-        List<String> list2 = safeMode ? packRepository.getAvailableIds().stream().filter(string -> !collection.contains(string)).toList() : List.of();
+        List<String> list2 = safeMode ? packRepository.getAvailableIds().stream().filter(packId -> !collection.contains(packId)).toList() : List.of();
         return new DataPackConfig(list, list2);
     }
 
@@ -2006,14 +2030,51 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return false;
     }
 
-    public void reportChunkLoadFailure(ChunkPos chunkPos) {
+    private void storeChunkIoError(CrashReport crashReport, ChunkPos chunkPos, RegionStorageInfo regionStorageInfo) {
+        Util.ioPool().execute(() -> {
+            try {
+                Path path = this.getFile("debug");
+                FileUtil.createDirectoriesSafe(path);
+                String string = FileUtil.sanitizeName(regionStorageInfo.level());
+                Path path2 = path.resolve("chunk-" + string + "-" + Util.getFilenameFormattedDateTime() + "-server.txt");
+                FileStore fileStore = Files.getFileStore(path);
+                long l = fileStore.getUsableSpace();
+                if (l < 8192L) {
+                    LOGGER.warn("Not storing chunk IO report due to low space on drive {}", fileStore.name());
+                    return;
+                }
+
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk Info");
+                crashReportCategory.setDetail("Level", regionStorageInfo::level);
+                crashReportCategory.setDetail("Dimension", () -> regionStorageInfo.dimension().location().toString());
+                crashReportCategory.setDetail("Storage", regionStorageInfo::type);
+                crashReportCategory.setDetail("Position", chunkPos::toString);
+                crashReport.saveToFile(path2, ReportType.CHUNK_IO_ERROR);
+                LOGGER.info("Saved details to {}", crashReport.getSaveFile());
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to store chunk IO exception", exception);
+            }
+        });
     }
 
-    public void reportChunkSaveFailure(ChunkPos chunkPos) {
+    @Override
+    public void reportChunkLoadFailure(Throwable throwable, RegionStorageInfo regionStorageInfo, ChunkPos chunkPos) {
+        LOGGER.error("Failed to load chunk {},{}", chunkPos.x, chunkPos.z, throwable);
+        this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk load failure"), chunkPos, regionStorageInfo);
+    }
+
+    @Override
+    public void reportChunkSaveFailure(Throwable throwable, RegionStorageInfo regionStorageInfo, ChunkPos chunkPos) {
+        LOGGER.error("Failed to save chunk {},{}", chunkPos.x, chunkPos.z, throwable);
+        this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk save failure"), chunkPos, regionStorageInfo);
     }
 
     public PotionBrewing potionBrewing() {
         return this.potionBrewing;
+    }
+
+    public ServerLinks serverLinks() {
+        return ServerLinks.EMPTY;
     }
 
     record ReloadableResources(CloseableResourceManager resourceManager, ReloadableServerResources managers) implements AutoCloseable {

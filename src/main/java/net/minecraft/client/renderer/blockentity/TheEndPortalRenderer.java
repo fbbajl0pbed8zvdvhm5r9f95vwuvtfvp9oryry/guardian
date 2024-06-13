@@ -13,15 +13,15 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class TheEndPortalRenderer<T extends TheEndPortalBlockEntity> implements BlockEntityRenderer<T> {
-    public static final ResourceLocation END_SKY_LOCATION = new ResourceLocation("textures/environment/end_sky.png");
-    public static final ResourceLocation END_PORTAL_LOCATION = new ResourceLocation("textures/entity/end_portal.png");
+    public static final ResourceLocation END_SKY_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/end_sky.png");
+    public static final ResourceLocation END_PORTAL_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/end_portal.png");
 
     public TheEndPortalRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Matrix4f matrix4f = poseStack.last().pose();
-        this.renderCube(blockEntity, matrix4f, buffer.getBuffer(this.renderType()));
+        this.renderCube(blockEntity, matrix4f, bufferSource.getBuffer(this.renderType()));
     }
 
     private void renderCube(T blockEntity, Matrix4f pose, VertexConsumer consumer) {
@@ -50,10 +50,10 @@ public class TheEndPortalRenderer<T extends TheEndPortalBlockEntity> implements 
         Direction direction
     ) {
         if (blockEntity.shouldRenderFace(direction)) {
-            consumer.vertex(pose, x0, y0, z0).endVertex();
-            consumer.vertex(pose, x1, y0, z1).endVertex();
-            consumer.vertex(pose, x1, y1, z2).endVertex();
-            consumer.vertex(pose, x0, y1, z3).endVertex();
+            consumer.addVertex(pose, x0, y0, z0);
+            consumer.addVertex(pose, x1, y0, z1);
+            consumer.addVertex(pose, x1, y1, z2);
+            consumer.addVertex(pose, x0, y1, z3);
         }
     }
 

@@ -43,7 +43,7 @@ public interface PlaceRecipe<T> {
                 }
 
                 if (bl2) {
-                    this.addItemToSlot(ingredients, k, maxAmount, l, n);
+                    this.addItemToSlot(ingredients.next(), k, maxAmount, n, l);
                 } else if (o == n) {
                     k += width - n;
                     break;
@@ -54,6 +54,6 @@ public interface PlaceRecipe<T> {
         }
     }
 
-    void addItemToSlot(Iterator<T> ingredients, int slot, int maxAmount, int y, int x);
+    void addItemToSlot(T item, int slot, int maxAmount, int x, int y);
 }
 

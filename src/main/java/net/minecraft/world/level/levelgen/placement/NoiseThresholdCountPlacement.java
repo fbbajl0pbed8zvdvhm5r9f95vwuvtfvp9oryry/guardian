@@ -10,9 +10,9 @@ import net.minecraft.world.level.biome.Biome;
 public class NoiseThresholdCountPlacement extends RepeatingPlacement {
     public static final MapCodec<NoiseThresholdCountPlacement> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.DOUBLE.fieldOf("noise_level").forGetter(noiseThresholdCountPlacement -> noiseThresholdCountPlacement.noiseLevel),
-                Codec.INT.fieldOf("below_noise").forGetter(noiseThresholdCountPlacement -> noiseThresholdCountPlacement.belowNoise),
-                Codec.INT.fieldOf("above_noise").forGetter(noiseThresholdCountPlacement -> noiseThresholdCountPlacement.aboveNoise)
+                Codec.DOUBLE.fieldOf("noise_level").forGetter(placement -> placement.noiseLevel),
+                Codec.INT.fieldOf("below_noise").forGetter(placement -> placement.belowNoise),
+                Codec.INT.fieldOf("above_noise").forGetter(placement -> placement.aboveNoise)
             )
             .apply(instance, NoiseThresholdCountPlacement::new)
     );

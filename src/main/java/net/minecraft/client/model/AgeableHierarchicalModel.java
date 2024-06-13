@@ -25,15 +25,15 @@ public abstract class AgeableHierarchicalModel<E extends Entity> extends Hierarc
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         if (this.young) {
             poseStack.pushPose();
             poseStack.scale(this.youngScaleFactor, this.youngScaleFactor, this.youngScaleFactor);
             poseStack.translate(0.0F, this.bodyYOffset / 16.0F, 0.0F);
-            this.root().render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            this.root().render(poseStack, buffer, packedLight, packedOverlay, color);
             poseStack.popPose();
         } else {
-            this.root().render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            this.root().render(poseStack, buffer, packedLight, packedOverlay, color);
         }
     }
 }

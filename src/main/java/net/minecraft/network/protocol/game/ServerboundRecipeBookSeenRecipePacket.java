@@ -13,8 +13,8 @@ public class ServerboundRecipeBookSeenRecipePacket implements Packet<ServerGameP
     );
     private final ResourceLocation recipe;
 
-    public ServerboundRecipeBookSeenRecipePacket(RecipeHolder<?> recipeHolder) {
-        this.recipe = recipeHolder.id();
+    public ServerboundRecipeBookSeenRecipePacket(RecipeHolder<?> recipe) {
+        this.recipe = recipe.id();
     }
 
     private ServerboundRecipeBookSeenRecipePacket(FriendlyByteBuf buffer) {

@@ -12,7 +12,7 @@ public class CatVariantTags {
     }
 
     private static TagKey<CatVariant> create(String name) {
-        return TagKey.create(Registries.CAT_VARIANT, new ResourceLocation(name));
+        return TagKey.create(Registries.CAT_VARIANT, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

@@ -1,7 +1,6 @@
 package net.minecraft.data.registries;
 
 import com.google.gson.JsonElement;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.JsonOps;
@@ -15,10 +14,8 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import org.slf4j.Logger;
 
 public class RegistriesDatapackGenerator implements DataProvider {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private final PackOutput output;
     private final CompletableFuture<HolderLookup.Provider> registries;
 
@@ -52,7 +49,7 @@ public class RegistriesDatapackGenerator implements DataProvider {
         return registries.lookup(resourceKey)
             .map(
                 registryLookup -> {
-                    PackOutput.PathProvider pathProvider = this.output.createPathProvider(PackOutput.Target.DATA_PACK, resourceKey.location().getPath());
+                    PackOutput.PathProvider pathProvider = this.output.createRegistryElementsPathProvider(resourceKey);
                     return CompletableFuture.allOf(
                         registryLookup.listElements()
                             .map(
@@ -67,9 +64,11 @@ public class RegistriesDatapackGenerator implements DataProvider {
     }
 
     private static <E> CompletableFuture<?> dumpValue(Path valuePath, CachedOutput output, DynamicOps<JsonElement> ops, Encoder<E> encoder, E value) {
-        Optional<JsonElement> optional = encoder.encodeStart(ops, value)
-            .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", valuePath, string));
-        return optional.isPresent() ? DataProvider.saveStable(output, optional.get(), valuePath) : CompletableFuture.completedFuture(null);
+        return encoder.encodeStart(ops, value)
+            .mapOrElse(
+                jsonElement -> DataProvider.saveStable(output, jsonElement, valuePath),
+                error -> CompletableFuture.failedFuture(new IllegalStateException("Couldn't generate file '" + valuePath + "': " + error.message()))
+            );
     }
 
     /**

@@ -14,6 +14,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -414,17 +415,17 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         return this.getZ() + g * 1.3 * this.getScale();
     }
 
-    private float rotlerp(float angle, float f, float g) {
-        float h = Mth.wrapDegrees(f - angle);
-        if (h > g) {
-            h = g;
+    private float rotlerp(float angle, float targetAngle, float max) {
+        float f = Mth.wrapDegrees(targetAngle - angle);
+        if (f > max) {
+            f = max;
         }
 
-        if (h < -g) {
-            h = -g;
+        if (f < -max) {
+            f = -max;
         }
 
-        return angle + h;
+        return angle + f;
     }
 
     private void performRangedAttack(int head, LivingEntity target) {
@@ -445,7 +446,8 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         double g = x - d;
         double h = y - e;
         double i = z - f;
-        WitherSkull witherSkull = new WitherSkull(this.level(), this, g, h, i);
+        Vec3 vec3 = new Vec3(g, h, i);
+        WitherSkull witherSkull = new WitherSkull(this.level(), this, vec3.normalize());
         witherSkull.setOwner(this);
         if (isDangerous) {
             witherSkull.setDangerous(true);
@@ -504,8 +506,8 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     }
 
     @Override
-    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
-        super.dropCustomDeathLoot(source, looting, recentlyHit);
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
         ItemEntity itemEntity = this.spawnAtLocation(Items.NETHER_STAR);
         if (itemEntity != null) {
             itemEntity.setExtendedLifetime();
@@ -580,11 +582,8 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         return false;
     }
 
-    /**
-     * Returns false if this Entity can't move between dimensions. True if it can.
-     */
     @Override
-    public boolean canChangeDimensions() {
+    public boolean canUsePortal(boolean allowPassengers) {
         return false;
     }
 

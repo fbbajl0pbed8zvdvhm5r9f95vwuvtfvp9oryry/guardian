@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class FishingHookRenderer extends EntityRenderer<FishingHook> {
-    private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("textures/entity/fishing_hook.png");
+    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/fishing_hook.png");
     private static final RenderType RENDER_TYPE = RenderType.entityCutout(TEXTURE_LOCATION);
     private static final double VIEW_BOBBING_SCALE = 960.0;
 
@@ -35,7 +34,6 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             poseStack.pushPose();
             poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             PoseStack.Pose pose = poseStack.last();
             VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
             vertex(vertexConsumer, pose, packedLight, 0.0F, 0, 0, 1);
@@ -91,13 +89,12 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, int packedLight, float x, int y, int u, int v) {
-        consumer.vertex(pose, x - 0.5F, y - 0.5F, 0.0F)
-            .color(255, 255, 255, 255)
-            .uv(u, v)
-            .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(packedLight)
-            .normal(pose, 0.0F, 1.0F, 0.0F)
-            .endVertex();
+        consumer.addVertex(pose, x - 0.5F, y - 0.5F, 0.0F)
+            .setColor(-1)
+            .setUv(u, v)
+            .setOverlay(OverlayTexture.NO_OVERLAY)
+            .setLight(packedLight)
+            .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
     private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction) {
@@ -111,7 +108,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         i /= l;
         j /= l;
         k /= l;
-        consumer.vertex(pose, f, g, h).color(0, 0, 0, 255).normal(pose, i, j, k).endVertex();
+        consumer.addVertex(pose, f, g, h).setColor(-16777216).setNormal(pose, i, j, k);
     }
 
     /**

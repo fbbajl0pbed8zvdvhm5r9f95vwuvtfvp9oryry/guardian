@@ -17,16 +17,10 @@ public class MainTarget extends RenderTarget {
 
     public MainTarget(int width, int height) {
         super(true);
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this.createFrameBuffer(width, height));
-        } else {
-            this.createFrameBuffer(width, height);
-        }
+        this.createFrameBuffer(width, height);
     }
 
     private void createFrameBuffer(int width, int height) {
-        RenderSystem.assertOnRenderThreadOrInit();
         MainTarget.Dimension dimension = this.allocateAttachments(width, height);
         this.frameBufferId = GlStateManager.glGenFramebuffers();
         GlStateManager._glBindFramebuffer(36160, this.frameBufferId);

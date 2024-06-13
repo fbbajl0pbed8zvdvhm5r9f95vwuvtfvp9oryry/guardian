@@ -375,7 +375,7 @@ public class EndCityPieces {
         }
 
         private static ResourceLocation makeResourceLocation(String name) {
-            return new ResourceLocation("end_city/" + name);
+            return ResourceLocation.withDefaultNamespace("end_city/" + name);
         }
 
         @Override

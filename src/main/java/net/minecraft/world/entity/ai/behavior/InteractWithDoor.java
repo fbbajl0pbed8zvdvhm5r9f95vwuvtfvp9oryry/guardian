@@ -55,7 +55,7 @@ public class InteractWithDoor {
                             Node node2 = path.getNextNode();
                             BlockPos blockPos = node.asBlockPos();
                             BlockState blockState = level.getBlockState(blockPos);
-                            if (blockState.is(BlockTags.WOODEN_DOORS, state -> state.getBlock() instanceof DoorBlock)) {
+                            if (blockState.is(BlockTags.MOB_INTERACTABLE_DOORS, state -> state.getBlock() instanceof DoorBlock)) {
                                 DoorBlock doorBlock = (DoorBlock)blockState.getBlock();
                                 if (!doorBlock.isOpen(blockState)) {
                                     doorBlock.setOpen(entity, level, blockState, blockPos, true);
@@ -66,7 +66,7 @@ public class InteractWithDoor {
 
                             BlockPos blockPos2 = node2.asBlockPos();
                             BlockState blockState2 = level.getBlockState(blockPos2);
-                            if (blockState2.is(BlockTags.WOODEN_DOORS, state -> state.getBlock() instanceof DoorBlock)) {
+                            if (blockState2.is(BlockTags.MOB_INTERACTABLE_DOORS, state -> state.getBlock() instanceof DoorBlock)) {
                                 DoorBlock doorBlock2 = (DoorBlock)blockState2.getBlock();
                                 if (!doorBlock2.isOpen(blockState2)) {
                                     doorBlock2.setOpen(entity, level, blockState2, blockPos2, true);
@@ -106,7 +106,7 @@ public class InteractWithDoor {
                     iterator.remove();
                 } else {
                     BlockState blockState = level.getBlockState(blockPos);
-                    if (!blockState.is(BlockTags.WOODEN_DOORS, state -> state.getBlock() instanceof DoorBlock)) {
+                    if (!blockState.is(BlockTags.MOB_INTERACTABLE_DOORS, state -> state.getBlock() instanceof DoorBlock)) {
                         iterator.remove();
                     } else {
                         DoorBlock doorBlock = (DoorBlock)blockState.getBlock();

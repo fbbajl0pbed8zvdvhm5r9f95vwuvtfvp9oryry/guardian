@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.handshake.ServerHandshakePacketListener;
@@ -71,11 +72,8 @@ public class ServerHandshakePacketListenerImpl implements ServerHandshakePacketL
         }
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a ChatComponent describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
+    public void onDisconnect(DisconnectionDetails details) {
     }
 
     @Override

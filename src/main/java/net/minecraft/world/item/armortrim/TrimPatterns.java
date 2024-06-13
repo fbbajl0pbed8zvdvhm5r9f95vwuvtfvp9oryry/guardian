@@ -51,6 +51,8 @@ public class TrimPatterns {
         register(context, Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, SILENCE);
         register(context, Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, RAISER);
         register(context, Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, HOST);
+        register(context, Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, FLOW);
+        register(context, Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, BOLT);
     }
 
     public static Optional<Holder.Reference<TrimPattern>> getFromTemplate(HolderLookup.Provider registries, ItemStack template) {
@@ -68,7 +70,7 @@ public class TrimPatterns {
     }
 
     private static ResourceKey<TrimPattern> registryKey(String key) {
-        return ResourceKey.create(Registries.TRIM_PATTERN, new ResourceLocation(key));
+        return ResourceKey.create(Registries.TRIM_PATTERN, ResourceLocation.withDefaultNamespace(key));
     }
 }
 

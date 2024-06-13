@@ -60,7 +60,7 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
         this.renderArmorPiece(poseStack, buffer, livingEntity, EquipmentSlot.HEAD, packedLight, this.getArmorModel(EquipmentSlot.HEAD));
     }
 
-    private void renderArmorPiece(PoseStack poseStack, MultiBufferSource buffer, T livingEntity, EquipmentSlot slot, int packedLight, A model) {
+    private void renderArmorPiece(PoseStack poseStack, MultiBufferSource bufferSource, T livingEntity, EquipmentSlot slot, int packedLight, A model) {
         ItemStack itemStack = livingEntity.getItemBySlot(slot);
         if (itemStack.getItem() instanceof ArmorItem armorItem) {
             if (armorItem.getEquipmentSlot() == slot) {
@@ -68,32 +68,20 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
                 this.setPartVisibility(model, slot);
                 boolean bl = this.usesInnerModel(slot);
                 ArmorMaterial armorMaterial = armorItem.getMaterial().value();
-                int i = itemStack.is(ItemTags.DYEABLE) ? DyedItemColor.getOrDefault(itemStack, -6265536) : -1;
+                int i = itemStack.is(ItemTags.DYEABLE) ? FastColor.ARGB32.opaque(DyedItemColor.getOrDefault(itemStack, -6265536)) : -1;
 
                 for (ArmorMaterial.Layer layer : armorMaterial.layers()) {
-                    float f;
-                    float g;
-                    float h;
-                    if (layer.dyeable() && i != -1) {
-                        f = FastColor.ARGB32.red(i) / 255.0F;
-                        g = FastColor.ARGB32.green(i) / 255.0F;
-                        h = FastColor.ARGB32.blue(i) / 255.0F;
-                    } else {
-                        f = 1.0F;
-                        g = 1.0F;
-                        h = 1.0F;
-                    }
-
-                    this.renderModel(poseStack, buffer, packedLight, model, f, g, h, layer.texture(bl));
+                    int j = layer.dyeable() ? i : -1;
+                    this.renderModel(poseStack, bufferSource, packedLight, model, j, layer.texture(bl));
                 }
 
                 ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);
                 if (armorTrim != null) {
-                    this.renderTrim(armorItem.getMaterial(), poseStack, buffer, packedLight, armorTrim, model, bl);
+                    this.renderTrim(armorItem.getMaterial(), poseStack, bufferSource, packedLight, armorTrim, model, bl);
                 }
 
                 if (itemStack.hasFoil()) {
-                    this.renderGlint(poseStack, buffer, packedLight, model);
+                    this.renderGlint(poseStack, bufferSource, packedLight, model);
                 }
             }
         }
@@ -122,24 +110,28 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
         }
     }
 
-    private void renderModel(
-        PoseStack poseStack, MultiBufferSource buffer, int packedLight, A armorItem, float red, float green, float blue, ResourceLocation texture
-    ) {
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.armorCutoutNoCull(texture));
-        armorItem.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
+    private void renderModel(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, A model, int dyeColor, ResourceLocation textureLocation) {
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.armorCutoutNoCull(textureLocation));
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, dyeColor);
     }
 
     private void renderTrim(
-        Holder<ArmorMaterial> armorMaterial, PoseStack poseStack, MultiBufferSource buffer, int packedLight, ArmorTrim trim, A model, boolean innerTexture
+        Holder<ArmorMaterial> armorMaterial,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int packedLight,
+        ArmorTrim trim,
+        A model,
+        boolean innerTexture
     ) {
         TextureAtlasSprite textureAtlasSprite = this.armorTrimAtlas
             .getSprite(innerTexture ? trim.innerTexture(armorMaterial) : trim.outerTexture(armorMaterial));
-        VertexConsumer vertexConsumer = textureAtlasSprite.wrap(buffer.getBuffer(Sheets.armorTrimsSheet(trim.pattern().value().decal())));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        VertexConsumer vertexConsumer = textureAtlasSprite.wrap(bufferSource.getBuffer(Sheets.armorTrimsSheet(trim.pattern().value().decal())));
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
     }
 
-    private void renderGlint(PoseStack poseStack, MultiBufferSource buffer, int packedLight, A model) {
-        model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.armorEntityGlint()), packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+    private void renderGlint(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, A model) {
+        model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.armorEntityGlint()), packedLight, OverlayTexture.NO_OVERLAY);
     }
 
     private A getArmorModel(EquipmentSlot slot) {

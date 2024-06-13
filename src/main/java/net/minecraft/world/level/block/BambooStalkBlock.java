@@ -197,7 +197,6 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
 
     /**
      * Get the hardness of this Block relative to the ability of the given player
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {

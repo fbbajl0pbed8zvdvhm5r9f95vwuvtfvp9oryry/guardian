@@ -148,7 +148,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         }
     }
 
-    private static void mapDoor(Map<String, Dynamic<?>> map, String doorId, int i) {
+    private static void mapDoor(Map<String, Dynamic<?>> map, String doorId, int id) {
         map.put(
             "minecraft:" + doorId + "eastlowerleftfalsefalse",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'false'}}")
@@ -165,18 +165,18 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + doorId + "eastlowerlefttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "eastlowerrightfalsefalse", BlockStateData.getTag(i));
+        map.put("minecraft:" + doorId + "eastlowerrightfalsefalse", BlockStateData.getTag(id));
         map.put(
             "minecraft:" + doorId + "eastlowerrightfalsetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "eastlowerrighttruefalse", BlockStateData.getTag(i + 4));
+        map.put("minecraft:" + doorId + "eastlowerrighttruefalse", BlockStateData.getTag(id + 4));
         map.put(
             "minecraft:" + doorId + "eastlowerrighttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "eastupperleftfalsefalse", BlockStateData.getTag(i + 8));
-        map.put("minecraft:" + doorId + "eastupperleftfalsetrue", BlockStateData.getTag(i + 10));
+        map.put("minecraft:" + doorId + "eastupperleftfalsefalse", BlockStateData.getTag(id + 8));
+        map.put("minecraft:" + doorId + "eastupperleftfalsetrue", BlockStateData.getTag(id + 10));
         map.put(
             "minecraft:" + doorId + "eastupperlefttruefalse",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'false'}}")
@@ -185,8 +185,8 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + doorId + "eastupperlefttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "eastupperrightfalsefalse", BlockStateData.getTag(i + 9));
-        map.put("minecraft:" + doorId + "eastupperrightfalsetrue", BlockStateData.getTag(i + 11));
+        map.put("minecraft:" + doorId + "eastupperrightfalsefalse", BlockStateData.getTag(id + 9));
+        map.put("minecraft:" + doorId + "eastupperrightfalsetrue", BlockStateData.getTag(id + 11));
         map.put(
             "minecraft:" + doorId + "eastupperrighttruefalse",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'false'}}")
@@ -211,12 +211,12 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + doorId + "northlowerlefttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "northlowerrightfalsefalse", BlockStateData.getTag(i + 3));
+        map.put("minecraft:" + doorId + "northlowerrightfalsefalse", BlockStateData.getTag(id + 3));
         map.put(
             "minecraft:" + doorId + "northlowerrightfalsetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "northlowerrighttruefalse", BlockStateData.getTag(i + 7));
+        map.put("minecraft:" + doorId + "northlowerrighttruefalse", BlockStateData.getTag(id + 7));
         map.put(
             "minecraft:" + doorId + "northlowerrighttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'true',powered:'true'}}")
@@ -269,12 +269,12 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + doorId + "southlowerlefttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "southlowerrightfalsefalse", BlockStateData.getTag(i + 1));
+        map.put("minecraft:" + doorId + "southlowerrightfalsefalse", BlockStateData.getTag(id + 1));
         map.put(
             "minecraft:" + doorId + "southlowerrightfalsetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "southlowerrighttruefalse", BlockStateData.getTag(i + 5));
+        map.put("minecraft:" + doorId + "southlowerrighttruefalse", BlockStateData.getTag(id + 5));
         map.put(
             "minecraft:" + doorId + "southlowerrighttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'true',powered:'true'}}")
@@ -327,12 +327,12 @@ public class ChunkPalettedStorageFix extends DataFix {
             "minecraft:" + doorId + "westlowerlefttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "westlowerrightfalsefalse", BlockStateData.getTag(i + 2));
+        map.put("minecraft:" + doorId + "westlowerrightfalsefalse", BlockStateData.getTag(id + 2));
         map.put(
             "minecraft:" + doorId + "westlowerrightfalsetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        map.put("minecraft:" + doorId + "westlowerrighttruefalse", BlockStateData.getTag(i + 6));
+        map.put("minecraft:" + doorId + "westlowerrighttruefalse", BlockStateData.getTag(id + 6));
         map.put(
             "minecraft:" + doorId + "westlowerrighttruetrue",
             BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'true',powered:'true'}}")
@@ -397,18 +397,18 @@ public class ChunkPalettedStorageFix extends DataFix {
         map.put("east_" + id, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'east'}}"));
     }
 
-    public static String getName(Dynamic<?> dynamic) {
-        return dynamic.get("Name").asString("");
+    public static String getName(Dynamic<?> data) {
+        return data.get("Name").asString("");
     }
 
-    public static String getProperty(Dynamic<?> dynamic, String key) {
-        return dynamic.get("Properties").get(key).asString("");
+    public static String getProperty(Dynamic<?> data, String key) {
+        return data.get("Properties").get(key).asString("");
     }
 
-    public static int idFor(CrudeIncrementalIntIdentityHashBiMap<Dynamic<?>> crudeIncrementalIntIdentityHashBiMap, Dynamic<?> dynamic) {
-        int i = crudeIncrementalIntIdentityHashBiMap.getId(dynamic);
+    public static int idFor(CrudeIncrementalIntIdentityHashBiMap<Dynamic<?>> palette, Dynamic<?> data) {
+        int i = palette.getId(data);
         if (i == -1) {
-            i = crudeIncrementalIntIdentityHashBiMap.add(dynamic);
+            i = palette.add(data);
         }
 
         return i;
@@ -621,12 +621,12 @@ public class ChunkPalettedStorageFix extends DataFix {
             }
         }
 
-        public void setBlock(int index, Dynamic<?> dynamic) {
-            if (this.seen.add(dynamic)) {
-                this.listTag.add("%%FILTER_ME%%".equals(ChunkPalettedStorageFix.getName(dynamic)) ? ChunkPalettedStorageFix.AIR : dynamic);
+        public void setBlock(int index, Dynamic<?> data) {
+            if (this.seen.add(data)) {
+                this.listTag.add("%%FILTER_ME%%".equals(ChunkPalettedStorageFix.getName(data)) ? ChunkPalettedStorageFix.AIR : data);
             }
 
-            this.buffer[index] = ChunkPalettedStorageFix.idFor(this.palette, dynamic);
+            this.buffer[index] = ChunkPalettedStorageFix.idFor(this.palette, data);
         }
 
         public int upgrade(int i) {

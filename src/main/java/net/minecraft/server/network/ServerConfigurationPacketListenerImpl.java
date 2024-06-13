@@ -8,12 +8,14 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.annotation.Nullable;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
+import net.minecraft.network.protocol.common.ClientboundServerLinksPacket;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.common.custom.BrandPayload;
@@ -24,6 +26,7 @@ import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
+import net.minecraft.server.ServerLinks;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.config.JoinWorldTask;
@@ -56,13 +59,10 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
         return this.gameProfile;
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a Component describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
-        LOGGER.info("{} lost connection: {}", this.gameProfile, reason.getString());
-        super.onDisconnect(reason);
+    public void onDisconnect(DisconnectionDetails details) {
+        LOGGER.info("{} lost connection: {}", this.gameProfile, details.reason().getString());
+        super.onDisconnect(details);
     }
 
     @Override
@@ -72,6 +72,11 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
     public void startConfiguration() {
         this.send(new ClientboundCustomPayloadPacket(new BrandPayload(this.server.getServerModName())));
+        ServerLinks serverLinks = this.server.serverLinks();
+        if (!serverLinks.isEmpty()) {
+            this.send(new ClientboundServerLinksPacket(serverLinks.untrust()));
+        }
+
         LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess = this.server.registries();
         List<KnownPack> list = this.server
             .getResourceManager()
@@ -125,7 +130,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     public void handleConfigurationFinished(ServerboundFinishConfigurationPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.server);
         this.finishCurrentTask(JoinWorldTask.TYPE);
-        this.connection.setupOutboundProtocol(GameProtocols.CLIENTBOUND.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())));
+        this.connection.setupOutboundProtocol(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())));
 
         try {
             PlayerList playerList = this.server.getPlayerList();

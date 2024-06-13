@@ -8,11 +8,11 @@ import net.minecraft.world.level.block.Block;
 public class ModelLocationUtils {
     @Deprecated
     public static ResourceLocation decorateBlockModelLocation(String blockModelLocation) {
-        return new ResourceLocation("minecraft", "block/" + blockModelLocation);
+        return ResourceLocation.withDefaultNamespace("block/" + blockModelLocation);
     }
 
     public static ResourceLocation decorateItemModelLocation(String itemModelLocation) {
-        return new ResourceLocation("minecraft", "item/" + itemModelLocation);
+        return ResourceLocation.withDefaultNamespace("item/" + itemModelLocation);
     }
 
     public static ResourceLocation getModelLocation(Block block, String modelLocationSuffix) {

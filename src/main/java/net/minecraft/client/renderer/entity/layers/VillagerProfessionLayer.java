@@ -29,11 +29,11 @@ import net.minecraft.world.entity.npc.VillagerType;
 @Environment(EnvType.CLIENT)
 public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder, M extends EntityModel<T> & VillagerHeadModel> extends RenderLayer<T, M> {
     private static final Int2ObjectMap<ResourceLocation> LEVEL_LOCATIONS = Util.make(new Int2ObjectOpenHashMap<>(), map -> {
-        map.put(1, new ResourceLocation("stone"));
-        map.put(2, new ResourceLocation("iron"));
-        map.put(3, new ResourceLocation("gold"));
-        map.put(4, new ResourceLocation("emerald"));
-        map.put(5, new ResourceLocation("diamond"));
+        map.put(1, ResourceLocation.withDefaultNamespace("stone"));
+        map.put(2, ResourceLocation.withDefaultNamespace("iron"));
+        map.put(3, ResourceLocation.withDefaultNamespace("gold"));
+        map.put(4, ResourceLocation.withDefaultNamespace("emerald"));
+        map.put(5, ResourceLocation.withDefaultNamespace("diamond"));
     });
     private final Object2ObjectMap<VillagerType, VillagerMetaDataSection.Hat> typeHatCache = new Object2ObjectOpenHashMap<>();
     private final Object2ObjectMap<VillagerProfession, VillagerMetaDataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
@@ -69,16 +69,16 @@ public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder
                 hat2 == VillagerMetaDataSection.Hat.NONE || hat2 == VillagerMetaDataSection.Hat.PARTIAL && hat != VillagerMetaDataSection.Hat.FULL
             );
             ResourceLocation resourceLocation = this.getResourceLocation("type", BuiltInRegistries.VILLAGER_TYPE.getKey(villagerType));
-            renderColoredCutoutModel(entityModel, resourceLocation, poseStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
+            renderColoredCutoutModel(entityModel, resourceLocation, poseStack, buffer, packedLight, livingEntity, -1);
             entityModel.hatVisible(true);
             if (villagerProfession != VillagerProfession.NONE && !livingEntity.isBaby()) {
                 ResourceLocation resourceLocation2 = this.getResourceLocation("profession", BuiltInRegistries.VILLAGER_PROFESSION.getKey(villagerProfession));
-                renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
+                renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, buffer, packedLight, livingEntity, -1);
                 if (villagerProfession != VillagerProfession.NITWIT) {
                     ResourceLocation resourceLocation3 = this.getResourceLocation(
                         "profession_level", LEVEL_LOCATIONS.get(Mth.clamp(villagerData.getLevel(), 1, LEVEL_LOCATIONS.size()))
                     );
-                    renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, buffer, packedLight, livingEntity, 1.0F, 1.0F, 1.0F);
+                    renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, buffer, packedLight, livingEntity, -1);
                 }
             }
         }

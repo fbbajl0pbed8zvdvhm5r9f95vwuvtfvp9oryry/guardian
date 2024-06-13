@@ -15,10 +15,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
+import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
@@ -103,12 +105,9 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         return this.server.getPlayerList().getPlayer(profile.getId()) != null;
     }
 
-    /**
-     * Invoked when disconnecting, the parameter is a ChatComponent describing the reason for termination
-     */
     @Override
-    public void onDisconnect(Component reason) {
-        LOGGER.info("{} lost connection: {}", this.getUserName(), reason.getString());
+    public void onDisconnect(DisconnectionDetails details) {
+        LOGGER.info("{} lost connection: {}", this.getUserName(), details.reason().getString());
     }
 
     public String getUserName() {
@@ -250,8 +249,8 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     }
 
     @Override
-    public void fillListenerSpecificCrashDetails(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Login phase", () -> this.state.toString());
+    public void fillListenerSpecificCrashDetails(CrashReport crashReport, CrashReportCategory category) {
+        category.setDetail("Login phase", () -> this.state.toString());
     }
 
     @Override

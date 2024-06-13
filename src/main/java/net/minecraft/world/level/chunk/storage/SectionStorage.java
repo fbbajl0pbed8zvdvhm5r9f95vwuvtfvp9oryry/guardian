@@ -40,6 +40,7 @@ public class SectionStorage<R> implements AutoCloseable {
     private final Function<Runnable, Codec<R>> codec;
     private final Function<Runnable, R> factory;
     private final RegistryAccess registryAccess;
+    private final ChunkIOErrorReporter errorReporter;
     protected final LevelHeightAccessor levelHeightAccessor;
 
     public SectionStorage(
@@ -47,12 +48,14 @@ public class SectionStorage<R> implements AutoCloseable {
         Function<Runnable, Codec<R>> codec,
         Function<Runnable, R> factory,
         RegistryAccess registryAccess,
+        ChunkIOErrorReporter errorReporter,
         LevelHeightAccessor levelHeightAccessor
     ) {
         this.simpleRegionStorage = simpleRegionStorage;
         this.codec = codec;
         this.factory = factory;
         this.registryAccess = registryAccess;
+        this.errorReporter = errorReporter;
         this.levelHeightAccessor = levelHeightAccessor;
     }
 
@@ -118,12 +121,13 @@ public class SectionStorage<R> implements AutoCloseable {
     }
 
     private CompletableFuture<Optional<CompoundTag>> tryRead(ChunkPos chunkPos) {
-        return this.simpleRegionStorage.read(chunkPos).exceptionally(throwable -> {
-            if (throwable instanceof IOException iOException) {
+        return this.simpleRegionStorage.read(chunkPos).exceptionally(throwable2 -> {
+            if (throwable2 instanceof IOException iOException) {
                 LOGGER.error("Error reading chunk {} data from disk", chunkPos, iOException);
+                this.errorReporter.reportChunkLoadFailure(iOException, this.simpleRegionStorage.storageInfo(), chunkPos);
                 return Optional.empty();
             } else {
-                throw new CompletionException(throwable);
+                throw new CompletionException(throwable2);
             }
         });
     }
@@ -162,7 +166,10 @@ public class SectionStorage<R> implements AutoCloseable {
         Dynamic<Tag> dynamic = this.writeColumn(chunkPos, registryOps);
         Tag tag = dynamic.getValue();
         if (tag instanceof CompoundTag) {
-            this.simpleRegionStorage.write(chunkPos, (CompoundTag)tag);
+            this.simpleRegionStorage.write(chunkPos, (CompoundTag)tag).exceptionally(throwable -> {
+                this.errorReporter.reportChunkSaveFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
+                return null;
+            });
         } else {
             LOGGER.error("Expected compound tag, got {}", tag);
         }
@@ -178,7 +185,7 @@ public class SectionStorage<R> implements AutoCloseable {
             if (optional != null && !optional.isEmpty()) {
                 DataResult<T> dataResult = this.codec.apply(() -> this.setDirty(l)).encodeStart(ops, optional.get());
                 String string = Integer.toString(i);
-                dataResult.resultOrPartial(LOGGER::error).ifPresent(serializedValue -> map.put(ops.createString(string), (T)serializedValue));
+                dataResult.resultOrPartial(LOGGER::error).ifPresent(object -> map.put(ops.createString(string), (T)object));
             }
         }
 

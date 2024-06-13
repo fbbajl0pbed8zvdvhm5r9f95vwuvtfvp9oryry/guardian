@@ -8,29 +8,23 @@ import net.minecraft.util.valueproviders.IntProvider;
 public class DripstoneClusterConfiguration implements FeatureConfiguration {
     public static final Codec<DripstoneClusterConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.intRange(1, 512)
-                    .fieldOf("floor_to_ceiling_search_range")
-                    .forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.floorToCeilingSearchRange),
-                IntProvider.codec(1, 128).fieldOf("height").forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.height),
-                IntProvider.codec(1, 128).fieldOf("radius").forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.radius),
-                Codec.intRange(0, 64)
-                    .fieldOf("max_stalagmite_stalactite_height_diff")
-                    .forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.maxStalagmiteStalactiteHeightDiff),
-                Codec.intRange(1, 64).fieldOf("height_deviation").forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.heightDeviation),
-                IntProvider.codec(0, 128)
-                    .fieldOf("dripstone_block_layer_thickness")
-                    .forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.dripstoneBlockLayerThickness),
-                FloatProvider.codec(0.0F, 2.0F).fieldOf("density").forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.density),
-                FloatProvider.codec(0.0F, 2.0F).fieldOf("wetness").forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.wetness),
+                Codec.intRange(1, 512).fieldOf("floor_to_ceiling_search_range").forGetter(config -> config.floorToCeilingSearchRange),
+                IntProvider.codec(1, 128).fieldOf("height").forGetter(config -> config.height),
+                IntProvider.codec(1, 128).fieldOf("radius").forGetter(config -> config.radius),
+                Codec.intRange(0, 64).fieldOf("max_stalagmite_stalactite_height_diff").forGetter(config -> config.maxStalagmiteStalactiteHeightDiff),
+                Codec.intRange(1, 64).fieldOf("height_deviation").forGetter(config -> config.heightDeviation),
+                IntProvider.codec(0, 128).fieldOf("dripstone_block_layer_thickness").forGetter(config -> config.dripstoneBlockLayerThickness),
+                FloatProvider.codec(0.0F, 2.0F).fieldOf("density").forGetter(config -> config.density),
+                FloatProvider.codec(0.0F, 2.0F).fieldOf("wetness").forGetter(config -> config.wetness),
                 Codec.floatRange(0.0F, 1.0F)
                     .fieldOf("chance_of_dripstone_column_at_max_distance_from_center")
-                    .forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.chanceOfDripstoneColumnAtMaxDistanceFromCenter),
+                    .forGetter(config -> config.chanceOfDripstoneColumnAtMaxDistanceFromCenter),
                 Codec.intRange(1, 64)
                     .fieldOf("max_distance_from_edge_affecting_chance_of_dripstone_column")
-                    .forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn),
+                    .forGetter(config -> config.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn),
                 Codec.intRange(1, 64)
                     .fieldOf("max_distance_from_center_affecting_height_bias")
-                    .forGetter(dripstoneClusterConfiguration -> dripstoneClusterConfiguration.maxDistanceFromCenterAffectingHeightBias)
+                    .forGetter(config -> config.maxDistanceFromCenterAffectingHeightBias)
             )
             .apply(instance, DripstoneClusterConfiguration::new)
     );

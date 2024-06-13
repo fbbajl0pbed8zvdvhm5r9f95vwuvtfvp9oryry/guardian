@@ -172,17 +172,17 @@ public class AnvilMenu extends ItemCombinerMenu {
 
                     for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
                         Holder<Enchantment> holder = entry.getKey();
-                        Enchantment enchantment = holder.value();
-                        int t = mutable.getLevel(enchantment);
+                        int t = mutable.getLevel(holder);
                         int u = entry.getIntValue();
                         u = t == u ? u + 1 : Math.max(u, t);
+                        Enchantment enchantment = holder.value();
                         boolean bl4 = enchantment.canEnchant(itemStack);
                         if (this.player.getAbilities().instabuild || itemStack.is(Items.ENCHANTED_BOOK)) {
                             bl4 = true;
                         }
 
                         for (Holder<Enchantment> holder2 : mutable.keySet()) {
-                            if (!holder2.equals(holder) && !enchantment.isCompatibleWith(holder2.value())) {
+                            if (!holder2.equals(holder) && !Enchantment.areCompatible(holder, holder2)) {
                                 bl4 = false;
                                 i++;
                             }
@@ -196,7 +196,7 @@ public class AnvilMenu extends ItemCombinerMenu {
                                 u = enchantment.getMaxLevel();
                             }
 
-                            mutable.set(enchantment, u);
+                            mutable.set(holder, u);
                             int v = enchantment.getAnvilCost();
                             if (bl) {
                                 v = Math.max(1, v / 2);

@@ -47,8 +47,8 @@ public class RegistrySynchronization {
                     List<RegistrySynchronization.PackedRegistryEntry> list = new ArrayList<>(registry.size());
                     registry.holders()
                         .forEach(
-                            reference -> {
-                                boolean bl = registry.registrationInfo(reference.key())
+                            value -> {
+                                boolean bl = registry.registrationInfo(value.key())
                                     .flatMap(RegistrationInfo::knownPackInfo)
                                     .filter(packs::contains)
                                     .isPresent();
@@ -57,12 +57,12 @@ public class RegistrySynchronization {
                                     optional = Optional.empty();
                                 } else {
                                     Tag tag = registryData.elementCodec()
-                                        .encodeStart(ops, reference.value())
-                                        .getOrThrow(string -> new IllegalArgumentException("Failed to serialize " + reference.key() + ": " + string));
+                                        .encodeStart(ops, value.value())
+                                        .getOrThrow(string -> new IllegalArgumentException("Failed to serialize " + value.key() + ": " + string));
                                     optional = Optional.of(tag);
                                 }
 
-                                list.add(new RegistrySynchronization.PackedRegistryEntry(reference.key().location(), optional));
+                                list.add(new RegistrySynchronization.PackedRegistryEntry(value.key().location(), optional));
                             }
                         );
                     packetSender.accept(registry.key(), list);
@@ -71,7 +71,7 @@ public class RegistrySynchronization {
     }
 
     private static Stream<RegistryAccess.RegistryEntry<?>> ownedNetworkableRegistries(RegistryAccess registryAccess) {
-        return registryAccess.registries().filter(registryEntry -> NETWORKABLE_REGISTRIES.contains(registryEntry.key()));
+        return registryAccess.registries().filter(registry -> NETWORKABLE_REGISTRIES.contains(registry.key()));
     }
 
     public static Stream<RegistryAccess.RegistryEntry<?>> networkedRegistries(LayeredRegistryAccess<RegistryLayer> registryAccess) {

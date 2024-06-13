@@ -22,11 +22,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.BeehiveBlock;
@@ -72,31 +74,50 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public abstract class BlockLootSubProvider implements LootTableSubProvider {
-    protected static final LootItemCondition.Builder HAS_SILK_TOUCH = MatchTool.toolMatches(
-        ItemPredicate.Builder.item()
-            .withSubPredicate(
-                ItemSubPredicates.ENCHANTMENTS,
-                ItemEnchantmentsPredicate.enchantments(List.of(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))))
-            )
-    );
-    protected static final LootItemCondition.Builder HAS_NO_SILK_TOUCH = HAS_SILK_TOUCH.invert();
     protected static final LootItemCondition.Builder HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS));
-    private static final LootItemCondition.Builder HAS_SHEARS_OR_SILK_TOUCH = HAS_SHEARS.or(HAS_SILK_TOUCH);
-    private static final LootItemCondition.Builder HAS_NO_SHEARS_OR_SILK_TOUCH = HAS_SHEARS_OR_SILK_TOUCH.invert();
+    protected final HolderLookup.Provider registries;
     protected final Set<Item> explosionResistant;
     protected final FeatureFlagSet enabledFeatures;
     protected final Map<ResourceKey<LootTable>, LootTable.Builder> map;
     protected static final float[] NORMAL_LEAVES_SAPLING_CHANCES = new float[]{0.05F, 0.0625F, 0.083333336F, 0.1F};
     private static final float[] NORMAL_LEAVES_STICK_CHANCES = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
 
-    protected BlockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet enabledFeatures) {
-        this(explosionResistant, enabledFeatures, new HashMap<>());
+    protected LootItemCondition.Builder hasSilkTouch() {
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return MatchTool.toolMatches(
+            ItemPredicate.Builder.item()
+                .withSubPredicate(
+                    ItemSubPredicates.ENCHANTMENTS,
+                    ItemEnchantmentsPredicate.enchantments(
+                        List.of(new EnchantmentPredicate(registryLookup.getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)))
+                    )
+                )
+        );
     }
 
-    protected BlockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet enabledFeatures, Map<ResourceKey<LootTable>, LootTable.Builder> map) {
+    protected LootItemCondition.Builder doesNotHaveSilkTouch() {
+        return this.hasSilkTouch().invert();
+    }
+
+    private LootItemCondition.Builder hasShearsOrSilkTouch() {
+        return HAS_SHEARS.or(this.hasSilkTouch());
+    }
+
+    private LootItemCondition.Builder doesNotHaveShearsOrSilkTouch() {
+        return this.hasShearsOrSilkTouch().invert();
+    }
+
+    protected BlockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet enabledFeatures, HolderLookup.Provider registries) {
+        this(explosionResistant, enabledFeatures, new HashMap<>(), registries);
+    }
+
+    protected BlockLootSubProvider(
+        Set<Item> explosionResistant, FeatureFlagSet enabledFeatures, Map<ResourceKey<LootTable>, LootTable.Builder> map, HolderLookup.Provider registries
+    ) {
         this.explosionResistant = explosionResistant;
         this.enabledFeatures = enabledFeatures;
         this.map = map;
+        this.registries = registries;
     }
 
     protected <T extends FunctionUserBuilder<T>> T applyExplosionDecay(ItemLike item, FunctionUserBuilder<T> functionBuilder) {
@@ -131,15 +152,15 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
      * If the block is mined with Silk Touch, drops 1 {@code block}.
      * Otherwise, drops loot specified by {@code builder}.
      */
-    protected static LootTable.Builder createSilkTouchDispatchTable(Block block, LootPoolEntryContainer.Builder<?> builder) {
-        return createSelfDropDispatchTable(block, HAS_SILK_TOUCH, builder);
+    protected LootTable.Builder createSilkTouchDispatchTable(Block block, LootPoolEntryContainer.Builder<?> builder) {
+        return createSelfDropDispatchTable(block, this.hasSilkTouch(), builder);
     }
 
     /**
      * If the block is mined with Shears, drops 1 {@code block}.
      * Otherwise, drops loot specified by {@code builder}.
      */
-    protected static LootTable.Builder createShearsDispatchTable(Block block, LootPoolEntryContainer.Builder<?> builder) {
+    protected LootTable.Builder createShearsDispatchTable(Block block, LootPoolEntryContainer.Builder<?> builder) {
         return createSelfDropDispatchTable(block, HAS_SHEARS, builder);
     }
 
@@ -147,12 +168,12 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
      * If the block is mined either with Silk Touch or Shears, drops 1 {@code block}.
      * Otherwise, drops loot specified by {@code builder}.
      */
-    protected static LootTable.Builder createSilkTouchOrShearsDispatchTable(Block block, LootPoolEntryContainer.Builder<?> builder) {
-        return createSelfDropDispatchTable(block, HAS_SHEARS_OR_SILK_TOUCH, builder);
+    protected LootTable.Builder createSilkTouchOrShearsDispatchTable(Block block, LootPoolEntryContainer.Builder<?> builder) {
+        return createSelfDropDispatchTable(block, this.hasShearsOrSilkTouch(), builder);
     }
 
     protected LootTable.Builder createSingleItemTableWithSilkTouch(Block block, ItemLike item) {
-        return createSilkTouchDispatchTable(block, (LootPoolEntryContainer.Builder<?>)this.applyExplosionCondition(block, LootItem.lootTableItem(item)));
+        return this.createSilkTouchDispatchTable(block, (LootPoolEntryContainer.Builder<?>)this.applyExplosionCondition(block, LootItem.lootTableItem(item)));
     }
 
     protected LootTable.Builder createSingleItemTable(ItemLike item, NumberProvider count) {
@@ -169,13 +190,14 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     }
 
     protected LootTable.Builder createSingleItemTableWithSilkTouch(Block block, ItemLike item, NumberProvider count) {
-        return createSilkTouchDispatchTable(
+        return this.createSilkTouchDispatchTable(
             block, (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(block, LootItem.lootTableItem(item).apply(SetItemCountFunction.setCount(count)))
         );
     }
 
-    private static LootTable.Builder createSilkTouchOnlyTable(ItemLike item) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().when(HAS_SILK_TOUCH).setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(item)));
+    private LootTable.Builder createSilkTouchOnlyTable(ItemLike item) {
+        return LootTable.lootTable()
+            .withPool(LootPool.lootPool().when(this.hasSilkTouch()).setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(item)));
     }
 
     private LootTable.Builder createPotFlowerItemTable(ItemLike item) {
@@ -264,37 +286,40 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     }
 
     protected LootTable.Builder createCopperOreDrops(Block block) {
-        return createSilkTouchDispatchTable(
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return this.createSilkTouchDispatchTable(
             block,
             (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
                 block,
                 LootItem.lootTableItem(Items.RAW_COPPER)
                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 5.0F)))
-                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.FORTUNE))
+                    .apply(ApplyBonusCount.addOreBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
             )
         );
     }
 
     protected LootTable.Builder createLapisOreDrops(Block block) {
-        return createSilkTouchDispatchTable(
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return this.createSilkTouchDispatchTable(
             block,
             (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
                 block,
                 LootItem.lootTableItem(Items.LAPIS_LAZULI)
                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F)))
-                    .apply(ApplyBonusCount.addOreBonusCount(Enchantments.FORTUNE))
+                    .apply(ApplyBonusCount.addOreBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
             )
         );
     }
 
     protected LootTable.Builder createRedstoneOreDrops(Block block) {
-        return createSilkTouchDispatchTable(
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return this.createSilkTouchDispatchTable(
             block,
             (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
                 block,
                 LootItem.lootTableItem(Items.REDSTONE)
                     .apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 5.0F)))
-                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.FORTUNE))
+                    .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
             )
         );
     }
@@ -320,11 +345,11 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
-    protected static LootTable.Builder createBeeNestDrop(Block block) {
+    protected LootTable.Builder createBeeNestDrop(Block block) {
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
-                    .when(HAS_SILK_TOUCH)
+                    .when(this.hasSilkTouch())
                     .setRolls(ConstantValue.exactly(1.0F))
                     .add(
                         LootItem.lootTableItem(block)
@@ -334,14 +359,14 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
-    protected static LootTable.Builder createBeeHiveDrop(Block block) {
+    protected LootTable.Builder createBeeHiveDrop(Block block) {
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1.0F))
                     .add(
                         LootItem.lootTableItem(block)
-                            .when(HAS_SILK_TOUCH)
+                            .when(this.hasSilkTouch())
                             .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.BEES))
                             .apply(CopyBlockState.copyState(block).copy(BeehiveBlock.HONEY_LEVEL))
                             .otherwise(LootItem.lootTableItem(block))
@@ -349,7 +374,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
-    protected static LootTable.Builder createCaveVinesDrop(Block block) {
+    protected LootTable.Builder createCaveVinesDrop(Block block) {
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
@@ -362,16 +387,17 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     }
 
     protected LootTable.Builder createOreDrop(Block block, Item item) {
-        return createSilkTouchDispatchTable(
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return this.createSilkTouchDispatchTable(
             block,
             (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
-                block, LootItem.lootTableItem(item).apply(ApplyBonusCount.addOreBonusCount(Enchantments.FORTUNE))
+                block, LootItem.lootTableItem(item).apply(ApplyBonusCount.addOreBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
             )
         );
     }
 
     protected LootTable.Builder createMushroomBlockDrop(Block block, ItemLike item) {
-        return createSilkTouchDispatchTable(
+        return this.createSilkTouchDispatchTable(
             block,
             (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
                 block,
@@ -383,13 +409,14 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     }
 
     protected LootTable.Builder createGrassDrops(Block block) {
-        return createShearsDispatchTable(
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return this.createShearsDispatchTable(
             block,
             (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
                 block,
                 LootItem.lootTableItem(Items.WHEAT_SEEDS)
                     .when(LootItemRandomChanceCondition.randomChance(0.125F))
-                    .apply(ApplyBonusCount.addUniformBonusCount(Enchantments.FORTUNE, 2))
+                    .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE), 2))
             )
         );
     }
@@ -464,20 +491,21 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
      * Used for all leaves, drops self with silk touch, otherwise drops the second Block param with the passed chances for fortune levels, adding in sticks.
      */
     protected LootTable.Builder createLeavesDrops(Block leavesBlock, Block saplingBlock, float... chances) {
-        return createSilkTouchOrShearsDispatchTable(
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return this.createSilkTouchOrShearsDispatchTable(
                 leavesBlock,
                 ((LootPoolSingletonContainer.Builder)this.applyExplosionCondition(leavesBlock, LootItem.lootTableItem(saplingBlock)))
-                    .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, chances))
+                    .when(BonusLevelTableCondition.bonusLevelFlatChance(registryLookup.getOrThrow(Enchantments.FORTUNE), chances))
             )
             .withPool(
                 LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1.0F))
-                    .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
+                    .when(this.doesNotHaveShearsOrSilkTouch())
                     .add(
                         ((LootPoolSingletonContainer.Builder)this.applyExplosionDecay(
                                 leavesBlock, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
                             ))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
+                            .when(BonusLevelTableCondition.bonusLevelFlatChance(registryLookup.getOrThrow(Enchantments.FORTUNE), NORMAL_LEAVES_STICK_CHANCES))
                     )
             );
     }
@@ -486,25 +514,31 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
      * Used for oak and dark oak, same as droppingWithChancesAndSticks but adding in apples.
      */
     protected LootTable.Builder createOakLeavesDrops(Block oakLeavesBlock, Block saplingBlock, float... chances) {
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return this.createLeavesDrops(oakLeavesBlock, saplingBlock, chances)
             .withPool(
                 LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1.0F))
-                    .when(HAS_NO_SHEARS_OR_SILK_TOUCH)
+                    .when(this.doesNotHaveShearsOrSilkTouch())
                     .add(
                         ((LootPoolSingletonContainer.Builder)this.applyExplosionCondition(oakLeavesBlock, LootItem.lootTableItem(Items.APPLE)))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, 0.005F, 0.0055555557F, 0.00625F, 0.008333334F, 0.025F))
+                            .when(
+                                BonusLevelTableCondition.bonusLevelFlatChance(
+                                    registryLookup.getOrThrow(Enchantments.FORTUNE), 0.005F, 0.0055555557F, 0.00625F, 0.008333334F, 0.025F
+                                )
+                            )
                     )
             );
     }
 
     protected LootTable.Builder createMangroveLeavesDrops(Block block) {
-        return createSilkTouchOrShearsDispatchTable(
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return this.createSilkTouchOrShearsDispatchTable(
             block,
             ((LootPoolSingletonContainer.Builder)this.applyExplosionDecay(
                     Blocks.MANGROVE_LEAVES, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
                 ))
-                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
+                .when(BonusLevelTableCondition.bonusLevelFlatChance(registryLookup.getOrThrow(Enchantments.FORTUNE), NORMAL_LEAVES_STICK_CHANCES))
         );
     }
 
@@ -513,6 +547,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
      * If {@code dropGrownCropCondition} succeeds (i.e. crop is ready), drops 1 {@code grownCropItem}, and 0-3 {@code seedsItem} with fortune applied.
      */
     protected LootTable.Builder createCropDrops(Block cropBlock, Item grownCropItem, Item seedsItem, LootItemCondition.Builder dropGrownCropCondition) {
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return this.applyExplosionDecay(
             cropBlock,
             LootTable.lootTable()
@@ -522,12 +557,15 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                 .withPool(
                     LootPool.lootPool()
                         .when(dropGrownCropCondition)
-                        .add(LootItem.lootTableItem(seedsItem).apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.FORTUNE, 0.5714286F, 3)))
+                        .add(
+                            LootItem.lootTableItem(seedsItem)
+                                .apply(ApplyBonusCount.addBonusBinomialDistributionCount(registryLookup.getOrThrow(Enchantments.FORTUNE), 0.5714286F, 3))
+                        )
                 )
         );
     }
 
-    protected static LootTable.Builder createDoublePlantShearsDrop(Block sheared) {
+    protected LootTable.Builder createDoublePlantShearsDrop(Block sheared) {
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool().when(HAS_SHEARS).add(LootItem.lootTableItem(sheared).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))
@@ -642,7 +680,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     protected abstract void generate();
 
     @Override
-    public void generate(HolderLookup.Provider registries, BiConsumer<ResourceKey<LootTable>, LootTable.Builder> generator) {
+    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
         this.generate();
         Set<ResourceKey<LootTable>> set = new HashSet<>();
 
@@ -657,7 +695,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         );
                     }
 
-                    generator.accept(resourceKey, builder);
+                    output.accept(resourceKey, builder);
                 }
             }
         }
@@ -668,8 +706,11 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     }
 
     protected void addNetherVinesDropTable(Block vines, Block plant) {
-        LootTable.Builder builder = createSilkTouchOrShearsDispatchTable(
-            vines, LootItem.lootTableItem(vines).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.FORTUNE, 0.33F, 0.55F, 0.77F, 1.0F))
+        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        LootTable.Builder builder = this.createSilkTouchOrShearsDispatchTable(
+            vines,
+            LootItem.lootTableItem(vines)
+                .when(BonusLevelTableCondition.bonusLevelFlatChance(registryLookup.getOrThrow(Enchantments.FORTUNE), 0.33F, 0.55F, 0.77F, 1.0F))
         );
         this.add(vines, builder);
         this.add(plant, builder);
@@ -684,7 +725,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     }
 
     protected void otherWhenSilkTouch(Block block, Block other) {
-        this.add(block, createSilkTouchOnlyTable(other));
+        this.add(block, this.createSilkTouchOnlyTable(other));
     }
 
     protected void dropOther(Block block, ItemLike item) {

@@ -65,9 +65,9 @@ public class JigsawBlockEditScreen extends Screen {
             .send(
                 new ServerboundSetJigsawBlockPacket(
                     this.jigsawEntity.getBlockPos(),
-                    new ResourceLocation(this.nameEdit.getValue()),
-                    new ResourceLocation(this.targetEdit.getValue()),
-                    new ResourceLocation(this.poolEdit.getValue()),
+                    ResourceLocation.parse(this.nameEdit.getValue()),
+                    ResourceLocation.parse(this.targetEdit.getValue()),
+                    ResourceLocation.parse(this.poolEdit.getValue()),
                     this.finalStateEdit.getValue(),
                     this.joint,
                     this.parseAsInt(this.selectionPriorityEdit.getValue()),
@@ -182,10 +182,14 @@ public class JigsawBlockEditScreen extends Screen {
         this.renderTransparentBackground(guiGraphics);
     }
 
+    public static boolean isValidResourceLocation(String location) {
+        return ResourceLocation.tryParse(location) != null;
+    }
+
     private void updateValidity() {
-        boolean bl = ResourceLocation.isValidResourceLocation(this.nameEdit.getValue())
-            && ResourceLocation.isValidResourceLocation(this.targetEdit.getValue())
-            && ResourceLocation.isValidResourceLocation(this.poolEdit.getValue());
+        boolean bl = isValidResourceLocation(this.nameEdit.getValue())
+            && isValidResourceLocation(this.targetEdit.getValue())
+            && isValidResourceLocation(this.poolEdit.getValue());
         this.doneButton.active = bl;
         this.generateButton.active = bl;
     }

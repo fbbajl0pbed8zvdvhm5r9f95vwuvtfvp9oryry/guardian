@@ -27,7 +27,10 @@ public class ArmorMaterials {
         0.0F,
         0.0F,
         () -> Ingredient.of(Items.LEATHER),
-        List.of(new ArmorMaterial.Layer(new ResourceLocation("leather"), "", true), new ArmorMaterial.Layer(new ResourceLocation("leather"), "_overlay", false))
+        List.of(
+            new ArmorMaterial.Layer(ResourceLocation.withDefaultNamespace("leather"), "", true),
+            new ArmorMaterial.Layer(ResourceLocation.withDefaultNamespace("leather"), "_overlay", false)
+        )
     );
     public static final Holder<ArmorMaterial> CHAIN = register("chainmail", Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
         map.put(ArmorItem.Type.BOOTS, 1);
@@ -92,7 +95,7 @@ public class ArmorMaterials {
         float knockbackResistance,
         Supplier<Ingredient> repairIngredient
     ) {
-        List<ArmorMaterial.Layer> list = List.of(new ArmorMaterial.Layer(new ResourceLocation(name)));
+        List<ArmorMaterial.Layer> list = List.of(new ArmorMaterial.Layer(ResourceLocation.withDefaultNamespace(name)));
         return register(name, defense, enchantmentValue, equipSound, toughness, knockbackResistance, repairIngredient, list);
     }
 
@@ -114,7 +117,7 @@ public class ArmorMaterials {
 
         return Registry.registerForHolder(
             BuiltInRegistries.ARMOR_MATERIAL,
-            new ResourceLocation(name),
+            ResourceLocation.withDefaultNamespace(name),
             new ArmorMaterial(enumMap, enchantmentValue, equipSound, repairIngridient, layers, toughness, knockbackResistance)
         );
     }

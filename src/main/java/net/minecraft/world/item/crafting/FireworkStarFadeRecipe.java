@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,15 +18,12 @@ public class FireworkStarFadeRecipe extends CustomRecipe {
         super(category);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
+    public boolean matches(CraftingInput input, Level level) {
         boolean bl = false;
         boolean bl2 = false;
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack = inv.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack = input.getItem(i);
             if (!itemStack.isEmpty()) {
                 if (itemStack.getItem() instanceof DyeItem) {
                     bl = true;
@@ -48,12 +44,12 @@ public class FireworkStarFadeRecipe extends CustomRecipe {
         return bl2 && bl;
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         IntList intList = new IntArrayList();
         ItemStack itemStack = null;
 
-        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
-            ItemStack itemStack2 = craftingContainer.getItem(i);
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack2 = input.getItem(i);
             Item item = itemStack2.getItem();
             if (item instanceof DyeItem) {
                 intList.add(((DyeItem)item).getDyeColor().getFireworkColor());

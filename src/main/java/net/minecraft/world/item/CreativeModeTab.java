@@ -1,22 +1,21 @@
 package net.minecraft.world.item;
 
-import com.google.common.collect.Lists;
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.ItemLike;
 
 public class CreativeModeTab {
+    static final ResourceLocation DEFAULT_BACKGROUND = createTextureLocation("items");
     private final Component displayName;
-    String backgroundSuffix = "items.png";
+    ResourceLocation backgroundTexture = DEFAULT_BACKGROUND;
     boolean canScroll = true;
     boolean showTitle = true;
     boolean alignedRight = false;
@@ -27,8 +26,6 @@ public class CreativeModeTab {
     private ItemStack iconItemStack;
     private Collection<ItemStack> displayItems = ItemStackLinkedSet.createTypeAndComponentsSet();
     private Set<ItemStack> displayItemsSearchTab = ItemStackLinkedSet.createTypeAndComponentsSet();
-    @Nullable
-    private Consumer<List<ItemStack>> searchTreeBuilder;
     private final Supplier<ItemStack> iconGenerator;
     private final CreativeModeTab.DisplayItemsGenerator displayItemsGenerator;
 
@@ -48,6 +45,10 @@ public class CreativeModeTab {
         this.type = type;
     }
 
+    public static ResourceLocation createTextureLocation(String name) {
+        return ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + name + ".png");
+    }
+
     public static CreativeModeTab.Builder builder(CreativeModeTab.Row row, int column) {
         return new CreativeModeTab.Builder(row, column);
     }
@@ -64,8 +65,8 @@ public class CreativeModeTab {
         return this.iconItemStack;
     }
 
-    public String getBackgroundSuffix() {
-        return this.backgroundSuffix;
+    public ResourceLocation getBackgroundTexture() {
+        return this.backgroundTexture;
     }
 
     public boolean showTitle() {
@@ -108,7 +109,6 @@ public class CreativeModeTab {
         this.displayItemsGenerator.accept(parameters, itemDisplayBuilder);
         this.displayItems = itemDisplayBuilder.tabContents;
         this.displayItemsSearchTab = itemDisplayBuilder.searchTabContents;
-        this.rebuildSearchTree();
     }
 
     public Collection<ItemStack> getDisplayItems() {
@@ -123,16 +123,6 @@ public class CreativeModeTab {
         return this.displayItemsSearchTab.contains(stack);
     }
 
-    public void setSearchTreeBuilder(Consumer<List<ItemStack>> searchTreeBuilder) {
-        this.searchTreeBuilder = searchTreeBuilder;
-    }
-
-    public void rebuildSearchTree() {
-        if (this.searchTreeBuilder != null) {
-            this.searchTreeBuilder.accept(Lists.newArrayList(this.displayItemsSearchTab));
-        }
-    }
-
     public static class Builder {
         private static final CreativeModeTab.DisplayItemsGenerator EMPTY_GENERATOR = (parameters, output) -> {};
         private final CreativeModeTab.Row row;
@@ -144,7 +134,7 @@ public class CreativeModeTab {
         private boolean showTitle = true;
         private boolean alignedRight = false;
         private CreativeModeTab.Type type = CreativeModeTab.Type.CATEGORY;
-        private String backgroundSuffix = "items.png";
+        private ResourceLocation backgroundTexture = CreativeModeTab.DEFAULT_BACKGROUND;
 
         public Builder(CreativeModeTab.Row row, int column) {
             this.row = row;
@@ -186,8 +176,8 @@ public class CreativeModeTab {
             return this;
         }
 
-        public CreativeModeTab.Builder backgroundSuffix(String backgroundSuffix) {
-            this.backgroundSuffix = backgroundSuffix;
+        public CreativeModeTab.Builder backgroundTexture(ResourceLocation backgroundTexture) {
+            this.backgroundTexture = backgroundTexture;
             return this;
         }
 
@@ -202,7 +192,7 @@ public class CreativeModeTab {
             creativeModeTab.alignedRight = this.alignedRight;
             creativeModeTab.showTitle = this.showTitle;
             creativeModeTab.canScroll = this.canScroll;
-            creativeModeTab.backgroundSuffix = this.backgroundSuffix;
+            creativeModeTab.backgroundTexture = this.backgroundTexture;
             return creativeModeTab;
         }
     }

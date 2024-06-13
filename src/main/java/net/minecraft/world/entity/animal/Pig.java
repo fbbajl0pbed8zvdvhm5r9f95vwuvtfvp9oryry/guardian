@@ -170,10 +170,10 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource source) {
+    public void equipSaddle(ItemStack stack, @Nullable SoundSource soundSource) {
         this.steering.setSaddle(true);
-        if (source != null) {
-            this.level().playSound(null, this, SoundEvents.PIG_SADDLE, source, 0.5F, 1.0F);
+        if (soundSource != null) {
+            this.level().playSound(null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
         }
     }
 

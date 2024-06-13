@@ -16,13 +16,13 @@ public abstract class ListModel<E extends Entity> extends EntityModel<E> {
         this(RenderType::entityCutoutNoCull);
     }
 
-    public ListModel(Function<ResourceLocation, RenderType> renderType) {
-        super(renderType);
+    public ListModel(Function<ResourceLocation, RenderType> function) {
+        super(function);
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        this.parts().forEach(part -> part.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        this.parts().forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, color));
     }
 
     public abstract Iterable<ModelPart> parts();

@@ -1,9 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
@@ -51,7 +49,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
 
     private ClientboundUpdateMobEffectPacket(RegistryFriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
-        this.effect = ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT).decode(buffer);
+        this.effect = MobEffect.STREAM_CODEC.decode(buffer);
         this.effectAmplifier = buffer.readVarInt();
         this.effectDurationTicks = buffer.readVarInt();
         this.flags = buffer.readByte();
@@ -59,7 +57,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
 
     private void write(RegistryFriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
-        ByteBufCodecs.holderRegistry(Registries.MOB_EFFECT).encode(buffer, this.effect);
+        MobEffect.STREAM_CODEC.encode(buffer, this.effect);
         buffer.writeVarInt(this.effectAmplifier);
         buffer.writeVarInt(this.effectDurationTicks);
         buffer.writeByte(this.flags);

@@ -20,9 +20,8 @@ public class SaddleItem extends Item {
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (target instanceof Saddleable saddleable && target.isAlive() && !saddleable.isSaddled() && saddleable.isSaddleable()) {
             if (!player.level().isClientSide) {
-                saddleable.equipSaddle(SoundSource.NEUTRAL);
+                saddleable.equipSaddle(stack.split(1), SoundSource.NEUTRAL);
                 target.level().gameEvent(target, GameEvent.EQUIP, target.position());
-                stack.shrink(1);
             }
 
             return InteractionResult.sidedSuccess(player.level().isClientSide);

@@ -24,8 +24,8 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, ColorableHie
      * Breaking recompile intentionally since modelA/B incorrectly mapped.
      */
     private final ColorableHierarchicalModel<TropicalFish> modelB;
-    private static final ResourceLocation MODEL_A_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a.png");
-    private static final ResourceLocation MODEL_B_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b.png");
+    private static final ResourceLocation MODEL_A_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fish/tropical_a.png");
+    private static final ResourceLocation MODEL_B_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fish/tropical_b.png");
 
     public TropicalFishRenderer(EntityRendererProvider.Context context) {
         super(context, new TropicalFishModelA<>(context.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
@@ -49,10 +49,9 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, ColorableHie
             case LARGE -> this.modelB;
         };
         this.model = colorableHierarchicalModel;
-        float[] fs = entity.getBaseColor().getTextureDiffuseColors();
-        colorableHierarchicalModel.setColor(fs[0], fs[1], fs[2]);
+        colorableHierarchicalModel.setColor(entity.getBaseColor().getTextureDiffuseColor());
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
-        colorableHierarchicalModel.setColor(1.0F, 1.0F, 1.0F);
+        colorableHierarchicalModel.setColor(-1);
     }
 
     protected void setupRotations(TropicalFish entity, PoseStack poseStack, float bob, float yBodyRot, float partialTick, float scale) {

@@ -1,42 +1,31 @@
 package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
-import net.minecraft.core.BlockPos;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
 public class FollowOwnerGoal extends Goal {
-    public static final int TELEPORT_WHEN_DISTANCE_IS = 12;
-    private static final int MIN_HORIZONTAL_DISTANCE_FROM_PLAYER_WHEN_TELEPORTING = 2;
-    private static final int MAX_HORIZONTAL_DISTANCE_FROM_PLAYER_WHEN_TELEPORTING = 3;
-    private static final int MAX_VERTICAL_DISTANCE_FROM_PLAYER_WHEN_TELEPORTING = 1;
     private final TamableAnimal tamable;
+    @Nullable
     private LivingEntity owner;
-    private final LevelReader level;
     private final double speedModifier;
     private final PathNavigation navigation;
     private int timeToRecalcPath;
     private final float stopDistance;
     private final float startDistance;
     private float oldWaterCost;
-    private final boolean canFly;
 
-    public FollowOwnerGoal(TamableAnimal tamable, double speedModifier, float startDistance, float stopDistance, boolean canFly) {
+    public FollowOwnerGoal(TamableAnimal tamable, double speedModifier, float startDistance, float stopDistance) {
         this.tamable = tamable;
-        this.level = tamable.level();
         this.speedModifier = speedModifier;
         this.navigation = tamable.getNavigation();
         this.startDistance = startDistance;
         this.stopDistance = stopDistance;
-        this.canFly = canFly;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         if (!(tamable.getNavigation() instanceof GroundPathNavigation) && !(tamable.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
@@ -53,11 +42,7 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        if (livingEntity.isSpectator()) {
-            return false;
-        }
-
-        if (this.unableToMove()) {
+        if (this.tamable.unableToMoveToOwner()) {
             return false;
         }
 
@@ -77,12 +62,8 @@ public class FollowOwnerGoal extends Goal {
         if (this.navigation.isDone()) {
             return false;
         } else {
-            return this.unableToMove() ? false : !(this.tamable.distanceToSqr(this.owner) <= this.stopDistance * this.stopDistance);
+            return this.tamable.unableToMoveToOwner() ? false : !(this.tamable.distanceToSqr(this.owner) <= this.stopDistance * this.stopDistance);
         }
-    }
-
-    private boolean unableToMove() {
-        return this.tamable.isOrderedToSit() || this.tamable.isPassenger() || this.tamable.mayBeLeashed();
     }
 
     /**
@@ -110,62 +91,19 @@ public class FollowOwnerGoal extends Goal {
      */
     @Override
     public void tick() {
-        this.tamable.getLookControl().setLookAt(this.owner, 10.0F, this.tamable.getMaxHeadXRot());
+        boolean bl = this.tamable.shouldTryTeleportToOwner();
+        if (!bl) {
+            this.tamable.getLookControl().setLookAt(this.owner, 10.0F, this.tamable.getMaxHeadXRot());
+        }
+
         if (--this.timeToRecalcPath <= 0) {
             this.timeToRecalcPath = this.adjustedTickDelay(10);
-            if (this.tamable.distanceToSqr(this.owner) >= 144.0) {
-                this.teleportToOwner();
+            if (bl) {
+                this.tamable.tryToTeleportToOwner();
             } else {
                 this.navigation.moveTo(this.owner, this.speedModifier);
             }
         }
-    }
-
-    private void teleportToOwner() {
-        BlockPos blockPos = this.owner.blockPosition();
-
-        for (int i = 0; i < 10; i++) {
-            int j = this.randomIntInclusive(-3, 3);
-            int k = this.randomIntInclusive(-1, 1);
-            int l = this.randomIntInclusive(-3, 3);
-            boolean bl = this.maybeTeleportTo(blockPos.getX() + j, blockPos.getY() + k, blockPos.getZ() + l);
-            if (bl) {
-                return;
-            }
-        }
-    }
-
-    private boolean maybeTeleportTo(int x, int y, int z) {
-        if (Math.abs(x - this.owner.getX()) < 2.0 && Math.abs(z - this.owner.getZ()) < 2.0) {
-            return false;
-        }
-
-        if (!this.canTeleportTo(new BlockPos(x, y, z))) {
-            return false;
-        }
-
-        this.tamable.moveTo(x + 0.5, y, z + 0.5, this.tamable.getYRot(), this.tamable.getXRot());
-        this.navigation.stop();
-        return true;
-    }
-
-    private boolean canTeleportTo(BlockPos pos) {
-        PathType pathType = WalkNodeEvaluator.getPathTypeStatic(this.tamable, pos);
-        if (pathType != PathType.WALKABLE) {
-            return false;
-        }
-
-        BlockState blockState = this.level.getBlockState(pos.below());
-        if (!this.canFly && blockState.getBlock() instanceof LeavesBlock) {
-            return false;
-        }
-
-        BlockPos blockPos = pos.subtract(this.tamable.blockPosition());
-        return this.level.noCollision(this.tamable, this.tamable.getBoundingBox().move(blockPos));
-    }
-
-    private int randomIntInclusive(int min, int max) {
-        return this.tamable.getRandom().nextInt(max - min + 1) + min;
     }
 }
 

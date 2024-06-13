@@ -15,6 +15,6 @@ public interface UnbakedModel {
     void resolveParents(Function<ResourceLocation, UnbakedModel> resolver);
 
     @Nullable
-    BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ResourceLocation location);
+    BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state);
 }
 

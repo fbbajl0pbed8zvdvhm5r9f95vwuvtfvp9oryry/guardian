@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.monster;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -51,12 +52,9 @@ public class Stray extends AbstractSkeleton {
         return SoundEvents.STRAY_STEP;
     }
 
-    /**
-     * Fires an arrow
-     */
     @Override
-    protected AbstractArrow getArrow(ItemStack arrowStack, float distanceFactor) {
-        AbstractArrow abstractArrow = super.getArrow(arrowStack, distanceFactor);
+    protected AbstractArrow getArrow(ItemStack arrow, float velocity, @Nullable ItemStack weapon) {
+        AbstractArrow abstractArrow = super.getArrow(arrow, velocity, weapon);
         if (abstractArrow instanceof Arrow) {
             ((Arrow)abstractArrow).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 600));
         }

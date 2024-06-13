@@ -42,7 +42,7 @@ public class DefaultPlayerSkin {
     }
 
     private static PlayerSkin create(String path, PlayerSkin.Model skinModel) {
-        return new PlayerSkin(new ResourceLocation(path), null, null, null, skinModel, true);
+        return new PlayerSkin(ResourceLocation.withDefaultNamespace(path), null, null, null, skinModel, true);
     }
 }
 

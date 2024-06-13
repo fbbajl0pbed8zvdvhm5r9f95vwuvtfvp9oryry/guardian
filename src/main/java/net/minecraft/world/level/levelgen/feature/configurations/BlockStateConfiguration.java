@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlockStateConfiguration implements FeatureConfiguration {
     public static final Codec<BlockStateConfiguration> CODEC = BlockState.CODEC
         .fieldOf("state")
-        .xmap(BlockStateConfiguration::new, blockStateConfiguration -> blockStateConfiguration.state)
+        .xmap(BlockStateConfiguration::new, config -> config.state)
         .codec();
     public final BlockState state;
 

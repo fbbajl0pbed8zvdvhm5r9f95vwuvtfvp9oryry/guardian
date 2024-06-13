@@ -121,14 +121,14 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         if (this.young) {
             float f = 1.5F;
             poseStack.pushPose();
             poseStack.scale(0.56666666F, 0.56666666F, 0.56666666F);
             poseStack.translate(0.0F, 1.375F, 0.125F);
             ImmutableList.of(this.head, this.leftEar, this.rightEar, this.nose)
-                .forEach(part -> part.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, color));
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.scale(0.4F, 0.4F, 0.4F);
@@ -136,7 +136,7 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
             ImmutableList.of(
                     this.leftRearFoot, this.rightRearFoot, this.leftHaunch, this.rightHaunch, this.body, this.leftFrontLeg, this.rightFrontLeg, this.tail
                 )
-                .forEach(part -> part.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, color));
             poseStack.popPose();
         } else {
             poseStack.pushPose();
@@ -156,7 +156,7 @@ public class RabbitModel<T extends Rabbit> extends EntityModel<T> {
                     this.tail,
                     this.nose
                 )
-                .forEach(part -> part.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, color));
             poseStack.popPose();
         }
     }

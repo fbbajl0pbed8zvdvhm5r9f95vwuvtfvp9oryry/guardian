@@ -336,15 +336,11 @@ public class GuiGraphics {
             maxY = j;
         }
 
-        float f = FastColor.ARGB32.alpha(color) / 255.0F;
-        float g = FastColor.ARGB32.red(color) / 255.0F;
-        float h = FastColor.ARGB32.green(color) / 255.0F;
-        float k = FastColor.ARGB32.blue(color) / 255.0F;
         VertexConsumer vertexConsumer = this.bufferSource.getBuffer(renderType);
-        vertexConsumer.vertex(matrix4f, minX, minY, z).color(g, h, k, f).endVertex();
-        vertexConsumer.vertex(matrix4f, minX, maxY, z).color(g, h, k, f).endVertex();
-        vertexConsumer.vertex(matrix4f, maxX, maxY, z).color(g, h, k, f).endVertex();
-        vertexConsumer.vertex(matrix4f, maxX, minY, z).color(g, h, k, f).endVertex();
+        vertexConsumer.addVertex(matrix4f, minX, minY, z).setColor(color);
+        vertexConsumer.addVertex(matrix4f, minX, maxY, z).setColor(color);
+        vertexConsumer.addVertex(matrix4f, maxX, maxY, z).setColor(color);
+        vertexConsumer.addVertex(matrix4f, maxX, minY, z).setColor(color);
         this.flushIfUnmanaged();
     }
 
@@ -410,28 +406,20 @@ public class GuiGraphics {
      * @param colorTo the ending color of the gradient.
      */
     private void fillGradient(VertexConsumer consumer, int x1, int y1, int x2, int y2, int z, int colorFrom, int colorTo) {
-        float f = FastColor.ARGB32.alpha(colorFrom) / 255.0F;
-        float g = FastColor.ARGB32.red(colorFrom) / 255.0F;
-        float h = FastColor.ARGB32.green(colorFrom) / 255.0F;
-        float i = FastColor.ARGB32.blue(colorFrom) / 255.0F;
-        float j = FastColor.ARGB32.alpha(colorTo) / 255.0F;
-        float k = FastColor.ARGB32.red(colorTo) / 255.0F;
-        float l = FastColor.ARGB32.green(colorTo) / 255.0F;
-        float m = FastColor.ARGB32.blue(colorTo) / 255.0F;
         Matrix4f matrix4f = this.pose.last().pose();
-        consumer.vertex(matrix4f, x1, y1, z).color(g, h, i, f).endVertex();
-        consumer.vertex(matrix4f, x1, y2, z).color(k, l, m, j).endVertex();
-        consumer.vertex(matrix4f, x2, y2, z).color(k, l, m, j).endVertex();
-        consumer.vertex(matrix4f, x2, y1, z).color(g, h, i, f).endVertex();
+        consumer.addVertex(matrix4f, x1, y1, z).setColor(colorFrom);
+        consumer.addVertex(matrix4f, x1, y2, z).setColor(colorTo);
+        consumer.addVertex(matrix4f, x2, y2, z).setColor(colorTo);
+        consumer.addVertex(matrix4f, x2, y1, z).setColor(colorFrom);
     }
 
     public void fillRenderType(RenderType renderType, int x1, int y1, int x2, int y2, int z) {
         Matrix4f matrix4f = this.pose.last().pose();
         VertexConsumer vertexConsumer = this.bufferSource.getBuffer(renderType);
-        vertexConsumer.vertex(matrix4f, x1, y1, z).endVertex();
-        vertexConsumer.vertex(matrix4f, x1, y2, z).endVertex();
-        vertexConsumer.vertex(matrix4f, x2, y2, z).endVertex();
-        vertexConsumer.vertex(matrix4f, x2, y1, z).endVertex();
+        vertexConsumer.addVertex(matrix4f, x1, y1, z);
+        vertexConsumer.addVertex(matrix4f, x1, y2, z);
+        vertexConsumer.addVertex(matrix4f, x2, y2, z);
+        vertexConsumer.addVertex(matrix4f, x2, y1, z);
         this.flushIfUnmanaged();
     }
 
@@ -593,6 +581,16 @@ public class GuiGraphics {
             this.drawString(font, formattedCharSequence, x, y, color, false);
             y += 9;
         }
+    }
+
+    public int drawStringWithBackdrop(Font font, Component text, int x, int y, int xOffset, int color) {
+        int i = this.minecraft.options.getBackgroundColor(0.0F);
+        if (i != 0) {
+            int j = 2;
+            this.fill(x - 2, y - 2, x + xOffset + 2, y + 9 + 2, FastColor.ARGB32.multiply(i, color));
+        }
+
+        return this.drawString(font, text, x, y, color, true);
     }
 
     /**
@@ -869,13 +867,12 @@ public class GuiGraphics {
         RenderSystem.setShaderTexture(0, atlasLocation);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         Matrix4f matrix4f = this.pose.last().pose();
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(matrix4f, x1, y1, blitOffset).uv(minU, minV).endVertex();
-        bufferBuilder.vertex(matrix4f, x1, y2, blitOffset).uv(minU, maxV).endVertex();
-        bufferBuilder.vertex(matrix4f, x2, y2, blitOffset).uv(maxU, maxV).endVertex();
-        bufferBuilder.vertex(matrix4f, x2, y1, blitOffset).uv(maxU, minV).endVertex();
-        BufferUploader.drawWithShader(bufferBuilder.end());
+        BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        bufferBuilder.addVertex(matrix4f, x1, y1, blitOffset).setUv(minU, minV);
+        bufferBuilder.addVertex(matrix4f, x1, y2, blitOffset).setUv(minU, maxV);
+        bufferBuilder.addVertex(matrix4f, x2, y2, blitOffset).setUv(maxU, maxV);
+        bufferBuilder.addVertex(matrix4f, x2, y1, blitOffset).setUv(maxU, minV);
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
     }
 
     /**
@@ -913,16 +910,15 @@ public class GuiGraphics {
         float alpha
     ) {
         RenderSystem.setShaderTexture(0, atlasLocation);
-        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.enableBlend();
         Matrix4f matrix4f = this.pose.last().pose();
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-        bufferBuilder.vertex(matrix4f, x1, y1, blitOffset).color(red, green, blue, alpha).uv(minU, minV).endVertex();
-        bufferBuilder.vertex(matrix4f, x1, y2, blitOffset).color(red, green, blue, alpha).uv(minU, maxV).endVertex();
-        bufferBuilder.vertex(matrix4f, x2, y2, blitOffset).color(red, green, blue, alpha).uv(maxU, maxV).endVertex();
-        bufferBuilder.vertex(matrix4f, x2, y1, blitOffset).color(red, green, blue, alpha).uv(maxU, minV).endVertex();
-        BufferUploader.drawWithShader(bufferBuilder.end());
+        BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.addVertex(matrix4f, x1, y1, blitOffset).setUv(minU, minV).setColor(red, green, blue, alpha);
+        bufferBuilder.addVertex(matrix4f, x1, y2, blitOffset).setUv(minU, maxV).setColor(red, green, blue, alpha);
+        bufferBuilder.addVertex(matrix4f, x2, y2, blitOffset).setUv(maxU, maxV).setColor(red, green, blue, alpha);
+        bufferBuilder.addVertex(matrix4f, x2, y1, blitOffset).setUv(maxU, minV).setColor(red, green, blue, alpha);
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         RenderSystem.disableBlend();
     }
 
@@ -1192,7 +1188,9 @@ public class GuiGraphics {
             }
 
             LocalPlayer localPlayer = this.minecraft.player;
-            float f = localPlayer == null ? 0.0F : localPlayer.getCooldowns().getCooldownPercent(stack.getItem(), this.minecraft.getFrameTime());
+            float f = localPlayer == null
+                ? 0.0F
+                : localPlayer.getCooldowns().getCooldownPercent(stack.getItem(), this.minecraft.getTimer().getGameTimeDeltaPartialTick(true));
             if (f > 0.0F) {
                 int m = y + Mth.floor(16.0F * (1.0F - f));
                 int n = m + Mth.ceil(16.0F * f);

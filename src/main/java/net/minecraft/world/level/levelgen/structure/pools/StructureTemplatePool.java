@@ -97,7 +97,7 @@ public class StructureTemplatePool {
     }
 
     public StructurePoolElement getRandomTemplate(RandomSource random) {
-        return this.templates.get(random.nextInt(this.templates.size()));
+        return this.templates.isEmpty() ? EmptyPoolElement.INSTANCE : this.templates.get(random.nextInt(this.templates.size()));
     }
 
     public List<StructurePoolElement> getShuffledTemplates(RandomSource random) {

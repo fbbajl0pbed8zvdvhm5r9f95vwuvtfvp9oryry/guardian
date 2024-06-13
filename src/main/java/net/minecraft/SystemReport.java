@@ -2,6 +2,10 @@ package net.minecraft;
 
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+import java.nio.file.FileStore;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -76,6 +80,7 @@ public class SystemReport {
         this.ignoreErrors("processor", () -> this.putProcessor(hardwareAbstractionLayer.getProcessor()));
         this.ignoreErrors("graphics", () -> this.putGraphics(hardwareAbstractionLayer.getGraphicsCards()));
         this.ignoreErrors("memory", () -> this.putMemory(hardwareAbstractionLayer.getMemory()));
+        this.ignoreErrors("storage", this::putStorage);
     }
 
     private void ignoreErrors(String groupIdentifier, Runnable executor) {
@@ -86,22 +91,26 @@ public class SystemReport {
         }
     }
 
+    public static float sizeInMiB(long bytes) {
+        return (float)bytes / 1048576.0F;
+    }
+
     private void putPhysicalMemory(List<PhysicalMemory> memorySlots) {
         int i = 0;
 
         for (PhysicalMemory physicalMemory : memorySlots) {
             String string = String.format(Locale.ROOT, "Memory slot #%d ", i++);
-            this.setDetail(string + "capacity (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getCapacity() / 1048576.0F));
+            this.setDetail(string + "capacity (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(physicalMemory.getCapacity())));
             this.setDetail(string + "clockSpeed (GHz)", () -> String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getClockSpeed() / 1.0E9F));
             this.setDetail(string + "type", physicalMemory::getMemoryType);
         }
     }
 
     private void putVirtualMemory(VirtualMemory memory) {
-        this.setDetail("Virtual memory max (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getVirtualMax() / 1048576.0F));
-        this.setDetail("Virtual memory used (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getVirtualInUse() / 1048576.0F));
-        this.setDetail("Swap memory total (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getSwapTotal() / 1048576.0F));
-        this.setDetail("Swap memory used (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getSwapUsed() / 1048576.0F));
+        this.setDetail("Virtual memory max (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(memory.getVirtualMax())));
+        this.setDetail("Virtual memory used (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(memory.getVirtualInUse())));
+        this.setDetail("Swap memory total (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(memory.getSwapTotal())));
+        this.setDetail("Swap memory used (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(memory.getSwapUsed())));
     }
 
     private void putMemory(GlobalMemory memory) {
@@ -116,7 +125,7 @@ public class SystemReport {
             String string = String.format(Locale.ROOT, "Graphics card #%d ", i++);
             this.setDetail(string + "name", graphicsCard::getName);
             this.setDetail(string + "vendor", graphicsCard::getVendor);
-            this.setDetail(string + "VRAM (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)graphicsCard.getVRam() / 1048576.0F));
+            this.setDetail(string + "VRAM (MiB)", () -> String.format(Locale.ROOT, "%.2f", sizeInMiB(graphicsCard.getVRam())));
             this.setDetail(string + "deviceId", graphicsCard::getDeviceId);
             this.setDetail(string + "versionInfo", graphicsCard::getVersionInfo);
         }
@@ -134,14 +143,49 @@ public class SystemReport {
         this.setDetail("Number of logical CPUs", () -> String.valueOf(cpu.getLogicalProcessorCount()));
     }
 
+    private void putStorage() {
+        this.putSpaceForProperty("jna.tmpdir");
+        this.putSpaceForProperty("org.lwjgl.system.SharedLibraryExtractPath");
+        this.putSpaceForProperty("io.netty.native.workdir");
+        this.putSpaceForProperty("java.io.tmpdir");
+        this.putSpaceForPath("workdir", () -> "");
+    }
+
+    private void putSpaceForProperty(String property) {
+        this.putSpaceForPath(property, () -> System.getProperty(property));
+    }
+
+    private void putSpaceForPath(String property, Supplier<String> valueSupplier) {
+        String string = "Space in storage for " + property + " (MiB)";
+
+        try {
+            String string2 = valueSupplier.get();
+            if (string2 == null) {
+                this.setDetail(string, "<path not set>");
+                return;
+            }
+
+            FileStore fileStore = Files.getFileStore(Path.of(string2));
+            this.setDetail(
+                string, String.format(Locale.ROOT, "available: %.2f, total: %.2f", sizeInMiB(fileStore.getUsableSpace()), sizeInMiB(fileStore.getTotalSpace()))
+            );
+        } catch (InvalidPathException invalidPathException) {
+            LOGGER.warn("{} is not a path", property, invalidPathException);
+            this.setDetail(string, "<invalid path>");
+        } catch (Exception exception) {
+            LOGGER.warn("Failed retrieving storage space for {}", property, exception);
+            this.setDetail(string, "ERR");
+        }
+    }
+
     public void appendToCrashReportString(StringBuilder reportAppender) {
         reportAppender.append("-- ").append("System Details").append(" --\n");
         reportAppender.append("Details:");
-        this.entries.forEach((id, msg) -> {
+        this.entries.forEach((string, string2) -> {
             reportAppender.append("\n\t");
-            reportAppender.append(id);
+            reportAppender.append(string);
             reportAppender.append(": ");
-            reportAppender.append(msg);
+            reportAppender.append(string2);
         });
     }
 

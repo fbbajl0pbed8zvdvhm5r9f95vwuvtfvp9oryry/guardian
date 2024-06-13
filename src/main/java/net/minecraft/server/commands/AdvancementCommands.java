@@ -26,7 +26,7 @@ import net.minecraft.server.level.ServerPlayer;
 public class AdvancementCommands {
     private static final DynamicCommandExceptionType ERROR_NO_ACTION_PERFORMED = new DynamicCommandExceptionType(object -> (Component)object);
     private static final Dynamic2CommandExceptionType ERROR_CRITERION_NOT_FOUND = new Dynamic2CommandExceptionType(
-        (criteriaName, criterion) -> Component.translatable("commands.advancement.criterionNotFound", criteriaName, criterion)
+        (criteriaName, criterion) -> Component.translatableEscape("commands.advancement.criterionNotFound", criteriaName, criterion)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_ADVANCEMENTS = (context, suggestions) -> {
         Collection<AdvancementHolder> collection = context.getSource().getServer().getAdvancements().getAllAdvancements();
@@ -141,11 +141,11 @@ public class AdvancementCommands {
                                 .then(
                                     Commands.literal("everything")
                                         .executes(
-                                            commandContext -> perform(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                            context -> perform(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
                                                 AdvancementCommands.Action.GRANT,
-                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements()
+                                                context.getSource().getServer().getAdvancements().getAllAdvancements()
                                             )
                                         )
                                 )
@@ -175,12 +175,9 @@ public class AdvancementCommands {
                                                 .then(
                                                     Commands.argument("criterion", StringArgumentType.greedyString())
                                                         .suggests(
-                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                                                ResourceLocationArgument.getAdvancement(commandContext, "advancement")
-                                                                    .value()
-                                                                    .criteria()
-                                                                    .keySet(),
-                                                                suggestionsBuilder
+                                                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                                                ResourceLocationArgument.getAdvancement(context, "advancement").value().criteria().keySet(),
+                                                                builder
                                                             )
                                                         )
                                                         .executes(
@@ -239,13 +236,13 @@ public class AdvancementCommands {
                                             Commands.argument("advancement", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ADVANCEMENTS)
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.REVOKE,
                                                         getAdvancements(
-                                                            commandContext,
-                                                            ResourceLocationArgument.getAdvancement(commandContext, "advancement"),
+                                                            context,
+                                                            ResourceLocationArgument.getAdvancement(context, "advancement"),
                                                             AdvancementCommands.Mode.THROUGH
                                                         )
                                                     )
@@ -255,11 +252,11 @@ public class AdvancementCommands {
                                 .then(
                                     Commands.literal("everything")
                                         .executes(
-                                            commandContext -> perform(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                            context -> perform(
+                                                context.getSource(),
+                                                EntityArgument.getPlayers(context, "targets"),
                                                 AdvancementCommands.Action.REVOKE,
-                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements()
+                                                context.getSource().getServer().getAdvancements().getAllAdvancements()
                                             )
                                         )
                                 )

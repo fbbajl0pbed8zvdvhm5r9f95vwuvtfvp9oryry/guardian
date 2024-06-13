@@ -25,8 +25,8 @@ class OozingMobEffect extends MobEffect {
     }
 
     @VisibleForTesting
-    protected static int numberOfSlimesToSpawn(int maxEntityCramming, int nearbySlimes, int spawnedCount) {
-        return Mth.clamp(0, maxEntityCramming - nearbySlimes, spawnedCount);
+    protected static int numberOfSlimesToSpawn(int maxEntityCramming, OozingMobEffect.NearbySlimes nearbySlimes, int spawnCount) {
+        return maxEntityCramming < 1 ? spawnCount : Mth.clamp(0, maxEntityCramming - nearbySlimes.count(maxEntityCramming), spawnCount);
     }
 
     @Override
@@ -35,9 +35,7 @@ class OozingMobEffect extends MobEffect {
             int i = this.spawnedCount.applyAsInt(livingEntity.getRandom());
             Level level = livingEntity.level();
             int j = level.getGameRules().getInt(GameRules.RULE_MAX_ENTITY_CRAMMING);
-            List<Slime> list = new ArrayList<>();
-            level.getEntities(EntityType.SLIME, livingEntity.getBoundingBox().inflate(2.0), slime -> slime != livingEntity, list, j);
-            int k = numberOfSlimesToSpawn(j, list.size(), i);
+            int k = numberOfSlimesToSpawn(j, OozingMobEffect.NearbySlimes.closeTo(livingEntity), i);
 
             for (int l = 0; l < k; l++) {
                 this.spawnSlimeOffspring(livingEntity.level(), livingEntity.getX(), livingEntity.getY() + 0.5, livingEntity.getZ());
@@ -51,6 +49,19 @@ class OozingMobEffect extends MobEffect {
             slime.setSize(2, true);
             slime.moveTo(x, y, z, level.getRandom().nextFloat() * 360.0F, 0.0F);
             level.addFreshEntity(slime);
+        }
+    }
+
+    @FunctionalInterface
+    protected interface NearbySlimes {
+        int count(int maxEntityCramming);
+
+        static OozingMobEffect.NearbySlimes closeTo(LivingEntity entity) {
+            return i -> {
+                List<Slime> list = new ArrayList<>();
+                entity.level().getEntities(EntityType.SLIME, entity.getBoundingBox().inflate(2.0), slime -> slime != entity, list, i);
+                return list.size();
+            };
         }
     }
 }

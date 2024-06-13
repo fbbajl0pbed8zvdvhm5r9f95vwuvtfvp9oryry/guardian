@@ -1266,7 +1266,7 @@ public class WoodlandMansionPieces {
         }
 
         private static ResourceLocation makeLocation(String name) {
-            return new ResourceLocation("woodland_mansion/" + name);
+            return ResourceLocation.withDefaultNamespace("woodland_mansion/" + name);
         }
 
         private static StructurePlaceSettings makeSettings(Mirror mirror, Rotation rotation) {

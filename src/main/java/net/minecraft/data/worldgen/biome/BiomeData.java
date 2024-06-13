@@ -18,8 +18,8 @@ public abstract class BiomeData {
         context.register(Biomes.SNOWY_PLAINS, OverworldBiomes.plains(holderGetter, holderGetter2, false, true, false));
         context.register(Biomes.ICE_SPIKES, OverworldBiomes.plains(holderGetter, holderGetter2, false, true, true));
         context.register(Biomes.DESERT, OverworldBiomes.desert(holderGetter, holderGetter2));
-        context.register(Biomes.SWAMP, OverworldBiomes.swamp(holderGetter, holderGetter2, builder -> {}));
-        context.register(Biomes.MANGROVE_SWAMP, OverworldBiomes.mangroveSwamp(holderGetter, holderGetter2, builder -> {}));
+        context.register(Biomes.SWAMP, OverworldBiomes.swamp(holderGetter, holderGetter2));
+        context.register(Biomes.MANGROVE_SWAMP, OverworldBiomes.mangroveSwamp(holderGetter, holderGetter2));
         context.register(Biomes.FOREST, OverworldBiomes.forest(holderGetter, holderGetter2, false, false, false));
         context.register(Biomes.FLOWER_FOREST, OverworldBiomes.forest(holderGetter, holderGetter2, false, false, true));
         context.register(Biomes.BIRCH_FOREST, OverworldBiomes.forest(holderGetter, holderGetter2, true, false, false));

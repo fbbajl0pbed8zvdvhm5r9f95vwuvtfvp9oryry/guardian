@@ -120,10 +120,10 @@ public class MapRenderer implements AutoCloseable {
             float f = 0.0F;
             Matrix4f matrix4f = poseStack.last().pose();
             VertexConsumer vertexConsumer = bufferSource.getBuffer(this.renderType);
-            vertexConsumer.vertex(matrix4f, 0.0F, 128.0F, -0.01F).color(255, 255, 255, 255).uv(0.0F, 1.0F).uv2(packedLight).endVertex();
-            vertexConsumer.vertex(matrix4f, 128.0F, 128.0F, -0.01F).color(255, 255, 255, 255).uv(1.0F, 1.0F).uv2(packedLight).endVertex();
-            vertexConsumer.vertex(matrix4f, 128.0F, 0.0F, -0.01F).color(255, 255, 255, 255).uv(1.0F, 0.0F).uv2(packedLight).endVertex();
-            vertexConsumer.vertex(matrix4f, 0.0F, 0.0F, -0.01F).color(255, 255, 255, 255).uv(0.0F, 0.0F).uv2(packedLight).endVertex();
+            vertexConsumer.addVertex(matrix4f, 0.0F, 128.0F, -0.01F).setColor(-1).setUv(0.0F, 1.0F).setLight(packedLight);
+            vertexConsumer.addVertex(matrix4f, 128.0F, 128.0F, -0.01F).setColor(-1).setUv(1.0F, 1.0F).setLight(packedLight);
+            vertexConsumer.addVertex(matrix4f, 128.0F, 0.0F, -0.01F).setColor(-1).setUv(1.0F, 0.0F).setLight(packedLight);
+            vertexConsumer.addVertex(matrix4f, 0.0F, 0.0F, -0.01F).setColor(-1).setUv(0.0F, 0.0F).setLight(packedLight);
             int k = 0;
 
             for (MapDecoration mapDecoration : this.data.getDecorations()) {
@@ -141,10 +141,10 @@ public class MapRenderer implements AutoCloseable {
                     float m = textureAtlasSprite.getU1();
                     float n = textureAtlasSprite.getV1();
                     VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.text(textureAtlasSprite.atlasLocation()));
-                    vertexConsumer2.vertex(matrix4f2, -1.0F, 1.0F, k * -0.001F).color(255, 255, 255, 255).uv(h, l).uv2(packedLight).endVertex();
-                    vertexConsumer2.vertex(matrix4f2, 1.0F, 1.0F, k * -0.001F).color(255, 255, 255, 255).uv(m, l).uv2(packedLight).endVertex();
-                    vertexConsumer2.vertex(matrix4f2, 1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(m, n).uv2(packedLight).endVertex();
-                    vertexConsumer2.vertex(matrix4f2, -1.0F, -1.0F, k * -0.001F).color(255, 255, 255, 255).uv(h, n).uv2(packedLight).endVertex();
+                    vertexConsumer2.addVertex(matrix4f2, -1.0F, 1.0F, k * -0.001F).setColor(-1).setUv(h, l).setLight(packedLight);
+                    vertexConsumer2.addVertex(matrix4f2, 1.0F, 1.0F, k * -0.001F).setColor(-1).setUv(m, l).setLight(packedLight);
+                    vertexConsumer2.addVertex(matrix4f2, 1.0F, -1.0F, k * -0.001F).setColor(-1).setUv(m, n).setLight(packedLight);
+                    vertexConsumer2.addVertex(matrix4f2, -1.0F, -1.0F, k * -0.001F).setColor(-1).setUv(h, n).setLight(packedLight);
                     poseStack.popPose();
                     if (mapDecoration.name().isPresent()) {
                         Font font = Minecraft.getInstance().font;

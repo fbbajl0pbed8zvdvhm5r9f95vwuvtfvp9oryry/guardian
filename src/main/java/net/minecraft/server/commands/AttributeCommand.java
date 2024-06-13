@@ -2,21 +2,20 @@ package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import java.util.UUID;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -116,52 +115,46 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("add")
                                                 .then(
-                                                    Commands.argument("uuid", UuidArgument.uuid())
+                                                    Commands.argument("id", ResourceLocationArgument.id())
                                                         .then(
-                                                            Commands.argument("name", StringArgumentType.string())
+                                                            Commands.argument("value", DoubleArgumentType.doubleArg())
                                                                 .then(
-                                                                    Commands.argument("value", DoubleArgumentType.doubleArg())
-                                                                        .then(
-                                                                            Commands.literal("add_value")
-                                                                                .executes(
-                                                                                    contextx -> addModifier(
-                                                                                        (CommandSourceStack)contextx.getSource(),
-                                                                                        EntityArgument.getEntity(contextx, "target"),
-                                                                                        ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                                        UuidArgument.getUuid(contextx, "uuid"),
-                                                                                        StringArgumentType.getString(contextx, "name"),
-                                                                                        DoubleArgumentType.getDouble(contextx, "value"),
-                                                                                        AttributeModifier.Operation.ADD_VALUE
-                                                                                    )
-                                                                                )
+                                                                    Commands.literal("add_value")
+                                                                        .executes(
+                                                                            contextx -> addModifier(
+                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                EntityArgument.getEntity(contextx, "target"),
+                                                                                ResourceArgument.getAttribute(contextx, "attribute"),
+                                                                                ResourceLocationArgument.getId(contextx, "id"),
+                                                                                DoubleArgumentType.getDouble(contextx, "value"),
+                                                                                AttributeModifier.Operation.ADD_VALUE
+                                                                            )
                                                                         )
-                                                                        .then(
-                                                                            Commands.literal("add_multiplied_base")
-                                                                                .executes(
-                                                                                    contextx -> addModifier(
-                                                                                        (CommandSourceStack)contextx.getSource(),
-                                                                                        EntityArgument.getEntity(contextx, "target"),
-                                                                                        ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                                        UuidArgument.getUuid(contextx, "uuid"),
-                                                                                        StringArgumentType.getString(contextx, "name"),
-                                                                                        DoubleArgumentType.getDouble(contextx, "value"),
-                                                                                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE
-                                                                                    )
-                                                                                )
+                                                                )
+                                                                .then(
+                                                                    Commands.literal("add_multiplied_base")
+                                                                        .executes(
+                                                                            contextx -> addModifier(
+                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                EntityArgument.getEntity(contextx, "target"),
+                                                                                ResourceArgument.getAttribute(contextx, "attribute"),
+                                                                                ResourceLocationArgument.getId(contextx, "id"),
+                                                                                DoubleArgumentType.getDouble(contextx, "value"),
+                                                                                AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                                                                            )
                                                                         )
-                                                                        .then(
-                                                                            Commands.literal("add_multiplied_total")
-                                                                                .executes(
-                                                                                    contextx -> addModifier(
-                                                                                        (CommandSourceStack)contextx.getSource(),
-                                                                                        EntityArgument.getEntity(contextx, "target"),
-                                                                                        ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                                        UuidArgument.getUuid(contextx, "uuid"),
-                                                                                        StringArgumentType.getString(contextx, "name"),
-                                                                                        DoubleArgumentType.getDouble(contextx, "value"),
-                                                                                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
-                                                                                    )
-                                                                                )
+                                                                )
+                                                                .then(
+                                                                    Commands.literal("add_multiplied_total")
+                                                                        .executes(
+                                                                            contextx -> addModifier(
+                                                                                (CommandSourceStack)contextx.getSource(),
+                                                                                EntityArgument.getEntity(contextx, "target"),
+                                                                                ResourceArgument.getAttribute(contextx, "attribute"),
+                                                                                ResourceLocationArgument.getId(contextx, "id"),
+                                                                                DoubleArgumentType.getDouble(contextx, "value"),
+                                                                                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+                                                                            )
                                                                         )
                                                                 )
                                                         )
@@ -170,13 +163,13 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("remove")
                                                 .then(
-                                                    Commands.argument("uuid", UuidArgument.uuid())
+                                                    Commands.argument("id", ResourceLocationArgument.id())
                                                         .executes(
                                                             contextx -> removeModifier(
                                                                 (CommandSourceStack)contextx.getSource(),
                                                                 EntityArgument.getEntity(contextx, "target"),
                                                                 ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                UuidArgument.getUuid(contextx, "uuid")
+                                                                ResourceLocationArgument.getId(contextx, "id")
                                                             )
                                                         )
                                                 )
@@ -186,13 +179,13 @@ public class AttributeCommand {
                                                 .then(
                                                     Commands.literal("get")
                                                         .then(
-                                                            Commands.argument("uuid", UuidArgument.uuid())
+                                                            Commands.argument("id", ResourceLocationArgument.id())
                                                                 .executes(
                                                                     contextx -> getAttributeModifier(
                                                                         (CommandSourceStack)contextx.getSource(),
                                                                         EntityArgument.getEntity(contextx, "target"),
                                                                         ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                        UuidArgument.getUuid(contextx, "uuid"),
+                                                                        ResourceLocationArgument.getId(contextx, "id"),
                                                                         1.0
                                                                     )
                                                                 )
@@ -203,7 +196,7 @@ public class AttributeCommand {
                                                                                 (CommandSourceStack)contextx.getSource(),
                                                                                 EntityArgument.getEntity(contextx, "target"),
                                                                                 ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                                UuidArgument.getUuid(contextx, "uuid"),
+                                                                                ResourceLocationArgument.getId(contextx, "id"),
                                                                                 DoubleArgumentType.getDouble(contextx, "scale")
                                                                             )
                                                                         )
@@ -259,17 +252,17 @@ public class AttributeCommand {
         return (int)(d * scale);
     }
 
-    private static int getAttributeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, UUID uuid, double scale) throws CommandSyntaxException {
+    private static int getAttributeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, ResourceLocation id, double scale) throws CommandSyntaxException {
         LivingEntity livingEntity = getEntityWithAttribute(entity, attribute);
         AttributeMap attributeMap = livingEntity.getAttributes();
-        if (!attributeMap.hasModifier(attribute, uuid)) {
-            throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(attribute), uuid);
+        if (!attributeMap.hasModifier(attribute, id)) {
+            throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(attribute), id);
         }
 
-        double d = attributeMap.getModifierValue(attribute, uuid);
+        double d = attributeMap.getModifierValue(attribute, id);
         source.sendSuccess(
             () -> Component.translatable(
-                "commands.attribute.modifier.value.get.success", Component.translationArg(uuid), getAttributeDescription(attribute), entity.getName(), d
+                "commands.attribute.modifier.value.get.success", Component.translationArg(id), getAttributeDescription(attribute), entity.getName(), d
             ),
             false
         );
@@ -285,36 +278,36 @@ public class AttributeCommand {
     }
 
     private static int addModifier(
-        CommandSourceStack source, Entity entity, Holder<Attribute> attribute, UUID uuid, String name, double amount, AttributeModifier.Operation operation
+        CommandSourceStack source, Entity entity, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation
     ) throws CommandSyntaxException {
         AttributeInstance attributeInstance = getAttributeInstance(entity, attribute);
-        AttributeModifier attributeModifier = new AttributeModifier(uuid, name, amount, operation);
-        if (attributeInstance.hasModifier(attributeModifier)) {
-            throw ERROR_MODIFIER_ALREADY_PRESENT.create(entity.getName(), getAttributeDescription(attribute), uuid);
+        AttributeModifier attributeModifier = new AttributeModifier(id, amount, operation);
+        if (attributeInstance.hasModifier(id)) {
+            throw ERROR_MODIFIER_ALREADY_PRESENT.create(entity.getName(), getAttributeDescription(attribute), id);
         }
 
         attributeInstance.addPermanentModifier(attributeModifier);
         source.sendSuccess(
             () -> Component.translatable(
-                "commands.attribute.modifier.add.success", Component.translationArg(uuid), getAttributeDescription(attribute), entity.getName()
+                "commands.attribute.modifier.add.success", Component.translationArg(id), getAttributeDescription(attribute), entity.getName()
             ),
             false
         );
         return 1;
     }
 
-    private static int removeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, UUID uuid) throws CommandSyntaxException {
+    private static int removeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, ResourceLocation id) throws CommandSyntaxException {
         AttributeInstance attributeInstance = getAttributeInstance(entity, attribute);
-        if (attributeInstance.removePermanentModifier(uuid)) {
+        if (attributeInstance.removeModifier(id)) {
             source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.attribute.modifier.remove.success", Component.translationArg(uuid), getAttributeDescription(attribute), entity.getName()
+                    "commands.attribute.modifier.remove.success", Component.translationArg(id), getAttributeDescription(attribute), entity.getName()
                 ),
                 false
             );
             return 1;
         } else {
-            throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(attribute), uuid);
+            throw ERROR_NO_SUCH_MODIFIER.create(entity.getName(), getAttributeDescription(attribute), id);
         }
     }
 

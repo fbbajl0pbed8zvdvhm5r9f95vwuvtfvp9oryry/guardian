@@ -37,14 +37,14 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         if (!this.pathMap.isEmpty()) {
             long l = Util.getMillis();
 
             for (Integer integer : this.pathMap.keySet()) {
                 Path path = this.pathMap.get(integer);
                 float f = this.pathMaxDist.get(integer);
-                renderPath(poseStack, buffer, path, f, true, true, camX, camY, camZ);
+                renderPath(poseStack, bufferSource, path, f, true, true, camX, camY, camZ);
             }
 
             for (Integer integer2 : this.creationMap.keySet().toArray(new Integer[0])) {
@@ -178,9 +178,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                 int k = j >> 16 & 0xFF;
                 int l = j >> 8 & 0xFF;
                 int m = j & 0xFF;
-                consumer.vertex(poseStack.last(), (float)(node.x - x + 0.5), (float)(node.y - y + 0.5), (float)(node.z - z + 0.5))
-                    .color(k, l, m, 255)
-                    .endVertex();
+                consumer.addVertex(poseStack.last(), (float)(node.x - x + 0.5), (float)(node.y - y + 0.5), (float)(node.z - z + 0.5)).setColor(k, l, m, 255);
             }
         }
     }

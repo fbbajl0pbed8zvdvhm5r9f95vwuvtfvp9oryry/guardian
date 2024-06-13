@@ -43,7 +43,7 @@ public class DynamicLoot extends LootPoolSingletonContainer {
     }
 
     public static LootPoolSingletonContainer.Builder<?> dynamicEntry(ResourceLocation dynamicDropsName) {
-        return simpleBuilder((i, j, list, list2) -> new DynamicLoot(dynamicDropsName, i, j, list, list2));
+        return simpleBuilder((weight, quality, conditions, functions) -> new DynamicLoot(dynamicDropsName, weight, quality, conditions, functions));
     }
 }
 

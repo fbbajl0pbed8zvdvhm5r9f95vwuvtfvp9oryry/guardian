@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.WolfArmorLayer;
 import net.minecraft.client.renderer.entity.layers.WolfCollarLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.animal.Wolf;
 
 @Environment(EnvType.CLIENT)
@@ -29,12 +30,12 @@ public class WolfRenderer extends MobRenderer<Wolf, WolfModel<Wolf>> {
     public void render(Wolf entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (entity.isWet()) {
             float f = entity.getWetShade(partialTicks);
-            this.model.setColor(f, f, f);
+            this.model.setColor(FastColor.ARGB32.colorFromFloat(1.0F, f, f, f));
         }
 
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         if (entity.isWet()) {
-            this.model.setColor(1.0F, 1.0F, 1.0F);
+            this.model.setColor(-1);
         }
     }
 

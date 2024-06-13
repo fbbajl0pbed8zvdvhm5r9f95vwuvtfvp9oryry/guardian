@@ -106,7 +106,7 @@ public abstract class DistanceManager {
     @Nullable
     protected abstract ChunkHolder updateChunkScheduling(long chunkPos, int newLevel, @Nullable ChunkHolder holder, int oldLevel);
 
-    public boolean runAllUpdates(ChunkMap chunkManager) {
+    public boolean runAllUpdates(ChunkMap chunkMap) {
         this.naturalSpawnChunkCounter.runAllUpdates();
         this.tickingTicketsTracker.runAllUpdates();
         this.playerTicketManager.runAllUpdates();
@@ -116,7 +116,8 @@ public abstract class DistanceManager {
         }
 
         if (!this.chunksToUpdateFutures.isEmpty()) {
-            this.chunksToUpdateFutures.forEach(chunkHolderx -> chunkHolderx.updateFutures(chunkManager, this.mainThreadExecutor));
+            this.chunksToUpdateFutures.forEach(chunkHolderx -> chunkHolderx.updateHighestAllowedStatus(chunkMap));
+            this.chunksToUpdateFutures.forEach(chunkHolderx -> chunkHolderx.updateFutures(chunkMap, this.mainThreadExecutor));
             this.chunksToUpdateFutures.clear();
             return true;
         }
@@ -127,7 +128,7 @@ public abstract class DistanceManager {
             while (longIterator.hasNext()) {
                 long l = longIterator.nextLong();
                 if (this.getTickets(l).stream().anyMatch(ticket -> ticket.getType() == TicketType.PLAYER)) {
-                    ChunkHolder chunkHolder = chunkManager.getUpdatingChunkIfPresent(l);
+                    ChunkHolder chunkHolder = chunkMap.getUpdatingChunkIfPresent(l);
                     if (chunkHolder == null) {
                         throw new IllegalStateException();
                     }
@@ -296,7 +297,7 @@ public abstract class DistanceManager {
     }
 
     public void removeTicketsOnClosing() {
-        ImmutableSet<TicketType<?>> immutableSet = ImmutableSet.of(TicketType.UNKNOWN, TicketType.POST_TELEPORT, TicketType.LIGHT);
+        ImmutableSet<TicketType<?>> immutableSet = ImmutableSet.of(TicketType.UNKNOWN, TicketType.POST_TELEPORT);
         ObjectIterator<Entry<SortedArraySet<Ticket<?>>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
 
         while (objectIterator.hasNext()) {
@@ -469,10 +470,10 @@ public abstract class DistanceManager {
             this.viewDistance = viewDistance;
         }
 
-        private void onLevelChange(long chunkPos, int i, boolean bl, boolean bl2) {
-            if (bl != bl2) {
+        private void onLevelChange(long chunkPos, int level, boolean hadTicket, boolean hasTicket) {
+            if (hadTicket != hasTicket) {
                 Ticket<?> ticket = new Ticket<>(TicketType.PLAYER, DistanceManager.PLAYER_TICKET_LEVEL, new ChunkPos(chunkPos));
-                if (bl2) {
+                if (hasTicket) {
                     DistanceManager.this.ticketThrottlerInput
                         .tell(ChunkTaskPriorityQueueSorter.message(() -> DistanceManager.this.mainThreadExecutor.execute(() -> {
                             if (this.haveTicketFor(this.getLevel(chunkPos))) {
@@ -481,7 +482,7 @@ public abstract class DistanceManager {
                             } else {
                                 DistanceManager.this.ticketThrottlerReleaser.tell(ChunkTaskPriorityQueueSorter.release(() -> {}, chunkPos, false));
                             }
-                        }), chunkPos, () -> i));
+                        }), chunkPos, () -> level));
                 } else {
                     DistanceManager.this.ticketThrottlerReleaser
                         .tell(

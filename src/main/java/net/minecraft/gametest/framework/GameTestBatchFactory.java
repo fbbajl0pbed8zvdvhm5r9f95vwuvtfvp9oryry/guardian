@@ -35,6 +35,10 @@ public class GameTestBatchFactory {
     }
 
     public static GameTestRunner.GameTestBatcher fromGameTestInfo() {
+        return fromGameTestInfo(50);
+    }
+
+    public static GameTestRunner.GameTestBatcher fromGameTestInfo(int maxTests) {
         return collection -> {
             Map<String, List<GameTestInfo>> map = collection.stream()
                 .filter(Objects::nonNull)
@@ -42,15 +46,15 @@ public class GameTestBatchFactory {
             return map.entrySet().stream().flatMap(entry -> {
                 String string = entry.getKey();
                 List<GameTestInfo> list = entry.getValue();
-                return Streams.mapWithIndex(Lists.partition(list, 50).stream(), (listx, l) -> toGameTestBatch(List.copyOf(listx), string, l));
+                return Streams.mapWithIndex(Lists.partition(list, maxTests).stream(), (listx, l) -> toGameTestBatch(List.copyOf(listx), string, l));
             }).toList();
         };
     }
 
-    private static GameTestBatch toGameTestBatch(List<GameTestInfo> tests, String functionName, long time) {
+    public static GameTestBatch toGameTestBatch(Collection<GameTestInfo> gameTestInfos, String functionName, long index) {
         Consumer<ServerLevel> consumer = GameTestRegistry.getBeforeBatchFunction(functionName);
         Consumer<ServerLevel> consumer2 = GameTestRegistry.getAfterBatchFunction(functionName);
-        return new GameTestBatch(functionName + ":" + time, tests, consumer, consumer2);
+        return new GameTestBatch(functionName + ":" + index, gameTestInfos, consumer, consumer2);
     }
 }
 

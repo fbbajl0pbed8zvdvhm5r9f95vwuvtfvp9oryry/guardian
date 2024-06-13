@@ -45,6 +45,9 @@ public class ChunkStorage implements AutoCloseable {
         Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> chunkGeneratorKey
     ) {
         int i = getVersion(chunkData);
+        if (i == SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
+            return chunkData;
+        }
 
         try {
             if (i < 1493) {
@@ -57,11 +60,8 @@ public class ChunkStorage implements AutoCloseable {
 
             injectDatafixingContext(chunkData, levelKey, chunkGeneratorKey);
             chunkData = DataFixTypes.CHUNK.updateToCurrentVersion(this.fixerUpper, chunkData, Math.max(1493, i));
-            if (i < SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
-                NbtUtils.addCurrentDataVersion(chunkData);
-            }
-
-            chunkData.remove("__context");
+            removeDatafixingContext(chunkData);
+            NbtUtils.addCurrentDataVersion(chunkData);
             return chunkData;
         } catch (Exception exception) {
             CrashReport crashReport = CrashReport.forThrowable(exception, "Updated chunk");
@@ -94,6 +94,10 @@ public class ChunkStorage implements AutoCloseable {
         chunkData.put("__context", compoundTag);
     }
 
+    private static void removeDatafixingContext(CompoundTag tag) {
+        tag.remove("__context");
+    }
+
     public static int getVersion(CompoundTag chunkData) {
         return NbtUtils.getDataVersion(chunkData, -1);
     }
@@ -124,6 +128,10 @@ public class ChunkStorage implements AutoCloseable {
 
     public ChunkScanAccess chunkScanner() {
         return this.worker;
+    }
+
+    protected RegionStorageInfo storageInfo() {
+        return this.worker.storageInfo();
     }
 }
 

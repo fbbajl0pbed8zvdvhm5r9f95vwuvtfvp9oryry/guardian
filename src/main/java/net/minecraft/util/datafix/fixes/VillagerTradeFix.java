@@ -32,8 +32,8 @@ public class VillagerTradeFix extends DataFix {
         );
     }
 
-    private Typed<?> updateItemStack(OpticFinder<Pair<String, String>> opticFinder, Typed<?> typed) {
-        return typed.update(opticFinder, pair -> pair.mapSecond(string -> Objects.equals(string, "minecraft:carved_pumpkin") ? "minecraft:pumpkin" : string));
+    private Typed<?> updateItemStack(OpticFinder<Pair<String, String>> id, Typed<?> typed) {
+        return typed.update(id, pair -> pair.mapSecond(string -> Objects.equals(string, "minecraft:carved_pumpkin") ? "minecraft:pumpkin" : string));
     }
 }
 

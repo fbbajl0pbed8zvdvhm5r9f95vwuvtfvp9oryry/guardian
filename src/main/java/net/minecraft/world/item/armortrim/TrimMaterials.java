@@ -71,7 +71,7 @@ public class TrimMaterials {
     }
 
     private static ResourceKey<TrimMaterial> registryKey(String key) {
-        return ResourceKey.create(Registries.TRIM_MATERIAL, new ResourceLocation(key));
+        return ResourceKey.create(Registries.TRIM_MATERIAL, ResourceLocation.withDefaultNamespace(key));
     }
 }
 

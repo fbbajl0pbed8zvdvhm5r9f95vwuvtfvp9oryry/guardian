@@ -20,7 +20,7 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         BlockPos blockPos = this.minecraft.player.blockPosition();
         LevelReader levelReader = this.minecraft.player.level();
 
@@ -30,7 +30,7 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 double d = blockPos2.getY() + fluidState.getHeight(levelReader, blockPos2);
                 DebugRenderer.renderFilledBox(
                     poseStack,
-                    buffer,
+                    bufferSource,
                     new AABB(
                             blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F
                         )
@@ -48,7 +48,7 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             if (fluidState2.is(FluidTags.WATER)) {
                 DebugRenderer.renderFloatingText(
                     poseStack,
-                    buffer,
+                    bufferSource,
                     String.valueOf(fluidState2.getAmount()),
                     blockPos3.getX() + 0.5,
                     blockPos3.getY() + fluidState2.getHeight(levelReader, blockPos3),

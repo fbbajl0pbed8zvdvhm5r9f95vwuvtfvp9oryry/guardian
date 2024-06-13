@@ -220,16 +220,16 @@ public class TerrainProvider {
     }
 
     private static <C, I extends ToFloatFunction<C>> CubicSpline<C, I> ridgeSpline(
-        I ridgesFolded, float f, float g, float h, float i, float j, float k, ToFloatFunction<Float> transform
+        I ridgesFolded, float y1, float y2, float y3, float y4, float y5, float minSmoothing, ToFloatFunction<Float> transform
     ) {
-        float l = Math.max(0.5F * (g - f), k);
-        float m = 5.0F * (h - g);
+        float f = Math.max(0.5F * (y2 - y1), minSmoothing);
+        float g = 5.0F * (y3 - y2);
         return CubicSpline.<C, I>builder(ridgesFolded, transform)
-            .addPoint(-1.0F, f, l)
-            .addPoint(-0.4F, g, Math.min(l, m))
-            .addPoint(0.0F, h, m)
-            .addPoint(0.4F, i, 2.0F * (i - h))
-            .addPoint(1.0F, j, 0.7F * (j - i))
+            .addPoint(-1.0F, y1, f)
+            .addPoint(-0.4F, y2, Math.min(f, g))
+            .addPoint(0.0F, y3, g)
+            .addPoint(0.4F, y4, 2.0F * (y4 - y3))
+            .addPoint(1.0F, y5, 0.7F * (y5 - y4))
             .build();
     }
 }

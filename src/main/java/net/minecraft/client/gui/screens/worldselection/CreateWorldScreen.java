@@ -70,7 +70,6 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -97,7 +96,7 @@ public class CreateWorldScreen extends Screen {
     private static final Component PREPARING_WORLD_DATA = Component.translatable("createWorld.preparing");
     private static final int HORIZONTAL_BUTTON_SPACING = 10;
     private static final int VERTICAL_BUTTON_SPACING = 8;
-    public static final ResourceLocation TAB_HEADER_BACKGROUND = new ResourceLocation("textures/gui/tab_header_background.png");
+    public static final ResourceLocation TAB_HEADER_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/tab_header_background.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     final WorldCreationUiState uiState;
     private final TabManager tabManager = new TabManager(this::addRenderableWidget, guiEventListener -> this.removeWidget(guiEventListener));
@@ -440,11 +439,8 @@ public class CreateWorldScreen extends Screen {
                 Util.backgroundExecutor(),
                 this.minecraft
             )
-            .thenApplyAsync(worldCreationContext -> {
-                for (LevelStem levelStem : worldCreationContext.datapackDimensions()) {
-                    levelStem.generator().validate();
-                }
-
+            .thenApply(worldCreationContext -> {
+                worldCreationContext.validate();
                 return (WorldCreationContext)worldCreationContext;
             })
             .thenAcceptAsync(this.uiState::setSettings, this.minecraft)

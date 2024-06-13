@@ -23,9 +23,10 @@ public class WolfVariants {
     public static final ResourceKey<WolfVariant> WOODS = createKey("woods");
     public static final ResourceKey<WolfVariant> CHESTNUT = createKey("chestnut");
     public static final ResourceKey<WolfVariant> STRIPED = createKey("striped");
+    public static final ResourceKey<WolfVariant> DEFAULT = PALE;
 
     private static ResourceKey<WolfVariant> createKey(String name) {
-        return ResourceKey.create(Registries.WOLF_VARIANT, new ResourceLocation(name));
+        return ResourceKey.create(Registries.WOLF_VARIANT, ResourceLocation.withDefaultNamespace(name));
     }
 
     static void register(BootstrapContext<WolfVariant> context, ResourceKey<WolfVariant> key, String name, ResourceKey<Biome> spawnBiome) {
@@ -37,15 +38,20 @@ public class WolfVariants {
     }
 
     static void register(BootstrapContext<WolfVariant> context, ResourceKey<WolfVariant> key, String name, HolderSet<Biome> spawnBiomes) {
-        ResourceLocation resourceLocation = new ResourceLocation("entity/wolf/" + name);
-        ResourceLocation resourceLocation2 = new ResourceLocation("entity/wolf/" + name + "_tame");
-        ResourceLocation resourceLocation3 = new ResourceLocation("entity/wolf/" + name + "_angry");
+        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("entity/wolf/" + name);
+        ResourceLocation resourceLocation2 = ResourceLocation.withDefaultNamespace("entity/wolf/" + name + "_tame");
+        ResourceLocation resourceLocation3 = ResourceLocation.withDefaultNamespace("entity/wolf/" + name + "_angry");
         context.register(key, new WolfVariant(resourceLocation, resourceLocation2, resourceLocation3, spawnBiomes));
     }
 
     public static Holder<WolfVariant> getSpawnVariant(RegistryAccess registryAccess, Holder<Biome> biome) {
         Registry<WolfVariant> registry = registryAccess.registryOrThrow(Registries.WOLF_VARIANT);
-        return registry.holders().filter(reference -> reference.value().biomes().contains(biome)).findFirst().orElse(registry.getHolderOrThrow(PALE));
+        return registry.holders()
+            .filter(reference -> reference.value().biomes().contains(biome))
+            .findFirst()
+            .or(() -> registry.getHolder(DEFAULT))
+            .or(registry::getAny)
+            .orElseThrow();
     }
 
     public static void bootstrap(BootstrapContext<WolfVariant> context) {

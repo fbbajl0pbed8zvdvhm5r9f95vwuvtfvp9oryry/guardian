@@ -5,14 +5,11 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,7 +29,7 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
         instance -> commonFields(instance)
             .and(
                 instance.group(
-                    Codec.unboundedMap(BuiltInRegistries.ENCHANTMENT.holderByNameCodec(), NumberProviders.CODEC)
+                    Codec.unboundedMap(Enchantment.CODEC, NumberProviders.CODEC)
                         .optionalFieldOf("enchantments", Map.of())
                         .forGetter(setEnchantmentsFunction -> setEnchantmentsFunction.enchantments),
                     Codec.BOOL.fieldOf("add").orElse(false).forGetter(setEnchantmentsFunction -> setEnchantmentsFunction.add)
@@ -71,20 +68,27 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        Object2IntMap<Enchantment> object2IntMap = new Object2IntOpenHashMap<>();
-        this.enchantments.forEach((holder, numberProvider) -> object2IntMap.put(holder.value(), Mth.clamp(numberProvider.getInt(context), 0, 255)));
         if (stack.is(Items.BOOK)) {
-            stack = stack.transmuteCopy(Items.ENCHANTED_BOOK, stack.getCount());
+            stack = stack.transmuteCopy(Items.ENCHANTED_BOOK);
             stack.set(DataComponents.STORED_ENCHANTMENTS, stack.remove(DataComponents.ENCHANTMENTS));
         }
 
-        EnchantmentHelper.updateEnchantments(stack, mutable -> {
-            if (this.add) {
-                object2IntMap.forEach((enchantment, integer) -> mutable.set(enchantment, mutable.getLevel(enchantment) + integer));
-            } else {
-                object2IntMap.forEach(mutable::set);
+        EnchantmentHelper.updateEnchantments(
+            stack,
+            mutable -> {
+                if (this.add) {
+                    this.enchantments
+                        .forEach(
+                            (holder, numberProvider) -> mutable.set(
+                                (Holder<Enchantment>)holder, Mth.clamp(mutable.getLevel((Holder<Enchantment>)holder) + numberProvider.getInt(context), 0, 255)
+                            )
+                        );
+                } else {
+                    this.enchantments
+                        .forEach((holder, numberProvider) -> mutable.set((Holder<Enchantment>)holder, Mth.clamp(numberProvider.getInt(context), 0, 255)));
+                }
             }
-        });
+        );
         return stack;
     }
 
@@ -104,8 +108,8 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public SetEnchantmentsFunction.Builder withEnchantment(Enchantment enchantment, NumberProvider levelProvider) {
-            this.enchantments.put(enchantment.builtInRegistryHolder(), levelProvider);
+        public SetEnchantmentsFunction.Builder withEnchantment(Holder<Enchantment> enchantment, NumberProvider level) {
+            this.enchantments.put(enchantment, level);
             return this;
         }
 

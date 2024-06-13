@@ -49,6 +49,7 @@ public class MapItemSavedData extends SavedData {
     private static final int HALF_MAP_SIZE = 64;
     public static final int MAX_SCALE = 4;
     public static final int TRACKED_DECORATION_LIMIT = 256;
+    private static final String FRAME_PREFIX = "frame-";
     public final int centerX;
     public final int centerZ;
     public final ResourceKey<Level> dimension;
@@ -133,7 +134,7 @@ public class MapItemSavedData extends SavedData {
                 mapItemSavedData.addDecoration(
                     MapDecorationTypes.FRAME,
                     null,
-                    "frame-" + mapFrame.getEntityId(),
+                    getFrameKey(mapFrame.getEntityId()),
                     mapFrame.getPos().getX(),
                     mapFrame.getPos().getZ(),
                     mapFrame.getRotation(),
@@ -233,14 +234,14 @@ public class MapItemSavedData extends SavedData {
             BlockPos blockPos = itemFrame.getPos();
             MapFrame mapFrame = this.frameMarkers.get(MapFrame.frameId(blockPos));
             if (mapFrame != null && itemFrame.getId() != mapFrame.getEntityId() && this.frameMarkers.containsKey(mapFrame.getId())) {
-                this.removeDecoration("frame-" + mapFrame.getEntityId());
+                this.removeDecoration(getFrameKey(mapFrame.getEntityId()));
             }
 
             MapFrame mapFrame2 = new MapFrame(blockPos, itemFrame.getDirection().get2DDataValue() * 90, itemFrame.getId());
             this.addDecoration(
                 MapDecorationTypes.FRAME,
                 player.level(),
-                "frame-" + itemFrame.getId(),
+                getFrameKey(itemFrame.getId()),
                 blockPos.getX(),
                 blockPos.getZ(),
                 itemFrame.getDirection().get2DDataValue() * 90,
@@ -422,7 +423,7 @@ public class MapItemSavedData extends SavedData {
     }
 
     public void removedFromFrame(BlockPos pos, int entityId) {
-        this.removeDecoration("frame-" + entityId);
+        this.removeDecoration(getFrameKey(entityId));
         this.frameMarkers.remove(MapFrame.frameId(pos));
     }
 
@@ -470,6 +471,10 @@ public class MapItemSavedData extends SavedData {
 
     public boolean isTrackedCountOverLimit(int trackedCount) {
         return this.trackedDecorationCount >= trackedCount;
+    }
+
+    private static String getFrameKey(int entityId) {
+        return "frame-" + entityId;
     }
 
     public class HoldingPlayer {

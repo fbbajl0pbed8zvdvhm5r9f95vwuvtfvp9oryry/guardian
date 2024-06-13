@@ -41,7 +41,7 @@ public interface BuiltinStructures {
     ResourceKey<Structure> TRIAL_CHAMBERS = createKey("trial_chambers");
 
     private static ResourceKey<Structure> createKey(String name) {
-        return ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(name));
+        return ResourceKey.create(Registries.STRUCTURE, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

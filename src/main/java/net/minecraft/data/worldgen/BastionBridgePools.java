@@ -10,16 +10,16 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
 public class BastionBridgePools {
-    public static void bootstrap(BootstrapContext<StructureTemplatePool> bootstrapContext) {
-        HolderGetter<StructureProcessorList> holderGetter = bootstrapContext.lookup(Registries.PROCESSOR_LIST);
+    public static void bootstrap(BootstrapContext<StructureTemplatePool> context) {
+        HolderGetter<StructureProcessorList> holderGetter = context.lookup(Registries.PROCESSOR_LIST);
         Holder<StructureProcessorList> holder = holderGetter.getOrThrow(ProcessorLists.ENTRANCE_REPLACEMENT);
         Holder<StructureProcessorList> holder2 = holderGetter.getOrThrow(ProcessorLists.BASTION_GENERIC_DEGRADATION);
         Holder<StructureProcessorList> holder3 = holderGetter.getOrThrow(ProcessorLists.BRIDGE);
         Holder<StructureProcessorList> holder4 = holderGetter.getOrThrow(ProcessorLists.RAMPART_DEGRADATION);
-        HolderGetter<StructureTemplatePool> holderGetter2 = bootstrapContext.lookup(Registries.TEMPLATE_POOL);
+        HolderGetter<StructureTemplatePool> holderGetter2 = context.lookup(Registries.TEMPLATE_POOL);
         Holder<StructureTemplatePool> holder5 = holderGetter2.getOrThrow(Pools.EMPTY);
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/starting_pieces",
             new StructureTemplatePool(
                 holder5,
@@ -31,7 +31,7 @@ public class BastionBridgePools {
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/bridge_pieces",
             new StructureTemplatePool(
                 holder5,
@@ -40,7 +40,7 @@ public class BastionBridgePools {
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/legs",
             new StructureTemplatePool(
                 holder5,
@@ -52,7 +52,7 @@ public class BastionBridgePools {
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/walls",
             new StructureTemplatePool(
                 holder5,
@@ -64,7 +64,7 @@ public class BastionBridgePools {
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/ramparts",
             new StructureTemplatePool(
                 holder5,
@@ -76,7 +76,7 @@ public class BastionBridgePools {
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/rampart_plates",
             new StructureTemplatePool(
                 holder5,
@@ -85,7 +85,7 @@ public class BastionBridgePools {
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/connectors",
             new StructureTemplatePool(
                 holder5,

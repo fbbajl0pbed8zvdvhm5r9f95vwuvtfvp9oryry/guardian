@@ -25,7 +25,7 @@ public class NbtProviders {
     public static final LootNbtProviderType CONTEXT = register("context", ContextNbtProvider.CODEC);
 
     private static LootNbtProviderType register(String name, MapCodec<? extends NbtProvider> codec) {
-        return Registry.register(BuiltInRegistries.LOOT_NBT_PROVIDER_TYPE, new ResourceLocation(name), new LootNbtProviderType(codec));
+        return Registry.register(BuiltInRegistries.LOOT_NBT_PROVIDER_TYPE, ResourceLocation.withDefaultNamespace(name), new LootNbtProviderType(codec));
     }
 }
 

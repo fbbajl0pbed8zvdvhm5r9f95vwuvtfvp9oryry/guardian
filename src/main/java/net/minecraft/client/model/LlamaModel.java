@@ -94,30 +94,30 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         if (this.young) {
             float f = 2.0F;
             poseStack.pushPose();
             float g = 0.7F;
             poseStack.scale(0.71428573F, 0.64935064F, 0.7936508F);
             poseStack.translate(0.0F, 1.3125F, 0.22F);
-            this.head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            this.head.render(poseStack, buffer, packedLight, packedOverlay, color);
             poseStack.popPose();
             poseStack.pushPose();
             float h = 1.1F;
             poseStack.scale(0.625F, 0.45454544F, 0.45454544F);
             poseStack.translate(0.0F, 2.0625F, 0.0F);
-            this.body.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            this.body.render(poseStack, buffer, packedLight, packedOverlay, color);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.scale(0.45454544F, 0.41322312F, 0.45454544F);
             poseStack.translate(0.0F, 2.0625F, 0.0F);
             ImmutableList.of(this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest)
-                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, color));
             poseStack.popPose();
         } else {
             ImmutableList.of(this.head, this.body, this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest)
-                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
+                .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, color));
         }
     }
 }

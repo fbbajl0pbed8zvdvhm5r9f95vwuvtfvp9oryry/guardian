@@ -47,19 +47,29 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
         return i;
     }
 
-    /**
-     * Add the given ItemStack to this dispenser.
-     * @return the slot the stack was placed in or -1 if no free slot is available.
-     */
-    public int addItem(ItemStack stack) {
-        for (int i = 0; i < this.items.size(); i++) {
-            if (this.items.get(i).isEmpty()) {
-                this.setItem(i, stack);
-                return i;
+    public ItemStack insertItem(ItemStack stack) {
+        int i = this.getMaxStackSize(stack);
+
+        for (int j = 0; j < this.items.size(); j++) {
+            ItemStack itemStack = this.items.get(j);
+            if (itemStack.isEmpty() || ItemStack.isSameItemSameComponents(stack, itemStack)) {
+                int k = Math.min(stack.getCount(), i - itemStack.getCount());
+                if (k > 0) {
+                    if (itemStack.isEmpty()) {
+                        this.setItem(j, stack.split(k));
+                    } else {
+                        stack.shrink(k);
+                        itemStack.grow(k);
+                    }
+                }
+
+                if (stack.isEmpty()) {
+                    break;
+                }
             }
         }
 
-        return -1;
+        return stack;
     }
 
     @Override

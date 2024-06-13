@@ -25,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -90,10 +89,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
             ItemStack itemStack = player.getItemInHand(hand);
             Optional<RecipeHolder<CampfireCookingRecipe>> optional = campfireBlockEntity.getCookableRecipe(itemStack);
             if (optional.isPresent()) {
-                if (!level.isClientSide
-                    && campfireBlockEntity.placeFood(
-                        player, player.hasInfiniteMaterials() ? itemStack.copy() : itemStack, optional.get().value().getCookingTime()
-                    )) {
+                if (!level.isClientSide && campfireBlockEntity.placeFood(player, itemStack, optional.get().value().getCookingTime())) {
                     player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
                     return ItemInteractionResult.SUCCESS;
                 }
@@ -107,8 +103,8 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (state.getValue(LIT) && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity)entity)) {
-            entity.hurt(level.damageSources().inFire(), this.fireDamage);
+        if (state.getValue(LIT) && entity instanceof LivingEntity) {
+            entity.hurt(level.damageSources().campfire(), this.fireDamage);
         }
 
         super.entityInside(state, level, pos, entity);
@@ -303,7 +299,6 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
@@ -312,7 +307,6 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {

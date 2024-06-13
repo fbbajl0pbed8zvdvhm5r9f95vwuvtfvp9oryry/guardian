@@ -44,25 +44,25 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, ResourceLocation> VANILLA_ATLASES = Map.of(
         Sheets.BANNER_SHEET,
-        new ResourceLocation("banner_patterns"),
+        ResourceLocation.withDefaultNamespace("banner_patterns"),
         Sheets.BED_SHEET,
-        new ResourceLocation("beds"),
+        ResourceLocation.withDefaultNamespace("beds"),
         Sheets.CHEST_SHEET,
-        new ResourceLocation("chests"),
+        ResourceLocation.withDefaultNamespace("chests"),
         Sheets.SHIELD_SHEET,
-        new ResourceLocation("shield_patterns"),
+        ResourceLocation.withDefaultNamespace("shield_patterns"),
         Sheets.SIGN_SHEET,
-        new ResourceLocation("signs"),
+        ResourceLocation.withDefaultNamespace("signs"),
         Sheets.SHULKER_SHEET,
-        new ResourceLocation("shulker_boxes"),
+        ResourceLocation.withDefaultNamespace("shulker_boxes"),
         Sheets.ARMOR_TRIMS_SHEET,
-        new ResourceLocation("armor_trims"),
+        ResourceLocation.withDefaultNamespace("armor_trims"),
         Sheets.DECORATED_POT_SHEET,
-        new ResourceLocation("decorated_pot"),
+        ResourceLocation.withDefaultNamespace("decorated_pot"),
         TextureAtlas.LOCATION_BLOCKS,
-        new ResourceLocation("blocks")
+        ResourceLocation.withDefaultNamespace("blocks")
     );
-    private Map<ResourceLocation, BakedModel> bakedRegistry;
+    private Map<ModelResourceLocation, BakedModel> bakedRegistry;
     private final AtlasSet atlases;
     private final BlockModelShaper blockModelShaper;
     private final BlockColors blockColors;
@@ -100,14 +100,16 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     ) {
         preparationsProfiler.startTick();
         CompletableFuture<Map<ResourceLocation, BlockModel>> completableFuture = loadBlockModels(resourceManager, backgroundExecutor);
-        CompletableFuture<Map<ResourceLocation, List<ModelBakery.LoadedJson>>> completableFuture2 = loadBlockStates(resourceManager, backgroundExecutor);
+        CompletableFuture<Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>> completableFuture2 = loadBlockStates(
+            resourceManager, backgroundExecutor
+        );
         CompletableFuture<ModelBakery> completableFuture3 = completableFuture.thenCombineAsync(
             completableFuture2,
             (modelResources, blockStateResources) -> new ModelBakery(
                 this.blockColors,
                 preparationsProfiler,
                 (Map<ResourceLocation, BlockModel>)modelResources,
-                (Map<ResourceLocation, List<ModelBakery.LoadedJson>>)blockStateResources
+                (Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>)blockStateResources
             ),
             backgroundExecutor
         );
@@ -154,23 +156,25 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
             );
     }
 
-    private static CompletableFuture<Map<ResourceLocation, List<ModelBakery.LoadedJson>>> loadBlockStates(ResourceManager resourceManager, Executor executor) {
+    private static CompletableFuture<Map<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>> loadBlockStates(
+        ResourceManager resourceManager, Executor executor
+    ) {
         return CompletableFuture.<Map<ResourceLocation, List<Resource>>>supplyAsync(
-                () -> ModelBakery.BLOCKSTATE_LISTER.listMatchingResourceStacks(resourceManager), executor
+                () -> BlockStateModelLoader.BLOCKSTATE_LISTER.listMatchingResourceStacks(resourceManager), executor
             )
             .thenCompose(
                 blockStateResources -> {
-                    List<CompletableFuture<Pair<ResourceLocation, List<ModelBakery.LoadedJson>>>> list = new ArrayList<>(blockStateResources.size());
+                    List<CompletableFuture<Pair<ResourceLocation, List<BlockStateModelLoader.LoadedJson>>>> list = new ArrayList<>(blockStateResources.size());
 
                     for (Entry<ResourceLocation, List<Resource>> entry : blockStateResources.entrySet()) {
                         list.add(CompletableFuture.supplyAsync(() -> {
                             List<Resource> listx = entry.getValue();
-                            List<ModelBakery.LoadedJson> list2 = new ArrayList<>(listx.size());
+                            List<BlockStateModelLoader.LoadedJson> list2 = new ArrayList<>(listx.size());
 
                             for (Resource resource : listx) {
                                 try (Reader reader = resource.openAsReader()) {
                                     JsonObject jsonObject = GsonHelper.parse(reader);
-                                    list2.add(new ModelBakery.LoadedJson(resource.sourcePackId(), jsonObject));
+                                    list2.add(new BlockStateModelLoader.LoadedJson(resource.sourcePackId(), jsonObject));
                                 } catch (Exception exception) {
                                     LOGGER.error("Failed to load blockstate {} from pack {}", entry.getKey(), resource.sourcePackId(), exception);
                                 }
@@ -195,31 +199,31 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     ) {
         profilerFiller.push("load");
         profilerFiller.popPush("baking");
-        Multimap<ResourceLocation, Material> multimap = HashMultimap.create();
-        modelBakery.bakeModels((path, material) -> {
+        Multimap<ModelResourceLocation, Material> multimap = HashMultimap.create();
+        modelBakery.bakeModels((modelResourceLocation, material) -> {
             AtlasSet.StitchResult stitchResult = atlasPreparations.get(material.atlasLocation());
             TextureAtlasSprite textureAtlasSprite = stitchResult.getSprite(material.texture());
             if (textureAtlasSprite != null) {
                 return textureAtlasSprite;
             }
 
-            multimap.put(path, material);
+            multimap.put(modelResourceLocation, material);
             return stitchResult.missing();
         });
         multimap.asMap()
             .forEach(
-                (path, material) -> LOGGER.warn(
+                (modelResourceLocation, collection) -> LOGGER.warn(
                     "Missing textures in model {}:\n{}",
-                    path,
-                    material.stream()
+                    modelResourceLocation,
+                    collection.stream()
                         .sorted(Material.COMPARATOR)
-                        .map(materialx -> "    " + materialx.atlasLocation() + ":" + materialx.texture())
+                        .map(material -> "    " + material.atlasLocation() + ":" + material.texture())
                         .collect(Collectors.joining("\n"))
                 )
             );
         profilerFiller.popPush("dispatch");
-        Map<ResourceLocation, BakedModel> map = modelBakery.getBakedTopLevelModels();
-        BakedModel bakedModel = map.get(ModelBakery.MISSING_MODEL_LOCATION);
+        Map<ModelResourceLocation, BakedModel> map = modelBakery.getBakedTopLevelModels();
+        BakedModel bakedModel = map.get(ModelBakery.MISSING_MODEL_VARIANT);
         Map<BlockState, BakedModel> map2 = new IdentityHashMap<>();
 
         for (Block block : BuiltInRegistries.BLOCK) {

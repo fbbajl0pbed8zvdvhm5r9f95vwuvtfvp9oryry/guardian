@@ -44,7 +44,9 @@ public class LootItem extends LootPoolSingletonContainer {
     }
 
     public static LootPoolSingletonContainer.Builder<?> lootTableItem(ItemLike item) {
-        return simpleBuilder((i, j, list, list2) -> new LootItem(item.asItem().builtInRegistryHolder(), i, j, list, list2));
+        return simpleBuilder(
+            (weight, quality, conditions, functions) -> new LootItem(item.asItem().builtInRegistryHolder(), weight, quality, conditions, functions)
+        );
     }
 }
 

@@ -52,9 +52,9 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         return List.copyOf(this.ticks);
     }
 
-    public static <T> ProtoChunkTicks<T> load(ListTag listTag, Function<String, Optional<T>> function, ChunkPos chunkPos) {
+    public static <T> ProtoChunkTicks<T> load(ListTag tag, Function<String, Optional<T>> idParser, ChunkPos chunkPos) {
         ProtoChunkTicks<T> protoChunkTicks = new ProtoChunkTicks<>();
-        SavedTick.loadTickList(listTag, function, chunkPos, protoChunkTicks::schedule);
+        SavedTick.loadTickList(tag, idParser, chunkPos, protoChunkTicks::schedule);
         return protoChunkTicks;
     }
 }

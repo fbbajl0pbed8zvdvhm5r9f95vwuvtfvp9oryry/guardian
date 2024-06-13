@@ -1,9 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
-import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -13,12 +11,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -28,7 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -77,30 +70,19 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         }
     }
 
-    public static void teleportTick(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
+    public static void portalTick(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
         boolean bl = blockEntity.isSpawning();
         boolean bl2 = blockEntity.isCoolingDown();
         blockEntity.age++;
         if (bl2) {
             blockEntity.teleportCooldown--;
-        } else {
-            List<Entity> list = level.getEntitiesOfClass(Entity.class, new AABB(pos), TheEndGatewayBlockEntity::canEntityTeleport);
-            if (!list.isEmpty()) {
-                teleportEntity(level, pos, state, list.get(level.random.nextInt(list.size())), blockEntity);
-            }
-
-            if (blockEntity.age % 2400L == 0L) {
-                triggerCooldown(level, pos, state, blockEntity);
-            }
+        } else if (blockEntity.age % 2400L == 0L) {
+            triggerCooldown(level, pos, state, blockEntity);
         }
 
         if (bl != blockEntity.isSpawning() || bl2 != blockEntity.isCoolingDown()) {
             setChanged(level, pos, state);
         }
-    }
-
-    public static boolean canEntityTeleport(Entity entity) {
-        return EntitySelector.NO_SPECTATORS.test(entity) && !entity.getRootVehicle().isOnPortalCooldown();
     }
 
     public boolean isSpawning() {
@@ -128,7 +110,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return this.saveCustomOnly(registries);
     }
 
-    private static void triggerCooldown(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
+    public static void triggerCooldown(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
         if (!level.isClientSide) {
             blockEntity.teleportCooldown = 40;
             level.blockEvent(pos, state.getBlock(), 1, 0);
@@ -146,42 +128,21 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         }
     }
 
-    public static void teleportEntity(Level level, BlockPos pos, BlockState state, Entity entity, TheEndGatewayBlockEntity blockEntity) {
-        if (level instanceof ServerLevel && !blockEntity.isCoolingDown()) {
-            ServerLevel serverLevel = (ServerLevel)level;
-            blockEntity.teleportCooldown = 100;
-            if (blockEntity.exitPortal == null && level.dimension() == Level.END) {
-                BlockPos blockPos = findOrCreateValidTeleportPos(serverLevel, pos);
-                blockPos = blockPos.above(10);
-                LOGGER.debug("Creating portal at {}", blockPos);
-                spawnGatewayPortal(serverLevel, blockPos, EndGatewayConfiguration.knownExit(pos, false));
-                blockEntity.exitPortal = blockPos;
-            }
+    @Nullable
+    public Vec3 getPortalPosition(ServerLevel level, BlockPos pos) {
+        if (this.exitPortal == null && level.dimension() == Level.END) {
+            BlockPos blockPos = findOrCreateValidTeleportPos(level, pos);
+            blockPos = blockPos.above(10);
+            LOGGER.debug("Creating portal at {}", blockPos);
+            spawnGatewayPortal(level, blockPos, EndGatewayConfiguration.knownExit(pos, false));
+            this.setExitPosition(blockPos, this.exactTeleport);
+        }
 
-            if (blockEntity.exitPortal != null) {
-                BlockPos blockPos2 = blockEntity.exactTeleport ? blockEntity.exitPortal : findExitPosition(level, blockEntity.exitPortal);
-                Entity entity3;
-                if (entity instanceof ThrownEnderpearl) {
-                    Entity entity2 = ((ThrownEnderpearl)entity).getOwner();
-                    if (entity2 instanceof ServerPlayer) {
-                        CriteriaTriggers.ENTER_BLOCK.trigger((ServerPlayer)entity2, state);
-                    }
-
-                    if (entity2 != null) {
-                        entity3 = entity2;
-                        entity.discard();
-                    } else {
-                        entity3 = entity;
-                    }
-                } else {
-                    entity3 = entity.getRootVehicle();
-                }
-
-                entity3.setPortalCooldown();
-                entity3.teleportToWithTicket(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5);
-            }
-
-            triggerCooldown(level, pos, state, blockEntity);
+        if (this.exitPortal != null) {
+            BlockPos blockPos2 = this.exactTeleport ? this.exitPortal : findExitPosition(level, this.exitPortal);
+            return blockPos2.getBottomCenter();
+        } else {
+            return null;
         }
     }
 
@@ -307,6 +268,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     public void setExitPosition(BlockPos exitPortal, boolean exactTeleport) {
         this.exactTeleport = exactTeleport;
         this.exitPortal = exitPortal;
+        this.setChanged();
     }
 }
 

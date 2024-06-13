@@ -8,7 +8,6 @@ import net.minecraft.util.RandomSource;
 
 public class EntityZombieVillagerTypeFix extends NamedEntityFix {
     private static final int PROFESSION_MAX = 6;
-    private static final RandomSource RANDOM = RandomSource.create();
 
     public EntityZombieVillagerTypeFix(Schema outputSchema, boolean changesType) {
         super(outputSchema, changesType, "EntityZombieVillagerTypeFix", References.ENTITY, "Zombie");
@@ -19,7 +18,7 @@ public class EntityZombieVillagerTypeFix extends NamedEntityFix {
             if (tag.get("ZombieType").result().isEmpty()) {
                 int i = this.getVillagerProfession(tag.get("VillagerProfession").asInt(-1));
                 if (i == -1) {
-                    i = this.getVillagerProfession(RANDOM.nextInt(6));
+                    i = this.getVillagerProfession(RandomSource.create().nextInt(6));
                 }
 
                 tag = tag.set("ZombieType", tag.createInt(i));

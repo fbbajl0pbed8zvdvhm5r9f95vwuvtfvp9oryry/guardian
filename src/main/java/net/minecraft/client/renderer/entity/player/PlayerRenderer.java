@@ -161,7 +161,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
     }
 
     protected void renderNameTag(
-        AbstractClientPlayer entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float partialTick
+        AbstractClientPlayer entity, Component displayName, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, float partialTick
     ) {
         double d = this.entityRenderDispatcher.distanceToSqr(entity);
         poseStack.pushPose();
@@ -175,7 +175,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
                     entity,
                     Component.empty().append(component).append(CommonComponents.SPACE).append(objective.getDisplayName()),
                     poseStack,
-                    buffer,
+                    bufferSource,
                     packedLight,
                     partialTick
                 );
@@ -183,7 +183,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             }
         }
 
-        super.renderNameTag(entity, displayName, poseStack, buffer, packedLight, partialTick);
+        super.renderNameTag(entity, displayName, poseStack, bufferSource, packedLight, partialTick);
         poseStack.popPose();
     }
 

@@ -1,29 +1,32 @@
 package net.minecraft.world.entity.projectile;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class SmallFireball extends Fireball {
     public SmallFireball(EntityType<? extends SmallFireball> entityType, Level level) {
         super(entityType, level);
     }
 
-    public SmallFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.SMALL_FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
+    public SmallFireball(Level level, LivingEntity owner, Vec3 movement) {
+        super(EntityType.SMALL_FIREBALL, owner, movement, level);
     }
 
-    public SmallFireball(Level level, double x, double y, double z, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.SMALL_FIREBALL, x, y, z, offsetX, offsetY, offsetZ, level);
+    public SmallFireball(Level level, double x, double y, double z, Vec3 movement) {
+        super(EntityType.SMALL_FIREBALL, x, y, z, movement, level);
     }
 
     /**
@@ -32,15 +35,16 @@ public class SmallFireball extends Fireball {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (!this.level().isClientSide) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             Entity entity = result.getEntity();
             Entity entity2 = this.getOwner();
             int i = entity.getRemainingFireTicks();
-            entity.igniteForSeconds(5);
-            if (!entity.hurt(this.damageSources().fireball(this, entity2), 5.0F)) {
+            entity.igniteForSeconds(5.0F);
+            DamageSource damageSource = this.damageSources().fireball(this, entity2);
+            if (!entity.hurt(damageSource, 5.0F)) {
                 entity.setRemainingFireTicks(i);
-            } else if (entity2 instanceof LivingEntity) {
-                this.doEnchantDamageEffects((LivingEntity)entity2, entity);
+            } else {
+                EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
             }
         }
     }

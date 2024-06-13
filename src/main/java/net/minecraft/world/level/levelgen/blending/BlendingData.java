@@ -103,7 +103,7 @@ public class BlendingData {
     public static BlendingData getOrUpdateBlendingData(WorldGenRegion region, int chunkX, int chunkZ) {
         ChunkAccess chunkAccess = region.getChunk(chunkX, chunkZ);
         BlendingData blendingData = chunkAccess.getBlendingData();
-        if (blendingData != null && chunkAccess.getHighestGeneratedStatus().isOrAfter(ChunkStatus.BIOMES)) {
+        if (blendingData != null && !chunkAccess.getHighestGeneratedStatus().isBefore(ChunkStatus.BIOMES)) {
             blendingData.calculateData(chunkAccess, sideByGenerationAge(region, chunkX, chunkZ, false));
             return blendingData;
         } else {

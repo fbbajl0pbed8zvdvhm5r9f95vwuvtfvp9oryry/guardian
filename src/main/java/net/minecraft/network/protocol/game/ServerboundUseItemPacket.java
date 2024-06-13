@@ -12,15 +12,21 @@ public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener
     );
     private final InteractionHand hand;
     private final int sequence;
+    private final float yRot;
+    private final float xRot;
 
-    public ServerboundUseItemPacket(InteractionHand hand, int sequence) {
+    public ServerboundUseItemPacket(InteractionHand hand, int sequence, float yRot, float xRot) {
         this.hand = hand;
         this.sequence = sequence;
+        this.yRot = yRot;
+        this.xRot = xRot;
     }
 
     private ServerboundUseItemPacket(FriendlyByteBuf buffer) {
         this.hand = buffer.readEnum(InteractionHand.class);
         this.sequence = buffer.readVarInt();
+        this.yRot = buffer.readFloat();
+        this.xRot = buffer.readFloat();
     }
 
     /**
@@ -29,6 +35,8 @@ public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener
     private void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.hand);
         buffer.writeVarInt(this.sequence);
+        buffer.writeFloat(this.yRot);
+        buffer.writeFloat(this.xRot);
     }
 
     @Override
@@ -49,6 +57,14 @@ public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener
 
     public int getSequence() {
         return this.sequence;
+    }
+
+    public float getYRot() {
+        return this.yRot;
+    }
+
+    public float getXRot() {
+        return this.xRot;
     }
 }
 

@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Contract;
@@ -40,7 +41,7 @@ public enum DyeColor implements StringRepresentable {
     private final int id;
     private final String name;
     private final MapColor mapColor;
-    private final float[] textureDiffuseColors;
+    private final int textureDiffuseColor;
     private final int fireworkColor;
     private final int textColor;
 
@@ -49,10 +50,7 @@ public enum DyeColor implements StringRepresentable {
         this.name = name;
         this.mapColor = mapColor;
         this.textColor = textColor;
-        int i = (textureDefuseColor & 0xFF0000) >> 16;
-        int j = (textureDefuseColor & 0xFF00) >> 8;
-        int k = (textureDefuseColor & 0xFF) >> 0;
-        this.textureDiffuseColors = new float[]{i / 255.0F, j / 255.0F, k / 255.0F};
+        this.textureDiffuseColor = FastColor.ARGB32.opaque(textureDefuseColor);
         this.fireworkColor = fireworkColor;
     }
 
@@ -64,11 +62,8 @@ public enum DyeColor implements StringRepresentable {
         return this.name;
     }
 
-    /**
-     * Gets an array containing 3 floats ranging from 0.0 to 1.0: the red, green, and blue components of the corresponding color.
-     */
-    public float[] getTextureDiffuseColors() {
-        return this.textureDiffuseColors;
+    public int getTextureDiffuseColor() {
+        return this.textureDiffuseColor;
     }
 
     public MapColor getMapColor() {

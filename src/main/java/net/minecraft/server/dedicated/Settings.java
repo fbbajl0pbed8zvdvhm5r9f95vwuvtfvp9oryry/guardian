@@ -90,47 +90,47 @@ public abstract class Settings<T extends Settings<T>> {
     }
 
     @Nullable
-    protected <V> V getLegacy(String key, Function<String, V> mapper) {
+    protected <V> V getLegacy(String key, Function<String, V> serializer) {
         String string = this.getStringRaw(key);
         if (string == null) {
             return null;
         }
 
         this.properties.remove(key);
-        return mapper.apply(string);
+        return serializer.apply(string);
     }
 
-    protected <V> V get(String key, Function<String, V> mapper, Function<V, String> toString, V value) {
+    protected <V> V get(String key, Function<String, V> serializer, Function<V, String> deserializer, V defaultValue) {
         String string = this.getStringRaw(key);
-        V object = MoreObjects.firstNonNull(string != null ? mapper.apply(string) : null, value);
-        this.properties.put(key, toString.apply(object));
+        V object = MoreObjects.firstNonNull(string != null ? serializer.apply(string) : null, defaultValue);
+        this.properties.put(key, deserializer.apply(object));
         return object;
     }
 
-    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> mapper, Function<V, String> toString, V value) {
+    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> serializer, Function<V, String> deserializer, V defaultValue) {
         String string = this.getStringRaw(key);
-        V object = MoreObjects.firstNonNull(string != null ? mapper.apply(string) : null, value);
-        this.properties.put(key, toString.apply(object));
-        return new Settings.MutableValue<>(key, object, toString);
+        V object = MoreObjects.firstNonNull(string != null ? serializer.apply(string) : null, defaultValue);
+        this.properties.put(key, deserializer.apply(object));
+        return new Settings.MutableValue<>(key, object, deserializer);
     }
 
-    protected <V> V get(String key, Function<String, V> mapper, UnaryOperator<V> unaryOperator, Function<V, String> toString, V value) {
+    protected <V> V get(String key, Function<String, V> serializer, UnaryOperator<V> modifier, Function<V, String> deserializer, V defaultValue) {
         return this.get(key, string -> {
-            V object = mapper.apply(string);
-            return object != null ? unaryOperator.apply(object) : null;
-        }, toString, value);
+            V object = serializer.apply(string);
+            return object != null ? modifier.apply(object) : null;
+        }, deserializer, defaultValue);
     }
 
     protected <V> V get(String key, Function<String, V> mapper, V value) {
         return this.get(key, mapper, Objects::toString, value);
     }
 
-    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> mapper, V value) {
-        return this.getMutable(key, mapper, Objects::toString, value);
+    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> serializer, V defaultValue) {
+        return this.getMutable(key, serializer, Objects::toString, defaultValue);
     }
 
-    protected String get(String key, String value) {
-        return this.get(key, Function.identity(), Function.identity(), value);
+    protected String get(String key, String defaultValue) {
+        return this.get(key, Function.identity(), Function.identity(), defaultValue);
     }
 
     @Nullable
@@ -138,28 +138,28 @@ public abstract class Settings<T extends Settings<T>> {
         return this.getLegacy(key, Function.identity());
     }
 
-    protected int get(String key, int value) {
-        return this.get(key, wrapNumberDeserializer(Integer::parseInt), Integer.valueOf(value));
+    protected int get(String key, int defaultValue) {
+        return this.get(key, wrapNumberDeserializer(Integer::parseInt), Integer.valueOf(defaultValue));
     }
 
-    protected Settings<T>.MutableValue<Integer> getMutable(String key, int value) {
-        return this.getMutable(key, wrapNumberDeserializer(Integer::parseInt), value);
+    protected Settings<T>.MutableValue<Integer> getMutable(String key, int defaultValue) {
+        return this.getMutable(key, wrapNumberDeserializer(Integer::parseInt), defaultValue);
     }
 
-    protected int get(String key, UnaryOperator<Integer> unaryOperator, int value) {
-        return this.get(key, wrapNumberDeserializer(Integer::parseInt), unaryOperator, Objects::toString, value);
+    protected int get(String key, UnaryOperator<Integer> modifier, int defaultValue) {
+        return this.get(key, wrapNumberDeserializer(Integer::parseInt), modifier, Objects::toString, defaultValue);
     }
 
-    protected long get(String key, long value) {
-        return this.get(key, wrapNumberDeserializer(Long::parseLong), value);
+    protected long get(String key, long defaultValue) {
+        return this.get(key, wrapNumberDeserializer(Long::parseLong), defaultValue);
     }
 
-    protected boolean get(String key, boolean value) {
-        return this.get(key, Boolean::valueOf, value);
+    protected boolean get(String key, boolean defaultValue) {
+        return this.get(key, Boolean::valueOf, defaultValue);
     }
 
-    protected Settings<T>.MutableValue<Boolean> getMutable(String key, boolean value) {
-        return this.getMutable(key, Boolean::valueOf, value);
+    protected Settings<T>.MutableValue<Boolean> getMutable(String key, boolean defaultValue) {
+        return this.getMutable(key, Boolean::valueOf, defaultValue);
     }
 
     @Nullable

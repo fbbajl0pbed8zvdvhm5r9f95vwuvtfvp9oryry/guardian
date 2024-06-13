@@ -132,6 +132,10 @@ public class BlockPos extends Vec3i {
         return Vec3.atCenterOf(this);
     }
 
+    public Vec3 getBottomCenter() {
+        return Vec3.atBottomCenterOf(this);
+    }
+
     public BlockPos offset(Vec3i vector) {
         return this.offset(vector.getX(), vector.getY(), vector.getZ());
     }
@@ -275,6 +279,14 @@ public class BlockPos extends Vec3i {
 
     public BlockPos.MutableBlockPos mutable() {
         return new BlockPos.MutableBlockPos(this.getX(), this.getY(), this.getZ());
+    }
+
+    public Vec3 clampLocationWithin(Vec3 pos) {
+        return new Vec3(
+            Mth.clamp(pos.x, this.getX() + 1.0E-5F, this.getX() + 1.0 - 1.0E-5F),
+            Mth.clamp(pos.y, this.getY() + 1.0E-5F, this.getY() + 1.0 - 1.0E-5F),
+            Mth.clamp(pos.z, this.getZ() + 1.0E-5F, this.getZ() + 1.0 - 1.0E-5F)
+        );
     }
 
     public static Iterable<BlockPos> randomInCube(RandomSource random, int amount, BlockPos center, int radius) {

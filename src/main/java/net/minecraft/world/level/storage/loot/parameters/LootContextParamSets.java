@@ -38,8 +38,8 @@ public class LootContextParamSets {
         builder -> builder.required(LootContextParams.THIS_ENTITY)
             .required(LootContextParams.ORIGIN)
             .required(LootContextParams.DAMAGE_SOURCE)
-            .optional(LootContextParams.KILLER_ENTITY)
-            .optional(LootContextParams.DIRECT_KILLER_ENTITY)
+            .optional(LootContextParams.ATTACKING_ENTITY)
+            .optional(LootContextParams.DIRECT_ATTACKING_ENTITY)
             .optional(LootContextParams.LAST_DAMAGE_PLAYER)
     );
     public static final LootContextParamSet EQUIPMENT = register(
@@ -76,8 +76,8 @@ public class LootContextParamSets {
         builder -> builder.required(LootContextParams.THIS_ENTITY)
             .required(LootContextParams.LAST_DAMAGE_PLAYER)
             .required(LootContextParams.DAMAGE_SOURCE)
-            .required(LootContextParams.KILLER_ENTITY)
-            .required(LootContextParams.DIRECT_KILLER_ENTITY)
+            .required(LootContextParams.ATTACKING_ENTITY)
+            .required(LootContextParams.DIRECT_ATTACKING_ENTITY)
             .required(LootContextParams.ORIGIN)
             .required(LootContextParams.BLOCK_STATE)
             .required(LootContextParams.BLOCK_ENTITY)
@@ -96,12 +96,42 @@ public class LootContextParamSets {
     public static final LootContextParamSet SHEARING = register(
         "shearing", builder -> builder.required(LootContextParams.ORIGIN).optional(LootContextParams.THIS_ENTITY)
     );
+    public static final LootContextParamSet ENCHANTED_DAMAGE = register(
+        "enchanted_damage",
+        builder -> builder.required(LootContextParams.THIS_ENTITY)
+            .required(LootContextParams.ENCHANTMENT_LEVEL)
+            .required(LootContextParams.ORIGIN)
+            .required(LootContextParams.DAMAGE_SOURCE)
+            .optional(LootContextParams.DIRECT_ATTACKING_ENTITY)
+            .optional(LootContextParams.ATTACKING_ENTITY)
+    );
+    public static final LootContextParamSet ENCHANTED_ITEM = register(
+        "enchanted_item", builder -> builder.required(LootContextParams.TOOL).required(LootContextParams.ENCHANTMENT_LEVEL)
+    );
+    public static final LootContextParamSet ENCHANTED_LOCATION = register(
+        "enchanted_location",
+        builder -> builder.required(LootContextParams.THIS_ENTITY)
+            .required(LootContextParams.ENCHANTMENT_LEVEL)
+            .required(LootContextParams.ORIGIN)
+            .required(LootContextParams.ENCHANTMENT_ACTIVE)
+    );
+    public static final LootContextParamSet ENCHANTED_ENTITY = register(
+        "enchanted_entity",
+        builder -> builder.required(LootContextParams.THIS_ENTITY).required(LootContextParams.ENCHANTMENT_LEVEL).required(LootContextParams.ORIGIN)
+    );
+    public static final LootContextParamSet HIT_BLOCK = register(
+        "hit_block",
+        builder -> builder.required(LootContextParams.THIS_ENTITY)
+            .required(LootContextParams.ENCHANTMENT_LEVEL)
+            .required(LootContextParams.ORIGIN)
+            .required(LootContextParams.BLOCK_STATE)
+    );
 
     private static LootContextParamSet register(String registryName, Consumer<LootContextParamSet.Builder> builderConsumer) {
         LootContextParamSet.Builder builder = new LootContextParamSet.Builder();
         builderConsumer.accept(builder);
         LootContextParamSet lootContextParamSet = builder.build();
-        ResourceLocation resourceLocation = new ResourceLocation(registryName);
+        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(registryName);
         LootContextParamSet lootContextParamSet2 = REGISTRY.put(resourceLocation, lootContextParamSet);
         if (lootContextParamSet2 != null) {
             throw new IllegalStateException("Loot table parameter set " + resourceLocation + " is already registered");

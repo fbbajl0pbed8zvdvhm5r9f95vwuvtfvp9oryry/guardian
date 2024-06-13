@@ -21,7 +21,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.lang3.StringUtils;
 
 /**
  * An immutable location of a resource, in terms of a path and namespace.
@@ -33,11 +32,12 @@ import org.apache.commons.lang3.StringUtils;
  * Generally, and by the implementation of {@link #toString()}, the string representation of this class is expressed in the form {@code namespace:path}. The colon is also used as the default separator for parsing strings as a {@code ResourceLocation}.
  * @see net.minecraft.resources.ResourceKey
  */
-public class ResourceLocation implements Comparable<ResourceLocation> {
+public final class ResourceLocation implements Comparable<ResourceLocation> {
     public static final Codec<ResourceLocation> CODEC = Codec.STRING
         .<ResourceLocation>comapFlatMap(ResourceLocation::read, ResourceLocation::toString)
         .stable();
-    public static final StreamCodec<ByteBuf, ResourceLocation> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(ResourceLocation::new, ResourceLocation::toString);
+    public static final StreamCodec<ByteBuf, ResourceLocation> STREAM_CODEC = ByteBufCodecs.STRING_UTF8
+        .map(ResourceLocation::parse, ResourceLocation::toString);
     public static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("argument.id.invalid"));
     public static final char NAMESPACE_SEPARATOR = ':';
     public static final String DEFAULT_NAMESPACE = "minecraft";
@@ -45,36 +45,27 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     private final String namespace;
     private final String path;
 
-    protected ResourceLocation(String namespace, String path, @Nullable ResourceLocation.Dummy dummy) {
+    private ResourceLocation(String namespace, String path) {
+        assert isValidNamespace(namespace);
+        assert isValidPath(path);
         this.namespace = namespace;
         this.path = path;
     }
 
-    public ResourceLocation(String namespace, String path) {
-        this(assertValidNamespace(namespace, path), assertValidPath(namespace, path), null);
+    private static ResourceLocation createUntrusted(String namespace, String path) {
+        return new ResourceLocation(assertValidNamespace(namespace, path), assertValidPath(namespace, path));
     }
 
-    private ResourceLocation(String[] decomposedLocation) {
-        this(decomposedLocation[0], decomposedLocation[1]);
+    public static ResourceLocation fromNamespaceAndPath(String namespace, String path) {
+        return createUntrusted(namespace, path);
     }
 
-    public ResourceLocation(String location) {
-        this(decompose(location, ':'));
+    public static ResourceLocation parse(String location) {
+        return bySeparator(location, ':');
     }
 
-    /**
-     * Constructs a {@code ResourceLocation} from the specified {@code location}, split into a namespace and path by the specified {@code separator} char.
-     * <p>
-     * If the {@code separator} char is not present in the {@code location}, the namespace defaults to {@code minecraft}, taking the {@code location} as the path.
-     * @throws net.minecraft.ResourceLocationException if there is a non {@code [a-z0-9_.-]} character in the decomposed namespace or a non {@code [a-z0-9/._-]} character in the decomposed path.
-     * @see #tryParse(String)
-     * @see #isValidResourceLocation(String)
-     * 
-     * @param location the location string to parse as a {@code ResourceLocation}
-     * @param separator the separator to separate the namespace and path by. This should not be any of these characters: {@code [a-z0-9/._-]}.
-     */
-    public static ResourceLocation of(String location, char separator) {
-        return new ResourceLocation(decompose(location, separator));
+    public static ResourceLocation withDefaultNamespace(String location) {
+        return new ResourceLocation("minecraft", assertValidPath("minecraft", location));
     }
 
     /**
@@ -89,38 +80,50 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
      */
     @Nullable
     public static ResourceLocation tryParse(String location) {
-        try {
-            return new ResourceLocation(location);
-        } catch (ResourceLocationException resourceLocationException) {
-            return null;
-        }
+        return tryBySeparator(location, ':');
     }
 
     @Nullable
     public static ResourceLocation tryBuild(String namespace, String path) {
-        try {
-            return new ResourceLocation(namespace, path);
-        } catch (ResourceLocationException resourceLocationException) {
-            return null;
+        return isValidNamespace(namespace) && isValidPath(path) ? new ResourceLocation(namespace, path) : null;
+    }
+
+    public static ResourceLocation bySeparator(String location, char seperator) {
+        int i = location.indexOf(seperator);
+        if (i >= 0) {
+            String string = location.substring(i + 1);
+            if (i != 0) {
+                String string2 = location.substring(0, i);
+                return createUntrusted(string2, string);
+            } else {
+                return withDefaultNamespace(string);
+            }
+        } else {
+            return withDefaultNamespace(location);
         }
     }
 
-    protected static String[] decompose(String location, char separator) {
-        String[] strings = new String[]{"minecraft", location};
-        int i = location.indexOf(separator);
+    @Nullable
+    public static ResourceLocation tryBySeparator(String location, char seperator) {
+        int i = location.indexOf(seperator);
         if (i >= 0) {
-            strings[1] = location.substring(i + 1);
-            if (i >= 1) {
-                strings[0] = location.substring(0, i);
+            String string = location.substring(i + 1);
+            if (!isValidPath(string)) {
+                return null;
+            } else if (i != 0) {
+                String string2 = location.substring(0, i);
+                return isValidNamespace(string2) ? new ResourceLocation(string2, string) : null;
+            } else {
+                return new ResourceLocation("minecraft", string);
             }
+        } else {
+            return isValidPath(location) ? new ResourceLocation("minecraft", location) : null;
         }
-
-        return strings;
     }
 
     public static DataResult<ResourceLocation> read(String location) {
         try {
-            return DataResult.success(new ResourceLocation(location));
+            return DataResult.success(parse(location));
         } catch (ResourceLocationException resourceLocationException) {
             return DataResult.error(() -> "Not a valid resource location: " + location + " " + resourceLocationException.getMessage());
         }
@@ -135,7 +138,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     }
 
     public ResourceLocation withPath(String path) {
-        return new ResourceLocation(this.namespace, assertValidPath(this.namespace, path), null);
+        return new ResourceLocation(this.namespace, assertValidPath(this.namespace, path));
     }
 
     public ResourceLocation withPath(UnaryOperator<String> pathOperator) {
@@ -215,7 +218,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         String string = readGreedy(reader);
 
         try {
-            return new ResourceLocation(string);
+            return parse(string);
         } catch (ResourceLocationException resourceLocationException) {
             reader.setCursor(i);
             throw ERROR_INVALID.createWithContext(reader);
@@ -230,7 +233,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         }
 
         try {
-            return new ResourceLocation(string);
+            return parse(string);
         } catch (ResourceLocationException resourceLocationException) {
             reader.setCursor(i);
             throw ERROR_INVALID.createWithContext(reader);
@@ -298,19 +301,6 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
             || namespaceChar == '.';
     }
 
-    /**
-     * Splits the specified {@code location} into a namespace and path by a colon, checking both are valid.
-     * <p>
-     * If no colon is present in the {@code location}, the namespace defaults to {@code minecraft}, taking the {@code location} as the path.</p>
-     * @return {@code true} if both the decomposed namespace and path are valid
-     * @see #isValidPath(String)
-     * @see #isValidNamespace(String)
-     */
-    public static boolean isValidResourceLocation(String location) {
-        String[] strings = decompose(location, ':');
-        return isValidNamespace(StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0]) && isValidPath(strings[1]);
-    }
-
     private static String assertValidPath(String namespace, String path) {
         if (!isValidPath(path)) {
             throw new ResourceLocationException("Non [a-z0-9/._-] character in path of location: " + namespace + ":" + path);
@@ -319,12 +309,9 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         }
     }
 
-    protected interface Dummy {
-    }
-
     public static class Serializer implements JsonDeserializer<ResourceLocation>, JsonSerializer<ResourceLocation> {
         public ResourceLocation deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            return new ResourceLocation(GsonHelper.convertToString(json, "location"));
+            return ResourceLocation.parse(GsonHelper.convertToString(json, "location"));
         }
 
         public JsonElement serialize(ResourceLocation src, Type typeOfSrc, JsonSerializationContext context) {

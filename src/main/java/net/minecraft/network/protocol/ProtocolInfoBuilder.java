@@ -8,15 +8,14 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.network.ClientboundPacketListener;
 import net.minecraft.network.ConnectionProtocol;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.ProtocolInfo;
 import net.minecraft.network.ServerboundPacketListener;
 import net.minecraft.network.codec.StreamCodec;
 
 public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf> {
-    private final ConnectionProtocol protocol;
-    private final PacketFlow flow;
+    final ConnectionProtocol protocol;
+    final PacketFlow flow;
     private final List<ProtocolInfoBuilder.CodecEntry<T, ?, B>> codecs = new ArrayList<>();
     @Nullable
     private BundlerInfo bundlerInfo;
@@ -41,7 +40,7 @@ public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf> {
         return this;
     }
 
-    private StreamCodec<ByteBuf, Packet<? super T>> buildPacketCodec(Function<ByteBuf, B> bufferFactory, List<ProtocolInfoBuilder.CodecEntry<T, ?, B>> codecs) {
+    StreamCodec<ByteBuf, Packet<? super T>> buildPacketCodec(Function<ByteBuf, B> bufferFactory, List<ProtocolInfoBuilder.CodecEntry<T, ?, B>> codecs) {
         ProtocolCodecBuilder<ByteBuf, T> protocolCodecBuilder = new ProtocolCodecBuilder<>(this.flow);
 
         for (ProtocolInfoBuilder.CodecEntry<T, ?, B> codecEntry : codecs) {
@@ -56,49 +55,57 @@ public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf> {
     }
 
     public ProtocolInfo.Unbound<T, B> buildUnbound() {
-        List<ProtocolInfoBuilder.CodecEntry<T, ?, B>> list = List.copyOf(this.codecs);
-        BundlerInfo bundlerInfo = this.bundlerInfo;
-        return function -> new ProtocolInfoBuilder.Implementation<>(this.protocol, this.flow, this.buildPacketCodec(function, list), bundlerInfo);
+        final List<ProtocolInfoBuilder.CodecEntry<T, ?, B>> list = List.copyOf(this.codecs);
+        final BundlerInfo bundlerInfo = this.bundlerInfo;
+        return new ProtocolInfo.Unbound<T, B>() {
+            @Override
+            public ProtocolInfo<T> bind(Function<ByteBuf, B> bufferFactory) {
+                return new ProtocolInfoBuilder.Implementation<>(
+                    ProtocolInfoBuilder.this.protocol,
+                    ProtocolInfoBuilder.this.flow,
+                    ProtocolInfoBuilder.this.buildPacketCodec(bufferFactory, list),
+                    bundlerInfo
+                );
+            }
+
+            @Override
+            public ConnectionProtocol id() {
+                return ProtocolInfoBuilder.this.protocol;
+            }
+
+            @Override
+            public PacketFlow flow() {
+                return ProtocolInfoBuilder.this.flow;
+            }
+
+            @Override
+            public void listPackets(ProtocolInfo.Unbound.PacketVisitor visitor) {
+                for (int i = 0; i < list.size(); i++) {
+                    ProtocolInfoBuilder.CodecEntry<T, ?, B> codecEntry = list.get(i);
+                    visitor.accept(codecEntry.type, i);
+                }
+            }
+        };
     }
 
-    private static <L extends PacketListener> ProtocolInfo<L> protocol(
-        ConnectionProtocol protocol, PacketFlow flow, Consumer<ProtocolInfoBuilder<L, FriendlyByteBuf>> consumer
-    ) {
-        ProtocolInfoBuilder<L, FriendlyByteBuf> protocolInfoBuilder = new ProtocolInfoBuilder<>(protocol, flow);
-        consumer.accept(protocolInfoBuilder);
-        return protocolInfoBuilder.build(FriendlyByteBuf::new);
-    }
-
-    public static <T extends ServerboundPacketListener> ProtocolInfo<T> serverboundProtocol(
-        ConnectionProtocol protocol, Consumer<ProtocolInfoBuilder<T, FriendlyByteBuf>> builder
-    ) {
-        return protocol(protocol, PacketFlow.SERVERBOUND, builder);
-    }
-
-    public static <T extends ClientboundPacketListener> ProtocolInfo<T> clientboundProtocol(
-        ConnectionProtocol protocol, Consumer<ProtocolInfoBuilder<T, FriendlyByteBuf>> builder
-    ) {
-        return protocol(protocol, PacketFlow.CLIENTBOUND, builder);
-    }
-
-    private static <L extends PacketListener, B extends ByteBuf> ProtocolInfo.Unbound<L, B> protocolUnbound(
-        ConnectionProtocol protocol, PacketFlow flow, Consumer<ProtocolInfoBuilder<L, B>> builder
+    private static <L extends PacketListener, B extends ByteBuf> ProtocolInfo.Unbound<L, B> protocol(
+        ConnectionProtocol protocol, PacketFlow flow, Consumer<ProtocolInfoBuilder<L, B>> setup
     ) {
         ProtocolInfoBuilder<L, B> protocolInfoBuilder = new ProtocolInfoBuilder<>(protocol, flow);
-        builder.accept(protocolInfoBuilder);
+        setup.accept(protocolInfoBuilder);
         return protocolInfoBuilder.buildUnbound();
     }
 
-    public static <T extends ServerboundPacketListener, B extends ByteBuf> ProtocolInfo.Unbound<T, B> serverboundProtocolUnbound(
-        ConnectionProtocol protocol, Consumer<ProtocolInfoBuilder<T, B>> builder
+    public static <T extends ServerboundPacketListener, B extends ByteBuf> ProtocolInfo.Unbound<T, B> serverboundProtocol(
+        ConnectionProtocol protocol, Consumer<ProtocolInfoBuilder<T, B>> setup
     ) {
-        return protocolUnbound(protocol, PacketFlow.SERVERBOUND, builder);
+        return protocol(protocol, PacketFlow.SERVERBOUND, setup);
     }
 
-    public static <T extends ClientboundPacketListener, B extends ByteBuf> ProtocolInfo.Unbound<T, B> clientboundProtocolUnbound(
-        ConnectionProtocol protocol, Consumer<ProtocolInfoBuilder<T, B>> builder
+    public static <T extends ClientboundPacketListener, B extends ByteBuf> ProtocolInfo.Unbound<T, B> clientboundProtocol(
+        ConnectionProtocol protocol, Consumer<ProtocolInfoBuilder<T, B>> setup
     ) {
-        return protocolUnbound(protocol, PacketFlow.CLIENTBOUND, builder);
+        return protocol(protocol, PacketFlow.CLIENTBOUND, setup);
     }
 
     record CodecEntry<T extends PacketListener, P extends Packet<? super T>, B extends ByteBuf>(PacketType<P> type, StreamCodec<? super B, P> serializer) {

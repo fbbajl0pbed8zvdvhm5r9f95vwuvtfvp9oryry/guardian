@@ -15,11 +15,11 @@ public class NoiseThresholdProvider extends NoiseBasedStateProvider {
         instance -> noiseCodec(instance)
             .and(
                 instance.group(
-                    Codec.floatRange(-1.0F, 1.0F).fieldOf("threshold").forGetter(noiseThresholdProvider -> noiseThresholdProvider.threshold),
-                    Codec.floatRange(0.0F, 1.0F).fieldOf("high_chance").forGetter(noiseThresholdProvider -> noiseThresholdProvider.highChance),
-                    BlockState.CODEC.fieldOf("default_state").forGetter(noiseThresholdProvider -> noiseThresholdProvider.defaultState),
-                    Codec.list(BlockState.CODEC).fieldOf("low_states").forGetter(noiseThresholdProvider -> noiseThresholdProvider.lowStates),
-                    Codec.list(BlockState.CODEC).fieldOf("high_states").forGetter(noiseThresholdProvider -> noiseThresholdProvider.highStates)
+                    Codec.floatRange(-1.0F, 1.0F).fieldOf("threshold").forGetter(provider -> provider.threshold),
+                    Codec.floatRange(0.0F, 1.0F).fieldOf("high_chance").forGetter(provider -> provider.highChance),
+                    BlockState.CODEC.fieldOf("default_state").forGetter(provider -> provider.defaultState),
+                    Codec.list(BlockState.CODEC).fieldOf("low_states").forGetter(provider -> provider.lowStates),
+                    Codec.list(BlockState.CODEC).fieldOf("high_states").forGetter(provider -> provider.highStates)
                 )
             )
             .apply(instance, NoiseThresholdProvider::new)

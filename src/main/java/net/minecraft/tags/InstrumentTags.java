@@ -10,7 +10,7 @@ public interface InstrumentTags {
     TagKey<Instrument> GOAT_HORNS = create("goat_horns");
 
     private static TagKey<Instrument> create(String name) {
-        return TagKey.create(Registries.INSTRUMENT, new ResourceLocation(name));
+        return TagKey.create(Registries.INSTRUMENT, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

@@ -106,9 +106,9 @@ public class GameTestInfo {
                     this.tickInternal();
                     if (this.isDone()) {
                         if (this.error != null) {
-                            this.listeners.forEach(gameTestListener -> gameTestListener.testFailed(this, runner));
+                            this.listeners.forEach(listener -> listener.testFailed(this, runner));
                         } else {
-                            this.listeners.forEach(gameTestListener -> gameTestListener.testPassed(this, runner));
+                            this.listeners.forEach(listener -> listener.testPassed(this, runner));
                         }
                     }
                 }
@@ -345,8 +345,8 @@ public class GameTestInfo {
         return this.northWestCorner;
     }
 
-    public void setNorthWestCorner(BlockPos blockPos) {
-        this.northWestCorner = blockPos;
+    public void setNorthWestCorner(BlockPos northWestCorner) {
+        this.northWestCorner = northWestCorner;
     }
 }
 

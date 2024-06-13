@@ -20,8 +20,10 @@ public abstract class Model {
         return this.renderType.apply(location);
     }
 
-    public abstract void renderToBuffer(
-        PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    );
+    public abstract void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color);
+
+    public final void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay) {
+        this.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+    }
 }
 

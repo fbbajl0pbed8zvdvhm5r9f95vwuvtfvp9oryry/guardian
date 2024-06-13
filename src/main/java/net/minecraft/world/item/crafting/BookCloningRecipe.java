@@ -3,7 +3,6 @@ package net.minecraft.world.item.crafting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.WrittenBookItem;
@@ -15,15 +14,12 @@ public class BookCloningRecipe extends CustomRecipe {
         super(category);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
+    public boolean matches(CraftingInput input, Level level) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < inv.getContainerSize(); j++) {
-            ItemStack itemStack2 = inv.getItem(j);
+        for (int j = 0; j < input.size(); j++) {
+            ItemStack itemStack2 = input.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(Items.WRITTEN_BOOK)) {
                     if (!itemStack.isEmpty()) {
@@ -44,12 +40,12 @@ public class BookCloningRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && i > 0;
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < craftingContainer.getContainerSize(); j++) {
-            ItemStack itemStack2 = craftingContainer.getItem(j);
+        for (int j = 0; j < input.size(); j++) {
+            ItemStack itemStack2 = input.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(Items.WRITTEN_BOOK)) {
                     if (!itemStack.isEmpty()) {
@@ -82,11 +78,11 @@ public class BookCloningRecipe extends CustomRecipe {
         }
     }
 
-    public NonNullList<ItemStack> getRemainingItems(CraftingContainer inv) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(inv.getContainerSize(), ItemStack.EMPTY);
+    public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+        NonNullList<ItemStack> nonNullList = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
         for (int i = 0; i < nonNullList.size(); i++) {
-            ItemStack itemStack = inv.getItem(i);
+            ItemStack itemStack = input.getItem(i);
             if (itemStack.getItem().hasCraftingRemainingItem()) {
                 nonNullList.set(i, new ItemStack(itemStack.getItem().getCraftingRemainingItem()));
             } else if (itemStack.getItem() instanceof WrittenBookItem) {

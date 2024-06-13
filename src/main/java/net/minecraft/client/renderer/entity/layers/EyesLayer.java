@@ -31,7 +31,7 @@ public abstract class EyesLayer<T extends Entity, M extends EntityModel<T>> exte
         float headPitch
     ) {
         VertexConsumer vertexConsumer = buffer.getBuffer(this.renderType());
-        this.getParentModel().renderToBuffer(poseStack, vertexConsumer, 15728640, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        this.getParentModel().renderToBuffer(poseStack, vertexConsumer, 15728640, OverlayTexture.NO_OVERLAY);
     }
 
     public abstract RenderType renderType();

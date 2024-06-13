@@ -48,10 +48,10 @@ public class NativeModuleLister {
         return builder.build();
     }
 
-    private static Optional<NativeModuleLister.NativeModuleVersion> tryGetVersion(String string) {
+    private static Optional<NativeModuleLister.NativeModuleVersion> tryGetVersion(String filename) {
         try {
             IntByReference intByReference = new IntByReference();
-            int i = Version.INSTANCE.GetFileVersionInfoSize(string, intByReference);
+            int i = Version.INSTANCE.GetFileVersionInfoSize(filename, intByReference);
             if (i == 0) {
                 int j = Native.getLastError();
                 if (j != 1813 && j != 1812) {
@@ -61,7 +61,7 @@ public class NativeModuleLister {
                 }
             } else {
                 Pointer pointer = new Memory(i);
-                if (!Version.INSTANCE.GetFileVersionInfo(string, 0, i, pointer)) {
+                if (!Version.INSTANCE.GetFileVersionInfo(filename, 0, i, pointer)) {
                     throw new Win32Exception(Native.getLastError());
                 }
 
@@ -76,25 +76,25 @@ public class NativeModuleLister {
                 int k = optionalInt.getAsInt();
                 int l = k & 65535;
                 int m = (k & -65536) >> 16;
-                String string2 = queryVersionString(pointer, langTableKey("FileDescription", l, m), intByReference2);
-                String string3 = queryVersionString(pointer, langTableKey("CompanyName", l, m), intByReference2);
-                String string4 = queryVersionString(pointer, langTableKey("FileVersion", l, m), intByReference2);
-                return Optional.of(new NativeModuleLister.NativeModuleVersion(string2, string4, string3));
+                String string = queryVersionString(pointer, langTableKey("FileDescription", l, m), intByReference2);
+                String string2 = queryVersionString(pointer, langTableKey("CompanyName", l, m), intByReference2);
+                String string3 = queryVersionString(pointer, langTableKey("FileVersion", l, m), intByReference2);
+                return Optional.of(new NativeModuleLister.NativeModuleVersion(string, string3, string2));
             }
         } catch (Exception exception) {
-            LOGGER.info("Failed to find module info for {}", string, exception);
+            LOGGER.info("Failed to find module info for {}", filename, exception);
             return Optional.empty();
         }
     }
 
-    private static String langTableKey(String string, int i, int j) {
-        return String.format(Locale.ROOT, "\\StringFileInfo\\%04x%04x\\%s", i, j, string);
+    private static String langTableKey(String key, int lang, int codepage) {
+        return String.format(Locale.ROOT, "\\StringFileInfo\\%04x%04x\\%s", lang, codepage, key);
     }
 
-    private static OptionalInt findLangAndCodepage(int[] is) {
+    private static OptionalInt findLangAndCodepage(int[] versionValue) {
         OptionalInt optionalInt = OptionalInt.empty();
 
-        for (int i : is) {
+        for (int i : versionValue) {
             if ((i & -65536) == 78643200 && (i & 65535) == 1033) {
                 return OptionalInt.of(i);
             }
@@ -105,19 +105,19 @@ public class NativeModuleLister {
         return optionalInt;
     }
 
-    private static Pointer queryVersionValue(Pointer potiner, String string, IntByReference intByReference) {
+    private static Pointer queryVersionValue(Pointer block, String subBlock, IntByReference size) {
         PointerByReference pointerByReference = new PointerByReference();
-        if (!Version.INSTANCE.VerQueryValue(potiner, string, pointerByReference, intByReference)) {
-            throw new UnsupportedOperationException("Can't get version value " + string);
+        if (!Version.INSTANCE.VerQueryValue(block, subBlock, pointerByReference, size)) {
+            throw new UnsupportedOperationException("Can't get version value " + subBlock);
         } else {
             return pointerByReference.getValue();
         }
     }
 
-    private static String queryVersionString(Pointer pointer, String string, IntByReference intByReference) {
+    private static String queryVersionString(Pointer block, String subBlock, IntByReference size) {
         try {
-            Pointer pointer2 = queryVersionValue(pointer, string, intByReference);
-            byte[] bs = pointer2.getByteArray(0L, (intByReference.getValue() - 1) * 2);
+            Pointer pointer = queryVersionValue(block, subBlock, size);
+            byte[] bs = pointer.getByteArray(0L, (size.getValue() - 1) * 2);
             return new String(bs, StandardCharsets.UTF_16LE);
         } catch (Exception exception) {
             return "";

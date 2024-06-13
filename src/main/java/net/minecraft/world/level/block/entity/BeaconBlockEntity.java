@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -25,6 +24,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.LockCode;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.Nameable;
@@ -39,7 +39,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BeaconBeamBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -155,23 +154,16 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
 
         for (int m = 0; m < 10 && blockPos.getY() <= l; m++) {
             BlockState blockState = level.getBlockState(blockPos);
-            Block block = blockState.getBlock();
-            if (block instanceof BeaconBeamBlock) {
-                float[] fs = ((BeaconBeamBlock)block).getColor().getTextureDiffuseColors();
+            if (blockState.getBlock() instanceof BeaconBeamBlock beaconBeamBlock) {
+                int n = beaconBeamBlock.getColor().getTextureDiffuseColor();
                 if (blockEntity.checkingBeamSections.size() <= 1) {
-                    beaconBeamSection = new BeaconBlockEntity.BeaconBeamSection(fs);
+                    beaconBeamSection = new BeaconBlockEntity.BeaconBeamSection(n);
                     blockEntity.checkingBeamSections.add(beaconBeamSection);
                 } else if (beaconBeamSection != null) {
-                    if (Arrays.equals(fs, beaconBeamSection.color)) {
+                    if (n == beaconBeamSection.color) {
                         beaconBeamSection.increaseHeight();
                     } else {
-                        beaconBeamSection = new BeaconBlockEntity.BeaconBeamSection(
-                            new float[]{
-                                (beaconBeamSection.color[0] + fs[0]) / 2.0F,
-                                (beaconBeamSection.color[1] + fs[1]) / 2.0F,
-                                (beaconBeamSection.color[2] + fs[2]) / 2.0F
-                            }
-                        );
+                        beaconBeamSection = new BeaconBlockEntity.BeaconBeamSection(FastColor.ARGB32.average(beaconBeamSection.color, n));
                         blockEntity.checkingBeamSections.add(beaconBeamSection);
                     }
                 }
@@ -189,7 +181,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
             blockEntity.lastCheckY++;
         }
 
-        int n = blockEntity.levels;
+        int o = blockEntity.levels;
         if (level.getGameTime() % 80L == 0L) {
             if (!blockEntity.beamSections.isEmpty()) {
                 blockEntity.levels = updateBase(level, i, j, k);
@@ -203,7 +195,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
 
         if (blockEntity.lastCheckY >= l) {
             blockEntity.lastCheckY = level.getMinBuildHeight() - 1;
-            boolean bl = n > 0;
+            boolean bl = o > 0;
             blockEntity.beamSections = blockEntity.checkingBeamSections;
             if (!level.isClientSide) {
                 boolean bl2 = blockEntity.levels > 0;
@@ -404,10 +396,10 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         /**
          * The colors of this section of a beacon beam, in RGB float format.
          */
-        final float[] color;
+        final int color;
         private int height;
 
-        public BeaconBeamSection(float[] color) {
+        public BeaconBeamSection(int color) {
             this.color = color;
             this.height = 1;
         }
@@ -416,10 +408,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
             this.height++;
         }
 
-        /**
-         * @return The colors of this section of a beacon beam, in RGB float format.
-         */
-        public float[] getColor() {
+        public int getColor() {
             return this.color;
         }
 

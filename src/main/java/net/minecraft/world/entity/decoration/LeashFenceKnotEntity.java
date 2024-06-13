@@ -3,27 +3,29 @@ package net.minecraft.world.entity.decoration;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.LeadItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class LeashFenceKnotEntity extends HangingEntity {
+public class LeashFenceKnotEntity extends BlockAttachedEntity {
     public static final double OFFSET_Y = 0.375;
 
     public LeashFenceKnotEntity(EntityType<? extends LeashFenceKnotEntity> entityType, Level level) {
@@ -35,6 +37,10 @@ public class LeashFenceKnotEntity extends HangingEntity {
         this.setPos(pos.getX(), pos.getY(), pos.getZ());
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    }
+
     /**
      * Updates the entity bounding box based on current facing
      */
@@ -44,23 +50,6 @@ public class LeashFenceKnotEntity extends HangingEntity {
         double d = this.getType().getWidth() / 2.0;
         double e = this.getType().getHeight();
         this.setBoundingBox(new AABB(this.getX() - d, this.getY(), this.getZ() - d, this.getX() + d, this.getY() + e, this.getZ() + d));
-    }
-
-    /**
-     * Updates facing and bounding box based on it
-     */
-    @Override
-    public void setDirection(Direction facingDirection) {
-    }
-
-    @Override
-    public int getWidth() {
-        return 9;
-    }
-
-    @Override
-    public int getHeight() {
-        return 9;
     }
 
     /**
@@ -97,15 +86,14 @@ public class LeashFenceKnotEntity extends HangingEntity {
         }
 
         boolean bl = false;
-        double d = 7.0;
-        List<Mob> list = this.level()
-            .getEntitiesOfClass(
-                Mob.class, new AABB(this.getX() - 7.0, this.getY() - 7.0, this.getZ() - 7.0, this.getX() + 7.0, this.getY() + 7.0, this.getZ() + 7.0)
-            );
+        List<Leashable> list = LeadItem.leashableInArea(this.level(), this.getPos(), leashablex -> {
+            Entity entity = leashablex.getLeashHolder();
+            return entity == player || entity == this;
+        });
 
-        for (Mob mob : list) {
-            if (mob.getLeashHolder() == player) {
-                mob.setLeashedTo(this, true);
+        for (Leashable leashable : list) {
+            if (leashable.getLeashHolder() == player) {
+                leashable.setLeashedTo(this, true);
                 bl = true;
             }
         }
@@ -114,9 +102,9 @@ public class LeashFenceKnotEntity extends HangingEntity {
         if (!bl) {
             this.discard();
             if (player.getAbilities().instabuild) {
-                for (Mob mob2 : list) {
-                    if (mob2.isLeashed() && mob2.getLeashHolder() == this) {
-                        mob2.dropLeash(true, false);
+                for (Leashable leashable2 : list) {
+                    if (leashable2.isLeashed() && leashable2.getLeashHolder() == this) {
+                        leashable2.dropLeash(true, false);
                         bl2 = true;
                     }
                 }
@@ -156,13 +144,12 @@ public class LeashFenceKnotEntity extends HangingEntity {
         return leashFenceKnotEntity2;
     }
 
-    @Override
     public void playPlacementSound() {
         this.playSound(SoundEvents.LEASH_KNOT_PLACE, 1.0F, 1.0F);
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
         return new ClientboundAddEntityPacket(this, 0, this.getPos());
     }
 

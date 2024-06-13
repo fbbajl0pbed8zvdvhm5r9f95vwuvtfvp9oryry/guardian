@@ -237,14 +237,14 @@ public class Options {
         "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, value -> {}
     );
     private static final Component MENU_BACKGROUND_BLURRINESS_TOOLTIP = Component.translatable("options.accessibility.menu_background_blurriness.tooltip");
-    private static final double BLURRINESS_DEFAULT_VALUE = 0.5;
-    private final OptionInstance<Double> menuBackgroundBlurriness = new OptionInstance<>(
+    private static final int BLURRINESS_DEFAULT_VALUE = 5;
+    private final OptionInstance<Integer> menuBackgroundBlurriness = new OptionInstance<>(
         "options.accessibility.menu_background_blurriness",
         OptionInstance.cachedConstantTooltip(MENU_BACKGROUND_BLURRINESS_TOOLTIP),
-        Options::percentValueOrOffLabel,
-        OptionInstance.UnitDouble.INSTANCE,
-        0.5,
-        value -> {}
+        Options::genericValueOrOffLabel,
+        new OptionInstance.IntRange(0, 10),
+        5,
+        integer -> {}
     );
     private final OptionInstance<Double> textBackgroundOpacity = new OptionInstance<>(
         "options.accessibility.text_background_opacity",
@@ -412,7 +412,10 @@ public class Options {
     );
     private final OptionInstance<Boolean> invertYMouse = OptionInstance.createBoolean("options.invertMouse", false);
     private final OptionInstance<Boolean> discreteMouseScroll = OptionInstance.createBoolean("options.discrete_mouse_scroll", false);
-    private final OptionInstance<Boolean> realmsNotifications = OptionInstance.createBoolean("options.realmsNotifications", true);
+    private static final Component REALMS_NOTIFICATIONS_TOOLTIP = Component.translatable("options.realmsNotifications.tooltip");
+    private final OptionInstance<Boolean> realmsNotifications = OptionInstance.createBoolean(
+        "options.realmsNotifications", OptionInstance.cachedConstantTooltip(REALMS_NOTIFICATIONS_TOOLTIP), true
+    );
     private static final Component ALLOW_SERVER_LISTING_TOOLTIP = Component.translatable("options.allowServerListing.tooltip");
     private final OptionInstance<Boolean> allowServerListing = OptionInstance.createBoolean(
         "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> this.broadcastOptions()
@@ -798,11 +801,11 @@ public class Options {
         return this.chatLineSpacing;
     }
 
-    public OptionInstance<Double> menuBackgroundBlurriness() {
+    public OptionInstance<Integer> menuBackgroundBlurriness() {
         return this.menuBackgroundBlurriness;
     }
 
-    public double getMenuBackgroundBlurriness() {
+    public int getMenuBackgroundBlurriness() {
         return this.menuBackgroundBlurriness().get();
     }
 
@@ -1065,6 +1068,11 @@ public class Options {
         return this.soundDevice;
     }
 
+    public void onboardingAccessibilityFinished() {
+        this.onboardAccessibility = false;
+        this.save();
+    }
+
     public Options(Minecraft minecraft, File gameDirectory) {
         this.minecraft = minecraft;
         this.optionsFile = new File(gameDirectory, "options.txt");
@@ -1256,7 +1264,7 @@ public class Options {
                 new Options.FieldAccess() {
                     @Nullable
                     private String getValueOrNull(String name) {
-                        return compoundTag2.contains(name) ? compoundTag2.getString(name) : null;
+                        return compoundTag2.contains(name) ? compoundTag2.get(name).getAsString() : null;
                     }
 
                     @Override
@@ -1574,12 +1582,16 @@ public class Options {
         return Component.translatable("options.generic_value", text, value);
     }
 
-    private static Component percentValueOrOffLabel(Component text, double value) {
-        return value == 0.0 ? genericValueLabel(text, CommonComponents.OPTION_OFF) : percentValueLabel(text, value);
-    }
-
     public static Component genericValueLabel(Component text, int value) {
         return genericValueLabel(text, Component.literal(Integer.toString(value)));
+    }
+
+    public static Component genericValueOrOffLabel(Component text, int value) {
+        return value == 0 ? genericValueLabel(text, CommonComponents.OPTION_OFF) : genericValueLabel(text, value);
+    }
+
+    private static Component percentValueOrOffLabel(Component text, double value) {
+        return value == 0.0 ? genericValueLabel(text, CommonComponents.OPTION_OFF) : percentValueLabel(text, value);
     }
 
     @Environment(EnvType.CLIENT)

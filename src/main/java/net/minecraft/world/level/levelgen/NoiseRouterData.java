@@ -60,7 +60,7 @@ public class NoiseRouterData {
     private static final ResourceKey<DensityFunction> SPAGHETTI_2D = createKey("overworld/caves/spaghetti_2d");
 
     private static ResourceKey<DensityFunction> createKey(String location) {
-        return ResourceKey.create(Registries.DENSITY_FUNCTION, new ResourceLocation(location));
+        return ResourceKey.create(Registries.DENSITY_FUNCTION, ResourceLocation.withDefaultNamespace(location));
     }
 
     public static Holder<? extends DensityFunction> bootstrap(BootstrapContext<DensityFunction> context) {
@@ -203,8 +203,8 @@ public class NoiseRouterData {
         );
     }
 
-    public static float peaksAndValleys(float f) {
-        return -(Math.abs(Math.abs(f) - 0.6666667F) - 0.33333334F) * 3.0F;
+    public static float peaksAndValleys(float weirdness) {
+        return -(Math.abs(Math.abs(weirdness) - 0.6666667F) - 0.33333334F) * 3.0F;
     }
 
     private static DensityFunction spaghettiRoughnessFunction(HolderGetter<NormalNoise.NoiseParameters> noiseParameters) {
@@ -486,16 +486,16 @@ public class NoiseRouterData {
         return DensityFunctions.mul(DensityFunctions.constant(4.0), densityFunction.quarterNegative());
     }
 
-    private static DensityFunction yLimitedInterpolatable(DensityFunction densityFunction, DensityFunction densityFunction2, int i, int j, int k) {
-        return DensityFunctions.interpolated(DensityFunctions.rangeChoice(densityFunction, i, j + 1, densityFunction2, DensityFunctions.constant(k)));
+    private static DensityFunction yLimitedInterpolatable(DensityFunction input, DensityFunction whenInRange, int minY, int maxY, int whenOutOfRange) {
+        return DensityFunctions.interpolated(DensityFunctions.rangeChoice(input, minY, maxY + 1, whenInRange, DensityFunctions.constant(whenOutOfRange)));
     }
 
-    private static DensityFunction slide(DensityFunction densityFunction, int minY, int maxY, int i, int j, double d, int k, int l, double e) {
-        DensityFunction densityFunction2 = densityFunction;
-        DensityFunction densityFunction3 = DensityFunctions.yClampedGradient(minY + maxY - i, minY + maxY - j, 1.0, 0.0);
-        densityFunction2 = DensityFunctions.lerp(densityFunction3, d, densityFunction2);
-        DensityFunction densityFunction4 = DensityFunctions.yClampedGradient(minY + k, minY + l, 0.0, 1.0);
-        return DensityFunctions.lerp(densityFunction4, e, densityFunction2);
+    private static DensityFunction slide(DensityFunction input, int minY, int maxY, int i, int j, double d, int k, int l, double e) {
+        DensityFunction densityFunction = input;
+        DensityFunction densityFunction2 = DensityFunctions.yClampedGradient(minY + maxY - i, minY + maxY - j, 1.0, 0.0);
+        densityFunction = DensityFunctions.lerp(densityFunction2, d, densityFunction);
+        DensityFunction densityFunction3 = DensityFunctions.yClampedGradient(minY + k, minY + l, 0.0, 1.0);
+        return DensityFunctions.lerp(densityFunction3, e, densityFunction);
     }
 
     protected static final class QuantizedSpaghettiRarity {

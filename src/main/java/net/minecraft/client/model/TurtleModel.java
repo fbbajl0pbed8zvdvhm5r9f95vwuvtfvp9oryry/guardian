@@ -99,14 +99,14 @@ public class TurtleModel<T extends Turtle> extends QuadrupedModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         boolean bl = this.eggBelly.visible;
         if (bl) {
             poseStack.pushPose();
             poseStack.translate(0.0F, -0.08F, 0.0F);
         }
 
-        super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, color);
         if (bl) {
             poseStack.popPose();
         }

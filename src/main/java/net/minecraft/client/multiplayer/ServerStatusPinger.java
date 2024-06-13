@@ -26,6 +26,7 @@ import net.minecraft.client.multiplayer.resolver.ResolvedServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
 import net.minecraft.network.Connection;
+import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
@@ -116,13 +117,10 @@ public class ServerStatusPinger {
                     stateUpdater.run();
                 }
 
-                /**
-                 * Invoked when disconnecting, the parameter is a Component describing the reason for termination
-                 */
                 @Override
-                public void onDisconnect(Component reason) {
+                public void onDisconnect(DisconnectionDetails details) {
                     if (!this.success) {
-                        ServerStatusPinger.this.onPingFailed(reason, serverData);
+                        ServerStatusPinger.this.onPingFailed(details.reason(), serverData);
                         ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, serverAddress, serverData);
                     }
                 }

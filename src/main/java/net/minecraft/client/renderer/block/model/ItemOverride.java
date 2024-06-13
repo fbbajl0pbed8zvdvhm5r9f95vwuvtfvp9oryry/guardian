@@ -42,7 +42,7 @@ public class ItemOverride {
     protected static class Deserializer implements JsonDeserializer<ItemOverride> {
         public ItemOverride deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
             JsonObject jsonObject = json.getAsJsonObject();
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "model"));
+            ResourceLocation resourceLocation = ResourceLocation.parse(GsonHelper.getAsString(jsonObject, "model"));
             List<ItemOverride.Predicate> list = this.getPredicates(jsonObject);
             return new ItemOverride(resourceLocation, list);
         }
@@ -52,7 +52,7 @@ public class ItemOverride {
             JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "predicate");
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-                map.put(new ResourceLocation(entry.getKey()), GsonHelper.convertToFloat(entry.getValue(), entry.getKey()));
+                map.put(ResourceLocation.parse(entry.getKey()), GsonHelper.convertToFloat(entry.getValue(), entry.getKey()));
             }
 
             return map.entrySet()

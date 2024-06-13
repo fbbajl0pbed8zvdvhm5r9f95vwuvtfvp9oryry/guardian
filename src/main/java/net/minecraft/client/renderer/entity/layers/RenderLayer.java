@@ -34,32 +34,22 @@ public abstract class RenderLayer<T extends Entity, M extends EntityModel<T>> {
         float ageInTicks,
         float netHeadYaw,
         float headPitch,
-        float partialTicks,
-        float red,
-        float green,
-        float blue
+        float partialTick,
+        int color
     ) {
         if (!entity.isInvisible()) {
             modelParent.copyPropertiesTo(model);
-            model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
+            model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
             model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            renderColoredCutoutModel(model, textureLocation, poseStack, buffer, packedLight, entity, red, green, blue);
+            renderColoredCutoutModel(model, textureLocation, poseStack, buffer, packedLight, entity, color);
         }
     }
 
     protected static <T extends LivingEntity> void renderColoredCutoutModel(
-        EntityModel<T> model,
-        ResourceLocation textureLocation,
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        T entity,
-        float red,
-        float green,
-        float blue
+        EntityModel<T> model, ResourceLocation textureLocation, PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, int color
     ) {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(textureLocation));
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), red, green, blue, 1.0F);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0.0F), color);
     }
 
     public M getParentModel() {
@@ -72,7 +62,7 @@ public abstract class RenderLayer<T extends Entity, M extends EntityModel<T>> {
 
     public abstract void render(
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         int packedLight,
         T livingEntity,
         float limbSwing,

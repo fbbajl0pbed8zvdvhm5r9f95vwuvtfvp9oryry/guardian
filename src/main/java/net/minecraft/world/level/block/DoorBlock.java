@@ -110,11 +110,7 @@ public class DoorBlock extends Block {
 
     @Override
     protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
-        if (explosion.getBlockInteraction() == Explosion.BlockInteraction.TRIGGER_BLOCK
-            && state.getValue(HALF) == DoubleBlockHalf.LOWER
-            && !level.isClientSide()
-            && this.type.canOpenByWindCharge()
-            && !state.getValue(POWERED)) {
+        if (explosion.canTriggerBlocks() && state.getValue(HALF) == DoubleBlockHalf.LOWER && this.type.canOpenByWindCharge() && !state.getValue(POWERED)) {
             this.setOpen(null, level, state, pos, !this.isOpen(state));
         }
 
@@ -183,8 +179,8 @@ public class DoorBlock extends Block {
             + (blockState2.isCollisionShapeFullBlock(blockGetter, blockPos4) ? -1 : 0)
             + (blockState3.isCollisionShapeFullBlock(blockGetter, blockPos5) ? 1 : 0)
             + (blockState4.isCollisionShapeFullBlock(blockGetter, blockPos6) ? 1 : 0);
-        boolean bl = blockState.is(this) && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
-        boolean bl2 = blockState3.is(this) && blockState3.getValue(HALF) == DoubleBlockHalf.LOWER;
+        boolean bl = blockState.getBlock() instanceof DoorBlock && blockState.getValue(HALF) == DoubleBlockHalf.LOWER;
+        boolean bl2 = blockState3.getBlock() instanceof DoorBlock && blockState3.getValue(HALF) == DoubleBlockHalf.LOWER;
         if ((!bl || bl2) && i <= 0) {
             if ((!bl2 || bl) && i >= 0) {
                 int j = direction.getStepX();
@@ -257,7 +253,6 @@ public class DoorBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
@@ -266,7 +261,6 @@ public class DoorBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {

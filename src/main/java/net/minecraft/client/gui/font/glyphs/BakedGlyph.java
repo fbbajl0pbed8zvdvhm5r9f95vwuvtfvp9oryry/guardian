@@ -41,33 +41,29 @@ public class BakedGlyph {
         float i = y + this.down;
         float j = italic ? 1.0F - 0.25F * this.up : 0.0F;
         float k = italic ? 1.0F - 0.25F * this.down : 0.0F;
-        buffer.vertex(matrix, f + j, h, 0.0F).color(red, green, blue, alpha).uv(this.u0, this.v0).uv2(packedLight).endVertex();
-        buffer.vertex(matrix, f + k, i, 0.0F).color(red, green, blue, alpha).uv(this.u0, this.v1).uv2(packedLight).endVertex();
-        buffer.vertex(matrix, g + k, i, 0.0F).color(red, green, blue, alpha).uv(this.u1, this.v1).uv2(packedLight).endVertex();
-        buffer.vertex(matrix, g + j, h, 0.0F).color(red, green, blue, alpha).uv(this.u1, this.v0).uv2(packedLight).endVertex();
+        buffer.addVertex(matrix, f + j, h, 0.0F).setColor(red, green, blue, alpha).setUv(this.u0, this.v0).setLight(packedLight);
+        buffer.addVertex(matrix, f + k, i, 0.0F).setColor(red, green, blue, alpha).setUv(this.u0, this.v1).setLight(packedLight);
+        buffer.addVertex(matrix, g + k, i, 0.0F).setColor(red, green, blue, alpha).setUv(this.u1, this.v1).setLight(packedLight);
+        buffer.addVertex(matrix, g + j, h, 0.0F).setColor(red, green, blue, alpha).setUv(this.u1, this.v0).setLight(packedLight);
     }
 
     public void renderEffect(BakedGlyph.Effect effect, Matrix4f matrix, VertexConsumer buffer, int packedLight) {
-        buffer.vertex(matrix, effect.x0, effect.y0, effect.depth)
-            .color(effect.r, effect.g, effect.b, effect.a)
-            .uv(this.u0, this.v0)
-            .uv2(packedLight)
-            .endVertex();
-        buffer.vertex(matrix, effect.x1, effect.y0, effect.depth)
-            .color(effect.r, effect.g, effect.b, effect.a)
-            .uv(this.u0, this.v1)
-            .uv2(packedLight)
-            .endVertex();
-        buffer.vertex(matrix, effect.x1, effect.y1, effect.depth)
-            .color(effect.r, effect.g, effect.b, effect.a)
-            .uv(this.u1, this.v1)
-            .uv2(packedLight)
-            .endVertex();
-        buffer.vertex(matrix, effect.x0, effect.y1, effect.depth)
-            .color(effect.r, effect.g, effect.b, effect.a)
-            .uv(this.u1, this.v0)
-            .uv2(packedLight)
-            .endVertex();
+        buffer.addVertex(matrix, effect.x0, effect.y0, effect.depth)
+            .setColor(effect.r, effect.g, effect.b, effect.a)
+            .setUv(this.u0, this.v0)
+            .setLight(packedLight);
+        buffer.addVertex(matrix, effect.x1, effect.y0, effect.depth)
+            .setColor(effect.r, effect.g, effect.b, effect.a)
+            .setUv(this.u0, this.v1)
+            .setLight(packedLight);
+        buffer.addVertex(matrix, effect.x1, effect.y1, effect.depth)
+            .setColor(effect.r, effect.g, effect.b, effect.a)
+            .setUv(this.u1, this.v1)
+            .setLight(packedLight);
+        buffer.addVertex(matrix, effect.x0, effect.y1, effect.depth)
+            .setColor(effect.r, effect.g, effect.b, effect.a)
+            .setUv(this.u1, this.v0)
+            .setLight(packedLight);
     }
 
     public RenderType renderType(Font.DisplayMode displayMode) {

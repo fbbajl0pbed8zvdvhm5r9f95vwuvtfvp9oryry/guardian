@@ -4,13 +4,17 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
@@ -25,20 +29,25 @@ import org.slf4j.Logger;
  */
 public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Codec<HolderSet<Enchantment>> ENCHANTMENT_SET_CODEC = BuiltInRegistries.ENCHANTMENT
-        .holderByNameCodec()
-        .listOf()
-        .xmap(HolderSet::direct, holderSet -> holderSet.stream().toList());
     public static final MapCodec<EnchantRandomlyFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> commonFields(instance)
-            .and(ENCHANTMENT_SET_CODEC.optionalFieldOf("enchantments").forGetter(enchantRandomlyFunction -> enchantRandomlyFunction.enchantments))
+            .and(
+                instance.group(
+                    RegistryCodecs.homogeneousList(Registries.ENCHANTMENT)
+                        .optionalFieldOf("options")
+                        .forGetter(enchantRandomlyFunction -> enchantRandomlyFunction.options),
+                    Codec.BOOL.optionalFieldOf("only_compatible", true).forGetter(enchantRandomlyFunction -> enchantRandomlyFunction.onlyCompatible)
+                )
+            )
             .apply(instance, EnchantRandomlyFunction::new)
     );
-    private final Optional<HolderSet<Enchantment>> enchantments;
+    private final Optional<HolderSet<Enchantment>> options;
+    private final boolean onlyCompatible;
 
-    EnchantRandomlyFunction(List<LootItemCondition> conditions, Optional<HolderSet<Enchantment>> enchantments) {
-        super(conditions);
-        this.enchantments = enchantments;
+    EnchantRandomlyFunction(List<LootItemCondition> conditons, Optional<HolderSet<Enchantment>> options, boolean onlyCompatible) {
+        super(conditons);
+        this.options = options;
+        this.onlyCompatible = onlyCompatible;
     }
 
     @Override
@@ -52,30 +61,24 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         RandomSource randomSource = context.getRandom();
-        Optional<Holder<Enchantment>> optional = this.enchantments
-            .<Holder<Enchantment>>flatMap(holderSet -> holderSet.getRandomElement(randomSource))
-            .or(
-                () -> {
-                    boolean bl = stack.is(Items.BOOK);
-                    List<Holder.Reference<Enchantment>> list = BuiltInRegistries.ENCHANTMENT
-                        .holders()
-                        .filter(reference -> reference.value().isEnabled(context.getLevel().enabledFeatures()))
-                        .filter(reference -> reference.value().isDiscoverable())
-                        .filter(reference -> bl || reference.value().canEnchant(stack))
-                        .toList();
-                    return Util.getRandomSafe(list, randomSource);
-                }
-            );
+        boolean bl = stack.is(Items.BOOK);
+        boolean bl2 = !bl && this.onlyCompatible;
+        Stream<Holder<Enchantment>> stream = this.options
+            .map(HolderSet::stream)
+            .orElseGet(() -> context.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT).holders().map(Function.identity()))
+            .filter(holder -> !bl2 || holder.value().canEnchant(stack));
+        List<Holder<Enchantment>> list = stream.toList();
+        Optional<Holder<Enchantment>> optional = Util.getRandomSafe(list, randomSource);
         if (optional.isEmpty()) {
             LOGGER.warn("Couldn't find a compatible enchantment for {}", stack);
             return stack;
         } else {
-            return enchantItem(stack, optional.get().value(), randomSource);
+            return enchantItem(stack, optional.get(), randomSource);
         }
     }
 
-    private static ItemStack enchantItem(ItemStack stack, Enchantment enchantment, RandomSource random) {
-        int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
+    private static ItemStack enchantItem(ItemStack stack, Holder<Enchantment> enchantment, RandomSource random) {
+        int i = Mth.nextInt(random, enchantment.value().getMinLevel(), enchantment.value().getMaxLevel());
         if (stack.is(Items.BOOK)) {
             stack = new ItemStack(Items.ENCHANTED_BOOK);
         }
@@ -88,27 +91,36 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         return new EnchantRandomlyFunction.Builder();
     }
 
-    public static LootItemConditionalFunction.Builder<?> randomApplicableEnchantment() {
-        return simpleBuilder(list -> new EnchantRandomlyFunction(list, Optional.empty()));
+    public static EnchantRandomlyFunction.Builder randomApplicableEnchantment(HolderLookup.Provider registries) {
+        return randomEnchantment().withOneOf(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.ON_RANDOM_LOOT));
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<EnchantRandomlyFunction.Builder> {
-        private final List<Holder<Enchantment>> enchantments = new ArrayList<>();
+        private Optional<HolderSet<Enchantment>> options = Optional.empty();
+        private boolean onlyCompatible = true;
 
         protected EnchantRandomlyFunction.Builder getThis() {
             return this;
         }
 
-        public EnchantRandomlyFunction.Builder withEnchantment(Enchantment enchantment) {
-            this.enchantments.add(enchantment.builtInRegistryHolder());
+        public EnchantRandomlyFunction.Builder withEnchantment(Holder<Enchantment> enchantment) {
+            this.options = Optional.of(HolderSet.direct(enchantment));
+            return this;
+        }
+
+        public EnchantRandomlyFunction.Builder withOneOf(HolderSet<Enchantment> enchantments) {
+            this.options = Optional.of(enchantments);
+            return this;
+        }
+
+        public EnchantRandomlyFunction.Builder allowingIncompatibleEnchantments() {
+            this.onlyCompatible = false;
             return this;
         }
 
         @Override
         public LootItemFunction build() {
-            return new EnchantRandomlyFunction(
-                this.getConditions(), this.enchantments.isEmpty() ? Optional.empty() : Optional.of(HolderSet.direct(this.enchantments))
-            );
+            return new EnchantRandomlyFunction(this.getConditions(), this.options, this.onlyCompatible);
         }
     }
 }

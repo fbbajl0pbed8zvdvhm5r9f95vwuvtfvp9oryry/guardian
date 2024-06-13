@@ -8,16 +8,16 @@ import net.minecraft.world.item.crafting.Recipe;
 public class SpecialRecipeBuilder {
     private final Function<CraftingBookCategory, Recipe<?>> factory;
 
-    public SpecialRecipeBuilder(Function<CraftingBookCategory, Recipe<?>> function) {
-        this.factory = function;
+    public SpecialRecipeBuilder(Function<CraftingBookCategory, Recipe<?>> factory) {
+        this.factory = factory;
     }
 
-    public static SpecialRecipeBuilder special(Function<CraftingBookCategory, Recipe<?>> function) {
-        return new SpecialRecipeBuilder(function);
+    public static SpecialRecipeBuilder special(Function<CraftingBookCategory, Recipe<?>> factory) {
+        return new SpecialRecipeBuilder(factory);
     }
 
     public void save(RecipeOutput recipeOutput, String recipeId) {
-        this.save(recipeOutput, new ResourceLocation(recipeId));
+        this.save(recipeOutput, ResourceLocation.parse(recipeId));
     }
 
     public void save(RecipeOutput recipeOutput, ResourceLocation recipeId) {

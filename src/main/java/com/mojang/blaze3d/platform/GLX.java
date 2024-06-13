@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -52,12 +53,10 @@ public class GLX {
     }
 
     public static String _getLWJGLVersion() {
-        RenderSystem.assertInInitPhase();
         return Version.getVersion();
     }
 
     public static LongSupplier _initGlfw() {
-        RenderSystem.assertInInitPhase();
         Window.checkGlfwError((error, description) -> {
             throw new IllegalStateException(String.format(Locale.ROOT, "GLFW error before init: [0x%X]%s", error, description));
         });
@@ -81,7 +80,6 @@ public class GLX {
     }
 
     public static void _setGlfwErrorCallback(GLFWErrorCallbackI errorCallback) {
-        RenderSystem.assertInInitPhase();
         GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(errorCallback);
         if (gLFWErrorCallback != null) {
             gLFWErrorCallback.free();
@@ -93,8 +91,6 @@ public class GLX {
     }
 
     public static void _init(int debugVerbosity, boolean synchronous) {
-        RenderSystem.assertInInitPhase();
-
         try {
             CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
             cpuInfo = String.format(Locale.ROOT, "%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName())
@@ -110,51 +106,52 @@ public class GLX {
     }
 
     public static void _renderCrosshair(int lineLength, boolean renderX, boolean renderY, boolean renderZ) {
-        RenderSystem.assertOnRenderThread();
-        GlStateManager._depthMask(false);
-        GlStateManager._disableCull();
-        RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
-        Tesselator tesselator = RenderSystem.renderThreadTesselator();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.lineWidth(4.0F);
-        bufferBuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-        if (renderX) {
-            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(lineLength, 0.0, 0.0).color(0, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
-        }
+        if (renderX || renderY || renderZ) {
+            RenderSystem.assertOnRenderThread();
+            GlStateManager._depthMask(false);
+            GlStateManager._disableCull();
+            RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
+            Tesselator tesselator = RenderSystem.renderThreadTesselator();
+            BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+            RenderSystem.lineWidth(4.0F);
+            if (renderX) {
+                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16777216).setNormal(1.0F, 0.0F, 0.0F);
+                bufferBuilder.addVertex(lineLength, 0.0F, 0.0F).setColor(-16777216).setNormal(1.0F, 0.0F, 0.0F);
+            }
 
-        if (renderY) {
-            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(0.0, lineLength, 0.0).color(0, 0, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
-        }
+            if (renderY) {
+                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16777216).setNormal(0.0F, 1.0F, 0.0F);
+                bufferBuilder.addVertex(0.0F, lineLength, 0.0F).setColor(-16777216).setNormal(0.0F, 1.0F, 0.0F);
+            }
 
-        if (renderZ) {
-            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(0.0, 0.0, lineLength).color(0, 0, 0, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
-        }
+            if (renderZ) {
+                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16777216).setNormal(0.0F, 0.0F, 1.0F);
+                bufferBuilder.addVertex(0.0F, 0.0F, lineLength).setColor(-16777216).setNormal(0.0F, 0.0F, 1.0F);
+            }
 
-        tesselator.end();
-        RenderSystem.lineWidth(2.0F);
-        bufferBuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-        if (renderX) {
-            bufferBuilder.vertex(0.0, 0.0, 0.0).color(255, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(lineLength, 0.0, 0.0).color(255, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
-        }
+            BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
+            RenderSystem.lineWidth(2.0F);
+            bufferBuilder = tesselator.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+            if (renderX) {
+                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F);
+                bufferBuilder.addVertex(lineLength, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F);
+            }
 
-        if (renderY) {
-            bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 255, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(0.0, lineLength, 0.0).color(0, 255, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
-        }
+            if (renderY) {
+                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F);
+                bufferBuilder.addVertex(0.0F, lineLength, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F);
+            }
 
-        if (renderZ) {
-            bufferBuilder.vertex(0.0, 0.0, 0.0).color(127, 127, 255, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(0.0, 0.0, lineLength).color(127, 127, 255, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
-        }
+            if (renderZ) {
+                bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
+                bufferBuilder.addVertex(0.0F, 0.0F, lineLength).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
+            }
 
-        tesselator.end();
-        RenderSystem.lineWidth(1.0F);
-        GlStateManager._enableCull();
-        GlStateManager._depthMask(true);
+            BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
+            RenderSystem.lineWidth(1.0F);
+            GlStateManager._enableCull();
+            GlStateManager._depthMask(true);
+        }
     }
 
     public static <T> T make(Supplier<T> supplier) {

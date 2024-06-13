@@ -269,23 +269,19 @@ public final class TrialSpawner {
     }
 
     public void tickClient(Level level, BlockPos pos, boolean isOminous) {
-        if (!this.canSpawnInLevel(level)) {
+        TrialSpawnerState trialSpawnerState = this.getState();
+        trialSpawnerState.emitParticles(level, pos, isOminous);
+        if (trialSpawnerState.hasSpinningMob()) {
+            double d = Math.max(0L, this.data.nextMobSpawnsAt - level.getGameTime());
             this.data.oSpin = this.data.spin;
-        } else {
-            TrialSpawnerState trialSpawnerState = this.getState();
-            trialSpawnerState.emitParticles(level, pos, isOminous);
-            if (trialSpawnerState.hasSpinningMob()) {
-                double d = Math.max(0L, this.data.nextMobSpawnsAt - level.getGameTime());
-                this.data.oSpin = this.data.spin;
-                this.data.spin = (this.data.spin + trialSpawnerState.spinningMobSpeed() / (d + 200.0)) % 360.0;
-            }
+            this.data.spin = (this.data.spin + trialSpawnerState.spinningMobSpeed() / (d + 200.0)) % 360.0;
+        }
 
-            if (trialSpawnerState.isCapableOfSpawning()) {
-                RandomSource randomSource = level.getRandom();
-                if (randomSource.nextFloat() <= 0.02F) {
-                    SoundEvent soundEvent = isOminous ? SoundEvents.TRIAL_SPAWNER_AMBIENT_OMINOUS : SoundEvents.TRIAL_SPAWNER_AMBIENT;
-                    level.playLocalSound(pos, soundEvent, SoundSource.BLOCKS, randomSource.nextFloat() * 0.25F + 0.75F, randomSource.nextFloat() + 0.5F, false);
-                }
+        if (trialSpawnerState.isCapableOfSpawning()) {
+            RandomSource randomSource = level.getRandom();
+            if (randomSource.nextFloat() <= 0.02F) {
+                SoundEvent soundEvent = isOminous ? SoundEvents.TRIAL_SPAWNER_AMBIENT_OMINOUS : SoundEvents.TRIAL_SPAWNER_AMBIENT;
+                level.playLocalSound(pos, soundEvent, SoundSource.BLOCKS, randomSource.nextFloat() * 0.25F + 0.75F, randomSource.nextFloat() + 0.5F, false);
             }
         }
     }
@@ -293,20 +289,13 @@ public final class TrialSpawner {
     public void tickServer(ServerLevel level, BlockPos pos, boolean isOminous) {
         this.isOminous = isOminous;
         TrialSpawnerState trialSpawnerState = this.getState();
-        if (!this.canSpawnInLevel(level)) {
-            if (trialSpawnerState.isCapableOfSpawning()) {
-                this.data.reset();
-                this.setState(level, TrialSpawnerState.INACTIVE);
-            }
-        } else {
-            if (this.data.currentMobs.removeIf(mob -> shouldMobBeUntracked(level, pos, mob))) {
-                this.data.nextMobSpawnsAt = level.getGameTime() + this.getConfig().ticksBetweenSpawn();
-            }
+        if (this.data.currentMobs.removeIf(mob -> shouldMobBeUntracked(level, pos, mob))) {
+            this.data.nextMobSpawnsAt = level.getGameTime() + this.getConfig().ticksBetweenSpawn();
+        }
 
-            TrialSpawnerState trialSpawnerState2 = trialSpawnerState.tickAndGetNext(pos, this, level);
-            if (trialSpawnerState2 != trialSpawnerState) {
-                this.setState(level, trialSpawnerState2);
-            }
+        TrialSpawnerState trialSpawnerState2 = trialSpawnerState.tickAndGetNext(pos, this, level);
+        if (trialSpawnerState2 != trialSpawnerState) {
+            this.setState(level, trialSpawnerState2);
         }
     }
 

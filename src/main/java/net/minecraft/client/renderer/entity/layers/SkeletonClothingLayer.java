@@ -28,7 +28,7 @@ public class SkeletonClothingLayer<T extends Mob & RangedAttackMob, M extends En
 
     public void render(
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         int packedLight,
         T livingEntity,
         float limbSwing,
@@ -43,7 +43,7 @@ public class SkeletonClothingLayer<T extends Mob & RangedAttackMob, M extends En
             this.layerModel,
             this.clothesLocation,
             poseStack,
-            buffer,
+            bufferSource,
             packedLight,
             livingEntity,
             limbSwing,
@@ -52,9 +52,7 @@ public class SkeletonClothingLayer<T extends Mob & RangedAttackMob, M extends En
             netHeadYaw,
             headPitch,
             partialTick,
-            1.0F,
-            1.0F,
-            1.0F
+            -1
         );
     }
 }

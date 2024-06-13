@@ -410,8 +410,12 @@ public class BiomeDefaultFeatures {
     }
 
     public static void commonSpawns(MobSpawnSettings.Builder builder) {
+        commonSpawns(builder, 100);
+    }
+
+    public static void commonSpawns(MobSpawnSettings.Builder builder, int skeletonWeight) {
         caveSpawns(builder);
-        monsters(builder, 95, 5, 100, false);
+        monsters(builder, 95, 5, skeletonWeight, false);
     }
 
     public static void oceanSpawns(MobSpawnSettings.Builder builder, int squidWeight, int squidMaxCount, int codWeight) {
@@ -458,10 +462,10 @@ public class BiomeDefaultFeatures {
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 95, 4, 4));
     }
 
-    public static void monsters(MobSpawnSettings.Builder builder, int zombieWeight, int zombieVillageWeight, int skeletonWeight, boolean isUnderwater) {
+    public static void monsters(MobSpawnSettings.Builder builder, int zombieWeight, int zombieVillagerWeight, int skeletonWeight, boolean isUnderwater) {
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SPIDER, 100, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(isUnderwater ? EntityType.DROWNED : EntityType.ZOMBIE, zombieWeight, 4, 4));
-        builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_VILLAGER, zombieVillageWeight, 1, 1));
+        builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_VILLAGER, zombieVillagerWeight, 1, 1));
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SKELETON, skeletonWeight, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.CREEPER, 100, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 100, 4, 4));

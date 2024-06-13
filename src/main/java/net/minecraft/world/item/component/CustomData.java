@@ -3,6 +3,7 @@ package net.minecraft.world.item.component;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.MapDecoder;
 import com.mojang.serialization.MapEncoder;
 import com.mojang.serialization.MapLike;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +28,8 @@ import org.slf4j.Logger;
 public final class CustomData {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final CustomData EMPTY = new CustomData(new CompoundTag());
-    public static final Codec<CustomData> CODEC = CompoundTag.CODEC.xmap(CustomData::new, customData -> customData.tag);
+    public static final Codec<CustomData> CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.AS_CODEC)
+        .xmap(CustomData::new, customData -> customData.tag);
     public static final Codec<CustomData> CODEC_WITH_ID = CODEC.validate(
         customData -> customData.getUnsafe().contains("id", 8)
             ? DataResult.success(customData)
@@ -103,21 +106,23 @@ public final class CustomData {
                 } catch (Exception exception2) {
                     LOGGER.warn("Failed to rollback block entity at {} after failure", blockEntity.getBlockPos(), exception2);
                 }
-
-                return false;
             }
-        } else {
-            return false;
         }
+
+        return false;
     }
 
-    public <T> DataResult<CustomData> update(MapEncoder<T> encoder, T value) {
-        return encoder.encode(value, NbtOps.INSTANCE, NbtOps.INSTANCE.mapBuilder()).build(this.tag).map(tag -> new CustomData((CompoundTag)tag));
+    public <T> DataResult<CustomData> update(DynamicOps<Tag> ops, MapEncoder<T> encoder, T value) {
+        return encoder.encode(value, ops, ops.mapBuilder()).build(this.tag).map(tag -> new CustomData((CompoundTag)tag));
     }
 
     public <T> DataResult<T> read(MapDecoder<T> decoder) {
-        MapLike<Tag> mapLike = NbtOps.INSTANCE.getMap(this.tag).getOrThrow();
-        return decoder.decode(NbtOps.INSTANCE, mapLike);
+        return this.read(NbtOps.INSTANCE, decoder);
+    }
+
+    public <T> DataResult<T> read(DynamicOps<Tag> ops, MapDecoder<T> decoder) {
+        MapLike<Tag> mapLike = ops.getMap(this.tag).getOrThrow();
+        return decoder.decode(ops, mapLike);
     }
 
     public int size() {

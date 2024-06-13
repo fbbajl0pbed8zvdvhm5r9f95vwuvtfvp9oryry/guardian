@@ -2,25 +2,38 @@ package net.minecraft.world.inventory;
 
 import net.minecraft.recipebook.ServerPlaceRecipe;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
 
-public abstract class RecipeBookMenu<C extends Container> extends AbstractContainerMenu {
+public abstract class RecipeBookMenu<I extends RecipeInput, R extends Recipe<I>> extends AbstractContainerMenu {
     public RecipeBookMenu(MenuType<?> menuType, int containerId) {
         super(menuType, containerId);
     }
 
     public void handlePlacement(boolean placeAll, RecipeHolder<?> recipe, ServerPlayer player) {
-        new ServerPlaceRecipe<>(this).recipeClicked(player, (RecipeHolder<? extends Recipe<C>>)recipe, placeAll);
+        RecipeHolder<R> recipeHolder = (RecipeHolder<R>)recipe;
+        this.beginPlacingRecipe();
+
+        try {
+            new ServerPlaceRecipe<>(this).recipeClicked(player, recipeHolder, placeAll);
+        } finally {
+            this.finishPlacingRecipe(recipeHolder);
+        }
+    }
+
+    protected void beginPlacingRecipe() {
+    }
+
+    protected void finishPlacingRecipe(RecipeHolder<R> recipe) {
     }
 
     public abstract void fillCraftSlotsStackedContents(StackedContents itemHelper);
 
     public abstract void clearCraftingContent();
 
-    public abstract boolean recipeMatches(RecipeHolder<? extends Recipe<C>> recipe);
+    public abstract boolean recipeMatches(RecipeHolder<R> recipe);
 
     public abstract int getResultSlotIndex();
 

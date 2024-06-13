@@ -1,6 +1,7 @@
 package net.minecraft.advancements.critereon;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
@@ -9,6 +10,7 @@ import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -24,13 +26,14 @@ import net.minecraft.world.scores.Team;
 public record EntityPredicate(
     Optional<EntityTypePredicate> entityType,
     Optional<DistancePredicate> distanceToPlayer,
-    Optional<LocationPredicate> location,
-    Optional<LocationPredicate> steppingOnLocation,
+    Optional<MovementPredicate> movement,
+    EntityPredicate.LocationWrapper location,
     Optional<MobEffectsPredicate> effects,
     Optional<NbtPredicate> nbt,
     Optional<EntityFlagsPredicate> flags,
     Optional<EntityEquipmentPredicate> equipment,
     Optional<EntitySubPredicate> subPredicate,
+    Optional<Integer> periodicTick,
     Optional<EntityPredicate> vehicle,
     Optional<EntityPredicate> passenger,
     Optional<EntityPredicate> targetedEntity,
@@ -43,13 +46,14 @@ public record EntityPredicate(
             instance -> instance.group(
                     EntityTypePredicate.CODEC.optionalFieldOf("type").forGetter(EntityPredicate::entityType),
                     DistancePredicate.CODEC.optionalFieldOf("distance").forGetter(EntityPredicate::distanceToPlayer),
-                    LocationPredicate.CODEC.optionalFieldOf("location").forGetter(EntityPredicate::location),
-                    LocationPredicate.CODEC.optionalFieldOf("stepping_on").forGetter(EntityPredicate::steppingOnLocation),
+                    MovementPredicate.CODEC.optionalFieldOf("movement").forGetter(EntityPredicate::movement),
+                    EntityPredicate.LocationWrapper.CODEC.forGetter(EntityPredicate::location),
                     MobEffectsPredicate.CODEC.optionalFieldOf("effects").forGetter(EntityPredicate::effects),
                     NbtPredicate.CODEC.optionalFieldOf("nbt").forGetter(EntityPredicate::nbt),
                     EntityFlagsPredicate.CODEC.optionalFieldOf("flags").forGetter(EntityPredicate::flags),
                     EntityEquipmentPredicate.CODEC.optionalFieldOf("equipment").forGetter(EntityPredicate::equipment),
                     EntitySubPredicate.CODEC.optionalFieldOf("type_specific").forGetter(EntityPredicate::subPredicate),
+                    ExtraCodecs.POSITIVE_INT.optionalFieldOf("periodic_tick").forGetter(EntityPredicate::periodicTick),
                     codec.optionalFieldOf("vehicle").forGetter(EntityPredicate::vehicle),
                     codec.optionalFieldOf("passenger").forGetter(EntityPredicate::passenger),
                     codec.optionalFieldOf("targeted_entity").forGetter(EntityPredicate::targetedEntity),
@@ -100,13 +104,28 @@ public record EntityPredicate(
             return false;
         }
 
-        if (this.location.isPresent() && !this.location.get().matches(level, entity.getX(), entity.getY(), entity.getZ())) {
+        if (this.movement.isPresent()) {
+            Vec3 vec3 = entity.getKnownMovement();
+            Vec3 vec32 = vec3.scale(20.0);
+            if (!this.movement.get().matches(vec32.x, vec32.y, vec32.z, entity.fallDistance)) {
+                return false;
+            }
+        }
+
+        if (this.location.located.isPresent() && !this.location.located.get().matches(level, entity.getX(), entity.getY(), entity.getZ())) {
             return false;
         }
 
-        if (this.steppingOnLocation.isPresent()) {
-            Vec3 vec3 = Vec3.atCenterOf(entity.getOnPos());
-            if (!this.steppingOnLocation.get().matches(level, vec3.x(), vec3.y(), vec3.z())) {
+        if (this.location.steppingOn.isPresent()) {
+            Vec3 vec33 = Vec3.atCenterOf(entity.getOnPos());
+            if (!this.location.steppingOn.get().matches(level, vec33.x(), vec33.y(), vec33.z())) {
+                return false;
+            }
+        }
+
+        if (this.location.affectsMovement.isPresent()) {
+            Vec3 vec34 = Vec3.atCenterOf(entity.getBlockPosBelowThatAffectsMyMovement());
+            if (!this.location.affectsMovement.get().matches(level, vec34.x(), vec34.y(), vec34.z())) {
                 return false;
             }
         }
@@ -139,6 +158,10 @@ public record EntityPredicate(
             return false;
         }
 
+        if (this.periodicTick.isPresent() && entity.tickCount % this.periodicTick.get() != 0) {
+            return false;
+        }
+
         if (this.team.isPresent()) {
             Team team = entity.getTeam();
             if (team == null || !this.team.get().equals(team.getName())) {
@@ -160,13 +183,18 @@ public record EntityPredicate(
     public static class Builder {
         private Optional<EntityTypePredicate> entityType = Optional.empty();
         private Optional<DistancePredicate> distanceToPlayer = Optional.empty();
-        private Optional<LocationPredicate> location = Optional.empty();
+        private Optional<DistancePredicate> fallDistance = Optional.empty();
+        private Optional<MovementPredicate> movement = Optional.empty();
+        private Optional<EntityPredicate.LocationWrapper> location = Optional.empty();
+        private Optional<LocationPredicate> located = Optional.empty();
         private Optional<LocationPredicate> steppingOnLocation = Optional.empty();
+        private Optional<LocationPredicate> movementAffectedBy = Optional.empty();
         private Optional<MobEffectsPredicate> effects = Optional.empty();
         private Optional<NbtPredicate> nbt = Optional.empty();
         private Optional<EntityFlagsPredicate> flags = Optional.empty();
         private Optional<EntityEquipmentPredicate> equipment = Optional.empty();
         private Optional<EntitySubPredicate> subPredicate = Optional.empty();
+        private Optional<Integer> periodicTick = Optional.empty();
         private Optional<EntityPredicate> vehicle = Optional.empty();
         private Optional<EntityPredicate> passenger = Optional.empty();
         private Optional<EntityPredicate> targetedEntity = Optional.empty();
@@ -197,13 +225,23 @@ public record EntityPredicate(
             return this;
         }
 
+        public EntityPredicate.Builder moving(MovementPredicate movement) {
+            this.movement = Optional.of(movement);
+            return this;
+        }
+
         public EntityPredicate.Builder located(LocationPredicate.Builder location) {
-            this.location = Optional.of(location.build());
+            this.located = Optional.of(location.build());
             return this;
         }
 
         public EntityPredicate.Builder steppingOn(LocationPredicate.Builder steppingOnLocation) {
             this.steppingOnLocation = Optional.of(steppingOnLocation.build());
+            return this;
+        }
+
+        public EntityPredicate.Builder movementAffectedBy(LocationPredicate.Builder movementAffectedBy) {
+            this.movementAffectedBy = Optional.of(movementAffectedBy.build());
             return this;
         }
 
@@ -237,6 +275,11 @@ public record EntityPredicate(
             return this;
         }
 
+        public EntityPredicate.Builder periodicTick(int periodicTick) {
+            this.periodicTick = Optional.of(periodicTick);
+            return this;
+        }
+
         public EntityPredicate.Builder vehicle(EntityPredicate.Builder vehicle) {
             this.vehicle = Optional.of(vehicle.build());
             return this;
@@ -266,13 +309,14 @@ public record EntityPredicate(
             return new EntityPredicate(
                 this.entityType,
                 this.distanceToPlayer,
-                this.location,
-                this.steppingOnLocation,
+                this.movement,
+                new EntityPredicate.LocationWrapper(this.located, this.steppingOnLocation, this.movementAffectedBy),
                 this.effects,
                 this.nbt,
                 this.flags,
                 this.equipment,
                 this.subPredicate,
+                this.periodicTick,
                 this.vehicle,
                 this.passenger,
                 this.targetedEntity,
@@ -280,6 +324,17 @@ public record EntityPredicate(
                 this.slots
             );
         }
+    }
+
+    public record LocationWrapper(Optional<LocationPredicate> located, Optional<LocationPredicate> steppingOn, Optional<LocationPredicate> affectsMovement) {
+        public static final MapCodec<EntityPredicate.LocationWrapper> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    LocationPredicate.CODEC.optionalFieldOf("location").forGetter(EntityPredicate.LocationWrapper::located),
+                    LocationPredicate.CODEC.optionalFieldOf("stepping_on").forGetter(EntityPredicate.LocationWrapper::steppingOn),
+                    LocationPredicate.CODEC.optionalFieldOf("movement_affected_by").forGetter(EntityPredicate.LocationWrapper::affectsMovement)
+                )
+                .apply(instance, EntityPredicate.LocationWrapper::new)
+        );
     }
 }
 

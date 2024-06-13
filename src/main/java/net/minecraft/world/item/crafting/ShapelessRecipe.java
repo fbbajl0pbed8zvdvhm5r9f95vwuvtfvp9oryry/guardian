@@ -8,8 +8,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.entity.player.StackedContents;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -54,25 +52,17 @@ public class ShapelessRecipe implements CraftingRecipe {
         return this.ingredients;
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
-        StackedContents stackedContents = new StackedContents();
-        int i = 0;
-
-        for (int j = 0; j < inv.getContainerSize(); j++) {
-            ItemStack itemStack = inv.getItem(j);
-            if (!itemStack.isEmpty()) {
-                i++;
-                stackedContents.accountStack(itemStack, 1);
-            }
+    public boolean matches(CraftingInput input, Level level) {
+        if (input.ingredientCount() != this.ingredients.size()) {
+            return false;
+        } else {
+            return input.size() == 1 && this.ingredients.size() == 1
+                ? this.ingredients.getFirst().test(input.getItem(0))
+                : input.stackedContents().canCraft(this, null);
         }
-
-        return i == this.ingredients.size() && stackedContents.canCraft(this, null);
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         return this.result.copy();
     }
 

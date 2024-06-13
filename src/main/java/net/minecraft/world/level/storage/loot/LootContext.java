@@ -129,6 +129,11 @@ public class LootContext {
             return this;
         }
 
+        public LootContext.Builder withOptionalRandomSource(RandomSource random) {
+            this.random = random;
+            return this;
+        }
+
         public ServerLevel getLevel() {
             return this.params.getLevel();
         }
@@ -151,18 +156,9 @@ public class LootContext {
          * Looks up {@link LootContextParams#THIS_ENTITY}.
          */
         THIS("this", LootContextParams.THIS_ENTITY),
-        /**
-         * Looks up {@link LootContextParams#KILLER_ENTITY}.
-         */
-        KILLER("killer", LootContextParams.KILLER_ENTITY),
-        /**
-         * Looks up {@link LootContextParams#DIRECT_KILLER_ENTITY}.
-         */
-        DIRECT_KILLER("direct_killer", LootContextParams.DIRECT_KILLER_ENTITY),
-        /**
-         * Looks up {@link LootContextParams#LAST_DAMAGE_PLAYER}.
-         */
-        KILLER_PLAYER("killer_player", LootContextParams.LAST_DAMAGE_PLAYER);
+        ATTACKER("attacker", LootContextParams.ATTACKING_ENTITY),
+        DIRECT_ATTACKER("direct_attacker", LootContextParams.DIRECT_ATTACKING_ENTITY),
+        ATTACKING_PLAYER("attacking_player", LootContextParams.LAST_DAMAGE_PLAYER);
 
         public static final StringRepresentable.EnumCodec<LootContext.EntityTarget> CODEC = StringRepresentable.fromEnum(LootContext.EntityTarget::values);
         private final String name;

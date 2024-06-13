@@ -106,9 +106,9 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
         this.clearRemovedEntities();
-        this.doRender(poseStack, buffer, camX, camY, camZ);
+        this.doRender(poseStack, bufferSource, camX, camY, camZ);
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }

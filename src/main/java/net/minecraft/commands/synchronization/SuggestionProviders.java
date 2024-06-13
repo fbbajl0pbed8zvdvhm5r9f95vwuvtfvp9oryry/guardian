@@ -18,19 +18,20 @@ import net.minecraft.world.entity.EntityType;
 
 public class SuggestionProviders {
     private static final Map<ResourceLocation, SuggestionProvider<SharedSuggestionProvider>> PROVIDERS_BY_NAME = Maps.newHashMap();
-    private static final ResourceLocation DEFAULT_NAME = new ResourceLocation("ask_server");
+    private static final ResourceLocation DEFAULT_NAME = ResourceLocation.withDefaultNamespace("ask_server");
     public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER = register(
         DEFAULT_NAME, (context, builder) -> context.getSource().customSuggestion(context)
     );
     public static final SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(
-        new ResourceLocation("all_recipes"), (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder)
+        ResourceLocation.withDefaultNamespace("all_recipes"),
+        (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder)
     );
     public static final SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS = register(
-        new ResourceLocation("available_sounds"),
+        ResourceLocation.withDefaultNamespace("available_sounds"),
         (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getAvailableSounds(), builder)
     );
     public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
-        new ResourceLocation("summonable_entities"),
+        ResourceLocation.withDefaultNamespace("summonable_entities"),
         (context, builder) -> SharedSuggestionProvider.suggestResource(
             BuiltInRegistries.ENTITY_TYPE.stream().filter(entityType -> entityType.isEnabled(context.getSource().enabledFeatures()) && entityType.canSummon()),
             builder,

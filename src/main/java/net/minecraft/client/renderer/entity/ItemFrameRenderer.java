@@ -82,7 +82,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         }
 
         if (!itemStack.isEmpty()) {
-            MapId mapId = entity.getFramedMapId();
+            MapId mapId = entity.getFramedMapId(itemStack);
             if (bl) {
                 poseStack.translate(0.0F, 0.0F, 0.5F);
             } else {
@@ -150,8 +150,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         }
     }
 
-    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float partialTick) {
-        super.renderNameTag(entity, entity.getItem().getHoverName(), poseStack, buffer, packedLight, partialTick);
+    protected void renderNameTag(T entity, Component displayName, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, float partialTick) {
+        super.renderNameTag(entity, entity.getItem().getHoverName(), poseStack, bufferSource, packedLight, partialTick);
     }
 }
 

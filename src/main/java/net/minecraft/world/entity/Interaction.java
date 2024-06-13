@@ -219,11 +219,11 @@ public class Interaction extends Entity implements Attackable, Targeting {
 
     record PlayerAction(UUID player, long timestamp) {
         public static final Codec<Interaction.PlayerAction> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            istance -> istance.group(
                     UUIDUtil.CODEC.fieldOf("player").forGetter(Interaction.PlayerAction::player),
                     Codec.LONG.fieldOf("timestamp").forGetter(Interaction.PlayerAction::timestamp)
                 )
-                .apply(instance, Interaction.PlayerAction::new)
+                .apply(istance, Interaction.PlayerAction::new)
         );
     }
 }

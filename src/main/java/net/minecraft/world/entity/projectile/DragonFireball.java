@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class DragonFireball extends AbstractHurtingProjectile {
     public static final float SPLASH_RANGE = 4.0F;
@@ -21,8 +22,8 @@ public class DragonFireball extends AbstractHurtingProjectile {
         super(entityType, level);
     }
 
-    public DragonFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
-        super(EntityType.DRAGON_FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
+    public DragonFireball(Level level, LivingEntity owner, Vec3 movement) {
+        super(EntityType.DRAGON_FIREBALL, owner, movement, level);
     }
 
     /**

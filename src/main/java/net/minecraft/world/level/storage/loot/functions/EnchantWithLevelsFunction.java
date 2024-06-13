@@ -1,12 +1,19 @@
 package net.minecraft.world.level.storage.loot.functions;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -24,19 +31,19 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         instance -> commonFields(instance)
             .and(
                 instance.group(
-                    NumberProviders.CODEC.fieldOf("levels").forGetter(enchantWithLevelsFunction -> enchantWithLevelsFunction.levels),
-                    Codec.BOOL.fieldOf("treasure").orElse(false).forGetter(enchantWithLevelsFunction -> enchantWithLevelsFunction.treasure)
+                    NumberProviders.CODEC.fieldOf("levels").forGetter(function -> function.levels),
+                    RegistryCodecs.homogeneousList(Registries.ENCHANTMENT).optionalFieldOf("options").forGetter(function -> function.options)
                 )
             )
             .apply(instance, EnchantWithLevelsFunction::new)
     );
     private final NumberProvider levels;
-    private final boolean treasure;
+    private final Optional<HolderSet<Enchantment>> options;
 
-    EnchantWithLevelsFunction(List<LootItemCondition> conditions, NumberProvider levels, boolean treasure) {
-        super(conditions);
+    EnchantWithLevelsFunction(List<LootItemCondition> condtions, NumberProvider levels, Optional<HolderSet<Enchantment>> options) {
+        super(condtions);
         this.levels = levels;
-        this.treasure = treasure;
+        this.options = options;
     }
 
     @Override
@@ -58,16 +65,18 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         RandomSource randomSource = context.getRandom();
-        return EnchantmentHelper.enchantItem(context.getLevel().enabledFeatures(), randomSource, stack, this.levels.getInt(context), this.treasure);
+        RegistryAccess registryAccess = context.getLevel().registryAccess();
+        return EnchantmentHelper.enchantItem(randomSource, stack, this.levels.getInt(context), registryAccess, this.options);
     }
 
-    public static EnchantWithLevelsFunction.Builder enchantWithLevels(NumberProvider levels) {
-        return new EnchantWithLevelsFunction.Builder(levels);
+    public static EnchantWithLevelsFunction.Builder enchantWithLevels(HolderLookup.Provider registries, NumberProvider levels) {
+        return new EnchantWithLevelsFunction.Builder(levels)
+            .fromOptions(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.ON_RANDOM_LOOT));
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<EnchantWithLevelsFunction.Builder> {
         private final NumberProvider levels;
-        private boolean treasure;
+        private Optional<HolderSet<Enchantment>> options = Optional.empty();
 
         public Builder(NumberProvider levels) {
             this.levels = levels;
@@ -77,14 +86,14 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public EnchantWithLevelsFunction.Builder allowTreasure() {
-            this.treasure = true;
+        public EnchantWithLevelsFunction.Builder fromOptions(HolderSet<Enchantment> options) {
+            this.options = Optional.of(options);
             return this;
         }
 
         @Override
         public LootItemFunction build() {
-            return new EnchantWithLevelsFunction(this.getConditions(), this.levels, this.treasure);
+            return new EnchantWithLevelsFunction(this.getConditions(), this.levels, this.options);
         }
     }
 }

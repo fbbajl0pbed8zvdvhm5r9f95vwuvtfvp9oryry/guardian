@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.OptionalInt;
@@ -12,6 +11,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -81,10 +82,11 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
             this.warningLevel = tag.getInt("warning_level");
         }
 
+        RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
         if (tag.contains("listener", 10)) {
             VibrationSystem.Data.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, tag.getCompound("listener")))
-                .resultOrPartial(LOGGER::error)
+                .parse(registryOps, tag.getCompound("listener"))
+                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Sculk Shrieker: '{}'", string))
                 .ifPresent(data -> this.vibrationData = data);
         }
     }
@@ -93,10 +95,11 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("warning_level", this.warningLevel);
+        RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
         VibrationSystem.Data.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.vibrationData)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(vibrationDataTag -> tag.put("listener", vibrationDataTag));
+            .encodeStart(registryOps, this.vibrationData)
+            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Sculk Shrieker: '{}'", string))
+            .ifPresent(tagx -> tag.put("listener", tagx));
     }
 
     @Nullable
@@ -126,7 +129,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
 
     private boolean tryToWarn(ServerLevel level, ServerPlayer player) {
         OptionalInt optionalInt = WardenSpawnTracker.tryWarn(level, this.getBlockPos(), player);
-        optionalInt.ifPresent(warningLevel -> this.warningLevel = warningLevel);
+        optionalInt.ifPresent(i -> this.warningLevel = i);
         return optionalInt.isPresent();
     }
 

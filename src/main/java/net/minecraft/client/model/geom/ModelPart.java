@@ -103,21 +103,21 @@ public final class ModelPart {
         this.zRot = zRot;
     }
 
-    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay) {
-        this.render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+    public void render(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay) {
+        this.render(poseStack, buffer, packedLight, packedOverlay, -1);
     }
 
-    public void render(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void render(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         if (this.visible) {
             if (!this.cubes.isEmpty() || !this.children.isEmpty()) {
                 poseStack.pushPose();
                 this.translateAndRotate(poseStack);
                 if (!this.skipDraw) {
-                    this.compile(poseStack.last(), vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+                    this.compile(poseStack.last(), buffer, packedLight, packedOverlay, color);
                 }
 
                 for (ModelPart modelPart : this.children.values()) {
-                    modelPart.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+                    modelPart.render(poseStack, buffer, packedLight, packedOverlay, color);
                 }
 
                 poseStack.popPose();
@@ -156,11 +156,9 @@ public final class ModelPart {
         }
     }
 
-    private void compile(
-        PoseStack.Pose pose, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-    ) {
+    private void compile(PoseStack.Pose pose, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         for (ModelPart.Cube cube : this.cubes) {
-            cube.compile(pose, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+            cube.compile(pose, buffer, packedLight, packedOverlay, color);
         }
     }
 
@@ -298,9 +296,7 @@ public final class ModelPart {
             }
         }
 
-        public void compile(
-            PoseStack.Pose pose, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-        ) {
+        public void compile(PoseStack.Pose pose, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
             Matrix4f matrix4f = pose.pose();
             Vector3f vector3f = new Vector3f();
 
@@ -315,9 +311,7 @@ public final class ModelPart {
                     float j = vertex.pos.y() / 16.0F;
                     float k = vertex.pos.z() / 16.0F;
                     Vector3f vector3f3 = matrix4f.transformPosition(i, j, k, vector3f);
-                    vertexConsumer.vertex(
-                        vector3f3.x(), vector3f3.y(), vector3f3.z(), red, green, blue, alpha, vertex.u, vertex.v, packedOverlay, packedLight, f, g, h
-                    );
+                    buffer.addVertex(vector3f3.x(), vector3f3.y(), vector3f3.z(), color, vertex.u, vertex.v, packedOverlay, packedLight, f, g, h);
                 }
             }
         }

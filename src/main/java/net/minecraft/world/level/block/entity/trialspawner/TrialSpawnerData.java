@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity.trialspawner;
 
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,6 +16,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -26,10 +28,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.random.WeightedEntry;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -103,6 +107,7 @@ public class TrialSpawnerData {
         this.nextMobSpawnsAt = 0L;
         this.cooldownEndsAt = 0L;
         this.currentMobs.clear();
+        this.nextSpawnData = Optional.empty();
     }
 
     public boolean hasMobToSpawn(TrialSpawner trialSpawner, RandomSource random) {
@@ -135,34 +140,31 @@ public class TrialSpawnerData {
         if (!bl) {
             if (!spawner.getState().equals(TrialSpawnerState.COOLDOWN) || !spawner.isOminous()) {
                 List<UUID> list = spawner.getPlayerDetector().detect(level, spawner.getEntitySelector(), pos, spawner.getRequiredPlayerRange(), true);
-                Player player = null;
-
-                for (UUID uUID : list) {
-                    Player player2 = level.getPlayerByUUID(uUID);
-                    if (player2 != null) {
-                        if (player2.hasEffect(MobEffects.BAD_OMEN)) {
-                            this.transformBadOmenIntoTrialOmen(player2, player2.getEffect(MobEffects.BAD_OMEN));
-                            player = player2;
-                        } else if (player2.hasEffect(MobEffects.TRIAL_OMEN)) {
-                            player = player2;
+                boolean bl3;
+                if (!spawner.isOminous() && !list.isEmpty()) {
+                    Optional<Pair<Player, Holder<MobEffect>>> optional = findPlayerWithOminousEffect(level, list);
+                    optional.ifPresent(pair -> {
+                        Player player = pair.getFirst();
+                        if (pair.getSecond() == MobEffects.BAD_OMEN) {
+                            transformBadOmenIntoTrialOmen(player);
                         }
-                    }
-                }
 
-                boolean bl2 = !spawner.isOminous() && player != null;
-                if (!spawner.getState().equals(TrialSpawnerState.COOLDOWN) || bl2) {
-                    if (bl2) {
                         level.levelEvent(3020, BlockPos.containing(player.getEyePosition()), 0);
                         spawner.applyOminous(level, pos);
-                    }
+                    });
+                    bl3 = optional.isPresent();
+                } else {
+                    bl3 = false;
+                }
 
-                    boolean bl3 = spawner.getData().detectedPlayers.isEmpty();
-                    List<UUID> list2 = bl3
+                if (!spawner.getState().equals(TrialSpawnerState.COOLDOWN) || bl3) {
+                    boolean bl4 = spawner.getData().detectedPlayers.isEmpty();
+                    List<UUID> list2 = bl4
                         ? list
                         : spawner.getPlayerDetector().detect(level, spawner.getEntitySelector(), pos, spawner.getRequiredPlayerRange(), false);
                     if (this.detectedPlayers.addAll(list2)) {
                         this.nextMobSpawnsAt = Math.max(level.getGameTime() + 40L, this.nextMobSpawnsAt);
-                        if (!bl2) {
+                        if (!bl3) {
                             int i = spawner.isOminous() ? 3019 : 3013;
                             level.levelEvent(i, pos, this.detectedPlayers.size());
                         }
@@ -172,11 +174,35 @@ public class TrialSpawnerData {
         }
     }
 
+    private static Optional<Pair<Player, Holder<MobEffect>>> findPlayerWithOminousEffect(ServerLevel level, List<UUID> players) {
+        Player player = null;
+
+        for (UUID uUID : players) {
+            Player player2 = level.getPlayerByUUID(uUID);
+            if (player2 != null) {
+                Holder<MobEffect> holder = MobEffects.TRIAL_OMEN;
+                if (player2.hasEffect(holder)) {
+                    return Optional.of(Pair.of(player2, holder));
+                }
+
+                if (player2.hasEffect(MobEffects.BAD_OMEN)) {
+                    player = player2;
+                }
+            }
+        }
+
+        return Optional.ofNullable(player).map(playerx -> Pair.of(playerx, MobEffects.BAD_OMEN));
+    }
+
     public void resetAfterBecomingOminous(TrialSpawner spawner, ServerLevel level) {
-        this.currentMobs.stream().map(level::getEntity).forEach(mob -> {
-            if (mob != null) {
-                level.levelEvent(3012, mob.blockPosition(), TrialSpawner.FlameParticle.NORMAL.encode());
-                mob.remove(Entity.RemovalReason.DISCARDED);
+        this.currentMobs.stream().map(level::getEntity).forEach(entity -> {
+            if (entity != null) {
+                level.levelEvent(3012, entity.blockPosition(), TrialSpawner.FlameParticle.NORMAL.encode());
+                if (entity instanceof Mob mob) {
+                    mob.dropPreservedEquipment();
+                }
+
+                entity.remove(Entity.RemovalReason.DISCARDED);
             }
         });
         if (!spawner.getOminousConfig().spawnPotentialsDefinition().isEmpty()) {
@@ -190,11 +216,14 @@ public class TrialSpawnerData {
         this.cooldownEndsAt = level.getGameTime() + spawner.getOminousConfig().ticksBetweenItemSpawners();
     }
 
-    private void transformBadOmenIntoTrialOmen(Player player, MobEffectInstance effectInstance) {
-        int i = effectInstance.getAmplifier() + 1;
-        int j = 18000 * i;
-        player.removeEffect(MobEffects.BAD_OMEN);
-        player.addEffect(new MobEffectInstance(MobEffects.TRIAL_OMEN, j, 0));
+    private static void transformBadOmenIntoTrialOmen(Player player) {
+        MobEffectInstance mobEffectInstance = player.getEffect(MobEffects.BAD_OMEN);
+        if (mobEffectInstance != null) {
+            int i = mobEffectInstance.getAmplifier() + 1;
+            int j = 18000 * i;
+            player.removeEffect(MobEffects.BAD_OMEN);
+            player.addEffect(new MobEffectInstance(MobEffects.TRIAL_OMEN, j, 0));
+        }
     }
 
     public boolean isReadyToOpenShutter(ServerLevel level, float delay, int targetCooldownLength) {
@@ -231,18 +260,18 @@ public class TrialSpawnerData {
 
     @Nullable
     public Entity getOrCreateDisplayEntity(TrialSpawner spawner, Level level, TrialSpawnerState spawnerState) {
-        if (spawner.canSpawnInLevel(level) && spawnerState.hasSpinningMob()) {
-            if (this.displayEntity == null) {
-                CompoundTag compoundTag = this.getOrCreateNextSpawnData(spawner, level.getRandom()).getEntityToSpawn();
-                if (compoundTag.contains("id", 8)) {
-                    this.displayEntity = EntityType.loadEntityRecursive(compoundTag, level, Function.identity());
-                }
-            }
-
-            return this.displayEntity;
-        } else {
+        if (!spawnerState.hasSpinningMob()) {
             return null;
         }
+
+        if (this.displayEntity == null) {
+            CompoundTag compoundTag = this.getOrCreateNextSpawnData(spawner, level.getRandom()).getEntityToSpawn();
+            if (compoundTag.contains("id", 8)) {
+                this.displayEntity = EntityType.loadEntityRecursive(compoundTag, level, Function.identity());
+            }
+        }
+
+        return this.displayEntity;
     }
 
     public CompoundTag getUpdateTag(TrialSpawnerState spawnerState) {

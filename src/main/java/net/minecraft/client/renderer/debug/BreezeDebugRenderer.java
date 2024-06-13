@@ -43,7 +43,7 @@ public class BreezeDebugRenderer {
                     Optional<BreezeDebugPayload.BreezeInfo> optional = Optional.ofNullable(this.perEntity.get(breeze.getId()));
                     optional.map(BreezeDebugPayload.BreezeInfo::attackTarget)
                         .map(attackTarget -> localPlayer.level().getEntity(attackTarget))
-                        .map(entity -> entity.getPosition(this.minecraft.getFrameTime()))
+                        .map(entity -> entity.getPosition(this.minecraft.getTimer().getGameTimeDeltaPartialTick(true)))
                         .ifPresent(
                             vector -> {
                                 drawLine(poseStack, buffer, xOffset, yOffset, zOffset, breeze.position(), vector, TARGET_LINE_COLOR);
@@ -103,10 +103,8 @@ public class BreezeDebugRenderer {
         PoseStack poseStack, MultiBufferSource buffer, double xOffset, double yOffset, double zOffset, Vec3 fromPos, Vec3 toPos, int color
     ) {
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugLineStrip(2.0));
-        vertexConsumer.vertex(poseStack.last(), (float)(fromPos.x - xOffset), (float)(fromPos.y - yOffset), (float)(fromPos.z - zOffset))
-            .color(color)
-            .endVertex();
-        vertexConsumer.vertex(poseStack.last(), (float)(toPos.x - xOffset), (float)(toPos.y - yOffset), (float)(toPos.z - zOffset)).color(color).endVertex();
+        vertexConsumer.addVertex(poseStack.last(), (float)(fromPos.x - xOffset), (float)(fromPos.y - yOffset), (float)(fromPos.z - zOffset)).setColor(color);
+        vertexConsumer.addVertex(poseStack.last(), (float)(toPos.x - xOffset), (float)(toPos.y - yOffset), (float)(toPos.z - zOffset)).setColor(color);
     }
 
     private static void drawCircle(Matrix4f pose, double xOffset, double yOffset, double zOffset, VertexConsumer consumer, Vec3 pos, float radius, int color) {
@@ -122,7 +120,7 @@ public class BreezeDebugRenderer {
     ) {
         float f = index * (float) (Math.PI / 10);
         Vec3 vec3 = circleCenter.add(radius * Math.cos(f), 0.0, radius * Math.sin(f));
-        consumer.vertex(pose, (float)(vec3.x - xOffset), (float)(vec3.y - yOffset), (float)(vec3.z - zOffset)).color(color).endVertex();
+        consumer.addVertex(pose, (float)(vec3.x - xOffset), (float)(vec3.y - yOffset), (float)(vec3.z - zOffset)).setColor(color);
     }
 
     public void clear() {

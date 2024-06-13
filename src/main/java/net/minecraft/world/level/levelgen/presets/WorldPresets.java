@@ -43,17 +43,17 @@ public class WorldPresets {
     }
 
     private static ResourceKey<WorldPreset> register(String name) {
-        return ResourceKey.create(Registries.WORLD_PRESET, new ResourceLocation(name));
+        return ResourceKey.create(Registries.WORLD_PRESET, ResourceLocation.withDefaultNamespace(name));
     }
 
     public static Optional<ResourceKey<WorldPreset>> fromSettings(WorldDimensions worldDimensions) {
         return worldDimensions.get(LevelStem.OVERWORLD).flatMap(levelStem -> {
-            ChunkGenerator chunkGenerator = levelStem.generator();
-            if (chunkGenerator instanceof FlatLevelSource) {
-                return Optional.of(FLAT);
-            } else {
-                return chunkGenerator instanceof DebugLevelSource ? Optional.of(DEBUG) : Optional.empty();
-            }
+            return switch (levelStem.generator()) {
+                case FlatLevelSource flatLevelSource -> Optional.of(FLAT);
+                case DebugLevelSource debugLevelSource -> Optional.of(DEBUG);
+                case NoiseBasedChunkGenerator noiseBasedChunkGenerator -> Optional.of(NORMAL);
+                default -> Optional.empty();
+            };
         });
     }
 

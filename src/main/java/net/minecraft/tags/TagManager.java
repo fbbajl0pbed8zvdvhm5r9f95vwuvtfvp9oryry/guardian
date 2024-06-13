@@ -17,18 +17,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 public class TagManager implements PreparableReloadListener {
-    private static final Map<ResourceKey<? extends Registry<?>>, String> CUSTOM_REGISTRY_DIRECTORIES = Map.of(
-        Registries.BLOCK,
-        "tags/blocks",
-        Registries.ENTITY_TYPE,
-        "tags/entity_types",
-        Registries.FLUID,
-        "tags/fluids",
-        Registries.GAME_EVENT,
-        "tags/game_events",
-        Registries.ITEM,
-        "tags/items"
-    );
     private final RegistryAccess registryAccess;
     private List<TagManager.LoadResult<?>> results = List.of();
 
@@ -38,11 +26,6 @@ public class TagManager implements PreparableReloadListener {
 
     public List<TagManager.LoadResult<?>> getResult() {
         return this.results;
-    }
-
-    public static String getTagDir(ResourceKey<? extends Registry<?>> registryKey) {
-        String string = CUSTOM_REGISTRY_DIRECTORIES.get(registryKey);
-        return string != null ? string : "tags/" + registryKey.location().getPath();
     }
 
     @Override
@@ -68,7 +51,7 @@ public class TagManager implements PreparableReloadListener {
     ) {
         ResourceKey<? extends Registry<T>> resourceKey = entry.key();
         Registry<T> registry = entry.value();
-        TagLoader<Holder<T>> tagLoader = new TagLoader<>(registry::getHolder, getTagDir(resourceKey));
+        TagLoader<Holder<T>> tagLoader = new TagLoader<>(registry::getHolder, Registries.tagsDirPath(resourceKey));
         return CompletableFuture.supplyAsync(() -> new TagManager.LoadResult<>(resourceKey, tagLoader.loadAndBuild(resourceManager)), backgroundExecutor);
     }
 

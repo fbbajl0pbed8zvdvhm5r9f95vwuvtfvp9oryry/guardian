@@ -32,7 +32,7 @@ public record TypedDataComponent<T>(DataComponentType<T> type, T value) {
         return createUnchecked(entry.getKey(), entry.getValue());
     }
 
-    static <T> TypedDataComponent<T> createUnchecked(DataComponentType<T> type, Object value) {
+    public static <T> TypedDataComponent<T> createUnchecked(DataComponentType<T> type, Object value) {
         return new TypedDataComponent<>(type, (T)value);
     }
 

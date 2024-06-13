@@ -8,10 +8,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public class DeltaFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<DeltaFeatureConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                BlockState.CODEC.fieldOf("contents").forGetter(deltaFeatureConfiguration -> deltaFeatureConfiguration.contents),
-                BlockState.CODEC.fieldOf("rim").forGetter(deltaFeatureConfiguration -> deltaFeatureConfiguration.rim),
-                IntProvider.codec(0, 16).fieldOf("size").forGetter(deltaFeatureConfiguration -> deltaFeatureConfiguration.size),
-                IntProvider.codec(0, 16).fieldOf("rim_size").forGetter(deltaFeatureConfiguration -> deltaFeatureConfiguration.rimSize)
+                BlockState.CODEC.fieldOf("contents").forGetter(config -> config.contents),
+                BlockState.CODEC.fieldOf("rim").forGetter(config -> config.rim),
+                IntProvider.codec(0, 16).fieldOf("size").forGetter(config -> config.size),
+                IntProvider.codec(0, 16).fieldOf("rim_size").forGetter(config -> config.rimSize)
             )
             .apply(instance, DeltaFeatureConfiguration::new)
     );

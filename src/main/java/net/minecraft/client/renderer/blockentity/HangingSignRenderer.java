@@ -64,13 +64,13 @@ public class HangingSignRenderer extends SignRenderer {
     }
 
     @Override
-    public void render(SignBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(SignBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockState blockState = blockEntity.getBlockState();
         SignBlock signBlock = (SignBlock)blockState.getBlock();
         WoodType woodType = SignBlock.getWoodType(signBlock);
         HangingSignRenderer.HangingSignModel hangingSignModel = this.hangingSignModels.get(woodType);
         hangingSignModel.evaluateVisibleParts(blockState);
-        this.renderSignWithText(blockEntity, poseStack, buffer, packedLight, packedOverlay, blockState, signBlock, woodType, hangingSignModel);
+        this.renderSignWithText(blockEntity, poseStack, bufferSource, packedLight, packedOverlay, blockState, signBlock, woodType, hangingSignModel);
     }
 
     @Override
@@ -154,10 +154,8 @@ public class HangingSignRenderer extends SignRenderer {
         }
 
         @Override
-        public void renderToBuffer(
-            PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha
-        ) {
-            this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+            this.root.render(poseStack, buffer, packedLight, packedOverlay, color);
         }
     }
 }

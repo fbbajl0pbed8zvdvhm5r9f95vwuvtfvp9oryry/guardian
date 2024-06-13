@@ -25,7 +25,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
             BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
             this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearLivingEntity(serverLevel, blockPos));
             if (this.isSuccess()) {
-                item.hurtAndBreak(1, serverLevel.getRandom(), null, () -> item.setCount(0));
+                item.hurtAndBreak(1, serverLevel, null, itemx -> {});
             }
         }
 

@@ -2,7 +2,6 @@ package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -12,19 +11,16 @@ public class TippedArrowRecipe extends CustomRecipe {
         super(category);
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    public boolean matches(CraftingContainer inv, Level level) {
-        if (inv.getWidth() == 3 && inv.getHeight() == 3) {
-            for (int i = 0; i < inv.getWidth(); i++) {
-                for (int j = 0; j < inv.getHeight(); j++) {
-                    ItemStack itemStack = inv.getItem(i + j * inv.getWidth());
+    public boolean matches(CraftingInput input, Level level) {
+        if (input.width() == 3 && input.height() == 3) {
+            for (int i = 0; i < input.height(); i++) {
+                for (int j = 0; j < input.width(); j++) {
+                    ItemStack itemStack = input.getItem(j, i);
                     if (itemStack.isEmpty()) {
                         return false;
                     }
 
-                    if (i == 1 && j == 1) {
+                    if (j == 1 && i == 1) {
                         if (!itemStack.is(Items.LINGERING_POTION)) {
                             return false;
                         }
@@ -40,8 +36,8 @@ public class TippedArrowRecipe extends CustomRecipe {
         }
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer, HolderLookup.Provider registries) {
-        ItemStack itemStack = craftingContainer.getItem(1 + craftingContainer.getWidth());
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        ItemStack itemStack = input.getItem(1, 1);
         if (!itemStack.is(Items.LINGERING_POTION)) {
             return ItemStack.EMPTY;
         }
@@ -56,7 +52,7 @@ public class TippedArrowRecipe extends CustomRecipe {
      */
     @Override
     public boolean canCraftInDimensions(int width, int height) {
-        return width >= 2 && height >= 2;
+        return width >= 3 && height >= 3;
     }
 
     @Override

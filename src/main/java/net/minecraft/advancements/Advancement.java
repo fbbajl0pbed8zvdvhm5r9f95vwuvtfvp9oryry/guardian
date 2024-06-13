@@ -207,7 +207,7 @@ public record Advancement(
         }
 
         public AdvancementHolder save(Consumer<AdvancementHolder> output, String id) {
-            AdvancementHolder advancementHolder = this.build(new ResourceLocation(id));
+            AdvancementHolder advancementHolder = this.build(ResourceLocation.parse(id));
             output.accept(advancementHolder);
             return advancementHolder;
         }

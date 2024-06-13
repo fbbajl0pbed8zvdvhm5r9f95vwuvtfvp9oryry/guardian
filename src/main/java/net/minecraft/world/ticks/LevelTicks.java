@@ -151,8 +151,8 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         }
     }
 
-    private void updateContainerScheduling(ScheduledTick<T> scheduledTick) {
-        this.nextTickForContainer.put(ChunkPos.asLong(scheduledTick.pos()), scheduledTick.triggerTick());
+    private void updateContainerScheduling(ScheduledTick<T> tick) {
+        this.nextTickForContainer.put(ChunkPos.asLong(tick.pos()), tick.triggerTick());
     }
 
     private void drainFromCurrentContainer(Queue<LevelChunkTicks<T>> containersToTick, LevelChunkTicks<T> levelChunkTicks, long gameTime, int maxAllowedTicks) {
@@ -254,11 +254,11 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         this.toRunThisTick.removeIf(predicate);
     }
 
-    public void copyArea(BoundingBox area, Vec3i vec3i) {
-        this.copyAreaFrom(this, area, vec3i);
+    public void copyArea(BoundingBox area, Vec3i offset) {
+        this.copyAreaFrom(this, area, offset);
     }
 
-    public void copyAreaFrom(LevelTicks<T> levelTicks, BoundingBox area, Vec3i vec3i) {
+    public void copyAreaFrom(LevelTicks<T> levelTicks, BoundingBox area, Vec3i offset) {
         List<ScheduledTick<T>> list = new ArrayList<>();
         Predicate<ScheduledTick<T>> predicate = scheduledTick -> area.isInside(scheduledTick.pos());
         levelTicks.alreadyRunThisTick.stream().filter(predicate).forEach(list::add);
@@ -271,7 +271,7 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
             scheduledTick -> this.schedule(
                 new ScheduledTick<>(
                     scheduledTick.type(),
-                    scheduledTick.pos().offset(vec3i),
+                    scheduledTick.pos().offset(offset),
                     scheduledTick.triggerTick(),
                     scheduledTick.priority(),
                     scheduledTick.subTickOrder() - l + m + 1L
@@ -287,7 +287,7 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
 
     @FunctionalInterface
     interface PosAndContainerConsumer<T> {
-        void accept(long l, LevelChunkTicks<T> levelChunkTicks);
+        void accept(long pos, LevelChunkTicks<T> container);
     }
 }
 

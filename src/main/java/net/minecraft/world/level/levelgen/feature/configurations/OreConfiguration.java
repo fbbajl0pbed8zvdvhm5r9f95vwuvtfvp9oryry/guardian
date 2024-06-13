@@ -10,11 +10,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 public class OreConfiguration implements FeatureConfiguration {
     public static final Codec<OreConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.list(OreConfiguration.TargetBlockState.CODEC).fieldOf("targets").forGetter(oreConfiguration -> oreConfiguration.targetStates),
-                Codec.intRange(0, 64).fieldOf("size").forGetter(oreConfiguration -> oreConfiguration.size),
-                Codec.floatRange(0.0F, 1.0F)
-                    .fieldOf("discard_chance_on_air_exposure")
-                    .forGetter(oreConfiguration -> oreConfiguration.discardChanceOnAirExposure)
+                Codec.list(OreConfiguration.TargetBlockState.CODEC).fieldOf("targets").forGetter(config -> config.targetStates),
+                Codec.intRange(0, 64).fieldOf("size").forGetter(config -> config.size),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("discard_chance_on_air_exposure").forGetter(config -> config.discardChanceOnAirExposure)
             )
             .apply(instance, OreConfiguration::new)
     );
@@ -47,8 +45,7 @@ public class OreConfiguration implements FeatureConfiguration {
     public static class TargetBlockState {
         public static final Codec<OreConfiguration.TargetBlockState> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    RuleTest.CODEC.fieldOf("target").forGetter(targetBlockState -> targetBlockState.target),
-                    BlockState.CODEC.fieldOf("state").forGetter(targetBlockState -> targetBlockState.state)
+                    RuleTest.CODEC.fieldOf("target").forGetter(state -> state.target), BlockState.CODEC.fieldOf("state").forGetter(state -> state.state)
                 )
                 .apply(instance, OreConfiguration.TargetBlockState::new)
         );

@@ -11,10 +11,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.BlockUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -53,7 +51,6 @@ import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
-import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
@@ -101,10 +98,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -128,28 +127,30 @@ import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ComplexItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ServerItemCooldowns;
 import net.minecraft.world.item.WrittenBookItem;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -167,10 +168,10 @@ public class ServerPlayer extends Player {
     private static final int FLY_STAT_RECORDING_SPEED = 25;
     public static final double INTERACTION_DISTANCE_VERIFICATION_BUFFER = 1.0;
     private static final AttributeModifier CREATIVE_BLOCK_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
-        UUID.fromString("736565d2-e1a7-403d-a3f8-1aeb3e302542"), "Creative block interaction range modifier", 0.5, AttributeModifier.Operation.ADD_VALUE
+        ResourceLocation.withDefaultNamespace("creative_mode_block_range"), 0.5, AttributeModifier.Operation.ADD_VALUE
     );
     private static final AttributeModifier CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
-        UUID.fromString("98491ef6-97b1-4584-ae82-71a8cc85cf73"), "Creative entity interaction range modifier", 2.0, AttributeModifier.Operation.ADD_VALUE
+        ResourceLocation.withDefaultNamespace("creative_mode_entity_range"), 2.0, AttributeModifier.Operation.ADD_VALUE
     );
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
@@ -200,7 +201,7 @@ public class ServerPlayer extends Player {
     @Nullable
     private Entity camera;
     private boolean isChangingDimension;
-    private boolean seenCredits;
+    public boolean seenCredits;
     private final ServerRecipeBook recipeBook = new ServerRecipeBook();
     @Nullable
     private Vec3 levitationStartPos;
@@ -231,6 +232,7 @@ public class ServerPlayer extends Player {
     private WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker(0, 0, 0);
     @Nullable
     private BlockPos raidOmenPosition;
+    private Vec3 lastKnownClientMovement = Vec3.ZERO;
     private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
         @Override
         public void sendInitialData(AbstractContainerMenu container, NonNullList<ItemStack> items, ItemStack carriedItem, int[] initialData) {
@@ -290,16 +292,18 @@ public class ServerPlayer extends Player {
         this.server = server;
         this.stats = server.getPlayerList().getPlayerStats(this);
         this.advancements = server.getPlayerList().getPlayerAdvancements(this);
-        this.fudgeSpawnLocation(level);
+        this.moveTo(this.adjustSpawnLocation(level, level.getSharedSpawnPos()).getBottomCenter(), 0.0F, 0.0F);
         this.updateOptions(clientInformation);
         this.object = null;
     }
 
-    private void fudgeSpawnLocation(ServerLevel level) {
-        BlockPos blockPos = level.getSharedSpawnPos();
+    @Override
+    public BlockPos adjustSpawnLocation(ServerLevel level, BlockPos pos) {
+        AABB aABB = this.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.ZERO);
+        BlockPos blockPos = pos;
         if (level.dimensionType().hasSkyLight() && level.getServer().getWorldData().getGameType() != GameType.ADVENTURE) {
             int i = Math.max(0, this.server.getSpawnRadius(level));
-            int j = Mth.floor(level.getWorldBorder().getDistanceToBorder(blockPos.getX(), blockPos.getZ()));
+            int j = Mth.floor(level.getWorldBorder().getDistanceToBorder(pos.getX(), pos.getZ()));
             if (j < i) {
                 i = j;
             }
@@ -318,21 +322,24 @@ public class ServerPlayer extends Player {
                 int q = (o + n * p) % k;
                 int r = q % (i * 2 + 1);
                 int s = q / (i * 2 + 1);
-                BlockPos blockPos2 = PlayerRespawnLogic.getOverworldRespawnPos(level, blockPos.getX() + r - i, blockPos.getZ() + s - i);
-                if (blockPos2 != null) {
-                    this.moveTo(blockPos2, 0.0F, 0.0F);
-                    if (level.noCollision(this)) {
-                        break;
-                    }
+                blockPos = PlayerRespawnLogic.getOverworldRespawnPos(level, pos.getX() + r - i, pos.getZ() + s - i);
+                if (blockPos != null && level.noCollision(this, aABB.move(blockPos.getBottomCenter()))) {
+                    return blockPos;
                 }
             }
-        } else {
-            this.moveTo(blockPos, 0.0F, 0.0F);
 
-            while (!level.noCollision(this) && this.getY() < level.getMaxBuildHeight() - 1) {
-                this.setPos(this.getX(), this.getY() + 1.0, this.getZ());
-            }
+            blockPos = pos;
         }
+
+        while (!level.noCollision(this, aABB.move(blockPos.getBottomCenter())) && blockPos.getY() < level.getMaxBuildHeight() - 1) {
+            blockPos = blockPos.above();
+        }
+
+        while (level.noCollision(this, aABB.move(blockPos.below().getBottomCenter())) && blockPos.getY() > level.getMinBuildHeight() + 1) {
+            blockPos = blockPos.below();
+        }
+
+        return blockPos;
     }
 
     private int getCoprime(int spawnArea) {
@@ -491,7 +498,7 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    protected void onInsideBlock(BlockState state) {
+    public void onInsideBlock(BlockState state) {
         CriteriaTriggers.ENTER_BLOCK.trigger(this, state);
     }
 
@@ -646,7 +653,7 @@ public class ServerPlayer extends Player {
     public void trackStartFallingPosition() {
         if (this.fallDistance > 0.0F && this.startingToFallPosition == null) {
             this.startingToFallPosition = this.position();
-            if (this.currentImpulseImpactPos != null) {
+            if (this.currentImpulseImpactPos != null && this.currentImpulseImpactPos.y <= this.startingToFallPosition.y) {
                 CriteriaTriggers.FALL_AFTER_EXPLOSION.trigger(this, this.currentImpulseImpactPos, this.currentExplosionCause);
             }
         }
@@ -667,7 +674,7 @@ public class ServerPlayer extends Player {
     }
 
     private void updateScoreForCriteria(ObjectiveCriteria criteria, int points) {
-        this.getScoreboard().forAllObjectives(criteria, this, scoreAccess -> scoreAccess.set(points));
+        this.getScoreboard().forAllObjectives(criteria, this, score -> score.set(points));
     }
 
     /**
@@ -713,7 +720,7 @@ public class ServerPlayer extends Player {
         }
 
         if (!this.isSpectator()) {
-            this.dropAllDeathLoot(cause);
+            this.dropAllDeathLoot(this.serverLevel(), cause);
         }
 
         this.getScoreboard().forAllObjectives(ObjectiveCriteria.DEATH_COUNT, this, ScoreAccess::increment);
@@ -809,107 +816,116 @@ public class ServerPlayer extends Player {
         return this.server.isPvpAllowed();
     }
 
-    @Nullable
-    @Override
-    protected PortalInfo findDimensionEntryPoint(ServerLevel destination) {
-        PortalInfo portalInfo = super.findDimensionEntryPoint(destination);
-        if (portalInfo != null && this.level().dimension() == Level.OVERWORLD && destination.dimension() == Level.END) {
-            Vec3 vec3 = portalInfo.pos.add(0.0, -1.0, 0.0);
-            return new PortalInfo(vec3, Vec3.ZERO, 90.0F, 0.0F);
+    public DimensionTransition findRespawnPositionAndUseSpawnBlock(boolean keepInventory, DimensionTransition.PostDimensionTransition postDimensionTransition) {
+        BlockPos blockPos = this.getRespawnPosition();
+        float f = this.getRespawnAngle();
+        boolean bl = this.isRespawnForced();
+        ServerLevel serverLevel = this.server.getLevel(this.getRespawnDimension());
+        if (serverLevel != null && blockPos != null) {
+            Optional<ServerPlayer.RespawnPosAngle> optional = findRespawnAndUseSpawnBlock(serverLevel, blockPos, f, bl, keepInventory);
+            if (optional.isPresent()) {
+                ServerPlayer.RespawnPosAngle respawnPosAngle = optional.get();
+                return new DimensionTransition(serverLevel, respawnPosAngle.position(), Vec3.ZERO, respawnPosAngle.yaw(), 0.0F, postDimensionTransition);
+            } else {
+                return DimensionTransition.missingRespawnBlock(this.server.overworld(), this, postDimensionTransition);
+            }
         } else {
-            return portalInfo;
+            return new DimensionTransition(this.server.overworld(), this, postDimensionTransition);
+        }
+    }
+
+    private static Optional<ServerPlayer.RespawnPosAngle> findRespawnAndUseSpawnBlock(
+        ServerLevel level, BlockPos pos, float angle, boolean forced, boolean keepInventory
+    ) {
+        BlockState blockState = level.getBlockState(pos);
+        Block block = blockState.getBlock();
+        if (block instanceof RespawnAnchorBlock && (forced || blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) && RespawnAnchorBlock.canSetSpawn(level)) {
+            Optional<Vec3> optional = RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, level, pos);
+            if (!forced && !keepInventory && optional.isPresent()) {
+                level.setBlock(pos, blockState.setValue(RespawnAnchorBlock.CHARGE, blockState.getValue(RespawnAnchorBlock.CHARGE) - 1), 3);
+            }
+
+            return optional.map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, pos));
+        } else {
+            if (block instanceof BedBlock && BedBlock.canSetSpawn(level)) {
+                return BedBlock.findStandUpPosition(EntityType.PLAYER, level, pos, blockState.getValue(BedBlock.FACING), angle)
+                    .map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, pos));
+            }
+
+            if (!forced) {
+                return Optional.empty();
+            }
+
+            boolean bl = block.isPossibleToRespawnInThis(blockState);
+            BlockState blockState2 = level.getBlockState(pos.above());
+            boolean bl2 = blockState2.getBlock().isPossibleToRespawnInThis(blockState2);
+            return bl && bl2
+                ? Optional.of(new ServerPlayer.RespawnPosAngle(new Vec3(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5), angle))
+                : Optional.empty();
+        }
+    }
+
+    public void showEndCredits() {
+        this.unRide();
+        this.serverLevel().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
+        if (!this.wonGame) {
+            this.wonGame = true;
+            this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.WIN_GAME, 0.0F));
+            this.seenCredits = true;
         }
     }
 
     @Nullable
     @Override
-    public Entity changeDimension(ServerLevel server) {
+    public Entity changeDimension(DimensionTransition transition) {
+        if (this.isRemoved()) {
+            return null;
+        }
+
+        if (transition.missingRespawnBlock()) {
+            this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
+        }
+
+        ServerLevel serverLevel = transition.newLevel();
+        ServerLevel serverLevel2 = this.serverLevel();
+        ResourceKey<Level> resourceKey = serverLevel2.dimension();
+        if (serverLevel.dimension() == resourceKey) {
+            this.connection.teleport(transition.pos().x, transition.pos().y, transition.pos().z, transition.yRot(), transition.xRot());
+            this.connection.resetPosition();
+            transition.postDimensionTransition().onTransition(this);
+            return this;
+        }
+
         this.isChangingDimension = true;
-        ServerLevel serverLevel = this.serverLevel();
-        ResourceKey<Level> resourceKey = serverLevel.dimension();
-        if (resourceKey == Level.END && server.dimension() == Level.OVERWORLD) {
-            this.unRide();
-            this.serverLevel().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
-            if (!this.wonGame) {
-                this.wonGame = true;
-                this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.WIN_GAME, this.seenCredits ? 0.0F : 1.0F));
-                this.seenCredits = true;
-            }
-
-            return this;
-        } else {
-            LevelData levelData = server.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(server), (byte)3));
-            this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
-            PlayerList playerList = this.server.getPlayerList();
-            playerList.sendPlayerPermissionLevel(this);
-            serverLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
-            this.unsetRemoved();
-            PortalInfo portalInfo = this.findDimensionEntryPoint(server);
-            if (portalInfo != null) {
-                serverLevel.getProfiler().push("moving");
-                if (resourceKey == Level.OVERWORLD && server.dimension() == Level.NETHER) {
-                    this.enteredNetherPosition = this.position();
-                } else if (server.dimension() == Level.END) {
-                    this.createEndPlatform(server, BlockPos.containing(portalInfo.pos));
-                }
-
-                serverLevel.getProfiler().pop();
-                serverLevel.getProfiler().push("placing");
-                this.setServerLevel(server);
-                this.connection.teleport(portalInfo.pos.x, portalInfo.pos.y, portalInfo.pos.z, portalInfo.yRot, portalInfo.xRot);
-                this.connection.resetPosition();
-                server.addDuringPortalTeleport(this);
-                serverLevel.getProfiler().pop();
-                this.triggerDimensionChangeTriggers(serverLevel);
-                this.connection.send(new ClientboundPlayerAbilitiesPacket(this.getAbilities()));
-                playerList.sendLevelInfo(this, server);
-                playerList.sendAllPlayerInfo(this);
-
-                for (MobEffectInstance mobEffectInstance : this.getActiveEffects()) {
-                    this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance, false));
-                }
-
-                this.connection.send(new ClientboundLevelEventPacket(1032, BlockPos.ZERO, 0, false));
-                this.lastSentExp = -1;
-                this.lastSentHealth = -1.0F;
-                this.lastSentFood = -1;
-            }
-
-            return this;
-        }
-    }
-
-    private void createEndPlatform(ServerLevel level, BlockPos pos) {
-        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
-
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                for (int k = -1; k < 3; k++) {
-                    BlockState blockState = k == -1 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState();
-                    level.setBlockAndUpdate(mutableBlockPos.set(pos).move(j, k, i), blockState);
-                }
-            }
-        }
-    }
-
-    /**
-     * @param findFrom Position where searching starts from
-     */
-    @Override
-    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel destination, BlockPos findFrom, boolean isToNether, WorldBorder worldBorder) {
-        Optional<BlockUtil.FoundRectangle> optional = super.getExitPortal(destination, findFrom, isToNether, worldBorder);
-        if (optional.isPresent()) {
-            return optional;
+        LevelData levelData = serverLevel.getLevelData();
+        this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(serverLevel), (byte)3));
+        this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+        PlayerList playerList = this.server.getPlayerList();
+        playerList.sendPlayerPermissionLevel(this);
+        serverLevel2.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
+        this.unsetRemoved();
+        serverLevel2.getProfiler().push("moving");
+        if (resourceKey == Level.OVERWORLD && serverLevel.dimension() == Level.NETHER) {
+            this.enteredNetherPosition = this.position();
         }
 
-        Direction.Axis axis = this.level().getBlockState(this.portalEntrancePos).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
-        Optional<BlockUtil.FoundRectangle> optional2 = destination.getPortalForcer().createPortal(findFrom, axis);
-        if (optional2.isEmpty()) {
-            LOGGER.error("Unable to create a portal, likely target out of worldborder");
-        }
-
-        return optional2;
+        serverLevel2.getProfiler().pop();
+        serverLevel2.getProfiler().push("placing");
+        this.setServerLevel(serverLevel);
+        this.connection.teleport(transition.pos().x, transition.pos().y, transition.pos().z, transition.yRot(), transition.xRot());
+        this.connection.resetPosition();
+        serverLevel.addDuringTeleport(this);
+        serverLevel2.getProfiler().pop();
+        this.triggerDimensionChangeTriggers(serverLevel2);
+        this.connection.send(new ClientboundPlayerAbilitiesPacket(this.getAbilities()));
+        playerList.sendLevelInfo(this, serverLevel);
+        playerList.sendAllPlayerInfo(this);
+        playerList.sendActivePlayerEffects(this);
+        transition.postDimensionTransition().onTransition(this);
+        this.lastSentExp = -1;
+        this.lastSentHealth = -1.0F;
+        this.lastSentFood = -1;
+        return this;
     }
 
     private void triggerDimensionChangeTriggers(ServerLevel level) {
@@ -1045,9 +1061,9 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    protected void onChangedBlock(BlockPos pos) {
+    protected void onChangedBlock(ServerLevel level, BlockPos pos) {
         if (!this.isSpectator()) {
-            super.onChangedBlock(pos);
+            super.onChangedBlock(level, pos);
         }
     }
 
@@ -1058,7 +1074,7 @@ public class ServerPlayer extends Player {
             BlockState blockState = this.level().getBlockState(blockPos);
             if (this.spawnExtraParticlesOnFall && onGround && this.fallDistance > 0.0F) {
                 Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
-                int i = (int)(50.0F * this.fallDistance);
+                int i = (int)Mth.clamp(50.0F * this.fallDistance, 0.0F, 200.0F);
                 this.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y, vec3.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
                 this.spawnExtraParticlesOnFall = false;
             }
@@ -1072,7 +1088,7 @@ public class ServerPlayer extends Player {
         super.onExplosionHit(entity);
         this.currentImpulseImpactPos = this.position();
         this.currentExplosionCause = entity;
-        this.ignoreFallDamageFromCurrentImpulse = entity != null && entity.getType() == EntityType.WIND_CHARGE;
+        this.setIgnoreFallDamageFromCurrentImpulse(entity != null && entity.getType() == EntityType.WIND_CHARGE);
     }
 
     @Override
@@ -1133,8 +1149,9 @@ public class ServerPlayer extends Player {
         }
 
         this.nextContainerCounter();
-        this.connection.send(new ClientboundHorseScreenOpenPacket(this.containerCounter, inventory.getContainerSize(), horse.getId()));
-        this.containerMenu = new HorseInventoryMenu(this.containerCounter, this.getInventory(), inventory, horse);
+        int i = horse.getInventoryColumns();
+        this.connection.send(new ClientboundHorseScreenOpenPacket(this.containerCounter, i, horse.getId()));
+        this.containerMenu = new HorseInventoryMenu(this.containerCounter, this.getInventory(), inventory, horse, i);
         this.initMenu(this.containerMenu);
     }
 
@@ -1377,15 +1394,22 @@ public class ServerPlayer extends Player {
         this.chatSession = that.chatSession;
         this.gameMode.setGameModeForPlayer(that.gameMode.getGameModeForPlayer(), that.gameMode.getPreviousGameModeForPlayer());
         this.onUpdateAbilities();
+        this.getAttributes().assignBaseValues(that.getAttributes());
+        this.setHealth(this.getMaxHealth());
         if (keepEverything) {
             this.getInventory().replaceWith(that.getInventory());
             this.setHealth(that.getHealth());
             this.foodData = that.foodData;
+
+            for (MobEffectInstance mobEffectInstance : that.getActiveEffects()) {
+                this.addEffect(new MobEffectInstance(mobEffectInstance));
+            }
+
             this.experienceLevel = that.experienceLevel;
             this.totalExperience = that.totalExperience;
             this.experienceProgress = that.experienceProgress;
             this.setScore(that.getScore());
-            this.portalEntrancePos = that.portalEntrancePos;
+            this.portalProcess = that.portalProcess;
         } else if (this.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || that.isSpectator()) {
             this.getInventory().replaceWith(that.getInventory());
             this.experienceLevel = that.experienceLevel;
@@ -1485,6 +1509,9 @@ public class ServerPlayer extends Player {
         this.serverLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 4));
     }
 
+    /**
+     * Called when the entity hit is dealt extra melee damage due to an enchantment.
+     */
     @Override
     public void magicCrit(Entity entityHit) {
         this.serverLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 5));
@@ -1506,6 +1533,7 @@ public class ServerPlayer extends Player {
     }
 
     public boolean setGameMode(GameType gameMode) {
+        boolean bl = this.isSpectator();
         if (!this.gameMode.changeGameModeForPlayer(gameMode)) {
             return false;
         }
@@ -1514,8 +1542,12 @@ public class ServerPlayer extends Player {
         if (gameMode == GameType.SPECTATOR) {
             this.removeEntitiesOnShoulder();
             this.stopRiding();
+            EnchantmentHelper.stopLocationBasedEffects(this);
         } else {
             this.setCamera(this);
+            if (bl) {
+                EnchantmentHelper.runLocationChangedEffects(this.serverLevel(), this);
+            }
         }
 
         this.onUpdateAbilities();
@@ -1731,20 +1763,7 @@ public class ServerPlayer extends Player {
         if (newLevel == this.level()) {
             this.connection.teleport(x, y, z, yaw, pitch);
         } else {
-            ServerLevel serverLevel = this.serverLevel();
-            LevelData levelData = newLevel.getLevelData();
-            this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(newLevel), (byte)3));
-            this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
-            this.server.getPlayerList().sendPlayerPermissionLevel(this);
-            serverLevel.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
-            this.unsetRemoved();
-            this.moveTo(x, y, z, yaw, pitch);
-            this.setServerLevel(newLevel);
-            newLevel.addDuringCommandTeleport(this);
-            this.triggerDimensionChangeTriggers(serverLevel);
-            this.connection.teleport(x, y, z, yaw, pitch);
-            this.server.getPlayerList().sendLevelInfo(this, newLevel);
-            this.server.getPlayerList().sendAllPlayerInfo(this);
+            this.changeDimension(new DimensionTransition(newLevel, new Vec3(x, y, z), Vec3.ZERO, yaw, pitch, DimensionTransition.DO_NOTHING));
         }
     }
 
@@ -1763,6 +1782,10 @@ public class ServerPlayer extends Player {
 
     public boolean isRespawnForced() {
         return this.respawnForced;
+    }
+
+    public void copyRespawnPosition(ServerPlayer player) {
+        this.setRespawnPosition(player.getRespawnDimension(), player.getRespawnPosition(), player.getRespawnAngle(), player.isRespawnForced(), false);
     }
 
     public void setRespawnPosition(ResourceKey<Level> dimension, @Nullable BlockPos position, float angle, boolean forced, boolean sendMessage) {
@@ -1938,19 +1961,18 @@ public class ServerPlayer extends Player {
 
     @Override
     public boolean startRiding(Entity vehicle, boolean force) {
-        if (!super.startRiding(vehicle, force)) {
+        if (super.startRiding(vehicle, force)) {
+            this.setKnownMovement(Vec3.ZERO);
+            vehicle.positionRider(this);
+            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+            if (vehicle instanceof LivingEntity livingEntity) {
+                this.server.getPlayerList().sendActiveEffects(livingEntity, this.connection);
+            }
+
+            return true;
+        } else {
             return false;
         }
-
-        vehicle.positionRider(this);
-        this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
-        if (vehicle instanceof LivingEntity livingEntity) {
-            for (MobEffectInstance mobEffectInstance : livingEntity.getActiveEffects()) {
-                this.connection.send(new ClientboundUpdateMobEffectPacket(vehicle.getId(), mobEffectInstance, false));
-            }
-        }
-
-        return true;
     }
 
     /**
@@ -1992,6 +2014,38 @@ public class ServerPlayer extends Player {
     @Nullable
     public BlockPos getRaidOmenPosition() {
         return this.raidOmenPosition;
+    }
+
+    @Override
+    public Vec3 getKnownMovement() {
+        Entity entity = this.getVehicle();
+        return entity != null && entity.getControllingPassenger() != this ? entity.getKnownMovement() : this.lastKnownClientMovement;
+    }
+
+    public void setKnownMovement(Vec3 knownMovement) {
+        this.lastKnownClientMovement = knownMovement;
+    }
+
+    @Override
+    protected float getEnchantedDamage(Entity entity, float damage, DamageSource damageSource) {
+        return EnchantmentHelper.modifyDamage(this.serverLevel(), this.getWeaponItem(), entity, damageSource, damage);
+    }
+
+    @Override
+    public void onEquippedItemBroken(Item item, EquipmentSlot slot) {
+        super.onEquippedItemBroken(item, slot);
+        this.awardStat(Stats.ITEM_BROKEN.get(item));
+    }
+
+    record RespawnPosAngle(Vec3 position, float yaw) {
+        public static ServerPlayer.RespawnPosAngle of(Vec3 position, BlockPos towardsPos) {
+            return new ServerPlayer.RespawnPosAngle(position, calculateLookAtYaw(position, towardsPos));
+        }
+
+        private static float calculateLookAtYaw(Vec3 position, BlockPos towardsPos) {
+            Vec3 vec3 = Vec3.atBottomCenterOf(towardsPos).subtract(position).normalize();
+            return (float)Mth.wrapDegrees(Mth.atan2(vec3.z, vec3.x) * 180.0F / (float)Math.PI - 90.0);
+        }
     }
 }
 

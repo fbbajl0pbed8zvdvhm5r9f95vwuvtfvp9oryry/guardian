@@ -11,7 +11,7 @@ public class PaintingVariantTags {
     }
 
     private static TagKey<PaintingVariant> create(String name) {
-        return TagKey.create(Registries.PAINTING_VARIANT, new ResourceLocation(name));
+        return TagKey.create(Registries.PAINTING_VARIANT, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

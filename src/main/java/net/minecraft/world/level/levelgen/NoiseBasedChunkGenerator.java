@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -74,9 +73,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> createBiomes(
-        Executor executor, RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunk
-    ) {
+    public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("init_biomes", () -> {
             this.doCreateBiomes(blender, randomState, structureManager, chunk);
             return chunk;
@@ -292,35 +289,30 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(
-        Executor executor, Blender blender, RandomState random, StructureManager structureManager, ChunkAccess chunk
-    ) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunk) {
         NoiseSettings noiseSettings = this.settings.value().noiseSettings().clampToHeightAccessor(chunk.getHeightAccessorForGeneration());
         int i = noiseSettings.minY();
         int j = Mth.floorDiv(i, noiseSettings.getCellHeight());
         int k = Mth.floorDiv(noiseSettings.height(), noiseSettings.getCellHeight());
-        if (k <= 0) {
-            return CompletableFuture.completedFuture(chunk);
-        }
+        return k <= 0 ? CompletableFuture.completedFuture(chunk) : CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("wgen_fill_noise", () -> {
+            int l = chunk.getSectionIndex(k * noiseSettings.getCellHeight() - 1 + i);
+            int m = chunk.getSectionIndex(i);
+            Set<LevelChunkSection> set = Sets.newHashSet();
 
-        int l = chunk.getSectionIndex(k * noiseSettings.getCellHeight() - 1 + i);
-        int m = chunk.getSectionIndex(i);
-        Set<LevelChunkSection> set = Sets.newHashSet();
+            for (int n = l; n >= m; n--) {
+                LevelChunkSection levelChunkSection = chunk.getSection(n);
+                levelChunkSection.acquire();
+                set.add(levelChunkSection);
+            }
 
-        for (int n = l; n >= m; n--) {
-            LevelChunkSection levelChunkSection = chunk.getSection(n);
-            levelChunkSection.acquire();
-            set.add(levelChunkSection);
-        }
-
-        return CompletableFuture.supplyAsync(
-                Util.wrapThreadWithTaskName("wgen_fill_noise", () -> this.doFill(blender, structureManager, random, chunk, j, k)), Util.backgroundExecutor()
-            )
-            .whenCompleteAsync((chunkAccess, throwable) -> {
-                for (LevelChunkSection levelChunkSectionx : set) {
-                    levelChunkSectionx.release();
+            try {
+                return this.doFill(blender, structureManager, randomState, chunk, j, k);
+            } finally {
+                for (LevelChunkSection levelChunkSection3 : set) {
+                    levelChunkSection3.release();
                 }
-            }, executor);
+            }
+        }), Util.backgroundExecutor());
     }
 
     private ChunkAccess doFill(Blender blender, StructureManager structureManager, RandomState random, ChunkAccess chunk, int minCellY, int cellCountY) {

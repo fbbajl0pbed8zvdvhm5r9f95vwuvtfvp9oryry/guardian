@@ -11,7 +11,7 @@ public class FlatLevelGeneratorPresetTags {
     }
 
     private static TagKey<FlatLevelGeneratorPreset> create(String name) {
-        return TagKey.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, new ResourceLocation(name));
+        return TagKey.create(Registries.FLAT_LEVEL_GENERATOR_PRESET, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.animal.Cat;
 
 @Environment(EnvType.CLIENT)
 public class CatCollarLayer extends RenderLayer<Cat, CatModel<Cat>> {
-    private static final ResourceLocation CAT_COLLAR_LOCATION = new ResourceLocation("textures/entity/cat/cat_collar.png");
+    private static final ResourceLocation CAT_COLLAR_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/cat/cat_collar.png");
     private final CatModel<Cat> catModel;
 
     public CatCollarLayer(RenderLayerParent<Cat, CatModel<Cat>> renderer, EntityModelSet modelSet) {
@@ -34,7 +34,7 @@ public class CatCollarLayer extends RenderLayer<Cat, CatModel<Cat>> {
         float headPitch
     ) {
         if (livingEntity.isTame()) {
-            float[] fs = livingEntity.getCollarColor().getTextureDiffuseColors();
+            int i = livingEntity.getCollarColor().getTextureDiffuseColor();
             coloredCutoutModelCopyLayerRender(
                 this.getParentModel(),
                 this.catModel,
@@ -49,9 +49,7 @@ public class CatCollarLayer extends RenderLayer<Cat, CatModel<Cat>> {
                 netHeadYaw,
                 headPitch,
                 partialTicks,
-                fs[0],
-                fs[1],
-                fs[2]
+                i
             );
         }
     }

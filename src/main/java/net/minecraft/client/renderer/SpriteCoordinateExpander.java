@@ -16,69 +16,40 @@ public class SpriteCoordinateExpander implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer vertex(double x, double y, double z) {
-        return this.delegate.vertex(x, y, z);
+    public VertexConsumer addVertex(float x, float y, float z) {
+        return this.delegate.addVertex(x, y, z);
     }
 
     @Override
-    public VertexConsumer color(int red, int green, int blue, int alpha) {
-        return this.delegate.color(red, green, blue, alpha);
+    public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+        return this.delegate.setColor(red, green, blue, alpha);
     }
 
     @Override
-    public VertexConsumer uv(float u, float v) {
-        return this.delegate.uv(this.sprite.getU(u), this.sprite.getV(v));
+    public VertexConsumer setUv(float u, float v) {
+        return this.delegate.setUv(this.sprite.getU(u), this.sprite.getV(v));
     }
 
     @Override
-    public VertexConsumer overlayCoords(int u, int v) {
-        return this.delegate.overlayCoords(u, v);
+    public VertexConsumer setUv1(int u, int v) {
+        return this.delegate.setUv1(u, v);
     }
 
     @Override
-    public VertexConsumer uv2(int u, int v) {
-        return this.delegate.uv2(u, v);
+    public VertexConsumer setUv2(int u, int v) {
+        return this.delegate.setUv2(u, v);
     }
 
     @Override
-    public VertexConsumer normal(float x, float y, float z) {
-        return this.delegate.normal(x, y, z);
+    public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
+        return this.delegate.setNormal(normalX, normalY, normalZ);
     }
 
     @Override
-    public void endVertex() {
-        this.delegate.endVertex();
-    }
-
-    @Override
-    public void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA) {
-        this.delegate.defaultColor(defaultR, defaultG, defaultB, defaultA);
-    }
-
-    @Override
-    public void unsetDefaultColor() {
-        this.delegate.unsetDefaultColor();
-    }
-
-    @Override
-    public void vertex(
-        float x,
-        float y,
-        float z,
-        float red,
-        float green,
-        float blue,
-        float alpha,
-        float texU,
-        float texV,
-        int overlayUV,
-        int lightmapUV,
-        float normalX,
-        float normalY,
-        float normalZ
+    public void addVertex(
+        float x, float y, float z, int color, float u, float v, int packedOverlay, int packedLight, float normalX, float normalY, float normalZ
     ) {
-        this.delegate
-            .vertex(x, y, z, red, green, blue, alpha, this.sprite.getU(texU), this.sprite.getV(texV), overlayUV, lightmapUV, normalX, normalY, normalZ);
+        this.delegate.addVertex(x, y, z, color, this.sprite.getU(u), this.sprite.getV(v), packedOverlay, packedLight, normalX, normalY, normalZ);
     }
 }
 

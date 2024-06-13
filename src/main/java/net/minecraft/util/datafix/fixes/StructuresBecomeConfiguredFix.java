@@ -128,43 +128,43 @@ public class StructuresBecomeConfiguredFix extends DataFix {
         return this.writeFixAndRead("StucturesToConfiguredStructures", type, type2, this::fix);
     }
 
-    private Dynamic<?> fix(Dynamic<?> dynamic) {
-        return dynamic.update(
+    private Dynamic<?> fix(Dynamic<?> data) {
+        return data.update(
             "structures",
-            dynamic2 -> dynamic2.update("starts", dynamic2x -> this.updateStarts(dynamic2x, dynamic))
-                .update("References", dynamic2x -> this.updateReferences(dynamic2x, dynamic))
+            dynamic2 -> dynamic2.update("starts", dynamic2x -> this.updateStarts(dynamic2x, data))
+                .update("References", dynamic2x -> this.updateReferences(dynamic2x, data))
         );
     }
 
-    private Dynamic<?> updateStarts(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
-        Map<? extends Dynamic<?>, ? extends Dynamic<?>> map = dynamic.getMapValues().result().orElse(Map.of());
+    private Dynamic<?> updateStarts(Dynamic<?> starts, Dynamic<?> data) {
+        Map<? extends Dynamic<?>, ? extends Dynamic<?>> map = starts.getMapValues().result().orElse(Map.of());
         HashMap<Dynamic<?>, Dynamic<?>> hashMap = Maps.newHashMap();
-        map.forEach((dynamic2x, dynamic3) -> {
+        map.forEach((dynamic2, dynamic3) -> {
             if (!dynamic3.get("id").asString("INVALID").equals("INVALID")) {
-                Dynamic<?> dynamic4 = this.findUpdatedStructureType(dynamic2x, dynamic2);
+                Dynamic<?> dynamic4 = this.findUpdatedStructureType((Dynamic<?>)dynamic2, data);
                 if (dynamic4 == null) {
-                    LOGGER.warn("Encountered unknown structure in datafixer: " + dynamic2x.asString("<missing key>"));
+                    LOGGER.warn("Encountered unknown structure in datafixer: " + dynamic2.asString("<missing key>"));
                 } else {
                     hashMap.computeIfAbsent(dynamic4, dynamic3x -> dynamic3.set("id", dynamic4));
                 }
             }
         });
-        return dynamic2.createMap(hashMap);
+        return data.createMap(hashMap);
     }
 
-    private Dynamic<?> updateReferences(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
-        Map<? extends Dynamic<?>, ? extends Dynamic<?>> map = dynamic.getMapValues().result().orElse(Map.of());
+    private Dynamic<?> updateReferences(Dynamic<?> references, Dynamic<?> data) {
+        Map<? extends Dynamic<?>, ? extends Dynamic<?>> map = references.getMapValues().result().orElse(Map.of());
         HashMap<Dynamic<?>, Dynamic<?>> hashMap = Maps.newHashMap();
         map.forEach(
-            (dynamic2x, dynamic3) -> {
+            (dynamic2, dynamic3) -> {
                 if (dynamic3.asLongStream().count() != 0L) {
-                    Dynamic<?> dynamic4 = this.findUpdatedStructureType(dynamic2x, dynamic2);
+                    Dynamic<?> dynamic4 = this.findUpdatedStructureType((Dynamic<?>)dynamic2, data);
                     if (dynamic4 == null) {
-                        LOGGER.warn("Encountered unknown structure in datafixer: " + dynamic2x.asString("<missing key>"));
+                        LOGGER.warn("Encountered unknown structure in datafixer: " + dynamic2.asString("<missing key>"));
                     } else {
                         hashMap.compute(
                             dynamic4,
-                            (dynamic2xx, dynamic3x) -> dynamic3x == null
+                            (dynamic2x, dynamic3x) -> dynamic3x == null
                                 ? dynamic3
                                 : dynamic3.createLongList(LongStream.concat(dynamic3x.asLongStream(), dynamic3.asLongStream()))
                         );
@@ -172,11 +172,11 @@ public class StructuresBecomeConfiguredFix extends DataFix {
                 }
             }
         );
-        return dynamic2.createMap(hashMap);
+        return data.createMap(hashMap);
     }
 
     @Nullable
-    private Dynamic<?> findUpdatedStructureType(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
+    private Dynamic<?> findUpdatedStructureType(Dynamic<?> dynamic, Dynamic<?> data) {
         String string = dynamic.asString("UNKNOWN").toLowerCase(Locale.ROOT);
         StructuresBecomeConfiguredFix.Conversion conversion = CONVERSION_MAP.get(string);
         if (conversion == null) {
@@ -185,21 +185,21 @@ public class StructuresBecomeConfiguredFix extends DataFix {
 
         String string2 = conversion.fallback;
         if (!conversion.biomeMapping().isEmpty()) {
-            Optional<String> optional = this.guessConfiguration(dynamic2, conversion);
+            Optional<String> optional = this.guessConfiguration(data, conversion);
             if (optional.isPresent()) {
                 string2 = optional.get();
             }
         }
 
-        return dynamic2.createString(string2);
+        return data.createString(string2);
     }
 
-    private Optional<String> guessConfiguration(Dynamic<?> dynamic, StructuresBecomeConfiguredFix.Conversion conversion) {
+    private Optional<String> guessConfiguration(Dynamic<?> data, StructuresBecomeConfiguredFix.Conversion conversion) {
         Object2IntArrayMap<String> object2IntArrayMap = new Object2IntArrayMap<>();
-        dynamic.get("sections")
+        data.get("sections")
             .asList(Function.identity())
-            .forEach(dynamicx -> dynamicx.get("biomes").get("palette").asList(Function.identity()).forEach(dynamicxx -> {
-                String string = conversion.biomeMapping().get(dynamicxx.asString(""));
+            .forEach(dynamic -> dynamic.get("biomes").get("palette").asList(Function.identity()).forEach(dynamicx -> {
+                String string = conversion.biomeMapping().get(dynamicx.asString(""));
                 if (string != null) {
                     object2IntArrayMap.mergeInt(string, 1, Integer::sum);
                 }
@@ -215,14 +215,14 @@ public class StructuresBecomeConfiguredFix extends DataFix {
             return new StructuresBecomeConfiguredFix.Conversion(Map.of(), fallback);
         }
 
-        public static StructuresBecomeConfiguredFix.Conversion biomeMapped(Map<List<String>, String> map, String fallback) {
-            return new StructuresBecomeConfiguredFix.Conversion(unpack(map), fallback);
+        public static StructuresBecomeConfiguredFix.Conversion biomeMapped(Map<List<String>, String> biomeMapping, String fallback) {
+            return new StructuresBecomeConfiguredFix.Conversion(unpack(biomeMapping), fallback);
         }
 
-        private static Map<String, String> unpack(Map<List<String>, String> map) {
+        private static Map<String, String> unpack(Map<List<String>, String> mapping) {
             Builder<String, String> builder = ImmutableMap.builder();
 
-            for (Entry<List<String>, String> entry : map.entrySet()) {
+            for (Entry<List<String>, String> entry : mapping.entrySet()) {
                 entry.getKey().forEach(string -> builder.put(string, entry.getValue()));
             }
 

@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.LightBlock;
 @Environment(EnvType.CLIENT)
 public class ItemProperties {
     private static final Map<ResourceLocation, ItemPropertyFunction> GENERIC_PROPERTIES = Maps.newHashMap();
-    private static final ResourceLocation DAMAGED = new ResourceLocation("damaged");
-    private static final ResourceLocation DAMAGE = new ResourceLocation("damage");
+    private static final ResourceLocation DAMAGED = ResourceLocation.withDefaultNamespace("damaged");
+    private static final ResourceLocation DAMAGE = ResourceLocation.withDefaultNamespace("damage");
     private static final ClampedItemPropertyFunction PROPERTY_DAMAGED = (stack, level, entity, seed) -> stack.isDamaged() ? 1.0F : 0.0F;
     private static final ClampedItemPropertyFunction PROPERTY_DAMAGE = (stack, level, entity, seed) -> Mth.clamp(
         (float)stack.getDamageValue() / stack.getMaxDamage(), 0.0F, 1.0F
@@ -47,7 +47,7 @@ public class ItemProperties {
     }
 
     private static void registerCustomModelData(ItemPropertyFunction property) {
-        GENERIC_PROPERTIES.put(new ResourceLocation("custom_model_data"), property);
+        GENERIC_PROPERTIES.put(ResourceLocation.withDefaultNamespace("custom_model_data"), property);
     }
 
     private static void register(Item item, ResourceLocation name, ClampedItemPropertyFunction property) {
@@ -77,10 +77,11 @@ public class ItemProperties {
 
     static {
         registerGeneric(
-            new ResourceLocation("lefthanded"), (stack, level, entity, seed) -> entity != null && entity.getMainArm() != HumanoidArm.RIGHT ? 1.0F : 0.0F
+            ResourceLocation.withDefaultNamespace("lefthanded"),
+            (stack, level, entity, seed) -> entity != null && entity.getMainArm() != HumanoidArm.RIGHT ? 1.0F : 0.0F
         );
         registerGeneric(
-            new ResourceLocation("cooldown"),
+            ResourceLocation.withDefaultNamespace("cooldown"),
             (stack, level, entity, seed) -> entity instanceof Player ? ((Player)entity).getCooldowns().getCooldownPercent(stack.getItem(), 0.0F) : 0.0F
         );
         ClampedItemPropertyFunction clampedItemPropertyFunction = (stack, level, entity, seed) -> {
@@ -89,25 +90,25 @@ public class ItemProperties {
         };
         registerGeneric(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, clampedItemPropertyFunction);
         registerCustomModelData((stack, level, entity, seed) -> stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).value());
-        register(Items.BOW, new ResourceLocation("pull"), (stack, level, entity, seed) -> {
+        register(Items.BOW, ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) -> {
             if (entity == null) {
                 return 0.0F;
             } else {
-                return entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F;
+                return entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F;
             }
         });
         register(
             Items.BRUSH,
-            new ResourceLocation("brushing"),
+            ResourceLocation.withDefaultNamespace("brushing"),
             (stack, level, entity, seed) -> entity != null && entity.getUseItem() == stack ? entity.getUseItemRemainingTicks() % 10 / 10.0F : 0.0F
         );
         register(
             Items.BOW,
-            new ResourceLocation("pulling"),
+            ResourceLocation.withDefaultNamespace("pulling"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
-        register(Items.BUNDLE, new ResourceLocation("filled"), (stack, level, entity, seed) -> BundleItem.getFullnessDisplay(stack));
-        register(Items.CLOCK, new ResourceLocation("time"), new ClampedItemPropertyFunction() {
+        register(Items.BUNDLE, ResourceLocation.withDefaultNamespace("filled"), (stack, level, entity, seed) -> BundleItem.getFullnessDisplay(stack));
+        register(Items.CLOCK, ResourceLocation.withDefaultNamespace("time"), new ClampedItemPropertyFunction() {
             private double rotation;
             private double rota;
             private long lastUpdateTick;
@@ -151,42 +152,42 @@ public class ItemProperties {
                 return this.rotation;
             }
         });
-        register(Items.COMPASS, new ResourceLocation("angle"), new CompassItemPropertyFunction((level, stack, entity) -> {
+        register(Items.COMPASS, ResourceLocation.withDefaultNamespace("angle"), new CompassItemPropertyFunction((level, stack, entity) -> {
             LodestoneTracker lodestoneTracker = stack.get(DataComponents.LODESTONE_TRACKER);
             return lodestoneTracker != null ? lodestoneTracker.target().orElse(null) : CompassItem.getSpawnPosition(level);
         }));
         register(
             Items.RECOVERY_COMPASS,
-            new ResourceLocation("angle"),
+            ResourceLocation.withDefaultNamespace("angle"),
             new CompassItemPropertyFunction((level, stack, entity) -> entity instanceof Player player ? player.getLastDeathLocation().orElse(null) : null)
         );
         register(
             Items.CROSSBOW,
-            new ResourceLocation("pull"),
+            ResourceLocation.withDefaultNamespace("pull"),
             (stack, level, entity, seed) -> {
                 if (entity == null) {
                     return 0.0F;
                 } else {
                     return CrossbowItem.isCharged(stack)
                         ? 0.0F
-                        : (float)(stack.getUseDuration() - entity.getUseItemRemainingTicks()) / CrossbowItem.getChargeDuration(stack);
+                        : (float)(stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / CrossbowItem.getChargeDuration(stack, entity);
                 }
             }
         );
         register(
             Items.CROSSBOW,
-            new ResourceLocation("pulling"),
+            ResourceLocation.withDefaultNamespace("pulling"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack && !CrossbowItem.isCharged(stack)
                 ? 1.0F
                 : 0.0F
         );
-        register(Items.CROSSBOW, new ResourceLocation("charged"), (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
-        register(Items.CROSSBOW, new ResourceLocation("firework"), (stack, level, entity, seed) -> {
+        register(Items.CROSSBOW, ResourceLocation.withDefaultNamespace("charged"), (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+        register(Items.CROSSBOW, ResourceLocation.withDefaultNamespace("firework"), (stack, level, entity, seed) -> {
             ChargedProjectiles chargedProjectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
             return chargedProjectiles != null && chargedProjectiles.contains(Items.FIREWORK_ROCKET) ? 1.0F : 0.0F;
         });
-        register(Items.ELYTRA, new ResourceLocation("broken"), (stack, level, entity, seed) -> ElytraItem.isFlyEnabled(stack) ? 0.0F : 1.0F);
-        register(Items.FISHING_ROD, new ResourceLocation("cast"), (stack, level, entity, seed) -> {
+        register(Items.ELYTRA, ResourceLocation.withDefaultNamespace("broken"), (stack, level, entity, seed) -> ElytraItem.isFlyEnabled(stack) ? 0.0F : 1.0F);
+        register(Items.FISHING_ROD, ResourceLocation.withDefaultNamespace("cast"), (stack, level, entity, seed) -> {
             if (entity == null) {
                 return 0.0F;
             }
@@ -201,22 +202,22 @@ public class ItemProperties {
         });
         register(
             Items.SHIELD,
-            new ResourceLocation("blocking"),
+            ResourceLocation.withDefaultNamespace("blocking"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
         register(
             Items.TRIDENT,
-            new ResourceLocation("throwing"),
+            ResourceLocation.withDefaultNamespace("throwing"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
-        register(Items.LIGHT, new ResourceLocation("level"), (stack, level, entity, seed) -> {
+        register(Items.LIGHT, ResourceLocation.withDefaultNamespace("level"), (stack, level, entity, seed) -> {
             BlockItemStateProperties blockItemStateProperties = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
             Integer integer = blockItemStateProperties.get(LightBlock.LEVEL);
             return integer != null ? integer.intValue() / 16.0F : 1.0F;
         });
         register(
             Items.GOAT_HORN,
-            new ResourceLocation("tooting"),
+            ResourceLocation.withDefaultNamespace("tooting"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
     }

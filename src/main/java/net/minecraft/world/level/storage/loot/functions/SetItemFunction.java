@@ -34,7 +34,7 @@ public class SetItemFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        return stack.transmuteCopy(this.item.value(), stack.getCount());
+        return stack.transmuteCopy(this.item.value());
     }
 }
 

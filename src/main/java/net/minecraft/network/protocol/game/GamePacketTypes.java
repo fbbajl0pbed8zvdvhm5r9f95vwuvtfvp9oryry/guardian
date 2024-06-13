@@ -183,11 +183,11 @@ public class GamePacketTypes {
     public static final PacketType<ClientboundTickingStepPacket> CLIENTBOUND_TICKING_STEP = createClientbound("ticking_step");
 
     private static <T extends Packet<ClientGamePacketListener>> PacketType<T> createClientbound(String id) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, new ResourceLocation(id));
+        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(id));
     }
 
     private static <T extends Packet<ServerGamePacketListener>> PacketType<T> createServerbound(String id) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, new ResourceLocation(id));
+        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(id));
     }
 }
 

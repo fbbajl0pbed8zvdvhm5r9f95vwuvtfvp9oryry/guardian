@@ -15,6 +15,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Saddleable;
@@ -138,8 +139,7 @@ public interface DispenseItemBehavior {
                             livingEntity -> !(livingEntity instanceof Saddleable saddleable) ? false : !saddleable.isSaddled() && saddleable.isSaddleable()
                         );
                     if (!list.isEmpty()) {
-                        ((Saddleable)list.get(0)).equipSaddle(SoundSource.BLOCKS);
-                        item.shrink(1);
+                        ((Saddleable)list.get(0)).equipSaddle(item.split(1), SoundSource.BLOCKS);
                         this.setSuccess(true);
                         return item;
                     } else {
@@ -155,7 +155,7 @@ public interface DispenseItemBehavior {
 
                 for (AbstractHorse abstractHorse : blockSource.level()
                     .getEntitiesOfClass(
-                        AbstractHorse.class, new AABB(blockPos), abstractHorsex -> abstractHorsex.isAlive() && abstractHorsex.canWearBodyArmor()
+                        AbstractHorse.class, new AABB(blockPos), abstractHorsex -> abstractHorsex.isAlive() && abstractHorsex.canUseSlot(EquipmentSlot.BODY)
                     )) {
                     if (abstractHorse.isBodyArmorItem(item) && !abstractHorse.isWearingBodyArmor() && abstractHorse.isTamed()) {
                         abstractHorse.setBodyArmorItem(item.split(1));
@@ -239,7 +239,7 @@ public interface DispenseItemBehavior {
                 Level level = blockSource.level();
                 if (dispensibleContainerItem.emptyContents(null, level, blockPos, null)) {
                     dispensibleContainerItem.checkExtraContent(null, level, item, blockPos);
-                    return new ItemStack(Items.BUCKET);
+                    return this.consumeWithRemainder(blockSource, item, new ItemStack(Items.BUCKET));
                 } else {
                     return this.defaultDispenseItemBehavior.dispense(blockSource, item);
                 }
@@ -255,8 +255,6 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.AXOLOTL_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.TADPOLE_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.BUCKET, new DefaultDispenseItemBehavior() {
-            private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
-
             @Override
             public ItemStack execute(BlockSource blockSource, ItemStack item) {
                 LevelAccessor levelAccessor = blockSource.level();
@@ -270,16 +268,7 @@ public interface DispenseItemBehavior {
 
                     levelAccessor.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
                     Item item2 = itemStack.getItem();
-                    item.shrink(1);
-                    if (item.isEmpty()) {
-                        return new ItemStack(item2);
-                    }
-
-                    if (blockSource.blockEntity().addItem(new ItemStack(item2)) < 0) {
-                        this.defaultDispenseItemBehavior.dispense(blockSource, new ItemStack(item2));
-                    }
-
-                    return item;
+                    return this.consumeWithRemainder(blockSource, item, new ItemStack(item2));
                 } else {
                     return super.execute(blockSource, item);
                 }
@@ -288,26 +277,26 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.FLINT_AND_STEEL, new OptionalDispenseItemBehavior() {
             @Override
             protected ItemStack execute(BlockSource blockSource, ItemStack item) {
-                Level level = blockSource.level();
+                ServerLevel serverLevel = blockSource.level();
                 this.setSuccess(true);
                 Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
                 BlockPos blockPos = blockSource.pos().relative(direction);
-                BlockState blockState = level.getBlockState(blockPos);
-                if (BaseFireBlock.canBePlacedAt(level, blockPos, direction)) {
-                    level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
-                    level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                BlockState blockState = serverLevel.getBlockState(blockPos);
+                if (BaseFireBlock.canBePlacedAt(serverLevel, blockPos, direction)) {
+                    serverLevel.setBlockAndUpdate(blockPos, BaseFireBlock.getState(serverLevel, blockPos));
+                    serverLevel.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                 } else if (CampfireBlock.canLight(blockState) || CandleBlock.canLight(blockState) || CandleCakeBlock.canLight(blockState)) {
-                    level.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
-                    level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
+                    serverLevel.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
+                    serverLevel.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
-                    TntBlock.explode(level, blockPos);
-                    level.removeBlock(blockPos, false);
+                    TntBlock.explode(serverLevel, blockPos);
+                    serverLevel.removeBlock(blockPos, false);
                 } else {
                     this.setSuccess(false);
                 }
 
                 if (this.isSuccess()) {
-                    item.hurtAndBreak(1, level.getRandom(), null, () -> item.setCount(0));
+                    item.hurtAndBreak(1, serverLevel, null, itemx -> {});
                 }
 
                 return item;
@@ -414,20 +403,9 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(
             Items.GLASS_BOTTLE.asItem(),
             new OptionalDispenseItemBehavior() {
-                private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
-
                 private ItemStack takeLiquid(BlockSource source, ItemStack emptyItem, ItemStack fullItem) {
-                    emptyItem.shrink(1);
-                    if (emptyItem.isEmpty()) {
-                        source.level().gameEvent(null, GameEvent.FLUID_PICKUP, source.pos());
-                        return fullItem.copy();
-                    }
-
-                    if (source.blockEntity().addItem(fullItem.copy()) < 0) {
-                        this.defaultDispenseItemBehavior.dispense(source, fullItem.copy());
-                    }
-
-                    return emptyItem;
+                    source.level().gameEvent(null, GameEvent.FLUID_PICKUP, source.pos());
+                    return this.consumeWithRemainder(source, emptyItem, fullItem);
                 }
 
                 @Override
@@ -490,10 +468,7 @@ public interface DispenseItemBehavior {
 
                 for (Armadillo armadillo : list) {
                     if (armadillo.brushOffScute()) {
-                        item.hurtAndBreak(16, serverLevel.getRandom(), null, () -> {
-                            item.shrink(1);
-                            item.setDamageValue(0);
-                        });
+                        item.hurtAndBreak(16, serverLevel, null, itemx -> {});
                         return item;
                     }
                 }
@@ -558,7 +533,7 @@ public interface DispenseItemBehavior {
                     serverLevel.playSound((Player)null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                     serverLevel.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
                     serverLevel.setBlockAndUpdate(blockPos2, Blocks.MUD.defaultBlockState());
-                    return new ItemStack(Items.GLASS_BOTTLE);
+                    return this.consumeWithRemainder(blockSource, item, new ItemStack(Items.GLASS_BOTTLE));
                 }
             }
         );

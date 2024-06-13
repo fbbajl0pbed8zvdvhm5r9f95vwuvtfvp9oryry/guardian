@@ -73,6 +73,11 @@ public class LegacyRandomSource implements BitRandomSource {
             return new LegacyRandomSource(i ^ this.seed);
         }
 
+        @Override
+        public RandomSource fromSeed(long seed) {
+            return new LegacyRandomSource(seed);
+        }
+
         @VisibleForTesting
         @Override
         public void parityConfigString(StringBuilder builder) {

@@ -2,11 +2,10 @@ package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-public abstract class AbstractCookingRecipe implements Recipe<Container> {
+public abstract class AbstractCookingRecipe implements Recipe<SingleRecipeInput> {
     protected final RecipeType<?> type;
     protected final CookingBookCategory category;
     protected final String group;
@@ -27,16 +26,11 @@ public abstract class AbstractCookingRecipe implements Recipe<Container> {
         this.cookingTime = cookingTime;
     }
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    @Override
-    public boolean matches(Container inv, Level level) {
-        return this.ingredient.test(inv.getItem(0));
+    public boolean matches(SingleRecipeInput input, Level level) {
+        return this.ingredient.test(input.item());
     }
 
-    @Override
-    public ItemStack assemble(Container craftingContainer, HolderLookup.Provider registries) {
+    public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
         return this.result.copy();
     }
 

@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class BeehiveDecorator extends TreeDecorator {
     public static final MapCodec<BeehiveDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
         .fieldOf("probability")
-        .xmap(BeehiveDecorator::new, beehiveDecorator -> beehiveDecorator.probability);
+        .xmap(BeehiveDecorator::new, decorator -> decorator.probability);
     private static final Direction WORLDGEN_FACING = Direction.SOUTH;
     private static final Direction[] SPAWN_DIRECTIONS = Direction.Plane.HORIZONTAL
         .stream()

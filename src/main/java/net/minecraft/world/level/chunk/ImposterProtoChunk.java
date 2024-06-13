@@ -97,9 +97,9 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setStatus(ChunkStatus status) {
+    public void setPersistedStatus(ChunkStatus status) {
         if (this.allowWrites) {
-            super.setStatus(status);
+            super.setPersistedStatus(status);
         }
     }
 
@@ -192,8 +192,8 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public ChunkStatus getStatus() {
-        return this.wrapped.getStatus();
+    public ChunkStatus getPersistedStatus() {
+        return this.wrapped.getPersistedStatus();
     }
 
     @Override

@@ -10,7 +10,7 @@ public class Items {
     public static final ResourceKey<Item> MELON_SEEDS = createKey("melon_seeds");
 
     private static ResourceKey<Item> createKey(String id) {
-        return ResourceKey.create(Registries.ITEM, new ResourceLocation(id));
+        return ResourceKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace(id));
     }
 }
 

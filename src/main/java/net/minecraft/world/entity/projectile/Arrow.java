@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,13 +26,13 @@ public class Arrow extends AbstractArrow {
         super(entityType, level);
     }
 
-    public Arrow(Level level, double x, double y, double z, ItemStack pickupItemStack) {
-        super(EntityType.ARROW, x, y, z, level, pickupItemStack);
+    public Arrow(Level level, double x, double y, double z, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
+        super(EntityType.ARROW, x, y, z, level, pickupItemStack, firedFromWeapon);
         this.updateColor();
     }
 
-    public Arrow(Level level, LivingEntity owner, ItemStack pickupItemStack) {
-        super(EntityType.ARROW, owner, level, pickupItemStack);
+    public Arrow(Level level, LivingEntity owner, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
+        super(EntityType.ARROW, owner, level, pickupItemStack, firedFromWeapon);
         this.updateColor();
     }
 

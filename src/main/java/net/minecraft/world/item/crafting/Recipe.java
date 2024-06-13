@@ -8,23 +8,19 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
-public interface Recipe<C extends Container> {
+public interface Recipe<T extends RecipeInput> {
     Codec<Recipe<?>> CODEC = BuiltInRegistries.RECIPE_SERIALIZER.byNameCodec().dispatch(Recipe::getSerializer, RecipeSerializer::codec);
     StreamCodec<RegistryFriendlyByteBuf, Recipe<?>> STREAM_CODEC = ByteBufCodecs.registry(Registries.RECIPE_SERIALIZER)
         .dispatch(Recipe::getSerializer, RecipeSerializer::streamCodec);
 
-    /**
-     * Used to check if a recipe matches current crafting inventory
-     */
-    boolean matches(C container, Level level);
+    boolean matches(T input, Level level);
 
-    ItemStack assemble(C craftingContainer, HolderLookup.Provider registries);
+    ItemStack assemble(T input, HolderLookup.Provider registries);
 
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
@@ -33,11 +29,11 @@ public interface Recipe<C extends Container> {
 
     ItemStack getResultItem(HolderLookup.Provider registries);
 
-    default NonNullList<ItemStack> getRemainingItems(C container) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
+    default NonNullList<ItemStack> getRemainingItems(T input) {
+        NonNullList<ItemStack> nonNullList = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
         for (int i = 0; i < nonNullList.size(); i++) {
-            Item item = container.getItem(i).getItem();
+            Item item = input.getItem(i).getItem();
             if (item.hasCraftingRemainingItem()) {
                 nonNullList.set(i, new ItemStack(item.getCraftingRemainingItem()));
             }

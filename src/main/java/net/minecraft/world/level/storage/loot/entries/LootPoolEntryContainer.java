@@ -11,7 +11,6 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
 
 /**
  * Base class for loot pool entry containers. This class just stores a list of conditions that are checked before the entry generates loot.
@@ -29,12 +28,7 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
     }
 
     protected static <T extends LootPoolEntryContainer> P1<Mu<T>, List<LootItemCondition>> commonFields(Instance<T> instance) {
-        return instance.group(
-            LootItemConditions.DIRECT_CODEC
-                .listOf()
-                .optionalFieldOf("conditions", List.of())
-                .forGetter(lootPoolEntryContainer -> lootPoolEntryContainer.conditions)
-        );
+        return instance.group(LootItemCondition.DIRECT_CODEC.listOf().optionalFieldOf("conditions", List.of()).forGetter(container -> container.conditions));
     }
 
     public void validate(ValidationContext validationContext) {

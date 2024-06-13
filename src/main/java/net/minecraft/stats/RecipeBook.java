@@ -72,7 +72,7 @@ public class RecipeBook {
         this.bookSettings.setOpen(bookType, open);
     }
 
-    public boolean isFiltering(RecipeBookMenu<?> bookMenu) {
+    public boolean isFiltering(RecipeBookMenu<?, ?> bookMenu) {
         return this.isFiltering(bookMenu.getRecipeBookType());
     }
 

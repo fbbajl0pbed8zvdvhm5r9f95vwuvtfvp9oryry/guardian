@@ -20,13 +20,17 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         this.entityRenderer = context.getEntityRenderer();
     }
 
-    public void render(SpawnerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    public void render(
+        SpawnerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
+    ) {
         Level level = blockEntity.getLevel();
         if (level != null) {
             BaseSpawner baseSpawner = blockEntity.getSpawner();
             Entity entity = baseSpawner.getOrCreateDisplayEntity(level, blockEntity.getBlockPos());
             if (entity != null) {
-                renderEntityInSpawner(partialTick, poseStack, buffer, packedLight, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin());
+                renderEntityInSpawner(
+                    partialTick, poseStack, bufferSource, packedLight, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin()
+                );
             }
         }
     }

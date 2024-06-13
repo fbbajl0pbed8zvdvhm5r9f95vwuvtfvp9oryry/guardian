@@ -15,8 +15,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 public class CappedProcessor extends StructureProcessor {
     public static final MapCodec<CappedProcessor> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                StructureProcessorType.SINGLE_CODEC.fieldOf("delegate").forGetter(cappedProcessor -> cappedProcessor.delegate),
-                IntProvider.POSITIVE_CODEC.fieldOf("limit").forGetter(cappedProcessor -> cappedProcessor.limit)
+                StructureProcessorType.SINGLE_CODEC.fieldOf("delegate").forGetter(processor -> processor.delegate),
+                IntProvider.POSITIVE_CODEC.fieldOf("limit").forGetter(processor -> processor.limit)
             )
             .apply(instance, CappedProcessor::new)
     );
