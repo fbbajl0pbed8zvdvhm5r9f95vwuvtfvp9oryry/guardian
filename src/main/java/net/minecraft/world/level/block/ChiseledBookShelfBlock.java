@@ -200,6 +200,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
     @Override
     protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!blockState.is(blockState2.getBlock())) {
+            boolean bl2;
             if (level.getBlockEntity(blockPos) instanceof ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity && !chiseledBookShelfBlockEntity.isEmpty()) {
                 for (int i = 0; i < 6; i++) {
                     ItemStack itemStack = chiseledBookShelfBlockEntity.getItem(i);
@@ -209,10 +210,15 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
                 }
 
                 chiseledBookShelfBlockEntity.clearContent();
-                level.updateNeighbourForOutputSignal(blockPos, this);
+                bl2 = true;
+            } else {
+                bl2 = false;
             }
 
             super.onRemove(blockState, level, blockPos, blockState2, bl);
+            if (bl2) {
+                level.updateNeighbourForOutputSignal(blockPos, this);
+            }
         }
     }
 
