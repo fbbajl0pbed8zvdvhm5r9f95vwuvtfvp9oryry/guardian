@@ -190,6 +190,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
     @Override
     protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.isOf(newState.getBlock())) {
+            boolean bl;
             if (world.getBlockEntity(pos) instanceof ChiseledBookshelfBlockEntity chiseledBookshelfBlockEntity && !chiseledBookshelfBlockEntity.isEmpty()) {
                 for (int i = 0; i < 6; i++) {
                     ItemStack itemStack = chiseledBookshelfBlockEntity.getStack(i);
@@ -199,10 +200,15 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
                 }
 
                 chiseledBookshelfBlockEntity.clear();
-                world.updateComparators(pos, this);
+                bl = true;
+            } else {
+                bl = false;
             }
 
             super.onStateReplaced(state, world, pos, newState, moved);
+            if (bl) {
+                world.updateComparators(pos, this);
+            }
         }
     }
 
