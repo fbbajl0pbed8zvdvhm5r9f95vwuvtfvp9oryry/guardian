@@ -220,11 +220,10 @@ public class LecternBlock extends BaseEntityBlock {
                 this.popBook(state, level, pos);
             }
 
+            super.onRemove(state, level, pos, newState, isMoving);
             if (state.getValue(POWERED)) {
                 level.updateNeighborsAt(pos.below(), this);
             }
-
-            super.onRemove(state, level, pos, newState, isMoving);
         }
     }
 

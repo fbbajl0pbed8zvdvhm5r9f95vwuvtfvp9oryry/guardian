@@ -34,9 +34,17 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
         return new GameProfileArgument();
     }
 
+    public <S> GameProfileArgument.Result parse(StringReader stringReader, S object) throws CommandSyntaxException {
+        return parse(stringReader, EntitySelectorParser.allowSelectors(object));
+    }
+
     public GameProfileArgument.Result parse(StringReader reader) throws CommandSyntaxException {
+        return parse(reader, true);
+    }
+
+    private static GameProfileArgument.Result parse(StringReader reader, boolean allowSelectors) throws CommandSyntaxException {
         if (reader.canRead() && reader.peek() == '@') {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader, allowSelectors);
             EntitySelector entitySelector = entitySelectorParser.parse();
             if (entitySelector.includesEntities()) {
                 throw EntityArgument.ERROR_ONLY_PLAYERS_ALLOWED.createWithContext(reader);
@@ -60,19 +68,18 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof SharedSuggestionProvider) {
+        if (context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider) {
             StringReader stringReader = new StringReader(builder.getInput());
             stringReader.setCursor(builder.getStart());
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, EntitySelectorParser.allowSelectors(sharedSuggestionProvider));
 
             try {
                 entitySelectorParser.parse();
-            } catch (CommandSyntaxException var6) {
+            } catch (CommandSyntaxException var7) {
             }
 
             return entitySelectorParser.fillSuggestions(
-                builder,
-                offsetBuilder -> SharedSuggestionProvider.suggest(((SharedSuggestionProvider)context.getSource()).getOnlinePlayerNames(), offsetBuilder)
+                builder, suggestionsBuilder -> SharedSuggestionProvider.suggest(sharedSuggestionProvider.getOnlinePlayerNames(), suggestionsBuilder)
             );
         } else {
             return Suggestions.empty();

@@ -416,18 +416,18 @@ public class ShaderInstance implements Shader, AutoCloseable {
         return this.programId;
     }
 
-    public void setDefaultUniforms(VertexFormat.Mode mode, Matrix4f projectionMatrix, Matrix4f frustrumMatrix, Window window) {
+    public void setDefaultUniforms(VertexFormat.Mode mode, Matrix4f frustumMatrix, Matrix4f projectionMatrix, Window window) {
         for (int i = 0; i < 12; i++) {
             int j = RenderSystem.getShaderTexture(i);
             this.setSampler("Sampler" + i, j);
         }
 
         if (this.MODEL_VIEW_MATRIX != null) {
-            this.MODEL_VIEW_MATRIX.set(projectionMatrix);
+            this.MODEL_VIEW_MATRIX.set(frustumMatrix);
         }
 
         if (this.PROJECTION_MATRIX != null) {
-            this.PROJECTION_MATRIX.set(frustrumMatrix);
+            this.PROJECTION_MATRIX.set(projectionMatrix);
         }
 
         if (this.COLOR_MODULATOR != null) {

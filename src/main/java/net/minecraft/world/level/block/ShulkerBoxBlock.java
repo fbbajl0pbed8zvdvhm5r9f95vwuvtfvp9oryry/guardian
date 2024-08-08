@@ -182,11 +182,10 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
+            super.onRemove(state, level, pos, newState, isMoving);
             if (blockEntity instanceof ShulkerBoxBlockEntity) {
                 level.updateNeighbourForOutputSignal(pos, state.getBlock());
             }
-
-            super.onRemove(state, level, pos, newState, isMoving);
         }
     }
 

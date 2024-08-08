@@ -39,7 +39,7 @@ public class ScoreContents implements ComponentContents {
     @Nullable
     private static EntitySelector parseSelector(String selector) {
         try {
-            return new EntitySelectorParser(new StringReader(selector)).parse();
+            return new EntitySelectorParser(new StringReader(selector), true).parse();
         } catch (CommandSyntaxException var2) {
             return null;
         }

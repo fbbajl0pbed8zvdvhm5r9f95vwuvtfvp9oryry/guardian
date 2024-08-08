@@ -47,7 +47,7 @@ public class SelectorContents implements ComponentContents {
         EntitySelector entitySelector = null;
 
         try {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(selector));
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(selector), true);
             entitySelector = entitySelectorParser.parse();
         } catch (CommandSyntaxException commandSyntaxException) {
             LOGGER.warn("Invalid selector component: {}: {}", selector, commandSyntaxException.getMessage());

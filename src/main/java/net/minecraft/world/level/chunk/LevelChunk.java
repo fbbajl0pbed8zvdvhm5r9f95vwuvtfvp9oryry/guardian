@@ -287,6 +287,11 @@ public class LevelChunk extends ChunkAccess {
 
         if (state.hasBlockEntity()) {
             BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
+            if (blockEntity != null && !blockEntity.isValidBlockState(state)) {
+                this.removeBlockEntity(pos);
+                blockEntity = null;
+            }
+
             if (blockEntity == null) {
                 blockEntity = ((EntityBlock)block).newBlockEntity(pos, state);
                 if (blockEntity != null) {

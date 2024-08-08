@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -77,6 +78,10 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
         return MessageArgument.Message.parseText(reader, true);
     }
 
+    public <S> MessageArgument.Message parse(StringReader stringReader, @Nullable S object) throws CommandSyntaxException {
+        return MessageArgument.Message.parseText(stringReader, EntitySelectorParser.allowSelectors(object));
+    }
+
     @Override
     public Collection<String> getExamples() {
         return EXAMPLES;
@@ -84,7 +89,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
 
     public record Message(String text, MessageArgument.Part[] parts) {
         Component resolveComponent(CommandSourceStack source) throws CommandSyntaxException {
-            return this.toComponent(source, source.hasPermission(2));
+            return this.toComponent(source, EntitySelectorParser.allowSelectors(source));
         }
 
         /**
@@ -144,7 +149,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
                         j = reader.getCursor();
 
                         try {
-                            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
+                            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader, true);
                             entitySelector = entitySelectorParser.parse();
                             break;
                         } catch (CommandSyntaxException commandSyntaxException) {

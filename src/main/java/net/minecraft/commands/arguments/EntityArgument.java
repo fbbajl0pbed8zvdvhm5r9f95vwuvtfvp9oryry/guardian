@@ -95,8 +95,16 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
     }
 
     public EntitySelector parse(StringReader reader) throws CommandSyntaxException {
+        return this.parse(reader, true);
+    }
+
+    public <S> EntitySelector parse(StringReader stringReader, S object) throws CommandSyntaxException {
+        return this.parse(stringReader, EntitySelectorParser.allowSelectors(object));
+    }
+
+    private EntitySelector parse(StringReader reader, boolean allowSelectors) throws CommandSyntaxException {
         int i = 0;
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader, allowSelectors);
         EntitySelector entitySelector = entitySelectorParser.parse();
         if (entitySelector.getMaxResults() > 1 && this.single) {
             if (this.playersOnly) {
@@ -119,7 +127,7 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         if (context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider) {
             StringReader stringReader = new StringReader(builder.getInput());
             stringReader.setCursor(builder.getStart());
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, sharedSuggestionProvider.hasPermission(2));
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, EntitySelectorParser.allowSelectors(sharedSuggestionProvider));
 
             try {
                 entitySelectorParser.parse();

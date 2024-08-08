@@ -28,7 +28,7 @@ public record EntityDataSource(String selectorPattern, @Nullable EntitySelector 
     @Nullable
     private static EntitySelector compileSelector(String selectorPattern) {
         try {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(selectorPattern));
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(selectorPattern), true);
             return entitySelectorParser.parse();
         } catch (CommandSyntaxException commandSyntaxException) {
             return null;

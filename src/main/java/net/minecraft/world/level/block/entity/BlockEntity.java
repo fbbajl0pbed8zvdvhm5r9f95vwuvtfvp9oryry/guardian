@@ -39,7 +39,18 @@ public abstract class BlockEntity {
     public BlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         this.type = type;
         this.worldPosition = pos.immutable();
+        this.validateBlockState(blockState);
         this.blockState = blockState;
+    }
+
+    private void validateBlockState(BlockState blockState) {
+        if (!this.isValidBlockState(blockState)) {
+            throw new IllegalStateException("Invalid block entity " + this.getNameForReporting() + " state at " + this.worldPosition + ", got " + blockState);
+        }
+    }
+
+    public boolean isValidBlockState(BlockState blockState) {
+        return this.type.isValid(blockState);
     }
 
     public static BlockPos getPosFromTag(CompoundTag tag) {
@@ -224,11 +235,15 @@ public abstract class BlockEntity {
     }
 
     public void fillCrashReportCategory(CrashReportCategory reportCategory) {
-        reportCategory.setDetail("Name", () -> BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName());
+        reportCategory.setDetail("Name", this::getNameForReporting);
         if (this.level != null) {
             CrashReportCategory.populateBlockDetails(reportCategory, this.level, this.worldPosition, this.getBlockState());
             CrashReportCategory.populateBlockDetails(reportCategory, this.level, this.worldPosition, this.level.getBlockState(this.worldPosition));
         }
+    }
+
+    private String getNameForReporting() {
+        return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName();
     }
 
     public boolean onlyOpCanSetNbt() {
@@ -241,6 +256,7 @@ public abstract class BlockEntity {
 
     @Deprecated
     public void setBlockState(BlockState blockState) {
+        this.validateBlockState(blockState);
         this.blockState = blockState;
     }
 

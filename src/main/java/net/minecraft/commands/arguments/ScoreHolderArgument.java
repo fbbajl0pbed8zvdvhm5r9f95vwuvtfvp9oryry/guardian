@@ -32,7 +32,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (context, builder) -> {
         StringReader stringReader = new StringReader(builder.getInput());
         stringReader.setCursor(builder.getStart());
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader);
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, EntitySelectorParser.allowSelectors(context.getSource()));
 
         try {
             entitySelectorParser.parse();
@@ -90,8 +90,16 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     }
 
     public ScoreHolderArgument.Result parse(StringReader reader) throws CommandSyntaxException {
+        return this.parse(reader, true);
+    }
+
+    public <S> ScoreHolderArgument.Result parse(StringReader stringReader, S object) throws CommandSyntaxException {
+        return this.parse(stringReader, EntitySelectorParser.allowSelectors(object));
+    }
+
+    private ScoreHolderArgument.Result parse(StringReader reader, boolean allowSelectors) throws CommandSyntaxException {
         if (reader.canRead() && reader.peek() == '@') {
-            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader);
+            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(reader, allowSelectors);
             EntitySelector entitySelector = entitySelectorParser.parse();
             if (!this.multiple && entitySelector.getMaxResults() > 1) {
                 throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.createWithContext(reader);
@@ -151,7 +159,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
                         return scoreHolder != null ? List.of(scoreHolder) : list;
                     }
                 };
-            } catch (IllegalArgumentException var6) {
+            } catch (IllegalArgumentException var7) {
                 return (commandSourceStack, supplier) -> {
                     MinecraftServer minecraftServer = commandSourceStack.getServer();
                     ServerPlayer serverPlayer = minecraftServer.getPlayerList().getPlayerByName(string);
