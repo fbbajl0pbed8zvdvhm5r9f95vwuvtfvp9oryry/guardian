@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -42,7 +42,7 @@ public class VaultBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemInteractionResult useItemOn(
+    public InteractionResult useItemOn(
         ItemStack itemStack,
         BlockState blockState,
         Level level,
@@ -51,12 +51,12 @@ public class VaultBlock extends BaseEntityBlock {
         InteractionHand interactionHand,
         BlockHitResult blockHitResult
     ) {
-        if (itemStack.isEmpty() || blockState.getValue(STATE) != VaultState.ACTIVE) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
+        if (!itemStack.isEmpty() && blockState.getValue(STATE) == VaultState.ACTIVE) {
+            if (level instanceof ServerLevel serverLevel) {
+                if (!(serverLevel.getBlockEntity(blockPos) instanceof VaultBlockEntity vaultBlockEntity)) {
+                    return InteractionResult.TRY_WITH_EMPTY_HAND;
+                }
 
-        if (level instanceof ServerLevel serverLevel) {
-            if (serverLevel.getBlockEntity(blockPos) instanceof VaultBlockEntity vaultBlockEntity) {
                 VaultBlockEntity.Server.tryInsertKey(
                     serverLevel,
                     blockPos,
@@ -67,12 +67,11 @@ public class VaultBlock extends BaseEntityBlock {
                     player,
                     itemStack
                 );
-                return ItemInteractionResult.SUCCESS;
-            } else {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
+
+            return InteractionResult.SUCCESS_SERVER;
         } else {
-            return ItemInteractionResult.CONSUME;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
     }
 

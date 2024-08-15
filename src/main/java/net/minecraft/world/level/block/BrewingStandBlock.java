@@ -67,17 +67,12 @@ public class BrewingStandBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (blockEntity instanceof BrewingStandBlockEntity) {
-            player.openMenu((BrewingStandBlockEntity)blockEntity);
+        if (!level.isClientSide && level.getBlockEntity(blockPos) instanceof BrewingStandBlockEntity brewingStandBlockEntity) {
+            player.openMenu(brewingStandBlockEntity);
             player.awardStat(Stats.INTERACT_WITH_BREWINGSTAND);
         }
 
-        return InteractionResult.CONSUME;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

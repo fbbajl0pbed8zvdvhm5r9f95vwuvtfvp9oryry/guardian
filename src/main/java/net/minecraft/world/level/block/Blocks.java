@@ -1381,7 +1381,7 @@ public class Blocks {
                 .instrument(NoteBlockInstrument.BASEDRUM)
                 .requiresCorrectToolForDrops()
                 .strength(5.0F)
-                .sound(SoundType.METAL)
+                .sound(SoundType.SPAWNER)
                 .noOcclusion()
         )
     );
@@ -6914,6 +6914,7 @@ public class Blocks {
                 .strength(0.25F)
                 .sound(SoundType.POWDER_SNOW)
                 .dynamicShape()
+                .noOcclusion()
                 .isRedstoneConductor(Blocks::never)
         )
     );
@@ -7798,10 +7799,6 @@ public class Blocks {
 
     public static Block register(ResourceKey<Block> resourceKey, Block block) {
         return Registry.register(BuiltInRegistries.BLOCK, resourceKey, block);
-    }
-
-    public static void rebuildCache() {
-        Block.BLOCK_STATE_REGISTRY.forEach(BlockBehaviour.BlockStateBase::initCache);
     }
 
     static {

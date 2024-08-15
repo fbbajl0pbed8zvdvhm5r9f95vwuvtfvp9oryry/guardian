@@ -221,9 +221,10 @@ public class ShulkerBullet extends Projectile {
             if (hitResult.getType() != HitResult.Type.MISS) {
                 this.hitTargetOrDeflectSelf(hitResult);
             }
+
+            this.applyEffectsFromBlocks();
         }
 
-        this.checkInsideBlocks();
         Vec3 vec32 = this.getDeltaMovement();
         this.setPos(this.getX() + vec32.x, this.getY() + vec32.y, this.getZ() + vec32.z);
         ProjectileUtil.rotateTowardsMovement(this, 0.5F);

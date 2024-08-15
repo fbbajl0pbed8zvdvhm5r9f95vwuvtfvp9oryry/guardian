@@ -45,7 +45,8 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE,
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LISTED,
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LATENCY,
-            ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME
+            ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,
+            ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LIST_ORDER
         );
         return new ClientboundPlayerInfoUpdatePacket(enumSet, collection);
     }
@@ -133,6 +134,10 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             (registryFriendlyByteBuf, entry) -> FriendlyByteBuf.writeNullable(
                 registryFriendlyByteBuf, entry.displayName(), ComponentSerialization.TRUSTED_STREAM_CODEC
             )
+        ),
+        UPDATE_LIST_ORDER(
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.listOrder = registryFriendlyByteBuf.readVarInt(),
+            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeVarInt(entry.listOrder)
         );
 
         final ClientboundPlayerInfoUpdatePacket.Action.Reader reader;
@@ -159,6 +164,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         int latency,
         GameType gameMode,
         @Nullable Component displayName,
+        int listOrder,
         @Nullable RemoteChatSession.Data chatSession
     ) {
         Entry(ServerPlayer serverPlayer) {
@@ -169,6 +175,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
                 serverPlayer.connection.latency(),
                 serverPlayer.gameMode.getGameModeForPlayer(),
                 serverPlayer.getTabListDisplayName(),
+                serverPlayer.getTabListOrder(),
                 Optionull.map(serverPlayer.getChatSession(), RemoteChatSession::asData)
             );
         }
@@ -183,6 +190,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         GameType gameMode = GameType.DEFAULT_MODE;
         @Nullable
         Component displayName;
+        int listOrder;
         @Nullable
         RemoteChatSession.Data chatSession;
 
@@ -192,7 +200,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
 
         ClientboundPlayerInfoUpdatePacket.Entry build() {
             return new ClientboundPlayerInfoUpdatePacket.Entry(
-                this.profileId, this.profile, this.listed, this.latency, this.gameMode, this.displayName, this.chatSession
+                this.profileId, this.profile, this.listed, this.latency, this.gameMode, this.displayName, this.listOrder, this.chatSession
             );
         }
     }

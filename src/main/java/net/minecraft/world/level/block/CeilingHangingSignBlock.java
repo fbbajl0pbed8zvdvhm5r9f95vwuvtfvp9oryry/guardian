@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.ItemStack;
@@ -72,7 +72,7 @@ public class CeilingHangingSignBlock extends SignBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack itemStack,
         BlockState blockState,
         Level level,
@@ -83,7 +83,7 @@ public class CeilingHangingSignBlock extends SignBlock {
     ) {
         return level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity
                 && this.shouldTryToChainAnotherHangingSign(player, blockHitResult, signBlockEntity, itemStack)
-            ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+            ? InteractionResult.PASS
             : super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
     }
 

@@ -224,7 +224,7 @@ public abstract class MultifaceBlock extends Block {
 
     public static boolean hasFace(BlockState blockState, Direction direction) {
         BooleanProperty booleanProperty = getFaceProperty(direction);
-        return blockState.hasProperty(booleanProperty) && blockState.getValue(booleanProperty);
+        return blockState.getValueOrElse(booleanProperty, false);
     }
 
     public static boolean canAttachTo(BlockGetter blockGetter, Direction direction, BlockPos blockPos, BlockState blockState) {
@@ -249,9 +249,7 @@ public abstract class MultifaceBlock extends Block {
         BlockState blockState = stateDefinition.any();
 
         for (BooleanProperty booleanProperty : PROPERTY_BY_DIRECTION.values()) {
-            if (blockState.hasProperty(booleanProperty)) {
-                blockState = blockState.setValue(booleanProperty, false);
-            }
+            blockState = blockState.trySetValue(booleanProperty, false);
         }
 
         return blockState;
@@ -270,11 +268,23 @@ public abstract class MultifaceBlock extends Block {
     }
 
     protected static boolean hasAnyFace(BlockState blockState) {
-        return Arrays.stream(DIRECTIONS).anyMatch(direction -> hasFace(blockState, direction));
+        for (Direction direction : DIRECTIONS) {
+            if (hasFace(blockState, direction)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean hasAnyVacantFace(BlockState blockState) {
-        return Arrays.stream(DIRECTIONS).anyMatch(direction -> !hasFace(blockState, direction));
+        for (Direction direction : DIRECTIONS) {
+            if (!hasFace(blockState, direction)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public abstract MultifaceSpreader getSpreader();

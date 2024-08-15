@@ -9,11 +9,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class BlazeModel<T extends Entity> extends HierarchicalModel<T> {
+public class BlazeModel extends EntityModel<LivingEntityRenderState> {
     private final ModelPart root;
     private final ModelPart[] upperBodyParts;
     private final ModelPart head;
@@ -72,37 +72,36 @@ public class BlazeModel<T extends Entity> extends HierarchicalModel<T> {
         return this.root;
     }
 
-    @Override
-    public void setupAnim(T entity, float f, float g, float h, float i, float j) {
-        float k = h * (float) Math.PI * -0.1F;
+    public void setupAnim(LivingEntityRenderState livingEntityRenderState) {
+        float f = livingEntityRenderState.ageInTicks * (float) Math.PI * -0.1F;
 
-        for (int l = 0; l < 4; l++) {
-            this.upperBodyParts[l].y = -2.0F + Mth.cos((l * 2 + h) * 0.25F);
-            this.upperBodyParts[l].x = Mth.cos(k) * 9.0F;
-            this.upperBodyParts[l].z = Mth.sin(k) * 9.0F;
-            k++;
+        for (int i = 0; i < 4; i++) {
+            this.upperBodyParts[i].y = -2.0F + Mth.cos((i * 2 + livingEntityRenderState.ageInTicks) * 0.25F);
+            this.upperBodyParts[i].x = Mth.cos(f) * 9.0F;
+            this.upperBodyParts[i].z = Mth.sin(f) * 9.0F;
+            f++;
         }
 
-        k = (float) (Math.PI / 4) + h * (float) Math.PI * 0.03F;
+        f = (float) (Math.PI / 4) + livingEntityRenderState.ageInTicks * (float) Math.PI * 0.03F;
 
-        for (int m = 4; m < 8; m++) {
-            this.upperBodyParts[m].y = 2.0F + Mth.cos((m * 2 + h) * 0.25F);
-            this.upperBodyParts[m].x = Mth.cos(k) * 7.0F;
-            this.upperBodyParts[m].z = Mth.sin(k) * 7.0F;
-            k++;
+        for (int j = 4; j < 8; j++) {
+            this.upperBodyParts[j].y = 2.0F + Mth.cos((j * 2 + livingEntityRenderState.ageInTicks) * 0.25F);
+            this.upperBodyParts[j].x = Mth.cos(f) * 7.0F;
+            this.upperBodyParts[j].z = Mth.sin(f) * 7.0F;
+            f++;
         }
 
-        k = 0.47123894F + h * (float) Math.PI * -0.05F;
+        f = 0.47123894F + livingEntityRenderState.ageInTicks * (float) Math.PI * -0.05F;
 
-        for (int n = 8; n < 12; n++) {
-            this.upperBodyParts[n].y = 11.0F + Mth.cos((n * 1.5F + h) * 0.5F);
-            this.upperBodyParts[n].x = Mth.cos(k) * 5.0F;
-            this.upperBodyParts[n].z = Mth.sin(k) * 5.0F;
-            k++;
+        for (int k = 8; k < 12; k++) {
+            this.upperBodyParts[k].y = 11.0F + Mth.cos((k * 1.5F + livingEntityRenderState.ageInTicks) * 0.5F);
+            this.upperBodyParts[k].x = Mth.cos(f) * 5.0F;
+            this.upperBodyParts[k].z = Mth.sin(f) * 5.0F;
+            f++;
         }
 
-        this.head.yRot = i * (float) (Math.PI / 180.0);
-        this.head.xRot = j * (float) (Math.PI / 180.0);
+        this.head.yRot = livingEntityRenderState.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = livingEntityRenderState.xRot * (float) (Math.PI / 180.0);
     }
 }
 

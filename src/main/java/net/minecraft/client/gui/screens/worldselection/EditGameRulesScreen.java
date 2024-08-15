@@ -247,7 +247,7 @@ public class EditGameRulesScreen extends Screen {
                 24
             );
             final Map<GameRules.Category, Map<GameRules.Key<?>, EditGameRulesScreen.RuleEntry>> map = Maps.newHashMap();
-            GameRules.visitGameRuleTypes(
+            gameRules.visitGameRuleTypes(
                 new GameRules.GameRuleTypeVisitor() {
                     @Override
                     public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {

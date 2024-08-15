@@ -64,7 +64,7 @@ public class ClientAdvancements {
 
                     Optional<DisplayInfo> optional = advancementNode.advancement().display();
                     if (optional.isPresent() && optional.get().shouldShowToast()) {
-                        this.minecraft.getToasts().addToast(new AdvancementToast(advancementNode.holder()));
+                        this.minecraft.getToastManager().addToast(new AdvancementToast(advancementNode.holder()));
                     }
                 }
             } else {

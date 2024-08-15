@@ -10,12 +10,13 @@ import net.minecraft.Util;
 import net.minecraft.client.model.PandaModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.PandaHoldsItemLayer;
+import net.minecraft.client.renderer.entity.state.PandaRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Panda;
 
 @Environment(EnvType.CLIENT)
-public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
+public class PandaRenderer extends AgeableMobRenderer<Panda, PandaRenderState, PandaModel> {
     private static final Map<Panda.Gene, ResourceLocation> TEXTURES = Util.make(Maps.newEnumMap(Panda.Gene.class), enumMap -> {
         enumMap.put(Panda.Gene.NORMAL, ResourceLocation.withDefaultNamespace("textures/entity/panda/panda.png"));
         enumMap.put(Panda.Gene.LAZY, ResourceLocation.withDefaultNamespace("textures/entity/panda/lazy_panda.png"));
@@ -27,70 +28,90 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
     });
 
     public PandaRenderer(EntityRendererProvider.Context context) {
-        super(context, new PandaModel<>(context.bakeLayer(ModelLayers.PANDA)), 0.9F);
-        this.addLayer(new PandaHoldsItemLayer(this, context.getItemInHandRenderer()));
+        super(context, new PandaModel(context.bakeLayer(ModelLayers.PANDA)), new PandaModel(context.bakeLayer(ModelLayers.PANDA_BABY)), 0.9F);
+        this.addLayer(new PandaHoldsItemLayer(this, context.getItemRenderer()));
     }
 
-    public ResourceLocation getTextureLocation(Panda panda) {
-        return TEXTURES.getOrDefault(panda.getVariant(), TEXTURES.get(Panda.Gene.NORMAL));
+    public ResourceLocation getTextureLocation(PandaRenderState pandaRenderState) {
+        return TEXTURES.getOrDefault(pandaRenderState.variant, TEXTURES.get(Panda.Gene.NORMAL));
     }
 
-    protected void setupRotations(Panda panda, PoseStack poseStack, float f, float g, float h, float i) {
-        super.setupRotations(panda, poseStack, f, g, h, i);
-        if (panda.rollCounter > 0) {
-            int j = panda.rollCounter;
-            int k = j + 1;
-            float l = 7.0F;
-            float m = panda.isBaby() ? 0.3F : 0.8F;
-            if (j < 8) {
-                float n = 90 * j / 7.0F;
-                float o = 90 * k / 7.0F;
-                float p = this.getAngle(n, o, k, h, 8.0F);
-                poseStack.translate(0.0F, (m + 0.2F) * (p / 90.0F), 0.0F);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-p));
-            } else if (j < 16) {
-                float q = (j - 8.0F) / 7.0F;
-                float r = 90.0F + 90.0F * q;
-                float s = 90.0F + 90.0F * (k - 8.0F) / 7.0F;
-                float t = this.getAngle(r, s, k, h, 16.0F);
-                poseStack.translate(0.0F, m + 0.2F + (m - 0.2F) * (t - 90.0F) / 90.0F, 0.0F);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-t));
-            } else if (j < 24.0F) {
-                float u = (j - 16.0F) / 7.0F;
-                float v = 180.0F + 90.0F * u;
-                float w = 180.0F + 90.0F * (k - 16.0F) / 7.0F;
-                float x = this.getAngle(v, w, k, h, 24.0F);
-                poseStack.translate(0.0F, m + m * (270.0F - x) / 90.0F, 0.0F);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-x));
-            } else if (j < 32) {
-                float y = (j - 24.0F) / 7.0F;
-                float z = 270.0F + 90.0F * y;
-                float ab = 270.0F + 90.0F * (k - 24.0F) / 7.0F;
-                float bb = this.getAngle(z, ab, k, h, 32.0F);
-                poseStack.translate(0.0F, m * ((360.0F - bb) / 90.0F), 0.0F);
-                poseStack.mulPose(Axis.XP.rotationDegrees(-bb));
+    public PandaRenderState createRenderState() {
+        return new PandaRenderState();
+    }
+
+    public void extractRenderState(Panda panda, PandaRenderState pandaRenderState, float f) {
+        super.extractRenderState(panda, pandaRenderState, f);
+        pandaRenderState.variant = panda.getVariant();
+        pandaRenderState.isUnhappy = panda.getUnhappyCounter() > 0;
+        pandaRenderState.isSneezing = panda.isSneezing();
+        pandaRenderState.sneezeTime = panda.getSneezeCounter();
+        pandaRenderState.isEating = panda.isEating();
+        pandaRenderState.isScared = panda.isScared();
+        pandaRenderState.isSitting = panda.isSitting();
+        pandaRenderState.sitAmount = panda.getSitAmount(f);
+        pandaRenderState.lieOnBackAmount = panda.getLieOnBackAmount(f);
+        pandaRenderState.rollAmount = panda.isBaby() ? 0.0F : panda.getRollAmount(f);
+        pandaRenderState.rollTime = panda.rollCounter > 0 ? panda.rollCounter + f : 0.0F;
+    }
+
+    protected void setupRotations(PandaRenderState pandaRenderState, PoseStack poseStack, float f, float g) {
+        super.setupRotations(pandaRenderState, poseStack, f, g);
+        if (pandaRenderState.rollTime > 0.0F) {
+            float h = Mth.frac(pandaRenderState.rollTime);
+            int i = Mth.floor(pandaRenderState.rollTime);
+            int j = i + 1;
+            float k = 7.0F;
+            float l = pandaRenderState.isBaby ? 0.3F : 0.8F;
+            if (i < 8.0F) {
+                float m = 90.0F * i / 7.0F;
+                float n = 90.0F * j / 7.0F;
+                float o = this.getAngle(m, n, j, h, 8.0F);
+                poseStack.translate(0.0F, (l + 0.2F) * (o / 90.0F), 0.0F);
+                poseStack.mulPose(Axis.XP.rotationDegrees(-o));
+            } else if (i < 16.0F) {
+                float p = (i - 8.0F) / 7.0F;
+                float q = 90.0F + 90.0F * p;
+                float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
+                float s = this.getAngle(q, r, j, h, 16.0F);
+                poseStack.translate(0.0F, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0F);
+                poseStack.mulPose(Axis.XP.rotationDegrees(-s));
+            } else if (i < 24.0F) {
+                float t = (i - 16.0F) / 7.0F;
+                float u = 180.0F + 90.0F * t;
+                float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
+                float w = this.getAngle(u, v, j, h, 24.0F);
+                poseStack.translate(0.0F, l + l * (270.0F - w) / 90.0F, 0.0F);
+                poseStack.mulPose(Axis.XP.rotationDegrees(-w));
+            } else if (i < 32) {
+                float x = (i - 24.0F) / 7.0F;
+                float y = 270.0F + 90.0F * x;
+                float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
+                float ab = this.getAngle(y, z, j, h, 32.0F);
+                poseStack.translate(0.0F, l * ((360.0F - ab) / 90.0F), 0.0F);
+                poseStack.mulPose(Axis.XP.rotationDegrees(-ab));
             }
         }
 
-        float cb = panda.getSitAmount(h);
-        if (cb > 0.0F) {
-            poseStack.translate(0.0F, 0.8F * cb, 0.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(cb, panda.getXRot(), panda.getXRot() + 90.0F)));
-            poseStack.translate(0.0F, -1.0F * cb, 0.0F);
-            if (panda.isScared()) {
-                float db = (float)(Math.cos(panda.tickCount * 1.25) * Math.PI * 0.05F);
-                poseStack.mulPose(Axis.YP.rotationDegrees(db));
-                if (panda.isBaby()) {
+        float bb = pandaRenderState.sitAmount;
+        if (bb > 0.0F) {
+            poseStack.translate(0.0F, 0.8F * bb, 0.0F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(bb, pandaRenderState.xRot, pandaRenderState.xRot + 90.0F)));
+            poseStack.translate(0.0F, -1.0F * bb, 0.0F);
+            if (pandaRenderState.isScared) {
+                float cb = (float)(Math.cos(pandaRenderState.ageInTicks * 1.25F) * Math.PI * 0.05F);
+                poseStack.mulPose(Axis.YP.rotationDegrees(cb));
+                if (pandaRenderState.isBaby) {
                     poseStack.translate(0.0F, 0.8F, 0.55F);
                 }
             }
         }
 
-        float eb = panda.getLieOnBackAmount(h);
-        if (eb > 0.0F) {
-            float fb = panda.isBaby() ? 0.5F : 1.3F;
-            poseStack.translate(0.0F, fb * eb, 0.0F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(eb, panda.getXRot(), panda.getXRot() + 180.0F)));
+        float db = pandaRenderState.lieOnBackAmount;
+        if (db > 0.0F) {
+            float eb = pandaRenderState.isBaby ? 0.5F : 1.3F;
+            poseStack.translate(0.0F, eb * db, 0.0F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(db, pandaRenderState.xRot, pandaRenderState.xRot + 180.0F)));
         }
     }
 

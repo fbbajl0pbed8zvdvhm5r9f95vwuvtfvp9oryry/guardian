@@ -14,10 +14,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
@@ -89,7 +89,13 @@ public interface DispenseItemBehavior {
 
                 try {
                     entityType.spawn(
-                        blockSource.level(), itemStack, null, blockSource.pos().relative(direction), MobSpawnType.DISPENSER, direction != Direction.UP, false
+                        blockSource.level(),
+                        itemStack,
+                        null,
+                        blockSource.pos().relative(direction),
+                        EntitySpawnReason.DISPENSER,
+                        direction != Direction.UP,
+                        false
                     );
                 } catch (Exception exception) {
                     LOGGER.error("Error while dispensing spawn egg from dispenser at {}", blockSource.pos(), exception);
@@ -117,7 +123,7 @@ public interface DispenseItemBehavior {
                     Consumer<ArmorStand> consumer = EntityType.appendDefaultStackConfig(
                         armorStandx -> armorStandx.setYRot(direction.toYRot()), serverLevel, itemStack, null
                     );
-                    ArmorStand armorStand = EntityType.ARMOR_STAND.spawn(serverLevel, consumer, blockPos, MobSpawnType.DISPENSER, false, false);
+                    ArmorStand armorStand = EntityType.ARMOR_STAND.spawn(serverLevel, consumer, blockPos, EntitySpawnReason.DISPENSER, false, false);
                     if (armorStand != null) {
                         itemStack.shrink(1);
                     }

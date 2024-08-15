@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -279,18 +280,18 @@ public class StatsScreen extends Screen {
 
             for (int k = 0; k < this.iconSprites.length; k++) {
                 ResourceLocation resourceLocation = this.headerPressed == k ? StatsScreen.SLOT_SPRITE : StatsScreen.HEADER_SPRITE;
-                guiGraphics.blitSprite(resourceLocation, i + this.getColumnX(k) - 18, j + 1, 0, 18, 18);
+                guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i + this.getColumnX(k) - 18, j + 1, 18, 18);
             }
 
             if (this.sortColumn != null) {
                 int l = this.getColumnX(this.getColumnIndex(this.sortColumn)) - 36;
                 ResourceLocation resourceLocation2 = this.sortOrder == 1 ? StatsScreen.SORT_UP_SPRITE : StatsScreen.SORT_DOWN_SPRITE;
-                guiGraphics.blitSprite(resourceLocation2, i + l, j + 1, 0, 18, 18);
+                guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation2, i + l, j + 1, 18, 18);
             }
 
             for (int m = 0; m < this.iconSprites.length; m++) {
                 int n = this.headerPressed == m ? 1 : 0;
-                guiGraphics.blitSprite(this.iconSprites[m], i + this.getColumnX(m) - 18 + n, j + 1 + n, 0, 18, 18);
+                guiGraphics.blitSprite(RenderType::guiTextured, this.iconSprites[m], i + this.getColumnX(m) - 18 + n, j + 1 + n, 18, 18);
             }
         }
 
@@ -393,7 +394,7 @@ public class StatsScreen extends Screen {
 
             @Override
             public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                guiGraphics.blitSprite(StatsScreen.SLOT_SPRITE, k, j, 0, 18, 18);
+                guiGraphics.blitSprite(RenderType::guiTextured, StatsScreen.SLOT_SPRITE, k, j, 18, 18);
                 guiGraphics.renderFakeItem(this.item.getDefaultInstance(), k + 1, j + 1);
                 if (StatsScreen.this.itemStatsList != null) {
                     for (int p = 0; p < StatsScreen.this.itemStatsList.blockColumns.size(); p++) {

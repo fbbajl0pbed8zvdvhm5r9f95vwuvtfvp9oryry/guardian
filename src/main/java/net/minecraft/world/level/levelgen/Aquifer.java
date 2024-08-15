@@ -52,15 +52,7 @@ public interface Aquifer {
         Aquifer.FluidStatus computeFluid(int i, int j, int k);
     }
 
-    final class FluidStatus {
-        final int fluidLevel;
-        final BlockState fluidType;
-
-        public FluidStatus(int i, BlockState blockState) {
-            this.fluidLevel = i;
-            this.fluidType = blockState;
-        }
-
+    record FluidStatus(int fluidLevel, BlockState fluidType) {
         public BlockState at(int i) {
             return i < this.fluidLevel ? this.fluidType : Blocks.AIR.defaultBlockState();
         }
@@ -162,94 +154,121 @@ public interface Aquifer {
             int o = Integer.MAX_VALUE;
             int p = Integer.MAX_VALUE;
             int q = Integer.MAX_VALUE;
-            long r = 0L;
+            int r = Integer.MAX_VALUE;
             long s = 0L;
             long t = 0L;
+            long u = 0L;
+            long v = 0L;
 
-            for (int u = 0; u <= 1; u++) {
-                for (int v = -1; v <= 1; v++) {
-                    for (int w = 0; w <= 1; w++) {
-                        int x = l + u;
-                        int y = m + v;
-                        int z = n + w;
-                        int ab = this.getIndex(x, y, z);
-                        long bb = this.aquiferLocationCache[ab];
-                        long cb;
-                        if (bb != Long.MAX_VALUE) {
-                            cb = bb;
+            for (int w = 0; w <= 1; w++) {
+                for (int x = -1; x <= 1; x++) {
+                    for (int y = 0; y <= 1; y++) {
+                        int z = l + w;
+                        int ab = m + x;
+                        int bb = n + y;
+                        int cb = this.getIndex(z, ab, bb);
+                        long db = this.aquiferLocationCache[cb];
+                        long eb;
+                        if (db != Long.MAX_VALUE) {
+                            eb = db;
                         } else {
-                            RandomSource randomSource = this.positionalRandomFactory.at(x, y, z);
-                            cb = BlockPos.asLong(x * 16 + randomSource.nextInt(10), y * 12 + randomSource.nextInt(9), z * 16 + randomSource.nextInt(10));
-                            this.aquiferLocationCache[ab] = cb;
+                            RandomSource randomSource = this.positionalRandomFactory.at(z, ab, bb);
+                            eb = BlockPos.asLong(z * 16 + randomSource.nextInt(10), ab * 12 + randomSource.nextInt(9), bb * 16 + randomSource.nextInt(10));
+                            this.aquiferLocationCache[cb] = eb;
                         }
 
-                        int eb = BlockPos.getX(cb) - i;
-                        int fb = BlockPos.getY(cb) - j;
-                        int gb = BlockPos.getZ(cb) - k;
-                        int hb = eb * eb + fb * fb + gb * gb;
-                        if (o >= hb) {
+                        int gb = BlockPos.getX(eb) - i;
+                        int hb = BlockPos.getY(eb) - j;
+                        int ib = BlockPos.getZ(eb) - k;
+                        int jb = gb * gb + hb * hb + ib * ib;
+                        if (o >= jb) {
+                            v = u;
+                            u = t;
                             t = s;
-                            s = r;
-                            r = cb;
+                            s = eb;
+                            r = q;
                             q = p;
                             p = o;
-                            o = hb;
-                        } else if (p >= hb) {
-                            t = s;
-                            s = cb;
+                            o = jb;
+                        } else if (p >= jb) {
+                            v = u;
+                            u = t;
+                            t = eb;
+                            r = q;
                             q = p;
-                            p = hb;
-                        } else if (q >= hb) {
-                            t = cb;
-                            q = hb;
+                            p = jb;
+                        } else if (q >= jb) {
+                            v = u;
+                            u = eb;
+                            r = q;
+                            q = jb;
+                        } else if (r >= jb) {
+                            v = eb;
+                            r = jb;
                         }
                     }
                 }
             }
 
-            Aquifer.FluidStatus fluidStatus2 = this.getAquiferStatus(r);
+            Aquifer.FluidStatus fluidStatus2 = this.getAquiferStatus(s);
             double e = similarity(o, p);
             BlockState blockState = fluidStatus2.at(j);
             BlockState blockState2 = blockState;
             if (e <= 0.0) {
-                this.shouldScheduleFluidUpdate = e >= FLOWING_UPDATE_SIMULARITY;
+                if (e >= FLOWING_UPDATE_SIMULARITY) {
+                    Aquifer.FluidStatus fluidStatus3 = this.getAquiferStatus(t);
+                    this.shouldScheduleFluidUpdate = !fluidStatus2.equals(fluidStatus3);
+                } else {
+                    this.shouldScheduleFluidUpdate = false;
+                }
+
                 return blockState2;
-            }
+            } else {
+                if (blockState.is(Blocks.WATER) && this.globalFluidPicker.computeFluid(i, j - 1, k).at(j - 1).is(Blocks.LAVA)) {
+                    this.shouldScheduleFluidUpdate = true;
+                    return blockState2;
+                }
 
-            if (blockState.is(Blocks.WATER) && this.globalFluidPicker.computeFluid(i, j - 1, k).at(j - 1).is(Blocks.LAVA)) {
-                this.shouldScheduleFluidUpdate = true;
-                return blockState2;
-            }
-
-            MutableDouble mutableDouble = new MutableDouble(Double.NaN);
-            Aquifer.FluidStatus fluidStatus3 = this.getAquiferStatus(s);
-            double f = e * this.calculatePressure(functionContext, mutableDouble, fluidStatus2, fluidStatus3);
-            if (d + f > 0.0) {
-                this.shouldScheduleFluidUpdate = false;
-                return null;
-            }
-
-            Aquifer.FluidStatus fluidStatus4 = this.getAquiferStatus(t);
-            double g = similarity(o, q);
-            if (g > 0.0) {
-                double h = e * g * this.calculatePressure(functionContext, mutableDouble, fluidStatus2, fluidStatus4);
-                if (d + h > 0.0) {
+                MutableDouble mutableDouble = new MutableDouble(Double.NaN);
+                Aquifer.FluidStatus fluidStatus4 = this.getAquiferStatus(t);
+                double f = e * this.calculatePressure(functionContext, mutableDouble, fluidStatus2, fluidStatus4);
+                if (d + f > 0.0) {
                     this.shouldScheduleFluidUpdate = false;
                     return null;
                 }
-            }
 
-            double ib = similarity(p, q);
-            if (ib > 0.0) {
-                double jb = e * ib * this.calculatePressure(functionContext, mutableDouble, fluidStatus3, fluidStatus4);
-                if (d + jb > 0.0) {
-                    this.shouldScheduleFluidUpdate = false;
-                    return null;
+                Aquifer.FluidStatus fluidStatus5 = this.getAquiferStatus(u);
+                double g = similarity(o, q);
+                if (g > 0.0) {
+                    double h = e * g * this.calculatePressure(functionContext, mutableDouble, fluidStatus2, fluidStatus5);
+                    if (d + h > 0.0) {
+                        this.shouldScheduleFluidUpdate = false;
+                        return null;
+                    }
                 }
-            }
 
-            this.shouldScheduleFluidUpdate = true;
-            return blockState2;
+                double kb = similarity(p, q);
+                if (kb > 0.0) {
+                    double lb = e * kb * this.calculatePressure(functionContext, mutableDouble, fluidStatus4, fluidStatus5);
+                    if (d + lb > 0.0) {
+                        this.shouldScheduleFluidUpdate = false;
+                        return null;
+                    }
+                }
+
+                boolean bl = !fluidStatus2.equals(fluidStatus4);
+                boolean bl2 = kb >= FLOWING_UPDATE_SIMULARITY && !fluidStatus4.equals(fluidStatus5);
+                boolean bl3 = g >= FLOWING_UPDATE_SIMULARITY && !fluidStatus2.equals(fluidStatus5);
+                if (!bl && !bl2 && !bl3) {
+                    this.shouldScheduleFluidUpdate = g >= FLOWING_UPDATE_SIMULARITY
+                        && similarity(o, r) >= FLOWING_UPDATE_SIMULARITY
+                        && !fluidStatus2.equals(this.getAquiferStatus(v));
+                } else {
+                    this.shouldScheduleFluidUpdate = true;
+                }
+
+                return blockState2;
+            }
         }
 
         @Override
