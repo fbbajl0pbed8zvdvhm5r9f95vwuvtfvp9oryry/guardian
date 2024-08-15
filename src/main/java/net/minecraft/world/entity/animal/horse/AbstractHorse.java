@@ -34,13 +34,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
@@ -107,6 +106,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     private static final int FLAG_OPEN_MOUTH = 64;
     public static final int INV_SLOT_SADDLE = 0;
     public static final int INV_BASE_COUNT = 1;
+    public static final int INVENTORY_ROWS = 3;
     private int eatingCounter;
     private int mouthCounter;
     private int standCounter;
@@ -430,7 +430,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public static AttributeSupplier.Builder createBaseHorseAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
             .add(Attributes.JUMP_STRENGTH, 0.7)
             .add(Attributes.MAX_HEALTH, 53.0)
             .add(Attributes.MOVEMENT_SPEED, 0.225F)
@@ -471,11 +471,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             itemStack.consume(1, player);
         }
 
-        if (this.level().isClientSide) {
-            return InteractionResult.CONSUME;
-        } else {
-            return bl ? InteractionResult.SUCCESS : InteractionResult.PASS;
-        }
+        return !bl && !this.level().isClientSide ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
     }
 
     protected boolean handleEating(Player player, ItemStack itemStack) {
@@ -698,7 +694,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
         if (this.isTamed() && player.isSecondaryUseActive()) {
             this.openCustomInventoryScreen(player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         ItemStack itemStack = player.getItemInHand(interactionHand);
@@ -710,12 +706,12 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
             if (this.canUseSlot(EquipmentSlot.BODY) && this.isBodyArmorItem(itemStack) && !this.isWearingBodyArmor()) {
                 this.equipBodyArmor(player, itemStack);
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
 
         this.doPlayerRide(player);
-        return InteractionResult.sidedSuccess(this.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     private void openMouth() {
@@ -1106,14 +1102,17 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor serverLevelAccessor,
+        DifficultyInstance difficultyInstance,
+        EntitySpawnReason entitySpawnReason,
+        @Nullable SpawnGroupData spawnGroupData
     ) {
         if (spawnGroupData == null) {
             spawnGroupData = new AgeableMob.AgeableMobGroupData(0.2F);
         }
 
         this.randomizeAttributes(serverLevelAccessor.getRandom());
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
     public boolean hasInventoryChanged(Container container) {

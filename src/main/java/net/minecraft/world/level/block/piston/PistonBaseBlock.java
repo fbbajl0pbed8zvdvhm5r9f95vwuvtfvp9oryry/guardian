@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +37,8 @@ import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -100,7 +103,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
         if (!level.isClientSide) {
             this.checkIfExtend(level, blockPos, blockState);
         }
@@ -370,21 +373,22 @@ public class PistonBaseBlock extends DirectionalBlock {
             blockState7.updateIndirectNeighbourShapes(level, blockPos7, 2);
         }
 
+        Orientation orientation = ExperimentalRedstoneUtils.randomOrientation(level, pistonStructureResolver.getPushDirection(), null);
         i = 0;
 
         for (int l = list3.size() - 1; l >= 0; l--) {
             BlockState blockState9 = blockStates[i++];
             BlockPos blockPos8 = list3.get(l);
             blockState9.updateIndirectNeighbourShapes(level, blockPos8, 2);
-            level.updateNeighborsAt(blockPos8, blockState9.getBlock());
+            level.updateNeighborsAt(blockPos8, blockState9.getBlock(), orientation);
         }
 
         for (int m = list.size() - 1; m >= 0; m--) {
-            level.updateNeighborsAt(list.get(m), blockStates[i++].getBlock());
+            level.updateNeighborsAt(list.get(m), blockStates[i++].getBlock(), orientation);
         }
 
         if (bl) {
-            level.updateNeighborsAt(blockPos2, Blocks.PISTON_HEAD);
+            level.updateNeighborsAt(blockPos2, Blocks.PISTON_HEAD, orientation);
         }
 
         return true;

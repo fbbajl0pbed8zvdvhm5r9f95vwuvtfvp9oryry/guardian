@@ -105,7 +105,7 @@ public class RegistrySetBuilder {
         stream.forEach(registryLookup -> map.put(registryLookup.key(), Entry.createForNewRegistry(universalOwner, registryLookup)));
         return new HolderLookup.Provider() {
             @Override
-            public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
+            public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
                 return map.keySet().stream();
             }
 
@@ -205,8 +205,8 @@ public class RegistrySetBuilder {
             .stream()
             .map(registryStub -> registryStub.collectRegisteredValues(buildState))
             .forEach(registryContents -> map.put(registryContents.key, (RegistrySetBuilder.RegistryContents<?>)registryContents));
-        Set<ResourceKey<? extends Registry<?>>> set = registryAccess.listRegistries().collect(Collectors.toUnmodifiableSet());
-        provider.listRegistries()
+        Set<ResourceKey<? extends Registry<?>>> set = registryAccess.listRegistryKeys().collect(Collectors.toUnmodifiableSet());
+        provider.listRegistryKeys()
             .filter(resourceKey -> !set.contains(resourceKey))
             .forEach(
                 resourceKey -> map.putIfAbsent(

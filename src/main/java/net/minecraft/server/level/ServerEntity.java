@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundMoveMinecartPacket;
 import net.minecraft.network.protocol.game.ClientboundProjectilePowerPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
@@ -37,6 +38,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -132,6 +135,9 @@ public class ServerEntity {
                 this.positionCodec.setBase(this.entity.trackingPosition());
                 this.sendDirtyEntityData();
                 this.wasRiding = true;
+            } else if (this.entity instanceof AbstractMinecart abstractMinecart
+                && abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
+                this.handleMinecartPosRot(newMinecartBehavior);
             } else {
                 this.teleportDelay++;
                 int k = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
@@ -222,6 +228,40 @@ public class ServerEntity {
             this.entity.hurtMarked = false;
             this.broadcastAndSend(new ClientboundSetEntityMotionPacket(this.entity));
         }
+    }
+
+    private void handleMinecartPosRot(NewMinecartBehavior newMinecartBehavior) {
+        this.sendDirtyEntityData();
+        int i = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
+        int j = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
+        if (newMinecartBehavior.lerpSteps.isEmpty()) {
+            Vec3 vec3 = this.entity.getDeltaMovement();
+            double d = vec3.distanceToSqr(this.lastSentMovement);
+            Vec3 vec32 = this.entity.trackingPosition();
+            boolean bl = this.positionCodec.delta(vec32).lengthSqr() >= 7.6293945E-6F;
+            boolean bl2 = bl || this.tickCount % 60 == 0;
+            boolean bl3 = Math.abs(i - this.lastSentYRot) >= 1 || Math.abs(j - this.lastSentXRot) >= 1;
+            if (bl2 || bl3 || d > 1.0E-7) {
+                this.broadcast
+                    .accept(
+                        new ClientboundMoveMinecartPacket(
+                            this.entity.getId(),
+                            List.of(
+                                new NewMinecartBehavior.MinecartStep(
+                                    this.entity.position(), this.entity.getDeltaMovement(), this.entity.getYRot(), this.entity.getXRot(), 1.0F
+                                )
+                            )
+                        )
+                    );
+            }
+        } else {
+            this.broadcast.accept(new ClientboundMoveMinecartPacket(this.entity.getId(), List.copyOf(newMinecartBehavior.lerpSteps)));
+            newMinecartBehavior.lerpSteps.clear();
+        }
+
+        this.lastSentYRot = i;
+        this.lastSentXRot = j;
+        this.positionCodec.setBase(this.entity.position());
     }
 
     private static Stream<Entity> removedPassengers(List<Entity> list, List<Entity> list2) {

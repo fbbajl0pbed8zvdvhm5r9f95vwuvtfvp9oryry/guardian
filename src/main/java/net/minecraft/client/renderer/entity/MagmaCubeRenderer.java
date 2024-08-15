@@ -6,37 +6,48 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.LavaSlimeModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.state.SlimeRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.MagmaCube;
 
 @Environment(EnvType.CLIENT)
-public class MagmaCubeRenderer extends MobRenderer<MagmaCube, LavaSlimeModel<MagmaCube>> {
+public class MagmaCubeRenderer extends MobRenderer<MagmaCube, SlimeRenderState, LavaSlimeModel> {
     private static final ResourceLocation MAGMACUBE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/slime/magmacube.png");
 
     public MagmaCubeRenderer(EntityRendererProvider.Context context) {
-        super(context, new LavaSlimeModel<>(context.bakeLayer(ModelLayers.MAGMA_CUBE)), 0.25F);
+        super(context, new LavaSlimeModel(context.bakeLayer(ModelLayers.MAGMA_CUBE)), 0.25F);
     }
 
     protected int getBlockLightLevel(MagmaCube magmaCube, BlockPos blockPos) {
         return 15;
     }
 
-    public ResourceLocation getTextureLocation(MagmaCube magmaCube) {
+    public ResourceLocation getTextureLocation(SlimeRenderState slimeRenderState) {
         return MAGMACUBE_LOCATION;
     }
 
-    public void render(MagmaCube magmaCube, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        this.shadowRadius = 0.25F * magmaCube.getSize();
-        super.render(magmaCube, f, g, poseStack, multiBufferSource, i);
+    public SlimeRenderState createRenderState() {
+        return new SlimeRenderState();
     }
 
-    protected void scale(MagmaCube magmaCube, PoseStack poseStack, float f) {
-        int i = magmaCube.getSize();
-        float g = Mth.lerp(f, magmaCube.oSquish, magmaCube.squish) / (i * 0.5F + 1.0F);
-        float h = 1.0F / (g + 1.0F);
-        poseStack.scale(h * i, 1.0F / h * i, h * i);
+    public void extractRenderState(MagmaCube magmaCube, SlimeRenderState slimeRenderState, float f) {
+        super.extractRenderState(magmaCube, slimeRenderState, f);
+        slimeRenderState.squish = Mth.lerp(f, magmaCube.oSquish, magmaCube.squish);
+        slimeRenderState.size = magmaCube.getSize();
+    }
+
+    public void render(SlimeRenderState slimeRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+        this.shadowRadius = 0.25F * slimeRenderState.size;
+        super.render(slimeRenderState, poseStack, multiBufferSource, i);
+    }
+
+    protected void scale(SlimeRenderState slimeRenderState, PoseStack poseStack) {
+        int i = slimeRenderState.size;
+        float f = slimeRenderState.squish / (i * 0.5F + 1.0F);
+        float g = 1.0F / (f + 1.0F);
+        poseStack.scale(g * i, 1.0F / g * i, g * i);
     }
 }
 

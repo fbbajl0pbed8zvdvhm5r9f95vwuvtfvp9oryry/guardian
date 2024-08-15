@@ -132,6 +132,10 @@ public class Slot {
         if (!itemStack.isEmpty() && this.mayPlace(itemStack)) {
             ItemStack itemStack2 = this.getItem();
             int j = Math.min(Math.min(i, itemStack.getCount()), this.getMaxStackSize(itemStack) - itemStack2.getCount());
+            if (j <= 0) {
+                return itemStack;
+            }
+
             if (itemStack2.isEmpty()) {
                 this.setByPlayer(itemStack.split(j));
             } else if (ItemStack.isSameItemSameComponents(itemStack2, itemStack)) {

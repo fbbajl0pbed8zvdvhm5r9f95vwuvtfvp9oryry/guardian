@@ -17,18 +17,20 @@ public interface ClientTooltipComponent {
     }
 
     static ClientTooltipComponent create(TooltipComponent tooltipComponent) {
-        if (tooltipComponent instanceof BundleTooltip bundleTooltip) {
-            return new ClientBundleTooltip(bundleTooltip.contents());
-        } else if (tooltipComponent instanceof ClientActivePlayersTooltip.ActivePlayersTooltip activePlayersTooltip) {
-            return new ClientActivePlayersTooltip(activePlayersTooltip);
-        } else {
-            throw new IllegalArgumentException("Unknown TooltipComponent");
-        }
+        return switch (tooltipComponent) {
+            case BundleTooltip bundleTooltip -> new ClientBundleTooltip(bundleTooltip.contents());
+            case ClientActivePlayersTooltip.ActivePlayersTooltip activePlayersTooltip -> new ClientActivePlayersTooltip(activePlayersTooltip);
+            default -> throw new IllegalArgumentException("Unknown TooltipComponent");
+        };
     }
 
-    int getHeight();
+    int getHeight(Font font);
 
     int getWidth(Font font);
+
+    default boolean showTooltipWithItemInHand() {
+        return false;
+    }
 
     default void renderText(Font font, int i, int j, Matrix4f matrix4f, MultiBufferSource.BufferSource bufferSource) {
     }

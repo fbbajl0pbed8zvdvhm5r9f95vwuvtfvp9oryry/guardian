@@ -282,12 +282,12 @@ public class EntitySelectorOptions {
                         (suggestionsBuilder, consumer) -> {
                             SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), suggestionsBuilder, String.valueOf('!'));
                             SharedSuggestionProvider.suggestResource(
-                                BuiltInRegistries.ENTITY_TYPE.getTagNames().map(TagKey::location), suggestionsBuilder, "!#"
+                                BuiltInRegistries.ENTITY_TYPE.getTags().map(named -> named.key().location()), suggestionsBuilder, "!#"
                             );
                             if (!entitySelectorParser.isTypeLimitedInversely()) {
                                 SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), suggestionsBuilder);
                                 SharedSuggestionProvider.suggestResource(
-                                    BuiltInRegistries.ENTITY_TYPE.getTagNames().map(TagKey::location), suggestionsBuilder, String.valueOf('#')
+                                    BuiltInRegistries.ENTITY_TYPE.getTags().map(named -> named.key().location()), suggestionsBuilder, String.valueOf('#')
                                 );
                             }
 

@@ -28,15 +28,7 @@ public class ShulkerBoxMenu extends AbstractContainerMenu {
             }
         }
 
-        for (int n = 0; n < 3; n++) {
-            for (int o = 0; o < 9; o++) {
-                this.addSlot(new Slot(inventory, o + n * 9 + 9, 8 + o * 18, 84 + n * 18));
-            }
-        }
-
-        for (int p = 0; p < 9; p++) {
-            this.addSlot(new Slot(inventory, p, 8 + p * 18, 142));
-        }
+        this.addStandardInventorySlots(inventory, 8, 84);
     }
 
     @Override

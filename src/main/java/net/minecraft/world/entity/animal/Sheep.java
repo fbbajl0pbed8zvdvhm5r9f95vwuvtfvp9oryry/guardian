@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -18,7 +17,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -26,9 +25,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -50,10 +48,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -62,24 +58,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
-    private static final Map<DyeColor, ItemLike> ITEM_BY_DYE = Util.make(Maps.newEnumMap(DyeColor.class), enumMap -> {
-        enumMap.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
-        enumMap.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
-        enumMap.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
-        enumMap.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
-        enumMap.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
-        enumMap.put(DyeColor.LIME, Blocks.LIME_WOOL);
-        enumMap.put(DyeColor.PINK, Blocks.PINK_WOOL);
-        enumMap.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
-        enumMap.put(DyeColor.LIGHT_GRAY, Blocks.LIGHT_GRAY_WOOL);
-        enumMap.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
-        enumMap.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
-        enumMap.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
-        enumMap.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
-        enumMap.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
-        enumMap.put(DyeColor.RED, Blocks.RED_WOOL);
-        enumMap.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
-    });
     private static final Map<DyeColor, Integer> COLOR_BY_DYE = Maps.newEnumMap(
         Arrays.stream(DyeColor.values()).collect(Collectors.toMap(dyeColor -> (DyeColor)dyeColor, Sheep::createSheepColor))
     );
@@ -93,9 +71,7 @@ public class Sheep extends Animal implements Shearable {
 
         int i = dyeColor.getTextureDiffuseColor();
         float f = 0.75F;
-        return FastColor.ARGB32.color(
-            255, Mth.floor(FastColor.ARGB32.red(i) * 0.75F), Mth.floor(FastColor.ARGB32.green(i) * 0.75F), Mth.floor(FastColor.ARGB32.blue(i) * 0.75F)
-        );
+        return ARGB.color(255, Mth.floor(ARGB.red(i) * 0.75F), Mth.floor(ARGB.green(i) * 0.75F), Mth.floor(ARGB.blue(i) * 0.75F));
     }
 
     public static int getColor(DyeColor dyeColor) {
@@ -141,7 +117,7 @@ public class Sheep extends Animal implements Shearable {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8.0).add(Attributes.MOVEMENT_SPEED, 0.23F);
+        return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 8.0).add(Attributes.MOVEMENT_SPEED, 0.23F);
     }
 
     @Override
@@ -152,28 +128,7 @@ public class Sheep extends Animal implements Shearable {
 
     @Override
     public ResourceKey<LootTable> getDefaultLootTable() {
-        if (this.isSheared()) {
-            return this.getType().getDefaultLootTable();
-        }
-
-        return switch (this.getColor()) {
-            case WHITE -> BuiltInLootTables.SHEEP_WHITE;
-            case ORANGE -> BuiltInLootTables.SHEEP_ORANGE;
-            case MAGENTA -> BuiltInLootTables.SHEEP_MAGENTA;
-            case LIGHT_BLUE -> BuiltInLootTables.SHEEP_LIGHT_BLUE;
-            case YELLOW -> BuiltInLootTables.SHEEP_YELLOW;
-            case LIME -> BuiltInLootTables.SHEEP_LIME;
-            case PINK -> BuiltInLootTables.SHEEP_PINK;
-            case GRAY -> BuiltInLootTables.SHEEP_GRAY;
-            case LIGHT_GRAY -> BuiltInLootTables.SHEEP_LIGHT_GRAY;
-            case CYAN -> BuiltInLootTables.SHEEP_CYAN;
-            case PURPLE -> BuiltInLootTables.SHEEP_PURPLE;
-            case BLUE -> BuiltInLootTables.SHEEP_BLUE;
-            case BROWN -> BuiltInLootTables.SHEEP_BROWN;
-            case GREEN -> BuiltInLootTables.SHEEP_GREEN;
-            case RED -> BuiltInLootTables.SHEEP_RED;
-            case BLACK -> BuiltInLootTables.SHEEP_BLACK;
-        };
+        return this.isSheared() ? this.getType().getDefaultLootTable() : BuiltInLootTables.SHEEP_BY_DYE.get(this.getColor());
     }
 
     @Override
@@ -212,7 +167,7 @@ public class Sheep extends Animal implements Shearable {
                 this.shear(SoundSource.PLAYERS);
                 this.gameEvent(GameEvent.SHEAR, player);
                 itemStack.hurtAndBreak(1, player, getSlotForHand(interactionHand));
-                return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS_SERVER;
             } else {
                 return InteractionResult.CONSUME;
             }
@@ -225,21 +180,24 @@ public class Sheep extends Animal implements Shearable {
     public void shear(SoundSource soundSource) {
         this.level().playSound(null, this, SoundEvents.SHEEP_SHEAR, soundSource, 1.0F, 1.0F);
         this.setSheared(true);
-        int i = 1 + this.random.nextInt(3);
-
-        for (int j = 0; j < i; j++) {
-            ItemEntity itemEntity = this.spawnAtLocation(ITEM_BY_DYE.get(this.getColor()), 1);
-            if (itemEntity != null) {
-                itemEntity.setDeltaMovement(
-                    itemEntity.getDeltaMovement()
-                        .add(
-                            (this.random.nextFloat() - this.random.nextFloat()) * 0.1F,
-                            this.random.nextFloat() * 0.05F,
-                            (this.random.nextFloat() - this.random.nextFloat()) * 0.1F
-                        )
-                );
+        this.dropFromShearingLootTable(
+            BuiltInLootTables.SHEAR_SHEEP_BY_DYE.get(this.getColor()),
+            itemStack -> {
+                for (int i = 0; i < itemStack.getCount(); i++) {
+                    ItemEntity itemEntity = this.spawnAtLocation(itemStack.copyWithCount(1), 1.0F);
+                    if (itemEntity != null) {
+                        itemEntity.setDeltaMovement(
+                            itemEntity.getDeltaMovement()
+                                .add(
+                                    (this.random.nextFloat() - this.random.nextFloat()) * 0.1F,
+                                    this.random.nextFloat() * 0.05F,
+                                    (this.random.nextFloat() - this.random.nextFloat()) * 0.1F
+                                )
+                        );
+                    }
+                }
             }
-        }
+        );
     }
 
     @Override
@@ -320,7 +278,7 @@ public class Sheep extends Animal implements Shearable {
 
     @Nullable
     public Sheep getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Sheep sheep = EntityType.SHEEP.create(serverLevel);
+        Sheep sheep = EntityType.SHEEP.create(serverLevel, EntitySpawnReason.BREEDING);
         if (sheep != null) {
             sheep.setColor(this.getOffspringColor(this, (Sheep)ageableMob));
         }
@@ -340,10 +298,13 @@ public class Sheep extends Animal implements Shearable {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor serverLevelAccessor,
+        DifficultyInstance difficultyInstance,
+        EntitySpawnReason entitySpawnReason,
+        @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setColor(getRandomSheepColor(serverLevelAccessor.getRandom()));
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
     private DyeColor getOffspringColor(Animal animal, Animal animal2) {

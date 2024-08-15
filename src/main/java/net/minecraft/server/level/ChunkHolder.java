@@ -121,36 +121,48 @@ public class ChunkHolder extends GenerationChunkHolder {
         }
     }
 
-    public void blockChanged(BlockPos blockPos) {
+    public boolean blockChanged(BlockPos blockPos) {
         LevelChunk levelChunk = this.getTickingChunk();
-        if (levelChunk != null) {
-            int i = this.levelHeightAccessor.getSectionIndex(blockPos.getY());
-            if (this.changedBlocksPerSection[i] == null) {
-                this.hasChangedSections = true;
-                this.changedBlocksPerSection[i] = new ShortOpenHashSet();
-            }
-
-            this.changedBlocksPerSection[i].add(SectionPos.sectionRelativePos(blockPos));
+        if (levelChunk == null) {
+            return false;
         }
+
+        boolean bl = this.hasChangedSections;
+        int i = this.levelHeightAccessor.getSectionIndex(blockPos.getY());
+        if (this.changedBlocksPerSection[i] == null) {
+            this.hasChangedSections = true;
+            this.changedBlocksPerSection[i] = new ShortOpenHashSet();
+        }
+
+        this.changedBlocksPerSection[i].add(SectionPos.sectionRelativePos(blockPos));
+        return !bl;
     }
 
-    public void sectionLightChanged(LightLayer lightLayer, int i) {
+    public boolean sectionLightChanged(LightLayer lightLayer, int i) {
         ChunkAccess chunkAccess = this.getChunkIfPresent(ChunkStatus.INITIALIZE_LIGHT);
-        if (chunkAccess != null) {
-            chunkAccess.setUnsaved(true);
-            LevelChunk levelChunk = this.getTickingChunk();
-            if (levelChunk != null) {
-                int j = this.lightEngine.getMinLightSection();
-                int k = this.lightEngine.getMaxLightSection();
-                if (i >= j && i <= k) {
-                    int l = i - j;
-                    if (lightLayer == LightLayer.SKY) {
-                        this.skyChangedLightSectionFilter.set(l);
-                    } else {
-                        this.blockChangedLightSectionFilter.set(l);
-                    }
-                }
+        if (chunkAccess == null) {
+            return false;
+        }
+
+        chunkAccess.setUnsaved(true);
+        LevelChunk levelChunk = this.getTickingChunk();
+        if (levelChunk == null) {
+            return false;
+        }
+
+        int j = this.lightEngine.getMinLightSection();
+        int k = this.lightEngine.getMaxLightSection();
+        if (i >= j && i <= k) {
+            BitSet bitSet = lightLayer == LightLayer.SKY ? this.skyChangedLightSectionFilter : this.blockChangedLightSectionFilter;
+            int l = i - j;
+            if (!bitSet.get(l)) {
+                bitSet.set(l);
+                return true;
+            } else {
+                return false;
             }
+        } else {
+            return false;
         }
     }
 

@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +32,7 @@ public class PumpkinBlock extends Block {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack itemStack,
         BlockState blockState,
         Level level,
@@ -46,7 +46,7 @@ public class PumpkinBlock extends Block {
         }
 
         if (level.isClientSide) {
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         Direction direction = blockHitResult.getDirection();
@@ -67,7 +67,7 @@ public class PumpkinBlock extends Block {
         itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
         level.gameEvent(player, GameEvent.SHEAR, blockPos);
         player.awardStat(Stats.ITEM_USED.get(Items.SHEARS));
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 }
 

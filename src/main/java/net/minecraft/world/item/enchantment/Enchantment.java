@@ -443,48 +443,55 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
     }
 
     public void runLocationChangedEffects(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, LivingEntity livingEntity) {
-        if (enchantedItemInUse.inSlot() != null && !this.matchingSlot(enchantedItemInUse.inSlot())) {
-            Set<EnchantmentLocationBasedEffect> set = livingEntity.activeLocationDependentEnchantments().remove(this);
-            if (set != null) {
-                set.forEach(
-                    enchantmentLocationBasedEffectx -> enchantmentLocationBasedEffectx.onDeactivated(
-                        enchantedItemInUse, livingEntity, livingEntity.position(), i
-                    )
-                );
-            }
-        } else {
-            Set<EnchantmentLocationBasedEffect> set2 = livingEntity.activeLocationDependentEnchantments().get(this);
+        EquipmentSlot equipmentSlot = enchantedItemInUse.inSlot();
+        if (equipmentSlot != null) {
+            Map<Enchantment, Set<EnchantmentLocationBasedEffect>> map = livingEntity.activeLocationDependentEnchantments(equipmentSlot);
+            if (!this.matchingSlot(equipmentSlot)) {
+                Set<EnchantmentLocationBasedEffect> set = map.remove(this);
+                if (set != null) {
+                    set.forEach(
+                        enchantmentLocationBasedEffectx -> enchantmentLocationBasedEffectx.onDeactivated(
+                            enchantedItemInUse, livingEntity, livingEntity.position(), i
+                        )
+                    );
+                }
+            } else {
+                Set<EnchantmentLocationBasedEffect> set2 = map.get(this);
 
-            for (ConditionalEffect<EnchantmentLocationBasedEffect> conditionalEffect : this.getEffects(EnchantmentEffectComponents.LOCATION_CHANGED)) {
-                EnchantmentLocationBasedEffect enchantmentLocationBasedEffect = conditionalEffect.effect();
-                boolean bl = set2 != null && set2.contains(enchantmentLocationBasedEffect);
-                if (conditionalEffect.matches(locationContext(serverLevel, i, livingEntity, bl))) {
-                    if (!bl) {
-                        if (set2 == null) {
-                            set2 = new ObjectArraySet<>();
-                            livingEntity.activeLocationDependentEnchantments().put(this, set2);
+                for (ConditionalEffect<EnchantmentLocationBasedEffect> conditionalEffect : this.getEffects(EnchantmentEffectComponents.LOCATION_CHANGED)) {
+                    EnchantmentLocationBasedEffect enchantmentLocationBasedEffect = conditionalEffect.effect();
+                    boolean bl = set2 != null && set2.contains(enchantmentLocationBasedEffect);
+                    if (conditionalEffect.matches(locationContext(serverLevel, i, livingEntity, bl))) {
+                        if (!bl) {
+                            if (set2 == null) {
+                                set2 = new ObjectArraySet<>();
+                                map.put(this, set2);
+                            }
+
+                            set2.add(enchantmentLocationBasedEffect);
                         }
 
-                        set2.add(enchantmentLocationBasedEffect);
+                        enchantmentLocationBasedEffect.onChangedBlock(serverLevel, i, enchantedItemInUse, livingEntity, livingEntity.position(), !bl);
+                    } else if (set2 != null && set2.remove(enchantmentLocationBasedEffect)) {
+                        enchantmentLocationBasedEffect.onDeactivated(enchantedItemInUse, livingEntity, livingEntity.position(), i);
                     }
-
-                    enchantmentLocationBasedEffect.onChangedBlock(serverLevel, i, enchantedItemInUse, livingEntity, livingEntity.position(), !bl);
-                } else if (set2 != null && set2.remove(enchantmentLocationBasedEffect)) {
-                    enchantmentLocationBasedEffect.onDeactivated(enchantedItemInUse, livingEntity, livingEntity.position(), i);
                 }
-            }
 
-            if (set2 != null && set2.isEmpty()) {
-                livingEntity.activeLocationDependentEnchantments().remove(this);
+                if (set2 != null && set2.isEmpty()) {
+                    map.remove(this);
+                }
             }
         }
     }
 
     public void stopLocationBasedEffects(int i, EnchantedItemInUse enchantedItemInUse, LivingEntity livingEntity) {
-        Set<EnchantmentLocationBasedEffect> set = livingEntity.activeLocationDependentEnchantments().remove(this);
-        if (set != null) {
-            for (EnchantmentLocationBasedEffect enchantmentLocationBasedEffect : set) {
-                enchantmentLocationBasedEffect.onDeactivated(enchantedItemInUse, livingEntity, livingEntity.position(), i);
+        EquipmentSlot equipmentSlot = enchantedItemInUse.inSlot();
+        if (equipmentSlot != null) {
+            Set<EnchantmentLocationBasedEffect> set = livingEntity.activeLocationDependentEnchantments(equipmentSlot).remove(this);
+            if (set != null) {
+                for (EnchantmentLocationBasedEffect enchantmentLocationBasedEffect : set) {
+                    enchantmentLocationBasedEffect.onDeactivated(enchantedItemInUse, livingEntity, livingEntity.position(), i);
+                }
             }
         }
     }
