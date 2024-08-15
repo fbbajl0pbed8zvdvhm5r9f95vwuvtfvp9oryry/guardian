@@ -35,7 +35,7 @@ public record DyedColorComponent(int rgb, boolean showInTooltip) implements Tool
 
     public static int getColor(ItemStack stack, int defaultColor) {
         DyedColorComponent dyedColorComponent = stack.get(DataComponentTypes.DYED_COLOR);
-        return dyedColorComponent != null ? ColorHelper.Argb.fullAlpha(dyedColorComponent.rgb()) : defaultColor;
+        return dyedColorComponent != null ? ColorHelper.fullAlpha(dyedColorComponent.rgb()) : defaultColor;
     }
 
     public static ItemStack setColor(ItemStack stack, List<DyeItem> dyes) {
@@ -51,9 +51,9 @@ public record DyedColorComponent(int rgb, boolean showInTooltip) implements Tool
         int m = 0;
         DyedColorComponent dyedColorComponent = itemStack.get(DataComponentTypes.DYED_COLOR);
         if (dyedColorComponent != null) {
-            int n = ColorHelper.Argb.getRed(dyedColorComponent.rgb());
-            int o = ColorHelper.Argb.getGreen(dyedColorComponent.rgb());
-            int p = ColorHelper.Argb.getBlue(dyedColorComponent.rgb());
+            int n = ColorHelper.getRed(dyedColorComponent.rgb());
+            int o = ColorHelper.getGreen(dyedColorComponent.rgb());
+            int p = ColorHelper.getBlue(dyedColorComponent.rgb());
             l += Math.max(n, Math.max(o, p));
             i += n;
             j += o;
@@ -63,9 +63,9 @@ public record DyedColorComponent(int rgb, boolean showInTooltip) implements Tool
 
         for (DyeItem dyeItem : dyes) {
             int q = dyeItem.getColor().getEntityColor();
-            int r = ColorHelper.Argb.getRed(q);
-            int s = ColorHelper.Argb.getGreen(q);
-            int t = ColorHelper.Argb.getBlue(q);
+            int r = ColorHelper.getRed(q);
+            int s = ColorHelper.getGreen(q);
+            int t = ColorHelper.getBlue(q);
             l += Math.max(r, Math.max(s, t));
             i += r;
             j += s;
@@ -81,7 +81,7 @@ public record DyedColorComponent(int rgb, boolean showInTooltip) implements Tool
         u = (int)(u * f / g);
         v = (int)(v * f / g);
         w = (int)(w * f / g);
-        int x = ColorHelper.Argb.getArgb(0, u, v, w);
+        int x = ColorHelper.getArgb(0, u, v, w);
         boolean bl = dyedColorComponent == null || dyedColorComponent.showInTooltip();
         itemStack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(x, bl));
         return itemStack;

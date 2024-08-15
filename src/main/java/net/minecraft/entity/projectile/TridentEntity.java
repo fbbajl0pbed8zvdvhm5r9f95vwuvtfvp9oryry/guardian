@@ -110,7 +110,7 @@ public class TridentEntity extends PersistentProjectileEntity {
         Entity entity2 = this.getOwner();
         DamageSource damageSource = this.getDamageSources().trident(this, entity2 == null ? this : entity2);
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            f = EnchantmentHelper.getDamage(serverWorld, this.method_59958(), entity, damageSource, f);
+            f = EnchantmentHelper.getDamage(serverWorld, this.getWeaponStack(), entity, damageSource, f);
         }
 
         this.dealtDamage = true;
@@ -120,7 +120,7 @@ public class TridentEntity extends PersistentProjectileEntity {
             }
 
             if (this.getWorld() instanceof ServerWorld serverWorld2) {
-                EnchantmentHelper.onTargetDamaged(serverWorld2, entity, damageSource, this.method_59958());
+                EnchantmentHelper.onTargetDamaged(serverWorld2, entity, damageSource, this.getWeaponStack());
             }
 
             if (entity instanceof LivingEntity livingEntity) {
@@ -149,7 +149,7 @@ public class TridentEntity extends PersistentProjectileEntity {
     }
 
     @Override
-    public ItemStack method_59958() {
+    public ItemStack getWeaponStack() {
         return this.getItemStack();
     }
 

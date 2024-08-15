@@ -3,8 +3,8 @@ package net.minecraft.item;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 public class EmptyMapItem extends NetworkSyncedItem {
@@ -13,10 +13,10 @@ public class EmptyMapItem extends NetworkSyncedItem {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
         if (world.isClient) {
-            return TypedActionResult.success(itemStack);
+            return ActionResult.SUCCESS;
         }
 
         itemStack.decrementUnlessCreative(1, user);
@@ -24,14 +24,14 @@ public class EmptyMapItem extends NetworkSyncedItem {
         user.getWorld().playSoundFromEntity(null, user, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, user.getSoundCategory(), 1.0F, 1.0F);
         ItemStack itemStack2 = FilledMapItem.createMap(world, user.getBlockX(), user.getBlockZ(), (byte)0, true, false);
         if (itemStack.isEmpty()) {
-            return TypedActionResult.consume(itemStack2);
+            return ActionResult.SUCCESS.withNewHandStack(itemStack2);
         }
 
         if (!user.getInventory().insertStack(itemStack2.copy())) {
             user.dropItem(itemStack2, false);
         }
 
-        return TypedActionResult.consume(itemStack);
+        return ActionResult.SUCCESS;
     }
 }
 

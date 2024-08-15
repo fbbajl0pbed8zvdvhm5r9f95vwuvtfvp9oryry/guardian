@@ -243,7 +243,14 @@ public class SpreadPlayersCommand {
             }
 
             entity.teleport(
-                world, MathHelper.floor(pile.x) + 0.5, pile.getY(world, maxY), MathHelper.floor(pile.z) + 0.5, Set.of(), entity.getYaw(), entity.getPitch()
+                world,
+                MathHelper.floor(pile.x) + 0.5,
+                pile.getY(world, maxY),
+                MathHelper.floor(pile.z) + 0.5,
+                Set.of(),
+                entity.getYaw(),
+                entity.getPitch(),
+                true
             );
             double e = Double.MAX_VALUE;
 

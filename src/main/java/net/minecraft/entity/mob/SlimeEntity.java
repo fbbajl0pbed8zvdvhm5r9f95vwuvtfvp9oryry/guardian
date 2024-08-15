@@ -88,9 +88,9 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.dataTracker.set(SLIME_SIZE, i);
         this.refreshPosition();
         this.calculateDimensions();
-        this.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(i * i);
-        this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.2F + 0.1F * i);
-        this.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(i);
+        this.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(i * i);
+        this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0.2F + 0.1F * i);
+        this.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).setBaseValue(i);
         if (heal) {
             this.setHealth(this.getMaxHealth());
         }
@@ -131,8 +131,8 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void tick() {
-        this.stretch = this.stretch + (this.targetStretch - this.stretch) * 0.5F;
         this.lastStretch = this.stretch;
+        this.stretch = this.stretch + (this.targetStretch - this.stretch) * 0.5F;
         super.tick();
         if (this.isOnGround() && !this.onGroundLastTick) {
             float f = this.getDimensions(this.getPose()).width() * 2.0F;
@@ -206,7 +206,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             for (int l = 0; l < k; l++) {
                 float h = (l % 2 - 0.5F) * g;
                 float m = (l / 2 - 0.5F) * g;
-                SlimeEntity slimeEntity = this.getType().create(this.getWorld());
+                SlimeEntity slimeEntity = this.getType().create(this.getWorld(), SpawnReason.TRIGGERED);
                 if (slimeEntity != null) {
                     if (this.isPersistent()) {
                         slimeEntity.setPersistent();
@@ -262,7 +262,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected float getDamageAmount() {
-        return (float)this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+        return (float)this.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
     }
 
     @Override
@@ -280,12 +280,8 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     public static boolean canSpawn(EntityType<SlimeEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
-        if (SpawnReason.isAnySpawner(spawnReason)) {
-            return canMobSpawn(type, world, spawnReason, pos, random);
-        }
-
         if (world.getDifficulty() != Difficulty.PEACEFUL) {
-            if (spawnReason == SpawnReason.SPAWNER) {
+            if (SpawnReason.isAnySpawner(spawnReason)) {
                 return canMobSpawn(type, world, spawnReason, pos, random);
             }
 
@@ -497,7 +493,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             } else {
                 this.state = MoveControl.State.WAIT;
                 if (this.entity.isOnGround()) {
-                    this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)));
+                    this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
                     if (this.ticksUntilJump-- <= 0) {
                         this.ticksUntilJump = this.slime.getTicksUntilNextJump();
                         if (this.jumpOften) {
@@ -514,7 +510,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                         this.entity.setMovementSpeed(0.0F);
                     }
                 } else {
-                    this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)));
+                    this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
                 }
             }
         }

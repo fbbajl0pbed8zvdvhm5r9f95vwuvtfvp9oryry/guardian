@@ -356,7 +356,7 @@ public class NbtIo {
             try {
                 super.writeUTF(s);
             } catch (UTFDataFormatException uTFDataFormatException) {
-                Util.error("Failed to write NBT String", uTFDataFormatException);
+                Util.logErrorOrPause("Failed to write NBT String", uTFDataFormatException);
                 super.writeUTF("");
             }
         }

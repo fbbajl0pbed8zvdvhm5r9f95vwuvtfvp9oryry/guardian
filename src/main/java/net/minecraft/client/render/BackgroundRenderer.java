@@ -1,7 +1,6 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -19,11 +18,13 @@ import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class BackgroundRenderer {
@@ -32,16 +33,16 @@ public class BackgroundRenderer {
         new BackgroundRenderer.BlindnessFogModifier(), new BackgroundRenderer.DarknessFogModifier()
     );
     public static final float WATER_FOG_CHANGE_DURATION = 5000.0F;
-    private static float red;
-    private static float green;
-    private static float blue;
     private static int waterFogColor = -1;
     private static int nextWaterFogColor = -1;
     private static long lastWaterFogColorUpdateTime = -1L;
 
-    public static void render(Camera camera, float tickDelta, ClientWorld world, int viewDistance, float skyDarkness) {
+    public static Vector4f getFogColor(Camera camera, float tickDelta, ClientWorld world, int clampedViewDistance, float skyDarkness) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
         Entity entity = camera.getFocusedEntity();
+        float r;
+        float s;
+        float t;
         if (cameraSubmersionType == CameraSubmersionType.WATER) {
             long l = Util.getMeasuringTimeMs();
             int i = world.getBiome(BlockPos.ofFloored(camera.getPos())).value().getWaterFogColor();
@@ -61,137 +62,130 @@ public class BackgroundRenderer {
             float g = MathHelper.lerp(f, (float)n, (float)j);
             float h = MathHelper.lerp(f, (float)o, (float)k);
             float q = MathHelper.lerp(f, (float)p, (float)m);
-            red = g / 255.0F;
-            green = h / 255.0F;
-            blue = q / 255.0F;
+            r = g / 255.0F;
+            s = h / 255.0F;
+            t = q / 255.0F;
             if (waterFogColor != i) {
                 waterFogColor = i;
                 nextWaterFogColor = MathHelper.floor(g) << 16 | MathHelper.floor(h) << 8 | MathHelper.floor(q);
                 lastWaterFogColorUpdateTime = l;
             }
         } else if (cameraSubmersionType == CameraSubmersionType.LAVA) {
-            red = 0.6F;
-            green = 0.1F;
-            blue = 0.0F;
+            r = 0.6F;
+            s = 0.1F;
+            t = 0.0F;
             lastWaterFogColorUpdateTime = -1L;
         } else if (cameraSubmersionType == CameraSubmersionType.POWDER_SNOW) {
-            red = 0.623F;
-            green = 0.734F;
-            blue = 0.785F;
+            r = 0.623F;
+            s = 0.734F;
+            t = 0.785F;
             lastWaterFogColorUpdateTime = -1L;
-            RenderSystem.clearColor(red, green, blue, 0.0F);
         } else {
-            float r = 0.25F + 0.75F * viewDistance / 32.0F;
-            r = 1.0F - (float)Math.pow(r, 0.25);
-            Vec3d vec3d = world.getSkyColor(camera.getPos(), tickDelta);
-            float s = (float)vec3d.x;
-            float t = (float)vec3d.y;
-            float u = (float)vec3d.z;
-            float v = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(tickDelta) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
+            float ab = 0.25F + 0.75F * clampedViewDistance / 32.0F;
+            ab = 1.0F - (float)Math.pow(ab, 0.25);
+            int bb = world.getSkyColor(camera.getPos(), tickDelta);
+            float cb = ColorHelper.floatFromChannel(ColorHelper.getRed(bb));
+            float db = ColorHelper.floatFromChannel(ColorHelper.getGreen(bb));
+            float eb = ColorHelper.floatFromChannel(ColorHelper.getBlue(bb));
+            float fb = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(tickDelta) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeAccess biomeAccess = world.getBiomeAccess();
-            Vec3d vec3d2 = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
-            Vec3d vec3d3 = CubicSampler.sampleColor(
-                vec3d2,
-                (x, yx, z) -> world.getDimensionEffects().adjustFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(x, yx, z).value().getFogColor()), v)
+            Vec3d vec3d = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
+            Vec3d vec3d2 = CubicSampler.sampleColor(
+                vec3d,
+                (i, j, k) -> world.getDimensionEffects().adjustFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(i, j, k).value().getFogColor()), fb)
             );
-            red = (float)vec3d3.getX();
-            green = (float)vec3d3.getY();
-            blue = (float)vec3d3.getZ();
-            if (viewDistance >= 4) {
-                float w = MathHelper.sin(world.getSkyAngleRadians(tickDelta)) > 0.0F ? -1.0F : 1.0F;
-                Vector3f vector3f = new Vector3f(w, 0.0F, 0.0F);
-                float x = camera.getHorizontalPlane().dot(vector3f);
-                if (x < 0.0F) {
-                    x = 0.0F;
+            r = (float)vec3d2.getX();
+            s = (float)vec3d2.getY();
+            t = (float)vec3d2.getZ();
+            if (clampedViewDistance >= 4) {
+                float jb = MathHelper.sin(world.getSkyAngleRadians(tickDelta)) > 0.0F ? -1.0F : 1.0F;
+                Vector3f vector3f = new Vector3f(jb, 0.0F, 0.0F);
+                float kb = camera.getHorizontalPlane().dot(vector3f);
+                if (kb < 0.0F) {
+                    kb = 0.0F;
                 }
 
-                if (x > 0.0F) {
-                    float[] fs = world.getDimensionEffects().getFogColorOverride(world.getSkyAngle(tickDelta), tickDelta);
-                    if (fs != null) {
-                        x *= fs[3];
-                        red = red * (1.0F - x) + fs[0] * x;
-                        green = green * (1.0F - x) + fs[1] * x;
-                        blue = blue * (1.0F - x) + fs[2] * x;
-                    }
+                if (kb > 0.0F && world.getDimensionEffects().method_62183(world.getSkyAngle(tickDelta))) {
+                    int lb = world.getDimensionEffects().getSkyColor(world.getSkyAngle(tickDelta));
+                    kb *= ColorHelper.floatFromChannel(ColorHelper.getAlpha(lb));
+                    r = r * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getRed(lb)) * kb;
+                    s = s * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getGreen(lb)) * kb;
+                    t = t * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getBlue(lb)) * kb;
                 }
             }
 
-            red = red + (s - red) * r;
-            green = green + (t - green) * r;
-            blue = blue + (u - blue) * r;
-            float y = world.getRainGradient(tickDelta);
-            if (y > 0.0F) {
-                float z = 1.0F - y * 0.5F;
-                float ab = 1.0F - y * 0.4F;
-                red *= z;
-                green *= z;
-                blue *= ab;
+            r += (cb - r) * ab;
+            s += (db - s) * ab;
+            t += (eb - t) * ab;
+            float mb = world.getRainGradient(tickDelta);
+            if (mb > 0.0F) {
+                float nb = 1.0F - mb * 0.5F;
+                float ob = 1.0F - mb * 0.4F;
+                r *= nb;
+                s *= nb;
+                t *= ob;
             }
 
-            float bb = world.getThunderGradient(tickDelta);
-            if (bb > 0.0F) {
-                float cb = 1.0F - bb * 0.5F;
-                red *= cb;
-                green *= cb;
-                blue *= cb;
+            float pb = world.getThunderGradient(tickDelta);
+            if (pb > 0.0F) {
+                float qb = 1.0F - pb * 0.5F;
+                r *= qb;
+                s *= qb;
+                t *= qb;
             }
 
             lastWaterFogColorUpdateTime = -1L;
         }
 
-        float db = ((float)camera.getPos().y - world.getBottomY()) * world.getLevelProperties().getHorizonShadingRatio();
+        float rb = ((float)camera.getPos().y - world.getBottomY()) * world.getLevelProperties().getHorizonShadingRatio();
         BackgroundRenderer.StatusEffectFogModifier statusEffectFogModifier = getFogModifier(entity, tickDelta);
         if (statusEffectFogModifier != null) {
             LivingEntity livingEntity = (LivingEntity)entity;
-            db = statusEffectFogModifier.applyColorModifier(
-                livingEntity, livingEntity.getStatusEffect(statusEffectFogModifier.getStatusEffect()), db, tickDelta
+            rb = statusEffectFogModifier.applyColorModifier(
+                livingEntity, livingEntity.getStatusEffect(statusEffectFogModifier.getStatusEffect()), rb, tickDelta
             );
         }
 
-        if (db < 1.0F && cameraSubmersionType != CameraSubmersionType.LAVA && cameraSubmersionType != CameraSubmersionType.POWDER_SNOW) {
-            if (db < 0.0F) {
-                db = 0.0F;
+        if (rb < 1.0F && cameraSubmersionType != CameraSubmersionType.LAVA && cameraSubmersionType != CameraSubmersionType.POWDER_SNOW) {
+            if (rb < 0.0F) {
+                rb = 0.0F;
             }
 
-            db *= db;
-            red *= db;
-            green *= db;
-            blue *= db;
+            rb *= rb;
+            r *= rb;
+            s *= rb;
+            t *= rb;
         }
 
         if (skyDarkness > 0.0F) {
-            red = red * (1.0F - skyDarkness) + red * 0.7F * skyDarkness;
-            green = green * (1.0F - skyDarkness) + green * 0.6F * skyDarkness;
-            blue = blue * (1.0F - skyDarkness) + blue * 0.6F * skyDarkness;
+            r = r * (1.0F - skyDarkness) + r * 0.7F * skyDarkness;
+            s = s * (1.0F - skyDarkness) + s * 0.6F * skyDarkness;
+            t = t * (1.0F - skyDarkness) + t * 0.6F * skyDarkness;
         }
 
-        float eb;
+        float sb;
         if (cameraSubmersionType == CameraSubmersionType.WATER) {
             if (entity instanceof ClientPlayerEntity) {
-                eb = ((ClientPlayerEntity)entity).getUnderwaterVisibility();
+                sb = ((ClientPlayerEntity)entity).getUnderwaterVisibility();
             } else {
-                eb = 1.0F;
+                sb = 1.0F;
             }
         } else if (entity instanceof LivingEntity livingEntity2
             && livingEntity2.hasStatusEffect(StatusEffects.NIGHT_VISION)
             && !livingEntity2.hasStatusEffect(StatusEffects.DARKNESS)) {
-            eb = GameRenderer.getNightVisionStrength(livingEntity2, tickDelta);
+            sb = GameRenderer.getNightVisionStrength(livingEntity2, tickDelta);
         } else {
-            eb = 0.0F;
+            sb = 0.0F;
         }
 
-        if (red != 0.0F && green != 0.0F && blue != 0.0F) {
-            float ib = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
-            red = red * (1.0F - eb) + red * ib * eb;
-            green = green * (1.0F - eb) + green * ib * eb;
-            blue = blue * (1.0F - eb) + blue * ib * eb;
+        if (r != 0.0F && s != 0.0F && t != 0.0F) {
+            float wb = Math.min(1.0F / r, Math.min(1.0F / s, 1.0F / t));
+            r = r * (1.0F - sb) + r * wb * sb;
+            s = s * (1.0F - sb) + s * wb * sb;
+            t = t * (1.0F - sb) + t * wb * sb;
         }
 
-        RenderSystem.clearColor(red, green, blue, 0.0F);
-    }
-
-    public static void clearFog() {
-        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
+        return new Vector4f(r, s, t, 1.0F);
     }
 
     @Nullable
@@ -201,7 +195,7 @@ public class BackgroundRenderer {
             : null;
     }
 
-    public static void applyFog(Camera camera, BackgroundRenderer.FogType fogType, float viewDistance, boolean thickFog, float tickDelta) {
+    public static Fog applyFog(Camera camera, BackgroundRenderer.FogType fogType, Vector4f color, float viewDistance, boolean thickenFog, float tickDelta) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
         Entity entity = camera.getFocusedEntity();
         BackgroundRenderer.FogData fogData = new BackgroundRenderer.FogData(fogType);
@@ -246,27 +240,21 @@ public class BackgroundRenderer {
                 fogData.fogEnd = viewDistance;
                 fogData.fogShape = FogShape.CYLINDER;
             }
-        } else if (thickFog) {
+        } else if (thickenFog) {
             fogData.fogStart = viewDistance * 0.05F;
             fogData.fogEnd = Math.min(viewDistance, 192.0F) * 0.5F;
         } else if (fogType == BackgroundRenderer.FogType.FOG_SKY) {
             fogData.fogStart = 0.0F;
             fogData.fogEnd = viewDistance;
             fogData.fogShape = FogShape.CYLINDER;
-        } else {
+        } else if (fogType == BackgroundRenderer.FogType.FOG_TERRAIN) {
             float f = MathHelper.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
             fogData.fogStart = viewDistance - f;
             fogData.fogEnd = viewDistance;
             fogData.fogShape = FogShape.CYLINDER;
         }
 
-        RenderSystem.setShaderFogStart(fogData.fogStart);
-        RenderSystem.setShaderFogEnd(fogData.fogEnd);
-        RenderSystem.setShaderFogShape(fogData.fogShape);
-    }
-
-    public static void applyFogColor() {
-        RenderSystem.setShaderFogColor(red, green, blue);
+        return new Fog(fogData.fogStart, fogData.fogEnd, fogData.fogShape, color.x, color.y, color.z, color.w);
     }
 
     @Environment(EnvType.CLIENT)
@@ -284,7 +272,7 @@ public class BackgroundRenderer {
             if (fogData.fogType == BackgroundRenderer.FogType.FOG_SKY) {
                 fogData.fogStart = 0.0F;
                 fogData.fogEnd = f * 0.8F;
-            } else {
+            } else if (fogData.fogType == BackgroundRenderer.FogType.FOG_TERRAIN) {
                 fogData.fogStart = f * 0.25F;
                 fogData.fogEnd = f;
             }
@@ -303,12 +291,16 @@ public class BackgroundRenderer {
             BackgroundRenderer.FogData fogData, LivingEntity entity, StatusEffectInstance effect, float viewDistance, float tickDelta
         ) {
             float f = MathHelper.lerp(effect.getFadeFactor(entity, tickDelta), viewDistance, 15.0F);
-            fogData.fogStart = fogData.fogType == BackgroundRenderer.FogType.FOG_SKY ? 0.0F : f * 0.75F;
+
+            fogData.fogStart = switch (fogData.fogType) {
+                case FOG_SKY -> 0.0F;
+                case FOG_TERRAIN -> f * 0.75F;
+            };
             fogData.fogEnd = f;
         }
 
         @Override
-        public float applyColorModifier(LivingEntity entity, StatusEffectInstance effect, float f, float tickDelta) {
+        public float applyColorModifier(LivingEntity entity, StatusEffectInstance effect, float defaultModifier, float tickDelta) {
             return 1.0F - effect.getFadeFactor(entity, tickDelta);
         }
     }
@@ -341,17 +333,17 @@ public class BackgroundRenderer {
             return entity.hasStatusEffect(this.getStatusEffect());
         }
 
-        default float applyColorModifier(LivingEntity entity, StatusEffectInstance effect, float f, float tickDelta) {
+        default float applyColorModifier(LivingEntity entity, StatusEffectInstance effect, float defaultModifier, float tickDelta) {
             StatusEffectInstance statusEffectInstance = entity.getStatusEffect(this.getStatusEffect());
             if (statusEffectInstance != null) {
                 if (statusEffectInstance.isDurationBelow(19)) {
-                    f = 1.0F - statusEffectInstance.getDuration() / 20.0F;
+                    defaultModifier = 1.0F - statusEffectInstance.getDuration() / 20.0F;
                 } else {
-                    f = 0.0F;
+                    defaultModifier = 0.0F;
                 }
             }
 
-            return f;
+            return defaultModifier;
         }
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.model.BakedModel;
@@ -23,7 +24,6 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 
@@ -53,8 +53,7 @@ public class BlockModelRenderer {
         int overlay
     ) {
         boolean bl = MinecraftClient.isAmbientOcclusionEnabled() && state.getLuminance() == 0 && model.useAmbientOcclusion();
-        Vec3d vec3d = state.getModelOffset(world, pos);
-        matrices.translate(vec3d.x, vec3d.y, vec3d.z);
+        matrices.translate(state.getModelOffset(pos));
 
         try {
             if (bl) {
@@ -93,7 +92,7 @@ public class BlockModelRenderer {
             List<BakedQuad> list = model.getQuads(state, direction, random);
             if (!list.isEmpty()) {
                 mutable.set(pos, direction);
-                if (!cull || Block.shouldDrawSide(state, world, pos, direction, mutable)) {
+                if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
                     this.renderQuadsSmooth(world, state, pos, matrices, vertexConsumer, list, fs, bitSet, ambientOcclusionCalculator, overlay);
                 }
             }
@@ -126,7 +125,7 @@ public class BlockModelRenderer {
             List<BakedQuad> list = model.getQuads(state, direction, random);
             if (!list.isEmpty()) {
                 mutable.set(pos, direction);
-                if (!cull || Block.shouldDrawSide(state, world, pos, direction, mutable)) {
+                if (!cull || Block.shouldDrawSide(state, world.getBlockState(mutable), direction)) {
                     int i = WorldRenderer.getLightmapCoordinates(world, state, mutable);
                     this.renderQuadsFlat(world, state, pos, i, overlay, false, matrices, vertexConsumer, list, bitSet);
                 }
@@ -154,7 +153,7 @@ public class BlockModelRenderer {
     ) {
         for (BakedQuad bakedQuad : quads) {
             this.getQuadDimensions(world, state, pos, bakedQuad.getVertexData(), bakedQuad.getFace(), box, flags);
-            ambientOcclusionCalculator.apply(world, state, pos, bakedQuad.getFace(), box, flags, bakedQuad.hasShade());
+            ambientOcclusionCalculator.apply(world, state, pos, box, flags, bakedQuad);
             this.renderQuad(
                 world,
                 state,
@@ -298,14 +297,19 @@ public class BlockModelRenderer {
         BitSet flags
     ) {
         for (BakedQuad bakedQuad : quads) {
+            int i = light;
             if (useWorldLight) {
                 this.getQuadDimensions(world, state, pos, bakedQuad.getVertexData(), bakedQuad.getFace(), null, flags);
                 BlockPos blockPos = flags.get(0) ? pos.offset(bakedQuad.getFace()) : pos;
-                light = WorldRenderer.getLightmapCoordinates(world, state, blockPos);
+                i = WorldRenderer.getLightmapCoordinates(world, state, blockPos);
+            }
+
+            if (bakedQuad.isEmissive()) {
+                i = LightmapTextureManager.applyEmission(i, bakedQuad.getLightEmission());
             }
 
             float f = world.getBrightness(bakedQuad.getFace(), bakedQuad.hasShade());
-            this.renderQuad(world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, f, f, f, f, light, light, light, light, overlay);
+            this.renderQuad(world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, f, f, f, f, i, i, i, i, overlay);
         }
     }
 
@@ -369,8 +373,9 @@ public class BlockModelRenderer {
         public AmbientOcclusionCalculator() {
         }
 
-        public void apply(BlockRenderView world, BlockState state, BlockPos pos, Direction direction, float[] box, BitSet flags, boolean shaded) {
-            BlockPos blockPos = flags.get(0) ? pos.offset(direction) : pos;
+        public void apply(BlockRenderView world, BlockState state, BlockPos pos, float[] fs, BitSet bitSet, BakedQuad quad) {
+            Direction direction = quad.getFace();
+            BlockPos blockPos = bitSet.get(0) ? pos.offset(direction) : pos;
             BlockModelRenderer.NeighborData neighborData = BlockModelRenderer.NeighborData.getData(direction);
             BlockPos.Mutable mutable = new BlockPos.Mutable();
             BlockModelRenderer.BrightnessCache brightnessCache = BlockModelRenderer.BRIGHTNESS_CACHE.get();
@@ -391,13 +396,13 @@ public class BlockModelRenderer {
             int l = brightnessCache.getInt(blockState4, world, mutable);
             float m = brightnessCache.getFloat(blockState4, world, mutable);
             BlockState blockState5 = world.getBlockState(mutable.set(blockPos, neighborData.faces[0]).move(direction));
-            boolean bl = !blockState5.shouldBlockVision(world, mutable) || blockState5.getOpacity(world, mutable) == 0;
+            boolean bl = !blockState5.shouldBlockVision(world, mutable) || blockState5.getOpacity() == 0;
             BlockState blockState6 = world.getBlockState(mutable.set(blockPos, neighborData.faces[1]).move(direction));
-            boolean bl2 = !blockState6.shouldBlockVision(world, mutable) || blockState6.getOpacity(world, mutable) == 0;
+            boolean bl2 = !blockState6.shouldBlockVision(world, mutable) || blockState6.getOpacity() == 0;
             BlockState blockState7 = world.getBlockState(mutable.set(blockPos, neighborData.faces[2]).move(direction));
-            boolean bl3 = !blockState7.shouldBlockVision(world, mutable) || blockState7.getOpacity(world, mutable) == 0;
+            boolean bl3 = !blockState7.shouldBlockVision(world, mutable) || blockState7.getOpacity() == 0;
             BlockState blockState8 = world.getBlockState(mutable.set(blockPos, neighborData.faces[3]).move(direction));
-            boolean bl4 = !blockState8.shouldBlockVision(world, mutable) || blockState8.getOpacity(world, mutable) == 0;
+            boolean bl4 = !blockState8.shouldBlockVision(world, mutable) || blockState8.getOpacity() == 0;
             float p;
             int q;
             if (!bl3 && !bl) {
@@ -449,35 +454,35 @@ public class BlockModelRenderer {
             int db = brightnessCache.getInt(state, world, pos);
             mutable.set(pos, direction);
             BlockState blockState13 = world.getBlockState(mutable);
-            if (flags.get(0) || !blockState13.isOpaqueFullCube(world, mutable)) {
+            if (bitSet.get(0) || !blockState13.isOpaqueFullCube()) {
                 db = brightnessCache.getInt(blockState13, world, mutable);
             }
 
-            float eb = flags.get(0)
+            float eb = bitSet.get(0)
                 ? brightnessCache.getFloat(world.getBlockState(blockPos), world, blockPos)
                 : brightnessCache.getFloat(world.getBlockState(pos), world, pos);
             BlockModelRenderer.Translation translation = BlockModelRenderer.Translation.getTranslations(direction);
-            if (flags.get(1) && neighborData.nonCubicWeight) {
+            if (bitSet.get(1) && neighborData.nonCubicWeight) {
                 float jb = (m + f + t + eb) * 0.25F;
                 float kb = (h + f + p + eb) * 0.25F;
                 float lb = (h + g + x + eb) * 0.25F;
                 float mb = (m + g + bb + eb) * 0.25F;
-                float nb = box[neighborData.field_4192[0].shape] * box[neighborData.field_4192[1].shape];
-                float ob = box[neighborData.field_4192[2].shape] * box[neighborData.field_4192[3].shape];
-                float pb = box[neighborData.field_4192[4].shape] * box[neighborData.field_4192[5].shape];
-                float qb = box[neighborData.field_4192[6].shape] * box[neighborData.field_4192[7].shape];
-                float rb = box[neighborData.field_4185[0].shape] * box[neighborData.field_4185[1].shape];
-                float sb = box[neighborData.field_4185[2].shape] * box[neighborData.field_4185[3].shape];
-                float tb = box[neighborData.field_4185[4].shape] * box[neighborData.field_4185[5].shape];
-                float ub = box[neighborData.field_4185[6].shape] * box[neighborData.field_4185[7].shape];
-                float vb = box[neighborData.field_4180[0].shape] * box[neighborData.field_4180[1].shape];
-                float wb = box[neighborData.field_4180[2].shape] * box[neighborData.field_4180[3].shape];
-                float xb = box[neighborData.field_4180[4].shape] * box[neighborData.field_4180[5].shape];
-                float yb = box[neighborData.field_4180[6].shape] * box[neighborData.field_4180[7].shape];
-                float zb = box[neighborData.field_4188[0].shape] * box[neighborData.field_4188[1].shape];
-                float ac = box[neighborData.field_4188[2].shape] * box[neighborData.field_4188[3].shape];
-                float bc = box[neighborData.field_4188[4].shape] * box[neighborData.field_4188[5].shape];
-                float cc = box[neighborData.field_4188[6].shape] * box[neighborData.field_4188[7].shape];
+                float nb = fs[neighborData.field_4192[0].shape] * fs[neighborData.field_4192[1].shape];
+                float ob = fs[neighborData.field_4192[2].shape] * fs[neighborData.field_4192[3].shape];
+                float pb = fs[neighborData.field_4192[4].shape] * fs[neighborData.field_4192[5].shape];
+                float qb = fs[neighborData.field_4192[6].shape] * fs[neighborData.field_4192[7].shape];
+                float rb = fs[neighborData.field_4185[0].shape] * fs[neighborData.field_4185[1].shape];
+                float sb = fs[neighborData.field_4185[2].shape] * fs[neighborData.field_4185[3].shape];
+                float tb = fs[neighborData.field_4185[4].shape] * fs[neighborData.field_4185[5].shape];
+                float ub = fs[neighborData.field_4185[6].shape] * fs[neighborData.field_4185[7].shape];
+                float vb = fs[neighborData.field_4180[0].shape] * fs[neighborData.field_4180[1].shape];
+                float wb = fs[neighborData.field_4180[2].shape] * fs[neighborData.field_4180[3].shape];
+                float xb = fs[neighborData.field_4180[4].shape] * fs[neighborData.field_4180[5].shape];
+                float yb = fs[neighborData.field_4180[6].shape] * fs[neighborData.field_4180[7].shape];
+                float zb = fs[neighborData.field_4188[0].shape] * fs[neighborData.field_4188[1].shape];
+                float ac = fs[neighborData.field_4188[2].shape] * fs[neighborData.field_4188[3].shape];
+                float bc = fs[neighborData.field_4188[4].shape] * fs[neighborData.field_4188[5].shape];
+                float cc = fs[neighborData.field_4188[6].shape] * fs[neighborData.field_4188[7].shape];
                 this.brightness[translation.firstCorner] = jb * nb + kb * ob + lb * pb + mb * qb;
                 this.brightness[translation.secondCorner] = jb * rb + kb * sb + lb * tb + mb * ub;
                 this.brightness[translation.thirdCorner] = jb * vb + kb * wb + lb * xb + mb * yb;
@@ -505,10 +510,18 @@ public class BlockModelRenderer {
                 this.brightness[translation.fourthCorner] = ib;
             }
 
-            float hc = world.getBrightness(direction, shaded);
+            if (quad.isEmissive()) {
+                int hc = quad.getLightEmission();
 
-            for (int ic = 0; ic < this.brightness.length; ic++) {
-                this.brightness[ic] = this.brightness[ic] * hc;
+                for (int ic = 0; ic < this.light.length; ic++) {
+                    this.light[ic] = LightmapTextureManager.applyEmission(this.light[ic], hc);
+                }
+            }
+
+            float jc = world.getBrightness(direction, quad.hasShade());
+
+            for (int kc = 0; kc < this.brightness.length; kc++) {
+                this.brightness[kc] = this.brightness[kc] * jc;
             }
         }
 

@@ -274,7 +274,7 @@ public class WallBlock extends Block implements Waterloggable {
     }
 
     @Override
-    protected boolean isTransparent(BlockState state, BlockView world, BlockPos pos) {
+    protected boolean isTransparent(BlockState state) {
         return !state.get(WATERLOGGED);
     }
 

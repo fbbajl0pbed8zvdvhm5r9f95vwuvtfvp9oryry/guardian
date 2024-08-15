@@ -25,7 +25,7 @@ public class Weighting {
 
     public static <T extends Weighted> Optional<T> getRandom(Random random, List<T> pool, int totalWeight) {
         if (totalWeight < 0) {
-            throw (IllegalArgumentException)Util.throwOrPause(new IllegalArgumentException("Negative total weight in getRandomItem"));
+            throw (IllegalArgumentException)Util.getFatalOrPause(new IllegalArgumentException("Negative total weight in getRandomItem"));
         }
 
         if (totalWeight == 0) {

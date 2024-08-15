@@ -1,14 +1,13 @@
 package net.minecraft.client.render.model.json;
 
 import com.google.common.collect.Streams;
-import java.util.List;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.state.StateManager;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class AndMultipartModelSelector implements MultipartModelSelector {
@@ -21,8 +20,7 @@ public class AndMultipartModelSelector implements MultipartModelSelector {
 
     @Override
     public Predicate<BlockState> getPredicate(StateManager<Block, BlockState> stateFactory) {
-        List<Predicate<BlockState>> list = Streams.stream(this.selectors).map(selector -> selector.getPredicate(stateFactory)).collect(Collectors.toList());
-        return state -> list.stream().allMatch(predicate -> predicate.test(state));
+        return Util.allOf(Streams.stream(this.selectors).map(selector -> selector.getPredicate(stateFactory)).toList());
     }
 }
 

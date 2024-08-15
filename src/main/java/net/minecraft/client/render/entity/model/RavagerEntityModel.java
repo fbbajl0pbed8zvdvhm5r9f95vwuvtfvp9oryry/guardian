@@ -8,11 +8,11 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.entity.mob.RavagerEntity;
+import net.minecraft.client.render.entity.state.RavagerEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class RavagerEntityModel extends SinglePartEntityModel<RavagerEntity> {
+public class RavagerEntityModel extends EntityModel<RavagerEntityRenderState> {
     private final ModelPart root;
     private final ModelPart head;
     private final ModelPart jaw;
@@ -95,54 +95,48 @@ public class RavagerEntityModel extends SinglePartEntityModel<RavagerEntity> {
         return this.root;
     }
 
-    public void setAngles(RavagerEntity ravagerEntity, float f, float g, float h, float i, float j) {
-        this.head.pitch = j * (float) (Math.PI / 180.0);
-        this.head.yaw = i * (float) (Math.PI / 180.0);
-        float k = 0.4F * g;
-        this.rightHindLeg.pitch = MathHelper.cos(f * 0.6662F) * k;
-        this.leftHindLeg.pitch = MathHelper.cos(f * 0.6662F + (float) Math.PI) * k;
-        this.rightFrontLeg.pitch = MathHelper.cos(f * 0.6662F + (float) Math.PI) * k;
-        this.leftFrontLeg.pitch = MathHelper.cos(f * 0.6662F) * k;
-    }
-
-    public void animateModel(RavagerEntity ravagerEntity, float f, float g, float h) {
-        super.animateModel(ravagerEntity, f, g, h);
-        int i = ravagerEntity.getStunTick();
-        int j = ravagerEntity.getRoarTick();
-        int k = 20;
-        int l = ravagerEntity.getAttackTick();
-        int m = 10;
-        if (l > 0) {
-            float n = MathHelper.wrap(l - h, 10.0F);
-            float o = (1.0F + n) * 0.5F;
-            float p = o * o * o * 12.0F;
-            float q = p * MathHelper.sin(this.neck.pitch);
-            this.neck.pivotZ = -6.5F + p;
-            this.neck.pivotY = -7.0F - q;
-            float r = MathHelper.sin((l - h) / 10.0F * (float) Math.PI * 0.25F);
-            this.jaw.pitch = (float) (Math.PI / 2) * r;
-            if (l > 5) {
-                this.jaw.pitch = MathHelper.sin((-4 + l - h) / 4.0F) * (float) Math.PI * 0.4F;
+    public void setAngles(RavagerEntityRenderState ravagerEntityRenderState) {
+        float f = ravagerEntityRenderState.stunTick;
+        float g = ravagerEntityRenderState.attackTick;
+        int i = 10;
+        if (g > 0.0F) {
+            float h = MathHelper.wrap(g, 10.0F);
+            float j = (1.0F + h) * 0.5F;
+            float k = j * j * j * 12.0F;
+            float l = k * MathHelper.sin(this.neck.pitch);
+            this.neck.pivotZ = -6.5F + k;
+            this.neck.pivotY = -7.0F - l;
+            if (g > 5.0F) {
+                this.jaw.pitch = MathHelper.sin((-4.0F + g) / 4.0F) * (float) Math.PI * 0.4F;
             } else {
-                this.jaw.pitch = (float) (Math.PI / 20) * MathHelper.sin((float) Math.PI * (l - h) / 10.0F);
+                this.jaw.pitch = (float) (Math.PI / 20) * MathHelper.sin((float) Math.PI * g / 10.0F);
             }
         } else {
-            float s = -1.0F;
-            float t = -1.0F * MathHelper.sin(this.neck.pitch);
+            float m = -1.0F;
+            float n = -1.0F * MathHelper.sin(this.neck.pitch);
             this.neck.pivotX = 0.0F;
-            this.neck.pivotY = -7.0F - t;
+            this.neck.pivotY = -7.0F - n;
             this.neck.pivotZ = 5.5F;
-            boolean bl = i > 0;
+            boolean bl = f > 0.0F;
             this.neck.pitch = bl ? 0.21991149F : 0.0F;
             this.jaw.pitch = (float) Math.PI * (bl ? 0.05F : 0.01F);
             if (bl) {
-                double d = i / 40.0;
+                double d = f / 40.0;
                 this.neck.pivotX = (float)Math.sin(d * 10.0) * 3.0F;
-            } else if (j > 0) {
-                float u = MathHelper.sin((20 - j - h) / 20.0F * (float) Math.PI * 0.25F);
-                this.jaw.pitch = (float) (Math.PI / 2) * u;
+            } else if (ravagerEntityRenderState.roarTick > 0.0) {
+                float o = MathHelper.sin(ravagerEntityRenderState.roarTick * (float) Math.PI * 0.25F);
+                this.jaw.pitch = (float) (Math.PI / 2) * o;
             }
         }
+
+        this.head.pitch = ravagerEntityRenderState.pitch * (float) (Math.PI / 180.0);
+        this.head.yaw = ravagerEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        float p = ravagerEntityRenderState.limbFrequency;
+        float q = 0.4F * ravagerEntityRenderState.limbAmplitudeMultiplier;
+        this.rightHindLeg.pitch = MathHelper.cos(p * 0.6662F) * q;
+        this.leftHindLeg.pitch = MathHelper.cos(p * 0.6662F + (float) Math.PI) * q;
+        this.rightFrontLeg.pitch = MathHelper.cos(p * 0.6662F + (float) Math.PI) * q;
+        this.leftFrontLeg.pitch = MathHelper.cos(p * 0.6662F) * q;
     }
 }
 

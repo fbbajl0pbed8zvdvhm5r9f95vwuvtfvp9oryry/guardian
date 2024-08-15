@@ -22,7 +22,7 @@ public class NetherrackBlock extends Block implements Fertilizable {
 
     @Override
     public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
-        if (!world.getBlockState(pos.up()).isTransparent(world, pos)) {
+        if (!world.getBlockState(pos.up()).isTransparent()) {
             return false;
         }
 

@@ -33,7 +33,7 @@ public class TraderLlamaEntity extends LlamaEntity {
     @Nullable
     @Override
     protected LlamaEntity createChild() {
-        return EntityType.TRADER_LLAMA.create(this.getWorld());
+        return EntityType.TRADER_LLAMA.create(this.getWorld(), SpawnReason.BREEDING);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class TraderLlamaEntity extends LlamaEntity {
         if (this.canDespawn()) {
             this.despawnDelay = this.heldByTrader() ? ((WanderingTraderEntity)this.getLeashHolder()).getDespawnDelay() - 1 : this.despawnDelay - 1;
             if (this.despawnDelay <= 0) {
-                this.method_5932(true, false);
+                this.detachLeash(true, false);
                 this.discard();
             }
         }

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.advancement;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,6 +11,7 @@ import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextHandler;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
@@ -159,7 +159,9 @@ public class AdvancementWidget {
                 advancementObtainedStatus = AdvancementObtainedStatus.UNOBTAINED;
             }
 
-            context.drawGuiTexture(advancementObtainedStatus.getFrameTexture(this.display.getFrame()), x + this.x + 3, y + this.y, 26, 26);
+            context.drawGuiTexture(
+                RenderLayer::getGuiTextured, advancementObtainedStatus.getFrameTexture(this.display.getFrame()), x + this.x + 3, y + this.y, 26, 26
+            );
             context.drawItemWithoutEntity(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
         }
 
@@ -212,7 +214,6 @@ public class AdvancementWidget {
         }
 
         int k = this.width - j;
-        RenderSystem.enableBlend();
         int l = originY + this.y;
         int m;
         if (bl) {
@@ -224,15 +225,17 @@ public class AdvancementWidget {
         int o = 32 + this.description.size() * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                context.drawGuiTexture(TITLE_BOX_TEXTURE, m, l + 26 - o, this.width, o);
+                context.drawGuiTexture(RenderLayer::getGuiTextured, TITLE_BOX_TEXTURE, m, l + 26 - o, this.width, o);
             } else {
-                context.drawGuiTexture(TITLE_BOX_TEXTURE, m, l, this.width, o);
+                context.drawGuiTexture(RenderLayer::getGuiTextured, TITLE_BOX_TEXTURE, m, l, this.width, o);
             }
         }
 
-        context.drawGuiTexture(advancementObtainedStatus.getBoxTexture(), 200, 26, 0, 0, m, l, j, 26);
-        context.drawGuiTexture(advancementObtainedStatus2.getBoxTexture(), 200, 26, 200 - k, 0, m + j, l, k, 26);
-        context.drawGuiTexture(advancementObtainedStatus3.getFrameTexture(this.display.getFrame()), originX + this.x + 3, originY + this.y, 26, 26);
+        context.drawGuiTexture(RenderLayer::getGuiTextured, advancementObtainedStatus.getBoxTexture(), 200, 26, 0, 0, m, l, j, 26);
+        context.drawGuiTexture(RenderLayer::getGuiTextured, advancementObtainedStatus2.getBoxTexture(), 200, 26, 200 - k, 0, m + j, l, k, 26);
+        context.drawGuiTexture(
+            RenderLayer::getGuiTextured, advancementObtainedStatus3.getFrameTexture(this.display.getFrame()), originX + this.x + 3, originY + this.y, 26, 26
+        );
         if (bl) {
             context.drawTextWithShadow(this.client.textRenderer, this.title, m + 5, originY + this.y + 9, -1);
             if (text != null) {

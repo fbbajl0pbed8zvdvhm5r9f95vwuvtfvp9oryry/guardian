@@ -273,7 +273,7 @@ public class TeleportCommand {
 
         float f = MathHelper.wrapDegrees(yaw);
         float g = MathHelper.wrapDegrees(pitch);
-        if (target.teleport(world, x, y, z, movementFlags, f, g)) {
+        if (target.teleport(world, x, y, z, movementFlags, f, g, true)) {
             if (facingLocation != null) {
                 facingLocation.look(source, target);
             }

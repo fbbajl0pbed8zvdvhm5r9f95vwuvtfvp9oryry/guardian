@@ -63,9 +63,9 @@ public class OminousSpawningParticle extends SpriteBillboardParticle {
             this.x = this.startX + this.velocityX * g;
             this.y = this.startY + this.velocityY * g;
             this.z = this.startZ + this.velocityZ * g;
-            int i = ColorHelper.Argb.lerp(f, this.fromColor, this.toColor);
-            this.setColor(ColorHelper.Argb.getRed(i) / 255.0F, ColorHelper.Argb.getGreen(i) / 255.0F, ColorHelper.Argb.getBlue(i) / 255.0F);
-            this.setAlpha(ColorHelper.Argb.getAlpha(i) / 255.0F);
+            int i = ColorHelper.lerp(f, this.fromColor, this.toColor);
+            this.setColor(ColorHelper.getRed(i) / 255.0F, ColorHelper.getGreen(i) / 255.0F, ColorHelper.getBlue(i) / 255.0F);
+            this.setAlpha(ColorHelper.getAlpha(i) / 255.0F);
         }
     }
 

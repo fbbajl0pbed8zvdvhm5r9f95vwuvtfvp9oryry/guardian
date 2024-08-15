@@ -3,7 +3,6 @@ package net.minecraft.server.world;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
@@ -19,6 +18,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -50,7 +50,7 @@ public abstract class ChunkTicketManager {
     );
     private final SimulationDistanceLevelPropagator simulationDistanceTracker = new SimulationDistanceLevelPropagator();
     private final ChunkTicketManager.NearbyChunkTicketUpdater nearbyChunkTicketUpdater = new ChunkTicketManager.NearbyChunkTicketUpdater(32);
-    final Set<ChunkHolder> chunkHoldersWithPendingUpdates = Sets.newHashSet();
+    final Set<ChunkHolder> chunkHoldersWithPendingUpdates = new ReferenceOpenHashSet<>();
     final ChunkTaskPrioritySystem levelUpdateListener;
     final MessageListener<ChunkTaskPrioritySystem.Task<Runnable>> playerTicketThrottler;
     final MessageListener<ChunkTaskPrioritySystem.UnblockingMessage> playerTicketThrottlerUnblocker;
@@ -126,35 +126,41 @@ public abstract class ChunkTicketManager {
         }
 
         if (!this.chunkHoldersWithPendingUpdates.isEmpty()) {
-            this.chunkHoldersWithPendingUpdates.forEach(holder -> holder.updateStatus(chunkLoadingManager));
-            this.chunkHoldersWithPendingUpdates.forEach(holder -> holder.updateFutures(chunkLoadingManager, this.mainThreadExecutor));
-            this.chunkHoldersWithPendingUpdates.clear();
-            return true;
-        }
-
-        if (!this.freshPlayerTicketPositions.isEmpty()) {
-            LongIterator longIterator = this.freshPlayerTicketPositions.iterator();
-
-            while (longIterator.hasNext()) {
-                long l = longIterator.nextLong();
-                if (this.getTicketSet(l).stream().anyMatch(ticket -> ticket.getType() == ChunkTicketType.PLAYER)) {
-                    ChunkHolder chunkHolder = chunkLoadingManager.getCurrentChunkHolder(l);
-                    if (chunkHolder == null) {
-                        throw new IllegalStateException();
-                    }
-
-                    CompletableFuture<OptionalChunk<WorldChunk>> completableFuture = chunkHolder.getEntityTickingFuture();
-                    completableFuture.thenAccept(
-                        optionalChunk -> this.mainThreadExecutor
-                            .execute(() -> this.playerTicketThrottlerUnblocker.send(ChunkTaskPrioritySystem.createUnblockingMessage(() -> {}, l, false)))
-                    );
-                }
+            for (ChunkHolder chunkHolder : this.chunkHoldersWithPendingUpdates) {
+                chunkHolder.updateStatus(chunkLoadingManager);
             }
 
-            this.freshPlayerTicketPositions.clear();
-        }
+            for (ChunkHolder chunkHolder2 : this.chunkHoldersWithPendingUpdates) {
+                chunkHolder2.updateFutures(chunkLoadingManager, this.mainThreadExecutor);
+            }
 
-        return bl;
+            this.chunkHoldersWithPendingUpdates.clear();
+            return true;
+        } else {
+            if (!this.freshPlayerTicketPositions.isEmpty()) {
+                LongIterator longIterator = this.freshPlayerTicketPositions.iterator();
+
+                while (longIterator.hasNext()) {
+                    long l = longIterator.nextLong();
+                    if (this.getTicketSet(l).stream().anyMatch(ticket -> ticket.getType() == ChunkTicketType.PLAYER)) {
+                        ChunkHolder chunkHolder3 = chunkLoadingManager.getCurrentChunkHolder(l);
+                        if (chunkHolder3 == null) {
+                            throw new IllegalStateException();
+                        }
+
+                        CompletableFuture<OptionalChunk<WorldChunk>> completableFuture = chunkHolder3.getEntityTickingFuture();
+                        completableFuture.thenAccept(
+                            optionalChunk -> this.mainThreadExecutor
+                                .execute(() -> this.playerTicketThrottlerUnblocker.send(ChunkTaskPrioritySystem.createUnblockingMessage(() -> {}, l, false)))
+                        );
+                    }
+                }
+
+                this.freshPlayerTicketPositions.clear();
+            }
+
+            return bl;
+        }
     }
 
     void addTicket(long position, ChunkTicket<?> ticket) {
@@ -278,6 +284,11 @@ public abstract class ChunkTicketManager {
         return this.distanceFromNearestPlayerTracker.distanceFromNearestPlayer.containsKey(chunkPos);
     }
 
+    public LongIterator iterateChunkPosToTick() {
+        this.distanceFromNearestPlayerTracker.updateLevels();
+        return this.distanceFromNearestPlayerTracker.distanceFromNearestPlayer.keySet().iterator();
+    }
+
     public String toDumpString() {
         return this.levelUpdateListener.getDebugString();
     }
@@ -302,6 +313,10 @@ public abstract class ChunkTicketManager {
     @VisibleForTesting
     SimulationDistanceLevelPropagator getSimulationDistanceTracker() {
         return this.simulationDistanceTracker;
+    }
+
+    public LongSet getChunks() {
+        return this.simulationDistanceTracker.getTrackedChunks();
     }
 
     public void removePersistentTickets() {

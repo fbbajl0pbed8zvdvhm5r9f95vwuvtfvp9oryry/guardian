@@ -55,7 +55,7 @@ public record LocationPredicate(
         }
 
         BlockPos blockPos = BlockPos.ofFloored(x, y, z);
-        boolean bl = world.canSetBlock(blockPos);
+        boolean bl = world.isPosLoaded(blockPos);
         if (!this.biomes.isPresent() || bl && this.biomes.get().contains(world.getBiome(blockPos))) {
             if (!this.structures.isPresent() || bl && world.getStructureAccessor().getStructureContaining(blockPos, this.structures.get()).hasChildren()) {
                 if (!this.smokey.isPresent() || bl && this.smokey.get() == CampfireBlock.isLitCampfireInRange(world, blockPos)) {

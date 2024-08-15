@@ -16,19 +16,26 @@ public interface TooltipComponent {
         return new OrderedTextTooltipComponent(text);
     }
 
-    static TooltipComponent of(TooltipData data) {
-        if (data instanceof BundleTooltipData bundleTooltipData) {
-            return new BundleTooltipComponent(bundleTooltipData.contents());
-        } else if (data instanceof ProfilesTooltipComponent.ProfilesData profilesData) {
-            return new ProfilesTooltipComponent(profilesData);
-        } else {
-            throw new IllegalArgumentException("Unknown TooltipComponent");
-        }
+    static TooltipComponent of(TooltipData tooltipData) {
+        return switch (tooltipData) {
+            case BundleTooltipData bundleTooltipData -> new BundleTooltipComponent(bundleTooltipData.contents());
+            case ProfilesTooltipComponent.ProfilesData profilesData -> new ProfilesTooltipComponent(profilesData);
+            default -> throw new IllegalArgumentException("Unknown TooltipComponent");
+        };
     }
 
-    int getHeight();
+    int getHeight(TextRenderer textRenderer);
 
     int getWidth(TextRenderer textRenderer);
+
+    /**
+     * Returns whether this tooltip component should be visible when the item that
+     * it is on is focused, regardless of whether the cursor is hovering over
+     * another item.
+     */
+    default boolean isSticky() {
+        return false;
+    }
 
     default void drawText(TextRenderer textRenderer, int x, int y, Matrix4f matrix, VertexConsumerProvider.Immediate vertexConsumers) {
     }

@@ -222,9 +222,10 @@ public class ShulkerBulletEntity extends ProjectileEntity {
             if (hitResult.getType() != HitResult.Type.MISS) {
                 this.hitOrDeflect(hitResult);
             }
+
+            this.tickBlockCollision();
         }
 
-        this.checkBlockCollision();
         Vec3d vec3d2 = this.getVelocity();
         this.setPosition(this.getX() + vec3d2.x, this.getY() + vec3d2.y, this.getZ() + vec3d2.z);
         ProjectileUtil.setRotationFromVelocity(this, 0.5F);

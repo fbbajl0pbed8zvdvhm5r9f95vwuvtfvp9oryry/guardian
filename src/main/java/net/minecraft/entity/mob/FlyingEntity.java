@@ -44,8 +44,6 @@ public abstract class FlyingEntity extends MobEntity {
                 this.setVelocity(this.getVelocity().multiply(f));
             }
         }
-
-        this.updateLimbs(false);
     }
 
     @Override

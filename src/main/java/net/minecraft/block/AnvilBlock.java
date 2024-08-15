@@ -60,13 +60,12 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (world.isClient) {
-            return ActionResult.SUCCESS;
+        if (!world.isClient) {
+            player.openHandledScreen(state.createScreenHandlerFactory(world, pos));
+            player.incrementStat(Stats.INTERACT_WITH_ANVIL);
         }
 
-        player.openHandledScreen(state.createScreenHandlerFactory(world, pos));
-        player.incrementStat(Stats.INTERACT_WITH_ANVIL);
-        return ActionResult.CONSUME;
+        return ActionResult.SUCCESS;
     }
 
     @Nullable

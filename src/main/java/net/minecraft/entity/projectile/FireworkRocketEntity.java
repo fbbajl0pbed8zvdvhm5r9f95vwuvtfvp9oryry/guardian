@@ -145,6 +145,10 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
             Vec3d vec3d5 = this.getVelocity();
             this.move(MovementType.SELF, vec3d5);
+            if (!this.getWorld().isClient()) {
+                this.tickBlockCollision();
+            }
+
             this.setVelocity(vec3d5);
         }
 

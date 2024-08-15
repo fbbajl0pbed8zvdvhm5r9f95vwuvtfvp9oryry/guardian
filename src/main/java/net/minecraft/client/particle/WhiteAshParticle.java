@@ -23,9 +23,9 @@ public class WhiteAshParticle extends AscendingParticle {
         SpriteProvider spriteProvider
     ) {
         super(world, x, y, z, 0.1F, -0.1F, 0.1F, velocityX, velocityY, velocityZ, scaleMultiplier, spriteProvider, 0.0F, 20, 0.0125F, false);
-        this.red = ColorHelper.Argb.getRed(12235202) / 255.0F;
-        this.green = ColorHelper.Argb.getGreen(12235202) / 255.0F;
-        this.blue = ColorHelper.Argb.getBlue(12235202) / 255.0F;
+        this.red = ColorHelper.getRed(12235202) / 255.0F;
+        this.green = ColorHelper.getGreen(12235202) / 255.0F;
+        this.blue = ColorHelper.getBlue(12235202) / 255.0F;
     }
 
     @Environment(EnvType.CLIENT)

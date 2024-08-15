@@ -9,7 +9,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -65,7 +65,7 @@ import net.minecraft.util.math.MathHelper;
  * </div>
  */
 @Environment(EnvType.CLIENT)
-public class BlazeEntityModel<T extends Entity> extends SinglePartEntityModel<T> {
+public class BlazeEntityModel extends EntityModel<LivingEntityRenderState> {
     private final ModelPart root;
     private final ModelPart[] rods;
     private final ModelPart head;
@@ -124,37 +124,36 @@ public class BlazeEntityModel<T extends Entity> extends SinglePartEntityModel<T>
         return this.root;
     }
 
-    @Override
-    public void setAngles(T entity, float limbAngle, float limbDistance, float animationProgress, float headYaw, float headPitch) {
-        float f = animationProgress * (float) Math.PI * -0.1F;
+    public void setAngles(LivingEntityRenderState livingEntityRenderState) {
+        float f = livingEntityRenderState.age * (float) Math.PI * -0.1F;
 
         for (int i = 0; i < 4; i++) {
-            this.rods[i].pivotY = -2.0F + MathHelper.cos((i * 2 + animationProgress) * 0.25F);
+            this.rods[i].pivotY = -2.0F + MathHelper.cos((i * 2 + livingEntityRenderState.age) * 0.25F);
             this.rods[i].pivotX = MathHelper.cos(f) * 9.0F;
             this.rods[i].pivotZ = MathHelper.sin(f) * 9.0F;
             f += (float) (Math.PI / 2);
         }
 
-        f = (float) (Math.PI / 4) + animationProgress * (float) Math.PI * 0.03F;
+        f = (float) (Math.PI / 4) + livingEntityRenderState.age * (float) Math.PI * 0.03F;
 
         for (int j = 4; j < 8; j++) {
-            this.rods[j].pivotY = 2.0F + MathHelper.cos((j * 2 + animationProgress) * 0.25F);
+            this.rods[j].pivotY = 2.0F + MathHelper.cos((j * 2 + livingEntityRenderState.age) * 0.25F);
             this.rods[j].pivotX = MathHelper.cos(f) * 7.0F;
             this.rods[j].pivotZ = MathHelper.sin(f) * 7.0F;
             f += (float) (Math.PI / 2);
         }
 
-        f = 0.47123894F + animationProgress * (float) Math.PI * -0.05F;
+        f = 0.47123894F + livingEntityRenderState.age * (float) Math.PI * -0.05F;
 
         for (int k = 8; k < 12; k++) {
-            this.rods[k].pivotY = 11.0F + MathHelper.cos((k * 1.5F + animationProgress) * 0.5F);
+            this.rods[k].pivotY = 11.0F + MathHelper.cos((k * 1.5F + livingEntityRenderState.age) * 0.5F);
             this.rods[k].pivotX = MathHelper.cos(f) * 5.0F;
             this.rods[k].pivotZ = MathHelper.sin(f) * 5.0F;
             f += (float) (Math.PI / 2);
         }
 
-        this.head.yaw = headYaw * (float) (Math.PI / 180.0);
-        this.head.pitch = headPitch * (float) (Math.PI / 180.0);
+        this.head.yaw = livingEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
+        this.head.pitch = livingEntityRenderState.pitch * (float) (Math.PI / 180.0);
     }
 }
 

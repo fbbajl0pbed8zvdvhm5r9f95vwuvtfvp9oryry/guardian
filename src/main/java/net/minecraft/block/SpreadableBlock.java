@@ -25,8 +25,8 @@ public abstract class SpreadableBlock extends SnowyBlock {
             return false;
         }
 
-        int i = ChunkLightProvider.getRealisticOpacity(world, state, pos, blockState, blockPos, Direction.UP, blockState.getOpacity(world, blockPos));
-        return i < world.getMaxLightLevel();
+        int i = ChunkLightProvider.getRealisticOpacity(state, blockState, Direction.UP, blockState.getOpacity());
+        return i < 15;
     }
 
     @Override

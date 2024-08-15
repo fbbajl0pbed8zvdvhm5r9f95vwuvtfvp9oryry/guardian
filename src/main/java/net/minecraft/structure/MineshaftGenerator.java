@@ -422,7 +422,7 @@ public class MineshaftGenerator {
 
                     for (int v = 0; v <= m; v++) {
                         BlockState blockState3 = this.getBlockAt(world, 1, -1, v, chunkBox);
-                        if (!blockState3.isAir() && blockState3.isOpaqueFullCube(world, this.offsetPos(1, -1, v))) {
+                        if (!blockState3.isAir() && blockState3.isOpaqueFullCube()) {
                             float f = this.isUnderSeaLevel(world, 1, 0, v, chunkBox) ? 0.7F : 0.9F;
                             this.addBlockWithRandomThreshold(world, chunkBox, random, f, 1, 0, v, blockState2);
                         }

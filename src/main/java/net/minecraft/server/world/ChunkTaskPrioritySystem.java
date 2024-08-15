@@ -156,7 +156,7 @@ public class ChunkTaskPrioritySystem implements ChunkHolder.LevelUpdateListener,
     private <T> LevelPrioritizedQueue<Function<MessageListener<Unit>, T>> getQueue(MessageListener<T> actor) {
         LevelPrioritizedQueue<? extends Function<MessageListener<Unit>, ?>> levelPrioritizedQueue = this.queues.get(actor);
         if (levelPrioritizedQueue == null) {
-            throw (IllegalArgumentException)Util.throwOrPause(new IllegalArgumentException("No queue for: " + actor));
+            throw (IllegalArgumentException)Util.getFatalOrPause(new IllegalArgumentException("No queue for: " + actor));
         } else {
             return (LevelPrioritizedQueue<Function<MessageListener<Unit>, T>>)levelPrioritizedQueue;
         }

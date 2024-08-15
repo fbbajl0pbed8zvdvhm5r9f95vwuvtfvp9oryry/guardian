@@ -19,8 +19,6 @@ import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.ItemActionResult;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -287,14 +285,20 @@ public class ServerPlayerInteractionManager {
 
         int i = stack.getCount();
         int j = stack.getDamage();
-        TypedActionResult<ItemStack> typedActionResult = stack.use(world, player, hand);
-        ItemStack itemStack = typedActionResult.getValue();
-        if (itemStack == stack && itemStack.getCount() == i && itemStack.getMaxUseTime(player) <= 0 && itemStack.getDamage() == j) {
-            return typedActionResult.getResult();
+        ActionResult actionResult = stack.use(world, player, hand);
+        ItemStack itemStack;
+        if (actionResult instanceof ActionResult.Success success) {
+            itemStack = Objects.requireNonNullElse(success.getNewHandStack(), player.getStackInHand(hand));
+        } else {
+            itemStack = player.getStackInHand(hand);
         }
 
-        if (typedActionResult.getResult() == ActionResult.FAIL && itemStack.getMaxUseTime(player) > 0 && !player.isUsingItem()) {
-            return typedActionResult.getResult();
+        if (itemStack == stack && itemStack.getCount() == i && itemStack.getMaxUseTime(player) <= 0 && itemStack.getDamage() == j) {
+            return actionResult;
+        }
+
+        if (actionResult instanceof ActionResult.Fail && itemStack.getMaxUseTime(player) > 0 && !player.isUsingItem()) {
+            return actionResult;
         }
 
         if (stack != itemStack) {
@@ -309,7 +313,7 @@ public class ServerPlayerInteractionManager {
             player.playerScreenHandler.syncState();
         }
 
-        return typedActionResult.getResult();
+        return actionResult;
     }
 
     public ActionResult interactBlock(ServerPlayerEntity player, World world, ItemStack stack, Hand hand, BlockHitResult hitResult) {
@@ -323,7 +327,7 @@ public class ServerPlayerInteractionManager {
             NamedScreenHandlerFactory namedScreenHandlerFactory = blockState.createScreenHandlerFactory(world, blockPos);
             if (namedScreenHandlerFactory != null) {
                 player.openHandledScreen(namedScreenHandlerFactory);
-                return ActionResult.SUCCESS;
+                return ActionResult.CONSUME;
             } else {
                 return ActionResult.PASS;
             }
@@ -332,37 +336,37 @@ public class ServerPlayerInteractionManager {
             boolean bl2 = player.shouldCancelInteraction() && bl;
             ItemStack itemStack = stack.copy();
             if (!bl2) {
-                ItemActionResult itemActionResult = blockState.onUseWithItem(player.getStackInHand(hand), world, player, hand, hitResult);
-                if (itemActionResult.isAccepted()) {
+                ActionResult actionResult = blockState.onUseWithItem(player.getStackInHand(hand), world, player, hand, hitResult);
+                if (actionResult.isAccepted()) {
                     Criteria.ITEM_USED_ON_BLOCK.trigger(player, blockPos, itemStack);
-                    return itemActionResult.toActionResult();
+                    return actionResult;
                 }
 
-                if (itemActionResult == ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && hand == Hand.MAIN_HAND) {
-                    ActionResult actionResult = blockState.onUse(world, player, hitResult);
-                    if (actionResult.isAccepted()) {
+                if (actionResult instanceof ActionResult.PassToDefaultBlockAction && hand == Hand.MAIN_HAND) {
+                    ActionResult actionResult2 = blockState.onUse(world, player, hitResult);
+                    if (actionResult2.isAccepted()) {
                         Criteria.DEFAULT_BLOCK_USE.trigger(player, blockPos);
-                        return actionResult;
+                        return actionResult2;
                     }
                 }
             }
 
             if (!stack.isEmpty() && !player.getItemCooldownManager().isCoolingDown(stack.getItem())) {
                 ItemUsageContext itemUsageContext = new ItemUsageContext(player, hand, hitResult);
-                ActionResult actionResult2;
+                ActionResult actionResult3;
                 if (this.isCreative()) {
                     int i = stack.getCount();
-                    actionResult2 = stack.useOnBlock(itemUsageContext);
+                    actionResult3 = stack.useOnBlock(itemUsageContext);
                     stack.setCount(i);
                 } else {
-                    actionResult2 = stack.useOnBlock(itemUsageContext);
+                    actionResult3 = stack.useOnBlock(itemUsageContext);
                 }
 
-                if (actionResult2.isAccepted()) {
+                if (actionResult3.isAccepted()) {
                     Criteria.ITEM_USED_ON_BLOCK.trigger(player, blockPos, itemStack);
                 }
 
-                return actionResult2;
+                return actionResult3;
             } else {
                 return ActionResult.PASS;
             }

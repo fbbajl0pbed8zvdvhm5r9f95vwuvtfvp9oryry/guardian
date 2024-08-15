@@ -30,19 +30,19 @@ public class EntityEffectParticleEffect implements ParticleEffect {
     }
 
     public float getRed() {
-        return ColorHelper.Argb.getRed(this.color) / 255.0F;
+        return ColorHelper.getRed(this.color) / 255.0F;
     }
 
     public float getGreen() {
-        return ColorHelper.Argb.getGreen(this.color) / 255.0F;
+        return ColorHelper.getGreen(this.color) / 255.0F;
     }
 
     public float getBlue() {
-        return ColorHelper.Argb.getBlue(this.color) / 255.0F;
+        return ColorHelper.getBlue(this.color) / 255.0F;
     }
 
     public float getAlpha() {
-        return ColorHelper.Argb.getAlpha(this.color) / 255.0F;
+        return ColorHelper.getAlpha(this.color) / 255.0F;
     }
 
     public static EntityEffectParticleEffect create(ParticleType<EntityEffectParticleEffect> type, int color) {
@@ -50,7 +50,7 @@ public class EntityEffectParticleEffect implements ParticleEffect {
     }
 
     public static EntityEffectParticleEffect create(ParticleType<EntityEffectParticleEffect> type, float r, float g, float b) {
-        return create(type, ColorHelper.Argb.fromFloats(1.0F, r, g, b));
+        return create(type, ColorHelper.fromFloats(1.0F, r, g, b));
     }
 }
 

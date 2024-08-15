@@ -1,23 +1,31 @@
 package net.minecraft.client.gl;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Sets;
+import com.google.common.collect.ImmutableList.Builder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.Map.Entry;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.FrameGraphBuilder;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.util.Handle;
+import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFactory;
 import net.minecraft.util.Identifier;
@@ -27,305 +35,165 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PostEffectProcessor implements AutoCloseable {
-    private static final String MAIN_TARGET_NAME = "minecraft:main";
-    private final Framebuffer mainTarget;
-    private final ResourceFactory resourceFactory;
-    private final String name;
-    private final List<PostEffectPass> passes = Lists.newArrayList();
-    private final Map<String, Framebuffer> targetsByName = Maps.newHashMap();
-    private final List<Framebuffer> defaultSizedTargets = Lists.newArrayList();
-    private Matrix4f projectionMatrix;
-    private int width;
-    private int height;
+    public static final Identifier MAIN = Identifier.ofVanilla("main");
+    private final Identifier id;
+    private final List<PostEffectPass> passes;
+    private final Map<Identifier, PostEffectPipeline.Targets> internalTargets;
+    private final Set<Identifier> externalTargets;
     private float time;
-    private float lastTickDelta;
 
-    public PostEffectProcessor(TextureManager textureManager, ResourceFactory resourceFactory, Framebuffer framebuffer, Identifier id) throws IOException, JsonSyntaxException {
-        this.resourceFactory = resourceFactory;
-        this.mainTarget = framebuffer;
-        this.time = 0.0F;
-        this.lastTickDelta = 0.0F;
-        this.width = framebuffer.viewportWidth;
-        this.height = framebuffer.viewportHeight;
-        this.name = id.toString();
-        this.setupProjectionMatrix();
-        this.parseEffect(textureManager, id);
+    private PostEffectProcessor(
+        Identifier id, List<PostEffectPass> passes, Map<Identifier, PostEffectPipeline.Targets> internalTargets, Set<Identifier> externalTargets
+    ) {
+        this.id = id;
+        this.passes = passes;
+        this.internalTargets = internalTargets;
+        this.externalTargets = externalTargets;
     }
 
-    private void parseEffect(TextureManager textureManager, Identifier id) throws IOException, JsonSyntaxException {
-        Resource resource = this.resourceFactory.getResourceOrThrow(id);
+    public static PostEffectProcessor parseEffect(
+        ResourceFactory resourceFactory, TextureManager textureManager, Identifier id, Set<Identifier> availableExternalTargets
+    ) throws IOException, JsonSyntaxException {
+        Resource resource = resourceFactory.getResourceOrThrow(id);
 
         try (Reader reader = resource.getReader()) {
             JsonObject jsonObject = JsonHelper.deserialize(reader);
-            if (JsonHelper.hasArray(jsonObject, "targets")) {
-                JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
-                int i = 0;
-
-                for (JsonElement jsonElement : jsonArray) {
-                    try {
-                        this.parseTarget(jsonElement);
-                    } catch (Exception exception) {
-                        InvalidHierarchicalFileException invalidHierarchicalFileException = InvalidHierarchicalFileException.wrap(exception);
-                        invalidHierarchicalFileException.addInvalidKey("targets[" + i + "]");
-                        throw invalidHierarchicalFileException;
-                    }
-
-                    i++;
-                }
+            PostEffectPipeline postEffectPipeline = PostEffectPipeline.CODEC.parse(JsonOps.INSTANCE, jsonObject).getOrThrow(JsonSyntaxException::new);
+            Stream<Identifier> stream = postEffectPipeline.passes()
+                .stream()
+                .flatMap(passx -> passx.inputs().stream())
+                .flatMap(input -> input.getTargetId().stream());
+            Set<Identifier> set = stream.filter(identifier -> !postEffectPipeline.internalTargets().containsKey(identifier)).collect(Collectors.toSet());
+            Set<Identifier> set2 = Sets.difference(set, availableExternalTargets);
+            if (!set2.isEmpty()) {
+                throw new InvalidHierarchicalFileException("Referenced external targets are not available in this context: " + set2);
             }
 
-            if (JsonHelper.hasArray(jsonObject, "passes")) {
-                JsonArray jsonArray2 = jsonObject.getAsJsonArray("passes");
-                int j = 0;
+            Builder<PostEffectPass> builder = ImmutableList.builder();
 
-                for (JsonElement jsonElement2 : jsonArray2) {
-                    try {
-                        this.parsePass(textureManager, jsonElement2);
-                    } catch (Exception exception2) {
-                        InvalidHierarchicalFileException invalidHierarchicalFileException2 = InvalidHierarchicalFileException.wrap(exception2);
-                        invalidHierarchicalFileException2.addInvalidKey("passes[" + j + "]");
-                        throw invalidHierarchicalFileException2;
-                    }
-
-                    j++;
-                }
+            for (PostEffectPipeline.Pass pass : postEffectPipeline.passes()) {
+                builder.add(parsePass(resourceFactory, textureManager, pass));
             }
-        } catch (Exception exception3) {
-            InvalidHierarchicalFileException invalidHierarchicalFileException3 = InvalidHierarchicalFileException.wrap(exception3);
-            invalidHierarchicalFileException3.addInvalidFile(id.getPath() + " (" + resource.getPackId() + ")");
-            throw invalidHierarchicalFileException3;
+
+            return new PostEffectProcessor(id, builder.build(), postEffectPipeline.internalTargets(), set);
+        } catch (Exception exception) {
+            InvalidHierarchicalFileException invalidHierarchicalFileException = InvalidHierarchicalFileException.wrap(exception);
+            invalidHierarchicalFileException.addInvalidFile(id.getPath() + " (" + resource.getPackId() + ")");
+            throw invalidHierarchicalFileException;
         }
     }
 
-    private void parseTarget(JsonElement jsonTarget) throws InvalidHierarchicalFileException {
-        if (JsonHelper.isString(jsonTarget)) {
-            this.addTarget(jsonTarget.getAsString(), this.width, this.height);
-        } else {
-            JsonObject jsonObject = JsonHelper.asObject(jsonTarget, "target");
-            String string = JsonHelper.getString(jsonObject, "name");
-            int i = JsonHelper.getInt(jsonObject, "width", this.width);
-            int j = JsonHelper.getInt(jsonObject, "height", this.height);
-            if (this.targetsByName.containsKey(string)) {
-                throw new InvalidHierarchicalFileException(string + " is already defined");
-            }
+    private static PostEffectPass parsePass(ResourceFactory resourceFactory, TextureManager textureManager, PostEffectPipeline.Pass pass) throws IOException {
+        PostEffectPass postEffectPass = new PostEffectPass(resourceFactory, pass.name(), pass.outputTarget());
 
-            this.addTarget(string, i, j);
-        }
-    }
-
-    private void parsePass(TextureManager textureManager, JsonElement jsonPass) throws IOException {
-        JsonObject jsonObject = JsonHelper.asObject(jsonPass, "pass");
-        String string = JsonHelper.getString(jsonObject, "name");
-        String string2 = JsonHelper.getString(jsonObject, "intarget");
-        String string3 = JsonHelper.getString(jsonObject, "outtarget");
-        Framebuffer framebuffer = this.getTarget(string2);
-        Framebuffer framebuffer2 = this.getTarget(string3);
-        boolean bl = JsonHelper.getBoolean(jsonObject, "use_linear_filter", false);
-        if (framebuffer == null) {
-            throw new InvalidHierarchicalFileException("Input target '" + string2 + "' does not exist");
-        }
-
-        if (framebuffer2 == null) {
-            throw new InvalidHierarchicalFileException("Output target '" + string3 + "' does not exist");
-        }
-
-        PostEffectPass postEffectPass = this.addPass(string, framebuffer, framebuffer2, bl);
-        JsonArray jsonArray = JsonHelper.getArray(jsonObject, "auxtargets", null);
-        if (jsonArray != null) {
-            int i = 0;
-
-            for (JsonElement jsonElement : jsonArray) {
-                try {
-                    JsonObject jsonObject2 = JsonHelper.asObject(jsonElement, "auxtarget");
-                    String string4 = JsonHelper.getString(jsonObject2, "name");
-                    String string5 = JsonHelper.getString(jsonObject2, "id");
-                    boolean bl2;
-                    String string6;
-                    if (string5.endsWith(":depth")) {
-                        bl2 = true;
-                        string6 = string5.substring(0, string5.lastIndexOf(58));
+        for (PostEffectPipeline.Input input : pass.inputs()) {
+            switch (input) {
+                case PostEffectPipeline.TextureSampler(String string, Identifier identifier, int i, int j, boolean bl):
+                    Identifier identifier2 = identifier.withPath(name -> "textures/effect/" + name + ".png");
+                    resourceFactory.getResource(identifier2)
+                        .orElseThrow(() -> new InvalidHierarchicalFileException("Texture '" + identifier + "' does not exist"));
+                    RenderSystem.setShaderTexture(0, identifier2);
+                    textureManager.bindTexture(identifier2);
+                    AbstractTexture abstractTexture = textureManager.getTexture(identifier2);
+                    if (bl) {
+                        RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, GlConst.GL_LINEAR);
+                        RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_LINEAR);
                     } else {
-                        bl2 = false;
-                        string6 = string5;
+                        RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, GlConst.GL_NEAREST);
+                        RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_NEAREST);
                     }
 
-                    Framebuffer framebuffer3 = this.getTarget(string6);
-                    if (framebuffer3 == null) {
-                        if (bl2) {
-                            throw new InvalidHierarchicalFileException("Render target '" + string6 + "' can't be used as depth buffer");
-                        }
-
-                        Identifier identifier = Identifier.ofVanilla("textures/effect/" + string6 + ".png");
-                        this.resourceFactory
-                            .getResource(identifier)
-                            .orElseThrow(() -> new InvalidHierarchicalFileException("Render target or texture '" + string6 + "' does not exist"));
-                        RenderSystem.setShaderTexture(0, identifier);
-                        textureManager.bindTexture(identifier);
-                        AbstractTexture abstractTexture = textureManager.getTexture(identifier);
-                        int j = JsonHelper.getInt(jsonObject2, "width");
-                        int k = JsonHelper.getInt(jsonObject2, "height");
-                        boolean bl4 = JsonHelper.getBoolean(jsonObject2, "bilinear");
-                        if (bl4) {
-                            RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, GlConst.GL_LINEAR);
-                            RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_LINEAR);
-                        } else {
-                            RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, GlConst.GL_NEAREST);
-                            RenderSystem.texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_NEAREST);
-                        }
-
-                        postEffectPass.addAuxTarget(string4, abstractTexture::getGlId, j, k);
-                    } else if (bl2) {
-                        postEffectPass.addAuxTarget(string4, framebuffer3::getDepthAttachment, framebuffer3.textureWidth, framebuffer3.textureHeight);
-                    } else {
-                        postEffectPass.addAuxTarget(string4, framebuffer3::getColorAttachment, framebuffer3.textureWidth, framebuffer3.textureHeight);
-                    }
-                } catch (Exception exception) {
-                    InvalidHierarchicalFileException invalidHierarchicalFileException = InvalidHierarchicalFileException.wrap(exception);
-                    invalidHierarchicalFileException.addInvalidKey("auxtargets[" + i + "]");
-                    throw invalidHierarchicalFileException;
-                }
-
-                i++;
+                    postEffectPass.addSampler(new PostEffectPass.TextureSampler(string, abstractTexture, i, j));
+                    break;
+                case PostEffectPipeline.TargetSampler(String string2, Identifier identifier3, boolean bl2, boolean bl3):
+                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string2, identifier3, bl2, bl3));
+                    break;
+                default:
+                    throw new MatchException(null, null);
             }
         }
 
-        JsonArray jsonArray2 = JsonHelper.getArray(jsonObject, "uniforms", null);
-        if (jsonArray2 != null) {
-            int l = 0;
-
-            for (JsonElement jsonElement2 : jsonArray2) {
-                try {
-                    this.parseUniform(jsonElement2);
-                } catch (Exception exception2) {
-                    InvalidHierarchicalFileException invalidHierarchicalFileException2 = InvalidHierarchicalFileException.wrap(exception2);
-                    invalidHierarchicalFileException2.addInvalidKey("uniforms[" + l + "]");
-                    throw invalidHierarchicalFileException2;
-                }
-
-                l++;
+        for (PostEffectPipeline.Uniform uniform : pass.uniforms()) {
+            String string3 = uniform.name();
+            GlUniform glUniform = postEffectPass.getProgram().getUniformByName(string3);
+            if (glUniform == null) {
+                throw new InvalidHierarchicalFileException("Uniform '" + string3 + "' does not exist");
             }
+
+            setUniform(glUniform, uniform.values());
         }
+
+        return postEffectPass;
     }
 
-    private void parseUniform(JsonElement jsonUniform) throws InvalidHierarchicalFileException {
-        JsonObject jsonObject = JsonHelper.asObject(jsonUniform, "uniform");
-        String string = JsonHelper.getString(jsonObject, "name");
-        GlUniform glUniform = this.passes.get(this.passes.size() - 1).getProgram().getUniformByName(string);
-        if (glUniform == null) {
-            throw new InvalidHierarchicalFileException("Uniform '" + string + "' does not exist");
-        }
-
-        float[] fs = new float[4];
-        int i = 0;
-
-        for (JsonElement jsonElement : JsonHelper.getArray(jsonObject, "values")) {
-            try {
-                fs[i] = JsonHelper.asFloat(jsonElement, "value");
-            } catch (Exception exception) {
-                InvalidHierarchicalFileException invalidHierarchicalFileException = InvalidHierarchicalFileException.wrap(exception);
-                invalidHierarchicalFileException.addInvalidKey("values[" + i + "]");
-                throw invalidHierarchicalFileException;
-            }
-
-            i++;
-        }
-
-        switch (i) {
+    private static void setUniform(GlUniform uniform, List<Float> elements) {
+        switch (elements.size()) {
             case 0:
             default:
                 break;
             case 1:
-                glUniform.set(fs[0]);
+                uniform.set(elements.getFirst());
                 break;
             case 2:
-                glUniform.set(fs[0], fs[1]);
+                uniform.set(elements.get(0), elements.get(1));
                 break;
             case 3:
-                glUniform.set(fs[0], fs[1], fs[2]);
+                uniform.set(elements.get(0), elements.get(1), elements.get(2));
                 break;
             case 4:
-                glUniform.setAndFlip(fs[0], fs[1], fs[2], fs[3]);
-        }
-    }
-
-    public Framebuffer getSecondaryTarget(String name) {
-        return this.targetsByName.get(name);
-    }
-
-    public void addTarget(String name, int width, int height) {
-        Framebuffer framebuffer = new SimpleFramebuffer(width, height, true, MinecraftClient.IS_SYSTEM_MAC);
-        framebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.targetsByName.put(name, framebuffer);
-        if (width == this.width && height == this.height) {
-            this.defaultSizedTargets.add(framebuffer);
+                uniform.setAndFlip(elements.get(0), elements.get(1), elements.get(2), elements.get(3));
         }
     }
 
     @Override
     public void close() {
-        for (Framebuffer framebuffer : this.targetsByName.values()) {
-            framebuffer.delete();
-        }
-
         for (PostEffectPass postEffectPass : this.passes) {
             postEffectPass.close();
         }
-
-        this.passes.clear();
     }
 
-    public PostEffectPass addPass(String programName, Framebuffer source, Framebuffer dest, boolean linear) throws IOException {
-        PostEffectPass postEffectPass = new PostEffectPass(this.resourceFactory, programName, source, dest, linear);
-        this.passes.add(this.passes.size(), postEffectPass);
-        return postEffectPass;
-    }
-
-    private void setupProjectionMatrix() {
-        this.projectionMatrix = new Matrix4f().setOrtho(0.0F, this.mainTarget.textureWidth, 0.0F, this.mainTarget.textureHeight, 0.1F, 1000.0F);
-    }
-
-    public void setupDimensions(int targetsWidth, int targetsHeight) {
-        this.width = this.mainTarget.textureWidth;
-        this.height = this.mainTarget.textureHeight;
-        this.setupProjectionMatrix();
-
-        for (PostEffectPass postEffectPass : this.passes) {
-            postEffectPass.setProjectionMatrix(this.projectionMatrix);
-        }
-
-        for (Framebuffer framebuffer : this.defaultSizedTargets) {
-            framebuffer.resize(targetsWidth, targetsHeight, MinecraftClient.IS_SYSTEM_MAC);
-        }
-    }
-
-    private void setTexFilter(int texFilter) {
-        this.mainTarget.setTexFilter(texFilter);
-
-        for (Framebuffer framebuffer : this.targetsByName.values()) {
-            framebuffer.setTexFilter(texFilter);
-        }
-    }
-
-    public void render(float tickDelta) {
-        this.time += tickDelta;
+    public void method_62234(FrameGraphBuilder frameGraphBuilder, RenderTickCounter renderTickCounter, int i, int j, PostEffectProcessor.FramebufferSet set) {
+        Matrix4f matrix4f = new Matrix4f().setOrtho(0.0F, i, 0.0F, j, 0.1F, 1000.0F);
+        this.time = this.time + renderTickCounter.getLastDuration();
 
         while (this.time > 20.0F) {
             this.time -= 20.0F;
         }
 
-        int i = GlConst.GL_NEAREST;
+        Map<Identifier, Handle<Framebuffer>> map = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
 
-        for (PostEffectPass postEffectPass : this.passes) {
-            int j = postEffectPass.getTexFilter();
-            if (i != j) {
-                this.setTexFilter(j);
-                i = j;
-            }
-
-            postEffectPass.render(this.time / 20.0F);
+        for (Identifier identifier : this.externalTargets) {
+            map.put(identifier, set.getOrThrow(identifier));
         }
 
-        this.setTexFilter(GlConst.GL_NEAREST);
+        for (Entry<Identifier, PostEffectPipeline.Targets> entry : this.internalTargets.entrySet()) {
+            Identifier identifier2 = entry.getKey();
+
+            SimpleFramebufferFactory simpleFramebufferFactory = switch ((PostEffectPipeline.Targets)entry.getValue()) {
+                case PostEffectPipeline.CustomSized(int k, int l) -> new SimpleFramebufferFactory(k, l, true);
+                case PostEffectPipeline.ScreenSized var17 -> new SimpleFramebufferFactory(i, j, true);
+                default -> throw new MatchException(null, null);
+            };
+            map.put(identifier2, frameGraphBuilder.method_61912(identifier2.toString(), simpleFramebufferFactory));
+        }
+
+        for (PostEffectPass postEffectPass : this.passes) {
+            postEffectPass.method_62255(frameGraphBuilder, map, matrix4f, this.time / 20.0F);
+        }
+
+        for (Identifier identifier3 : this.externalTargets) {
+            set.set(identifier3, map.get(identifier3));
+        }
+    }
+
+    @Deprecated
+    public void render(Framebuffer framebuffer, ObjectAllocator objectAllocator, RenderTickCounter renderTickCounter) {
+        FrameGraphBuilder frameGraphBuilder = new FrameGraphBuilder();
+        PostEffectProcessor.FramebufferSet framebufferSet = PostEffectProcessor.FramebufferSet.singleton(
+            MAIN, frameGraphBuilder.createObjectNode("main", framebuffer)
+        );
+        this.method_62234(frameGraphBuilder, renderTickCounter, framebuffer.textureWidth, framebuffer.textureHeight, framebufferSet);
+        frameGraphBuilder.method_61909(objectAllocator);
     }
 
     public void setUniforms(String name, float value) {
@@ -334,16 +202,45 @@ public class PostEffectProcessor implements AutoCloseable {
         }
     }
 
-    public final String getName() {
-        return this.name;
+    public final Identifier method_62231() {
+        return this.id;
     }
 
-    @Nullable
-    private Framebuffer getTarget(@Nullable String name) {
-        if (name == null) {
-            return null;
-        } else {
-            return name.equals("minecraft:main") ? this.mainTarget : this.targetsByName.get(name);
+    @Environment(EnvType.CLIENT)
+    public interface FramebufferSet {
+        static PostEffectProcessor.FramebufferSet singleton(final Identifier id, final Handle<Framebuffer> framebuffer) {
+            return new PostEffectProcessor.FramebufferSet() {
+                private Handle<Framebuffer> framebuffer = framebuffer;
+
+                @Override
+                public void set(Identifier idx, Handle<Framebuffer> framebufferx) {
+                    if (id.equals(id)) {
+                        this.framebuffer = framebuffer;
+                    } else {
+                        throw new IllegalArgumentException("No target with id " + id);
+                    }
+                }
+
+                @Nullable
+                @Override
+                public Handle<Framebuffer> get(Identifier idx) {
+                    return id.equals(id) ? this.framebuffer : null;
+                }
+            };
+        }
+
+        void set(Identifier id, Handle<Framebuffer> framebuffer);
+
+        @Nullable
+        Handle<Framebuffer> get(Identifier id);
+
+        default Handle<Framebuffer> getOrThrow(Identifier id) {
+            Handle<Framebuffer> handle = this.get(id);
+            if (handle == null) {
+                throw new IllegalArgumentException("Missing target with id " + id);
+            } else {
+                return handle;
+            }
         }
     }
 }

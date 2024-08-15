@@ -1,7 +1,6 @@
 package net.minecraft.datafixer.fix;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
@@ -12,19 +11,16 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
-import java.util.BitSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.class_3582$class_9855;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.collection.Int2ObjectBiMap;
 import net.minecraft.util.math.WordPackedArray;
@@ -40,424 +36,10 @@ public class ChunkPalettedStorageFix extends DataFix {
     private static final int field_29877 = 2;
     private static final int field_29878 = 1;
     static final Logger LOGGER = LogUtils.getLogger();
-    static final BitSet BLOCKS_NEEDING_SIDE_UPDATE = new BitSet(256);
-    static final BitSet BLOCKS_NEEDING_IN_PLACE_UPDATE = new BitSet(256);
-    static final Dynamic<?> PUMPKIN = BlockStateFlattening.parseState("{Name:'minecraft:pumpkin'}");
-    static final Dynamic<?> PODZOL = BlockStateFlattening.parseState("{Name:'minecraft:podzol',Properties:{snowy:'true'}}");
-    static final Dynamic<?> SNOWY_GRASS = BlockStateFlattening.parseState("{Name:'minecraft:grass_block',Properties:{snowy:'true'}}");
-    static final Dynamic<?> SNOWY_MYCELIUM = BlockStateFlattening.parseState("{Name:'minecraft:mycelium',Properties:{snowy:'true'}}");
-    static final Dynamic<?> SUNFLOWER_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:sunflower',Properties:{half:'upper'}}");
-    static final Dynamic<?> LILAC_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:lilac',Properties:{half:'upper'}}");
-    static final Dynamic<?> GRASS_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:tall_grass',Properties:{half:'upper'}}");
-    static final Dynamic<?> FERN_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:large_fern',Properties:{half:'upper'}}");
-    static final Dynamic<?> ROSE_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:rose_bush',Properties:{half:'upper'}}");
-    static final Dynamic<?> PEONY_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:peony',Properties:{half:'upper'}}");
-    static final Map<String, Dynamic<?>> FLOWER_POT = DataFixUtils.make(Maps.newHashMap(), map -> {
-        map.put("minecraft:air0", BlockStateFlattening.parseState("{Name:'minecraft:flower_pot'}"));
-        map.put("minecraft:red_flower0", BlockStateFlattening.parseState("{Name:'minecraft:potted_poppy'}"));
-        map.put("minecraft:red_flower1", BlockStateFlattening.parseState("{Name:'minecraft:potted_blue_orchid'}"));
-        map.put("minecraft:red_flower2", BlockStateFlattening.parseState("{Name:'minecraft:potted_allium'}"));
-        map.put("minecraft:red_flower3", BlockStateFlattening.parseState("{Name:'minecraft:potted_azure_bluet'}"));
-        map.put("minecraft:red_flower4", BlockStateFlattening.parseState("{Name:'minecraft:potted_red_tulip'}"));
-        map.put("minecraft:red_flower5", BlockStateFlattening.parseState("{Name:'minecraft:potted_orange_tulip'}"));
-        map.put("minecraft:red_flower6", BlockStateFlattening.parseState("{Name:'minecraft:potted_white_tulip'}"));
-        map.put("minecraft:red_flower7", BlockStateFlattening.parseState("{Name:'minecraft:potted_pink_tulip'}"));
-        map.put("minecraft:red_flower8", BlockStateFlattening.parseState("{Name:'minecraft:potted_oxeye_daisy'}"));
-        map.put("minecraft:yellow_flower0", BlockStateFlattening.parseState("{Name:'minecraft:potted_dandelion'}"));
-        map.put("minecraft:sapling0", BlockStateFlattening.parseState("{Name:'minecraft:potted_oak_sapling'}"));
-        map.put("minecraft:sapling1", BlockStateFlattening.parseState("{Name:'minecraft:potted_spruce_sapling'}"));
-        map.put("minecraft:sapling2", BlockStateFlattening.parseState("{Name:'minecraft:potted_birch_sapling'}"));
-        map.put("minecraft:sapling3", BlockStateFlattening.parseState("{Name:'minecraft:potted_jungle_sapling'}"));
-        map.put("minecraft:sapling4", BlockStateFlattening.parseState("{Name:'minecraft:potted_acacia_sapling'}"));
-        map.put("minecraft:sapling5", BlockStateFlattening.parseState("{Name:'minecraft:potted_dark_oak_sapling'}"));
-        map.put("minecraft:red_mushroom0", BlockStateFlattening.parseState("{Name:'minecraft:potted_red_mushroom'}"));
-        map.put("minecraft:brown_mushroom0", BlockStateFlattening.parseState("{Name:'minecraft:potted_brown_mushroom'}"));
-        map.put("minecraft:deadbush0", BlockStateFlattening.parseState("{Name:'minecraft:potted_dead_bush'}"));
-        map.put("minecraft:tallgrass2", BlockStateFlattening.parseState("{Name:'minecraft:potted_fern'}"));
-        map.put("minecraft:cactus0", BlockStateFlattening.lookupState(2240));
-    });
-    static final Map<String, Dynamic<?>> SKULL = DataFixUtils.make(Maps.newHashMap(), map -> {
-        buildSkull(map, 0, "skeleton", "skull");
-        buildSkull(map, 1, "wither_skeleton", "skull");
-        buildSkull(map, 2, "zombie", "head");
-        buildSkull(map, 3, "player", "head");
-        buildSkull(map, 4, "creeper", "head");
-        buildSkull(map, 5, "dragon", "head");
-    });
-    static final Map<String, Dynamic<?>> DOOR = DataFixUtils.make(Maps.newHashMap(), map -> {
-        buildDoor(map, "oak_door", 1024);
-        buildDoor(map, "iron_door", 1136);
-        buildDoor(map, "spruce_door", 3088);
-        buildDoor(map, "birch_door", 3104);
-        buildDoor(map, "jungle_door", 3120);
-        buildDoor(map, "acacia_door", 3136);
-        buildDoor(map, "dark_oak_door", 3152);
-    });
-    static final Map<String, Dynamic<?>> NOTE_BLOCK = DataFixUtils.make(Maps.newHashMap(), map -> {
-        for (int i = 0; i < 26; i++) {
-            map.put("true" + i, BlockStateFlattening.parseState("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
-            map.put("false" + i, BlockStateFlattening.parseState("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
-        }
-    });
-    private static final Int2ObjectMap<String> COLORS = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), map -> {
-        map.put(0, "white");
-        map.put(1, "orange");
-        map.put(2, "magenta");
-        map.put(3, "light_blue");
-        map.put(4, "yellow");
-        map.put(5, "lime");
-        map.put(6, "pink");
-        map.put(7, "gray");
-        map.put(8, "light_gray");
-        map.put(9, "cyan");
-        map.put(10, "purple");
-        map.put(11, "blue");
-        map.put(12, "brown");
-        map.put(13, "green");
-        map.put(14, "red");
-        map.put(15, "black");
-    });
-    static final Map<String, Dynamic<?>> BED = DataFixUtils.make(Maps.newHashMap(), map -> {
-        for (Entry<String> entry : COLORS.int2ObjectEntrySet()) {
-            if (!Objects.equals(entry.getValue(), "red")) {
-                buildBed(map, entry.getIntKey(), entry.getValue());
-            }
-        }
-    });
-    static final Map<String, Dynamic<?>> BANNER = DataFixUtils.make(Maps.newHashMap(), map -> {
-        for (Entry<String> entry : COLORS.int2ObjectEntrySet()) {
-            if (!Objects.equals(entry.getValue(), "white")) {
-                buildBanner(map, 15 - entry.getIntKey(), entry.getValue());
-            }
-        }
-    });
-    static final Dynamic<?> AIR = BlockStateFlattening.lookupState(0);
     private static final int field_29870 = 4096;
 
     public ChunkPalettedStorageFix(Schema schema, boolean bl) {
         super(schema, bl);
-    }
-
-    private static void buildSkull(Map<String, Dynamic<?>> out, int variant, String mob, String block) {
-        out.put(variant + "north", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'north'}}"));
-        out.put(variant + "east", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'east'}}"));
-        out.put(variant + "south", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'south'}}"));
-        out.put(variant + "west", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'west'}}"));
-
-        for (int i = 0; i < 16; i++) {
-            out.put("" + variant + i, BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_" + block + "',Properties:{rotation:'" + i + "'}}"));
-        }
-    }
-
-    private static void buildDoor(Map<String, Dynamic<?>> out, String name, int firstStateId) {
-        out.put(
-            "minecraft:" + name + "eastlowerleftfalsefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "eastlowerleftfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "eastlowerlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "eastlowerlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "eastlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId));
-        out.put(
-            "minecraft:" + name + "eastlowerrightfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'false',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "eastlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 4));
-        out.put(
-            "minecraft:" + name + "eastlowerrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'true',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "eastupperleftfalsefalse", BlockStateFlattening.lookupState(firstStateId + 8));
-        out.put("minecraft:" + name + "eastupperleftfalsetrue", BlockStateFlattening.lookupState(firstStateId + 10));
-        out.put(
-            "minecraft:" + name + "eastupperlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "eastupperlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "eastupperrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 9));
-        out.put("minecraft:" + name + "eastupperrightfalsetrue", BlockStateFlattening.lookupState(firstStateId + 11));
-        out.put(
-            "minecraft:" + name + "eastupperrighttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "eastupperrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "northlowerleftfalsefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "northlowerleftfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "northlowerlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "northlowerlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "northlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 3));
-        out.put(
-            "minecraft:" + name + "northlowerrightfalsetrue",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'false',powered:'true'}}"
-            )
-        );
-        out.put("minecraft:" + name + "northlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 7));
-        out.put(
-            "minecraft:" + name + "northlowerrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "northupperleftfalsefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "northupperleftfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "northupperlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "northupperlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "northupperrightfalsefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "northupperrightfalsetrue",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'true'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "northupperrighttruefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "northupperrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "southlowerleftfalsefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "southlowerleftfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "southlowerlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "southlowerlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "southlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 1));
-        out.put(
-            "minecraft:" + name + "southlowerrightfalsetrue",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'false',powered:'true'}}"
-            )
-        );
-        out.put("minecraft:" + name + "southlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 5));
-        out.put(
-            "minecraft:" + name + "southlowerrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "southupperleftfalsefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "southupperleftfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "southupperlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "southupperlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "southupperrightfalsefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "southupperrightfalsetrue",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'true'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "southupperrighttruefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "southupperrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westlowerleftfalsefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westlowerleftfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westlowerlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westlowerlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "westlowerrightfalsefalse", BlockStateFlattening.lookupState(firstStateId + 2));
-        out.put(
-            "minecraft:" + name + "westlowerrightfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'false',powered:'true'}}")
-        );
-        out.put("minecraft:" + name + "westlowerrighttruefalse", BlockStateFlattening.lookupState(firstStateId + 6));
-        out.put(
-            "minecraft:" + name + "westlowerrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westupperleftfalsefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westupperleftfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westupperlefttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westupperlefttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westupperrightfalsefalse",
-            BlockStateFlattening.parseState(
-                "{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'false'}}"
-            )
-        );
-        out.put(
-            "minecraft:" + name + "westupperrightfalsetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'true'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westupperrighttruefalse",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'false'}}")
-        );
-        out.put(
-            "minecraft:" + name + "westupperrighttruetrue",
-            BlockStateFlattening.parseState("{Name:'minecraft:" + name + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'true'}}")
-        );
-    }
-
-    private static void buildBed(Map<String, Dynamic<?>> out, int colorId, String color) {
-        out.put(
-            "southfalsefoot" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}")
-        );
-        out.put(
-            "westfalsefoot" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}")
-        );
-        out.put(
-            "northfalsefoot" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}")
-        );
-        out.put(
-            "eastfalsefoot" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}")
-        );
-        out.put(
-            "southfalsehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}")
-        );
-        out.put(
-            "westfalsehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}")
-        );
-        out.put(
-            "northfalsehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}")
-        );
-        out.put(
-            "eastfalsehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}")
-        );
-        out.put(
-            "southtruehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}")
-        );
-        out.put(
-            "westtruehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}")
-        );
-        out.put(
-            "northtruehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}")
-        );
-        out.put(
-            "easttruehead" + colorId,
-            BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}")
-        );
-    }
-
-    private static void buildBanner(Map<String, Dynamic<?>> out, int colorId, String color) {
-        for (int i = 0; i < 16; i++) {
-            out.put(i + "_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_banner',Properties:{rotation:'" + i + "'}}"));
-        }
-
-        out.put("north_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'north'}}"));
-        out.put("south_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'south'}}"));
-        out.put("west_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'west'}}"));
-        out.put("east_" + colorId, BlockStateFlattening.parseState("{Name:'minecraft:" + color + "_wall_banner',Properties:{facing:'east'}}"));
     }
 
     public static String getName(Dynamic<?> dynamic) {
@@ -516,69 +98,6 @@ public class ChunkPalettedStorageFix extends DataFix {
         }
 
         return i;
-    }
-
-    static {
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(2);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(3);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(110);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(140);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(144);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(25);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(86);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(26);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(176);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(177);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(175);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(64);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(71);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(193);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(194);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(195);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(196);
-        BLOCKS_NEEDING_IN_PLACE_UPDATE.set(197);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(54);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(146);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(25);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(26);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(51);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(53);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(67);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(108);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(109);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(114);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(128);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(134);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(135);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(136);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(156);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(163);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(164);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(180);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(203);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(55);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(85);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(113);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(188);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(189);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(190);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(191);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(192);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(93);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(94);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(101);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(102);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(160);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(106);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(107);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(183);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(184);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(185);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(186);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(187);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(132);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(139);
-        BLOCKS_NEEDING_SIDE_UPDATE.set(199);
     }
 
     static class ChunkNibbleArray {
@@ -687,9 +206,9 @@ public class ChunkPalettedStorageFix extends DataFix {
 
             for (ChunkPalettedStorageFix.Section section : this.sections) {
                 if (section != null) {
-                    for (java.util.Map.Entry<Integer, IntList> entry : section.inPlaceUpdates.entrySet()) {
+                    for (Entry<IntList> entry : section.inPlaceUpdates.int2ObjectEntrySet()) {
                         int i = section.y << 12;
-                        switch (entry.getKey()) {
+                        switch (entry.getIntKey()) {
                             case 2:
                                 for (int j : entry.getValue()) {
                                     j |= i;
@@ -697,7 +216,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if ("minecraft:grass_block".equals(ChunkPalettedStorageFix.getName(dynamic))) {
                                         String string = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(j, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string) || "minecraft:snow_layer".equals(string)) {
-                                            this.setBlock(j, ChunkPalettedStorageFix.SNOWY_GRASS);
+                                            this.setBlock(j, class_3582$class_9855.field_52405);
                                         }
                                     }
                                 }
@@ -709,7 +228,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if ("minecraft:podzol".equals(ChunkPalettedStorageFix.getName(dynamic2))) {
                                         String string2 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(k, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string2) || "minecraft:snow_layer".equals(string2)) {
-                                            this.setBlock(k, ChunkPalettedStorageFix.PODZOL);
+                                            this.setBlock(k, class_3582$class_9855.field_52404);
                                         }
                                     }
                                 }
@@ -722,7 +241,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                         String string4 = Boolean.toString(dynamic4.get("powered").asBoolean(false))
                                             + (byte)Math.min(Math.max(dynamic4.get("note").asInt(0), 0), 24);
                                         this.setBlock(
-                                            m, ChunkPalettedStorageFix.NOTE_BLOCK.getOrDefault(string4, ChunkPalettedStorageFix.NOTE_BLOCK.get("false0"))
+                                            m, class_3582$class_9855.field_52416.getOrDefault(string4, class_3582$class_9855.field_52416.get("false0"))
                                         );
                                     }
                                 }
@@ -739,8 +258,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                                                 + ChunkPalettedStorageFix.getProperty(dynamic6, "occupied")
                                                 + ChunkPalettedStorageFix.getProperty(dynamic6, "part")
                                                 + o;
-                                            if (ChunkPalettedStorageFix.BED.containsKey(string5)) {
-                                                this.setBlock(n, ChunkPalettedStorageFix.BED.get(string5));
+                                            if (class_3582$class_9855.field_52418.containsKey(string5)) {
+                                                this.setBlock(n, class_3582$class_9855.field_52418.get(string5));
                                             }
                                         }
                                     }
@@ -768,10 +287,10 @@ public class ChunkPalettedStorageFix extends DataFix {
                                                 String string16 = bl ? "left" : ChunkPalettedStorageFix.getProperty(dynamic14, "hinge");
                                                 String string17 = bl ? "false" : ChunkPalettedStorageFix.getProperty(dynamic14, "powered");
                                                 this.setBlock(
-                                                    u, ChunkPalettedStorageFix.DOOR.get(string13 + string14 + "lower" + string16 + string15 + string17)
+                                                    u, class_3582$class_9855.field_52415.get(string13 + string14 + "lower" + string16 + string15 + string17)
                                                 );
                                                 this.setBlock(
-                                                    v, ChunkPalettedStorageFix.DOOR.get(string13 + string14 + "upper" + string16 + string15 + string17)
+                                                    v, class_3582$class_9855.field_52415.get(string13 + string14 + "upper" + string16 + string15 + string17)
                                                 );
                                             }
                                         }
@@ -785,7 +304,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if ("minecraft:carved_pumpkin".equals(ChunkPalettedStorageFix.getName(dynamic9))) {
                                         String string7 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(r, ChunkPalettedStorageFix.Facing.DOWN)));
                                         if ("minecraft:grass_block".equals(string7) || "minecraft:dirt".equals(string7)) {
-                                            this.setBlock(r, ChunkPalettedStorageFix.PUMPKIN);
+                                            this.setBlock(r, class_3582$class_9855.field_52403);
                                         }
                                     }
                                 }
@@ -797,7 +316,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if ("minecraft:mycelium".equals(ChunkPalettedStorageFix.getName(dynamic3))) {
                                         String string3 = ChunkPalettedStorageFix.getName(this.getBlock(adjacentTo(l, ChunkPalettedStorageFix.Facing.UP)));
                                         if ("minecraft:snow".equals(string3) || "minecraft:snow_layer".equals(string3)) {
-                                            this.setBlock(l, ChunkPalettedStorageFix.SNOWY_MYCELIUM);
+                                            this.setBlock(l, class_3582$class_9855.field_52406);
                                         }
                                     }
                                 }
@@ -809,8 +328,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if (dynamic10 != null) {
                                         String string8 = dynamic10.get("Item").asString("") + dynamic10.get("Data").asInt(0);
                                         this.setBlock(
-                                            s,
-                                            ChunkPalettedStorageFix.FLOWER_POT.getOrDefault(string8, ChunkPalettedStorageFix.FLOWER_POT.get("minecraft:air0"))
+                                            s, class_3582$class_9855.field_52413.getOrDefault(string8, class_3582$class_9855.field_52413.get("minecraft:air0"))
                                         );
                                     }
                                 }
@@ -832,7 +350,9 @@ public class ChunkPalettedStorageFix extends DataFix {
                                         dynamic11.remove("SkullType");
                                         dynamic11.remove("facing");
                                         dynamic11.remove("Rot");
-                                        this.setBlock(t, ChunkPalettedStorageFix.SKULL.getOrDefault(string12, ChunkPalettedStorageFix.SKULL.get("0north")));
+                                        this.setBlock(
+                                            t, class_3582$class_9855.field_52414.getOrDefault(string12, class_3582$class_9855.field_52414.get("0north"))
+                                        );
                                     }
                                 }
                                 break;
@@ -843,18 +363,24 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if ("upper".equals(ChunkPalettedStorageFix.getProperty(dynamic15, "half"))) {
                                         Dynamic<?> dynamic16 = this.getBlock(adjacentTo(w, ChunkPalettedStorageFix.Facing.DOWN));
                                         String string18 = ChunkPalettedStorageFix.getName(dynamic16);
-                                        if ("minecraft:sunflower".equals(string18)) {
-                                            this.setBlock(w, ChunkPalettedStorageFix.SUNFLOWER_UPPER);
-                                        } else if ("minecraft:lilac".equals(string18)) {
-                                            this.setBlock(w, ChunkPalettedStorageFix.LILAC_UPPER);
-                                        } else if ("minecraft:tall_grass".equals(string18)) {
-                                            this.setBlock(w, ChunkPalettedStorageFix.GRASS_UPPER);
-                                        } else if ("minecraft:large_fern".equals(string18)) {
-                                            this.setBlock(w, ChunkPalettedStorageFix.FERN_UPPER);
-                                        } else if ("minecraft:rose_bush".equals(string18)) {
-                                            this.setBlock(w, ChunkPalettedStorageFix.ROSE_UPPER);
-                                        } else if ("minecraft:peony".equals(string18)) {
-                                            this.setBlock(w, ChunkPalettedStorageFix.PEONY_UPPER);
+                                        switch (string18) {
+                                            case "minecraft:sunflower":
+                                                this.setBlock(w, class_3582$class_9855.field_52407);
+                                                break;
+                                            case "minecraft:lilac":
+                                                this.setBlock(w, class_3582$class_9855.field_52408);
+                                                break;
+                                            case "minecraft:tall_grass":
+                                                this.setBlock(w, class_3582$class_9855.field_52409);
+                                                break;
+                                            case "minecraft:large_fern":
+                                                this.setBlock(w, class_3582$class_9855.field_52410);
+                                                break;
+                                            case "minecraft:rose_bush":
+                                                this.setBlock(w, class_3582$class_9855.field_52411);
+                                                break;
+                                            case "minecraft:peony":
+                                                this.setBlock(w, class_3582$class_9855.field_52412);
                                         }
                                     }
                                 }
@@ -868,11 +394,11 @@ public class ChunkPalettedStorageFix extends DataFix {
                                     if (dynamic7 != null) {
                                         int q = dynamic7.get("Base").asInt(0);
                                         if (q != 15 && q >= 0 && q < 16) {
-                                            String string6 = ChunkPalettedStorageFix.getProperty(dynamic8, entry.getKey() == 176 ? "rotation" : "facing")
+                                            String string6 = ChunkPalettedStorageFix.getProperty(dynamic8, entry.getIntKey() == 176 ? "rotation" : "facing")
                                                 + "_"
                                                 + q;
-                                            if (ChunkPalettedStorageFix.BANNER.containsKey(string6)) {
-                                                this.setBlock(p, ChunkPalettedStorageFix.BANNER.get(string6));
+                                            if (class_3582$class_9855.field_52419.containsKey(string6)) {
+                                                this.setBlock(p, class_3582$class_9855.field_52419.get(string6));
                                             }
                                         }
                                     }
@@ -894,19 +420,20 @@ public class ChunkPalettedStorageFix extends DataFix {
         }
 
         public static int adjacentTo(int packedLocalPos, ChunkPalettedStorageFix.Facing direction) {
-            switch (direction.getAxis()) {
-                case X:
+            return switch (direction.getAxis()) {
+                case X -> {
                     int i = (packedLocalPos & 15) + direction.getDirection().getOffset();
-                    return i >= 0 && i <= 15 ? packedLocalPos & -16 | i : -1;
-                case Y:
+                    yield i >= 0 && i <= 15 ? packedLocalPos & -16 | i : -1;
+                }
+                case Y -> {
                     int j = (packedLocalPos >> 8) + direction.getDirection().getOffset();
-                    return j >= 0 && j <= 255 ? packedLocalPos & 0xFF | j << 8 : -1;
-                case Z:
+                    yield j >= 0 && j <= 255 ? packedLocalPos & 0xFF | j << 8 : -1;
+                }
+                case Z -> {
                     int k = (packedLocalPos >> 4 & 15) + direction.getDirection().getOffset();
-                    return k >= 0 && k <= 15 ? packedLocalPos & -241 | k << 4 : -1;
-                default:
-                    return -1;
-            }
+                    yield k >= 0 && k <= 15 ? packedLocalPos & -241 | k << 4 : -1;
+                }
+            };
         }
 
         private void setBlock(int packedLocalPos, Dynamic<?> dynamic) {
@@ -927,9 +454,9 @@ public class ChunkPalettedStorageFix extends DataFix {
         public Dynamic<?> getBlock(int packedLocalPos) {
             if (packedLocalPos >= 0 && packedLocalPos <= 65535) {
                 ChunkPalettedStorageFix.Section section = this.getSection(packedLocalPos);
-                return section == null ? ChunkPalettedStorageFix.AIR : section.getBlock(packedLocalPos & 4095);
+                return section == null ? class_3582$class_9855.field_52420 : section.getBlock(packedLocalPos & 4095);
             } else {
-                return ChunkPalettedStorageFix.AIR;
+                return class_3582$class_9855.field_52420;
             }
         }
 
@@ -979,15 +506,15 @@ public class ChunkPalettedStorageFix extends DataFix {
         public Dynamic<?> getBlock(int index) {
             if (index >= 0 && index <= 4095) {
                 Dynamic<?> dynamic = this.paletteMap.get(this.states[index]);
-                return dynamic == null ? ChunkPalettedStorageFix.AIR : dynamic;
+                return dynamic == null ? class_3582$class_9855.field_52420 : dynamic;
             } else {
-                return ChunkPalettedStorageFix.AIR;
+                return class_3582$class_9855.field_52420;
             }
         }
 
         public void setBlock(int pos, Dynamic<?> dynamic) {
             if (this.seenStates.add(dynamic)) {
-                this.paletteData.add("%%FILTER_ME%%".equals(ChunkPalettedStorageFix.getName(dynamic)) ? ChunkPalettedStorageFix.AIR : dynamic);
+                this.paletteData.add("%%FILTER_ME%%".equals(ChunkPalettedStorageFix.getName(dynamic)) ? class_3582$class_9855.field_52420 : dynamic);
             }
 
             this.states[pos] = ChunkPalettedStorageFix.addTo(this.paletteMap, dynamic);
@@ -1011,20 +538,20 @@ public class ChunkPalettedStorageFix extends DataFix {
                 .map(byteBufferx -> new ChunkPalettedStorageFix.ChunkNibbleArray(DataFixUtils.toArray(byteBufferx)))
                 .result()
                 .orElseGet(ChunkPalettedStorageFix.ChunkNibbleArray::new);
-            this.seenStates.add(ChunkPalettedStorageFix.AIR);
-            ChunkPalettedStorageFix.addTo(this.paletteMap, ChunkPalettedStorageFix.AIR);
-            this.paletteData.add(ChunkPalettedStorageFix.AIR);
+            this.seenStates.add(class_3582$class_9855.field_52420);
+            ChunkPalettedStorageFix.addTo(this.paletteMap, class_3582$class_9855.field_52420);
+            this.paletteData.add(class_3582$class_9855.field_52420);
 
             for (int i = 0; i < 4096; i++) {
                 int j = i & 15;
                 int k = i >> 8 & 15;
                 int l = i >> 4 & 15;
                 int m = chunkNibbleArray2.get(j, k, l) << 12 | (byteBuffer.get(i) & 255) << 4 | chunkNibbleArray.get(j, k, l);
-                if (ChunkPalettedStorageFix.BLOCKS_NEEDING_IN_PLACE_UPDATE.get(m >> 4)) {
+                if (class_3582$class_9855.field_52402.get(m >> 4)) {
                     this.addInPlaceUpdate(m >> 4, i);
                 }
 
-                if (ChunkPalettedStorageFix.BLOCKS_NEEDING_SIDE_UPDATE.get(m >> 4)) {
+                if (class_3582$class_9855.field_52401.get(m >> 4)) {
                     int n = ChunkPalettedStorageFix.getSideToUpgradeFlag(j == 0, j == 15, l == 0, l == 15);
                     if (n == 0) {
                         this.innerPositions.add(i);

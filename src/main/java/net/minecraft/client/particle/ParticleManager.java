@@ -33,7 +33,6 @@ import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.texture.Sprite;
@@ -75,7 +74,6 @@ public class ParticleManager implements ResourceReloader {
     private static final List<ParticleTextureSheet> PARTICLE_TEXTURE_SHEETS = ImmutableList.of(
         ParticleTextureSheet.TERRAIN_SHEET,
         ParticleTextureSheet.PARTICLE_SHEET_OPAQUE,
-        ParticleTextureSheet.PARTICLE_SHEET_LIT,
         ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT,
         ParticleTextureSheet.CUSTOM
     );
@@ -426,7 +424,6 @@ public class ParticleManager implements ResourceReloader {
         for (ParticleTextureSheet particleTextureSheet : PARTICLE_TEXTURE_SHEETS) {
             Queue<Particle> queue = this.particles.get(particleTextureSheet);
             if (queue != null && !queue.isEmpty()) {
-                RenderSystem.setShader(GameRenderer::getParticleProgram);
                 Tessellator tessellator = Tessellator.getInstance();
                 BufferBuilder bufferBuilder = particleTextureSheet.begin(tessellator, this.textureManager);
                 if (bufferBuilder != null) {

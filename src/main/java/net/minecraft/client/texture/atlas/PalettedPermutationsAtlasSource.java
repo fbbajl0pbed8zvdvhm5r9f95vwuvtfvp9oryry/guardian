@@ -83,25 +83,25 @@ public class PalettedPermutationsAtlasSource implements AtlasSource {
 
         for (int i = 0; i < from.length; i++) {
             int j = from[i];
-            if (ColorHelper.Abgr.getAlpha(j) != 0) {
-                int2IntMap.put(ColorHelper.Abgr.getBgr(j), to[i]);
+            if (ColorHelper.getAlpha(j) != 0) {
+                int2IntMap.put(ColorHelper.zeroAlpha(j), to[i]);
             }
         }
 
         return color -> {
-            int ix = ColorHelper.Abgr.getAlpha(color);
+            int ix = ColorHelper.getAlpha(color);
             if (ix == 0) {
                 return color;
             }
 
-            int jx = ColorHelper.Abgr.getBgr(color);
-            int k = int2IntMap.getOrDefault(jx, ColorHelper.Abgr.toOpaque(jx));
-            int l = ColorHelper.Abgr.getAlpha(k);
-            return ColorHelper.Abgr.withAlpha(ix * l / 255, k);
+            int jx = ColorHelper.zeroAlpha(color);
+            int k = int2IntMap.getOrDefault(jx, ColorHelper.fullAlpha(jx));
+            int l = ColorHelper.getAlpha(k);
+            return ColorHelper.withAlpha(ix * l / 255, k);
         };
     }
 
-    public static int[] open(ResourceManager resourceManager, Identifier texture) {
+    private static int[] open(ResourceManager resourceManager, Identifier texture) {
         Optional<Resource> optional = resourceManager.getResource(RESOURCE_FINDER.toResourcePath(texture));
         if (optional.isEmpty()) {
             LOGGER.error("Failed to load palette image {}", texture);
@@ -112,7 +112,7 @@ public class PalettedPermutationsAtlasSource implements AtlasSource {
             InputStream inputStream = optional.get().getInputStream();
             NativeImage nativeImage = NativeImage.read(inputStream);
         ) {
-            return nativeImage.copyPixelsRgba();
+            return nativeImage.method_61942();
         } catch (Exception exception) {
             LOGGER.error("Couldn't load texture {}", texture, exception);
             throw new IllegalArgumentException();

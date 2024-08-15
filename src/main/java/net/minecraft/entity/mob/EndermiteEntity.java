@@ -48,9 +48,9 @@ public class EndermiteEntity extends HostileEntity {
 
     public static DefaultAttributeContainer.Builder createEndermiteAttributes() {
         return HostileEntity.createHostileAttributes()
-            .add(EntityAttributes.GENERIC_MAX_HEALTH, 8.0)
-            .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25)
-            .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 2.0);
+            .add(EntityAttributes.MAX_HEALTH, 8.0)
+            .add(EntityAttributes.MOVEMENT_SPEED, 0.25)
+            .add(EntityAttributes.ATTACK_DAMAGE, 2.0);
     }
 
     @Override
@@ -130,12 +130,16 @@ public class EndermiteEntity extends HostileEntity {
     }
 
     public static boolean canSpawn(EntityType<EndermiteEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
-        if (canSpawnIgnoreLightLevel(type, world, spawnReason, pos, random)) {
-            PlayerEntity playerEntity = world.getClosestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
-            return playerEntity == null;
-        } else {
+        if (!canSpawnIgnoreLightLevel(type, world, spawnReason, pos, random)) {
             return false;
         }
+
+        if (SpawnReason.isAnySpawner(spawnReason)) {
+            return true;
+        }
+
+        PlayerEntity playerEntity = world.getClosestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
+        return playerEntity == null;
     }
 }
 

@@ -111,7 +111,7 @@ public class PatrolSpawner implements SpecialSpawner {
             return false;
         }
 
-        PatrolEntity patrolEntity = EntityType.PILLAGER.create(world);
+        PatrolEntity patrolEntity = EntityType.PILLAGER.create(world, SpawnReason.PATROL);
         if (patrolEntity != null) {
             if (captain) {
                 patrolEntity.setPatrolLeader(true);

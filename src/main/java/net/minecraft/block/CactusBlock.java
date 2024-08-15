@@ -59,7 +59,7 @@ public class CactusBlock extends Block {
                     world.setBlockState(blockPos, this.getDefaultState());
                     BlockState blockState = state.with(AGE, 0);
                     world.setBlockState(pos, blockState, Block.NO_REDRAW);
-                    world.updateNeighbor(blockState, blockPos, this, pos, false);
+                    world.updateNeighbor(blockState, blockPos, this, null, false);
                 } else {
                     world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW);
                 }
