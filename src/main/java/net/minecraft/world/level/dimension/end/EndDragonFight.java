@@ -295,7 +295,7 @@ public class EndDragonFight {
         BlockPos blockPos2 = EndPodiumFeature.getLocation(this.origin);
         int k = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos2).getY();
 
-        for (int l = k; l >= this.level.getMinBuildHeight(); l--) {
+        for (int l = k; l >= this.level.getMinY(); l--) {
             BlockPattern.BlockPatternMatch blockPatternMatch2 = this.exitPortalPattern.find(this.level, new BlockPos(blockPos2.getX(), l, blockPos2.getZ()));
             if (blockPatternMatch2 != null) {
                 if (this.portalLocation == null) {

@@ -130,10 +130,10 @@ public class JigsawPlacement {
                     if (i > 0) {
                         AABB aABB = new AABB(
                             k - j,
-                            Math.max(p - j, levelHeightAccessor.getMinBuildHeight() + dimensionPadding.bottom()),
+                            Math.max(p - j, levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
                             l - j,
                             k + j + 1,
-                            Math.min(p + j + 1, levelHeightAccessor.getMaxBuildHeight() - dimensionPadding.top()),
+                            Math.min(p + j + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
                             l + j + 1
                         );
                         VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);

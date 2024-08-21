@@ -43,11 +43,6 @@ public class AnimalArmorItem extends ArmorItem {
         return this.bodyType.breakingSound;
     }
 
-    @Override
-    public boolean isEnchantable(ItemStack itemStack) {
-        return false;
-    }
-
     public enum BodyType {
         EQUESTRIAN(resourceLocation -> resourceLocation.withPath(string -> "textures/entity/horse/armor/horse_armor_" + string), SoundEvents.ITEM_BREAK),
         CANINE(resourceLocation -> resourceLocation.withPath("textures/entity/wolf/wolf_armor"), SoundEvents.WOLF_ARMOR_BREAK);

@@ -331,7 +331,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             if (this.hasChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j))) {
                 l = this.getChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j)).getHeight(types, i & 15, j & 15) + 1;
             } else {
-                l = this.getMinBuildHeight();
+                l = this.getMinY();
             }
         } else {
             l = this.getSeaLevel() + 1;

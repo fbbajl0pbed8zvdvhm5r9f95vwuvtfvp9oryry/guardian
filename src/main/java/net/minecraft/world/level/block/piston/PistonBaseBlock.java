@@ -250,7 +250,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     }
 
     public static boolean isPushable(BlockState blockState, Level level, BlockPos blockPos, Direction direction, boolean bl, Direction direction2) {
-        if (blockPos.getY() < level.getMinBuildHeight() || blockPos.getY() > level.getMaxBuildHeight() - 1 || !level.getWorldBorder().isWithinBounds(blockPos)) {
+        if (blockPos.getY() < level.getMinY() || blockPos.getY() > level.getMaxY() || !level.getWorldBorder().isWithinBounds(blockPos)) {
             return false;
         }
 
@@ -265,11 +265,11 @@ public class PistonBaseBlock extends DirectionalBlock {
             return false;
         }
 
-        if (direction == Direction.DOWN && blockPos.getY() == level.getMinBuildHeight()) {
+        if (direction == Direction.DOWN && blockPos.getY() == level.getMinY()) {
             return false;
         }
 
-        if (direction == Direction.UP && blockPos.getY() == level.getMaxBuildHeight() - 1) {
+        if (direction == Direction.UP && blockPos.getY() == level.getMaxY()) {
             return false;
         }
 
@@ -373,7 +373,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             blockState7.updateIndirectNeighbourShapes(level, blockPos7, 2);
         }
 
-        Orientation orientation = ExperimentalRedstoneUtils.randomOrientation(level, pistonStructureResolver.getPushDirection(), null);
+        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, pistonStructureResolver.getPushDirection(), null);
         i = 0;
 
         for (int l = list3.size() - 1; l >= 0; l--) {

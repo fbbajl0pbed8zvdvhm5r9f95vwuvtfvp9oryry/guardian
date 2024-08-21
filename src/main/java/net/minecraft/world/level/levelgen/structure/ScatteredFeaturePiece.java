@@ -71,7 +71,7 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
             return true;
         }
 
-        int j = levelAccessor.getMaxBuildHeight();
+        int j = levelAccessor.getMaxY() + 1;
         boolean bl = false;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 

@@ -70,7 +70,7 @@ public class StructureManager {
 
     public void fillStartsForStructure(Structure structure, LongSet longSet, Consumer<StructureStart> consumer) {
         for (long l : longSet) {
-            SectionPos sectionPos = SectionPos.of(new ChunkPos(l), this.level.getMinSection());
+            SectionPos sectionPos = SectionPos.of(new ChunkPos(l), this.level.getMinSectionY());
             StructureStart structureStart = this.getStartForStructure(
                 sectionPos, structure, this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_STARTS)
             );

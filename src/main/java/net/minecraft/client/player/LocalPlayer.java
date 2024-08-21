@@ -643,7 +643,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     public void resetPos() {
         this.setPose(Pose.STANDING);
         if (this.level() != null) {
-            for (double d = this.getY(); d > this.level().getMinBuildHeight() && d < this.level().getMaxBuildHeight(); d++) {
+            for (double d = this.getY(); d > this.level().getMinY() && d <= this.level().getMaxY(); d++) {
                 this.setPos(this.getX(), d, this.getZ());
                 if (this.level().noCollision(this)) {
                     break;

@@ -88,7 +88,7 @@ public class BlockCollisions<T> extends AbstractIterator<T> {
                     if ((!this.onlySuffocatingBlocks || blockState.isSuffocating(blockGetter, this.pos))
                         && (l != 1 || blockState.hasLargeCollisionShape())
                         && (l != 2 || blockState.is(Blocks.MOVING_PISTON))) {
-                        VoxelShape voxelShape = blockState.getCollisionShape(this.collisionGetter, this.pos, this.context);
+                        VoxelShape voxelShape = this.context.getCollisionShape(blockState, this.collisionGetter, this.pos);
                         if (voxelShape == Shapes.block()) {
                             if (this.box.intersects(i, j, k, i + 1.0, j + 1.0, k + 1.0)) {
                                 return this.resultProvider.apply(this.pos, voxelShape.move(i, j, k));

@@ -140,7 +140,7 @@ public class FogRenderer {
             biomeChangedTime = -1L;
         }
 
-        float ub = ((float)camera.getPosition().y - clientLevel.getMinBuildHeight()) * clientLevel.getLevelData().getClearColorScale();
+        float ub = ((float)camera.getPosition().y - clientLevel.getMinY()) * clientLevel.getLevelData().getClearColorScale();
         FogRenderer.MobEffectFogFunction mobEffectFogFunction = getPriorityFogFunction(entity, f);
         if (mobEffectFogFunction != null) {
             LivingEntity livingEntity = (LivingEntity)entity;

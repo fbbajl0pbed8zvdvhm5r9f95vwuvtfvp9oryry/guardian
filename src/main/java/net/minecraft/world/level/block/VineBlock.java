@@ -215,7 +215,7 @@ public class VineBlock extends Block {
                         }
                     }
                 } else {
-                    if (direction == Direction.UP && blockPos.getY() < serverLevel.getMaxBuildHeight() - 1) {
+                    if (direction == Direction.UP && blockPos.getY() < serverLevel.getMaxY()) {
                         if (this.canSupportAtFace(serverLevel, blockPos, direction)) {
                             serverLevel.setBlock(blockPos, blockState.setValue(UP, true), 2);
                             return;
@@ -242,7 +242,7 @@ public class VineBlock extends Block {
                         }
                     }
 
-                    if (blockPos.getY() > serverLevel.getMinBuildHeight()) {
+                    if (blockPos.getY() > serverLevel.getMinY()) {
                         BlockPos blockPos6 = blockPos.below();
                         BlockState blockState4 = serverLevel.getBlockState(blockPos6);
                         if (blockState4.isAir() || blockState4.is(this)) {

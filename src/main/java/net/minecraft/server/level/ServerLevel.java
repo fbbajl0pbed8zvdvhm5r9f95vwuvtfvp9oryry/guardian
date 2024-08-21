@@ -587,7 +587,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             return optional.get();
         }
 
-        AABB aABB = AABB.encapsulatingFullBlocks(blockPos2, new BlockPos(blockPos2.atY(this.getMaxBuildHeight()))).inflate(3.0);
+        AABB aABB = AABB.encapsulatingFullBlocks(blockPos2, blockPos2.atY(this.getMaxY() + 1)).inflate(3.0);
         List<LivingEntity> list = this.getEntitiesOfClass(
             LivingEntity.class, aABB, livingEntity -> livingEntity != null && livingEntity.isAlive() && this.canSeeSky(livingEntity.blockPosition())
         );
@@ -595,7 +595,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             return list.get(this.random.nextInt(list.size())).blockPosition();
         }
 
-        if (blockPos2.getY() == this.getMinBuildHeight() - 1) {
+        if (blockPos2.getY() == this.getMinY() - 1) {
             blockPos2 = blockPos2.above(2);
         }
 
@@ -1037,7 +1037,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Override
     public void updateNeighborsAt(BlockPos blockPos, Block block) {
-        this.updateNeighborsAt(blockPos, block, ExperimentalRedstoneUtils.randomOrientation(this, null, null));
+        this.updateNeighborsAt(blockPos, block, ExperimentalRedstoneUtils.initialOrientation(this, null, null));
     }
 
     @Override

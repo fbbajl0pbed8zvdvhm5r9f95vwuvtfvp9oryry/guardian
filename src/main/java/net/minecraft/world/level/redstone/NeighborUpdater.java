@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface NeighborUpdater {
@@ -32,8 +33,10 @@ public interface NeighborUpdater {
 
     static void executeShapeUpdate(LevelAccessor levelAccessor, Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
         BlockState blockState2 = levelAccessor.getBlockState(blockPos);
-        BlockState blockState3 = blockState2.updateShape(direction, blockState, levelAccessor, blockPos, blockPos2);
-        Block.updateOrDestroy(blockState2, blockState3, levelAccessor, blockPos, i, j);
+        if ((i & 128) == 0 || !blockState.is(Blocks.REDSTONE_WIRE)) {
+            BlockState blockState3 = blockState2.updateShape(direction, blockState, levelAccessor, blockPos, blockPos2);
+            Block.updateOrDestroy(blockState2, blockState3, levelAccessor, blockPos, i, j);
+        }
     }
 
     static void executeUpdate(Level level, BlockState blockState, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
