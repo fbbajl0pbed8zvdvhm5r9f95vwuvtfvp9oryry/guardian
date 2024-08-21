@@ -59,7 +59,7 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
                         }
                     }
 
-                    if (this.minecraft.sectionVisibility && !renderSection.getCompiled().hasNoRenderableLayers()) {
+                    if (this.minecraft.sectionVisibility && renderSection.getCompiled().hasRenderableLayers()) {
                         VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.lines());
                         int n = 0;
 

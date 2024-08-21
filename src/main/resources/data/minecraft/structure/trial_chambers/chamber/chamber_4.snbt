@@ -6344,6 +6344,7 @@
         {pos: [3, 7, 9], state: "minecraft:air"},
         {pos: [3, 7, 10], state: "minecraft:air"},
         {pos: [3, 7, 11], state: "minecraft:air"},
+        {pos: [3, 7, 12], state: "minecraft:air"},
         {pos: [3, 7, 13], state: "minecraft:air"},
         {pos: [3, 7, 14], state: "minecraft:air"},
         {pos: [3, 7, 15], state: "minecraft:air"},
@@ -8057,7 +8058,6 @@
         {pos: [20, 6, 14], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:waxed_oxidized_copper", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/decor/chamber", selection_priority: 0, target: "minecraft:decor"}},
         {pos: [20, 6, 15], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:waxed_oxidized_copper", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/decor/chamber", selection_priority: 0, target: "minecraft:decor"}},
         {pos: [1, 7, 13], state: "minecraft:jigsaw{orientation:up_west}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/decor/disposal", selection_priority: 0, target: "minecraft:disposal"}},
-        {pos: [3, 7, 12], state: "minecraft:chest{waterlogged:false,facing:east,type:single}", nbt: {Items: [], id: "minecraft:chest"}},
         {pos: [10, 7, 1], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/decor/disposal", selection_priority: 0, target: "minecraft:disposal"}},
         {pos: [0, 8, 14], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:in_connector", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/entrance_cap", selection_priority: 0, target: "minecraft:entrance_cap"}},
         {pos: [9, 8, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:in_connector", placement_priority: 0, pool: "minecraft:trial_chambers/chamber/entrance_cap", selection_priority: 0, target: "minecraft:entrance_cap"}},
@@ -8084,7 +8084,6 @@
         "minecraft:jigsaw{orientation:up_west}",
         "minecraft:jigsaw{orientation:north_up}",
         "minecraft:jigsaw{orientation:east_up}",
-        "minecraft:chest{waterlogged:false,facing:east,type:single}",
         "minecraft:jigsaw{orientation:up_north}"
     ]
 }

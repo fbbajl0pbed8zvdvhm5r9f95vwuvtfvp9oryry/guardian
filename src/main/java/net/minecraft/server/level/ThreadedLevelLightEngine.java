@@ -76,7 +76,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
                 super.queueSectionData(LightLayer.SKY, SectionPos.of(chunkPos, i), null);
             }
 
-            for (int j = this.levelHeightAccessor.getMinSection(); j < this.levelHeightAccessor.getMaxSection(); j++) {
+            for (int j = this.levelHeightAccessor.getMinSectionY(); j <= this.levelHeightAccessor.getMaxSectionY(); j++) {
                 super.updateSectionStatus(SectionPos.of(chunkPos, j), true);
             }
         }, () -> "updateChunkStatus " + chunkPos + " true"));

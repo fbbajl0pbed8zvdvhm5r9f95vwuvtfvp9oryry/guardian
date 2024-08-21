@@ -485,7 +485,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public void checkBelowWorld() {
-        if (this.getY() < this.level().getMinBuildHeight() - 64) {
+        if (this.getY() < this.level().getMinY() - 64) {
             this.onBelowWorld();
         }
     }

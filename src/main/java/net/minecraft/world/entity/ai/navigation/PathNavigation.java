@@ -147,7 +147,7 @@ public abstract class PathNavigation {
             return null;
         }
 
-        if (this.mob.getY() < this.level.getMinBuildHeight()) {
+        if (this.mob.getY() < this.level.getMinY()) {
             return null;
         }
 

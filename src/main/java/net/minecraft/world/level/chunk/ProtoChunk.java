@@ -117,56 +117,56 @@ public class ProtoChunk extends ChunkAccess {
         int i = blockPos.getX();
         int j = blockPos.getY();
         int k = blockPos.getZ();
-        if (j >= this.getMinBuildHeight() && j < this.getMaxBuildHeight()) {
-            int l = this.getSectionIndex(j);
-            LevelChunkSection levelChunkSection = this.getSection(l);
-            boolean bl2 = levelChunkSection.hasOnlyAir();
-            if (bl2 && blockState.is(Blocks.AIR)) {
-                return blockState;
-            }
-
-            int m = SectionPos.sectionRelative(i);
-            int n = SectionPos.sectionRelative(j);
-            int o = SectionPos.sectionRelative(k);
-            BlockState blockState2 = levelChunkSection.setBlockState(m, n, o, blockState);
-            if (this.status.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
-                boolean bl3 = levelChunkSection.hasOnlyAir();
-                if (bl3 != bl2) {
-                    this.lightEngine.updateSectionStatus(blockPos, bl3);
-                }
-
-                if (LightEngine.hasDifferentLightProperties(blockState2, blockState)) {
-                    this.skyLightSources.update(this, m, j, o);
-                    this.lightEngine.checkBlock(blockPos);
-                }
-            }
-
-            EnumSet<Heightmap.Types> enumSet = this.getPersistedStatus().heightmapsAfter();
-            EnumSet<Heightmap.Types> enumSet2 = null;
-
-            for (Heightmap.Types types : enumSet) {
-                Heightmap heightmap = this.heightmaps.get(types);
-                if (heightmap == null) {
-                    if (enumSet2 == null) {
-                        enumSet2 = EnumSet.noneOf(Heightmap.Types.class);
-                    }
-
-                    enumSet2.add(types);
-                }
-            }
-
-            if (enumSet2 != null) {
-                Heightmap.primeHeightmaps(this, enumSet2);
-            }
-
-            for (Heightmap.Types types2 : enumSet) {
-                this.heightmaps.get(types2).update(m, j, o, blockState);
-            }
-
-            return blockState2;
-        } else {
+        if (this.isOutsideBuildHeight(j)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
+
+        int l = this.getSectionIndex(j);
+        LevelChunkSection levelChunkSection = this.getSection(l);
+        boolean bl2 = levelChunkSection.hasOnlyAir();
+        if (bl2 && blockState.is(Blocks.AIR)) {
+            return blockState;
+        }
+
+        int m = SectionPos.sectionRelative(i);
+        int n = SectionPos.sectionRelative(j);
+        int o = SectionPos.sectionRelative(k);
+        BlockState blockState2 = levelChunkSection.setBlockState(m, n, o, blockState);
+        if (this.status.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
+            boolean bl3 = levelChunkSection.hasOnlyAir();
+            if (bl3 != bl2) {
+                this.lightEngine.updateSectionStatus(blockPos, bl3);
+            }
+
+            if (LightEngine.hasDifferentLightProperties(blockState2, blockState)) {
+                this.skyLightSources.update(this, m, j, o);
+                this.lightEngine.checkBlock(blockPos);
+            }
+        }
+
+        EnumSet<Heightmap.Types> enumSet = this.getPersistedStatus().heightmapsAfter();
+        EnumSet<Heightmap.Types> enumSet2 = null;
+
+        for (Heightmap.Types types : enumSet) {
+            Heightmap heightmap = this.heightmaps.get(types);
+            if (heightmap == null) {
+                if (enumSet2 == null) {
+                    enumSet2 = EnumSet.noneOf(Heightmap.Types.class);
+                }
+
+                enumSet2.add(types);
+            }
+        }
+
+        if (enumSet2 != null) {
+            Heightmap.primeHeightmaps(this, enumSet2);
+        }
+
+        for (Heightmap.Types types2 : enumSet) {
+            this.heightmaps.get(types2).update(m, j, o, blockState);
+        }
+
+        return blockState2;
     }
 
     @Override
@@ -203,7 +203,7 @@ public class ProtoChunk extends ChunkAccess {
         if (belowZeroRetrogen != null && structureStart.isValid()) {
             BoundingBox boundingBox = structureStart.getBoundingBox();
             LevelHeightAccessor levelHeightAccessor = this.getHeightAccessorForGeneration();
-            if (boundingBox.minY() < levelHeightAccessor.getMinBuildHeight() || boundingBox.maxY() >= levelHeightAccessor.getMaxBuildHeight()) {
+            if (boundingBox.minY() < levelHeightAccessor.getMinY() || boundingBox.maxY() > levelHeightAccessor.getMaxY()) {
                 return;
             }
         }
@@ -291,7 +291,7 @@ public class ProtoChunk extends ChunkAccess {
 
     public CarvingMask getOrCreateCarvingMask() {
         if (this.carvingMask == null) {
-            this.carvingMask = new CarvingMask(this.getHeight(), this.getMinBuildHeight());
+            this.carvingMask = new CarvingMask(this.getHeight(), this.getMinY());
         }
 
         return this.carvingMask;

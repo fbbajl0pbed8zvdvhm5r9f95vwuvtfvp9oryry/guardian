@@ -633,7 +633,8 @@ public class FriendlyByteBuf extends ByteBuf {
         float g = this.readFloat();
         float h = this.readFloat();
         boolean bl = this.readBoolean();
-        return new BlockHitResult(new Vec3((double)blockPos.getX() + f, (double)blockPos.getY() + g, (double)blockPos.getZ() + h), direction, blockPos, bl);
+        boolean bl2 = this.readBoolean();
+        return new BlockHitResult(new Vec3((double)blockPos.getX() + f, (double)blockPos.getY() + g, (double)blockPos.getZ() + h), direction, blockPos, bl, bl2);
     }
 
     public void writeBlockHitResult(BlockHitResult blockHitResult) {
@@ -645,6 +646,7 @@ public class FriendlyByteBuf extends ByteBuf {
         this.writeFloat((float)(vec3.y - blockPos.getY()));
         this.writeFloat((float)(vec3.z - blockPos.getZ()));
         this.writeBoolean(blockHitResult.isInside());
+        this.writeBoolean(blockHitResult.isWorldBorderHit());
     }
 
     public BitSet readBitSet() {

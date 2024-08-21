@@ -45,13 +45,15 @@ public record ScoreContents(Either<SelectorPattern, String> name, String objecti
             if (!list.isEmpty()) {
                 if (list.size() != 1) {
                     throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.create();
+                } else {
+                    return list.getFirst();
                 }
-
-                return list.getFirst();
+            } else {
+                return ScoreHolder.forNameOnly(optional.get().pattern());
             }
+        } else {
+            return ScoreHolder.forNameOnly(this.name.right().orElseThrow());
         }
-
-        return ScoreHolder.forNameOnly(this.name.right().orElseThrow());
     }
 
     private MutableComponent getScore(ScoreHolder scoreHolder, CommandSourceStack commandSourceStack) {

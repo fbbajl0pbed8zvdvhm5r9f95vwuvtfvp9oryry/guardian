@@ -135,7 +135,7 @@ public class PoweredRailBlock extends BaseRailBlock {
         if (bl2 != bl) {
             level.setBlock(blockPos, blockState.setValue(POWERED, bl2), 3);
             level.updateNeighborsAt(blockPos.below(), this);
-            if (blockState.getValue(SHAPE).isAscending()) {
+            if (blockState.getValue(SHAPE).isSlope()) {
                 level.updateNeighborsAt(blockPos.above(), this);
             }
         }

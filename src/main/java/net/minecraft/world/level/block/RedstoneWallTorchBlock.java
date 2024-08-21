@@ -108,7 +108,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     @Nullable
     @Override
     protected Orientation randomOrientation(Level level, BlockState blockState) {
-        return ExperimentalRedstoneUtils.randomOrientation(level, blockState.getValue(FACING).getOpposite(), Direction.UP);
+        return ExperimentalRedstoneUtils.initialOrientation(level, blockState.getValue(FACING).getOpposite(), Direction.UP);
     }
 }
 

@@ -25,8 +25,8 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
-        float g = (float)(this.minecraft.level.getMinBuildHeight() - e);
-        float h = (float)(this.minecraft.level.getMaxBuildHeight() - e);
+        float g = (float)(this.minecraft.level.getMinY() - e);
+        float h = (float)(this.minecraft.level.getMaxY() + 1 - e);
         ChunkPos chunkPos = entity.chunkPosition();
         float i = (float)(chunkPos.getMinBlockX() - d);
         float j = (float)(chunkPos.getMinBlockZ() - f);
@@ -66,7 +66,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
             vertexConsumer.addVertex(matrix4f, i + 16.0F, h, j + o).setColor(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
-        for (int q = this.minecraft.level.getMinBuildHeight(); q <= this.minecraft.level.getMaxBuildHeight(); q += 2) {
+        for (int q = this.minecraft.level.getMinY(); q <= this.minecraft.level.getMaxY() + 1; q += 2) {
             float r = (float)(q - e);
             int s = q % 8 == 0 ? CELL_BORDER : YELLOW;
             vertexConsumer.addVertex(matrix4f, i, r, j).setColor(1.0F, 1.0F, 0.0F, 0.0F);
@@ -89,7 +89,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        for (int v = this.minecraft.level.getMinBuildHeight(); v <= this.minecraft.level.getMaxBuildHeight(); v += 16) {
+        for (int v = this.minecraft.level.getMinY(); v <= this.minecraft.level.getMaxY() + 1; v += 16) {
             float w = (float)(v - e);
             vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 0.0F);
             vertexConsumer.addVertex(matrix4f, i, w, j).setColor(0.25F, 0.25F, 1.0F, 1.0F);

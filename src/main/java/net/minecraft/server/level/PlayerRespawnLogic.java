@@ -19,7 +19,7 @@ public class PlayerRespawnLogic {
         int k = bl
             ? serverLevel.getChunkSource().getGenerator().getSpawnHeight(serverLevel)
             : levelChunk.getHeight(Heightmap.Types.MOTION_BLOCKING, i & 15, j & 15);
-        if (k < serverLevel.getMinBuildHeight()) {
+        if (k < serverLevel.getMinY()) {
             return null;
         }
 
@@ -30,7 +30,7 @@ public class PlayerRespawnLogic {
 
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int m = k + 1; m >= serverLevel.getMinBuildHeight(); m--) {
+        for (int m = k + 1; m >= serverLevel.getMinY(); m--) {
             mutableBlockPos.set(i, m, j);
             BlockState blockState = serverLevel.getBlockState(mutableBlockPos);
             if (!blockState.getFluidState().isEmpty()) {

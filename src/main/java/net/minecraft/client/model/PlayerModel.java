@@ -51,12 +51,12 @@ public class PlayerModel extends HumanoidModel<PlayerRenderState> {
             PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
                 "left_arm",
                 CubeListBuilder.create().texOffs(32, 48).addBox(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, cubeDeformation),
-                PartPose.offset(5.0F, 2.5F, 0.0F)
+                PartPose.offset(5.0F, 2.0F, 0.0F)
             );
             PartDefinition partDefinition3 = partDefinition.addOrReplaceChild(
                 "right_arm",
                 CubeListBuilder.create().texOffs(40, 16).addBox(-2.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, cubeDeformation),
-                PartPose.offset(-5.0F, 2.5F, 0.0F)
+                PartPose.offset(-5.0F, 2.0F, 0.0F)
             );
             partDefinition2.addOrReplaceChild(
                 "left_sleeve",

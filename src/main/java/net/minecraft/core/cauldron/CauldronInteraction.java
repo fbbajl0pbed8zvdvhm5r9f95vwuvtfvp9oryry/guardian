@@ -251,24 +251,22 @@ public interface CauldronInteraction {
     private static InteractionResult fillWaterInteraction(
         BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack itemStack
     ) {
-        return isUnderWater(level, blockPos)
-            ? InteractionResult.SUCCESS
-            : emptyBucket(
-                level,
-                blockPos,
-                player,
-                interactionHand,
-                itemStack,
-                Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
-                SoundEvents.BUCKET_EMPTY
-            );
+        return emptyBucket(
+            level,
+            blockPos,
+            player,
+            interactionHand,
+            itemStack,
+            Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
+            SoundEvents.BUCKET_EMPTY
+        );
     }
 
     private static InteractionResult fillLavaInteraction(
         BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack itemStack
     ) {
         return isUnderWater(level, blockPos)
-            ? InteractionResult.SUCCESS
+            ? InteractionResult.CONSUME
             : emptyBucket(level, blockPos, player, interactionHand, itemStack, Blocks.LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA);
     }
 
@@ -276,7 +274,7 @@ public interface CauldronInteraction {
         BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack itemStack
     ) {
         return isUnderWater(level, blockPos)
-            ? InteractionResult.SUCCESS
+            ? InteractionResult.CONSUME
             : emptyBucket(
                 level,
                 blockPos,

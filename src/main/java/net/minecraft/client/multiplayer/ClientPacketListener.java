@@ -767,7 +767,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         for (ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData3 : clientboundChunksBiomesPacket.chunkBiomeData()) {
             for (int i = -1; i <= 1; i++) {
                 for (int j = -1; j <= 1; j++) {
-                    for (int k = this.level.getMinSection(); k < this.level.getMaxSection(); k++) {
+                    for (int k = this.level.getMinSectionY(); k <= this.level.getMaxSectionY(); k++) {
                         this.minecraft.levelRenderer.setSectionDirty(chunkBiomeData3.pos().x + i, k, chunkBiomeData3.pos().z + j);
                     }
                 }
@@ -798,7 +798,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             levelLightEngine.updateSectionStatus(SectionPos.of(chunkPos, l), levelChunkSection.hasOnlyAir());
         }
 
-        this.level.setSectionRangeDirty(i - 1, this.level.getMinSection(), j - 1, i + 1, this.level.getMaxSection(), j + 1);
+        this.level.setSectionRangeDirty(i - 1, this.level.getMinSectionY(), j - 1, i + 1, this.level.getMaxSectionY(), j + 1);
     }
 
     @Override
@@ -820,7 +820,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 levelLightEngine.queueSectionData(LightLayer.SKY, sectionPos, null);
             }
 
-            for (int j = this.level.getMinSection(); j < this.level.getMaxSection(); j++) {
+            for (int j = this.level.getMinSectionY(); j <= this.level.getMaxSectionY(); j++) {
                 levelLightEngine.updateSectionStatus(SectionPos.of(chunkPos, j), true);
             }
         });
@@ -2000,9 +2000,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleItemCooldown(ClientboundCooldownPacket clientboundCooldownPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundCooldownPacket, this, this.minecraft);
         if (clientboundCooldownPacket.duration() == 0) {
-            this.minecraft.player.getCooldowns().removeCooldown(clientboundCooldownPacket.item());
+            this.minecraft.player.getCooldowns().removeCooldown(clientboundCooldownPacket.cooldownGroup());
         } else {
-            this.minecraft.player.getCooldowns().addCooldown(clientboundCooldownPacket.item(), clientboundCooldownPacket.duration());
+            this.minecraft.player.getCooldowns().addCooldown(clientboundCooldownPacket.cooldownGroup(), clientboundCooldownPacket.duration());
         }
     }
 

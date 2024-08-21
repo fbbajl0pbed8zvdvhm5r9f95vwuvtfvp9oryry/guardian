@@ -280,7 +280,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
                 this.level.setBlock(this.worldPosition, blockState, 3);
                 this.level
                     .neighborChanged(
-                        this.worldPosition, blockState.getBlock(), ExperimentalRedstoneUtils.randomOrientation(this.level, this.getPushDirection(), null)
+                        this.worldPosition, blockState.getBlock(), ExperimentalRedstoneUtils.initialOrientation(this.level, this.getPushDirection(), null)
                     );
             }
         }
@@ -313,7 +313,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
                         level.neighborChanged(
                             blockPos,
                             blockState2.getBlock(),
-                            ExperimentalRedstoneUtils.randomOrientation(level, pistonMovingBlockEntity.getPushDirection(), null)
+                            ExperimentalRedstoneUtils.initialOrientation(level, pistonMovingBlockEntity.getPushDirection(), null)
                         );
                     }
                 }
