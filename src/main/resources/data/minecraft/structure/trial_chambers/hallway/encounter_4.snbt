@@ -2553,7 +2553,6 @@
         {pos: [1, 15, 10], state: "minecraft:tuff_bricks"},
         {pos: [1, 15, 11], state: "minecraft:tuff_bricks"},
         {pos: [1, 15, 12], state: "minecraft:tuff_bricks"},
-        {pos: [1, 15, 13], state: "minecraft:tuff_bricks"},
         {pos: [1, 15, 15], state: "minecraft:tuff_bricks"},
         {pos: [1, 15, 16], state: "minecraft:tuff_bricks"},
         {pos: [1, 15, 17], state: "minecraft:tuff_bricks"},
@@ -5850,6 +5849,7 @@
         {pos: [6, 19, 15], state: "minecraft:air"},
         {pos: [4, 2, 9], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/reward/all", selection_priority: 0, target: "minecraft:reward_connector"}},
         {pos: [13, 10, 14], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/hallway", selection_priority: 0, target: "minecraft:in_connector"}},
+        {pos: [1, 15, 13], state: "minecraft:dispenser{triggered:false,facing:east}", nbt: {LootTable: "minecraft:dispensers/trial_chambers/corridor", id: "minecraft:dispenser"}},
         {pos: [1, 15, 14], state: "minecraft:dispenser{triggered:false,facing:east}", nbt: {LootTable: "minecraft:dispensers/trial_chambers/corridor", id: "minecraft:dispenser"}},
         {pos: [9, 15, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:in_connector", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}},
         {pos: [9, 15, 9], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 1, pool: "minecraft:trial_chambers/spawner/slow_ranged", selection_priority: 1, target: "minecraft:spawner_connector"}}

@@ -76,7 +76,7 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
                 super.enqueueSectionData(LightType.SKY, ChunkSectionPos.from(pos, i), null);
             }
 
-            for (int j = this.world.getBottomSectionCoord(); j < this.world.getTopSectionCoord(); j++) {
+            for (int j = this.world.getBottomSectionCoord(); j <= this.world.getTopSectionCoord(); j++) {
                 super.setSectionStatus(ChunkSectionPos.from(pos, j), true);
             }
         }, () -> "updateChunkStatus " + pos + " true"));

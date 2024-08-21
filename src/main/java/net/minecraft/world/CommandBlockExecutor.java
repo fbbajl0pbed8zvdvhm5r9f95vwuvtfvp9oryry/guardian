@@ -141,7 +141,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
                 CrashReport crashReport = CrashReport.create(throwable, "Executing command block");
                 CrashReportSection crashReportSection = crashReport.addElement("Command to be executed");
                 crashReportSection.add("Command", this::getCommand);
-                crashReportSection.add("Name", () -> this.getCustomName().getString());
+                crashReportSection.add("Name", () -> this.getName().getString());
                 throw new CrashException(crashReport);
             }
         }
@@ -155,12 +155,12 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         return true;
     }
 
-    public Text getCustomName() {
+    public Text getName() {
         return this.customName != null ? this.customName : DEFAULT_NAME;
     }
 
     @Nullable
-    public Text getCustomNameNullable() {
+    public Text getCustomName() {
         return this.customName;
     }
 

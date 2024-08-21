@@ -110,56 +110,56 @@ public class ProtoChunk extends Chunk {
         int i = pos.getX();
         int j = pos.getY();
         int k = pos.getZ();
-        if (j >= this.getBottomY() && j < this.getTopY()) {
-            int l = this.getSectionIndex(j);
-            ChunkSection chunkSection = this.getSection(l);
-            boolean bl = chunkSection.isEmpty();
-            if (bl && state.isOf(Blocks.AIR)) {
-                return state;
-            }
-
-            int m = ChunkSectionPos.getLocalCoord(i);
-            int n = ChunkSectionPos.getLocalCoord(j);
-            int o = ChunkSectionPos.getLocalCoord(k);
-            BlockState blockState = chunkSection.setBlockState(m, n, o, state);
-            if (this.status.isAtLeast(ChunkStatus.INITIALIZE_LIGHT)) {
-                boolean bl2 = chunkSection.isEmpty();
-                if (bl2 != bl) {
-                    this.lightingProvider.setSectionStatus(pos, bl2);
-                }
-
-                if (ChunkLightProvider.needsLightUpdate(blockState, state)) {
-                    this.chunkSkyLight.isSkyLightAccessible(this, m, j, o);
-                    this.lightingProvider.checkBlock(pos);
-                }
-            }
-
-            EnumSet<Heightmap.Type> enumSet = this.getStatus().getHeightmapTypes();
-            EnumSet<Heightmap.Type> enumSet2 = null;
-
-            for (Heightmap.Type type : enumSet) {
-                Heightmap heightmap = this.heightmaps.get(type);
-                if (heightmap == null) {
-                    if (enumSet2 == null) {
-                        enumSet2 = EnumSet.noneOf(Heightmap.Type.class);
-                    }
-
-                    enumSet2.add(type);
-                }
-            }
-
-            if (enumSet2 != null) {
-                Heightmap.populateHeightmaps(this, enumSet2);
-            }
-
-            for (Heightmap.Type type2 : enumSet) {
-                this.heightmaps.get(type2).trackUpdate(m, j, o, state);
-            }
-
-            return blockState;
-        } else {
+        if (this.isOutOfHeightLimit(j)) {
             return Blocks.VOID_AIR.getDefaultState();
         }
+
+        int l = this.getSectionIndex(j);
+        ChunkSection chunkSection = this.getSection(l);
+        boolean bl = chunkSection.isEmpty();
+        if (bl && state.isOf(Blocks.AIR)) {
+            return state;
+        }
+
+        int m = ChunkSectionPos.getLocalCoord(i);
+        int n = ChunkSectionPos.getLocalCoord(j);
+        int o = ChunkSectionPos.getLocalCoord(k);
+        BlockState blockState = chunkSection.setBlockState(m, n, o, state);
+        if (this.status.isAtLeast(ChunkStatus.INITIALIZE_LIGHT)) {
+            boolean bl2 = chunkSection.isEmpty();
+            if (bl2 != bl) {
+                this.lightingProvider.setSectionStatus(pos, bl2);
+            }
+
+            if (ChunkLightProvider.needsLightUpdate(blockState, state)) {
+                this.chunkSkyLight.isSkyLightAccessible(this, m, j, o);
+                this.lightingProvider.checkBlock(pos);
+            }
+        }
+
+        EnumSet<Heightmap.Type> enumSet = this.getStatus().getHeightmapTypes();
+        EnumSet<Heightmap.Type> enumSet2 = null;
+
+        for (Heightmap.Type type : enumSet) {
+            Heightmap heightmap = this.heightmaps.get(type);
+            if (heightmap == null) {
+                if (enumSet2 == null) {
+                    enumSet2 = EnumSet.noneOf(Heightmap.Type.class);
+                }
+
+                enumSet2.add(type);
+            }
+        }
+
+        if (enumSet2 != null) {
+            Heightmap.populateHeightmaps(this, enumSet2);
+        }
+
+        for (Heightmap.Type type2 : enumSet) {
+            this.heightmaps.get(type2).trackUpdate(m, j, o, state);
+        }
+
+        return blockState;
     }
 
     @Override
@@ -196,7 +196,7 @@ public class ProtoChunk extends Chunk {
         if (belowZeroRetrogen != null && start.hasChildren()) {
             BlockBox blockBox = start.getBoundingBox();
             HeightLimitView heightLimitView = this.getHeightLimitView();
-            if (blockBox.getMinY() < heightLimitView.getBottomY() || blockBox.getMaxY() >= heightLimitView.getTopY()) {
+            if (blockBox.getMinY() < heightLimitView.getBottomY() || blockBox.getMaxY() > heightLimitView.getTopYInclusive()) {
                 return;
             }
         }
@@ -266,9 +266,9 @@ public class ProtoChunk extends Chunk {
 
     @Nullable
     @Override
-    public NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registryLookup) {
+    public NbtCompound getPackedBlockEntityNbt(BlockPos pos, RegistryWrapper.WrapperLookup registries) {
         BlockEntity blockEntity = this.getBlockEntity(pos);
-        return blockEntity != null ? blockEntity.createNbtWithIdentifyingData(registryLookup) : this.blockEntityNbts.get(pos);
+        return blockEntity != null ? blockEntity.createNbtWithIdentifyingData(registries) : this.blockEntityNbts.get(pos);
     }
 
     @Override

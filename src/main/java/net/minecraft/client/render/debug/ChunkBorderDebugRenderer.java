@@ -26,7 +26,7 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
     public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
         Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
         float f = (float)(this.client.world.getBottomY() - cameraY);
-        float g = (float)(this.client.world.getTopY() - cameraY);
+        float g = (float)(this.client.world.getTopYInclusive() + 1 - cameraY);
         ChunkPos chunkPos = entity.getChunkPos();
         float h = (float)(chunkPos.getStartX() - cameraX);
         float i = (float)(chunkPos.getStartZ() - cameraZ);
@@ -66,7 +66,7 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
             vertexConsumer.vertex(matrix4f, h + 16.0F, g, i + n).color(1.0F, 1.0F, 0.0F, 0.0F);
         }
 
-        for (int p = this.client.world.getBottomY(); p <= this.client.world.getTopY(); p += 2) {
+        for (int p = this.client.world.getBottomY(); p <= this.client.world.getTopYInclusive() + 1; p += 2) {
             float q = (float)(p - cameraY);
             int r = p % 8 == 0 ? DARK_CYAN : YELLOW;
             vertexConsumer.vertex(matrix4f, h, q, i).color(1.0F, 1.0F, 0.0F, 0.0F);
@@ -89,7 +89,7 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
             }
         }
 
-        for (int u = this.client.world.getBottomY(); u <= this.client.world.getTopY(); u += 16) {
+        for (int u = this.client.world.getBottomY(); u <= this.client.world.getTopYInclusive() + 1; u += 16) {
             float v = (float)(u - cameraY);
             vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 0.0F);
             vertexConsumer.vertex(matrix4f, h, v, i).color(0.25F, 0.25F, 1.0F, 1.0F);

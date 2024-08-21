@@ -70,7 +70,7 @@ public abstract class ShiftableStructurePiece extends StructurePiece {
             return true;
         }
 
-        int i = world.getTopY();
+        int i = world.getTopYInclusive() + 1;
         boolean bl = false;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 

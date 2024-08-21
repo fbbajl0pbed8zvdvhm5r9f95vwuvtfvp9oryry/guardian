@@ -15,7 +15,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
     }
 
     @Override
-    protected void configure(RegistryWrapper.WrapperLookup lookup) {
+    protected void configure(RegistryWrapper.WrapperLookup registries) {
         this.getOrCreateTagBuilder(BlockTags.WOOL)
             .add(
                 Blocks.WHITE_WOOL,
@@ -1790,7 +1790,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             );
         this.getOrCreateTagBuilder(BlockTags.SNIFFER_EGG_HATCH_BOOST).add(Blocks.MOSS_BLOCK);
         ValueLookupTagProvider.ObjectBuilder<Block> objectBuilder = this.getOrCreateTagBuilder(BlockTags.REPLACEABLE);
-        lookup.getWrapperOrThrow(RegistryKeys.BLOCK)
+        registries.getWrapperOrThrow(RegistryKeys.BLOCK)
             .withPredicateFilter(block -> block.getDefaultState().isReplaceable())
             .streamKeys()
             .forEach(objectBuilder::add);

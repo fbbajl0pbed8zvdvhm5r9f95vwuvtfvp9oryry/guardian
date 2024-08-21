@@ -13,9 +13,9 @@ public class VanillaEnchantmentTagProvider extends EnchantmentTagProvider {
     }
 
     @Override
-    protected void configure(RegistryWrapper.WrapperLookup lookup) {
+    protected void configure(RegistryWrapper.WrapperLookup registries) {
         this.createTooltipOrderTag(
-            lookup,
+            registries,
             Enchantments.BINDING_CURSE,
             Enchantments.VANISHING_CURSE,
             Enchantments.RIPTIDE,

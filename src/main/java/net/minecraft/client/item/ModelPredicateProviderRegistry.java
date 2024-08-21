@@ -80,7 +80,7 @@ public class ModelPredicateProviderRegistry {
         register(
             Identifier.ofVanilla("cooldown"),
             (stack, world, entity, seed) -> entity instanceof PlayerEntity
-                ? ((PlayerEntity)entity).getItemCooldownManager().getCooldownProgress(stack.getItem(), 0.0F)
+                ? ((PlayerEntity)entity).getItemCooldownManager().getCooldownProgress(stack, 0.0F)
                 : 0.0F
         );
         ClampedModelPredicateProvider clampedModelPredicateProvider = (stack, world, entity, seed) -> {

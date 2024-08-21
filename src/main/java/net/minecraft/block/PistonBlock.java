@@ -245,7 +245,7 @@ public class PistonBlock extends FacingBlock {
     }
 
     public static boolean isMovable(BlockState state, World world, BlockPos pos, Direction direction, boolean canBreak, Direction pistonDir) {
-        if (pos.getY() < world.getBottomY() || pos.getY() > world.getTopY() - 1 || !world.getWorldBorder().contains(pos)) {
+        if (pos.getY() < world.getBottomY() || pos.getY() > world.getTopYInclusive() || !world.getWorldBorder().contains(pos)) {
             return false;
         }
 
@@ -261,7 +261,7 @@ public class PistonBlock extends FacingBlock {
             return false;
         }
 
-        if (direction == Direction.UP && pos.getY() == world.getTopY() - 1) {
+        if (direction == Direction.UP && pos.getY() == world.getTopYInclusive()) {
             return false;
         }
 

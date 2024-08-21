@@ -492,7 +492,7 @@ public class MineshaftGenerator {
                             return;
                         }
 
-                        bl2 = j <= 50 && bl4 && mutable.getY() < world.getTopY() - 1;
+                        bl2 = j <= 50 && bl4 && mutable.getY() < world.getTopYInclusive();
                     }
                 }
             }

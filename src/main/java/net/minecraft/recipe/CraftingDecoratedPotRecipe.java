@@ -20,7 +20,7 @@ public class CraftingDecoratedPotRecipe extends SpecialCraftingRecipe {
             return false;
         }
 
-        for (int i = 0; i < craftingRecipeInput.getSize(); i++) {
+        for (int i = 0; i < craftingRecipeInput.size(); i++) {
             ItemStack itemStack = craftingRecipeInput.getStackInSlot(i);
             switch (i) {
                 case 1:

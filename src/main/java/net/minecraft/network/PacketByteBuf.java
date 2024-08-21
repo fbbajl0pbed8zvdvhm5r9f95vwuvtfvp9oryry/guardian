@@ -1460,7 +1460,10 @@ public class PacketByteBuf extends ByteBuf {
         float g = this.readFloat();
         float h = this.readFloat();
         boolean bl = this.readBoolean();
-        return new BlockHitResult(new Vec3d((double)blockPos.getX() + f, (double)blockPos.getY() + g, (double)blockPos.getZ() + h), direction, blockPos, bl);
+        boolean bl2 = this.readBoolean();
+        return new BlockHitResult(
+            new Vec3d((double)blockPos.getX() + f, (double)blockPos.getY() + g, (double)blockPos.getZ() + h), direction, blockPos, bl, bl2
+        );
     }
 
     /**
@@ -1481,6 +1484,7 @@ public class PacketByteBuf extends ByteBuf {
         this.writeFloat((float)(vec3d.y - blockPos.getY()));
         this.writeFloat((float)(vec3d.z - blockPos.getZ()));
         this.writeBoolean(hitResult.isInsideBlock());
+        this.writeBoolean(hitResult.isAgainstWorldBorder());
     }
 
     /**

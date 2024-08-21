@@ -39,13 +39,13 @@ public class JsonReaderUtils {
         }
     }
 
-    public static <T> T parse(RegistryWrapper.WrapperLookup registryLookup, StringReader stringReader, Codec<T> codec) {
+    public static <T> T parse(RegistryWrapper.WrapperLookup registries, StringReader stringReader, Codec<T> codec) {
         JsonReader jsonReader = new JsonReader(new java.io.StringReader(stringReader.getRemaining()));
         jsonReader.setLenient(false);
 
         try {
             JsonElement jsonElement = Streams.parse(jsonReader);
-            return codec.parse(registryLookup.getOps(JsonOps.INSTANCE), jsonElement).getOrThrow(JsonParseException::new);
+            return codec.parse(registries.getOps(JsonOps.INSTANCE), jsonElement).getOrThrow(JsonParseException::new);
         } catch (StackOverflowError stackOverflowError) {
             throw new JsonParseException(stackOverflowError);
         } finally {

@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.Reader;
 import java.io.StringWriter;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +46,9 @@ import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.processor.StructureProcessorType;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList;
@@ -62,6 +66,7 @@ import org.slf4j.Logger;
 
 public class RegistryLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Comparator<RegistryKey<?>> KEY_COMPARATOR = Comparator.comparing(RegistryKey::getRegistry).thenComparing(RegistryKey::getValue);
     private static final RegistryEntryInfo EXPERIMENTAL_ENTRY_INFO = new RegistryEntryInfo(Optional.empty(), Lifecycle.experimental());
     private static final Function<Optional<VersionedIdentifier>, RegistryEntryInfo> RESOURCE_ENTRY_INFO_GETTER = Util.memoize(knownPacks -> {
         Lifecycle lifecycle = knownPacks.map(VersionedIdentifier::isVanilla).map(vanilla -> Lifecycle.stable()).orElse(Lifecycle.experimental());
@@ -147,8 +152,7 @@ public class RegistryLoader {
             }
         });
         if (!map.isEmpty()) {
-            writeLoadingError(map);
-            throw new IllegalStateException("Failed to load registries due to above errors");
+            throw writeAndCreateLoadingException(map);
         } else {
             return new DynamicRegistryManager.ImmutableImpl(list.stream().map(RegistryLoader.Loader::registry).toList()).toImmutable();
         }
@@ -176,6 +180,11 @@ public class RegistryLoader {
         return new RegistryOps.RegistryInfo<>(registry, registry, registry.getLifecycle());
     }
 
+    private static CrashException writeAndCreateLoadingException(Map<RegistryKey<?>, Exception> exceptions) {
+        writeLoadingError(exceptions);
+        return createLoadingException(exceptions);
+    }
+
     private static void writeLoadingError(Map<RegistryKey<?>, Exception> exceptions) {
         StringWriter stringWriter = new StringWriter();
         PrintWriter printWriter = new PrintWriter(stringWriter);
@@ -184,13 +193,37 @@ public class RegistryLoader {
             .collect(Collectors.groupingBy(entry -> entry.getKey().getRegistry(), Collectors.toMap(entry -> entry.getKey().getValue(), Map.Entry::getValue)));
         map.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
             printWriter.printf("> Errors in registry %s:%n", entry.getKey());
-            entry.getValue().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(elementEntry -> {
-                printWriter.printf(">> Errors in element %s:%n", elementEntry.getKey());
-                elementEntry.getValue().printStackTrace(printWriter);
+            entry.getValue().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(element -> {
+                printWriter.printf(">> Errors in element %s:%n", element.getKey());
+                element.getValue().printStackTrace(printWriter);
             });
         });
         printWriter.flush();
         LOGGER.error("Registry loading errors:\n{}", stringWriter);
+    }
+
+    private static CrashException createLoadingException(Map<RegistryKey<?>, Exception> exceptions) {
+        CrashReport crashReport = CrashReport.create(new IllegalStateException("Failed to load registries due to errors"), "Registry Loading");
+        CrashReportSection crashReportSection = crashReport.addElement("Loading info");
+        crashReportSection.add(
+            "Errors",
+            () -> {
+                StringBuilder stringBuilder = new StringBuilder();
+                exceptions.entrySet()
+                    .stream()
+                    .sorted(Map.Entry.comparingByKey(KEY_COMPARATOR))
+                    .forEach(
+                        entry -> stringBuilder.append("\n\t\t")
+                            .append(entry.getKey().getRegistry())
+                            .append("/")
+                            .append(entry.getKey().getValue())
+                            .append(": ")
+                            .append(entry.getValue().getMessage())
+                    );
+                return stringBuilder.toString();
+            }
+        );
+        return new CrashException(crashReport);
     }
 
     private static <E> void parseAndAdd(

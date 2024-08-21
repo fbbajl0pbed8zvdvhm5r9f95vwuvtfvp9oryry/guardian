@@ -132,7 +132,7 @@ public class StructurePoolBasedGenerator {
                             Math.max(n - maxDistanceFromCenter, heightLimitView.getBottomY() + dimensionPadding.bottom()),
                             j - maxDistanceFromCenter,
                             i + maxDistanceFromCenter + 1,
-                            Math.min(n + maxDistanceFromCenter + 1, heightLimitView.getTopY() - dimensionPadding.top()),
+                            Math.min(n + maxDistanceFromCenter + 1, heightLimitView.getTopYInclusive() + 1 - dimensionPadding.top()),
                             j + maxDistanceFromCenter + 1
                         );
                         VoxelShape voxelShape = VoxelShapes.combineAndSimplify(

@@ -45,23 +45,18 @@ public class VertexFormat {
         return new VertexFormat.Builder();
     }
 
+    public void bindAttributes(int program) {
+        int i = 0;
+
+        for (String string : this.getAttributeNames()) {
+            GlStateManager._glBindAttribLocation(program, i, string);
+            i++;
+        }
+    }
+
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder("Vertex format (").append(this.vertexSizeByte).append(" bytes):\n");
-
-        for (int i = 0; i < this.elements.size(); i++) {
-            VertexFormatElement vertexFormatElement = this.elements.get(i);
-            stringBuilder.append(i)
-                .append(". ")
-                .append(this.names.get(i))
-                .append(": ")
-                .append(vertexFormatElement)
-                .append(" @ ")
-                .append(this.getOffset(vertexFormatElement))
-                .append('\n');
-        }
-
-        return stringBuilder.toString();
+        return "VertexFormat" + this.names;
     }
 
     public int getVertexSizeByte() {

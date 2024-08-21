@@ -41,13 +41,15 @@ public record ScoreTextContent(Either<ParsedSelector, String> name, String objec
             if (!list.isEmpty()) {
                 if (list.size() != 1) {
                     throw EntityArgumentType.TOO_MANY_ENTITIES_EXCEPTION.create();
+                } else {
+                    return list.getFirst();
                 }
-
-                return list.getFirst();
+            } else {
+                return ScoreHolder.fromName(optional.get().comp_3067());
             }
+        } else {
+            return ScoreHolder.fromName(this.name.right().orElseThrow());
         }
-
-        return ScoreHolder.fromName(this.name.right().orElseThrow());
     }
 
     private MutableText getScore(ScoreHolder scoreHolder, ServerCommandSource source) {

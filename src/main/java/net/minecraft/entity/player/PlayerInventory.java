@@ -393,7 +393,7 @@ public class PlayerInventory implements Inventory, Nameable {
             if (!this.main.get(i).isEmpty()) {
                 NbtCompound nbtCompound = new NbtCompound();
                 nbtCompound.putByte("Slot", (byte)i);
-                nbtList.add(this.main.get(i).encode(this.player.getRegistryManager(), nbtCompound));
+                nbtList.add(this.main.get(i).toNbt(this.player.getRegistryManager(), nbtCompound));
             }
         }
 
@@ -401,7 +401,7 @@ public class PlayerInventory implements Inventory, Nameable {
             if (!this.armor.get(j).isEmpty()) {
                 NbtCompound nbtCompound2 = new NbtCompound();
                 nbtCompound2.putByte("Slot", (byte)(j + 100));
-                nbtList.add(this.armor.get(j).encode(this.player.getRegistryManager(), nbtCompound2));
+                nbtList.add(this.armor.get(j).toNbt(this.player.getRegistryManager(), nbtCompound2));
             }
         }
 
@@ -409,7 +409,7 @@ public class PlayerInventory implements Inventory, Nameable {
             if (!this.offHand.get(k).isEmpty()) {
                 NbtCompound nbtCompound3 = new NbtCompound();
                 nbtCompound3.putByte("Slot", (byte)(k + 150));
-                nbtList.add(this.offHand.get(k).encode(this.player.getRegistryManager(), nbtCompound3));
+                nbtList.add(this.offHand.get(k).toNbt(this.player.getRegistryManager(), nbtCompound3));
             }
         }
 

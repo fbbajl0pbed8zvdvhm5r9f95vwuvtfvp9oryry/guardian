@@ -211,39 +211,40 @@ public interface VertexConsumer {
         int j = 8;
         int k = js.length / 8;
         int l = (int)(f * 255.0F);
+        int m = quad.getLightEmission();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL.getVertexSizeByte());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
-            for (int m = 0; m < k; m++) {
+            for (int n = 0; n < k; n++) {
                 intBuffer.clear();
-                intBuffer.put(js, m * 8, 8);
+                intBuffer.put(js, n * 8, 8);
                 float g = byteBuffer.getFloat(0);
                 float h = byteBuffer.getFloat(4);
-                float n = byteBuffer.getFloat(8);
-                float r;
+                float o = byteBuffer.getFloat(8);
                 float s;
                 float t;
+                float u;
                 if (bl) {
-                    float o = byteBuffer.get(12) & 0xFF;
-                    float p = byteBuffer.get(13) & 0xFF;
-                    float q = byteBuffer.get(14) & 0xFF;
-                    r = o * brightnesses[m] * red;
-                    s = p * brightnesses[m] * green;
-                    t = q * brightnesses[m] * blue;
+                    float p = byteBuffer.get(12) & 0xFF;
+                    float q = byteBuffer.get(13) & 0xFF;
+                    float r = byteBuffer.get(14) & 0xFF;
+                    s = p * brightnesses[n] * red;
+                    t = q * brightnesses[n] * green;
+                    u = r * brightnesses[n] * blue;
                 } else {
-                    r = brightnesses[m] * red * 255.0F;
-                    s = brightnesses[m] * green * 255.0F;
-                    t = brightnesses[m] * blue * 255.0F;
+                    s = brightnesses[n] * red * 255.0F;
+                    t = brightnesses[n] * green * 255.0F;
+                    u = brightnesses[n] * blue * 255.0F;
                 }
 
-                int x = ColorHelper.getArgb(l, (int)r, (int)s, (int)t);
-                int y = is[m];
-                float z = byteBuffer.getFloat(16);
-                float ab = byteBuffer.getFloat(20);
-                Vector3f vector3f2 = matrix4f.transformPosition(g, h, n, new Vector3f());
-                this.vertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), x, z, ab, i, y, vector3f.x(), vector3f.y(), vector3f.z());
+                int y = ColorHelper.getArgb(l, (int)s, (int)t, (int)u);
+                int z = LightmapTextureManager.applyEmission(is[n], m);
+                float ab = byteBuffer.getFloat(16);
+                float bb = byteBuffer.getFloat(20);
+                Vector3f vector3f2 = matrix4f.transformPosition(g, h, o, new Vector3f());
+                this.vertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), y, ab, bb, i, z, vector3f.x(), vector3f.y(), vector3f.z());
             }
         }
     }
@@ -283,8 +284,8 @@ public interface VertexConsumer {
         return this.normal(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer method_61959(MatrixStack.Entry entry, Vector3f vector3f) {
-        return this.normal(entry, vector3f.x(), vector3f.y(), vector3f.z());
+    default VertexConsumer normal(MatrixStack.Entry matrix, Vector3f vec) {
+        return this.normal(matrix, vec.x(), vec.y(), vec.z());
     }
 }
 

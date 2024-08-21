@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -45,34 +46,36 @@ public class MobNavigation extends EntityNavigation {
         }
 
         if (worldChunk.getBlockState(target).isAir()) {
-            BlockPos blockPos = target.down();
+            BlockPos.Mutable mutable = target.mutableCopy().move(Direction.DOWN);
 
-            while (blockPos.getY() > this.world.getBottomY() && worldChunk.getBlockState(blockPos).isAir()) {
-                blockPos = blockPos.down();
+            while (mutable.getY() > this.world.getBottomY() && worldChunk.getBlockState(mutable).isAir()) {
+                mutable.move(Direction.DOWN);
             }
 
-            if (blockPos.getY() > this.world.getBottomY()) {
-                return super.findPathTo(blockPos.up(), distance);
+            if (mutable.getY() > this.world.getBottomY()) {
+                return super.findPathTo(mutable.up(), distance);
             }
 
-            while (blockPos.getY() < this.world.getTopY() && worldChunk.getBlockState(blockPos).isAir()) {
-                blockPos = blockPos.up();
+            mutable.setY(target.getY() + 1);
+
+            while (mutable.getY() <= this.world.getTopYInclusive() && worldChunk.getBlockState(mutable).isAir()) {
+                mutable.move(Direction.UP);
             }
 
-            target = blockPos;
+            target = mutable;
         }
 
         if (!worldChunk.getBlockState(target).isSolid()) {
             return super.findPathTo(target, distance);
         }
 
-        BlockPos blockPos2 = target.up();
+        BlockPos.Mutable mutable2 = target.mutableCopy().move(Direction.UP);
 
-        while (blockPos2.getY() < this.world.getTopY() && worldChunk.getBlockState(blockPos2).isSolid()) {
-            blockPos2 = blockPos2.up();
+        while (mutable2.getY() <= this.world.getTopYInclusive() && worldChunk.getBlockState(mutable2).isSolid()) {
+            mutable2.move(Direction.UP);
         }
 
-        return super.findPathTo(blockPos2, distance);
+        return super.findPathTo(mutable2.toImmutable(), distance);
     }
 
     @Override

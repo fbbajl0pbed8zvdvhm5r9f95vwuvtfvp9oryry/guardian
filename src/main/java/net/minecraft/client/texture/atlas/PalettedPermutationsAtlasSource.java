@@ -112,7 +112,7 @@ public class PalettedPermutationsAtlasSource implements AtlasSource {
             InputStream inputStream = optional.get().getInputStream();
             NativeImage nativeImage = NativeImage.read(inputStream);
         ) {
-            return nativeImage.method_61942();
+            return nativeImage.copyPixelsArgb();
         } catch (Exception exception) {
             LOGGER.error("Couldn't load texture {}", texture, exception);
             throw new IllegalArgumentException();

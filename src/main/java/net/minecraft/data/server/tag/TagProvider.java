@@ -55,7 +55,7 @@ public abstract class TagProvider<T> implements DataProvider {
         return "Tags for " + this.registryRef.getValue();
     }
 
-    protected abstract void configure(RegistryWrapper.WrapperLookup lookup);
+    protected abstract void configure(RegistryWrapper.WrapperLookup registries);
 
     @Override
     public CompletableFuture<?> run(DataWriter writer) {
@@ -68,7 +68,9 @@ public abstract class TagProvider<T> implements DataProvider {
                 return (RegistryWrapper.WrapperLookup)registryLookupFuture;
             })
             .thenCombineAsync(
-                this.parentTagLookupFuture, (lookup, parent) -> new RegistryInfo<>(lookup, (TagProvider.TagLookup<T>)parent), Util.getMainWorkerExecutor()
+                this.parentTagLookupFuture,
+                (registries, parent) -> new RegistryInfo<>(registries, (TagProvider.TagLookup<T>)parent),
+                Util.getMainWorkerExecutor()
             )
             .thenCompose(
                 info -> {
@@ -120,10 +122,10 @@ public abstract class TagProvider<T> implements DataProvider {
     }
 
     protected CompletableFuture<RegistryWrapper.WrapperLookup> getRegistryLookupFuture() {
-        return this.registryLookupFuture.thenApply(lookup -> {
+        return this.registryLookupFuture.thenApply(registries -> {
             this.tagBuilders.clear();
-            this.configure(lookup);
-            return (RegistryWrapper.WrapperLookup)lookup;
+            this.configure(registries);
+            return (RegistryWrapper.WrapperLookup)registries;
         });
     }
 

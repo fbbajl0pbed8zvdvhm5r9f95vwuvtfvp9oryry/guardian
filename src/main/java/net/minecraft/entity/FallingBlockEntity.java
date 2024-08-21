@@ -218,7 +218,7 @@ public class FallingBlockEntity extends Entity {
                     }
                 } else if (!this.getWorld().isClient
                     && (
-                        this.timeFalling > 100 && (blockPos.getY() <= this.getWorld().getBottomY() || blockPos.getY() > this.getWorld().getTopY())
+                        this.timeFalling > 100 && (blockPos.getY() <= this.getWorld().getBottomY() || blockPos.getY() > this.getWorld().getTopYInclusive())
                             || this.timeFalling > 600
                     )) {
                     if (this.dropItem && this.getWorld().getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {

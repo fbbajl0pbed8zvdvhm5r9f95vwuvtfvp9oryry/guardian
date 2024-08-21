@@ -85,7 +85,7 @@ public class BlockCollisionSpliterator<T> extends AbstractIterator<T> {
                     if ((!this.forEntity || blockState.shouldSuffocate(blockView, this.pos))
                         && (l != 1 || blockState.exceedsCube())
                         && (l != 2 || blockState.isOf(Blocks.MOVING_PISTON))) {
-                        VoxelShape voxelShape = blockState.getCollisionShape(this.world, this.pos, this.context);
+                        VoxelShape voxelShape = this.context.getCollisionShape(blockState, this.world, this.pos);
                         if (voxelShape == VoxelShapes.fullCube()) {
                             if (this.box.intersects(i, j, k, i + 1.0, j + 1.0, k + 1.0)) {
                                 return this.resultFunction.apply(this.pos, voxelShape.offset(i, j, k));

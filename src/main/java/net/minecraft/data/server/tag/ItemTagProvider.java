@@ -41,13 +41,13 @@ public abstract class ItemTagProvider extends ValueLookupTagProvider<Item> {
 
     @Override
     protected CompletableFuture<RegistryWrapper.WrapperLookup> getRegistryLookupFuture() {
-        return super.getRegistryLookupFuture().thenCombine(this.blockTags, (lookup, blockTags) -> {
+        return super.getRegistryLookupFuture().thenCombine(this.blockTags, (registries, blockTags) -> {
             this.blockTagsToCopy.forEach((blockTag, itemTag) -> {
                 TagBuilder tagBuilder = this.getTagBuilder((TagKey<Item>)itemTag);
                 Optional<TagBuilder> optional = blockTags.apply((TagKey<? super TagKey<Block>>)blockTag);
                 optional.orElseThrow(() -> new IllegalStateException("Missing block tag " + itemTag.id())).build().forEach(tagBuilder::add);
             });
-            return (RegistryWrapper.WrapperLookup)lookup;
+            return (RegistryWrapper.WrapperLookup)registries;
         });
     }
 }
