@@ -247,6 +247,10 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
     @Override
     public boolean mouseScrolled(double d, double e, double f, double g) {
+        if (super.mouseScrolled(d, e, f, g)) {
+            return true;
+        }
+
         int i = this.totalRowCount() - 4;
         if (this.displayPatterns && i > 0) {
             float h = (float)g / i;

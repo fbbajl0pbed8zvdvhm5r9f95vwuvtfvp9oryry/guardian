@@ -613,10 +613,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             return true;
         }
 
-        if (this.checkItemSlotActionKeyPressed(i, j)) {
-            return true;
-        }
-
         this.checkHotbarKeyPressed(i, j);
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
             if (this.minecraft.options.keyPickItem.matches(i, j)) {
@@ -627,20 +623,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
 
         return true;
-    }
-
-    boolean checkItemSlotActionKeyPressed(int i, int j) {
-        if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            for (ItemSlotMouseAction itemSlotMouseAction : this.itemSlotMouseActions) {
-                if (itemSlotMouseAction.matches(this.hoveredSlot) && itemSlotMouseAction.onKeyPressed(this.hoveredSlot.getItem(), this.hoveredSlot.index, i, j)
-                    )
-                 {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     protected boolean checkHotbarKeyPressed(int i, int j) {

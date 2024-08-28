@@ -60,7 +60,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     private static <T> Registry<T> getRegistry(CommandContext<CommandSourceStack> commandContext, ResourceKey<? extends Registry<T>> resourceKey) {
-        return commandContext.getSource().getServer().registryAccess().registryOrThrow(resourceKey);
+        return commandContext.getSource().getServer().registryAccess().lookupOrThrow(resourceKey);
     }
 
     private static <T> Holder.Reference<T> resolveKey(
@@ -70,7 +70,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         DynamicCommandExceptionType dynamicCommandExceptionType
     ) throws CommandSyntaxException {
         ResourceKey<T> resourceKey2 = getRegistryKey(commandContext, string, resourceKey, dynamicCommandExceptionType);
-        return getRegistry(commandContext, resourceKey).getHolder(resourceKey2).orElseThrow(() -> dynamicCommandExceptionType.create(resourceKey2.location()));
+        return getRegistry(commandContext, resourceKey).get(resourceKey2).orElseThrow(() -> dynamicCommandExceptionType.create(resourceKey2.location()));
     }
 
     public static Holder.Reference<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {

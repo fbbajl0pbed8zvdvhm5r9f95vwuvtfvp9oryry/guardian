@@ -120,7 +120,7 @@ public class ThrownTrident extends AbstractArrow {
             }
 
             if (this.level() instanceof ServerLevel serverLevel2) {
-                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel2, entity, damageSource, this.getWeaponItem());
+                EnchantmentHelper.doPostAttackEffectsWithItemSourceOnBreak(serverLevel2, entity, damageSource, this.getWeaponItem(), item -> this.kill());
             }
 
             if (entity instanceof LivingEntity livingEntity) {

@@ -51,7 +51,7 @@ public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions)
     }
 
     public WorldDimensions(Registry<LevelStem> registry) {
-        this(registry.holders().collect(Collectors.toMap(Holder.Reference::key, Holder.Reference::value)));
+        this(registry.listElements().collect(Collectors.toMap(Holder.Reference::key, Holder.Reference::value)));
     }
 
     public static Stream<ResourceKey<LevelStem>> keysInOrder(Stream<ResourceKey<LevelStem>> stream) {

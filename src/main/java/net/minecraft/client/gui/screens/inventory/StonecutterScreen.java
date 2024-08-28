@@ -161,6 +161,10 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
 
     @Override
     public boolean mouseScrolled(double d, double e, double f, double g) {
+        if (super.mouseScrolled(d, e, f, g)) {
+            return true;
+        }
+
         if (this.isScrollBarActive()) {
             int i = this.getOffscreenRows();
             float h = (float)g / i;
