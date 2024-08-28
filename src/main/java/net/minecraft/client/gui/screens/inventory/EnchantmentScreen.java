@@ -174,8 +174,8 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             Optional<Holder.Reference<Enchantment>> optional = this.minecraft
                 .level
                 .registryAccess()
-                .registryOrThrow(Registries.ENCHANTMENT)
-                .getHolder(this.menu.enchantClue[l]);
+                .lookupOrThrow(Registries.ENCHANTMENT)
+                .get(this.menu.enchantClue[l]);
             if (!optional.isEmpty()) {
                 int n = this.menu.levelClue[l];
                 int o = l + 1;

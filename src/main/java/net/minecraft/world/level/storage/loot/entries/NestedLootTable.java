@@ -43,10 +43,7 @@ public class NestedLootTable extends LootPoolSingletonContainer {
     public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
         this.contents
             .map(
-                resourceKey -> lootContext.getResolver()
-                    .get(Registries.LOOT_TABLE, (ResourceKey<LootTable>)resourceKey)
-                    .map(Holder::value)
-                    .orElse(LootTable.EMPTY),
+                resourceKey -> lootContext.getResolver().get((ResourceKey<LootTable>)resourceKey).map(Holder::value).orElse(LootTable.EMPTY),
                 lootTable -> (LootTable)lootTable
             )
             .getRandomItemsRaw(lootContext, consumer);
@@ -72,9 +69,10 @@ public class NestedLootTable extends LootPoolSingletonContainer {
         this.contents
             .ifLeft(
                 resourceKeyx -> validationContext.resolver()
-                    .get(Registries.LOOT_TABLE, resourceKeyx)
+                    .get(resourceKeyx)
                     .ifPresentOrElse(
-                        reference -> reference.value().validate(validationContext.enterElement("->{" + resourceKeyx.location() + "}", resourceKeyx)),
+                        reference -> ((LootTable)reference.value())
+                            .validate(validationContext.enterElement("->{" + resourceKeyx.location() + "}", resourceKeyx)),
                         () -> validationContext.reportProblem("Unknown loot table called " + resourceKeyx.location())
                     )
             )

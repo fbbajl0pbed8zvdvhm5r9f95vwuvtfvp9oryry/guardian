@@ -103,7 +103,7 @@ public class Goat extends Animal {
         TagKey<Instrument> tagKey = this.isScreamingGoat() ? InstrumentTags.SCREAMING_GOAT_HORNS : InstrumentTags.REGULAR_GOAT_HORNS;
         return this.level()
             .registryAccess()
-            .registryOrThrow(Registries.INSTRUMENT)
+            .lookupOrThrow(Registries.INSTRUMENT)
             .getRandomElementOf(tagKey, randomSource)
             .map(holder -> InstrumentItem.create(Items.GOAT_HORN, (Holder<Instrument>)holder))
             .orElseGet(() -> new ItemStack(Items.GOAT_HORN));

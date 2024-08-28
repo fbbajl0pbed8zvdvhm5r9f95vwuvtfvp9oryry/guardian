@@ -729,7 +729,7 @@ public class GuiGraphics {
 
             for (int u = 0; u < list.size(); u++) {
                 ClientTooltipComponent clientTooltipComponent3 = list.get(u);
-                clientTooltipComponent3.renderImage(font, p, s, this);
+                clientTooltipComponent3.renderImage(font, p, s, n, o, this);
                 s += clientTooltipComponent3.getHeight(font) + (u == 0 ? 2 : 0);
             }
 

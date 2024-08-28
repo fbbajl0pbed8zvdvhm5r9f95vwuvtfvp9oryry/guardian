@@ -247,6 +247,10 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     @Override
     public boolean mouseScrolled(double d, double e, double f, double g) {
+        if (super.mouseScrolled(d, e, f, g)) {
+            return true;
+        }
+
         int i = this.menu.getOffers().size();
         if (this.canScroll(i)) {
             int j = i - 7;

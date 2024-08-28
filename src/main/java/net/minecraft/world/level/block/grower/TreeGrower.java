@@ -128,10 +128,7 @@ public final class TreeGrower {
     public boolean growTree(ServerLevel serverLevel, ChunkGenerator chunkGenerator, BlockPos blockPos, BlockState blockState, RandomSource randomSource) {
         ResourceKey<ConfiguredFeature<?, ?>> resourceKey = this.getConfiguredMegaFeature(randomSource);
         if (resourceKey != null) {
-            Holder<ConfiguredFeature<?, ?>> holder = serverLevel.registryAccess()
-                .registryOrThrow(Registries.CONFIGURED_FEATURE)
-                .getHolder(resourceKey)
-                .orElse(null);
+            Holder<ConfiguredFeature<?, ?>> holder = serverLevel.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(resourceKey).orElse(null);
             if (holder != null) {
                 for (int i = 0; i >= -1; i--) {
                     for (int j = 0; j >= -1; j--) {
@@ -162,10 +159,7 @@ public final class TreeGrower {
             return false;
         }
 
-        Holder<ConfiguredFeature<?, ?>> holder2 = serverLevel.registryAccess()
-            .registryOrThrow(Registries.CONFIGURED_FEATURE)
-            .getHolder(resourceKey2)
-            .orElse(null);
+        Holder<ConfiguredFeature<?, ?>> holder2 = serverLevel.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(resourceKey2).orElse(null);
         if (holder2 == null) {
             return false;
         }

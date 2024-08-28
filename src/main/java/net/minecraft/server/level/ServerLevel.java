@@ -1237,7 +1237,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             return null;
         }
 
-        Optional<HolderSet.Named<Structure>> optional = this.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(tagKey);
+        Optional<HolderSet.Named<Structure>> optional = this.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(tagKey);
         if (optional.isEmpty()) {
             return null;
         }

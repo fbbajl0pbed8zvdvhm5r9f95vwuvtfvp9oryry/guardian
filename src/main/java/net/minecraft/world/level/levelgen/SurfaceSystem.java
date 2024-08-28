@@ -197,7 +197,7 @@ public class SurfaceSystem {
             chunkAccess,
             noiseChunk,
             function,
-            carvingContext.registryAccess().registryOrThrow(Registries.BIOME),
+            carvingContext.registryAccess().lookupOrThrow(Registries.BIOME),
             carvingContext
         );
         SurfaceRules.SurfaceRule surfaceRule = ruleSource.apply(context);

@@ -550,7 +550,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         SuggestionsBuilder suggestionsBuilder,
         CommandContext<?> commandContext
     ) {
-        return this.registryAccess().registry(resourceKey).map(registry -> {
+        return this.registryAccess().lookup(resourceKey).map(registry -> {
             this.suggestRegistryElements((Registry<?>)registry, elementSuggestionType, suggestionsBuilder);
             return suggestionsBuilder.buildFuture();
         }).orElseGet(Suggestions::empty);

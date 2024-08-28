@@ -28,11 +28,11 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 public record VanillaEquipmentLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
     public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        HolderLookup.RegistryLookup<TrimPattern> registryLookup = this.registries.lookup(Registries.TRIM_PATTERN).orElseThrow();
-        HolderLookup.RegistryLookup<TrimMaterial> registryLookup2 = this.registries.lookup(Registries.TRIM_MATERIAL).orElseThrow();
+        HolderLookup.RegistryLookup<TrimPattern> registryLookup = this.registries.lookupOrThrow(Registries.TRIM_PATTERN);
+        HolderLookup.RegistryLookup<TrimMaterial> registryLookup2 = this.registries.lookupOrThrow(Registries.TRIM_MATERIAL);
         HolderLookup.RegistryLookup<Enchantment> registryLookup3 = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        ArmorTrim armorTrim = new ArmorTrim(registryLookup2.get(TrimMaterials.COPPER).orElseThrow(), registryLookup.get(TrimPatterns.FLOW).orElseThrow());
-        ArmorTrim armorTrim2 = new ArmorTrim(registryLookup2.get(TrimMaterials.COPPER).orElseThrow(), registryLookup.get(TrimPatterns.BOLT).orElseThrow());
+        ArmorTrim armorTrim = new ArmorTrim(registryLookup2.getOrThrow(TrimMaterials.COPPER), registryLookup.getOrThrow(TrimPatterns.FLOW));
+        ArmorTrim armorTrim2 = new ArmorTrim(registryLookup2.getOrThrow(TrimMaterials.COPPER), registryLookup.getOrThrow(TrimPatterns.BOLT));
         biConsumer.accept(
             BuiltInLootTables.EQUIPMENT_TRIAL_CHAMBER,
             LootTable.lootTable()

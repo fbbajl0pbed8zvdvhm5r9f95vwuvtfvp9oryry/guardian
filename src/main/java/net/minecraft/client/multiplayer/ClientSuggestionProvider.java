@@ -103,7 +103,7 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
         SuggestionsBuilder suggestionsBuilder,
         CommandContext<?> commandContext
     ) {
-        return this.registryAccess().registry(resourceKey).map(registry -> {
+        return this.registryAccess().lookup(resourceKey).map(registry -> {
             this.suggestRegistryElements((Registry<?>)registry, elementSuggestionType, suggestionsBuilder);
             return suggestionsBuilder.buildFuture();
         }).orElseGet(() -> this.customSuggestion(commandContext));

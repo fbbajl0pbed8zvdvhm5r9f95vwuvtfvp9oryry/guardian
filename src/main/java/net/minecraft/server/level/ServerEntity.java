@@ -59,9 +59,9 @@ public class ServerEntity {
     private final boolean trackDelta;
     private final Consumer<Packet<?>> broadcast;
     private final VecDeltaCodec positionCodec = new VecDeltaCodec();
-    private int lastSentYRot;
-    private int lastSentXRot;
-    private int lastSentYHeadRot;
+    private byte lastSentYRot;
+    private byte lastSentXRot;
+    private byte lastSentYHeadRot;
     private Vec3 lastSentMovement;
     private int tickCount;
     private int teleportDelay;
@@ -79,9 +79,9 @@ public class ServerEntity {
         this.trackDelta = bl;
         this.positionCodec.setBase(entity.trackingPosition());
         this.lastSentMovement = entity.getDeltaMovement();
-        this.lastSentYRot = Mth.floor(entity.getYRot() * 256.0F / 360.0F);
-        this.lastSentXRot = Mth.floor(entity.getXRot() * 256.0F / 360.0F);
-        this.lastSentYHeadRot = Mth.floor(entity.getYHeadRot() * 256.0F / 360.0F);
+        this.lastSentYRot = Mth.packDegrees(entity.getYRot());
+        this.lastSentXRot = Mth.packDegrees(entity.getXRot());
+        this.lastSentYHeadRot = Mth.packDegrees(entity.getYHeadRot());
         this.wasOnGround = entity.onGround();
         this.trackedDataValues = entity.getEntityData().getNonDefaultValues();
     }
@@ -122,14 +122,14 @@ public class ServerEntity {
         }
 
         if (this.tickCount % this.updateInterval == 0 || this.entity.hasImpulse || this.entity.getEntityData().isDirty()) {
+            byte b = Mth.packDegrees(this.entity.getYRot());
+            byte c = Mth.packDegrees(this.entity.getXRot());
+            boolean bl = Math.abs(b - this.lastSentYRot) >= 1 || Math.abs(c - this.lastSentXRot) >= 1;
             if (this.entity.isPassenger()) {
-                int i = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
-                int j = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
-                boolean bl = Math.abs(i - this.lastSentYRot) >= 1 || Math.abs(j - this.lastSentXRot) >= 1;
                 if (bl) {
-                    this.broadcast.accept(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), (byte)i, (byte)j, this.entity.onGround()));
-                    this.lastSentYRot = i;
-                    this.lastSentXRot = j;
+                    this.broadcast.accept(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), b, c, this.entity.onGround()));
+                    this.lastSentYRot = b;
+                    this.lastSentXRot = c;
                 }
 
                 this.positionCodec.setBase(this.entity.trackingPosition());
@@ -137,42 +137,37 @@ public class ServerEntity {
                 this.wasRiding = true;
             } else if (this.entity instanceof AbstractMinecart abstractMinecart
                 && abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
-                this.handleMinecartPosRot(newMinecartBehavior);
+                this.handleMinecartPosRot(newMinecartBehavior, b, c, bl);
             } else {
                 this.teleportDelay++;
-                int k = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
-                int l = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
                 Vec3 vec3 = this.entity.trackingPosition();
                 boolean bl2 = this.positionCodec.delta(vec3).lengthSqr() >= 7.6293945E-6F;
                 Packet<?> packet2 = null;
                 boolean bl3 = bl2 || this.tickCount % 60 == 0;
-                boolean bl4 = Math.abs(k - this.lastSentYRot) >= 1 || Math.abs(l - this.lastSentXRot) >= 1;
+                boolean bl4 = false;
                 boolean bl5 = false;
-                boolean bl6 = false;
-                long m = this.positionCodec.encodeX(vec3);
-                long n = this.positionCodec.encodeY(vec3);
-                long o = this.positionCodec.encodeZ(vec3);
-                boolean bl7 = m < -32768L || m > 32767L || n < -32768L || n > 32767L || o < -32768L || o > 32767L;
-                if (bl7 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()) {
+                long l = this.positionCodec.encodeX(vec3);
+                long m = this.positionCodec.encodeY(vec3);
+                long n = this.positionCodec.encodeZ(vec3);
+                boolean bl6 = l < -32768L || l > 32767L || m < -32768L || m > 32767L || n < -32768L || n > 32767L;
+                if (bl6 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()) {
                     this.wasOnGround = this.entity.onGround();
                     this.teleportDelay = 0;
                     packet2 = new ClientboundTeleportEntityPacket(this.entity);
+                    bl4 = true;
                     bl5 = true;
-                    bl6 = true;
-                } else if ((!bl3 || !bl4) && !(this.entity instanceof AbstractArrow)) {
+                } else if ((!bl3 || !bl) && !(this.entity instanceof AbstractArrow)) {
                     if (bl3) {
-                        packet2 = new ClientboundMoveEntityPacket.Pos(this.entity.getId(), (short)m, (short)n, (short)o, this.entity.onGround());
+                        packet2 = new ClientboundMoveEntityPacket.Pos(this.entity.getId(), (short)l, (short)m, (short)n, this.entity.onGround());
+                        bl4 = true;
+                    } else if (bl) {
+                        packet2 = new ClientboundMoveEntityPacket.Rot(this.entity.getId(), b, c, this.entity.onGround());
                         bl5 = true;
-                    } else if (bl4) {
-                        packet2 = new ClientboundMoveEntityPacket.Rot(this.entity.getId(), (byte)k, (byte)l, this.entity.onGround());
-                        bl6 = true;
                     }
                 } else {
-                    packet2 = new ClientboundMoveEntityPacket.PosRot(
-                        this.entity.getId(), (short)m, (short)n, (short)o, (byte)k, (byte)l, this.entity.onGround()
-                    );
+                    packet2 = new ClientboundMoveEntityPacket.PosRot(this.entity.getId(), (short)l, (short)m, (short)n, b, c, this.entity.onGround());
+                    bl4 = true;
                     bl5 = true;
-                    bl6 = true;
                 }
 
                 if ((this.trackDelta || this.entity.hasImpulse || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying())
@@ -202,22 +197,22 @@ public class ServerEntity {
                 }
 
                 this.sendDirtyEntityData();
-                if (bl5) {
+                if (bl4) {
                     this.positionCodec.setBase(vec3);
                 }
 
-                if (bl6) {
-                    this.lastSentYRot = k;
-                    this.lastSentXRot = l;
+                if (bl5) {
+                    this.lastSentYRot = b;
+                    this.lastSentXRot = c;
                 }
 
                 this.wasRiding = false;
             }
 
-            int p = Mth.floor(this.entity.getYHeadRot() * 256.0F / 360.0F);
-            if (Math.abs(p - this.lastSentYHeadRot) >= 1) {
-                this.broadcast.accept(new ClientboundRotateHeadPacket(this.entity, (byte)p));
-                this.lastSentYHeadRot = p;
+            byte e = Mth.packDegrees(this.entity.getYHeadRot());
+            if (Math.abs(e - this.lastSentYHeadRot) >= 1) {
+                this.broadcast.accept(new ClientboundRotateHeadPacket(this.entity, e));
+                this.lastSentYHeadRot = e;
             }
 
             this.entity.hasImpulse = false;
@@ -230,18 +225,15 @@ public class ServerEntity {
         }
     }
 
-    private void handleMinecartPosRot(NewMinecartBehavior newMinecartBehavior) {
+    private void handleMinecartPosRot(NewMinecartBehavior newMinecartBehavior, byte b, byte c, boolean bl) {
         this.sendDirtyEntityData();
-        int i = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
-        int j = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
         if (newMinecartBehavior.lerpSteps.isEmpty()) {
             Vec3 vec3 = this.entity.getDeltaMovement();
             double d = vec3.distanceToSqr(this.lastSentMovement);
             Vec3 vec32 = this.entity.trackingPosition();
-            boolean bl = this.positionCodec.delta(vec32).lengthSqr() >= 7.6293945E-6F;
-            boolean bl2 = bl || this.tickCount % 60 == 0;
-            boolean bl3 = Math.abs(i - this.lastSentYRot) >= 1 || Math.abs(j - this.lastSentXRot) >= 1;
-            if (bl2 || bl3 || d > 1.0E-7) {
+            boolean bl2 = this.positionCodec.delta(vec32).lengthSqr() >= 7.6293945E-6F;
+            boolean bl3 = bl2 || this.tickCount % 60 == 0;
+            if (bl3 || bl || d > 1.0E-7) {
                 this.broadcast
                     .accept(
                         new ClientboundMoveMinecartPacket(
@@ -259,8 +251,8 @@ public class ServerEntity {
             newMinecartBehavior.lerpSteps.clear();
         }
 
-        this.lastSentYRot = i;
-        this.lastSentXRot = j;
+        this.lastSentYRot = b;
+        this.lastSentXRot = c;
         this.positionCodec.setBase(this.entity.position());
     }
 
@@ -344,15 +336,15 @@ public class ServerEntity {
     }
 
     public float getLastSentXRot() {
-        return this.lastSentXRot * 360 / 256.0F;
+        return Mth.unpackDegrees(this.lastSentXRot);
     }
 
     public float getLastSentYRot() {
-        return this.lastSentYRot * 360 / 256.0F;
+        return Mth.unpackDegrees(this.lastSentYRot);
     }
 
     public float getLastSentYHeadRot() {
-        return this.lastSentYHeadRot * 360 / 256.0F;
+        return Mth.unpackDegrees(this.lastSentYHeadRot);
     }
 
     private void sendDirtyEntityData() {

@@ -401,11 +401,6 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 return super.keyPressed(i, j, k);
             }
         } else {
-            if (super.checkItemSlotActionKeyPressed(i, j)) {
-                this.ignoreTextInput = true;
-                return true;
-            }
-
             boolean bl = !this.isCreativeSlot(this.hoveredSlot) || this.hoveredSlot.hasItem();
             boolean bl2 = InputConstants.getKey(i, j).getNumericKeyValue().isPresent();
             if (bl && bl2 && this.checkHotbarKeyPressed(i, j)) {

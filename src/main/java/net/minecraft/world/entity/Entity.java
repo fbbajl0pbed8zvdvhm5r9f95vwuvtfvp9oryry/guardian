@@ -58,6 +58,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SyncedDataHolder;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerEntity;
@@ -115,6 +116,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.level.portal.PortalShape;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -3402,7 +3404,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         if (!Float.isFinite(f)) {
             Util.logAndPauseIfInIde("Invalid entity rotation: " + f + ", discarding.");
         } else {
-            this.xRot = f;
+            this.xRot = Math.clamp(f % 360.0F, -90.0F, 90.0F);
         }
     }
 
@@ -3505,6 +3507,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     @Nullable
     public ItemStack getWeaponItem() {
         return null;
+    }
+
+    public Optional<ResourceKey<LootTable>> getLootTable() {
+        return this.type.getDefaultLootTable();
     }
 
     @FunctionalInterface

@@ -179,7 +179,7 @@ public class Main {
                         executor -> WorldLoader.load(
                             initConfig,
                             dataLoadContext -> {
-                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().registryOrThrow(Registries.LEVEL_STEM);
+                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
                                 if (dynamic5 != null) {
                                     LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
                                         dynamic5, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()

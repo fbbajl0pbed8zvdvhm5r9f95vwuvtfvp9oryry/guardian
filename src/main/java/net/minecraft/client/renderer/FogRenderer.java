@@ -38,6 +38,7 @@ public class FogRenderer {
     private static int targetBiomeFog = -1;
     private static int previousBiomeFog = -1;
     private static long biomeChangedTime = -1L;
+    private static boolean fogEnabled = true;
 
     public static Vector4f computeFogColor(Camera camera, float f, ClientLevel clientLevel, int i, float g) {
         FogType fogType = camera.getFluidInCamera();
@@ -189,6 +190,10 @@ public class FogRenderer {
         return new Vector4f(u, v, w, 1.0F);
     }
 
+    public static boolean toggleFog() {
+        return fogEnabled = !fogEnabled;
+    }
+
     @Nullable
     private static FogRenderer.MobEffectFogFunction getPriorityFogFunction(Entity entity, float f) {
         return entity instanceof LivingEntity livingEntity
@@ -197,6 +202,10 @@ public class FogRenderer {
     }
 
     public static FogParameters setupFog(Camera camera, FogRenderer.FogMode fogMode, Vector4f vector4f, float f, boolean bl, float g) {
+        if (!fogEnabled) {
+            return FogParameters.NO_FOG;
+        }
+
         FogType fogType = camera.getFluidInCamera();
         Entity entity = camera.getEntity();
         FogRenderer.FogData fogData = new FogRenderer.FogData(fogMode);
