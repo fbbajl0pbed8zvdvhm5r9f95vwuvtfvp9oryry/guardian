@@ -329,9 +329,7 @@ public class PistonBlockEntity extends BlockEntity {
     @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
-        RegistryEntryLookup<Block> registryEntryLookup = this.world != null
-            ? this.world.createCommandRegistryWrapper(RegistryKeys.BLOCK)
-            : Registries.BLOCK.getReadOnlyWrapper();
+        RegistryEntryLookup<Block> registryEntryLookup = this.world != null ? this.world.createCommandRegistryWrapper(RegistryKeys.BLOCK) : Registries.BLOCK;
         this.pushedBlock = NbtHelper.toBlockState(registryEntryLookup, nbt.getCompound("blockState"));
         this.facing = Direction.byId(nbt.getInt("facing"));
         this.progress = nbt.getFloat("progress");

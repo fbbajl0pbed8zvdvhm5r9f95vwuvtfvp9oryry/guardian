@@ -43,10 +43,7 @@ public class LootTableEntry extends LeafEntry {
     public void generateLoot(Consumer<ItemStack> lootConsumer, LootContext context) {
         this.value
             .map(
-                key -> context.getLookup()
-                    .getOptionalEntry(RegistryKeys.LOOT_TABLE, (RegistryKey<LootTable>)key)
-                    .map(RegistryEntry::value)
-                    .orElse(LootTable.EMPTY),
+                key -> context.getLookup().getOptionalEntry((RegistryKey<LootTable>)key).map(RegistryEntry::value).orElse(LootTable.EMPTY),
                 table -> (LootTable)table
             )
             .generateUnprocessedLoot(context, lootConsumer);
@@ -72,7 +69,7 @@ public class LootTableEntry extends LeafEntry {
         this.value
             .ifLeft(
                 key -> reporter.getDataLookup()
-                    .getOptionalEntry(RegistryKeys.LOOT_TABLE, (RegistryKey<LootTable>)key)
+                    .getOptionalEntry((RegistryKey<LootTable>)key)
                     .ifPresentOrElse(
                         entry -> entry.value().validate(reporter.makeChild("->{" + key.getValue() + "}", (RegistryKey<?>)key)),
                         () -> reporter.report("Unknown loot table called " + key.getValue())

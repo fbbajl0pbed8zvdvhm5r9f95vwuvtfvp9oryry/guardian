@@ -89,40 +89,47 @@ public class EnchantmentScreenHandler extends ScreenHandler {
         if (inventory == this.inventory) {
             ItemStack itemStack = inventory.getStack(0);
             if (!itemStack.isEmpty() && itemStack.isEnchantable()) {
-                this.context.run((world, pos) -> {
-                    IndexedIterable<RegistryEntry<Enchantment>> indexedIterable = world.getRegistryManager().get(RegistryKeys.ENCHANTMENT).getIndexedEntries();
-                    int ix = 0;
+                this.context
+                    .run(
+                        (world, pos) -> {
+                            IndexedIterable<RegistryEntry<Enchantment>> indexedIterable = world.getRegistryManager()
+                                .getOrThrow(RegistryKeys.ENCHANTMENT)
+                                .getIndexedEntries();
+                            int ix = 0;
 
-                    for (BlockPos blockPos : EnchantingTableBlock.POWER_PROVIDER_OFFSETS) {
-                        if (EnchantingTableBlock.canAccessPowerProvider(world, pos, blockPos)) {
-                            ix++;
-                        }
-                    }
-
-                    this.random.setSeed(this.seed.get());
-
-                    for (int j = 0; j < 3; j++) {
-                        this.enchantmentPower[j] = EnchantmentHelper.calculateRequiredExperienceLevel(this.random, j, ix, itemStack);
-                        this.enchantmentId[j] = -1;
-                        this.enchantmentLevel[j] = -1;
-                        if (this.enchantmentPower[j] < j + 1) {
-                            this.enchantmentPower[j] = 0;
-                        }
-                    }
-
-                    for (int k = 0; k < 3; k++) {
-                        if (this.enchantmentPower[k] > 0) {
-                            List<EnchantmentLevelEntry> list = this.generateEnchantments(world.getRegistryManager(), itemStack, k, this.enchantmentPower[k]);
-                            if (list != null && !list.isEmpty()) {
-                                EnchantmentLevelEntry enchantmentLevelEntry = list.get(this.random.nextInt(list.size()));
-                                this.enchantmentId[k] = indexedIterable.getRawId(enchantmentLevelEntry.enchantment);
-                                this.enchantmentLevel[k] = enchantmentLevelEntry.level;
+                            for (BlockPos blockPos : EnchantingTableBlock.POWER_PROVIDER_OFFSETS) {
+                                if (EnchantingTableBlock.canAccessPowerProvider(world, pos, blockPos)) {
+                                    ix++;
+                                }
                             }
-                        }
-                    }
 
-                    this.sendContentUpdates();
-                });
+                            this.random.setSeed(this.seed.get());
+
+                            for (int j = 0; j < 3; j++) {
+                                this.enchantmentPower[j] = EnchantmentHelper.calculateRequiredExperienceLevel(this.random, j, ix, itemStack);
+                                this.enchantmentId[j] = -1;
+                                this.enchantmentLevel[j] = -1;
+                                if (this.enchantmentPower[j] < j + 1) {
+                                    this.enchantmentPower[j] = 0;
+                                }
+                            }
+
+                            for (int k = 0; k < 3; k++) {
+                                if (this.enchantmentPower[k] > 0) {
+                                    List<EnchantmentLevelEntry> list = this.generateEnchantments(
+                                        world.getRegistryManager(), itemStack, k, this.enchantmentPower[k]
+                                    );
+                                    if (list != null && !list.isEmpty()) {
+                                        EnchantmentLevelEntry enchantmentLevelEntry = list.get(this.random.nextInt(list.size()));
+                                        this.enchantmentId[k] = indexedIterable.getRawId(enchantmentLevelEntry.enchantment);
+                                        this.enchantmentLevel[k] = enchantmentLevelEntry.level;
+                                    }
+                                }
+                            }
+
+                            this.sendContentUpdates();
+                        }
+                    );
             } else {
                 for (int i = 0; i < 3; i++) {
                     this.enchantmentPower[i] = 0;
@@ -198,8 +205,8 @@ public class EnchantmentScreenHandler extends ScreenHandler {
 
     private List<EnchantmentLevelEntry> generateEnchantments(DynamicRegistryManager registryManager, ItemStack stack, int slot, int level) {
         this.random.setSeed(this.seed.get() + slot);
-        Optional<RegistryEntryList.Named<Enchantment>> optional = registryManager.get(RegistryKeys.ENCHANTMENT)
-            .getEntryList(EnchantmentTags.IN_ENCHANTING_TABLE);
+        Optional<RegistryEntryList.Named<Enchantment>> optional = registryManager.getOrThrow(RegistryKeys.ENCHANTMENT)
+            .getOptional(EnchantmentTags.IN_ENCHANTING_TABLE);
         if (optional.isEmpty()) {
             return List.of();
         }

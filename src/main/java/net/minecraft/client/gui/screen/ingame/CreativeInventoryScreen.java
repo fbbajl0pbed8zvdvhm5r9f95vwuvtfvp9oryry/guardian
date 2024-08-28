@@ -406,11 +406,6 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 return super.keyPressed(keyCode, scanCode, modifiers);
             }
         } else {
-            if (super.submenuKeyPressed(keyCode, scanCode)) {
-                this.ignoreTypedCharacter = true;
-                return true;
-            }
-
             boolean bl = !this.isCreativeInventorySlot(this.focusedSlot) || this.focusedSlot.hasStack();
             boolean bl2 = InputUtil.fromKeyCode(keyCode, scanCode).toInt().isPresent();
             if (bl && bl2 && this.handleHotbarKeyPressed(keyCode, scanCode)) {

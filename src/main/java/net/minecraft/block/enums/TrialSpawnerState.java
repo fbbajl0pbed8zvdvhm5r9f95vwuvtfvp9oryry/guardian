@@ -105,7 +105,7 @@ public enum TrialSpawnerState implements StringIdentifiable {
                             trialSpawnerData.spawnedMobsAlive.add(uuid);
                             trialSpawnerData.totalSpawnedMobs++;
                             trialSpawnerData.nextMobSpawnsAt = world.getTime() + trialSpawnerConfig.ticksBetweenSpawn();
-                            trialSpawnerConfig.spawnPotentialsDefinition().getOrEmpty(world.getRandom()).ifPresent(spawnData -> {
+                            trialSpawnerConfig.spawnPotentials().getOrEmpty(world.getRandom()).ifPresent(spawnData -> {
                                 trialSpawnerData.spawnData = Optional.of(spawnData.data());
                                 logic.updateListeners();
                             });

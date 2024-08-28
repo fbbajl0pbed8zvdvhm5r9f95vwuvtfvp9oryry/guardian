@@ -245,6 +245,10 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) {
+            return true;
+        }
+
         int i = this.handler.getRecipes().size();
         if (this.canScroll(i)) {
             int j = i - 7;

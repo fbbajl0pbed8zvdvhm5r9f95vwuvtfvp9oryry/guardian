@@ -43,11 +43,13 @@ public record TeleportRandomlyConsumeEffect(float diameter) implements ConsumeEf
         boolean bl = false;
 
         for (int i = 0; i < 16; i++) {
-            double d = user.getX() + (user.getRandom().nextDouble() - 0.5) * 16.0;
+            double d = user.getX() + (user.getRandom().nextDouble() - 0.5) * this.diameter;
             double e = MathHelper.clamp(
-                user.getY() + (user.getRandom().nextInt(16) - 8), world.getBottomY(), world.getBottomY() + ((ServerWorld)world).getLogicalHeight() - 1
+                user.getY() + (user.getRandom().nextDouble() - 0.5) * this.diameter,
+                world.getBottomY(),
+                world.getBottomY() + ((ServerWorld)world).getLogicalHeight() - 1
             );
-            double f = user.getZ() + (user.getRandom().nextDouble() - 0.5) * 16.0;
+            double f = user.getZ() + (user.getRandom().nextDouble() - 0.5) * this.diameter;
             if (user.hasVehicle()) {
                 user.stopRiding();
             }

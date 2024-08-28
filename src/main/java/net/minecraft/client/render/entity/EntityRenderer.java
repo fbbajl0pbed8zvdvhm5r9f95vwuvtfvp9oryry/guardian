@@ -19,7 +19,6 @@ import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.ExperimentalMinecartController;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -203,8 +202,6 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return entity.shouldRenderName() || entity.hasCustomName() && entity == this.dispatcher.targetedEntity;
     }
 
-    public abstract Identifier getTexture(S state);
-
     public TextRenderer getTextRenderer() {
         return this.textRenderer;
     }
@@ -272,7 +269,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         if (entity.hasVehicle()
             && entity.getVehicle() instanceof AbstractMinecartEntity abstractMinecartEntity
             && abstractMinecartEntity.getController() instanceof ExperimentalMinecartController experimentalMinecartController
-            && experimentalMinecartController.method_61614()) {
+            && experimentalMinecartController.hasCurrentLerpSteps()) {
             double d = MathHelper.lerp(tickDelta, abstractMinecartEntity.lastRenderX, abstractMinecartEntity.getX());
             double e = MathHelper.lerp(tickDelta, abstractMinecartEntity.lastRenderY, abstractMinecartEntity.getY());
             double f = MathHelper.lerp(tickDelta, abstractMinecartEntity.lastRenderZ, abstractMinecartEntity.getZ());

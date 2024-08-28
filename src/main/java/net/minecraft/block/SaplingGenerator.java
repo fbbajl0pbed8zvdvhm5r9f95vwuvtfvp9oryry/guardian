@@ -130,8 +130,8 @@ public final class SaplingGenerator {
         RegistryKey<ConfiguredFeature<?, ?>> registryKey = this.getMegaTreeFeature(random);
         if (registryKey != null) {
             RegistryEntry<ConfiguredFeature<?, ?>> registryEntry = world.getRegistryManager()
-                .get(RegistryKeys.CONFIGURED_FEATURE)
-                .getEntry(registryKey)
+                .getOrThrow(RegistryKeys.CONFIGURED_FEATURE)
+                .getOptional(registryKey)
                 .orElse(null);
             if (registryEntry != null) {
                 for (int i = 0; i >= -1; i--) {
@@ -164,8 +164,8 @@ public final class SaplingGenerator {
         }
 
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry2 = world.getRegistryManager()
-            .get(RegistryKeys.CONFIGURED_FEATURE)
-            .getEntry(registryKey2)
+            .getOrThrow(RegistryKeys.CONFIGURED_FEATURE)
+            .getOptional(registryKey2)
             .orElse(null);
         if (registryEntry2 == null) {
             return false;

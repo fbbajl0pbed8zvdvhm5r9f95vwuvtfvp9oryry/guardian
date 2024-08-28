@@ -617,10 +617,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             return true;
         }
 
-        if (this.submenuKeyPressed(keyCode, scanCode)) {
-            return true;
-        }
-
         this.handleHotbarKeyPressed(keyCode, scanCode);
         if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
             if (this.client.options.pickItemKey.matchesKey(keyCode, scanCode)) {
@@ -631,19 +627,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         }
 
         return true;
-    }
-
-    boolean submenuKeyPressed(int keyCode, int scanCode) {
-        if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
-            for (TooltipSubmenuHandler tooltipSubmenuHandler : this.tooltipSubmenuHandlers) {
-                if (tooltipSubmenuHandler.isApplicableTo(this.focusedSlot)
-                    && tooltipSubmenuHandler.onKeyPressed(this.focusedSlot.getStack(), this.focusedSlot.id, keyCode, scanCode)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     protected boolean handleHotbarKeyPressed(int keyCode, int scanCode) {

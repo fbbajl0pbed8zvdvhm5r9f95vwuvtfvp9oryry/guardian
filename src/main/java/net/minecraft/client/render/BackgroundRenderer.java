@@ -36,6 +36,7 @@ public class BackgroundRenderer {
     private static int waterFogColor = -1;
     private static int nextWaterFogColor = -1;
     private static long lastWaterFogColorUpdateTime = -1L;
+    private static boolean fogEnabled = true;
 
     public static Vector4f getFogColor(Camera camera, float tickDelta, ClientWorld world, int clampedViewDistance, float skyDarkness) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
@@ -105,7 +106,7 @@ public class BackgroundRenderer {
                     kb = 0.0F;
                 }
 
-                if (kb > 0.0F && world.getDimensionEffects().method_62183(world.getSkyAngle(tickDelta))) {
+                if (kb > 0.0F && world.getDimensionEffects().isSunHigh(world.getSkyAngle(tickDelta))) {
                     int lb = world.getDimensionEffects().getSkyColor(world.getSkyAngle(tickDelta));
                     kb *= ColorHelper.floatFromChannel(ColorHelper.getAlpha(lb));
                     r = r * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getRed(lb)) * kb;
@@ -188,6 +189,10 @@ public class BackgroundRenderer {
         return new Vector4f(r, s, t, 1.0F);
     }
 
+    public static boolean toggleFog() {
+        return fogEnabled = !fogEnabled;
+    }
+
     @Nullable
     private static BackgroundRenderer.StatusEffectFogModifier getFogModifier(Entity entity, float tickDelta) {
         return entity instanceof LivingEntity livingEntity
@@ -196,6 +201,10 @@ public class BackgroundRenderer {
     }
 
     public static Fog applyFog(Camera camera, BackgroundRenderer.FogType fogType, Vector4f color, float viewDistance, boolean thickenFog, float tickDelta) {
+        if (!fogEnabled) {
+            return Fog.DUMMY;
+        }
+
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
         Entity entity = camera.getFocusedEntity();
         BackgroundRenderer.FogData fogData = new BackgroundRenderer.FogData(fogType);

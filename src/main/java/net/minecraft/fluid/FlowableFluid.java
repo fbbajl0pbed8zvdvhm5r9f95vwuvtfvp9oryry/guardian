@@ -36,15 +36,19 @@ public abstract class FlowableFluid extends Fluid {
     public static final BooleanProperty FALLING = Properties.FALLING;
     public static final IntProperty LEVEL = Properties.LEVEL_1_8;
     private static final int field_31726 = 200;
-    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.NeighborGroup>> field_15901 = ThreadLocal.withInitial(() -> {
-        Object2ByteLinkedOpenHashMap<Block.NeighborGroup> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.NeighborGroup>(200) {
-            @Override
-            protected void rehash(int i) {
-            }
-        };
-        object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
-        return object2ByteLinkedOpenHashMap;
-    });
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup>> field_15901 = ThreadLocal.withInitial(
+        () -> {
+            Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup>(
+                200
+            ) {
+                @Override
+                protected void rehash(int i) {
+                }
+            };
+            object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
+            return object2ByteLinkedOpenHashMap;
+        }
+    );
     private final Map<FluidState, VoxelShape> shapeCache = Maps.newIdentityHashMap();
 
     @Override
@@ -210,16 +214,16 @@ public abstract class FlowableFluid extends Fluid {
             return true;
         }
 
-        Object2ByteLinkedOpenHashMap<Block.NeighborGroup> object2ByteLinkedOpenHashMap2;
+        Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup> object2ByteLinkedOpenHashMap2;
         if (!state.getBlock().hasDynamicBounds() && !fromState.getBlock().hasDynamicBounds()) {
             object2ByteLinkedOpenHashMap2 = field_15901.get();
         } else {
             object2ByteLinkedOpenHashMap2 = null;
         }
 
-        Block.NeighborGroup neighborGroup;
+        FlowableFluid.NeighborGroup neighborGroup;
         if (object2ByteLinkedOpenHashMap2 != null) {
-            neighborGroup = new Block.NeighborGroup(state, fromState, face);
+            neighborGroup = new FlowableFluid.NeighborGroup(state, fromState, face);
             byte b = object2ByteLinkedOpenHashMap2.getAndMoveToFirst(neighborGroup);
             if (b != 127) {
                 return b != 0;
@@ -460,6 +464,23 @@ public abstract class FlowableFluid extends Fluid {
         return state.getLevel() == 9 && isFluidAboveEqual(state, world, pos)
             ? VoxelShapes.fullCube()
             : this.shapeCache.computeIfAbsent(state, state2 -> VoxelShapes.cuboid(0.0, 0.0, 0.0, 1.0, state2.getHeight(world, pos), 1.0));
+    }
+
+    record NeighborGroup(BlockState self, BlockState other, Direction facing) {
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof FlowableFluid.NeighborGroup neighborGroup
+                && this.self == neighborGroup.self
+                && this.other == neighborGroup.other
+                && this.facing == neighborGroup.facing;
+        }
+
+        @Override
+        public int hashCode() {
+            int i = System.identityHashCode(this.self);
+            i = 31 * i + System.identityHashCode(this.other);
+            return 31 * i + this.facing.hashCode();
+        }
     }
 
     protected class SpreadCache {

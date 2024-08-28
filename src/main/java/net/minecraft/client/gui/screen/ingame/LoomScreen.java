@@ -247,6 +247,10 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) {
+            return true;
+        }
+
         int i = this.getRows() - 4;
         if (this.canApplyDyePattern && i > 0) {
             float f = (float)verticalAmount / i;

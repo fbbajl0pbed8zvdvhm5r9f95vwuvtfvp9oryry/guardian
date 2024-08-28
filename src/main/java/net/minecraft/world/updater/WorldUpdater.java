@@ -79,7 +79,7 @@ public class WorldUpdater implements AutoCloseable {
     public WorldUpdater(
         LevelStorage.Session session, DataFixer dataFixer, DynamicRegistryManager dynamicRegistryManager, boolean eraseCache, boolean recreateRegionFiles
     ) {
-        this.dimensionOptionsRegistry = dynamicRegistryManager.get(RegistryKeys.DIMENSION);
+        this.dimensionOptionsRegistry = dynamicRegistryManager.getOrThrow(RegistryKeys.DIMENSION);
         this.worldKeys = this.dimensionOptionsRegistry.getKeys().stream().map(RegistryKeys::toWorldKey).collect(Collectors.toUnmodifiableSet());
         this.eraseCache = eraseCache;
         this.dataFixer = dataFixer;
@@ -237,7 +237,7 @@ public class WorldUpdater implements AutoCloseable {
             if (nbtCompound != null) {
                 int i = VersionedChunkStorage.getDataVersion(nbtCompound);
                 ChunkGenerator chunkGenerator = WorldUpdater.this.dimensionOptionsRegistry
-                    .getOrThrow(RegistryKeys.toDimensionKey(registryKey))
+                    .getValueOrThrow(RegistryKeys.toDimensionKey(registryKey))
                     .chunkGenerator();
                 NbtCompound nbtCompound2 = versionedChunkStorage.updateChunkNbt(
                     registryKey, () -> WorldUpdater.this.persistentStateManager, nbtCompound, chunkGenerator.getCodecKey()

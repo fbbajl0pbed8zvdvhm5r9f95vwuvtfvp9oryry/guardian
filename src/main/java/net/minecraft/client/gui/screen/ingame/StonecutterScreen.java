@@ -161,6 +161,10 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount)) {
+            return true;
+        }
+
         if (this.shouldScroll()) {
             int i = this.getMaxScroll();
             float f = (float)verticalAmount / i;

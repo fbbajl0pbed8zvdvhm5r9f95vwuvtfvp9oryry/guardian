@@ -60,7 +60,7 @@ public class GameEventDebugRenderer implements DebugRenderer.Renderer {
                             double jx = pos.getX() + listener.getRange();
                             double k = pos.getY() + listener.getRange();
                             double l = pos.getZ() + listener.getRange();
-                            DebugRenderer.method_62350(
+                            DebugRenderer.drawVoxelShapeOutlines(
                                 matrices,
                                 vertexConsumer,
                                 VoxelShapes.cuboid(new Box(gx, hx, ix, jx, k, l)),

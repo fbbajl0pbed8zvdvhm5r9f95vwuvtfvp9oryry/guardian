@@ -295,7 +295,7 @@ public abstract class BlockEntity {
             LOGGER.error("Block entity has invalid type: {}", string);
             return null;
         } else {
-            return Registries.BLOCK_ENTITY_TYPE.getOrEmpty(identifier).map(type -> {
+            return Registries.BLOCK_ENTITY_TYPE.getOptionalValue(identifier).map(type -> {
                 try {
                     return type.instantiate(pos, state);
                 } catch (Throwable throwable) {

@@ -120,7 +120,7 @@ public class TridentEntity extends PersistentProjectileEntity {
             }
 
             if (this.getWorld() instanceof ServerWorld serverWorld2) {
-                EnchantmentHelper.onTargetDamaged(serverWorld2, entity, damageSource, this.getWeaponStack());
+                EnchantmentHelper.onTargetDamaged(serverWorld2, entity, damageSource, this.getWeaponStack(), item -> this.kill());
             }
 
             if (entity instanceof LivingEntity livingEntity) {

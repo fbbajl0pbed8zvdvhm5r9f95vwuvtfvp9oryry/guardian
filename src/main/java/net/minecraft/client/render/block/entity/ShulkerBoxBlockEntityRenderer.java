@@ -2,10 +2,12 @@ package net.minecraft.client.render.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_834$class_9984;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -17,10 +19,10 @@ import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
-    private final class_834$class_9984 model;
+    private final ShulkerBoxBlockEntityRenderer.ShulkerBoxBlockModel model;
 
     public ShulkerBoxBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.model = new class_834$class_9984(ctx.getLayerModelPart(EntityModelLayers.SHULKER_BOX));
+        this.model = new ShulkerBoxBlockEntityRenderer.ShulkerBoxBlockModel(ctx.getLayerModelPart(EntityModelLayers.SHULKER_BOX));
     }
 
     public void render(
@@ -49,10 +51,25 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         matrixStack.multiply(direction.getRotationQuaternion());
         matrixStack.scale(1.0F, -1.0F, -1.0F);
         matrixStack.translate(0.0F, -1.0F, 0.0F);
-        this.model.method_62341(shulkerBoxBlockEntity, f);
+        this.model.animateLid(shulkerBoxBlockEntity, f);
         VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(vertexConsumerProvider, this.model::getLayer);
         this.model.render(matrixStack, vertexConsumer, i, j);
         matrixStack.pop();
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class ShulkerBoxBlockModel extends Model {
+        private final ModelPart lid;
+
+        public ShulkerBoxBlockModel(ModelPart root) {
+            super(root, RenderLayer::getEntityCutoutNoCull);
+            this.lid = root.getChild("lid");
+        }
+
+        public void animateLid(ShulkerBoxBlockEntity blockEntity, float delta) {
+            this.lid.setPivot(0.0F, 24.0F - blockEntity.getAnimationProgress(delta) * 0.5F * 16.0F, 0.0F);
+            this.lid.yaw = 270.0F * blockEntity.getAnimationProgress(delta) * (float) (Math.PI / 180.0);
+        }
     }
 }
 

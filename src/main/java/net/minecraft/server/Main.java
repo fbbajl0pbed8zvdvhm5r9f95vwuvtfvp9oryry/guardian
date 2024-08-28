@@ -181,7 +181,7 @@ public class Main {
                         applyExecutor -> SaveLoading.load(
                             serverConfig,
                             context -> {
-                                Registry<DimensionOptions> registry = context.dimensionsRegistryManager().get(RegistryKeys.DIMENSION);
+                                Registry<DimensionOptions> registry = context.dimensionsRegistryManager().getOrThrow(RegistryKeys.DIMENSION);
                                 if (dynamic5 != null) {
                                     ParsedSaveProperties parsedSaveProperties = LevelStorage.parseSaveProperties(
                                         dynamic5, context.dataConfiguration(), registry, context.worldGenRegistryManager()

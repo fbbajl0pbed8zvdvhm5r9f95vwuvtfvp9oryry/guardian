@@ -87,7 +87,7 @@ public class ServerStatHandler extends StatHandler {
                     for (String string : nbtCompound2.getKeys()) {
                         if (nbtCompound2.contains(string, NbtElement.COMPOUND_TYPE)) {
                             Util.ifPresentOrElse(
-                                Registries.STAT_TYPE.getOrEmpty(Identifier.of(string)),
+                                Registries.STAT_TYPE.getOptionalValue(Identifier.of(string)),
                                 statType -> {
                                     NbtCompound nbtCompound2x = nbtCompound2.getCompound(string);
 
@@ -122,7 +122,7 @@ public class ServerStatHandler extends StatHandler {
     }
 
     private <T> Optional<Stat<T>> createStat(StatType<T> type, String id) {
-        return Optional.ofNullable(Identifier.tryParse(id)).flatMap(type.getRegistry()::getOrEmpty).map(type::getOrCreateStat);
+        return Optional.ofNullable(Identifier.tryParse(id)).flatMap(type.getRegistry()::getOptionalValue).map(type::getOrCreateStat);
     }
 
     private static NbtCompound jsonToCompound(JsonObject json) {

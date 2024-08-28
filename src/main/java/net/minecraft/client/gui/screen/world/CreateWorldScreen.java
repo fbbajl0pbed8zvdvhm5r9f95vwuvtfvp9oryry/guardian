@@ -401,11 +401,11 @@ public class CreateWorldScreen extends Screen {
         SaveLoading.<CreateWorldScreen.WorldCreationSettings, GeneratorOptionsHolder>load(
                 serverConfig,
                 context -> {
-                    if (context.worldGenRegistryManager().getWrapperOrThrow(RegistryKeys.WORLD_PRESET).streamEntries().findAny().isEmpty()) {
+                    if (context.worldGenRegistryManager().getOrThrow(RegistryKeys.WORLD_PRESET).streamEntries().findAny().isEmpty()) {
                         throw new IllegalStateException("Needs at least one world preset to continue");
                     }
 
-                    if (context.worldGenRegistryManager().getWrapperOrThrow(RegistryKeys.BIOME).streamEntries().findAny().isEmpty()) {
+                    if (context.worldGenRegistryManager().getOrThrow(RegistryKeys.BIOME).streamEntries().findAny().isEmpty()) {
                         throw new IllegalStateException("Needs at least one biome continue");
                     }
 

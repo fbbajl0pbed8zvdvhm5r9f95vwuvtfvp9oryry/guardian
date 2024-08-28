@@ -57,14 +57,14 @@ public class RegistryKeyArgumentType<T> implements ArgumentType<RegistryKey<T>> 
     }
 
     private static <T> Registry<T> getRegistry(CommandContext<ServerCommandSource> context, RegistryKey<? extends Registry<T>> registryRef) {
-        return context.getSource().getServer().getRegistryManager().get(registryRef);
+        return context.getSource().getServer().getRegistryManager().getOrThrow(registryRef);
     }
 
     private static <T> RegistryEntry.Reference<T> getRegistryEntry(
         CommandContext<ServerCommandSource> context, String name, RegistryKey<Registry<T>> registryRef, DynamicCommandExceptionType invalidException
     ) throws CommandSyntaxException {
         RegistryKey<T> registryKey = getKey(context, name, registryRef, invalidException);
-        return getRegistry(context, registryRef).getEntry(registryKey).orElseThrow(() -> invalidException.create(registryKey.getValue()));
+        return getRegistry(context, registryRef).getOptional(registryKey).orElseThrow(() -> invalidException.create(registryKey.getValue()));
     }
 
     public static RegistryEntry.Reference<ConfiguredFeature<?, ?>> getConfiguredFeatureEntry(CommandContext<ServerCommandSource> context, String name) throws CommandSyntaxException {

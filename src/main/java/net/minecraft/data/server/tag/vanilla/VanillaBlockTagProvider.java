@@ -1790,7 +1790,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             );
         this.getOrCreateTagBuilder(BlockTags.SNIFFER_EGG_HATCH_BOOST).add(Blocks.MOSS_BLOCK);
         ValueLookupTagProvider.ObjectBuilder<Block> objectBuilder = this.getOrCreateTagBuilder(BlockTags.REPLACEABLE);
-        registries.getWrapperOrThrow(RegistryKeys.BLOCK)
+        registries.getOrThrow(RegistryKeys.BLOCK)
             .withPredicateFilter(block -> block.getDefaultState().isReplaceable())
             .streamKeys()
             .forEach(objectBuilder::add);

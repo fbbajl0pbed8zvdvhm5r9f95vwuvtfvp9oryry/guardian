@@ -156,7 +156,7 @@ public class ChainRestrictedNeighborUpdater implements NeighborUpdater {
         @Override
         public boolean update(World world) {
             NeighborUpdater.replaceWithStateForNeighborUpdate(
-                world, this.direction, this.neighborState, this.pos, this.neighborPos, this.updateFlags, this.updateLimit
+                world, this.direction, this.pos, this.neighborPos, this.neighborState, this.updateFlags, this.updateLimit
             );
             return false;
         }

@@ -1408,7 +1408,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
             return null;
         }
 
-        Optional<RegistryEntryList.Named<Structure>> optional = this.getRegistryManager().get(RegistryKeys.STRUCTURE).getEntryList(structureTag);
+        Optional<RegistryEntryList.Named<Structure>> optional = this.getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE).getOptional(structureTag);
         if (optional.isEmpty()) {
             return null;
         }

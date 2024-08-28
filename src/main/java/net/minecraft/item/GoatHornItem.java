@@ -83,7 +83,7 @@ public class GoatHornItem extends Item {
             return Optional.of(registryEntry);
         }
 
-        Optional<RegistryEntryList.Named<Instrument>> optional = registries.getWrapperOrThrow(RegistryKeys.INSTRUMENT).getOptional(this.instrumentTag);
+        Optional<RegistryEntryList.Named<Instrument>> optional = registries.getOrThrow(RegistryKeys.INSTRUMENT).getOptional(this.instrumentTag);
         if (optional.isPresent()) {
             Iterator<RegistryEntry<Instrument>> iterator = optional.get().iterator();
             if (iterator.hasNext()) {

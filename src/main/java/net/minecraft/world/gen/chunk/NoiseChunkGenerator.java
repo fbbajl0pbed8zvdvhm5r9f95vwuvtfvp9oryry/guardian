@@ -246,7 +246,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 noiseConfig,
                 structures,
                 region.getBiomeAccess(),
-                region.getRegistryManager().get(RegistryKeys.BIOME),
+                region.getRegistryManager().getOrThrow(RegistryKeys.BIOME),
                 Blender.getBlender(region)
             );
         }
