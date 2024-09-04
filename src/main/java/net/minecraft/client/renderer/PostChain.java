@@ -60,12 +60,9 @@ public class PostChain {
 
     private static PostPass createPass(TextureManager textureManager, ShaderManager shaderManager, PostChainConfig.Pass pass) throws ShaderManager.CompilationException {
         ResourceLocation resourceLocation = pass.program();
-        CompiledShaderProgram compiledShaderProgram = shaderManager.getProgram(
+        CompiledShaderProgram compiledShaderProgram = shaderManager.getProgramForLoading(
             new ShaderProgram(resourceLocation, DefaultVertexFormat.POSITION, ShaderDefines.EMPTY)
         );
-        if (compiledShaderProgram == null) {
-            throw new ShaderManager.CompilationException("Shader '" + resourceLocation + "' could not be loaded");
-        }
 
         for (PostChainConfig.Uniform uniform : pass.uniforms()) {
             String string = uniform.name();

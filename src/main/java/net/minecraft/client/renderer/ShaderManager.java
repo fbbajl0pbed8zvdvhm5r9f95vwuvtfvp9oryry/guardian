@@ -232,8 +232,18 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
             return this.compilationCache.getOrCompileProgram(shaderProgram);
         } catch (ShaderManager.CompilationException compilationException) {
             LOGGER.error("Failed to load shader program: {}", shaderProgram, compilationException);
+            this.compilationCache.programs.put(shaderProgram, Optional.empty());
             this.recoveryHandler.accept(compilationException);
             return null;
+        }
+    }
+
+    public CompiledShaderProgram getProgramForLoading(ShaderProgram shaderProgram) throws ShaderManager.CompilationException {
+        CompiledShaderProgram compiledShaderProgram = this.compilationCache.getOrCompileProgram(shaderProgram);
+        if (compiledShaderProgram == null) {
+            throw new ShaderManager.CompilationException("Shader '" + shaderProgram + "' could not be found");
+        } else {
+            return compiledShaderProgram;
         }
     }
 
@@ -251,6 +261,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
             return this.compilationCache.getOrLoadPostChain(resourceLocation, set);
         } catch (ShaderManager.CompilationException compilationException) {
             LOGGER.error("Failed to load post chain: {}", resourceLocation, compilationException);
+            this.compilationCache.postChains.put(resourceLocation, Optional.empty());
             this.recoveryHandler.accept(compilationException);
             return null;
         }
@@ -266,7 +277,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         private final ShaderManager.Configs configs;
         final Map<ShaderProgram, Optional<CompiledShaderProgram>> programs = new HashMap<>();
         final Map<ShaderManager.ShaderCompilationKey, CompiledShader> shaders = new HashMap<>();
-        private final Map<ResourceLocation, Optional<PostChain>> postChains = new HashMap<>();
+        final Map<ResourceLocation, Optional<PostChain>> postChains = new HashMap<>();
 
         CompilationCache(final ShaderManager.Configs configs) {
             this.configs = configs;
@@ -279,14 +290,9 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
                 return optional.orElse(null);
             }
 
-            try {
-                CompiledShaderProgram compiledShaderProgram = this.compileProgram(shaderProgram);
-                this.programs.put(shaderProgram, Optional.of(compiledShaderProgram));
-                return compiledShaderProgram;
-            } catch (ShaderManager.CompilationException compilationException) {
-                this.programs.put(shaderProgram, Optional.empty());
-                throw compilationException;
-            }
+            CompiledShaderProgram compiledShaderProgram = this.compileProgram(shaderProgram);
+            this.programs.put(shaderProgram, Optional.of(compiledShaderProgram));
+            return compiledShaderProgram;
         }
 
         CompiledShaderProgram compileProgram(ShaderProgram shaderProgram) throws ShaderManager.CompilationException {
@@ -329,14 +335,9 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
                 return optional.orElse(null);
             }
 
-            try {
-                PostChain postChain = this.loadPostChain(resourceLocation, set);
-                this.postChains.put(resourceLocation, Optional.of(postChain));
-                return postChain;
-            } catch (ShaderManager.CompilationException compilationException) {
-                this.postChains.put(resourceLocation, Optional.empty());
-                throw compilationException;
-            }
+            PostChain postChain = this.loadPostChain(resourceLocation, set);
+            this.postChains.put(resourceLocation, Optional.of(postChain));
+            return postChain;
         }
 
         private PostChain loadPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) throws ShaderManager.CompilationException {

@@ -6,17 +6,17 @@ import java.util.Queue;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 
-public interface StrictQueue<T, F> {
+public interface StrictQueue<T extends Runnable> {
     @Nullable
-    F pop();
+    Runnable pop();
 
-    boolean push(T object);
+    boolean push(T runnable);
 
     boolean isEmpty();
 
     int size();
 
-    final class FixedPriorityQueue implements StrictQueue<StrictQueue.IntRunnable, Runnable> {
+    final class FixedPriorityQueue implements StrictQueue<StrictQueue.RunnableWithPriority> {
         private final Queue<Runnable>[] queues;
         private final AtomicInteger size = new AtomicInteger();
 
@@ -29,6 +29,7 @@ public interface StrictQueue<T, F> {
         }
 
         @Nullable
+        @Override
         public Runnable pop() {
             for (Queue<Runnable> queue : this.queues) {
                 Runnable runnable = queue.poll();
@@ -41,10 +42,10 @@ public interface StrictQueue<T, F> {
             return null;
         }
 
-        public boolean push(StrictQueue.IntRunnable intRunnable) {
-            int i = intRunnable.priority;
+        public boolean push(StrictQueue.RunnableWithPriority runnableWithPriority) {
+            int i = runnableWithPriority.priority;
             if (i < this.queues.length && i >= 0) {
-                this.queues[i].add(intRunnable);
+                this.queues[i].add(runnableWithPriority);
                 this.size.incrementAndGet();
                 return true;
             } else {
@@ -63,41 +64,22 @@ public interface StrictQueue<T, F> {
         }
     }
 
-    final class IntRunnable implements Runnable {
-        final int priority;
-        private final Runnable task;
+    final class QueueStrictQueue implements StrictQueue<Runnable> {
+        private final Queue<Runnable> queue;
 
-        public IntRunnable(int i, Runnable runnable) {
-            this.priority = i;
-            this.task = runnable;
-        }
-
-        @Override
-        public void run() {
-            this.task.run();
-        }
-
-        public int getPriority() {
-            return this.priority;
-        }
-    }
-
-    final class QueueStrictQueue<T> implements StrictQueue<T, T> {
-        private final Queue<T> queue;
-
-        public QueueStrictQueue(Queue<T> queue) {
+        public QueueStrictQueue(Queue<Runnable> queue) {
             this.queue = queue;
         }
 
         @Nullable
         @Override
-        public T pop() {
+        public Runnable pop() {
             return this.queue.poll();
         }
 
         @Override
-        public boolean push(T object) {
-            return this.queue.add(object);
+        public boolean push(Runnable runnable) {
+            return this.queue.add(runnable);
         }
 
         @Override
@@ -108,6 +90,13 @@ public interface StrictQueue<T, F> {
         @Override
         public int size() {
             return this.queue.size();
+        }
+    }
+
+    record RunnableWithPriority(int priority, Runnable task) implements Runnable {
+        @Override
+        public void run() {
+            this.task.run();
         }
     }
 }

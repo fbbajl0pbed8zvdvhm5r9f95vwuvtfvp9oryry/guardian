@@ -1,37 +1,52 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
-public abstract class SimpleJsonResourceReloadListener extends SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>> {
+public abstract class SimpleJsonResourceReloadListener<T> extends SimplePreparableReloadListener<Map<ResourceLocation, T>> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Gson gson;
+    private final DynamicOps<JsonElement> ops;
+    private final Codec<T> codec;
     private final String directory;
 
-    public SimpleJsonResourceReloadListener(Gson gson, String string) {
-        this.gson = gson;
+    protected SimpleJsonResourceReloadListener(HolderLookup.Provider provider, Codec<T> codec, String string) {
+        this(provider.createSerializationContext(JsonOps.INSTANCE), codec, string);
+    }
+
+    protected SimpleJsonResourceReloadListener(Codec<T> codec, String string) {
+        this(JsonOps.INSTANCE, codec, string);
+    }
+
+    private SimpleJsonResourceReloadListener(DynamicOps<JsonElement> dynamicOps, Codec<T> codec, String string) {
+        this.ops = dynamicOps;
+        this.codec = codec;
         this.directory = string;
     }
 
-    protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        Map<ResourceLocation, JsonElement> map = new HashMap<>();
-        scanDirectory(resourceManager, this.directory, this.gson, map);
+    protected Map<ResourceLocation, T> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        Map<ResourceLocation, T> map = new HashMap<>();
+        scanDirectory(resourceManager, this.directory, this.ops, this.codec, map);
         return map;
     }
 
-    public static void scanDirectory(ResourceManager resourceManager, String string, Gson gson, Map<ResourceLocation, JsonElement> map) {
+    public static <T> void scanDirectory(
+        ResourceManager resourceManager, String string, DynamicOps<JsonElement> dynamicOps, Codec<T> codec, Map<ResourceLocation, T> map
+    ) {
         FileToIdConverter fileToIdConverter = FileToIdConverter.json(string);
 
         for (Entry<ResourceLocation, Resource> entry : fileToIdConverter.listMatchingResources(resourceManager).entrySet()) {
@@ -39,13 +54,13 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
             ResourceLocation resourceLocation2 = fileToIdConverter.fileToId(resourceLocation);
 
             try (Reader reader = entry.getValue().openAsReader()) {
-                JsonElement jsonElement = GsonHelper.fromJson(gson, reader, JsonElement.class);
-                JsonElement jsonElement2 = map.put(resourceLocation2, jsonElement);
-                if (jsonElement2 != null) {
-                    throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
-                }
+                codec.parse(dynamicOps, JsonParser.parseReader(reader)).ifSuccess(object -> {
+                    if (map.putIfAbsent(resourceLocation2, (T)object) != null) {
+                        throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
+                    }
+                }).ifError(error -> LOGGER.error("Couldn't parse data file '{}' from '{}': {}", resourceLocation2, resourceLocation, error));
             } catch (JsonParseException | IllegalArgumentException | IOException exception) {
-                LOGGER.error("Couldn't parse data file {} from {}", resourceLocation2, resourceLocation, exception);
+                LOGGER.error("Couldn't parse data file '{}' from '{}'", resourceLocation2, resourceLocation, exception);
             }
         }
     }

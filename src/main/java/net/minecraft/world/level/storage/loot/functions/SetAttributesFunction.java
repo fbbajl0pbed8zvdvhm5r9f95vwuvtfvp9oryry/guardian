@@ -65,9 +65,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             itemStack.update(
                 DataComponents.ATTRIBUTE_MODIFIERS,
                 ItemAttributeModifiers.EMPTY,
-                itemAttributeModifiers -> itemAttributeModifiers.modifiers().isEmpty()
-                    ? this.updateModifiers(lootContext, itemStack.getItem().getDefaultAttributeModifiers())
-                    : this.updateModifiers(lootContext, itemAttributeModifiers)
+                itemAttributeModifiers -> this.updateModifiers(lootContext, itemAttributeModifiers)
             );
         }
 
