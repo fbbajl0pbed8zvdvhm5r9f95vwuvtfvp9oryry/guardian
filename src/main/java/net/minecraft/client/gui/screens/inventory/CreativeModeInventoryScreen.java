@@ -301,16 +301,18 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                     }
                 } else if (slot != null) {
                     ItemStack itemStack8 = this.menu.getSlot(slot.index).getItem();
-                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack8, slot.index - this.menu.slots.size() + 9 + 36);
                     int n = 45 + j;
                     if (clickType == ClickType.SWAP) {
                         this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack7, n - this.menu.slots.size() + 9 + 36);
                     } else if (clickType == ClickType.THROW && !itemStack7.isEmpty()) {
-                        ItemStack itemStack9 = itemStack7.copyWithCount(j == 0 ? 1 : itemStack7.getMaxStackSize());
+                        int o = j == 0 ? 1 : itemStack7.getCount();
+                        ItemStack itemStack9 = itemStack7.copyWithCount(o);
+                        itemStack8.shrink(o);
                         this.minecraft.player.drop(itemStack9, true);
                         this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack9);
                     }
 
+                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack8, slot.index - this.menu.slots.size() + 9 + 36);
                     this.minecraft.player.inventoryMenu.broadcastChanges();
                 }
             }

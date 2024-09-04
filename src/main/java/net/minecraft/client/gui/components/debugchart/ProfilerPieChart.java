@@ -53,43 +53,44 @@ public class ProfilerPieChart {
             int o = 62;
             int p = n - 62 - 5;
             guiGraphics.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
-            double d = 0.0;
+            guiGraphics.drawSpecial(multiBufferSource -> {
+                double d = 0.0;
 
-            for (ResultField resultField2 : list) {
-                int q = Mth.floor(resultField2.percentage / 4.0) + 1;
-                VertexConsumer vertexConsumer = guiGraphics.bufferSource().getBuffer(RenderType.debugTriangleFan());
-                int r = ARGB.opaque(resultField2.getColor());
-                int s = ARGB.multiply(r, -8355712);
-                PoseStack.Pose pose = guiGraphics.pose().last();
-                vertexConsumer.addVertex(pose, i, p, 10.0F).setColor(r);
+                for (ResultField resultFieldx : list) {
+                    int kx = Mth.floor(resultFieldx.percentage / 4.0) + 1;
+                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugTriangleFan());
+                    int lx = ARGB.opaque(resultFieldx.getColor());
+                    int mx = ARGB.multiply(lx, -8355712);
+                    PoseStack.Pose pose = guiGraphics.pose().last();
+                    vertexConsumer.addVertex(pose, i, p, 10.0F).setColor(lx);
 
-                for (int t = q; t >= 0; t--) {
-                    float f = (float)((d + resultField2.percentage * t / q) * (float) (Math.PI * 2) / 100.0);
-                    float g = Mth.sin(f) * 105.0F;
-                    float h = Mth.cos(f) * 105.0F * 0.5F;
-                    vertexConsumer.addVertex(pose, i + g, p - h, 10.0F).setColor(r);
-                }
-
-                vertexConsumer = guiGraphics.bufferSource().getBuffer(RenderType.debugQuads());
-
-                for (int u = q; u > 0; u--) {
-                    float v = (float)((d + resultField2.percentage * u / q) * (float) (Math.PI * 2) / 100.0);
-                    float w = Mth.sin(v) * 105.0F;
-                    float x = Mth.cos(v) * 105.0F * 0.5F;
-                    float y = (float)((d + resultField2.percentage * (u - 1) / q) * (float) (Math.PI * 2) / 100.0);
-                    float z = Mth.sin(y) * 105.0F;
-                    float ab = Mth.cos(y) * 105.0F * 0.5F;
-                    if (!((x + ab) / 2.0F > 0.0F)) {
-                        vertexConsumer.addVertex(pose, i + w, p - x, 10.0F).setColor(s);
-                        vertexConsumer.addVertex(pose, i + w, p - x + 10.0F, 10.0F).setColor(s);
-                        vertexConsumer.addVertex(pose, i + z, p - ab + 10.0F, 10.0F).setColor(s);
-                        vertexConsumer.addVertex(pose, i + z, p - ab, 10.0F).setColor(s);
+                    for (int nx = kx; nx >= 0; nx--) {
+                        float f = (float)((d + resultFieldx.percentage * nx / kx) * (float) (Math.PI * 2) / 100.0);
+                        float g = Mth.sin(f) * 105.0F;
+                        float h = Mth.cos(f) * 105.0F * 0.5F;
+                        vertexConsumer.addVertex(pose, i + g, p - h, 10.0F).setColor(lx);
                     }
+
+                    vertexConsumer = multiBufferSource.getBuffer(RenderType.debugQuads());
+
+                    for (int ox = kx; ox > 0; ox--) {
+                        float px = (float)((d + resultFieldx.percentage * ox / kx) * (float) (Math.PI * 2) / 100.0);
+                        float qx = Mth.sin(px) * 105.0F;
+                        float rx = Mth.cos(px) * 105.0F * 0.5F;
+                        float sx = (float)((d + resultFieldx.percentage * (ox - 1) / kx) * (float) (Math.PI * 2) / 100.0);
+                        float tx = Mth.sin(sx) * 105.0F;
+                        float u = Mth.cos(sx) * 105.0F * 0.5F;
+                        if (!((rx + u) / 2.0F > 0.0F)) {
+                            vertexConsumer.addVertex(pose, i + qx, p - rx, 10.0F).setColor(mx);
+                            vertexConsumer.addVertex(pose, i + qx, p - rx + 10.0F, 10.0F).setColor(mx);
+                            vertexConsumer.addVertex(pose, i + tx, p - u + 10.0F, 10.0F).setColor(mx);
+                            vertexConsumer.addVertex(pose, i + tx, p - u, 10.0F).setColor(mx);
+                        }
+                    }
+
+                    d += resultFieldx.percentage;
                 }
-
-                d += resultField2.percentage;
-            }
-
+            });
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             String string = ProfileResults.demanglePath(resultField.name);
@@ -104,28 +105,28 @@ public class ProfilerPieChart {
                 string2 = string2 + string + " ";
             }
 
-            int bb = 16777215;
-            int cb = p - 62;
-            guiGraphics.drawString(this.font, string2, j, cb, 16777215);
+            int q = 16777215;
+            int r = p - 62;
+            guiGraphics.drawString(this.font, string2, j, r, 16777215);
             string2 = decimalFormat.format(resultField.globalPercentage) + "%";
-            guiGraphics.drawString(this.font, string2, k - this.font.width(string2), cb, 16777215);
+            guiGraphics.drawString(this.font, string2, k - this.font.width(string2), r, 16777215);
 
-            for (int db = 0; db < list.size(); db++) {
-                ResultField resultField3 = list.get(db);
+            for (int s = 0; s < list.size(); s++) {
+                ResultField resultField2 = list.get(s);
                 StringBuilder stringBuilder = new StringBuilder();
-                if ("unspecified".equals(resultField3.name)) {
+                if ("unspecified".equals(resultField2.name)) {
                     stringBuilder.append("[?] ");
                 } else {
-                    stringBuilder.append("[").append(db + 1).append("] ");
+                    stringBuilder.append("[").append(s + 1).append("] ");
                 }
 
-                String string3 = stringBuilder.append(resultField3.name).toString();
-                int eb = n + db * 9;
-                guiGraphics.drawString(this.font, string3, j, eb, resultField3.getColor());
-                string3 = decimalFormat.format(resultField3.percentage) + "%";
-                guiGraphics.drawString(this.font, string3, k - 50 - this.font.width(string3), eb, resultField3.getColor());
-                string3 = decimalFormat.format(resultField3.globalPercentage) + "%";
-                guiGraphics.drawString(this.font, string3, k - this.font.width(string3), eb, resultField3.getColor());
+                String string3 = stringBuilder.append(resultField2.name).toString();
+                int t = n + s * 9;
+                guiGraphics.drawString(this.font, string3, j, t, resultField2.getColor());
+                string3 = decimalFormat.format(resultField2.percentage) + "%";
+                guiGraphics.drawString(this.font, string3, k - 50 - this.font.width(string3), t, resultField2.getColor());
+                string3 = decimalFormat.format(resultField2.globalPercentage) + "%";
+                guiGraphics.drawString(this.font, string3, k - this.font.width(string3), t, resultField2.getColor());
             }
         }
     }

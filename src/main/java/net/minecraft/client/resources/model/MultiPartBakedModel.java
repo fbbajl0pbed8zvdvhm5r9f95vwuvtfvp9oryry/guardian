@@ -1,7 +1,7 @@
 package net.minecraft.client.resources.model;
 
-import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collections;
 import java.util.List;
@@ -11,34 +11,26 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import org.apache.commons.lang3.tuple.Pair;
 
 @Environment(EnvType.CLIENT)
-public class MultiPartBakedModel implements BakedModel {
-    private final List<Pair<Predicate<BlockState>, BakedModel>> selectors;
-    protected final boolean hasAmbientOcclusion;
-    protected final boolean isGui3d;
-    protected final boolean usesBlockLight;
-    protected final TextureAtlasSprite particleIcon;
-    protected final ItemTransforms transforms;
-    protected final ItemOverrides overrides;
+public class MultiPartBakedModel extends DelegateBakedModel {
+    private final List<MultiPartBakedModel.Selector> selectors;
     private final Map<BlockState, BitSet> selectorCache = new Reference2ObjectOpenHashMap<>();
 
-    public MultiPartBakedModel(List<Pair<Predicate<BlockState>, BakedModel>> list) {
+    private static BakedModel getFirstModel(List<MultiPartBakedModel.Selector> list) {
+        if (list.isEmpty()) {
+            throw new IllegalArgumentException("Model must have at least one selector");
+        } else {
+            return list.getFirst().model();
+        }
+    }
+
+    public MultiPartBakedModel(List<MultiPartBakedModel.Selector> list) {
+        super(getFirstModel(list));
         this.selectors = list;
-        BakedModel bakedModel = list.iterator().next().getRight();
-        this.hasAmbientOcclusion = bakedModel.useAmbientOcclusion();
-        this.isGui3d = bakedModel.isGui3d();
-        this.usesBlockLight = bakedModel.usesBlockLight();
-        this.particleIcon = bakedModel.getParticleIcon();
-        this.transforms = bakedModel.getTransforms();
-        this.overrides = bakedModel.getOverrides();
     }
 
     @Override
@@ -52,8 +44,7 @@ public class MultiPartBakedModel implements BakedModel {
             bitSet = new BitSet();
 
             for (int i = 0; i < this.selectors.size(); i++) {
-                Pair<Predicate<BlockState>, BakedModel> pair = this.selectors.get(i);
-                if (pair.getLeft().test(blockState)) {
+                if (this.selectors.get(i).condition.test(blockState)) {
                     bitSet.set(i);
                 }
             }
@@ -61,64 +52,21 @@ public class MultiPartBakedModel implements BakedModel {
             this.selectorCache.put(blockState, bitSet);
         }
 
-        List<BakedQuad> list = Lists.newArrayList();
+        List<BakedQuad> list = new ArrayList<>();
         long l = randomSource.nextLong();
 
         for (int j = 0; j < bitSet.length(); j++) {
             if (bitSet.get(j)) {
-                list.addAll(this.selectors.get(j).getRight().getQuads(blockState, direction, RandomSource.create(l)));
+                randomSource.setSeed(l);
+                list.addAll(this.selectors.get(j).model.getQuads(blockState, direction, randomSource));
             }
         }
 
         return list;
     }
 
-    @Override
-    public boolean useAmbientOcclusion() {
-        return this.hasAmbientOcclusion;
-    }
-
-    @Override
-    public boolean isGui3d() {
-        return this.isGui3d;
-    }
-
-    @Override
-    public boolean usesBlockLight() {
-        return this.usesBlockLight;
-    }
-
-    @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
-
-    @Override
-    public TextureAtlasSprite getParticleIcon() {
-        return this.particleIcon;
-    }
-
-    @Override
-    public ItemTransforms getTransforms() {
-        return this.transforms;
-    }
-
-    @Override
-    public ItemOverrides getOverrides() {
-        return this.overrides;
-    }
-
     @Environment(EnvType.CLIENT)
-    public static class Builder {
-        private final List<Pair<Predicate<BlockState>, BakedModel>> selectors = Lists.newArrayList();
-
-        public void add(Predicate<BlockState> predicate, BakedModel bakedModel) {
-            this.selectors.add(Pair.of(predicate, bakedModel));
-        }
-
-        public BakedModel build() {
-            return new MultiPartBakedModel(this.selectors);
-        }
+    public record Selector(Predicate<BlockState> condition, BakedModel model) {
     }
 }
 

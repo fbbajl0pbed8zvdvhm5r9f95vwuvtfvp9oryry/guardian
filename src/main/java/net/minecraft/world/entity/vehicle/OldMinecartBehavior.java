@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -185,16 +186,20 @@ public class OldMinecartBehavior extends MinecartBehavior {
         vec32 = new Vec3(l * h / j, vec32.y, l * i / j);
         this.setDeltaMovement(vec32);
         Entity entity = this.minecart.getFirstPassenger();
-        Vec3 vec33 = this.minecart.getPassengerMoveIntent();
+        Vec3 vec33;
+        if (this.minecart.getFirstPassenger() instanceof ServerPlayer serverPlayer) {
+            vec33 = serverPlayer.getLastClientMoveIntent();
+        } else {
+            vec33 = Vec3.ZERO;
+        }
+
         if (entity instanceof Player && vec33.lengthSqr() > 0.0) {
-            Vec3 vec34 = vec33.normalize();
+            Vec3 vec35 = vec33.normalize();
             double m = this.getDeltaMovement().horizontalDistanceSqr();
-            if (vec34.lengthSqr() > 0.0 && m < 0.01) {
+            if (vec35.lengthSqr() > 0.0 && m < 0.01) {
                 this.setDeltaMovement(this.getDeltaMovement().add(vec33.x * 0.001, 0.0, vec33.z * 0.001));
                 bl2 = false;
             }
-        } else {
-            this.minecart.setPassengerMoveIntent(Vec3.ZERO);
         }
 
         if (bl2) {
@@ -241,36 +246,36 @@ public class OldMinecartBehavior extends MinecartBehavior {
         }
 
         this.setDeltaMovement(this.minecart.applyNaturalSlowdown(this.getDeltaMovement()));
-        Vec3 vec35 = this.getPos(this.minecart.getX(), this.minecart.getY(), this.minecart.getZ());
-        if (vec35 != null && vec3 != null) {
-            double z = (vec3.y - vec35.y) * 0.05;
-            Vec3 vec36 = this.getDeltaMovement();
-            double ab = vec36.horizontalDistance();
+        Vec3 vec36 = this.getPos(this.minecart.getX(), this.minecart.getY(), this.minecart.getZ());
+        if (vec36 != null && vec3 != null) {
+            double z = (vec3.y - vec36.y) * 0.05;
+            Vec3 vec37 = this.getDeltaMovement();
+            double ab = vec37.horizontalDistance();
             if (ab > 0.0) {
-                this.setDeltaMovement(vec36.multiply((ab + z) / ab, 1.0, (ab + z) / ab));
+                this.setDeltaMovement(vec37.multiply((ab + z) / ab, 1.0, (ab + z) / ab));
             }
 
-            this.setPos(this.minecart.getX(), vec35.y, this.minecart.getZ());
+            this.setPos(this.minecart.getX(), vec36.y, this.minecart.getZ());
         }
 
         int bb = Mth.floor(this.minecart.getX());
         int cb = Mth.floor(this.minecart.getZ());
         if (bb != blockPos.getX() || cb != blockPos.getZ()) {
-            Vec3 vec37 = this.getDeltaMovement();
-            double db = vec37.horizontalDistance();
-            this.setDeltaMovement(db * (bb - blockPos.getX()), vec37.y, db * (cb - blockPos.getZ()));
+            Vec3 vec38 = this.getDeltaMovement();
+            double db = vec38.horizontalDistance();
+            this.setDeltaMovement(db * (bb - blockPos.getX()), vec38.y, db * (cb - blockPos.getZ()));
         }
 
         if (bl) {
-            Vec3 vec38 = this.getDeltaMovement();
-            double eb = vec38.horizontalDistance();
+            Vec3 vec39 = this.getDeltaMovement();
+            double eb = vec39.horizontalDistance();
             if (eb > 0.01) {
                 double fb = 0.06;
-                this.setDeltaMovement(vec38.add(vec38.x / eb * 0.06, 0.0, vec38.z / eb * 0.06));
+                this.setDeltaMovement(vec39.add(vec39.x / eb * 0.06, 0.0, vec39.z / eb * 0.06));
             } else {
-                Vec3 vec39 = this.getDeltaMovement();
-                double gb = vec39.x;
-                double hb = vec39.z;
+                Vec3 vec310 = this.getDeltaMovement();
+                double gb = vec310.x;
+                double hb = vec310.z;
                 if (railShape == RailShape.EAST_WEST) {
                     if (this.minecart.isRedstoneConductor(blockPos.west())) {
                         gb = 0.02;
@@ -289,7 +294,7 @@ public class OldMinecartBehavior extends MinecartBehavior {
                     }
                 }
 
-                this.setDeltaMovement(gb, vec39.y, hb);
+                this.setDeltaMovement(gb, vec310.y, hb);
             }
         }
     }

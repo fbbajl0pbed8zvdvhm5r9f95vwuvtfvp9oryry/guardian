@@ -769,10 +769,10 @@ public class ModelBlockRenderer {
                 float ac = fs[adjacencyInfo.vert3Weights[2].shape] * fs[adjacencyInfo.vert3Weights[3].shape];
                 float bc = fs[adjacencyInfo.vert3Weights[4].shape] * fs[adjacencyInfo.vert3Weights[5].shape];
                 float cc = fs[adjacencyInfo.vert3Weights[6].shape] * fs[adjacencyInfo.vert3Weights[7].shape];
-                this.brightness[ambientVertexRemap.vert0] = jb * nb + kb * ob + lb * pb + mb * qb;
-                this.brightness[ambientVertexRemap.vert1] = jb * rb + kb * sb + lb * tb + mb * ub;
-                this.brightness[ambientVertexRemap.vert2] = jb * vb + kb * wb + lb * xb + mb * yb;
-                this.brightness[ambientVertexRemap.vert3] = jb * zb + kb * ac + lb * bc + mb * cc;
+                this.brightness[ambientVertexRemap.vert0] = Math.clamp(jb * nb + kb * ob + lb * pb + mb * qb, 0.0F, 1.0F);
+                this.brightness[ambientVertexRemap.vert1] = Math.clamp(jb * rb + kb * sb + lb * tb + mb * ub, 0.0F, 1.0F);
+                this.brightness[ambientVertexRemap.vert2] = Math.clamp(jb * vb + kb * wb + lb * xb + mb * yb, 0.0F, 1.0F);
+                this.brightness[ambientVertexRemap.vert3] = Math.clamp(jb * zb + kb * ac + lb * bc + mb * cc, 0.0F, 1.0F);
                 int dc = this.blend(l, i, u, db);
                 int ec = this.blend(k, i, q, db);
                 int fc = this.blend(k, j, y, db);
