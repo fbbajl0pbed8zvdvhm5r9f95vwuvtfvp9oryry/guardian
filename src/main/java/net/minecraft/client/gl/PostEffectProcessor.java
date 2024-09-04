@@ -56,10 +56,7 @@ public class PostEffectProcessor {
 
     private static PostEffectPass parsePass(TextureManager textureManager, ShaderLoader shaderLoader, PostEffectPipeline.Pass pass) throws ShaderLoader.LoadException {
         Identifier identifier = pass.program();
-        ShaderProgram shaderProgram = shaderLoader.getOrCreateProgram(new ShaderProgramKey(identifier, VertexFormats.POSITION, Defines.EMPTY));
-        if (shaderProgram == null) {
-            throw new ShaderLoader.LoadException("Shader '" + identifier + "' could not be loaded");
-        }
+        ShaderProgram shaderProgram = shaderLoader.getProgramToLoad(new ShaderProgramKey(identifier, VertexFormats.POSITION, Defines.EMPTY));
 
         for (PostEffectPipeline.Uniform uniform : pass.uniforms()) {
             String string = uniform.name();

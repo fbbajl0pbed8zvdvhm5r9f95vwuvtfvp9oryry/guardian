@@ -14,6 +14,7 @@ import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -185,16 +186,20 @@ public class DefaultMinecartController extends MinecartController {
         vec3d2 = new Vec3d(l * h / j, vec3d2.y, l * i / j);
         this.setVelocity(vec3d2);
         Entity entity = this.minecart.getFirstPassenger();
-        Vec3d vec3d3 = this.minecart.getMovementVelocity();
+        Vec3d vec3d3;
+        if (this.minecart.getFirstPassenger() instanceof ServerPlayerEntity serverPlayerEntity) {
+            vec3d3 = serverPlayerEntity.getInputVelocityForMinecart();
+        } else {
+            vec3d3 = Vec3d.ZERO;
+        }
+
         if (entity instanceof PlayerEntity && vec3d3.lengthSquared() > 0.0) {
-            Vec3d vec3d4 = vec3d3.normalize();
+            Vec3d vec3d5 = vec3d3.normalize();
             double m = this.getVelocity().horizontalLengthSquared();
-            if (vec3d4.lengthSquared() > 0.0 && m < 0.01) {
+            if (vec3d5.lengthSquared() > 0.0 && m < 0.01) {
                 this.setVelocity(this.getVelocity().add(vec3d3.x * 0.001, 0.0, vec3d3.z * 0.001));
                 bl2 = false;
             }
-        } else {
-            this.minecart.setMovementVelocity(Vec3d.ZERO);
         }
 
         if (bl2) {
@@ -241,36 +246,36 @@ public class DefaultMinecartController extends MinecartController {
         }
 
         this.setVelocity(this.minecart.applySlowdown(this.getVelocity()));
-        Vec3d vec3d5 = this.snapPositionToRail(this.minecart.getX(), this.minecart.getY(), this.minecart.getZ());
-        if (vec3d5 != null && vec3d != null) {
-            double z = (vec3d.y - vec3d5.y) * 0.05;
-            Vec3d vec3d6 = this.getVelocity();
-            double ab = vec3d6.horizontalLength();
+        Vec3d vec3d6 = this.snapPositionToRail(this.minecart.getX(), this.minecart.getY(), this.minecart.getZ());
+        if (vec3d6 != null && vec3d != null) {
+            double z = (vec3d.y - vec3d6.y) * 0.05;
+            Vec3d vec3d7 = this.getVelocity();
+            double ab = vec3d7.horizontalLength();
             if (ab > 0.0) {
-                this.setVelocity(vec3d6.multiply((ab + z) / ab, 1.0, (ab + z) / ab));
+                this.setVelocity(vec3d7.multiply((ab + z) / ab, 1.0, (ab + z) / ab));
             }
 
-            this.setPos(this.minecart.getX(), vec3d5.y, this.minecart.getZ());
+            this.setPos(this.minecart.getX(), vec3d6.y, this.minecart.getZ());
         }
 
         int bb = MathHelper.floor(this.minecart.getX());
         int cb = MathHelper.floor(this.minecart.getZ());
         if (bb != blockPos.getX() || cb != blockPos.getZ()) {
-            Vec3d vec3d7 = this.getVelocity();
-            double db = vec3d7.horizontalLength();
-            this.setVelocity(db * (bb - blockPos.getX()), vec3d7.y, db * (cb - blockPos.getZ()));
+            Vec3d vec3d8 = this.getVelocity();
+            double db = vec3d8.horizontalLength();
+            this.setVelocity(db * (bb - blockPos.getX()), vec3d8.y, db * (cb - blockPos.getZ()));
         }
 
         if (bl) {
-            Vec3d vec3d8 = this.getVelocity();
-            double eb = vec3d8.horizontalLength();
+            Vec3d vec3d9 = this.getVelocity();
+            double eb = vec3d9.horizontalLength();
             if (eb > 0.01) {
                 double fb = 0.06;
-                this.setVelocity(vec3d8.add(vec3d8.x / eb * 0.06, 0.0, vec3d8.z / eb * 0.06));
+                this.setVelocity(vec3d9.add(vec3d9.x / eb * 0.06, 0.0, vec3d9.z / eb * 0.06));
             } else {
-                Vec3d vec3d9 = this.getVelocity();
-                double gb = vec3d9.x;
-                double hb = vec3d9.z;
+                Vec3d vec3d10 = this.getVelocity();
+                double gb = vec3d10.x;
+                double hb = vec3d10.z;
                 if (railShape == RailShape.EAST_WEST) {
                     if (this.minecart.willHitBlockAt(blockPos.west())) {
                         gb = 0.02;
@@ -289,7 +294,7 @@ public class DefaultMinecartController extends MinecartController {
                     }
                 }
 
-                this.setVelocity(gb, vec3d9.y, hb);
+                this.setVelocity(gb, vec3d10.y, hb);
             }
         }
     }

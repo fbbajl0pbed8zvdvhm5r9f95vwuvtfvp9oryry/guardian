@@ -34,8 +34,15 @@ public class Octree {
         return this.root.add(chunk);
     }
 
-    public void visit(Octree.Visitor visitor, Frustum frustum) {
-        this.root.visit(visitor, false, frustum, 0);
+    public void visit(Octree.Visitor visitor, Frustum frustum, int i) {
+        this.root.visit(visitor, false, frustum, 0, i, true);
+    }
+
+    boolean method_64061(double d, double e, double f, double g, double h, double i, int j) {
+        int k = this.centerPos.getX();
+        int l = this.centerPos.getY();
+        int m = this.centerPos.getZ();
+        return k > d - j && k < g + j && l > e - j && l < h + j && m > f - j && m < i + j;
     }
 
     @Environment(EnvType.CLIENT)
@@ -104,7 +111,7 @@ public class Octree {
             int i = getIndex(this.axisOrder, bl4, bl5, bl6);
             if (this.areChildrenLeaves()) {
                 boolean bl7 = this.children[i] != null;
-                this.children[i] = new Octree.Leaf(chunk);
+                this.children[i] = Octree.this.new Leaf(chunk);
                 return !bl7;
             } else if (this.children[i] != null) {
                 Octree.Branch branch = (Octree.Branch)this.children[i];
@@ -181,20 +188,24 @@ public class Octree {
         }
 
         @Override
-        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth) {
-            boolean bl = skipVisibilityCheck;
+        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int i, boolean bl) {
+            boolean bl2 = skipVisibilityCheck;
             if (!skipVisibilityCheck) {
-                int i = frustum.intersectAab(this.box);
-                skipVisibilityCheck = i == -2;
-                bl = i == -2 || i == -1;
+                int j = frustum.intersectAab(this.box);
+                skipVisibilityCheck = j == -2;
+                bl2 = j == -2 || j == -1;
             }
 
-            if (bl) {
-                visitor.visit(this, skipVisibilityCheck, depth);
+            if (bl2) {
+                bl = bl
+                    && Octree.this.method_64061(
+                        this.box.getMinX(), this.box.getMinY(), this.box.getMinZ(), this.box.getMaxX(), this.box.getMaxY(), this.box.getMaxZ(), i
+                    );
+                visitor.visit(this, skipVisibilityCheck, depth, bl);
 
                 for (Octree.Node node : this.children) {
                     if (node != null) {
-                        node.visit(visitor, skipVisibilityCheck, frustum, depth + 1);
+                        node.visit(visitor, skipVisibilityCheck, frustum, depth + 1, i, bl);
                     }
                 }
             }
@@ -213,28 +224,36 @@ public class Octree {
     }
 
     @Environment(EnvType.CLIENT)
-    record Leaf(ChunkBuilder.BuiltChunk section) implements Octree.Node {
+    final class Leaf implements Octree.Node {
+        private final ChunkBuilder.BuiltChunk field_54166;
+
+        Leaf(final ChunkBuilder.BuiltChunk builtChunk) {
+            this.field_54166 = builtChunk;
+        }
+
         @Override
-        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth) {
+        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int i, boolean bl) {
+            Box box = this.field_54166.getBoundingBox();
             if (skipVisibilityCheck || frustum.isVisible(this.getBuiltChunk().getBoundingBox())) {
-                visitor.visit(this, skipVisibilityCheck, depth);
+                bl = bl && Octree.this.method_64061(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, i);
+                visitor.visit(this, skipVisibilityCheck, depth, bl);
             }
         }
 
         @Override
         public ChunkBuilder.BuiltChunk getBuiltChunk() {
-            return this.section;
+            return this.field_54166;
         }
 
         @Override
         public Box getBoundingBox() {
-            return this.section.getBoundingBox();
+            return this.field_54166.getBoundingBox();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface Node {
-        void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth);
+        void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int i, boolean bl);
 
         @Nullable
         ChunkBuilder.BuiltChunk getBuiltChunk();
@@ -245,7 +264,7 @@ public class Octree {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Visitor {
-        void visit(Octree.Node node, boolean skipVisibilityCheck, int depth);
+        void visit(Octree.Node node, boolean skipVisibilityCheck, int depth, boolean bl);
     }
 }
 

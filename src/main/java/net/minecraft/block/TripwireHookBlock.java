@@ -175,8 +175,11 @@ public class TripwireHookBlock extends Block {
                 for (int l = 1; l < j; l++) {
                     BlockPos blockPos3 = pos.offset(direction, l);
                     BlockState blockState4 = blockStates[l];
-                    if (blockState4 != null && !world.getBlockState(blockPos3).isAir()) {
-                        world.setBlockState(blockPos3, blockState4.withIfExists(ATTACHED, bl5), Block.NOTIFY_ALL);
+                    if (blockState4 != null) {
+                        BlockState blockState5 = world.getBlockState(blockPos3);
+                        if (blockState5.isOf(Blocks.TRIPWIRE) || blockState5.isOf(Blocks.TRIPWIRE_HOOK)) {
+                            world.setBlockState(blockPos3, blockState4.withIfExists(ATTACHED, bl5), Block.NOTIFY_ALL);
+                        }
                     }
                 }
             }

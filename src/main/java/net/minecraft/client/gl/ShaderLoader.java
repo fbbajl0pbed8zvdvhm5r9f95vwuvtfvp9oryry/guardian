@@ -225,8 +225,18 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             return this.cache.getOrLoadProgram(key);
         } catch (ShaderLoader.LoadException loadException) {
             LOGGER.error("Failed to load shader program: {}", key, loadException);
+            this.cache.shaderPrograms.put(key, Optional.empty());
             this.onError.accept(loadException);
             return null;
+        }
+    }
+
+    public ShaderProgram getProgramToLoad(ShaderProgramKey key) throws ShaderLoader.LoadException {
+        ShaderProgram shaderProgram = this.cache.getOrLoadProgram(key);
+        if (shaderProgram == null) {
+            throw new ShaderLoader.LoadException("Shader '" + key + "' could not be found");
+        } else {
+            return shaderProgram;
         }
     }
 
@@ -242,6 +252,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             return this.cache.getOrLoadProcessor(id, availableExternalTargets);
         } catch (ShaderLoader.LoadException loadException) {
             LOGGER.error("Failed to load post chain: {}", id, loadException);
+            this.cache.postEffectProcessors.put(id, Optional.empty());
             this.onError.accept(loadException);
             return null;
         }
@@ -257,7 +268,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         private final ShaderLoader.Definitions definitions;
         final Map<ShaderProgramKey, Optional<ShaderProgram>> shaderPrograms = new HashMap<>();
         final Map<ShaderLoader.ShaderKey, CompiledShader> compiledShaders = new HashMap<>();
-        private final Map<Identifier, Optional<PostEffectProcessor>> postEffectProcessors = new HashMap<>();
+        final Map<Identifier, Optional<PostEffectProcessor>> postEffectProcessors = new HashMap<>();
 
         Cache(final ShaderLoader.Definitions definitions) {
             this.definitions = definitions;
@@ -270,14 +281,9 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
                 return optional.orElse(null);
             }
 
-            try {
-                ShaderProgram shaderProgram = this.loadProgram(key);
-                this.shaderPrograms.put(key, Optional.of(shaderProgram));
-                return shaderProgram;
-            } catch (ShaderLoader.LoadException loadException) {
-                this.shaderPrograms.put(key, Optional.empty());
-                throw loadException;
-            }
+            ShaderProgram shaderProgram = this.loadProgram(key);
+            this.shaderPrograms.put(key, Optional.of(shaderProgram));
+            return shaderProgram;
         }
 
         ShaderProgram loadProgram(ShaderProgramKey key) throws ShaderLoader.LoadException {
@@ -320,14 +326,9 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
                 return optional.orElse(null);
             }
 
-            try {
-                PostEffectProcessor postEffectProcessor = this.loadProcessor(id, availableExternalTargets);
-                this.postEffectProcessors.put(id, Optional.of(postEffectProcessor));
-                return postEffectProcessor;
-            } catch (ShaderLoader.LoadException loadException) {
-                this.postEffectProcessors.put(id, Optional.empty());
-                throw loadException;
-            }
+            PostEffectProcessor postEffectProcessor = this.loadProcessor(id, availableExternalTargets);
+            this.postEffectProcessors.put(id, Optional.of(postEffectProcessor));
+            return postEffectProcessor;
         }
 
         private PostEffectProcessor loadProcessor(Identifier id, Set<Identifier> availableExternalTargets) throws ShaderLoader.LoadException {

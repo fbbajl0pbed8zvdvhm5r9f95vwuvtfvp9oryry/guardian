@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_9173$class_9954;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
@@ -24,7 +24,7 @@ public class ClientRegistries {
     @Nullable
     private ClientRegistries.DynamicRegistries dynamicRegistries;
     @Nullable
-    private class_9173$class_9954 tagLoader;
+    private ClientRegistries.Tags tags;
 
     public void putDynamicRegistry(RegistryKey<? extends Registry<?>> registryRef, List<SerializableRegistries.SerializedRegistryEntry> entries) {
         if (this.dynamicRegistries == null) {
@@ -35,11 +35,11 @@ public class ClientRegistries {
     }
 
     public void putTags(Map<RegistryKey<? extends Registry<?>>, TagPacketSerializer.Serialized> tags) {
-        if (this.tagLoader == null) {
-            this.tagLoader = new class_9173$class_9954();
+        if (this.tags == null) {
+            this.tags = new ClientRegistries.Tags();
         }
 
-        tags.forEach(this.tagLoader::method_62162);
+        tags.forEach(this.tags::put);
     }
 
     private static <T> Registry.PendingTagLoad<T> method_62160(
@@ -60,8 +60,8 @@ public class ClientRegistries {
                 )
             );
         List<Registry.PendingTagLoad<?>> list = new ArrayList<>();
-        if (this.tagLoader != null) {
-            this.tagLoader.method_62163((registryKey, serialized) -> {
+        if (this.tags != null) {
+            this.tags.forEach((registryKey, serialized) -> {
                 if (!serialized.isEmpty()) {
                     if (SerializableRegistries.isSynced((RegistryKey<? extends Registry<?>>)registryKey)) {
                         map.compute((RegistryKey<? extends Registry<?>>)registryKey, (registryKeyx, elementsAndTags) -> {
@@ -84,8 +84,8 @@ public class ClientRegistries {
         return dynamicRegistryManager;
     }
 
-    private void method_62157(class_9173$class_9954 lvt1, DynamicRegistryManager.Immutable immutable, boolean bl) {
-        lvt1.method_62163((registryKey, serialized) -> {
+    private void method_62157(ClientRegistries.Tags tags, DynamicRegistryManager.Immutable immutable, boolean bl) {
+        tags.forEach((registryKey, serialized) -> {
             if (bl || SerializableRegistries.isSynced((RegistryKey<? extends Registry<?>>)registryKey)) {
                 method_62160(immutable, (RegistryKey<? extends Registry<?>>)registryKey, serialized).apply();
             }
@@ -97,8 +97,8 @@ public class ClientRegistries {
         if (this.dynamicRegistries != null) {
             dynamicRegistryManager = this.method_62155(resourceFactory, this.dynamicRegistries, local);
         } else {
-            if (this.tagLoader != null) {
-                this.method_62157(this.tagLoader, immutable, !local);
+            if (this.tags != null) {
+                this.method_62157(this.tags, immutable, !local);
             }
 
             dynamicRegistryManager = immutable;
@@ -113,6 +113,19 @@ public class ClientRegistries {
 
         public void put(RegistryKey<? extends Registry<?>> registryRef, List<SerializableRegistries.SerializedRegistryEntry> entries) {
             this.dynamicRegistries.computeIfAbsent(registryRef, registries -> new ArrayList<>()).addAll(entries);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Tags {
+        private final Map<RegistryKey<? extends Registry<?>>, TagPacketSerializer.Serialized> tags = new HashMap<>();
+
+        public void put(RegistryKey<? extends Registry<?>> registryRef, TagPacketSerializer.Serialized tags) {
+            this.tags.put(registryRef, tags);
+        }
+
+        public void forEach(BiConsumer<? super RegistryKey<? extends Registry<?>>, ? super TagPacketSerializer.Serialized> consumer) {
+            this.tags.forEach(consumer);
         }
     }
 }

@@ -88,7 +88,7 @@ public class TridentItem extends Item implements ProjectileItem {
                 return false;
             }
 
-            if (isAboutToBreak(stack)) {
+            if (stack.willBreakNextUse()) {
                 return false;
             }
 
@@ -140,7 +140,7 @@ public class TridentItem extends Item implements ProjectileItem {
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        if (isAboutToBreak(itemStack)) {
+        if (itemStack.willBreakNextUse()) {
             return ActionResult.FAIL;
         }
 
@@ -150,10 +150,6 @@ public class TridentItem extends Item implements ProjectileItem {
 
         user.setCurrentHand(hand);
         return ActionResult.CONSUME;
-    }
-
-    private static boolean isAboutToBreak(ItemStack stack) {
-        return stack.getDamage() >= stack.getMaxDamage() - 1;
     }
 
     @Override

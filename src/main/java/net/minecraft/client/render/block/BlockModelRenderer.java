@@ -476,10 +476,10 @@ public class BlockModelRenderer {
                 float ac = fs[neighborData.field_4188[2].shape] * fs[neighborData.field_4188[3].shape];
                 float bc = fs[neighborData.field_4188[4].shape] * fs[neighborData.field_4188[5].shape];
                 float cc = fs[neighborData.field_4188[6].shape] * fs[neighborData.field_4188[7].shape];
-                this.brightness[translation.firstCorner] = jb * nb + kb * ob + lb * pb + mb * qb;
-                this.brightness[translation.secondCorner] = jb * rb + kb * sb + lb * tb + mb * ub;
-                this.brightness[translation.thirdCorner] = jb * vb + kb * wb + lb * xb + mb * yb;
-                this.brightness[translation.fourthCorner] = jb * zb + kb * ac + lb * bc + mb * cc;
+                this.brightness[translation.firstCorner] = Math.clamp(jb * nb + kb * ob + lb * pb + mb * qb, 0.0F, 1.0F);
+                this.brightness[translation.secondCorner] = Math.clamp(jb * rb + kb * sb + lb * tb + mb * ub, 0.0F, 1.0F);
+                this.brightness[translation.thirdCorner] = Math.clamp(jb * vb + kb * wb + lb * xb + mb * yb, 0.0F, 1.0F);
+                this.brightness[translation.fourthCorner] = Math.clamp(jb * zb + kb * ac + lb * bc + mb * cc, 0.0F, 1.0F);
                 int dc = this.getAmbientOcclusionBrightness(l, i, u, db);
                 int ec = this.getAmbientOcclusionBrightness(k, i, q, db);
                 int fc = this.getAmbientOcclusionBrightness(k, j, y, db);

@@ -26,7 +26,7 @@ public abstract class AbstractSkeletonEntityRenderer<T extends AbstractSkeletonE
                 this,
                 new SkeletonEntityModel(context.getPart(armorInnerLayer)),
                 new SkeletonEntityModel(context.getPart(armorOuterLayer)),
-                context.getModelManager()
+                context.getEquipmentRenderer()
             )
         );
     }

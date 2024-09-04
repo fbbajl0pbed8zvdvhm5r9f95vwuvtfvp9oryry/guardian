@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
@@ -96,11 +95,10 @@ public class ModelBaker {
             this.textureGetter = spriteId -> spriteGetter.get(modelId, spriteId);
         }
 
-        @Override
-        public UnbakedModel getModel(Identifier id) {
-            UnbakedModel unbakedModel = ModelBaker.this.resolvedModels.get(id);
+        private UnbakedModel getModel(Identifier identifier) {
+            UnbakedModel unbakedModel = ModelBaker.this.resolvedModels.get(identifier);
             if (unbakedModel == null) {
-                ModelBaker.LOGGER.warn("Requested a model that was not discovered previously: {}", id);
+                ModelBaker.LOGGER.warn("Requested a model that was not discovered previously: {}", identifier);
                 return ModelBaker.this.missingModel;
             } else {
                 return unbakedModel;
@@ -121,12 +119,9 @@ public class ModelBaker {
             return bakedModel2;
         }
 
-        @Nullable
         BakedModel bake(UnbakedModel model, ModelBakeSettings settings) {
             return model instanceof JsonUnbakedModel jsonUnbakedModel && jsonUnbakedModel.getRootModel() == Models.GENERATION_MARKER
-                ? ModelBaker.ITEM_MODEL_GENERATOR
-                    .create(this.textureGetter, jsonUnbakedModel)
-                    .bake(this, jsonUnbakedModel, this.textureGetter, settings, false)
+                ? ModelBaker.ITEM_MODEL_GENERATOR.create(this.textureGetter, jsonUnbakedModel).bake(this.textureGetter, settings, false)
                 : model.bake(this, this.textureGetter, settings);
         }
     }

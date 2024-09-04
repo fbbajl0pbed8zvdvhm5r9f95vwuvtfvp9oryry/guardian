@@ -54,43 +54,44 @@ public class PieChart {
             int o = 62;
             int p = n - 62 - 5;
             context.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
-            double d = 0.0;
+            context.draw(vertexConsumers -> {
+                double d = 0.0;
 
-            for (ProfilerTiming profilerTiming2 : list) {
-                int q = MathHelper.floor(profilerTiming2.parentSectionUsagePercentage / 4.0) + 1;
-                VertexConsumer vertexConsumer = context.getVertexConsumers().getBuffer(RenderLayer.getDebugTriangleFan());
-                int r = ColorHelper.fullAlpha(profilerTiming2.getColor());
-                int s = ColorHelper.mix(r, Colors.GRAY);
-                MatrixStack.Entry entry = context.getMatrices().peek();
-                vertexConsumer.vertex(entry, i, p, 10.0F).color(r);
+                for (ProfilerTiming profilerTimingx : list) {
+                    int kx = MathHelper.floor(profilerTimingx.parentSectionUsagePercentage / 4.0) + 1;
+                    VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugTriangleFan());
+                    int lx = ColorHelper.fullAlpha(profilerTimingx.getColor());
+                    int mx = ColorHelper.mix(lx, Colors.GRAY);
+                    MatrixStack.Entry entry = context.getMatrices().peek();
+                    vertexConsumer.vertex(entry, i, p, 10.0F).color(lx);
 
-                for (int t = q; t >= 0; t--) {
-                    float f = (float)((d + profilerTiming2.parentSectionUsagePercentage * t / q) * (float) (Math.PI * 2) / 100.0);
-                    float g = MathHelper.sin(f) * 105.0F;
-                    float h = MathHelper.cos(f) * 105.0F * 0.5F;
-                    vertexConsumer.vertex(entry, i + g, p - h, 10.0F).color(r);
-                }
-
-                vertexConsumer = context.getVertexConsumers().getBuffer(RenderLayer.getDebugQuads());
-
-                for (int u = q; u > 0; u--) {
-                    float v = (float)((d + profilerTiming2.parentSectionUsagePercentage * u / q) * (float) (Math.PI * 2) / 100.0);
-                    float w = MathHelper.sin(v) * 105.0F;
-                    float x = MathHelper.cos(v) * 105.0F * 0.5F;
-                    float y = (float)((d + profilerTiming2.parentSectionUsagePercentage * (u - 1) / q) * (float) (Math.PI * 2) / 100.0);
-                    float z = MathHelper.sin(y) * 105.0F;
-                    float ab = MathHelper.cos(y) * 105.0F * 0.5F;
-                    if (!((x + ab) / 2.0F > 0.0F)) {
-                        vertexConsumer.vertex(entry, i + w, p - x, 10.0F).color(s);
-                        vertexConsumer.vertex(entry, i + w, p - x + 10.0F, 10.0F).color(s);
-                        vertexConsumer.vertex(entry, i + z, p - ab + 10.0F, 10.0F).color(s);
-                        vertexConsumer.vertex(entry, i + z, p - ab, 10.0F).color(s);
+                    for (int nx = kx; nx >= 0; nx--) {
+                        float f = (float)((d + profilerTimingx.parentSectionUsagePercentage * nx / kx) * (float) (Math.PI * 2) / 100.0);
+                        float g = MathHelper.sin(f) * 105.0F;
+                        float h = MathHelper.cos(f) * 105.0F * 0.5F;
+                        vertexConsumer.vertex(entry, i + g, p - h, 10.0F).color(lx);
                     }
+
+                    vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugQuads());
+
+                    for (int ox = kx; ox > 0; ox--) {
+                        float px = (float)((d + profilerTimingx.parentSectionUsagePercentage * ox / kx) * (float) (Math.PI * 2) / 100.0);
+                        float qx = MathHelper.sin(px) * 105.0F;
+                        float rx = MathHelper.cos(px) * 105.0F * 0.5F;
+                        float sx = (float)((d + profilerTimingx.parentSectionUsagePercentage * (ox - 1) / kx) * (float) (Math.PI * 2) / 100.0);
+                        float tx = MathHelper.sin(sx) * 105.0F;
+                        float u = MathHelper.cos(sx) * 105.0F * 0.5F;
+                        if (!((rx + u) / 2.0F > 0.0F)) {
+                            vertexConsumer.vertex(entry, i + qx, p - rx, 10.0F).color(mx);
+                            vertexConsumer.vertex(entry, i + qx, p - rx + 10.0F, 10.0F).color(mx);
+                            vertexConsumer.vertex(entry, i + tx, p - u + 10.0F, 10.0F).color(mx);
+                            vertexConsumer.vertex(entry, i + tx, p - u, 10.0F).color(mx);
+                        }
+                    }
+
+                    d += profilerTimingx.parentSectionUsagePercentage;
                 }
-
-                d += profilerTiming2.parentSectionUsagePercentage;
-            }
-
+            });
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             String string = ProfileResult.getHumanReadableName(profilerTiming.name);
@@ -105,28 +106,28 @@ public class PieChart {
                 string2 = string2 + string + " ";
             }
 
-            int bb = 16777215;
-            int cb = p - 62;
-            context.drawTextWithShadow(this.textRenderer, string2, j, cb, 16777215);
+            int q = 16777215;
+            int r = p - 62;
+            context.drawTextWithShadow(this.textRenderer, string2, j, r, 16777215);
             string2 = decimalFormat.format(profilerTiming.totalUsagePercentage) + "%";
-            context.drawTextWithShadow(this.textRenderer, string2, k - this.textRenderer.getWidth(string2), cb, 16777215);
+            context.drawTextWithShadow(this.textRenderer, string2, k - this.textRenderer.getWidth(string2), r, 16777215);
 
-            for (int db = 0; db < list.size(); db++) {
-                ProfilerTiming profilerTiming3 = list.get(db);
+            for (int s = 0; s < list.size(); s++) {
+                ProfilerTiming profilerTiming2 = list.get(s);
                 StringBuilder stringBuilder = new StringBuilder();
-                if ("unspecified".equals(profilerTiming3.name)) {
+                if ("unspecified".equals(profilerTiming2.name)) {
                     stringBuilder.append("[?] ");
                 } else {
-                    stringBuilder.append("[").append(db + 1).append("] ");
+                    stringBuilder.append("[").append(s + 1).append("] ");
                 }
 
-                String string3 = stringBuilder.append(profilerTiming3.name).toString();
-                int eb = n + db * 9;
-                context.drawTextWithShadow(this.textRenderer, string3, j, eb, profilerTiming3.getColor());
-                string3 = decimalFormat.format(profilerTiming3.parentSectionUsagePercentage) + "%";
-                context.drawTextWithShadow(this.textRenderer, string3, k - 50 - this.textRenderer.getWidth(string3), eb, profilerTiming3.getColor());
-                string3 = decimalFormat.format(profilerTiming3.totalUsagePercentage) + "%";
-                context.drawTextWithShadow(this.textRenderer, string3, k - this.textRenderer.getWidth(string3), eb, profilerTiming3.getColor());
+                String string3 = stringBuilder.append(profilerTiming2.name).toString();
+                int t = n + s * 9;
+                context.drawTextWithShadow(this.textRenderer, string3, j, t, profilerTiming2.getColor());
+                string3 = decimalFormat.format(profilerTiming2.parentSectionUsagePercentage) + "%";
+                context.drawTextWithShadow(this.textRenderer, string3, k - 50 - this.textRenderer.getWidth(string3), t, profilerTiming2.getColor());
+                string3 = decimalFormat.format(profilerTiming2.totalUsagePercentage) + "%";
+                context.drawTextWithShadow(this.textRenderer, string3, k - this.textRenderer.getWidth(string3), t, profilerTiming2.getColor());
             }
         }
     }

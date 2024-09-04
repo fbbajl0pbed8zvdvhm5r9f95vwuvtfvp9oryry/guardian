@@ -106,7 +106,7 @@ public class BackgroundRenderer {
                     kb = 0.0F;
                 }
 
-                if (kb > 0.0F && world.getDimensionEffects().isSunHigh(world.getSkyAngle(tickDelta))) {
+                if (kb > 0.0F && world.getDimensionEffects().isSunRisingOrSetting(world.getSkyAngle(tickDelta))) {
                     int lb = world.getDimensionEffects().getSkyColor(world.getSkyAngle(tickDelta));
                     kb *= ColorHelper.floatFromChannel(ColorHelper.getAlpha(lb));
                     r = r * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getRed(lb)) * kb;

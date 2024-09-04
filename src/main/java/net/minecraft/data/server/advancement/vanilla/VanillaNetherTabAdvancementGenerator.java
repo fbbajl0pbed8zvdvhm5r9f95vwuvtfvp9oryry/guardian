@@ -525,7 +525,8 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                     LootContext.EntityTarget.THIS,
                     EntityPredicate.Builder.create()
                         .equipment(
-                            EntityEquipmentPredicate.Builder.create().head(ItemPredicate.Builder.create().items(registryEntryLookup2, Items.GOLDEN_HELMET))
+                            EntityEquipmentPredicate.Builder.create()
+                                .head(ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.PIGLIN_SAFE_ARMOR))
                         )
                 )
                 .invert()
@@ -535,7 +536,7 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                     EntityPredicate.Builder.create()
                         .equipment(
                             EntityEquipmentPredicate.Builder.create()
-                                .chest(ItemPredicate.Builder.create().items(registryEntryLookup2, Items.GOLDEN_CHESTPLATE))
+                                .chest(ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.PIGLIN_SAFE_ARMOR))
                         )
                 )
                 .invert()
@@ -544,7 +545,8 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                     LootContext.EntityTarget.THIS,
                     EntityPredicate.Builder.create()
                         .equipment(
-                            EntityEquipmentPredicate.Builder.create().legs(ItemPredicate.Builder.create().items(registryEntryLookup2, Items.GOLDEN_LEGGINGS))
+                            EntityEquipmentPredicate.Builder.create()
+                                .legs(ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.PIGLIN_SAFE_ARMOR))
                         )
                 )
                 .invert()
@@ -553,7 +555,8 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                     LootContext.EntityTarget.THIS,
                     EntityPredicate.Builder.create()
                         .equipment(
-                            EntityEquipmentPredicate.Builder.create().feet(ItemPredicate.Builder.create().items(registryEntryLookup2, Items.GOLDEN_BOOTS))
+                            EntityEquipmentPredicate.Builder.create()
+                                .feet(ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.PIGLIN_SAFE_ARMOR))
                         )
                 )
                 .invert()

@@ -52,7 +52,7 @@ public record EntityFlagsPredicate(
 
         if (this.isFlying.isPresent()) {
             boolean bl = entity instanceof LivingEntity livingEntity
-                && (livingEntity.isFallFlying() || livingEntity instanceof PlayerEntity playerEntity && playerEntity.getAbilities().flying);
+                && (livingEntity.isGliding() || livingEntity instanceof PlayerEntity playerEntity && playerEntity.getAbilities().flying);
             if (bl != this.isFlying.get()) {
                 return false;
             }

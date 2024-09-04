@@ -80,7 +80,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
                     list.add(piglinEntity);
                 }
             } else if (livingEntity instanceof PlayerEntity playerEntity) {
-                if (optional6.isEmpty() && !PiglinBrain.wearsGoldArmor(playerEntity) && entity.canTarget(livingEntity)) {
+                if (optional6.isEmpty() && !PiglinBrain.isWearingPiglinSafeArmor(playerEntity) && entity.canTarget(livingEntity)) {
                     optional6 = Optional.of(playerEntity);
                 }
 

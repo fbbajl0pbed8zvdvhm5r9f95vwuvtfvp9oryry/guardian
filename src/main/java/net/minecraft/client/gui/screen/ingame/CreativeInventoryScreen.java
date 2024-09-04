@@ -306,16 +306,18 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                     }
                 } else if (slot != null) {
                     ItemStack itemStack8 = this.handler.getSlot(slot.id).getStack();
-                    this.client.interactionManager.clickCreativeStack(itemStack8, slot.id - this.handler.slots.size() + 9 + 36);
                     int l = 45 + button;
                     if (actionType == SlotActionType.SWAP) {
                         this.client.interactionManager.clickCreativeStack(itemStack7, l - this.handler.slots.size() + 9 + 36);
                     } else if (actionType == SlotActionType.THROW && !itemStack7.isEmpty()) {
-                        ItemStack itemStack9 = itemStack7.copyWithCount(button == 0 ? 1 : itemStack7.getMaxCount());
+                        int m = button == 0 ? 1 : itemStack7.getCount();
+                        ItemStack itemStack9 = itemStack7.copyWithCount(m);
+                        itemStack8.decrement(m);
                         this.client.player.dropItem(itemStack9, true);
                         this.client.interactionManager.dropCreativeStack(itemStack9);
                     }
 
+                    this.client.interactionManager.clickCreativeStack(itemStack8, slot.id - this.handler.slots.size() + 9 + 36);
                     this.client.player.playerScreenHandler.sendContentUpdates();
                 }
             }

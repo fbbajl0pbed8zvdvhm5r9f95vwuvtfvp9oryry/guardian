@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import com.google.common.annotations.VisibleForTesting;
 import javax.annotation.Nullable;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -170,6 +171,16 @@ public abstract class PassiveEntity extends PathAwareEntity {
      */
     public static int toGrowUpAge(int breedingAge) {
         return (int)(breedingAge / 20 * 0.1F);
+    }
+
+    @VisibleForTesting
+    public int getForcedAge() {
+        return this.forcedAge;
+    }
+
+    @VisibleForTesting
+    public int getHappyTicksRemaining() {
+        return this.happyTicksRemaining;
     }
 
     public static class PassiveData implements EntityData {

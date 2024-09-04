@@ -1,6 +1,5 @@
 package net.minecraft.world.storage;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.io.IOException;
@@ -24,14 +23,14 @@ import net.minecraft.nbt.scanner.SelectiveNbtCollector;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.thread.TaskExecutor;
+import net.minecraft.util.thread.PrioritizedConsecutiveExecutor;
 import net.minecraft.util.thread.TaskQueue;
 import org.slf4j.Logger;
 
 public class StorageIoWorker implements NbtScannable, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final AtomicBoolean closed = new AtomicBoolean();
-    private final TaskExecutor<TaskQueue.PrioritizedTask> executor;
+    private final PrioritizedConsecutiveExecutor executor;
     private final RegionBasedStorage storage;
     private final SequencedMap<ChunkPos, StorageIoWorker.Result> results = new LinkedHashMap<>();
     private final Long2ObjectLinkedOpenHashMap<CompletableFuture<BitSet>> blendingStatusCaches = new Long2ObjectLinkedOpenHashMap<>();
@@ -39,8 +38,8 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
 
     protected StorageIoWorker(StorageKey storageKey, Path directory, boolean dsync) {
         this.storage = new RegionBasedStorage(storageKey, directory, dsync);
-        this.executor = new TaskExecutor<>(
-            new TaskQueue.Prioritized(StorageIoWorker.Priority.values().length), Util.getIoWorkerExecutor(), "IOWorker-" + storageKey.type()
+        this.executor = new PrioritizedConsecutiveExecutor(
+            StorageIoWorker.Priority.values().length, Util.getIoWorkerExecutor(), "IOWorker-" + storageKey.type()
         );
     }
 
@@ -136,7 +135,7 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
             NbtCompound nbtCompound = nbtSupplier.get();
             StorageIoWorker.Result result = this.results.computeIfAbsent(pos, pos2 -> new StorageIoWorker.Result(nbtCompound));
             result.nbt = nbtCompound;
-            return Either.left(result.future);
+            return result.future;
         }).thenCompose(Function.identity());
     }
 
@@ -144,33 +143,33 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
         return this.run(() -> {
             StorageIoWorker.Result result = this.results.get(pos);
             if (result != null) {
-                return Either.left(Optional.ofNullable(result.copyNbt()));
+                return Optional.ofNullable(result.copyNbt());
             }
 
             try {
                 NbtCompound nbtCompound = this.storage.getTagAt(pos);
-                return Either.left(Optional.ofNullable(nbtCompound));
+                return Optional.ofNullable(nbtCompound);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to read chunk {}", pos, exception);
-                return Either.right(exception);
+                throw exception;
             }
         });
     }
 
     public CompletableFuture<Void> completeAll(boolean sync) {
         CompletableFuture<Void> completableFuture = this.<CompletableFuture<Void>>run(
-                () -> Either.left(CompletableFuture.allOf(this.results.values().stream().map(result -> result.future).toArray(CompletableFuture[]::new)))
+                () -> CompletableFuture.allOf(this.results.values().stream().map(result -> result.future).toArray(CompletableFuture[]::new))
             )
             .thenCompose(Function.identity());
         return sync ? completableFuture.thenCompose(void_ -> this.run(() -> {
             try {
                 this.storage.sync();
-                return Either.left(null);
+                return null;
             } catch (Exception exception) {
                 LOGGER.warn("Failed to synchronize chunks", exception);
-                return Either.right(exception);
+                throw exception;
             }
-        })) : completableFuture.thenCompose(void_ -> this.run(() -> Either.left(null)));
+        })) : completableFuture.thenCompose(void_ -> this.run(() -> null));
     }
 
     @Override
@@ -186,22 +185,36 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
                     this.storage.scanChunk(pos, scanner);
                 }
 
-                return Either.left(null);
+                return null;
             } catch (Exception exception) {
                 LOGGER.warn("Failed to bulk scan chunk {}", pos, exception);
-                return Either.right(exception);
+                throw exception;
             }
         });
     }
 
-    private <T> CompletableFuture<T> run(Supplier<Either<T, Exception>> task) {
-        return this.executor.askFallible(listener -> new TaskQueue.PrioritizedTask(StorageIoWorker.Priority.FOREGROUND.ordinal(), () -> {
+    private <T> CompletableFuture<T> run(StorageIoWorker.Callable<T> task) {
+        return this.executor.executeAsync(StorageIoWorker.Priority.FOREGROUND.ordinal(), future -> {
             if (!this.closed.get()) {
-                listener.send(task.get());
+                try {
+                    future.complete(task.get());
+                } catch (Exception exception) {
+                    future.completeExceptionally(exception);
+                }
             }
 
             this.writeRemainingResults();
-        }));
+        });
+    }
+
+    private <T> CompletableFuture<T> run(Supplier<T> task) {
+        return this.executor.executeAsync(StorageIoWorker.Priority.FOREGROUND.ordinal(), completableFuture -> {
+            if (!this.closed.get()) {
+                completableFuture.complete(task.get());
+            }
+
+            this.writeRemainingResults();
+        });
     }
 
     private void writeResult() {
@@ -229,9 +242,7 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
     @Override
     public void close() throws IOException {
         if (this.closed.compareAndSet(false, true)) {
-            this.executor
-                .ask(listener -> new TaskQueue.PrioritizedTask(StorageIoWorker.Priority.SHUTDOWN.ordinal(), () -> listener.send(Unit.INSTANCE)))
-                .join();
+            this.runRemainingTasks();
             this.executor.close();
 
             try {
@@ -242,8 +253,18 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
         }
     }
 
+    private void runRemainingTasks() {
+        this.executor.executeAsync(StorageIoWorker.Priority.SHUTDOWN.ordinal(), future -> future.complete(Unit.INSTANCE)).join();
+    }
+
     public StorageKey getStorageKey() {
         return this.storage.getStorageKey();
+    }
+
+    @FunctionalInterface
+    interface Callable<T> {
+        @Nullable
+        T get() throws Exception;
     }
 
     enum Priority {
