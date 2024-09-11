@@ -1,14 +1,17 @@
 package net.minecraft.state.property;
 
-import com.google.common.collect.ImmutableSet;
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import java.util.Arrays;
-import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.util.StringIdentifiable;
 
 /**
@@ -30,12 +33,41 @@ import net.minecraft.util.StringIdentifiable;
  * usages.
  */
 public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Property<T> {
-    private final ImmutableSet<T> values;
+    /**
+     * Indicates that enums' ordinals are non-consecutive (thus, having "holes").
+     * This makes some lookups' average speed from O(1) to O(n).
+     */
+    private static final int HAS_HOLES = -1;
+    private final List<T> values;
     private final Map<String, T> byName = Maps.newHashMap();
+    @VisibleForTesting
+    protected int minOrdinal;
+    @VisibleForTesting
+    protected final int maxOrdinal;
 
-    protected EnumProperty(String name, Class<T> type, Collection<T> values) {
+    protected EnumProperty(String name, Class<T> type, List<T> values) {
         super(name, type);
-        this.values = ImmutableSet.copyOf(values);
+        if (values.isEmpty()) {
+            throw new IllegalArgumentException("Trying to make empty EnumProperty '" + name + "'");
+        }
+
+        int[] is = new int[]{-1};
+        if (IntStream.range(0, values.size()).allMatch(index -> {
+            int i = values.get(index).ordinal() - index;
+            if (is[0] == -1) {
+                is[0] = i;
+            }
+
+            return i == is[0];
+        })) {
+            this.values = Collections.unmodifiableList(values);
+            this.maxOrdinal = values.getLast().ordinal();
+            this.minOrdinal = is[0];
+        } else {
+            this.values = new ReferenceArrayList<>(values);
+            this.maxOrdinal = -1;
+            this.minOrdinal = -1;
+        }
 
         for (T enum_ : values) {
             String string = enum_.asString();
@@ -48,8 +80,8 @@ public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Proper
     }
 
     @Override
-    public Collection<T> getValues() {
-        return this.values;
+    public List<T> getValues() {
+        return this.maxOrdinal == -1 ? Collections.unmodifiableList(this.values) : this.values;
     }
 
     @Override
@@ -59,6 +91,11 @@ public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Proper
 
     public String name(T enum_) {
         return enum_.asString();
+    }
+
+    public int ordinal(T enum_) {
+        int i = enum_.ordinal();
+        return i <= this.maxOrdinal ? i - this.minOrdinal : this.values.indexOf(enum_);
     }
 
     @Override
@@ -143,9 +180,8 @@ public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Proper
      * @param name the name of the property; see {@linkplain Property#name the note on the
      * name}
      * @param type the type of the values the property contains
-     * @param values the values the property contains; required to have 2 or more values
      */
-    public static <T extends Enum<T> & StringIdentifiable> EnumProperty<T> of(String name, Class<T> type, Collection<T> values) {
+    public static <T extends Enum<T> & StringIdentifiable> EnumProperty<T> of(String name, Class<T> type, List<T> values) {
         return new EnumProperty<>(name, type, values);
     }
 }

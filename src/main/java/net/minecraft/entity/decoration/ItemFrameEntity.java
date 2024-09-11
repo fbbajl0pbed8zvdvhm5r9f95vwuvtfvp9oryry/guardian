@@ -352,11 +352,9 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         if (!player.getWorld().isClient) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
-                    if (itemStack.isOf(Items.FILLED_MAP)) {
-                        MapState mapState = FilledMapItem.getMapState(itemStack, this.getWorld());
-                        if (mapState != null && mapState.decorationCountNotLessThan(256)) {
-                            return ActionResult.FAIL;
-                        }
+                    MapState mapState = FilledMapItem.getMapState(itemStack, this.getWorld());
+                    if (mapState != null && mapState.decorationCountNotLessThan(256)) {
+                        return ActionResult.FAIL;
                     }
 
                     this.setHeldItemStack(itemStack);

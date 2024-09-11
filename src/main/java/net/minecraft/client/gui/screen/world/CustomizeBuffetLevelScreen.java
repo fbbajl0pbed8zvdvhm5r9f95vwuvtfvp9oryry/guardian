@@ -72,11 +72,11 @@ public class CustomizeBuffetLevelScreen extends Screen {
         this.biomeSelectionList
             .setSelected(this.biomeSelectionList.children().stream().filter(entry -> Objects.equals(entry.biome, this.biome)).findFirst().orElse(null));
         this.layout.forEachChild(this::addDrawableChild);
-        this.initTabNavigation();
+        this.refreshWidgetPositions();
     }
 
     @Override
-    protected void initTabNavigation() {
+    protected void refreshWidgetPositions() {
         this.layout.refreshPositions();
         this.biomeSelectionList.position(this.width, this.layout);
     }

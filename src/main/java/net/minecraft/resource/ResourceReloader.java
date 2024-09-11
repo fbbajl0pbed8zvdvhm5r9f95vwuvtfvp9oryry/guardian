@@ -2,7 +2,6 @@ package net.minecraft.resource;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import net.minecraft.util.profiler.Profiler;
 
 /**
  * A resource reloader performs actual reloading in its {@linkplain #reload
@@ -38,19 +37,8 @@ public interface ResourceReloader {
      * 
      * @param synchronizer the synchronizer
      * @param manager the resource manager
-     * @param prepareProfiler the profiler for prepare stage
-     * @param applyProfiler the profiler for apply stage
-     * @param prepareExecutor the executor for prepare stage
-     * @param applyExecutor the executor for apply stage
      */
-    CompletableFuture<Void> reload(
-        ResourceReloader.Synchronizer synchronizer,
-        ResourceManager manager,
-        Profiler prepareProfiler,
-        Profiler applyProfiler,
-        Executor prepareExecutor,
-        Executor applyExecutor
-    );
+    CompletableFuture<Void> reload(ResourceReloader.Synchronizer synchronizer, ResourceManager manager, Executor prepareExecutor, Executor applyExecutor);
 
     /**
      * Returns a user-friendly name for logging.

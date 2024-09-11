@@ -233,11 +233,6 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public boolean isHardcore() {
-        return this.getProperties().hardcore;
-    }
-
-    @Override
     public SystemDetails addExtraSystemDetails(SystemDetails details) {
         details.addSection("Is Modded", () -> this.getModStatus().getMessage());
         details.addSection("Type", () -> "Dedicated Server (map_server.txt)");

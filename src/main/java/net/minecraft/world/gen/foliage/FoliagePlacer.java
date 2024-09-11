@@ -172,17 +172,18 @@ public abstract class FoliagePlacer {
     }
 
     protected static boolean placeFoliageBlock(TestableWorld world, FoliagePlacer.BlockPlacer placer, Random random, TreeFeatureConfig config, BlockPos pos) {
-        if (!TreeFeature.canReplace(world, pos)) {
+        boolean bl = world.testBlockState(pos, state -> state.get(Properties.PERSISTENT, false));
+        if (!bl && TreeFeature.canReplace(world, pos)) {
+            BlockState blockState = config.foliageProvider.get(random, pos);
+            if (blockState.contains(Properties.WATERLOGGED)) {
+                blockState = blockState.with(Properties.WATERLOGGED, world.testFluidState(pos, fluidState -> fluidState.isEqualAndStill(Fluids.WATER)));
+            }
+
+            placer.placeBlock(pos, blockState);
+            return true;
+        } else {
             return false;
         }
-
-        BlockState blockState = config.foliageProvider.get(random, pos);
-        if (blockState.contains(Properties.WATERLOGGED)) {
-            blockState = blockState.with(Properties.WATERLOGGED, world.testFluidState(pos, fluidState -> fluidState.isEqualAndStill(Fluids.WATER)));
-        }
-
-        placer.placeBlock(pos, blockState);
-        return true;
     }
 
     public interface BlockPlacer {

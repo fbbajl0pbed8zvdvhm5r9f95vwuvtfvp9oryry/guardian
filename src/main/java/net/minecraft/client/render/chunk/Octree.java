@@ -34,15 +34,15 @@ public class Octree {
         return this.root.add(chunk);
     }
 
-    public void visit(Octree.Visitor visitor, Frustum frustum, int i) {
-        this.root.visit(visitor, false, frustum, 0, i, true);
+    public void visit(Octree.Visitor visitor, Frustum frustum, int margin) {
+        this.root.visit(visitor, false, frustum, 0, margin, true);
     }
 
-    boolean method_64061(double d, double e, double f, double g, double h, double i, int j) {
-        int k = this.centerPos.getX();
-        int l = this.centerPos.getY();
-        int m = this.centerPos.getZ();
-        return k > d - j && k < g + j && l > e - j && l < h + j && m > f - j && m < i + j;
+    boolean isCenterWithin(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, int margin) {
+        int i = this.centerPos.getX();
+        int j = this.centerPos.getY();
+        int k = this.centerPos.getZ();
+        return i > minX - margin && i < maxX + margin && j > minY - margin && j < maxY + margin && k > minZ - margin && k < maxZ + margin;
     }
 
     @Environment(EnvType.CLIENT)
@@ -188,24 +188,24 @@ public class Octree {
         }
 
         @Override
-        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int i, boolean bl) {
-            boolean bl2 = skipVisibilityCheck;
+        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int margin, boolean nearCenter) {
+            boolean bl = skipVisibilityCheck;
             if (!skipVisibilityCheck) {
-                int j = frustum.intersectAab(this.box);
-                skipVisibilityCheck = j == -2;
-                bl2 = j == -2 || j == -1;
+                int i = frustum.intersectAab(this.box);
+                skipVisibilityCheck = i == -2;
+                bl = i == -2 || i == -1;
             }
 
-            if (bl2) {
-                bl = bl
-                    && Octree.this.method_64061(
-                        this.box.getMinX(), this.box.getMinY(), this.box.getMinZ(), this.box.getMaxX(), this.box.getMaxY(), this.box.getMaxZ(), i
+            if (bl) {
+                nearCenter = nearCenter
+                    && Octree.this.isCenterWithin(
+                        this.box.getMinX(), this.box.getMinY(), this.box.getMinZ(), this.box.getMaxX(), this.box.getMaxY(), this.box.getMaxZ(), margin
                     );
-                visitor.visit(this, skipVisibilityCheck, depth, bl);
+                visitor.visit(this, skipVisibilityCheck, depth, nearCenter);
 
                 for (Octree.Node node : this.children) {
                     if (node != null) {
-                        node.visit(visitor, skipVisibilityCheck, frustum, depth + 1, i, bl);
+                        node.visit(visitor, skipVisibilityCheck, frustum, depth + 1, margin, nearCenter);
                     }
                 }
             }
@@ -225,35 +225,35 @@ public class Octree {
 
     @Environment(EnvType.CLIENT)
     final class Leaf implements Octree.Node {
-        private final ChunkBuilder.BuiltChunk field_54166;
+        private final ChunkBuilder.BuiltChunk chunk;
 
-        Leaf(final ChunkBuilder.BuiltChunk builtChunk) {
-            this.field_54166 = builtChunk;
+        Leaf(final ChunkBuilder.BuiltChunk chunk) {
+            this.chunk = chunk;
         }
 
         @Override
-        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int i, boolean bl) {
-            Box box = this.field_54166.getBoundingBox();
+        public void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int margin, boolean nearCenter) {
+            Box box = this.chunk.getBoundingBox();
             if (skipVisibilityCheck || frustum.isVisible(this.getBuiltChunk().getBoundingBox())) {
-                bl = bl && Octree.this.method_64061(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, i);
-                visitor.visit(this, skipVisibilityCheck, depth, bl);
+                nearCenter = nearCenter && Octree.this.isCenterWithin(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, margin);
+                visitor.visit(this, skipVisibilityCheck, depth, nearCenter);
             }
         }
 
         @Override
         public ChunkBuilder.BuiltChunk getBuiltChunk() {
-            return this.field_54166;
+            return this.chunk;
         }
 
         @Override
         public Box getBoundingBox() {
-            return this.field_54166.getBoundingBox();
+            return this.chunk.getBoundingBox();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface Node {
-        void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int i, boolean bl);
+        void visit(Octree.Visitor visitor, boolean skipVisibilityCheck, Frustum frustum, int depth, int margin, boolean nearCenter);
 
         @Nullable
         ChunkBuilder.BuiltChunk getBuiltChunk();
@@ -264,7 +264,10 @@ public class Octree {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Visitor {
-        void visit(Octree.Node node, boolean skipVisibilityCheck, int depth, boolean bl);
+        /**
+         * @param nearCenter whether the node is near octree's {@linkplain Octree#centerPos center}, that is, camera pos
+         */
+        void visit(Octree.Node node, boolean skipVisibilityCheck, int depth, boolean nearCenter);
     }
 }
 

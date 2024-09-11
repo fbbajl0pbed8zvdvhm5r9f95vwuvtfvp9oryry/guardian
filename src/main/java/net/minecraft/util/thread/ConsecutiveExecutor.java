@@ -44,7 +44,7 @@ public abstract class ConsecutiveExecutor<T extends Runnable> implements Samplea
             return false;
         }
 
-        Util.debugRunnable(this.name, runnable).run();
+        Util.runInNamedZone(runnable, this.name);
         return true;
     }
 

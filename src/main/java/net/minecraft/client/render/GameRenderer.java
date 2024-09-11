@@ -60,6 +60,9 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.util.profiler.Profiler;
+import net.minecraft.util.profiler.Profilers;
+import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.world.GameMode;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -236,13 +239,13 @@ public class GameRenderer implements AutoCloseable {
         Entity entity = this.client.getCameraEntity();
         if (entity != null) {
             if (this.client.world != null && this.client.player != null) {
-                this.client.getProfiler().push("pick");
+                Profilers.get().push("pick");
                 double d = this.client.player.getBlockInteractionRange();
                 double e = this.client.player.getEntityInteractionRange();
                 HitResult hitResult = this.findCrosshairTarget(entity, d, e, tickDelta);
                 this.client.crosshairTarget = hitResult;
                 this.client.targetedEntity = hitResult instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
-                this.client.getProfiler().pop();
+                Profilers.get().pop();
             }
         }
     }
@@ -440,12 +443,13 @@ public class GameRenderer implements AutoCloseable {
         }
 
         if (!this.client.skipGameRender) {
+            Profiler profiler = Profilers.get();
             boolean bl = this.client.isFinishedLoading();
             int i = (int)(this.client.mouse.getX() * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth());
             int j = (int)(this.client.mouse.getY() * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight());
             RenderSystem.viewport(0, 0, this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight());
             if (bl && tick && this.client.world != null) {
-                this.client.getProfiler().push("level");
+                profiler.push("level");
                 this.renderWorld(tickCounter);
                 this.updateWorldIcon();
                 this.client.worldRenderer.drawEntityOutlinesFramebuffer();
@@ -482,7 +486,7 @@ public class GameRenderer implements AutoCloseable {
             DiffuseLighting.enableGuiDepthLighting();
             DrawContext drawContext = new DrawContext(this.client, this.buffers.getEntityVertexConsumers());
             if (bl && tick && this.client.world != null) {
-                this.client.getProfiler().swap("gui");
+                profiler.swap("gui");
                 if (!this.client.options.hudHidden) {
                     this.renderFloatingItem(drawContext, tickCounter.getTickDelta(false));
                 }
@@ -490,7 +494,7 @@ public class GameRenderer implements AutoCloseable {
                 this.client.inGameHud.render(drawContext, tickCounter);
                 drawContext.draw();
                 RenderSystem.clear(256);
-                this.client.getProfiler().pop();
+                profiler.pop();
             }
 
             if (this.client.getOverlay() != null) {
@@ -545,9 +549,9 @@ public class GameRenderer implements AutoCloseable {
             }
 
             if (bl) {
-                this.client.getProfiler().push("toasts");
-                this.client.getToastManager().draw(drawContext);
-                this.client.getProfiler().pop();
+                try (ScopedProfiler scopedProfiler = profiler.scoped("toasts")) {
+                    this.client.getToastManager().draw(drawContext);
+                }
             }
 
             drawContext.draw();
@@ -637,9 +641,10 @@ public class GameRenderer implements AutoCloseable {
         }
 
         this.updateCrosshairTarget(f);
-        this.client.getProfiler().push("center");
+        Profiler profiler = Profilers.get();
+        profiler.push("center");
         boolean bl = this.shouldRenderBlockOutline();
-        this.client.getProfiler().swap("camera");
+        profiler.swap("camera");
         Camera camera = this.camera;
         Entity entity = this.client.getCameraEntity() == null ? this.client.player : this.client.getCameraEntity();
         float g = this.client.world.getTickManager().shouldSkipTick(entity) ? 1.0F : f;
@@ -675,13 +680,13 @@ public class GameRenderer implements AutoCloseable {
         this.client.worldRenderer.setupFrustum(camera.getPos(), matrix4f3, matrix4f2);
         this.client.getFramebuffer().beginWrite(true);
         this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, this.lightmapTextureManager, matrix4f3, matrix4f);
-        this.client.getProfiler().swap("hand");
+        profiler.swap("hand");
         if (this.renderHand) {
             RenderSystem.clear(256);
             this.renderHand(camera, f, matrix4f3);
         }
 
-        this.client.getProfiler().pop();
+        profiler.pop();
     }
 
     public void reset() {

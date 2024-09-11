@@ -58,7 +58,19 @@ public class WorldCreator {
         this.generateStructures = generatorOptionsHolder.generatorOptions().shouldGenerateStructures();
         this.bonusChestEnabled = generatorOptionsHolder.generatorOptions().hasBonusChest();
         this.worldDirectoryName = this.toDirectoryName(this.worldName);
+        this.gameMode = generatorOptionsHolder.initialWorldCreationOptions().selectedGameMode();
         this.gameRules = new GameRules(generatorOptionsHolder.dataConfiguration().enabledFeatures());
+        generatorOptionsHolder.initialWorldCreationOptions()
+            .disabledGameRules()
+            .forEach(rule -> this.gameRules.get((GameRules.Key<GameRules.BooleanRule>)rule).set(false, null));
+        Optional.ofNullable(generatorOptionsHolder.initialWorldCreationOptions().flatLevelPreset())
+            .flatMap(
+                presetKey -> generatorOptionsHolder.getCombinedRegistryManager()
+                    .getOptional(RegistryKeys.FLAT_LEVEL_GENERATOR_PRESET)
+                    .flatMap(registry -> registry.getOptional(presetKey))
+            )
+            .map(preset -> preset.value().settings())
+            .ifPresent(config -> this.applyModifier(LevelScreenProvider.createModifier(config)));
     }
 
     public void addListener(Consumer<WorldCreator> listener) {
@@ -199,7 +211,8 @@ public class WorldCreator {
                 this.generatorOptionsHolder.selectedDimensions(),
                 this.generatorOptionsHolder.combinedDynamicRegistries(),
                 this.generatorOptionsHolder.dataPackContents(),
-                dataConfiguration
+                dataConfiguration,
+                this.generatorOptionsHolder.initialWorldCreationOptions()
             );
             return true;
         } else {

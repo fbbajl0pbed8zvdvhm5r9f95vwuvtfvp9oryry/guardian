@@ -29,10 +29,8 @@ public class TippedArrowItem extends ArrowItem {
 
     @Override
     public Text getName(ItemStack stack) {
-        return stack.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT)
-            .potion()
-            .map(potion -> Text.translatable(this.translationKey + ".effect." + potion.value().getBaseName()))
-            .orElseGet(() -> Text.translatable(this.translationKey + ".effect.empty"));
+        PotionContentsComponent potionContentsComponent = stack.get(DataComponentTypes.POTION_CONTENTS);
+        return potionContentsComponent != null ? potionContentsComponent.getName(this.translationKey + ".effect.") : super.getName(stack);
     }
 }
 

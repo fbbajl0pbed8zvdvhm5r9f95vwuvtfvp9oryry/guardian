@@ -46,7 +46,7 @@ public class HorseArmorFeatureRenderer extends FeatureRenderer<HorseEntityRender
                     identifier,
                     horseEntityModel,
                     itemStack,
-                    RenderLayer::getArmorCutoutNoCull,
+                    RenderLayer::getEntityCutoutNoCull,
                     matrixStack,
                     vertexConsumerProvider,
                     i

@@ -156,7 +156,7 @@ public class UserCache {
         }
 
         CompletableFuture<Optional<GameProfile>> completableFuture2 = CompletableFuture.<Optional<GameProfile>>supplyAsync(
-                () -> this.findByName(username), Util.getMainWorkerExecutor()
+                () -> this.findByName(username), Util.getMainWorkerExecutor().named("getProfile")
             )
             .whenCompleteAsync((profile, throwable) -> this.pendingRequests.remove(username), this.executor);
         this.pendingRequests.put(username, completableFuture2);

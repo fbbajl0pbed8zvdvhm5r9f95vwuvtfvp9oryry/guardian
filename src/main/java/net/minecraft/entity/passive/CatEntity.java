@@ -38,11 +38,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
-import net.minecraft.loot.context.LootContextParameterSet;
-import net.minecraft.loot.context.LootContextParameters;
-import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -572,25 +568,21 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
             mutable.set(this.cat.isLeashed() ? this.cat.getLeashHolder().getBlockPos() : this.cat.getBlockPos());
             this.cat.teleport(mutable.getX() + random.nextInt(11) - 5, mutable.getY() + random.nextInt(5) - 2, mutable.getZ() + random.nextInt(11) - 5, false);
             mutable.set(this.cat.getBlockPos());
-            LootTable lootTable = this.cat.getWorld().getServer().getReloadableRegistries().getLootTable(LootTables.CAT_MORNING_GIFT_GAMEPLAY);
-            LootContextParameterSet lootContextParameterSet = new LootContextParameterSet.Builder((ServerWorld)this.cat.getWorld())
-                .add(LootContextParameters.ORIGIN, this.cat.getPos())
-                .add(LootContextParameters.THIS_ENTITY, this.cat)
-                .build(LootContextTypes.GIFT);
-
-            for (ItemStack itemStack : lootTable.generateLoot(lootContextParameterSet)) {
-                this.cat
-                    .getWorld()
-                    .spawnEntity(
-                        new ItemEntity(
-                            this.cat.getWorld(),
-                            (double)mutable.getX() - MathHelper.sin(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
-                            mutable.getY(),
-                            (double)mutable.getZ() + MathHelper.cos(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
-                            itemStack
+            this.cat
+                .forEachGiftedItem(
+                    LootTables.CAT_MORNING_GIFT_GAMEPLAY,
+                    stack -> this.cat
+                        .getWorld()
+                        .spawnEntity(
+                            new ItemEntity(
+                                this.cat.getWorld(),
+                                (double)mutable.getX() - MathHelper.sin(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
+                                mutable.getY(),
+                                (double)mutable.getZ() + MathHelper.cos(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
+                                stack
+                            )
                         )
-                    );
-            }
+                );
         }
 
         @Override

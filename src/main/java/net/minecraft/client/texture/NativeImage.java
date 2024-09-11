@@ -4,6 +4,8 @@ import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.jtracy.MemoryPool;
+import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
@@ -42,6 +44,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public final class NativeImage implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final MemoryPool MEMORY_POOL = TracyClient.createMemoryPool("NativeImage");
     private static final Set<StandardOpenOption> WRITE_TO_FILE_OPEN_OPTIONS = EnumSet.of(
         StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
     );
@@ -69,6 +72,7 @@ public final class NativeImage implements AutoCloseable {
                 this.pointer = MemoryUtil.nmemAlloc(this.sizeBytes);
             }
 
+            MEMORY_POOL.malloc(this.pointer, (int)this.sizeBytes);
             if (this.pointer == 0L) {
                 throw new IllegalStateException("Unable to allocate texture of size " + width + "x" + height + " (" + format.getChannelCount() + " channels)");
             }
@@ -147,15 +151,13 @@ public final class NativeImage implements AutoCloseable {
             ByteBuffer byteBuffer = STBImage.stbi_load_from_memory(buffer, intBuffer, intBuffer2, intBuffer3, format == null ? 0 : format.channelCount);
             if (byteBuffer == null) {
                 throw new IOException("Could not load image: " + STBImage.stbi_failure_reason());
-            } else {
-                return new NativeImage(
-                    format == null ? NativeImage.Format.fromChannelCount(intBuffer3.get(0)) : format,
-                    intBuffer.get(0),
-                    intBuffer2.get(0),
-                    true,
-                    MemoryUtil.memAddress(byteBuffer)
-                );
             }
+
+            long l = MemoryUtil.memAddress(byteBuffer);
+            MEMORY_POOL.malloc(l, byteBuffer.limit());
+            return new NativeImage(
+                format == null ? NativeImage.Format.fromChannelCount(intBuffer3.get(0)) : format, intBuffer.get(0), intBuffer2.get(0), true, l
+            );
         }
     }
 
@@ -184,6 +186,8 @@ public final class NativeImage implements AutoCloseable {
             } else {
                 MemoryUtil.nmemFree(this.pointer);
             }
+
+            MEMORY_POOL.free(this.pointer);
         }
 
         this.pointer = 0L;

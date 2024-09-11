@@ -2,7 +2,7 @@ package net.minecraft.state.property;
 
 import com.google.common.collect.Lists;
 import java.util.Arrays;
-import java.util.Collection;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.util.math.Direction;
@@ -14,8 +14,8 @@ import net.minecraft.util.math.Direction;
  * usages.
  */
 public class DirectionProperty extends EnumProperty<Direction> {
-    protected DirectionProperty(String name, Collection<Direction> values) {
-        super(name, Direction.class, values);
+    protected DirectionProperty(String name, List<Direction> directions) {
+        super(name, Direction.class, directions);
     }
 
     /**
@@ -50,10 +50,10 @@ public class DirectionProperty extends EnumProperty<Direction> {
      * 
      * @param name the name of the property; see {@linkplain Property#name the note on the
      * name}
-     * @param values the values the property contains; required to have 2 or more values
+     * @param directions the values the property contains; required to have 2 or more values
      */
-    public static DirectionProperty of(String name, Direction... values) {
-        return of(name, Lists.newArrayList(values));
+    public static DirectionProperty of(String name, Direction... directions) {
+        return of(name, Lists.newArrayList(directions));
     }
 
     /**
@@ -63,10 +63,9 @@ public class DirectionProperty extends EnumProperty<Direction> {
      * 
      * @param name the name of the property; see {@linkplain Property#name the note on the
      * name}
-     * @param values the values the property contains; required to have 2 or more values
      */
-    public static DirectionProperty of(String name, Collection<Direction> values) {
-        return new DirectionProperty(name, values);
+    public static DirectionProperty of(String name, List<Direction> directions) {
+        return new DirectionProperty(name, directions);
     }
 }
 

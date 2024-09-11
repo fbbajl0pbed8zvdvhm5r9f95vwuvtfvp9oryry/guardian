@@ -66,7 +66,7 @@ public class RegistryEntryPredicateArgumentType<T> implements ArgumentType<Regis
                     },
                     entryList -> {
                         TagKey<?> tagKey = entryList.getTag();
-                        return WRONG_TYPE_EXCEPTION.create(tagKey.id(), tagKey.registry(), registryRef.getValue());
+                        return WRONG_TYPE_EXCEPTION.create(tagKey.id(), tagKey.registryRef(), registryRef.getValue());
                     }
                 )
         );

@@ -230,7 +230,7 @@ public class ExecuteCommand {
                                 .redirect(
                                     literalCommandNode,
                                     context -> context.getSource()
-                                        .withRotation(RotationArgumentType.getRotation(context, "rot").toAbsoluteRotation(context.getSource()))
+                                        .withRotation(RotationArgumentType.getRotation(context, "rot").getRotation(context.getSource()))
                                 )
                         )
                         .then(
