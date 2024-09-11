@@ -46,7 +46,7 @@ public abstract class AbstractConsecutiveExecutor<T extends Runnable> implements
             return false;
         }
 
-        Util.wrapThreadWithTaskName(this.name, runnable).run();
+        Util.runNamed(runnable, this.name);
         return true;
     }
 

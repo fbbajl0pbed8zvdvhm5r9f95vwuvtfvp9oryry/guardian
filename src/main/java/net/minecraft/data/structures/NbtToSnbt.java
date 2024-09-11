@@ -60,7 +60,7 @@ public class NbtToSnbt implements DataProvider {
                                 return CompletableFuture.completedFuture(null);
                             }
                         },
-                        Util.backgroundExecutor()
+                        Util.backgroundExecutor().forName("NbtToSnbt")
                     )
                     .thenCompose(completableFuture -> (CompletionStage<Void>)completableFuture)
             );

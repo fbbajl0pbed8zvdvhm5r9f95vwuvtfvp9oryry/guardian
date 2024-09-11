@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -182,6 +183,9 @@ public class WorldOpenFlows {
             },
             (closeableResourceManager, reloadableServerResources, layeredRegistryAccess, data) -> {
                 closeableResourceManager.close();
+                InitialWorldCreationOptions initialWorldCreationOptions = new InitialWorldCreationOptions(
+                    WorldCreationUiState.SelectedGameMode.SURVIVAL, Set.of(), null
+                );
                 return Pair.of(
                     data.levelSettings,
                     new WorldCreationContext(
@@ -189,7 +193,8 @@ public class WorldOpenFlows {
                         new WorldDimensions(data.existingDimensions),
                         layeredRegistryAccess,
                         reloadableServerResources,
-                        data.levelSettings.getDataConfiguration()
+                        data.levelSettings.getDataConfiguration(),
+                        initialWorldCreationOptions
                     )
                 );
             }

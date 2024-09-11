@@ -22,6 +22,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -263,7 +264,7 @@ public class LevelChunk extends ChunkAccess {
         }
 
         if (LightEngine.hasDifferentLightProperties(blockState2, blockState)) {
-            ProfilerFiller profilerFiller = this.level.getProfiler();
+            ProfilerFiller profilerFiller = Profiler.get();
             profilerFiller.push("updateSkyLightSources");
             this.skyLightSources.update(this, j, i, l);
             profilerFiller.popPush("queueCheckLight");
@@ -687,7 +688,7 @@ public class LevelChunk extends ChunkAccess {
                 BlockPos blockPos = this.blockEntity.getBlockPos();
                 if (LevelChunk.this.isTicking(blockPos)) {
                     try {
-                        ProfilerFiller profilerFiller = LevelChunk.this.level.getProfiler();
+                        ProfilerFiller profilerFiller = Profiler.get();
                         profilerFiller.push(this::getType);
                         BlockState blockState = LevelChunk.this.getBlockState(blockPos);
                         if (this.blockEntity.getType().isValid(blockState)) {

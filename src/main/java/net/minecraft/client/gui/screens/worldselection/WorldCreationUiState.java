@@ -55,7 +55,19 @@ public class WorldCreationUiState {
         this.generateStructures = worldCreationContext.options().generateStructures();
         this.bonusChest = worldCreationContext.options().generateBonusChest();
         this.targetFolder = this.findResultFolder(this.name);
+        this.gameMode = worldCreationContext.initialWorldCreationOptions().selectedGameMode();
         this.gameRules = new GameRules(worldCreationContext.dataConfiguration().enabledFeatures());
+        worldCreationContext.initialWorldCreationOptions()
+            .disabledGameRules()
+            .forEach(key -> this.gameRules.getRule((GameRules.Key<GameRules.BooleanValue>)key).set(false, null));
+        Optional.ofNullable(worldCreationContext.initialWorldCreationOptions().flatLevelPreset())
+            .flatMap(
+                resourceKey -> worldCreationContext.worldgenLoadContext()
+                    .lookup(Registries.FLAT_LEVEL_GENERATOR_PRESET)
+                    .flatMap(registry -> registry.get(resourceKey))
+            )
+            .map(reference -> reference.value().settings())
+            .ifPresent(flatLevelGeneratorSettings -> this.updateDimensions(PresetEditor.flatWorldConfigurator(flatLevelGeneratorSettings)));
     }
 
     public void addListener(Consumer<WorldCreationUiState> consumer) {
@@ -196,7 +208,8 @@ public class WorldCreationUiState {
                 this.settings.selectedDimensions(),
                 this.settings.worldgenRegistries(),
                 this.settings.dataPackResources(),
-                worldDataConfiguration
+                worldDataConfiguration,
+                this.settings.initialWorldCreationOptions()
             );
             return true;
         } else {

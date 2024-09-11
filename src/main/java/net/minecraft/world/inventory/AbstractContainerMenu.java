@@ -22,6 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -576,29 +577,25 @@ public abstract class AbstractContainerMenu {
         if (player instanceof ServerPlayer) {
             ItemStack itemStack = this.getCarried();
             if (!itemStack.isEmpty()) {
-                if (player.isAlive() && !((ServerPlayer)player).hasDisconnected()) {
-                    player.getInventory().placeItemBackInInventory(itemStack);
-                } else {
-                    player.drop(itemStack, false);
-                }
-
+                dropOrPlaceInInventory(player, itemStack);
                 this.setCarried(ItemStack.EMPTY);
             }
         }
     }
 
+    private static void dropOrPlaceInInventory(Player player, ItemStack itemStack) {
+        boolean bl = player.isRemoved() && player.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION;
+        boolean bl2 = player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected();
+        if (bl || bl2) {
+            player.drop(itemStack, false);
+        } else if (player instanceof ServerPlayer) {
+            player.getInventory().placeItemBackInInventory(itemStack);
+        }
+    }
+
     protected void clearContainer(Player player, Container container) {
-        if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer)player).hasDisconnected()) {
-            for (int i = 0; i < container.getContainerSize(); i++) {
-                player.drop(container.removeItemNoUpdate(i), false);
-            }
-        } else {
-            for (int j = 0; j < container.getContainerSize(); j++) {
-                Inventory inventory = player.getInventory();
-                if (inventory.player instanceof ServerPlayer) {
-                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(j));
-                }
-            }
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            dropOrPlaceInInventory(player, container.removeItemNoUpdate(i));
         }
     }
 
