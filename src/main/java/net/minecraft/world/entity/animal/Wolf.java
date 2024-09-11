@@ -386,7 +386,7 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
     }
 
     private boolean canArmorAbsorb(DamageSource damageSource) {
-        return this.hasArmor() && !damageSource.is(DamageTypeTags.BYPASSES_WOLF_ARMOR);
+        return this.getBodyArmorItem().is(Items.WOLF_ARMOR) && !damageSource.is(DamageTypeTags.BYPASSES_WOLF_ARMOR);
     }
 
     @Override
@@ -418,7 +418,7 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
             }
 
             if (!(item instanceof DyeItem dyeItem && this.isOwnedBy(player))) {
-                if (itemStack.is(Items.WOLF_ARMOR) && this.isOwnedBy(player) && this.getBodyArmorItem().isEmpty() && !this.isBaby()) {
+                if (this.isEquippableInSlot(itemStack, EquipmentSlot.BODY) && !this.isWearingBodyArmor() && this.isOwnedBy(player) && !this.isBaby()) {
                     this.setBodyArmorItem(itemStack.copyWithCount(1));
                     itemStack.consume(1, player);
                     return InteractionResult.SUCCESS;
@@ -426,10 +426,10 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
 
                 if (!itemStack.is(Items.SHEARS)
                     || !this.isOwnedBy(player)
-                    || !this.hasArmor()
+                    || !this.isWearingBodyArmor()
                     || EnchantmentHelper.has(this.getBodyArmorItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) && !player.isCreative()) {
                     if (this.isInSittingPose()
-                        && this.hasArmor()
+                        && this.isWearingBodyArmor()
                         && this.isOwnedBy(player)
                         && this.getBodyArmorItem().isDamaged()
                         && this.getBodyArmorItem().isValidRepairItem(itemStack)) {
@@ -551,10 +551,6 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
 
     public DyeColor getCollarColor() {
         return DyeColor.byId(this.entityData.get(DATA_COLLAR_COLOR));
-    }
-
-    public boolean hasArmor() {
-        return this.getBodyArmorItem().is(Items.WOLF_ARMOR);
     }
 
     private void setCollarColor(DyeColor dyeColor) {

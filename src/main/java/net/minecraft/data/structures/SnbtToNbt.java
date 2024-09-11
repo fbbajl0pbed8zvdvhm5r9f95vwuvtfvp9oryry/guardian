@@ -61,11 +61,11 @@ public class SnbtToNbt implements DataProvider {
                     return CompletableFuture.allOf(stream.filter(pathxx -> pathxx.toString().endsWith(".snbt")).map(path3 -> CompletableFuture.runAsync(() -> {
                         SnbtToNbt.TaskResult taskResult = this.readStructure(path3, this.getName(path2, path3));
                         this.storeStructureIfChanged(cachedOutput, taskResult, path);
-                    }, Util.backgroundExecutor())).toArray(CompletableFuture[]::new));
+                    }, Util.backgroundExecutor().forName("SnbtToNbt"))).toArray(CompletableFuture[]::new));
                 } catch (Exception exception) {
                     throw new RuntimeException("Failed to read structure input directory, aborting", exception);
                 }
-            }, Util.backgroundExecutor()).thenCompose(completableFuture -> (CompletionStage<Void>)completableFuture));
+            }, Util.backgroundExecutor().forName("SnbtToNbt")).thenCompose(completableFuture -> (CompletionStage<Void>)completableFuture));
         }
 
         return Util.sequenceFailFast(list);

@@ -92,7 +92,7 @@ public class BlockItem extends Item {
         );
         level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState2));
         itemStack.consume(1, player);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.SUCCESS;
     }
 
     protected SoundEvent getPlaceSound(BlockState blockState) {

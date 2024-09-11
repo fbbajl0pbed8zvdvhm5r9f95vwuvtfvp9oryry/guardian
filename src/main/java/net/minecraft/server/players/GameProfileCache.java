@@ -159,7 +159,7 @@ public class GameProfileCache {
         }
 
         CompletableFuture<Optional<GameProfile>> completableFuture2 = CompletableFuture.<Optional<GameProfile>>supplyAsync(
-                () -> this.get(string), Util.backgroundExecutor()
+                () -> this.get(string), Util.backgroundExecutor().forName("getProfile")
             )
             .whenCompleteAsync((optional, throwable) -> this.requests.remove(string), this.executor);
         this.requests.put(string, completableFuture2);

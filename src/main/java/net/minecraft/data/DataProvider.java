@@ -77,7 +77,7 @@ public interface DataProvider {
             } catch (IOException iOException) {
                 LOGGER.error("Failed to save file to {}", path, iOException);
             }
-        }, Util.backgroundExecutor());
+        }, Util.backgroundExecutor().forName("saveStable"));
     }
 
     @FunctionalInterface

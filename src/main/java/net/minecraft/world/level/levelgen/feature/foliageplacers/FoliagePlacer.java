@@ -172,19 +172,20 @@ public abstract class FoliagePlacer {
         TreeConfiguration treeConfiguration,
         BlockPos blockPos
     ) {
-        if (!TreeFeature.validTreePos(levelSimulatedReader, blockPos)) {
+        boolean bl = levelSimulatedReader.isStateAtPosition(blockPos, blockStatex -> blockStatex.getValueOrElse(BlockStateProperties.PERSISTENT, false));
+        if (!bl && TreeFeature.validTreePos(levelSimulatedReader, blockPos)) {
+            BlockState blockState = treeConfiguration.foliageProvider.getState(randomSource, blockPos);
+            if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                blockState = blockState.setValue(
+                    BlockStateProperties.WATERLOGGED, levelSimulatedReader.isFluidAtPosition(blockPos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))
+                );
+            }
+
+            foliageSetter.set(blockPos, blockState);
+            return true;
+        } else {
             return false;
         }
-
-        BlockState blockState = treeConfiguration.foliageProvider.getState(randomSource, blockPos);
-        if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
-            blockState = blockState.setValue(
-                BlockStateProperties.WATERLOGGED, levelSimulatedReader.isFluidAtPosition(blockPos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))
-            );
-        }
-
-        foliageSetter.set(blockPos, blockState);
-        return true;
     }
 
     public static final class FoliageAttachment {

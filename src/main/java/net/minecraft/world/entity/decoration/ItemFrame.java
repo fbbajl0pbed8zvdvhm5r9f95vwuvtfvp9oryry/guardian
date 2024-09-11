@@ -351,11 +351,9 @@ public class ItemFrame extends HangingEntity {
         if (!player.level().isClientSide) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
-                    if (itemStack.is(Items.FILLED_MAP)) {
-                        MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());
-                        if (mapItemSavedData != null && mapItemSavedData.isTrackedCountOverLimit(256)) {
-                            return InteractionResult.FAIL;
-                        }
+                    MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());
+                    if (mapItemSavedData != null && mapItemSavedData.isTrackedCountOverLimit(256)) {
+                        return InteractionResult.FAIL;
                     }
 
                     this.setItem(itemStack);

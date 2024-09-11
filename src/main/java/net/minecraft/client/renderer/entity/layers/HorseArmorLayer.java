@@ -44,7 +44,7 @@ public class HorseArmorLayer extends RenderLayer<HorseRenderState, HorseModel> {
                     resourceLocation,
                     horseModel,
                     itemStack,
-                    RenderType::armorCutoutNoCull,
+                    RenderType::entityCutoutNoCull,
                     poseStack,
                     multiBufferSource,
                     i
