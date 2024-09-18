@@ -228,7 +228,7 @@ public class AnvilMenu extends ItemCombinerMenu {
                 itemStack2.remove(DataComponents.CUSTOM_NAME);
             }
 
-            int w = (int)Mth.clamp(l + i, 0L, 2147483647L);
+            int w = i <= 0 ? 0 : (int)Mth.clamp(l + i, 0L, 2147483647L);
             this.cost.set(w);
             if (i <= 0) {
                 itemStack2 = ItemStack.EMPTY;

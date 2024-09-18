@@ -20,6 +20,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -194,23 +195,28 @@ public class RedStoneWireBlock extends Block {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2
+        BlockState blockState,
+        LevelReader levelReader,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos blockPos,
+        Direction direction,
+        BlockPos blockPos2,
+        BlockState blockState2,
+        RandomSource randomSource
     ) {
         if (direction == Direction.DOWN) {
-            return !this.canSurviveOn(levelAccessor, blockPos2, blockState2) ? Blocks.AIR.defaultBlockState() : blockState;
+            return !this.canSurviveOn(levelReader, blockPos2, blockState2) ? Blocks.AIR.defaultBlockState() : blockState;
         }
 
         if (direction == Direction.UP) {
-            return this.getConnectionState(levelAccessor, blockState, blockPos);
+            return this.getConnectionState(levelReader, blockState, blockPos);
         }
 
-        RedstoneSide redstoneSide = this.getConnectingSide(levelAccessor, blockPos, direction);
+        RedstoneSide redstoneSide = this.getConnectingSide(levelReader, blockPos, direction);
         return redstoneSide.isConnected() == blockState.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected() && !isCross(blockState)
             ? blockState.setValue(PROPERTY_BY_DIRECTION.get(direction), redstoneSide)
             : this.getConnectionState(
-                levelAccessor,
-                this.crossState.setValue(POWER, blockState.getValue(POWER)).setValue(PROPERTY_BY_DIRECTION.get(direction), redstoneSide),
-                blockPos
+                levelReader, this.crossState.setValue(POWER, blockState.getValue(POWER)).setValue(PROPERTY_BY_DIRECTION.get(direction), redstoneSide), blockPos
             );
     }
 

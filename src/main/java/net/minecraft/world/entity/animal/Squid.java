@@ -42,9 +42,7 @@ public class Squid extends AgeableWaterCreature {
     private float speed;
     private float tentacleSpeed;
     private float rotateSpeed;
-    private float tx;
-    private float ty;
-    private float tz;
+    Vec3 movementVector = Vec3.ZERO;
 
     public Squid(EntityType<? extends Squid> entityType, Level level) {
         super(entityType, level);
@@ -133,19 +131,21 @@ public class Squid extends AgeableWaterCreature {
                 float f = this.tentacleMovement / (float) Math.PI;
                 this.tentacleAngle = Mth.sin(f * f * (float) Math.PI) * (float) Math.PI * 0.25F;
                 if (f > 0.75) {
-                    this.speed = 1.0F;
+                    if (this.isControlledByLocalInstance()) {
+                        this.setDeltaMovement(this.movementVector);
+                    }
+
                     this.rotateSpeed = 1.0F;
                 } else {
                     this.rotateSpeed *= 0.8F;
                 }
             } else {
                 this.tentacleAngle = 0.0F;
-                this.speed *= 0.9F;
-                this.rotateSpeed *= 0.99F;
-            }
+                if (this.isControlledByLocalInstance()) {
+                    this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+                }
 
-            if (!this.level().isClientSide) {
-                this.setDeltaMovement(this.tx * this.speed, this.ty * this.speed, this.tz * this.speed);
+                this.rotateSpeed *= 0.99F;
             }
 
             Vec3 vec3 = this.getDeltaMovement();
@@ -221,14 +221,8 @@ public class Squid extends AgeableWaterCreature {
         }
     }
 
-    public void setMovementVector(float f, float g, float h) {
-        this.tx = f;
-        this.ty = g;
-        this.tz = h;
-    }
-
     public boolean hasMovementVector() {
-        return this.tx != 0.0F || this.ty != 0.0F || this.tz != 0.0F;
+        return this.movementVector.lengthSqr() > 1.0E-5F;
     }
 
     @Nullable
@@ -293,7 +287,7 @@ public class Squid extends AgeableWaterCreature {
                         vec3 = vec3.subtract(0.0, vec3.y, 0.0);
                     }
 
-                    Squid.this.setMovementVector((float)vec3.x / 20.0F, (float)vec3.y / 20.0F, (float)vec3.z / 20.0F);
+                    Squid.this.movementVector = new Vec3(vec3.x / 20.0, vec3.y / 20.0, vec3.z / 20.0);
                 }
 
                 if (this.fleeTicks % 10 == 5) {
@@ -319,13 +313,10 @@ public class Squid extends AgeableWaterCreature {
         public void tick() {
             int i = this.squid.getNoActionTime();
             if (i > 100) {
-                this.squid.setMovementVector(0.0F, 0.0F, 0.0F);
+                this.squid.movementVector = Vec3.ZERO;
             } else if (this.squid.getRandom().nextInt(reducedTickDelay(50)) == 0 || !this.squid.wasTouchingWater || !this.squid.hasMovementVector()) {
                 float f = this.squid.getRandom().nextFloat() * (float) (Math.PI * 2);
-                float g = Mth.cos(f) * 0.2F;
-                float h = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
-                float j = Mth.sin(f) * 0.2F;
-                this.squid.setMovementVector(g, h, j);
+                this.squid.movementVector = new Vec3(Mth.cos(f) * 0.2F, -0.1F + this.squid.getRandom().nextFloat() * 0.2F, Mth.sin(f) * 0.2F);
             }
         }
     }

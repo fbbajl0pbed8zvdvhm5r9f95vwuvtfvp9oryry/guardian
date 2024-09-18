@@ -3,6 +3,7 @@ package com.mojang.realmsclient.client;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import com.mojang.realmsclient.client.worldupload.RealmsUploadCanceledException;
 import com.mojang.realmsclient.dto.UploadInfo;
 import com.mojang.realmsclient.gui.screens.UploadResult;
 import java.io.File;
@@ -16,10 +17,10 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.User;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -46,7 +47,7 @@ public class FileUpload {
     private final String clientVersion;
     private final String worldVersion;
     private final UploadStatus uploadStatus;
-    private final AtomicBoolean cancelled = new AtomicBoolean(false);
+    final AtomicBoolean cancelled = new AtomicBoolean(false);
     @Nullable
     private CompletableFuture<UploadResult> uploadTask;
     private final RequestConfig requestConfig = RequestConfig.custom()
@@ -66,19 +67,22 @@ public class FileUpload {
         this.uploadStatus = uploadStatus;
     }
 
-    public void upload(Consumer<UploadResult> consumer) {
-        if (this.uploadTask == null) {
-            this.uploadTask = CompletableFuture.supplyAsync(() -> this.requestUpload(0));
-            this.uploadTask.thenAccept(consumer);
+    public UploadResult upload() {
+        if (this.uploadTask != null) {
+            return new UploadResult.Builder().build();
+        } else {
+            this.uploadTask = CompletableFuture.supplyAsync(() -> this.requestUpload(0), Util.backgroundExecutor());
+            if (this.cancelled.get()) {
+                this.cancel();
+                return new UploadResult.Builder().build();
+            } else {
+                return this.uploadTask.join();
+            }
         }
     }
 
     public void cancel() {
         this.cancelled.set(true);
-        if (this.uploadTask != null) {
-            this.uploadTask.cancel(false);
-            this.uploadTask = null;
-        }
     }
 
     private UploadResult requestUpload(int i) {
@@ -87,7 +91,7 @@ public class FileUpload {
             return builder.build();
         }
 
-        this.uploadStatus.totalBytes = this.file.length();
+        this.uploadStatus.setTotalBytes(this.file.length());
         HttpPost httpPost = new HttpPost(this.uploadInfo.getUploadEndpoint().resolve("/upload/" + this.realmId + "/" + this.slotId));
         CloseableHttpClient closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
 
@@ -105,9 +109,10 @@ public class FileUpload {
         } catch (Exception exception) {
             if (!this.cancelled.get()) {
                 LOGGER.error("Caught exception while uploading: ", exception);
+                return builder.build();
             }
 
-            return builder.build();
+            throw new RealmsUploadCanceledException();
         } finally {
             this.cleanup(httpPost, closeableHttpClient);
         }
@@ -186,12 +191,12 @@ public class FileUpload {
     }
 
     @Environment(EnvType.CLIENT)
-    static class CustomInputStreamEntity extends InputStreamEntity {
+    class CustomInputStreamEntity extends InputStreamEntity {
         private final long length;
         private final InputStream content;
         private final UploadStatus uploadStatus;
 
-        public CustomInputStreamEntity(InputStream inputStream, long l, UploadStatus uploadStatus) {
+        public CustomInputStreamEntity(final InputStream inputStream, final long l, final UploadStatus uploadStatus) {
             super(inputStream);
             this.content = inputStream;
             this.length = l;
@@ -201,15 +206,18 @@ public class FileUpload {
         @Override
         public void writeTo(OutputStream outputStream) throws IOException {
             Args.notNull(outputStream, "Output stream");
-            InputStream inputStream = this.content;
 
-            try {
+            try (InputStream inputStream = this.content) {
                 byte[] bs = new byte[4096];
                 int i;
                 if (this.length < 0L) {
                     while ((i = inputStream.read(bs)) != -1) {
+                        if (FileUpload.this.cancelled.get()) {
+                            throw new RealmsUploadCanceledException();
+                        }
+
                         outputStream.write(bs, 0, i);
-                        this.uploadStatus.bytesWritten += i;
+                        this.uploadStatus.onWrite(i);
                     }
                 } else {
                     long l = this.length;
@@ -220,14 +228,16 @@ public class FileUpload {
                             break;
                         }
 
+                        if (FileUpload.this.cancelled.get()) {
+                            throw new RealmsUploadCanceledException();
+                        }
+
                         outputStream.write(bs, 0, i);
-                        this.uploadStatus.bytesWritten += i;
+                        this.uploadStatus.onWrite(i);
                         l -= i;
                         outputStream.flush();
                     }
                 }
-            } finally {
-                inputStream.close();
             }
         }
     }

@@ -200,121 +200,123 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
         boolean bl = clickType == ClickType.QUICK_MOVE;
         clickType = i == -999 && clickType == ClickType.PICKUP ? ClickType.THROW : clickType;
-        this.onMouseClickAction(slot, clickType);
-        if (slot == null && selectedTab.getType() != CreativeModeTab.Type.INVENTORY && clickType != ClickType.QUICK_CRAFT) {
-            if (!this.menu.getCarried().isEmpty() && this.hasClickedOutside) {
-                if (j == 0) {
-                    this.minecraft.player.drop(this.menu.getCarried(), true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(this.menu.getCarried());
-                    this.menu.setCarried(ItemStack.EMPTY);
-                }
-
-                if (j == 1) {
-                    ItemStack itemStack10 = this.menu.getCarried().split(1);
-                    this.minecraft.player.drop(itemStack10, true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack10);
-                }
-            }
-        } else {
-            if (slot != null && !slot.mayPickup(this.minecraft.player)) {
-                return;
-            }
-
-            if (slot == this.destroyItemSlot && bl) {
-                for (int k = 0; k < this.minecraft.player.inventoryMenu.getItems().size(); k++) {
-                    this.minecraft.gameMode.handleCreativeModeItemAdd(ItemStack.EMPTY, k);
-                }
-            } else if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
-                if (slot == this.destroyItemSlot) {
-                    this.menu.setCarried(ItemStack.EMPTY);
-                } else if (clickType == ClickType.THROW && slot != null && slot.hasItem()) {
-                    ItemStack itemStack = slot.remove(j == 0 ? 1 : slot.getItem().getMaxStackSize());
-                    ItemStack itemStack2 = slot.getItem();
-                    this.minecraft.player.drop(itemStack, true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack);
-                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack2, ((CreativeModeInventoryScreen.SlotWrapper)slot).target.index);
-                } else if (clickType == ClickType.THROW && !this.menu.getCarried().isEmpty()) {
-                    this.minecraft.player.drop(this.menu.getCarried(), true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(this.menu.getCarried());
-                    this.menu.setCarried(ItemStack.EMPTY);
-                } else {
-                    this.minecraft
-                        .player
-                        .inventoryMenu
-                        .clicked(slot == null ? i : ((CreativeModeInventoryScreen.SlotWrapper)slot).target.index, j, clickType, this.minecraft.player);
-                    this.minecraft.player.inventoryMenu.broadcastChanges();
-                }
-            } else if (clickType != ClickType.QUICK_CRAFT && slot.container == CONTAINER) {
-                ItemStack itemStack3 = this.menu.getCarried();
-                ItemStack itemStack4 = slot.getItem();
-                if (clickType == ClickType.SWAP) {
-                    if (!itemStack4.isEmpty()) {
-                        this.minecraft.player.getInventory().setItem(j, itemStack4.copyWithCount(itemStack4.getMaxStackSize()));
-                        this.minecraft.player.inventoryMenu.broadcastChanges();
+        if (clickType != ClickType.THROW || this.minecraft.player.canDropItems()) {
+            this.onMouseClickAction(slot, clickType);
+            if (slot == null && selectedTab.getType() != CreativeModeTab.Type.INVENTORY && clickType != ClickType.QUICK_CRAFT) {
+                if (!this.menu.getCarried().isEmpty() && this.hasClickedOutside) {
+                    if (!this.minecraft.player.canDropItems()) {
+                        return;
                     }
 
-                    return;
-                }
-
-                if (clickType == ClickType.CLONE) {
-                    if (this.menu.getCarried().isEmpty() && slot.hasItem()) {
-                        ItemStack itemStack5 = slot.getItem();
-                        this.menu.setCarried(itemStack5.copyWithCount(itemStack5.getMaxStackSize()));
-                    }
-
-                    return;
-                }
-
-                if (clickType == ClickType.THROW) {
-                    if (!itemStack4.isEmpty()) {
-                        ItemStack itemStack6 = itemStack4.copyWithCount(j == 0 ? 1 : itemStack4.getMaxStackSize());
-                        this.minecraft.player.drop(itemStack6, true);
-                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack6);
-                    }
-
-                    return;
-                }
-
-                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.isSameItemSameComponents(itemStack3, itemStack4)) {
                     if (j == 0) {
-                        if (bl) {
-                            itemStack3.setCount(itemStack3.getMaxStackSize());
-                        } else if (itemStack3.getCount() < itemStack3.getMaxStackSize()) {
-                            itemStack3.grow(1);
-                        }
-                    } else {
-                        itemStack3.shrink(1);
+                        this.minecraft.player.drop(this.menu.getCarried(), true);
+                        this.minecraft.gameMode.handleCreativeModeItemDrop(this.menu.getCarried());
+                        this.menu.setCarried(ItemStack.EMPTY);
                     }
-                } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
-                    int l = bl ? itemStack4.getMaxStackSize() : itemStack4.getCount();
-                    this.menu.setCarried(itemStack4.copyWithCount(l));
-                } else if (j == 0) {
-                    this.menu.setCarried(ItemStack.EMPTY);
-                } else if (!this.menu.getCarried().isEmpty()) {
-                    this.menu.getCarried().shrink(1);
-                }
-            } else if (this.menu != null) {
-                ItemStack itemStack7 = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
-                this.menu.clicked(slot == null ? i : slot.index, j, clickType, this.minecraft.player);
-                if (AbstractContainerMenu.getQuickcraftHeader(j) == 2) {
-                    for (int m = 0; m < 9; m++) {
-                        this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + m).getItem(), 36 + m);
-                    }
-                } else if (slot != null) {
-                    ItemStack itemStack8 = this.menu.getSlot(slot.index).getItem();
-                    int n = 45 + j;
-                    if (clickType == ClickType.SWAP) {
-                        this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack7, n - this.menu.slots.size() + 9 + 36);
-                    } else if (clickType == ClickType.THROW && !itemStack7.isEmpty()) {
-                        int o = j == 0 ? 1 : itemStack7.getCount();
-                        ItemStack itemStack9 = itemStack7.copyWithCount(o);
-                        itemStack8.shrink(o);
+
+                    if (j == 1) {
+                        ItemStack itemStack9 = this.menu.getCarried().split(1);
                         this.minecraft.player.drop(itemStack9, true);
                         this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack9);
                     }
+                }
+            } else {
+                if (slot != null && !slot.mayPickup(this.minecraft.player)) {
+                    return;
+                }
 
-                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack8, slot.index - this.menu.slots.size() + 9 + 36);
-                    this.minecraft.player.inventoryMenu.broadcastChanges();
+                if (slot == this.destroyItemSlot && bl) {
+                    for (int k = 0; k < this.minecraft.player.inventoryMenu.getItems().size(); k++) {
+                        this.minecraft.player.inventoryMenu.getSlot(k).set(ItemStack.EMPTY);
+                        this.minecraft.gameMode.handleCreativeModeItemAdd(ItemStack.EMPTY, k);
+                    }
+                } else if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
+                    if (slot == this.destroyItemSlot) {
+                        this.menu.setCarried(ItemStack.EMPTY);
+                    } else if (clickType == ClickType.THROW && slot != null && slot.hasItem()) {
+                        ItemStack itemStack = slot.remove(j == 0 ? 1 : slot.getItem().getMaxStackSize());
+                        ItemStack itemStack2 = slot.getItem();
+                        this.minecraft.player.drop(itemStack, true);
+                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack);
+                        this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack2, ((CreativeModeInventoryScreen.SlotWrapper)slot).target.index);
+                    } else if (clickType == ClickType.THROW && i == -999 && !this.menu.getCarried().isEmpty()) {
+                        this.minecraft.player.drop(this.menu.getCarried(), true);
+                        this.minecraft.gameMode.handleCreativeModeItemDrop(this.menu.getCarried());
+                        this.menu.setCarried(ItemStack.EMPTY);
+                    } else {
+                        this.minecraft
+                            .player
+                            .inventoryMenu
+                            .clicked(slot == null ? i : ((CreativeModeInventoryScreen.SlotWrapper)slot).target.index, j, clickType, this.minecraft.player);
+                        this.minecraft.player.inventoryMenu.broadcastChanges();
+                    }
+                } else if (clickType != ClickType.QUICK_CRAFT && slot.container == CONTAINER) {
+                    ItemStack itemStack3 = this.menu.getCarried();
+                    ItemStack itemStack4 = slot.getItem();
+                    if (clickType == ClickType.SWAP) {
+                        if (!itemStack4.isEmpty()) {
+                            this.minecraft.player.getInventory().setItem(j, itemStack4.copyWithCount(itemStack4.getMaxStackSize()));
+                            this.minecraft.player.inventoryMenu.broadcastChanges();
+                        }
+
+                        return;
+                    }
+
+                    if (clickType == ClickType.CLONE) {
+                        if (this.menu.getCarried().isEmpty() && slot.hasItem()) {
+                            ItemStack itemStack5 = slot.getItem();
+                            this.menu.setCarried(itemStack5.copyWithCount(itemStack5.getMaxStackSize()));
+                        }
+
+                        return;
+                    }
+
+                    if (clickType == ClickType.THROW) {
+                        if (!itemStack4.isEmpty()) {
+                            ItemStack itemStack6 = itemStack4.copyWithCount(j == 0 ? 1 : itemStack4.getMaxStackSize());
+                            this.minecraft.player.drop(itemStack6, true);
+                            this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack6);
+                        }
+
+                        return;
+                    }
+
+                    if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.isSameItemSameComponents(itemStack3, itemStack4)) {
+                        if (j == 0) {
+                            if (bl) {
+                                itemStack3.setCount(itemStack3.getMaxStackSize());
+                            } else if (itemStack3.getCount() < itemStack3.getMaxStackSize()) {
+                                itemStack3.grow(1);
+                            }
+                        } else {
+                            itemStack3.shrink(1);
+                        }
+                    } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
+                        int l = bl ? itemStack4.getMaxStackSize() : itemStack4.getCount();
+                        this.menu.setCarried(itemStack4.copyWithCount(l));
+                    } else if (j == 0) {
+                        this.menu.setCarried(ItemStack.EMPTY);
+                    } else if (!this.menu.getCarried().isEmpty()) {
+                        this.menu.getCarried().shrink(1);
+                    }
+                } else if (this.menu != null) {
+                    ItemStack itemStack7 = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
+                    this.menu.clicked(slot == null ? i : slot.index, j, clickType, this.minecraft.player);
+                    if (AbstractContainerMenu.getQuickcraftHeader(j) == 2) {
+                        for (int m = 0; m < 9; m++) {
+                            this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + m).getItem(), 36 + m);
+                        }
+                    } else if (slot != null && Inventory.isHotbarSlot(slot.getContainerSlot()) && selectedTab.getType() != CreativeModeTab.Type.INVENTORY) {
+                        if (clickType == ClickType.THROW && !itemStack7.isEmpty() && !this.menu.getCarried().isEmpty()) {
+                            int n = j == 0 ? 1 : itemStack7.getCount();
+                            ItemStack itemStack8 = itemStack7.copyWithCount(n);
+                            itemStack7.shrink(n);
+                            this.minecraft.player.drop(itemStack8, true);
+                            this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack8);
+                        }
+
+                        this.minecraft.player.inventoryMenu.broadcastChanges();
+                    }
                 }
             }
         }
