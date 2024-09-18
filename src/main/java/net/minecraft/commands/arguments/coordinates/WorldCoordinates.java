@@ -105,10 +105,6 @@ public class WorldCoordinates implements Coordinates {
         return new WorldCoordinates(new WorldCoordinate(false, vec2.x), new WorldCoordinate(false, vec2.y), new WorldCoordinate(true, 0.0));
     }
 
-    public static WorldCoordinates current() {
-        return new WorldCoordinates(new WorldCoordinate(true, 0.0), new WorldCoordinate(true, 0.0), new WorldCoordinate(true, 0.0));
-    }
-
     @Override
     public int hashCode() {
         int i = this.x.hashCode();

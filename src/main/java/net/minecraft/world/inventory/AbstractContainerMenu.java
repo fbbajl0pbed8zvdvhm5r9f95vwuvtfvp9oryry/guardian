@@ -510,16 +510,24 @@ public abstract class AbstractContainerMenu {
         } else if (clickType == ClickType.THROW && this.getCarried().isEmpty() && i >= 0) {
             Slot slot7 = this.slots.get(i);
             int v = j == 0 ? 1 : slot7.getItem().getCount();
-            ItemStack itemStack10 = slot7.safeTake(v, Integer.MAX_VALUE, player);
-            player.drop(itemStack10, true);
-            if (j == 1) {
-                while (!itemStack10.isEmpty() && ItemStack.isSameItem(slot7.getItem(), itemStack10)) {
-                    itemStack10 = slot7.safeTake(v, Integer.MAX_VALUE, player);
-                    player.drop(itemStack10, true);
-                }
+            if (!player.canDropItems()) {
+                return;
             }
 
+            ItemStack itemStack10 = slot7.safeTake(v, Integer.MAX_VALUE, player);
+            player.drop(itemStack10, true);
             player.handleCreativeModeItemDrop(itemStack10);
+            if (j == 1) {
+                while (!itemStack10.isEmpty() && ItemStack.isSameItem(slot7.getItem(), itemStack10)) {
+                    if (!player.canDropItems()) {
+                        return;
+                    }
+
+                    itemStack10 = slot7.safeTake(v, Integer.MAX_VALUE, player);
+                    player.drop(itemStack10, true);
+                    player.handleCreativeModeItemDrop(itemStack10);
+                }
+            }
         } else if (clickType == ClickType.PICKUP_ALL && i >= 0) {
             Slot slot8 = this.slots.get(i);
             ItemStack itemStack11 = this.getCarried();
