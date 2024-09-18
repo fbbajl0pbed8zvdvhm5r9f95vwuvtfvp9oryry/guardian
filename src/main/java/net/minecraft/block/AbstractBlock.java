@@ -76,6 +76,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.tick.ScheduledTickView;
 
 /**
  * An abstract class that defines some logic for {@link Block blocks}.
@@ -479,14 +480,21 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see Block#FORCE_STATE
      * 
      * @param state the state of this block
-     * @param direction the direction from this block to the neighbor
-     * @param neighborState the state of the updated neighbor block
      * @param world the world
      * @param pos the position of this block
+     * @param direction the direction from this block to the neighbor
      * @param neighborPos the position of the neighbor block
+     * @param neighborState the state of the updated neighbor block
      */
     protected BlockState getStateForNeighborUpdate(
-        BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
+        BlockState state,
+        WorldView world,
+        ScheduledTickView tickView,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        Random random
     ) {
         return state;
     }
@@ -1532,14 +1540,16 @@ public abstract class AbstractBlock implements ToggleableFeature {
          * 
          * @return the new state of this block
          * 
-         * @param direction the direction from this block to the neighbor
-         * @param neighborState the state of the updated neighbor block
          * @param world the world
          * @param pos the position of this block
+         * @param direction the direction from this block to the neighbor
          * @param neighborPos the position of the neighbor block
+         * @param neighborState the state of the updated neighbor block
          */
-        public BlockState getStateForNeighborUpdate(Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
-            return this.getBlock().getStateForNeighborUpdate(this.asBlockState(), direction, neighborState, world, pos, neighborPos);
+        public BlockState getStateForNeighborUpdate(
+            WorldView world, ScheduledTickView tickView, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, Random random
+        ) {
+            return this.getBlock().getStateForNeighborUpdate(this.asBlockState(), world, tickView, pos, direction, neighborPos, neighborState, random);
         }
 
         public boolean canPathfindThrough(NavigationType type) {

@@ -205,121 +205,123 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
 
         boolean bl = actionType == SlotActionType.QUICK_MOVE;
         actionType = slotId == -999 && actionType == SlotActionType.PICKUP ? SlotActionType.THROW : actionType;
-        this.onMouseClick(slot, actionType);
-        if (slot == null && selectedTab.getType() != ItemGroup.Type.INVENTORY && actionType != SlotActionType.QUICK_CRAFT) {
-            if (!this.handler.getCursorStack().isEmpty() && this.lastClickOutsideBounds) {
-                if (button == 0) {
-                    this.client.player.dropItem(this.handler.getCursorStack(), true);
-                    this.client.interactionManager.dropCreativeStack(this.handler.getCursorStack());
-                    this.handler.setCursorStack(ItemStack.EMPTY);
-                }
-
-                if (button == 1) {
-                    ItemStack itemStack10 = this.handler.getCursorStack().split(1);
-                    this.client.player.dropItem(itemStack10, true);
-                    this.client.interactionManager.dropCreativeStack(itemStack10);
-                }
-            }
-        } else {
-            if (slot != null && !slot.canTakeItems(this.client.player)) {
-                return;
-            }
-
-            if (slot == this.deleteItemSlot && bl) {
-                for (int i = 0; i < this.client.player.playerScreenHandler.getStacks().size(); i++) {
-                    this.client.interactionManager.clickCreativeStack(ItemStack.EMPTY, i);
-                }
-            } else if (selectedTab.getType() == ItemGroup.Type.INVENTORY) {
-                if (slot == this.deleteItemSlot) {
-                    this.handler.setCursorStack(ItemStack.EMPTY);
-                } else if (actionType == SlotActionType.THROW && slot != null && slot.hasStack()) {
-                    ItemStack itemStack = slot.takeStack(button == 0 ? 1 : slot.getStack().getMaxCount());
-                    ItemStack itemStack2 = slot.getStack();
-                    this.client.player.dropItem(itemStack, true);
-                    this.client.interactionManager.dropCreativeStack(itemStack);
-                    this.client.interactionManager.clickCreativeStack(itemStack2, ((CreativeInventoryScreen.CreativeSlot)slot).slot.id);
-                } else if (actionType == SlotActionType.THROW && !this.handler.getCursorStack().isEmpty()) {
-                    this.client.player.dropItem(this.handler.getCursorStack(), true);
-                    this.client.interactionManager.dropCreativeStack(this.handler.getCursorStack());
-                    this.handler.setCursorStack(ItemStack.EMPTY);
-                } else {
-                    this.client
-                        .player
-                        .playerScreenHandler
-                        .onSlotClick(slot == null ? slotId : ((CreativeInventoryScreen.CreativeSlot)slot).slot.id, button, actionType, this.client.player);
-                    this.client.player.playerScreenHandler.sendContentUpdates();
-                }
-            } else if (actionType != SlotActionType.QUICK_CRAFT && slot.inventory == INVENTORY) {
-                ItemStack itemStack3 = this.handler.getCursorStack();
-                ItemStack itemStack4 = slot.getStack();
-                if (actionType == SlotActionType.SWAP) {
-                    if (!itemStack4.isEmpty()) {
-                        this.client.player.getInventory().setStack(button, itemStack4.copyWithCount(itemStack4.getMaxCount()));
-                        this.client.player.playerScreenHandler.sendContentUpdates();
+        if (actionType != SlotActionType.THROW || this.client.player.canDropItems()) {
+            this.onMouseClick(slot, actionType);
+            if (slot == null && selectedTab.getType() != ItemGroup.Type.INVENTORY && actionType != SlotActionType.QUICK_CRAFT) {
+                if (!this.handler.getCursorStack().isEmpty() && this.lastClickOutsideBounds) {
+                    if (!this.client.player.canDropItems()) {
+                        return;
                     }
 
-                    return;
-                }
-
-                if (actionType == SlotActionType.CLONE) {
-                    if (this.handler.getCursorStack().isEmpty() && slot.hasStack()) {
-                        ItemStack itemStack5 = slot.getStack();
-                        this.handler.setCursorStack(itemStack5.copyWithCount(itemStack5.getMaxCount()));
-                    }
-
-                    return;
-                }
-
-                if (actionType == SlotActionType.THROW) {
-                    if (!itemStack4.isEmpty()) {
-                        ItemStack itemStack6 = itemStack4.copyWithCount(button == 0 ? 1 : itemStack4.getMaxCount());
-                        this.client.player.dropItem(itemStack6, true);
-                        this.client.interactionManager.dropCreativeStack(itemStack6);
-                    }
-
-                    return;
-                }
-
-                if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.areItemsAndComponentsEqual(itemStack3, itemStack4)) {
                     if (button == 0) {
-                        if (bl) {
-                            itemStack3.setCount(itemStack3.getMaxCount());
-                        } else if (itemStack3.getCount() < itemStack3.getMaxCount()) {
-                            itemStack3.increment(1);
-                        }
-                    } else {
-                        itemStack3.decrement(1);
+                        this.client.player.dropItem(this.handler.getCursorStack(), true);
+                        this.client.interactionManager.dropCreativeStack(this.handler.getCursorStack());
+                        this.handler.setCursorStack(ItemStack.EMPTY);
                     }
-                } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
-                    int j = bl ? itemStack4.getMaxCount() : itemStack4.getCount();
-                    this.handler.setCursorStack(itemStack4.copyWithCount(j));
-                } else if (button == 0) {
-                    this.handler.setCursorStack(ItemStack.EMPTY);
-                } else if (!this.handler.getCursorStack().isEmpty()) {
-                    this.handler.getCursorStack().decrement(1);
-                }
-            } else if (this.handler != null) {
-                ItemStack itemStack7 = slot == null ? ItemStack.EMPTY : this.handler.getSlot(slot.id).getStack();
-                this.handler.onSlotClick(slot == null ? slotId : slot.id, button, actionType, this.client.player);
-                if (ScreenHandler.unpackQuickCraftStage(button) == 2) {
-                    for (int k = 0; k < 9; k++) {
-                        this.client.interactionManager.clickCreativeStack(this.handler.getSlot(45 + k).getStack(), 36 + k);
-                    }
-                } else if (slot != null) {
-                    ItemStack itemStack8 = this.handler.getSlot(slot.id).getStack();
-                    int l = 45 + button;
-                    if (actionType == SlotActionType.SWAP) {
-                        this.client.interactionManager.clickCreativeStack(itemStack7, l - this.handler.slots.size() + 9 + 36);
-                    } else if (actionType == SlotActionType.THROW && !itemStack7.isEmpty()) {
-                        int m = button == 0 ? 1 : itemStack7.getCount();
-                        ItemStack itemStack9 = itemStack7.copyWithCount(m);
-                        itemStack8.decrement(m);
+
+                    if (button == 1) {
+                        ItemStack itemStack9 = this.handler.getCursorStack().split(1);
                         this.client.player.dropItem(itemStack9, true);
                         this.client.interactionManager.dropCreativeStack(itemStack9);
                     }
+                }
+            } else {
+                if (slot != null && !slot.canTakeItems(this.client.player)) {
+                    return;
+                }
 
-                    this.client.interactionManager.clickCreativeStack(itemStack8, slot.id - this.handler.slots.size() + 9 + 36);
-                    this.client.player.playerScreenHandler.sendContentUpdates();
+                if (slot == this.deleteItemSlot && bl) {
+                    for (int i = 0; i < this.client.player.playerScreenHandler.getStacks().size(); i++) {
+                        this.client.player.playerScreenHandler.getSlot(i).setStackNoCallbacks(ItemStack.EMPTY);
+                        this.client.interactionManager.clickCreativeStack(ItemStack.EMPTY, i);
+                    }
+                } else if (selectedTab.getType() == ItemGroup.Type.INVENTORY) {
+                    if (slot == this.deleteItemSlot) {
+                        this.handler.setCursorStack(ItemStack.EMPTY);
+                    } else if (actionType == SlotActionType.THROW && slot != null && slot.hasStack()) {
+                        ItemStack itemStack = slot.takeStack(button == 0 ? 1 : slot.getStack().getMaxCount());
+                        ItemStack itemStack2 = slot.getStack();
+                        this.client.player.dropItem(itemStack, true);
+                        this.client.interactionManager.dropCreativeStack(itemStack);
+                        this.client.interactionManager.clickCreativeStack(itemStack2, ((CreativeInventoryScreen.CreativeSlot)slot).slot.id);
+                    } else if (actionType == SlotActionType.THROW && slotId == -999 && !this.handler.getCursorStack().isEmpty()) {
+                        this.client.player.dropItem(this.handler.getCursorStack(), true);
+                        this.client.interactionManager.dropCreativeStack(this.handler.getCursorStack());
+                        this.handler.setCursorStack(ItemStack.EMPTY);
+                    } else {
+                        this.client
+                            .player
+                            .playerScreenHandler
+                            .onSlotClick(slot == null ? slotId : ((CreativeInventoryScreen.CreativeSlot)slot).slot.id, button, actionType, this.client.player);
+                        this.client.player.playerScreenHandler.sendContentUpdates();
+                    }
+                } else if (actionType != SlotActionType.QUICK_CRAFT && slot.inventory == INVENTORY) {
+                    ItemStack itemStack3 = this.handler.getCursorStack();
+                    ItemStack itemStack4 = slot.getStack();
+                    if (actionType == SlotActionType.SWAP) {
+                        if (!itemStack4.isEmpty()) {
+                            this.client.player.getInventory().setStack(button, itemStack4.copyWithCount(itemStack4.getMaxCount()));
+                            this.client.player.playerScreenHandler.sendContentUpdates();
+                        }
+
+                        return;
+                    }
+
+                    if (actionType == SlotActionType.CLONE) {
+                        if (this.handler.getCursorStack().isEmpty() && slot.hasStack()) {
+                            ItemStack itemStack5 = slot.getStack();
+                            this.handler.setCursorStack(itemStack5.copyWithCount(itemStack5.getMaxCount()));
+                        }
+
+                        return;
+                    }
+
+                    if (actionType == SlotActionType.THROW) {
+                        if (!itemStack4.isEmpty()) {
+                            ItemStack itemStack6 = itemStack4.copyWithCount(button == 0 ? 1 : itemStack4.getMaxCount());
+                            this.client.player.dropItem(itemStack6, true);
+                            this.client.interactionManager.dropCreativeStack(itemStack6);
+                        }
+
+                        return;
+                    }
+
+                    if (!itemStack3.isEmpty() && !itemStack4.isEmpty() && ItemStack.areItemsAndComponentsEqual(itemStack3, itemStack4)) {
+                        if (button == 0) {
+                            if (bl) {
+                                itemStack3.setCount(itemStack3.getMaxCount());
+                            } else if (itemStack3.getCount() < itemStack3.getMaxCount()) {
+                                itemStack3.increment(1);
+                            }
+                        } else {
+                            itemStack3.decrement(1);
+                        }
+                    } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
+                        int j = bl ? itemStack4.getMaxCount() : itemStack4.getCount();
+                        this.handler.setCursorStack(itemStack4.copyWithCount(j));
+                    } else if (button == 0) {
+                        this.handler.setCursorStack(ItemStack.EMPTY);
+                    } else if (!this.handler.getCursorStack().isEmpty()) {
+                        this.handler.getCursorStack().decrement(1);
+                    }
+                } else if (this.handler != null) {
+                    ItemStack itemStack7 = slot == null ? ItemStack.EMPTY : this.handler.getSlot(slot.id).getStack();
+                    this.handler.onSlotClick(slot == null ? slotId : slot.id, button, actionType, this.client.player);
+                    if (ScreenHandler.unpackQuickCraftStage(button) == 2) {
+                        for (int k = 0; k < 9; k++) {
+                            this.client.interactionManager.clickCreativeStack(this.handler.getSlot(45 + k).getStack(), 36 + k);
+                        }
+                    } else if (slot != null && PlayerInventory.isValidHotbarIndex(slot.getIndex()) && selectedTab.getType() != ItemGroup.Type.INVENTORY) {
+                        if (actionType == SlotActionType.THROW && !itemStack7.isEmpty() && !this.handler.getCursorStack().isEmpty()) {
+                            int l = button == 0 ? 1 : itemStack7.getCount();
+                            ItemStack itemStack8 = itemStack7.copyWithCount(l);
+                            itemStack7.decrement(l);
+                            this.client.player.dropItem(itemStack8, true);
+                            this.client.interactionManager.dropCreativeStack(itemStack8);
+                        }
+
+                        this.client.player.playerScreenHandler.sendContentUpdates();
+                    }
                 }
             }
         }

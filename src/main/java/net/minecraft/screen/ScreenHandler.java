@@ -771,16 +771,24 @@ public abstract class ScreenHandler {
         } else if (actionType == SlotActionType.THROW && this.getCursorStack().isEmpty() && slotIndex >= 0) {
             Slot slot7 = this.slots.get(slotIndex);
             int t = button == 0 ? 1 : slot7.getStack().getCount();
-            ItemStack itemStack10 = slot7.takeStackRange(t, Integer.MAX_VALUE, player);
-            player.dropItem(itemStack10, true);
-            if (button == 1) {
-                while (!itemStack10.isEmpty() && ItemStack.areItemsEqual(slot7.getStack(), itemStack10)) {
-                    itemStack10 = slot7.takeStackRange(t, Integer.MAX_VALUE, player);
-                    player.dropItem(itemStack10, true);
-                }
+            if (!player.canDropItems()) {
+                return;
             }
 
+            ItemStack itemStack10 = slot7.takeStackRange(t, Integer.MAX_VALUE, player);
+            player.dropItem(itemStack10, true);
             player.dropCreativeStack(itemStack10);
+            if (button == 1) {
+                while (!itemStack10.isEmpty() && ItemStack.areItemsEqual(slot7.getStack(), itemStack10)) {
+                    if (!player.canDropItems()) {
+                        return;
+                    }
+
+                    itemStack10 = slot7.takeStackRange(t, Integer.MAX_VALUE, player);
+                    player.dropItem(itemStack10, true);
+                    player.dropCreativeStack(itemStack10);
+                }
+            }
         } else if (actionType == SlotActionType.PICKUP_ALL && slotIndex >= 0) {
             Slot slot8 = this.slots.get(slotIndex);
             ItemStack itemStack11 = this.getCursorStack();

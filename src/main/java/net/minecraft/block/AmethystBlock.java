@@ -26,9 +26,6 @@ public class AmethystBlock extends Block {
         if (!world.isClient) {
             BlockPos blockPos = hit.getBlockPos();
             world.playSound(
-                (PlayerEntity)null, blockPos, SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.BLOCKS, 1.0F, 0.5F + world.random.nextFloat() * 1.2F
-            );
-            world.playSound(
                 (PlayerEntity)null, blockPos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.0F, 0.5F + world.random.nextFloat() * 1.2F
             );
         }

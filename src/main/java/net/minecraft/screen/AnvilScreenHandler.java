@@ -228,7 +228,7 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
                 itemStack2.remove(DataComponentTypes.CUSTOM_NAME);
             }
 
-            int w = (int)MathHelper.clamp(l + i, 0L, 2147483647L);
+            int w = i <= 0 ? 0 : (int)MathHelper.clamp(l + i, 0L, 2147483647L);
             this.levelCost.set(w);
             if (i <= 0) {
                 itemStack2 = ItemStack.EMPTY;

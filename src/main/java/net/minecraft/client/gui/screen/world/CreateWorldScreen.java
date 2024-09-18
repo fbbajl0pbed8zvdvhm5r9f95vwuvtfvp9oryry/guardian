@@ -110,6 +110,7 @@ public class CreateWorldScreen extends Screen {
     private final TabManager tabManager = new TabManager(this::addDrawableChild, child -> this.remove(child));
     private boolean recreated;
     private final SymlinkFinder symlinkFinder;
+    private final CreateWorldCallback callback;
     @Nullable
     private final Screen parent;
     @Nullable
@@ -120,13 +121,21 @@ public class CreateWorldScreen extends Screen {
     private TabNavigationWidget tabNavigation;
 
     public static void show(MinecraftClient client, @Nullable Screen parent) {
+        show(
+            client,
+            parent,
+            (screen, combinedDynamicRegistries, levelProperties, dataPackTempDir) -> screen.startServer(combinedDynamicRegistries, levelProperties)
+        );
+    }
+
+    public static void show(MinecraftClient client, @Nullable Screen parent, CreateWorldCallback callback) {
         GeneratorOptionsFactory generatorOptionsFactory = (dataPackContents, dynamicRegistries, settings) -> new GeneratorOptionsHolder(
             settings.worldGenSettings(), dynamicRegistries, dataPackContents, settings.dataConfiguration()
         );
         Function<SaveLoading.LoadContextSupplierContext, WorldGenSettings> function = context -> new WorldGenSettings(
             GeneratorOptions.createRandom(), WorldPresets.createDemoOptions(context.worldGenRegistryManager())
         );
-        show(client, parent, function, generatorOptionsFactory, WorldPresets.DEFAULT);
+        show(client, parent, function, generatorOptionsFactory, WorldPresets.DEFAULT, callback);
     }
 
     public static void showTestWorld(MinecraftClient client, @Nullable Screen parent) {
@@ -145,7 +154,14 @@ public class CreateWorldScreen extends Screen {
         Function<SaveLoading.LoadContextSupplierContext, WorldGenSettings> function = context -> new WorldGenSettings(
             GeneratorOptions.createTestWorld(), WorldPresets.createTestOptions(context.worldGenRegistryManager())
         );
-        show(client, parent, function, generatorOptionsFactory, WorldPresets.FLAT);
+        show(
+            client,
+            parent,
+            function,
+            generatorOptionsFactory,
+            WorldPresets.FLAT,
+            (screen, combinedDynamicRegistries, levelProperties, dataPackTempDir) -> screen.startServer(combinedDynamicRegistries, levelProperties)
+        );
     }
 
     private static void show(
@@ -153,7 +169,8 @@ public class CreateWorldScreen extends Screen {
         @Nullable Screen parent,
         Function<SaveLoading.LoadContextSupplierContext, WorldGenSettings> settingsSupplier,
         GeneratorOptionsFactory generatorOptionsFactory,
-        RegistryKey<WorldPreset> presetKey
+        RegistryKey<WorldPreset> presetKey,
+        CreateWorldCallback callback
     ) {
         showMessage(client, PREPARING_TEXT);
         ResourcePackManager resourcePackManager = new ResourcePackManager(new VanillaDataPackProvider(client.getSymlinkFinder()));
@@ -171,7 +188,7 @@ public class CreateWorldScreen extends Screen {
             client
         );
         client.runTasks(completableFuture::isDone);
-        client.setScreen(new CreateWorldScreen(client, parent, completableFuture.join(), Optional.of(presetKey), OptionalLong.empty()));
+        client.setScreen(new CreateWorldScreen(client, parent, completableFuture.join(), Optional.of(presetKey), OptionalLong.empty(), callback));
     }
 
     public static CreateWorldScreen create(
@@ -182,7 +199,8 @@ public class CreateWorldScreen extends Screen {
             parent,
             generatorOptionsHolder,
             WorldPresets.getWorldPreset(generatorOptionsHolder.selectedDimensions()),
-            OptionalLong.of(generatorOptionsHolder.generatorOptions().getSeed())
+            OptionalLong.of(generatorOptionsHolder.generatorOptions().getSeed()),
+            (screen, combinedDynamicRegistries, levelProperties, dataPackTempDirx) -> screen.startServer(combinedDynamicRegistries, levelProperties)
         );
         createWorldScreen.recreated = true;
         createWorldScreen.worldCreator.setWorldName(levelInfo.getLevelName());
@@ -206,11 +224,13 @@ public class CreateWorldScreen extends Screen {
         @Nullable Screen parent,
         GeneratorOptionsHolder generatorOptionsHolder,
         Optional<RegistryKey<WorldPreset>> defaultWorldType,
-        OptionalLong seed
+        OptionalLong seed,
+        CreateWorldCallback callback
     ) {
         super(Text.translatable("selectWorld.create"));
         this.parent = parent;
         this.symlinkFinder = client.getSymlinkFinder();
+        this.callback = callback;
         this.worldCreator = new WorldCreator(client.getLevelStorage().getSavesDirectory(), generatorOptionsHolder, defaultWorldType, seed);
     }
 
@@ -269,25 +289,34 @@ public class CreateWorldScreen extends Screen {
         Lifecycle lifecycle2 = combinedDynamicRegistries.getCombinedRegistryManager().getLifecycle();
         Lifecycle lifecycle3 = lifecycle2.add(lifecycle);
         boolean bl = !this.recreated && lifecycle2 == Lifecycle.stable();
-        IntegratedServerLoader.tryLoad(
-            this.client, this, lifecycle3, () -> this.startServer(dimensionsConfig.specialWorldProperty(), combinedDynamicRegistries, lifecycle3), bl
+        LevelInfo levelInfo = this.createLevelInfo(dimensionsConfig.specialWorldProperty() == LevelProperties.SpecialProperty.DEBUG);
+        LevelProperties levelProperties = new LevelProperties(
+            levelInfo, this.worldCreator.getGeneratorOptionsHolder().generatorOptions(), dimensionsConfig.specialWorldProperty(), lifecycle3
         );
+        IntegratedServerLoader.tryLoad(this.client, this, lifecycle3, () -> this.createAndClearTempDir(combinedDynamicRegistries, levelProperties), bl);
     }
 
-    private void startServer(
-        LevelProperties.SpecialProperty specialProperty, CombinedDynamicRegistries<ServerDynamicRegistryType> combinedDynamicRegistries, Lifecycle lifecycle
-    ) {
+    private void createAndClearTempDir(CombinedDynamicRegistries<ServerDynamicRegistryType> combinedDynamicRegistries, LevelProperties levelProperties) {
+        boolean bl = this.callback.create(this, combinedDynamicRegistries, levelProperties, this.dataPackTempDir);
+        this.clearDataPackTempDir();
+        if (!bl) {
+            this.onCloseScreen();
+        }
+    }
+
+    private boolean startServer(CombinedDynamicRegistries<ServerDynamicRegistryType> combinedDynamicRegistries, SaveProperties saveProperties) {
+        String string = this.worldCreator.getWorldDirectoryName();
+        GeneratorOptionsHolder generatorOptionsHolder = this.worldCreator.getGeneratorOptionsHolder();
         showMessage(this.client, PREPARING_TEXT);
-        Optional<LevelStorage.Session> optional = this.createSession();
-        if (!optional.isEmpty()) {
-            this.clearDataPackTempDir();
-            boolean bl = specialProperty == LevelProperties.SpecialProperty.DEBUG;
-            GeneratorOptionsHolder generatorOptionsHolder = this.worldCreator.getGeneratorOptionsHolder();
-            LevelInfo levelInfo = this.createLevelInfo(bl);
-            SaveProperties saveProperties = new LevelProperties(levelInfo, generatorOptionsHolder.generatorOptions(), specialProperty, lifecycle);
+        Optional<LevelStorage.Session> optional = createSession(this.client, string, this.dataPackTempDir);
+        if (optional.isEmpty()) {
+            SystemToast.addPackCopyFailure(this.client, string);
+            return false;
+        } else {
             this.client
                 .createIntegratedServerLoader()
                 .startNewWorld(optional.get(), generatorOptionsHolder.dataPackContents(), combinedDynamicRegistries, saveProperties);
+            return true;
         }
     }
 
@@ -363,7 +392,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Nullable
-    private Path getDataPackTempDir() {
+    private Path getOrCreateDataPackTempDir() {
         if (this.dataPackTempDir == null) {
             try {
                 this.dataPackTempDir = Files.createTempDirectory("mcworld-");
@@ -450,7 +479,7 @@ public class CreateWorldScreen extends Screen {
                         .setLifecycle(Lifecycle.stable());
                     DynamicOps<JsonElement> dynamicOps2 = context.worldGenRegistryManager().getOps(JsonOps.INSTANCE);
                     WorldGenSettings worldGenSettings = dataResult.<WorldGenSettings>flatMap(json -> WorldGenSettings.CODEC.parse(dynamicOps2, json))
-                        .getOrThrow(string -> new IllegalStateException("Error parsing worldgen settings after loading data packs: " + string));
+                        .getOrThrow(error -> new IllegalStateException("Error parsing worldgen settings after loading data packs: " + error));
                     return new SaveLoading.LoadContext<>(
                         new WorldCreationSettings(worldGenSettings, context.dataConfiguration()), context.dimensionsRegistryManager()
                     );
@@ -503,7 +532,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void clearDataPackTempDir() {
-        if (this.dataPackTempDir != null) {
+        if (this.dataPackTempDir != null && Files.exists(this.dataPackTempDir)) {
             try (Stream<Path> stream = Files.walk(this.dataPackTempDir)) {
                 stream.sorted(Comparator.reverseOrder()).forEach(path -> {
                     try {
@@ -515,9 +544,9 @@ public class CreateWorldScreen extends Screen {
             } catch (IOException iOException) {
                 LOGGER.warn("Failed to list temporary dir {}", this.dataPackTempDir);
             }
-
-            this.dataPackTempDir = null;
         }
+
+        this.dataPackTempDir = null;
     }
 
     private static void copyDataPack(Path srcFolder, Path destFolder, Path dataPackFile) {
@@ -529,30 +558,26 @@ public class CreateWorldScreen extends Screen {
         }
     }
 
-    private Optional<LevelStorage.Session> createSession() {
-        String string = this.worldCreator.getWorldDirectoryName();
-
+    private static Optional<LevelStorage.Session> createSession(MinecraftClient client, String worldDirectoryName, @Nullable Path dataPackTempDir) {
         try {
-            LevelStorage.Session session = this.client.getLevelStorage().createSessionWithoutSymlinkCheck(string);
-            if (this.dataPackTempDir == null) {
+            LevelStorage.Session session = client.getLevelStorage().createSessionWithoutSymlinkCheck(worldDirectoryName);
+            if (dataPackTempDir == null) {
                 return Optional.of(session);
             }
 
-            try (Stream<Path> stream = Files.walk(this.dataPackTempDir)) {
+            try (Stream<Path> stream = Files.walk(dataPackTempDir)) {
                 Path path = session.getDirectory(WorldSavePath.DATAPACKS);
                 PathUtil.createDirectories(path);
-                stream.filter(pathx -> !pathx.equals(this.dataPackTempDir)).forEach(pathx -> copyDataPack(this.dataPackTempDir, path, pathx));
+                stream.filter(pathx -> !pathx.equals(dataPackTempDir)).forEach(pathx -> copyDataPack(dataPackTempDir, path, pathx));
                 return Optional.of(session);
             } catch (IOException | UncheckedIOException exception) {
-                LOGGER.warn("Failed to copy datapacks to world {}", string, exception);
+                LOGGER.warn("Failed to copy datapacks to world {}", worldDirectoryName, exception);
                 session.close();
             }
         } catch (IOException | UncheckedIOException exception2) {
-            LOGGER.warn("Failed to create access for {}", string, exception2);
+            LOGGER.warn("Failed to create access for {}", worldDirectoryName, exception2);
         }
 
-        SystemToast.addPackCopyFailure(this.client, string);
-        this.onCloseScreen();
         return Optional.empty();
     }
 
@@ -587,7 +612,7 @@ public class CreateWorldScreen extends Screen {
 
     @Nullable
     private Pair<Path, ResourcePackManager> getScannedPack(DataConfiguration dataConfiguration) {
-        Path path = this.getDataPackTempDir();
+        Path path = this.getOrCreateDataPackTempDir();
         if (path != null) {
             if (this.packManager == null) {
                 this.packManager = VanillaDataPackProvider.createManager(path, this.symlinkFinder);

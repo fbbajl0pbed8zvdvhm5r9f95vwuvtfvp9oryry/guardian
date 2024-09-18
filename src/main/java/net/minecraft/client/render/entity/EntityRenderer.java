@@ -233,7 +233,18 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                 light
             );
             if (bl) {
-                textRenderer.draw(text, g, i, Colors.WHITE, false, matrix4f, vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0, light);
+                textRenderer.draw(
+                    text,
+                    g,
+                    i,
+                    Colors.WHITE,
+                    false,
+                    matrix4f,
+                    vertexConsumers,
+                    TextRenderer.TextLayerType.NORMAL,
+                    0,
+                    LightmapTextureManager.applyEmission(light, 2)
+                );
             }
 
             matrices.pop();

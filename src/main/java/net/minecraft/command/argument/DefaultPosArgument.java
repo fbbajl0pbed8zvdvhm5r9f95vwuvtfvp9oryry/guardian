@@ -105,10 +105,6 @@ public class DefaultPosArgument implements PosArgument {
         return new DefaultPosArgument(new CoordinateArgument(false, vec.x), new CoordinateArgument(false, vec.y), new CoordinateArgument(true, 0.0));
     }
 
-    public static DefaultPosArgument zero() {
-        return new DefaultPosArgument(new CoordinateArgument(true, 0.0), new CoordinateArgument(true, 0.0), new CoordinateArgument(true, 0.0));
-    }
-
     @Override
     public int hashCode() {
         int i = this.x.hashCode();
