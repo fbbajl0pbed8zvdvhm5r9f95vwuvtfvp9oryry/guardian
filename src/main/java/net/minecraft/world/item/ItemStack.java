@@ -395,7 +395,7 @@ public final class ItemStack implements DataComponentHolder {
         int i = itemStack.getCount();
         ItemStack itemStack2 = this;
         if (useRemainder != null) {
-            itemStack2 = useRemainder.convertIntoRemainder(livingEntity, itemStack2, i);
+            itemStack2 = useRemainder.convertIntoRemainder(itemStack2, i, livingEntity.hasInfiniteMaterials(), livingEntity::handleExtraItemsCreatedOnUse);
         }
 
         if (useCooldown != null) {

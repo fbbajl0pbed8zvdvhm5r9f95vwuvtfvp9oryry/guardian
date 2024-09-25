@@ -282,8 +282,8 @@ public abstract class Player extends LivingEntity {
         }
 
         this.moveCloak();
-        if (!this.level().isClientSide) {
-            this.foodData.tick(this);
+        if (this instanceof ServerPlayer serverPlayer) {
+            this.foodData.tick(serverPlayer);
             this.awardStat(Stats.PLAY_TIME);
             this.awardStat(Stats.TOTAL_WORLD_TIME);
             if (this.isAlive()) {
@@ -543,20 +543,7 @@ public abstract class Player extends LivingEntity {
             this.jumpTriggerTime--;
         }
 
-        if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
-            if (this.getHealth() < this.getMaxHealth() && this.tickCount % 20 == 0) {
-                this.heal(1.0F);
-            }
-
-            if (this.foodData.getSaturationLevel() < 20.0F && this.tickCount % 20 == 0) {
-                this.foodData.setSaturation(this.foodData.getSaturationLevel() + 1.0F);
-            }
-
-            if (this.foodData.needsFood() && this.tickCount % 10 == 0) {
-                this.foodData.setFoodLevel(this.foodData.getFoodLevel() + 1);
-            }
-        }
-
+        this.tickRegeneration();
         this.inventory.tick();
         this.oBob = this.bob;
         if (this.abilities.flying && !this.isPassenger()) {
@@ -602,6 +589,9 @@ public abstract class Player extends LivingEntity {
         if (!this.level().isClientSide && (this.fallDistance > 0.5F || this.isInWater()) || this.abilities.flying || this.isSleeping() || this.isInPowderSnow) {
             this.removeEntitiesOnShoulder();
         }
+    }
+
+    protected void tickRegeneration() {
     }
 
     private void playShoulderEntityAmbientSound(@Nullable CompoundTag compoundTag) {
@@ -689,9 +679,9 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    protected void dropEquipment() {
-        super.dropEquipment();
-        if (!this.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+    protected void dropEquipment(ServerLevel serverLevel) {
+        super.dropEquipment(serverLevel);
+        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
             this.destroyVanishingCursedItems();
             this.inventory.dropAll();
         }
@@ -851,23 +841,23 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource damageSource) {
-        if (super.isInvulnerableTo(damageSource)) {
+    public boolean isInvulnerableTo(ServerLevel serverLevel, DamageSource damageSource) {
+        if (super.isInvulnerableTo(serverLevel, damageSource)) {
             return true;
         } else if (damageSource.is(DamageTypeTags.IS_DROWNING)) {
-            return !this.level().getGameRules().getBoolean(GameRules.RULE_DROWNING_DAMAGE);
+            return !serverLevel.getGameRules().getBoolean(GameRules.RULE_DROWNING_DAMAGE);
         } else if (damageSource.is(DamageTypeTags.IS_FALL)) {
-            return !this.level().getGameRules().getBoolean(GameRules.RULE_FALL_DAMAGE);
+            return !serverLevel.getGameRules().getBoolean(GameRules.RULE_FALL_DAMAGE);
         } else if (damageSource.is(DamageTypeTags.IS_FIRE)) {
-            return !this.level().getGameRules().getBoolean(GameRules.RULE_FIRE_DAMAGE);
+            return !serverLevel.getGameRules().getBoolean(GameRules.RULE_FIRE_DAMAGE);
         } else {
-            return damageSource.is(DamageTypeTags.IS_FREEZING) ? !this.level().getGameRules().getBoolean(GameRules.RULE_FREEZE_DAMAGE) : false;
+            return damageSource.is(DamageTypeTags.IS_FREEZING) ? !serverLevel.getGameRules().getBoolean(GameRules.RULE_FREEZE_DAMAGE) : false;
         }
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float f) {
-        if (this.isInvulnerableTo(damageSource)) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+        if (this.isInvulnerableTo(serverLevel, damageSource)) {
             return false;
         }
 
@@ -880,25 +870,22 @@ public abstract class Player extends LivingEntity {
             return false;
         }
 
-        if (!this.level().isClientSide) {
-            this.removeEntitiesOnShoulder();
-        }
-
+        this.removeEntitiesOnShoulder();
         if (damageSource.scalesWithDifficulty()) {
-            if (this.level().getDifficulty() == Difficulty.PEACEFUL) {
+            if (serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
                 f = 0.0F;
             }
 
-            if (this.level().getDifficulty() == Difficulty.EASY) {
+            if (serverLevel.getDifficulty() == Difficulty.EASY) {
                 f = Math.min(f / 2.0F + 1.0F, f);
             }
 
-            if (this.level().getDifficulty() == Difficulty.HARD) {
+            if (serverLevel.getDifficulty() == Difficulty.HARD) {
                 f = f * 3.0F / 2.0F;
             }
         }
 
-        return f == 0.0F ? false : super.hurt(damageSource, f);
+        return f == 0.0F ? false : super.hurtServer(serverLevel, damageSource, f);
     }
 
     @Override
@@ -961,8 +948,8 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    protected void actuallyHurt(DamageSource damageSource, float f) {
-        if (!this.isInvulnerableTo(damageSource)) {
+    protected void actuallyHurt(ServerLevel serverLevel, DamageSource damageSource, float f) {
+        if (!this.isInvulnerableTo(serverLevel, damageSource)) {
             f = this.getDamageAfterArmorAbsorb(damageSource, f);
             f = this.getDamageAfterMagicAbsorb(damageSource, f);
             float g = f;
@@ -1191,7 +1178,7 @@ public abstract class Player extends LivingEntity {
                         }
 
                         Vec3 vec3 = entity.getDeltaMovement();
-                        boolean bl6 = entity.hurt(damageSource, i);
+                        boolean bl6 = entity.hurtOrSimulate(damageSource, i);
                         if (bl6) {
                             float k = this.getKnockback(entity, damageSource) + (bl2 ? 1.0F : 0.0F);
                             if (k > 0.0F) {
@@ -1697,8 +1684,8 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    protected int getBaseExperienceReward() {
-        return !this.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !this.isSpectator() ? Math.min(this.experienceLevel * 7, 100) : 0;
+    protected int getBaseExperienceReward(ServerLevel serverLevel) {
+        return !serverLevel.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !this.isSpectator() ? Math.min(this.experienceLevel * 7, 100) : 0;
     }
 
     @Override
@@ -1978,6 +1965,14 @@ public abstract class Player extends LivingEntity {
 
     public boolean canUseGameMasterBlocks() {
         return this.abilities.instabuild && this.getPermissionLevel() >= 2;
+    }
+
+    protected int getPermissionLevel() {
+        return 0;
+    }
+
+    public boolean hasPermissions(int i) {
+        return this.getPermissionLevel() >= i;
     }
 
     @Override

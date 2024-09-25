@@ -60,7 +60,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
             boolean bl;
             if (this.getOwner() instanceof LivingEntity livingEntity) {
                 DamageSource damageSource = this.damageSources().witherSkull(this, livingEntity);
-                bl = entity.hurt(damageSource, 8.0F);
+                bl = entity.hurtServer(serverLevel, damageSource, 8.0F);
                 if (bl) {
                     if (entity.isAlive()) {
                         EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
@@ -69,7 +69,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
                     }
                 }
             } else {
-                bl = entity.hurt(this.damageSources().magic(), 5.0F);
+                bl = entity.hurtServer(serverLevel, this.damageSources().magic(), 5.0F);
             }
 
             if (bl && entity instanceof LivingEntity livingEntity2) {
@@ -94,11 +94,6 @@ public class WitherSkull extends AbstractHurtingProjectile {
             this.level().explode(this, this.getX(), this.getY(), this.getZ(), 1.0F, false, Level.ExplosionInteraction.MOB);
             this.discard();
         }
-    }
-
-    @Override
-    public boolean hurt(DamageSource damageSource, float f) {
-        return false;
     }
 
     @Override

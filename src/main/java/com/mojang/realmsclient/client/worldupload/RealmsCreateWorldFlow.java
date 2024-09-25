@@ -32,7 +32,9 @@ import org.slf4j.Logger;
 public class RealmsCreateWorldFlow {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static void createWorld(Minecraft minecraft, Screen screen, Screen screen2, RealmsServer realmsServer, @Nullable RealmCreationTask realmCreationTask) {
+    public static void createWorld(
+        Minecraft minecraft, Screen screen, Screen screen2, int i, RealmsServer realmsServer, @Nullable RealmCreationTask realmCreationTask
+    ) {
         CreateWorldScreen.openFresh(
             minecraft,
             screen,
@@ -50,7 +52,7 @@ public class RealmsCreateWorldFlow {
                     primaryLevelData.getLevelSettings(), SharedConstants.getCurrentVersion().getName()
                 );
                 RealmsWorldUpload realmsWorldUpload = new RealmsWorldUpload(
-                    path2, realmsWorldOptions, minecraft.getUser(), realmsServer.id, realmsServer.activeSlot, RealmsWorldUploadStatusTracker.noOp()
+                    path2, realmsWorldOptions, minecraft.getUser(), realmsServer.id, i, RealmsWorldUploadStatusTracker.noOp()
                 );
                 minecraft.forceSetScreen(
                     new AlertScreen(
@@ -84,11 +86,11 @@ public class RealmsCreateWorldFlow {
                         }
                     } else {
                         if (screen instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
-                            realmsConfigureWorldScreen.saveSlotSettingsLocally(realmsWorldOptions);
+                            realmsConfigureWorldScreen.fetchServerData(realmsServer.id);
                         }
 
                         if (realmCreationTask != null) {
-                            RealmsMainScreen.play(realmsServer, screen);
+                            RealmsMainScreen.play(realmsServer, screen, true);
                         } else {
                             minecraft.forceSetScreen(screen);
                         }

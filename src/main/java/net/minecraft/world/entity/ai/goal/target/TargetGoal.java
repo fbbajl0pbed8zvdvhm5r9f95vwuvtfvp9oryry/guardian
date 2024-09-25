@@ -94,7 +94,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        if (!targetingConditions.test(this.mob, livingEntity)) {
+        if (!targetingConditions.test(getServerLevel(this.mob), this.mob, livingEntity)) {
             return false;
         }
 
