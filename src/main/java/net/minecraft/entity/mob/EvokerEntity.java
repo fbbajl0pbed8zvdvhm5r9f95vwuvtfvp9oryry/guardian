@@ -93,11 +93,6 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
     }
 
     @Override
-    protected void mobTick() {
-        super.mobTick();
-    }
-
-    @Override
     protected boolean isInSameTeam(Entity other) {
         if (other == this) {
             return true;
@@ -245,7 +240,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
                 return false;
             }
 
-            int i = EvokerEntity.this.getWorld()
+            int i = castToServerWorld(EvokerEntity.this.getWorld())
                 .getTargets(VexEntity.class, this.closeVexPredicate, EvokerEntity.this, EvokerEntity.this.getBoundingBox().expand(16.0))
                 .size();
             return EvokerEntity.this.random.nextInt(8) + 1 > i;
@@ -299,7 +294,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
     public class WololoGoal extends SpellcastingIllagerEntity.CastSpellGoal {
         private final TargetPredicate convertibleSheepPredicate = TargetPredicate.createNonAttackable()
             .setBaseMaxDistance(16.0)
-            .setPredicate(livingEntity -> ((SheepEntity)livingEntity).getColor() == DyeColor.BLUE);
+            .setPredicate((sheep, world) -> ((SheepEntity)sheep).getColor() == DyeColor.BLUE);
 
         @Override
         public boolean canStart() {
@@ -315,12 +310,14 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
                 return false;
             }
 
-            if (!EvokerEntity.this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+            ServerWorld serverWorld = castToServerWorld(EvokerEntity.this.getWorld());
+            if (!serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                 return false;
             }
 
-            List<SheepEntity> list = EvokerEntity.this.getWorld()
-                .getTargets(SheepEntity.class, this.convertibleSheepPredicate, EvokerEntity.this, EvokerEntity.this.getBoundingBox().expand(16.0, 4.0, 16.0));
+            List<SheepEntity> list = serverWorld.getTargets(
+                SheepEntity.class, this.convertibleSheepPredicate, EvokerEntity.this, EvokerEntity.this.getBoundingBox().expand(16.0, 4.0, 16.0)
+            );
             if (list.isEmpty()) {
                 return false;
             }

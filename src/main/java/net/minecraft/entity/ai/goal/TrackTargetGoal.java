@@ -103,7 +103,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!targetPredicate.test(this.mob, target)) {
+        if (!targetPredicate.test(getServerWorld(this.mob), this.mob, target)) {
             return false;
         }
 

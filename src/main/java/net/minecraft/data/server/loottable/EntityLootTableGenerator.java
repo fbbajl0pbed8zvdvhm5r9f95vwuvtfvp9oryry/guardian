@@ -113,7 +113,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                 entityType -> {
                     EntityType<?> entityType2 = entityType.value();
                     if (entityType2.isEnabled(this.requiredFeatures)) {
-                        Optional<RegistryKey<LootTable>> optional = entityType2.getLootTable();
+                        Optional<RegistryKey<LootTable>> optional = entityType2.getLootTableKey();
                         if (optional.isPresent()) {
                             Map<RegistryKey<LootTable>, LootTable.Builder> map = this.lootTables.remove(entityType2);
                             if (entityType2.isEnabled(this.featureSet) && (map == null || !map.containsKey(optional.get()))) {
@@ -175,7 +175,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
 
     protected void register(EntityType<?> entityType, LootTable.Builder lootTable) {
         this.register(
-            entityType, entityType.getLootTable().orElseThrow(() -> new IllegalStateException("Entity " + entityType + " has no loot table")), lootTable
+            entityType, entityType.getLootTableKey().orElseThrow(() -> new IllegalStateException("Entity " + entityType + " has no loot table")), lootTable
         );
     }
 

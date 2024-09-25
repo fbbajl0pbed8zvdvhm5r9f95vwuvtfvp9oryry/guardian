@@ -28,10 +28,8 @@ import net.minecraft.data.server.DynamicRegistriesProvider;
 import net.minecraft.data.server.advancement.vanilla.VanillaAdvancementProviders;
 import net.minecraft.data.server.loottable.rebalance.TradeRebalanceLootTableProviders;
 import net.minecraft.data.server.loottable.vanilla.VanillaLootTableProviders;
-import net.minecraft.data.server.recipe.BundleRecipeGenerator;
 import net.minecraft.data.server.recipe.VanillaRecipeGenerator;
 import net.minecraft.data.server.tag.TagProvider;
-import net.minecraft.data.server.tag.bundle.BundleItemTagProvider;
 import net.minecraft.data.server.tag.rebalance.TradeRebalanceEnchantmentTagProvider;
 import net.minecraft.data.server.tag.rebalance.TradeRebalanceStructureTagProvider;
 import net.minecraft.data.server.tag.vanilla.VanillaBannerPatternTagProvider;
@@ -162,20 +160,16 @@ public class Main {
         pack3.addProvider(RegistryDumpProvider::new);
         pack3.addProvider(PacketReportProvider::new);
         pack3.addProvider(DataPackStructureProvider::new);
-        pack3 = dataGenerator.createVanillaSubPack(includeServer, "bundle");
-        pack3.addProvider(toFactory(BundleRecipeGenerator.Provider::new, completableFuture));
-        pack3.addProvider(outputx -> new BundleItemTagProvider(outputx, completableFuture, tagProvider2.getTagLookupFuture(), tagProvider.getTagLookupFuture()));
-        pack3.addProvider(outputx -> MetadataProvider.create(outputx, Text.translatable("dataPack.bundle.description"), FeatureSet.of(FeatureFlags.BUNDLE)));
         CompletableFuture<RegistryBuilder.FullPatchesRegistriesPair> completableFuture2 = TradeRebalanceBuiltinRegistries.validate(completableFuture);
         CompletableFuture<RegistryWrapper.WrapperLookup> completableFuture3 = completableFuture2.thenApply(RegistryBuilder.FullPatchesRegistriesPair::patches);
-        DataGenerator.Pack pack7 = dataGenerator.createVanillaSubPack(includeServer, "trade_rebalance");
-        pack7.addProvider(toFactory(DynamicRegistriesProvider::new, completableFuture3));
-        pack7.addProvider(
+        DataGenerator.Pack pack6 = dataGenerator.createVanillaSubPack(includeServer, "trade_rebalance");
+        pack6.addProvider(toFactory(DynamicRegistriesProvider::new, completableFuture3));
+        pack6.addProvider(
             outputx -> MetadataProvider.create(outputx, Text.translatable("dataPack.trade_rebalance.description"), FeatureSet.of(FeatureFlags.TRADE_REBALANCE))
         );
-        pack7.addProvider(toFactory(TradeRebalanceLootTableProviders::createTradeRebalanceProvider, completableFuture));
-        pack7.addProvider(toFactory(TradeRebalanceStructureTagProvider::new, completableFuture));
-        pack7.addProvider(toFactory(TradeRebalanceEnchantmentTagProvider::new, completableFuture));
+        pack6.addProvider(toFactory(TradeRebalanceLootTableProviders::createTradeRebalanceProvider, completableFuture));
+        pack6.addProvider(toFactory(TradeRebalanceStructureTagProvider::new, completableFuture));
+        pack6.addProvider(toFactory(TradeRebalanceEnchantmentTagProvider::new, completableFuture));
         pack3 = dataGenerator.createVanillaSubPack(includeServer, "redstone_experiments");
         pack3.addProvider(
             outputx -> MetadataProvider.create(

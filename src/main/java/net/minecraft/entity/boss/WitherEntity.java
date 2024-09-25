@@ -3,7 +3,6 @@ package net.minecraft.entity.boss;
 import com.google.common.collect.ImmutableList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
@@ -71,7 +70,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     private int blockBreakingCooldown;
     private final ServerBossBar bossBar = (ServerBossBar)new ServerBossBar(this.getDisplayName(), BossBar.Color.PURPLE, BossBar.Style.PROGRESS)
         .setDarkenSky(true);
-    private static final Predicate<LivingEntity> CAN_ATTACK_PREDICATE = entity -> !entity.getType().isIn(EntityTypeTags.WITHER_FRIENDS)
+    private static final TargetPredicate.EntityPredicate CAN_ATTACK_PREDICATE = (entity, world) -> !entity.getType().isIn(EntityTypeTags.WITHER_FRIENDS)
         && entity.isMobOrPlayer();
     private static final TargetPredicate HEAD_TARGET_PREDICATE = TargetPredicate.createAttackable().setBaseMaxDistance(20.0).setPredicate(CAN_ATTACK_PREDICATE);
 
@@ -254,14 +253,14 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void mobTick() {
+    protected void mobTick(ServerWorld world) {
         if (this.getInvulnerableTimer() > 0) {
             int i = this.getInvulnerableTimer() - 1;
             this.bossBar.setPercent(1.0F - i / 220.0F);
             if (i <= 0) {
-                this.getWorld().createExplosion(this, this.getX(), this.getEyeY(), this.getZ(), 7.0F, false, World.ExplosionSourceType.MOB);
+                world.createExplosion(this, this.getX(), this.getEyeY(), this.getZ(), 7.0F, false, World.ExplosionSourceType.MOB);
                 if (!this.isSilent()) {
-                    this.getWorld().syncGlobalEvent(WorldEvents.WITHER_SPAWNS, this.getBlockPos(), 0);
+                    world.syncGlobalEvent(WorldEvents.WITHER_SPAWNS, this.getBlockPos(), 0);
                 }
             }
 
@@ -270,13 +269,12 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
                 this.heal(10.0F);
             }
         } else {
-            super.mobTick();
+            super.mobTick(world);
 
             for (int j = 1; j < 3; j++) {
                 if (this.age >= this.skullCooldowns[j - 1]) {
                     this.skullCooldowns[j - 1] = this.age + 10 + this.random.nextInt(10);
-                    if ((this.getWorld().getDifficulty() == Difficulty.NORMAL || this.getWorld().getDifficulty() == Difficulty.HARD)
-                        && this.chargedSkullCooldowns[j - 1]++ > 15) {
+                    if ((world.getDifficulty() == Difficulty.NORMAL || world.getDifficulty() == Difficulty.HARD) && this.chargedSkullCooldowns[j - 1]++ > 15) {
                         float f = 10.0F;
                         float g = 5.0F;
                         double d = MathHelper.nextDouble(this.random, this.getX() - 10.0, this.getX() + 10.0);
@@ -288,7 +286,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
                     int k = this.getTrackedEntityId(j);
                     if (k > 0) {
-                        LivingEntity livingEntity = (LivingEntity)this.getWorld().getEntityById(k);
+                        LivingEntity livingEntity = (LivingEntity)world.getEntityById(k);
                         if (livingEntity != null
                             && this.canTarget(livingEntity)
                             && !(this.squaredDistanceTo(livingEntity) > 900.0)
@@ -300,8 +298,9 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
                             this.setTrackedEntityId(j, 0);
                         }
                     } else {
-                        List<LivingEntity> list = this.getWorld()
-                            .getTargets(LivingEntity.class, HEAD_TARGET_PREDICATE, this, this.getBoundingBox().expand(20.0, 8.0, 20.0));
+                        List<LivingEntity> list = world.getTargets(
+                            LivingEntity.class, HEAD_TARGET_PREDICATE, this, this.getBoundingBox().expand(20.0, 8.0, 20.0)
+                        );
                         if (!list.isEmpty()) {
                             LivingEntity livingEntity2 = list.get(this.random.nextInt(list.size()));
                             this.setTrackedEntityId(j, livingEntity2.getId());
@@ -318,7 +317,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
             if (this.blockBreakingCooldown > 0) {
                 this.blockBreakingCooldown--;
-                if (this.blockBreakingCooldown == 0 && this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (this.blockBreakingCooldown == 0 && world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                     boolean bl = false;
                     int l = MathHelper.floor(this.getWidth() / 2.0F + 1.0F);
                     int m = MathHelper.floor(this.getHeight());
@@ -326,14 +325,14 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
                     for (BlockPos blockPos : BlockPos.iterate(
                         this.getBlockX() - l, this.getBlockY(), this.getBlockZ() - l, this.getBlockX() + l, this.getBlockY() + m, this.getBlockZ() + l
                     )) {
-                        BlockState blockState = this.getWorld().getBlockState(blockPos);
+                        BlockState blockState = world.getBlockState(blockPos);
                         if (canDestroy(blockState)) {
-                            bl = this.getWorld().breakBlock(blockPos, true, this) || bl;
+                            bl = world.breakBlock(blockPos, true, this) || bl;
                         }
                     }
 
                     if (bl) {
-                        this.getWorld().syncWorldEvent(null, WorldEvents.WITHER_BREAKS_BLOCK, this.getBlockPos(), 0);
+                        world.syncWorldEvent(null, WorldEvents.WITHER_BREAKS_BLOCK, this.getBlockPos(), 0);
                     }
                 }
             }
@@ -444,8 +443,8 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        if (this.isInvulnerableTo(world, source)) {
             return false;
         }
 
@@ -477,13 +476,13 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             this.chargedSkullCooldowns[i] = this.chargedSkullCooldowns[i] + 3;
         }
 
-        return super.damage(source, amount);
+        return super.damage(world, source, amount);
     }
 
     @Override
     protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
         super.dropEquipment(world, source, causedByPlayer);
-        ItemEntity itemEntity = this.dropItem(Items.NETHER_STAR);
+        ItemEntity itemEntity = this.dropItem(world, Items.NETHER_STAR);
         if (itemEntity != null) {
             itemEntity.setCovetedItem();
         }

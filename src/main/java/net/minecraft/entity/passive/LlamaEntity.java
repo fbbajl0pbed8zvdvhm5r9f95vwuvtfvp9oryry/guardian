@@ -359,10 +359,10 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
         }
 
         if (fallDistance >= 6.0F) {
-            this.damage(damageSource, i);
+            this.serverDamage(damageSource, i);
             if (this.hasPassengers()) {
                 for (Entity entity : this.getPassengersDeep()) {
-                    entity.damage(damageSource, i);
+                    entity.serverDamage(damageSource, i);
                 }
             }
         }
@@ -403,9 +403,9 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
     }
 
     @Override
-    protected void walkToParent() {
+    protected void walkToParent(ServerWorld world) {
         if (!this.isFollowing() && this.isBaby()) {
-            super.walkToParent();
+            super.walkToParent(world);
         }
     }
 
@@ -436,7 +436,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements VariantHolder<L
 
     static class ChaseWolvesGoal extends ActiveTargetGoal<WolfEntity> {
         public ChaseWolvesGoal(LlamaEntity llama) {
-            super(llama, WolfEntity.class, 16, false, true, wolf -> !((WolfEntity)wolf).isTamed());
+            super(llama, WolfEntity.class, 16, false, true, (wolf, world) -> !((WolfEntity)wolf).isTamed());
         }
 
         @Override

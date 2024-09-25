@@ -500,7 +500,7 @@ public final class ItemStack implements ComponentHolder {
         int i = stack.getCount();
         ItemStack itemStack = this;
         if (useRemainderComponent != null) {
-            itemStack = useRemainderComponent.convert(user, itemStack, i);
+            itemStack = useRemainderComponent.convert(itemStack, i, user.isInCreativeMode(), user::giveOrDropStack);
         }
 
         if (useCooldownComponent != null) {

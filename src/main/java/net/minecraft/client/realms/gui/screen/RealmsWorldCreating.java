@@ -34,7 +34,7 @@ public class RealmsWorldCreating {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void showCreateWorldScreen(
-        MinecraftClient client, Screen parent, Screen realmsScreen, RealmsServer server, @Nullable WorldCreationTask creationTask
+        MinecraftClient client, Screen parent, Screen realmsScreen, int slotId, RealmsServer server, @Nullable WorldCreationTask creationTask
     ) {
         CreateWorldScreen.show(
             client,
@@ -51,7 +51,7 @@ public class RealmsWorldCreating {
 
                 RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(levelProperties.getLevelInfo(), SharedConstants.getGameVersion().getName());
                 RealmsUploader realmsUploader = new RealmsUploader(
-                    path, realmsWorldOptions, client.getSession(), server.id, server.activeSlot, UploadProgressTracker.create()
+                    path, realmsWorldOptions, client.getSession(), server.id, slotId, UploadProgressTracker.create()
                 );
                 client.setScreenAndRender(
                     new NoticeScreen(realmsUploader::cancel, Text.translatable("mco.create.world.reset.title"), Text.empty(), ScreenTexts.CANCEL, false)
@@ -79,11 +79,11 @@ public class RealmsWorldCreating {
                         }
                     } else {
                         if (parent instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
-                            realmsConfigureWorldScreen.setActiveSlotWorldOptions(realmsWorldOptions);
+                            realmsConfigureWorldScreen.fetchServerData(server.id);
                         }
 
                         if (creationTask != null) {
-                            RealmsMainScreen.play(server, parent);
+                            RealmsMainScreen.play(server, parent, true);
                         } else {
                             client.setScreenAndRender(parent);
                         }

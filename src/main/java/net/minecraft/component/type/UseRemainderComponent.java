@@ -1,8 +1,6 @@
 package net.minecraft.component.type;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -13,25 +11,21 @@ public record UseRemainderComponent(ItemStack convertInto) {
         ItemStack.PACKET_CODEC, UseRemainderComponent::convertInto, UseRemainderComponent::new
     );
 
-    public ItemStack convert(LivingEntity user, ItemStack stack, int count) {
-        boolean bl = user.isInCreativeMode();
+    public ItemStack convert(ItemStack stack, int oldCount, boolean inCreative, UseRemainderComponent.StackInserter inserter) {
+        if (inCreative) {
+            return stack;
+        }
+
+        if (stack.getCount() >= oldCount) {
+            return stack;
+        }
+
         ItemStack itemStack = this.convertInto.copy();
-        if (bl) {
-            return stack;
-        }
-
-        if (stack.getCount() >= count) {
-            return stack;
-        }
-
         if (stack.isEmpty()) {
             return itemStack;
         }
 
-        if (!user.getWorld().isClient() && user instanceof PlayerEntity playerEntity && !playerEntity.getInventory().insertStack(itemStack)) {
-            playerEntity.dropItem(itemStack, false);
-        }
-
+        inserter.apply(itemStack);
         return stack;
     }
 
@@ -50,6 +44,11 @@ public record UseRemainderComponent(ItemStack convertInto) {
     @Override
     public int hashCode() {
         return ItemStack.hashCode(this.convertInto);
+    }
+
+    @FunctionalInterface
+    public interface StackInserter {
+        void apply(ItemStack stack);
     }
 }
 

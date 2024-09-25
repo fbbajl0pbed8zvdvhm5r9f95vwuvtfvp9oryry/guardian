@@ -58,7 +58,7 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
             boolean bl;
             if (this.getOwner() instanceof LivingEntity livingEntity) {
                 DamageSource damageSource = this.getDamageSources().witherSkull(this, livingEntity);
-                bl = entity.damage(damageSource, 8.0F);
+                bl = entity.damage(serverWorld, damageSource, 8.0F);
                 if (bl) {
                     if (entity.isAlive()) {
                         EnchantmentHelper.onTargetDamaged(serverWorld, entity, damageSource);
@@ -67,7 +67,7 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
                     }
                 }
             } else {
-                bl = entity.damage(this.getDamageSources().magic(), 5.0F);
+                bl = entity.damage(serverWorld, this.getDamageSources().magic(), 5.0F);
             }
 
             if (bl && entity instanceof LivingEntity livingEntity2) {
@@ -92,11 +92,6 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
             this.getWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), 1.0F, false, World.ExplosionSourceType.MOB);
             this.discard();
         }
-    }
-
-    @Override
-    public boolean damage(DamageSource source, float amount) {
-        return false;
     }
 
     @Override

@@ -101,7 +101,7 @@ public class FrogBrain {
                 Pair.of(
                     2,
                     UpdateAttackTargetTask.create(
-                        FrogBrain::isNotBreeding, frog -> frog.getBrain().getOptionalRegisteredMemory(MemoryModuleType.NEAREST_ATTACKABLE)
+                        (world, frog) -> isNotBreeding(frog), (world, frog) -> frog.getBrain().getOptionalRegisteredMemory(MemoryModuleType.NEAREST_ATTACKABLE)
                     )
                 ),
                 Pair.of(3, WalkTowardsLandTask.create(6, 1.0F)),
@@ -134,7 +134,7 @@ public class FrogBrain {
                 Pair.of(
                     2,
                     UpdateAttackTargetTask.create(
-                        FrogBrain::isNotBreeding, frog -> frog.getBrain().getOptionalRegisteredMemory(MemoryModuleType.NEAREST_ATTACKABLE)
+                        (world, frog) -> isNotBreeding(frog), (world, frog) -> frog.getBrain().getOptionalRegisteredMemory(MemoryModuleType.NEAREST_ATTACKABLE)
                     )
                 ),
                 Pair.of(3, WalkTowardsLandTask.create(8, 1.5F)),
@@ -169,7 +169,7 @@ public class FrogBrain {
                 Pair.of(
                     1,
                     UpdateAttackTargetTask.create(
-                        FrogBrain::isNotBreeding, frog -> frog.getBrain().getOptionalRegisteredMemory(MemoryModuleType.NEAREST_ATTACKABLE)
+                        (world, frog) -> isNotBreeding(frog), (world, frog) -> frog.getBrain().getOptionalRegisteredMemory(MemoryModuleType.NEAREST_ATTACKABLE)
                     )
                 ),
                 Pair.of(2, WalkTowardsWaterTask.create(8, 1.0F)),
