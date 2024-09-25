@@ -385,70 +385,68 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float f) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
         if (this.isRemoved()) {
             return false;
-        } else if (!(this.level() instanceof ServerLevel serverLevel)) {
+        }
+
+        if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && damageSource.getEntity() instanceof Mob) {
+            return false;
+        }
+
+        if (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            this.kill(serverLevel);
+            return false;
+        }
+
+        if (this.isInvulnerableTo(serverLevel, damageSource) || this.invisible || this.isMarker()) {
+            return false;
+        }
+
+        if (damageSource.is(DamageTypeTags.IS_EXPLOSION)) {
+            this.brokenByAnything(serverLevel, damageSource);
+            this.kill(serverLevel);
+            return false;
+        }
+
+        if (damageSource.is(DamageTypeTags.IGNITES_ARMOR_STANDS)) {
+            if (this.isOnFire()) {
+                this.causeDamage(serverLevel, damageSource, 0.15F);
+            } else {
+                this.igniteForSeconds(5.0F);
+            }
+
+            return false;
+        } else if (damageSource.is(DamageTypeTags.BURNS_ARMOR_STANDS) && this.getHealth() > 0.5F) {
+            this.causeDamage(serverLevel, damageSource, 4.0F);
             return false;
         } else {
-            if (!this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && damageSource.getEntity() instanceof Mob) {
+            boolean bl = damageSource.is(DamageTypeTags.CAN_BREAK_ARMOR_STAND);
+            boolean bl2 = damageSource.is(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS);
+            if (!bl && !bl2) {
                 return false;
-            }
-
-            if (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-                this.kill();
-                return false;
-            }
-
-            if (this.isInvulnerableTo(damageSource) || this.invisible || this.isMarker()) {
-                return false;
-            }
-
-            if (damageSource.is(DamageTypeTags.IS_EXPLOSION)) {
-                this.brokenByAnything(serverLevel, damageSource);
-                this.kill();
-                return false;
-            }
-
-            if (damageSource.is(DamageTypeTags.IGNITES_ARMOR_STANDS)) {
-                if (this.isOnFire()) {
-                    this.causeDamage(serverLevel, damageSource, 0.15F);
-                } else {
-                    this.igniteForSeconds(5.0F);
-                }
-
-                return false;
-            } else if (damageSource.is(DamageTypeTags.BURNS_ARMOR_STANDS) && this.getHealth() > 0.5F) {
-                this.causeDamage(serverLevel, damageSource, 4.0F);
+            } else if (damageSource.getEntity() instanceof Player player && !player.getAbilities().mayBuild) {
                 return false;
             } else {
-                boolean bl = damageSource.is(DamageTypeTags.CAN_BREAK_ARMOR_STAND);
-                boolean bl2 = damageSource.is(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS);
-                if (!bl && !bl2) {
-                    return false;
-                } else if (damageSource.getEntity() instanceof Player player && !player.getAbilities().mayBuild) {
-                    return false;
-                } else {
-                    if (damageSource.isCreativePlayer()) {
-                        this.playBrokenSound();
-                        this.showBreakingParticles();
-                        this.kill();
-                        return true;
-                    }
-
-                    long l = serverLevel.getGameTime();
-                    if (l - this.lastHit > 5L && !bl2) {
-                        serverLevel.broadcastEntityEvent(this, (byte)32);
-                        this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
-                        this.lastHit = l;
-                    } else {
-                        this.brokenByPlayer(serverLevel, damageSource);
-                        this.showBreakingParticles();
-                        this.kill();
-                    }
-
+                if (damageSource.isCreativePlayer()) {
+                    this.playBrokenSound();
+                    this.showBreakingParticles();
+                    this.kill(serverLevel);
                     return true;
                 }
+
+                long l = serverLevel.getGameTime();
+                if (l - this.lastHit > 5L && !bl2) {
+                    serverLevel.broadcastEntityEvent(this, (byte)32);
+                    this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
+                    this.lastHit = l;
+                } else {
+                    this.brokenByPlayer(serverLevel, damageSource);
+                    this.showBreakingParticles();
+                    this.kill(serverLevel);
+                }
+
+                return true;
             }
         }
     }
@@ -498,7 +496,7 @@ public class ArmorStand extends LivingEntity {
         g -= f;
         if (g <= 0.5F) {
             this.brokenByAnything(serverLevel, damageSource);
-            this.kill();
+            this.kill(serverLevel);
         } else {
             this.setHealth(g);
             this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
@@ -614,7 +612,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public void kill() {
+    public void kill(ServerLevel serverLevel) {
         this.remove(Entity.RemovalReason.KILLED);
         this.gameEvent(GameEvent.ENTITY_DIE);
     }

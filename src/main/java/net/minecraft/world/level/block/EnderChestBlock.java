@@ -87,13 +87,13 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
                 return InteractionResult.SUCCESS;
             }
 
-            if (!level.isClientSide) {
+            if (level instanceof ServerLevel serverLevel) {
                 playerEnderChestContainer.setActiveChest(enderChestBlockEntity);
                 player.openMenu(
                     new SimpleMenuProvider((i, inventory, playerx) -> ChestMenu.threeRows(i, inventory, playerEnderChestContainer), CONTAINER_TITLE)
                 );
                 player.awardStat(Stats.OPEN_ENDERCHEST);
-                PiglinAi.angerNearbyPiglins(player, true);
+                PiglinAi.angerNearbyPiglins(serverLevel, player, true);
             }
 
             return InteractionResult.SUCCESS;

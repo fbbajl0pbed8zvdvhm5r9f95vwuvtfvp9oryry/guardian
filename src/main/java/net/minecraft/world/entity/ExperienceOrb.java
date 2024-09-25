@@ -189,13 +189,14 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float f) {
-        if (this.isInvulnerableTo(damageSource)) {
-            return false;
-        }
+    public final boolean hurtClient(DamageSource damageSource) {
+        return !this.isInvulnerableToBase(damageSource);
+    }
 
-        if (this.level().isClientSide) {
-            return true;
+    @Override
+    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+        if (this.isInvulnerableToBase(damageSource)) {
+            return false;
         }
 
         this.markHurt();
