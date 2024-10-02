@@ -66,6 +66,7 @@ import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
@@ -669,7 +670,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "pot_crafted_using_only_sherds",
                 RecipeCraftedTrigger.TriggerInstance.craftedItem(
-                    ResourceLocation.withDefaultNamespace("decorated_pot"),
+                    ResourceKey.create(Registries.RECIPE, ResourceLocation.withDefaultNamespace("decorated_pot")),
                     List.of(
                         ItemPredicate.Builder.item().of(holderGetter2, ItemTags.DECORATED_POT_SHERDS),
                         ItemPredicate.Builder.item().of(holderGetter2, ItemTags.DECORATED_POT_SHERDS),
@@ -879,7 +880,10 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .addCriterion("crafter_crafted_crafter", RecipeCraftedTrigger.TriggerInstance.crafterCraftedItem(ResourceLocation.withDefaultNamespace("crafter")))
+            .addCriterion(
+                "crafter_crafted_crafter",
+                RecipeCraftedTrigger.TriggerInstance.crafterCraftedItem(ResourceKey.create(Registries.RECIPE, ResourceLocation.withDefaultNamespace("crafter")))
+            )
             .save(consumer, "adventure/crafters_crafting_crafters");
         Advancement.Builder.advancement()
             .parent(advancementHolder13)
@@ -1024,8 +1028,8 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         VanillaRecipeProvider.smithingTrims()
             .map(VanillaRecipeProvider.TrimTemplate::id)
             .forEach(
-                resourceLocation -> builder.addCriterion(
-                    "armor_trimmed_" + resourceLocation, RecipeCraftedTrigger.TriggerInstance.craftedItem(resourceLocation)
+                resourceKey -> builder.addCriterion(
+                    "armor_trimmed_" + resourceKey, RecipeCraftedTrigger.TriggerInstance.craftedItem((ResourceKey<Recipe<?>>)resourceKey)
                 )
             );
         return builder;

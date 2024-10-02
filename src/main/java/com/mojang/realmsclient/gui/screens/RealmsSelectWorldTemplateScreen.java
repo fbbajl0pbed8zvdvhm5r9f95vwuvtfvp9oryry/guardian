@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -33,7 +34,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CommonLinks;
@@ -366,13 +366,14 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class WorldTemplateList extends RealmsObjectSelectionList<RealmsSelectWorldTemplateScreen.Entry> {
+    class WorldTemplateList extends ObjectSelectionList<RealmsSelectWorldTemplateScreen.Entry> {
         public WorldTemplateList() {
             this(Collections.emptyList());
         }
 
         public WorldTemplateList(final Iterable<WorldTemplate> iterable) {
             super(
+                Minecraft.getInstance(),
                 RealmsSelectWorldTemplateScreen.this.width,
                 RealmsSelectWorldTemplateScreen.this.height - 33 - RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),
                 RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),
@@ -399,11 +400,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             super.setSelected(entry);
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = entry == null ? null : entry.template;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-        }
-
-        @Override
-        public int getMaxPosition() {
-            return this.getItemCount() * 46;
         }
 
         @Override

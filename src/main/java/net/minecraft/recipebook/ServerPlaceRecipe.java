@@ -106,7 +106,7 @@ public class ServerPlaceRecipe<R extends Recipe<?>> {
                 this.clearGrid();
                 int k = j;
                 PlaceRecipeHelper.placeRecipe(
-                    this.gridWidth, this.gridHeight, recipeHolder, recipeHolder.value().placementInfo().slotInfo(), (optional, jx, kx, l) -> {
+                    this.gridWidth, this.gridHeight, recipeHolder.value(), recipeHolder.value().placementInfo().slotInfo(), (optional, jx, kx, l) -> {
                         if (!optional.isEmpty()) {
                             Slot slot = this.inputGridSlots.get(jx);
                             int m = optional.get().placerOutputPosition();

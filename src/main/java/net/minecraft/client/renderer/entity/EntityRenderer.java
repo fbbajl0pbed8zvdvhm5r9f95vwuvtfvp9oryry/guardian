@@ -210,16 +210,15 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             poseStack.scale(0.025F, -0.025F, 0.025F);
             Matrix4f matrix4f = poseStack.last().pose();
-            float f = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
-            int k = (int)(f * 255.0F) << 24;
             Font font = this.getFont();
-            float g = -font.width(component) / 2;
+            float f = -font.width(component) / 2.0F;
+            int k = (int)(Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
             font.drawInBatch(
-                component, g, j, -2130706433, false, matrix4f, multiBufferSource, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, k, i
+                component, f, j, -2130706433, false, matrix4f, multiBufferSource, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, k, i
             );
             if (bl) {
                 font.drawInBatch(
-                    component, g, j, -1, false, matrix4f, multiBufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.lightCoordsWithEmission(i, 2)
+                    component, f, j, -1, false, matrix4f, multiBufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.lightCoordsWithEmission(i, 2)
                 );
             }
 

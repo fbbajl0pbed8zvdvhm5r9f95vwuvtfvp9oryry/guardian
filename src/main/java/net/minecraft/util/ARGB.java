@@ -40,11 +40,17 @@ public class ARGB {
     }
 
     public static int scaleRGB(int i, float f) {
-        return color(alpha(i), (int)(red(i) * f), (int)(green(i) * f), (int)(blue(i) * f));
+        return scaleRGB(i, f, f, f);
+    }
+
+    public static int scaleRGB(int i, float f, float g, float h) {
+        return color(alpha(i), Math.clamp((int)(red(i) * f), 0, 255), Math.clamp((int)(green(i) * g), 0, 255), Math.clamp((int)(blue(i) * h), 0, 255));
     }
 
     public static int scaleRGB(int i, int j) {
-        return color(alpha(i), red(i) * j / 255, green(i) * j / 255, blue(i) * j / 255);
+        return color(
+            alpha(i), Math.clamp((long)red(i) * j / 255L, 0, 255), Math.clamp((long)green(i) * j / 255L, 0, 255), Math.clamp((long)blue(i) * j / 255L, 0, 255)
+        );
     }
 
     public static int greyscale(int i) {

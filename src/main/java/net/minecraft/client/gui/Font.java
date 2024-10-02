@@ -143,7 +143,7 @@ public class Font {
             multiBufferSource, f, g, adjustColor(i), false, matrix4f, Font.DisplayMode.POLYGON_OFFSET, k
         );
         formattedCharSequence.accept(stringRenderOutput2);
-        stringRenderOutput2.finish(0, f);
+        stringRenderOutput2.finish();
     }
 
     private static int adjustColor(int i) {
@@ -204,9 +204,9 @@ public class Font {
     private float renderText(
         String string, float f, float g, int i, boolean bl, Matrix4f matrix4f, MultiBufferSource multiBufferSource, Font.DisplayMode displayMode, int j, int k
     ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, f, g, i, bl, matrix4f, displayMode, k);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, f, g, i, j, bl, matrix4f, displayMode, k);
         StringDecomposer.iterateFormatted(string, Style.EMPTY, stringRenderOutput);
-        return stringRenderOutput.finish(j, f);
+        return stringRenderOutput.finish();
     }
 
     private float renderText(
@@ -221,29 +221,15 @@ public class Font {
         int j,
         int k
     ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, f, g, i, bl, matrix4f, displayMode, k);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, f, g, i, j, bl, matrix4f, displayMode, k);
         formattedCharSequence.accept(stringRenderOutput);
-        return stringRenderOutput.finish(j, f);
+        return stringRenderOutput.finish();
     }
 
-    void renderChar(
-        BakedGlyph bakedGlyph,
-        boolean bl,
-        boolean bl2,
-        float f,
-        float g,
-        float h,
-        Matrix4f matrix4f,
-        VertexConsumer vertexConsumer,
-        float i,
-        float j,
-        float k,
-        float l,
-        int m
-    ) {
-        bakedGlyph.render(bl2, g, h, matrix4f, vertexConsumer, i, j, k, l, m);
+    void renderChar(BakedGlyph bakedGlyph, boolean bl, boolean bl2, float f, float g, float h, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, int j) {
+        bakedGlyph.render(bl2, g, h, matrix4f, vertexConsumer, i, j);
         if (bl) {
-            bakedGlyph.render(bl2, g + f, h, matrix4f, vertexConsumer, i, j, k, l, m);
+            bakedGlyph.render(bl2, g + f, h, matrix4f, vertexConsumer, i, j);
         }
     }
 
@@ -303,10 +289,8 @@ public class Font {
         final MultiBufferSource bufferSource;
         private final boolean dropShadow;
         private final float dimFactor;
-        private final float r;
-        private final float g;
-        private final float b;
-        private final float a;
+        private final int color;
+        private final int backgroundColor;
         private final Matrix4f pose;
         private final Font.DisplayMode mode;
         private final int packedLightCoords;
@@ -333,18 +317,30 @@ public class Font {
             final Font.DisplayMode displayMode,
             final int j
         ) {
+            this(multiBufferSource, f, g, i, 0, bl, matrix4f, displayMode, j);
+        }
+
+        public StringRenderOutput(
+            final MultiBufferSource multiBufferSource,
+            final float f,
+            final float g,
+            final int i,
+            final int j,
+            final boolean bl,
+            final Matrix4f matrix4f,
+            final Font.DisplayMode displayMode,
+            final int k
+        ) {
             this.bufferSource = multiBufferSource;
             this.x = f;
             this.y = g;
             this.dropShadow = bl;
             this.dimFactor = bl ? 0.25F : 1.0F;
-            this.r = (i >> 16 & 0xFF) / 255.0F * this.dimFactor;
-            this.g = (i >> 8 & 0xFF) / 255.0F * this.dimFactor;
-            this.b = (i & 0xFF) / 255.0F * this.dimFactor;
-            this.a = (i >> 24 & 0xFF) / 255.0F;
+            this.color = ARGB.scaleRGB(i, this.dimFactor);
+            this.backgroundColor = j;
             this.pose = matrix4f;
             this.mode = displayMode;
-            this.packedLightCoords = j;
+            this.packedLightCoords = k;
         }
 
         @Override
@@ -353,52 +349,38 @@ public class Font {
             GlyphInfo glyphInfo = fontSet.getGlyphInfo(j, Font.this.filterFishyGlyphs);
             BakedGlyph bakedGlyph = style.isObfuscated() && j != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(j);
             boolean bl = style.isBold();
-            float f = this.a;
             TextColor textColor = style.getColor();
-            float g;
-            float h;
-            float l;
-            if (textColor != null) {
-                int k = textColor.getValue();
-                g = (k >> 16 & 0xFF) / 255.0F * this.dimFactor;
-                h = (k >> 8 & 0xFF) / 255.0F * this.dimFactor;
-                l = (k & 0xFF) / 255.0F * this.dimFactor;
-            } else {
-                g = this.r;
-                h = this.g;
-                l = this.b;
+            int k = textColor != null ? ARGB.color(ARGB.alpha(this.color), ARGB.scaleRGB(textColor.getValue(), this.dimFactor)) : this.color;
+            float f = glyphInfo.getAdvance(bl);
+            float g = i == 0 ? this.x - 1.0F : this.x;
+            if (this.backgroundColor != 0) {
+                BakedGlyph.Effect effect = new BakedGlyph.Effect(g, this.y + 9.0F, this.x + f, this.y - 1.0F, -0.01F, this.backgroundColor);
+                BakedGlyph bakedGlyph2 = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
+                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph2.renderType(this.mode));
+                bakedGlyph2.renderEffect(effect, this.pose, vertexConsumer, this.packedLightCoords);
             }
 
             if (!(bakedGlyph instanceof EmptyGlyph)) {
-                float p = bl ? glyphInfo.getBoldOffset() : 0.0F;
-                float q = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                Font.this.renderChar(bakedGlyph, bl, style.isItalic(), p, this.x + q, this.y + q, this.pose, vertexConsumer, g, h, l, f, this.packedLightCoords);
+                float h = bl ? glyphInfo.getBoldOffset() : 0.0F;
+                float l = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
+                VertexConsumer vertexConsumer2 = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
+                Font.this.renderChar(bakedGlyph, bl, style.isItalic(), h, this.x + l, this.y + l, this.pose, vertexConsumer2, k, this.packedLightCoords);
             }
 
-            float r = glyphInfo.getAdvance(bl);
-            float s = this.dropShadow ? 1.0F : 0.0F;
+            float m = this.dropShadow ? 1.0F : 0.0F;
             if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + s - 1.0F, this.y + s + 4.5F, this.x + s + r, this.y + s + 4.5F - 1.0F, 0.01F, g, h, l, f));
+                this.addEffect(new BakedGlyph.Effect(g + m, this.y + m + 4.5F, this.x + m + f, this.y + m + 4.5F - 1.0F, 0.01F, k));
             }
 
             if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + s - 1.0F, this.y + s + 9.0F, this.x + s + r, this.y + s + 9.0F - 1.0F, 0.01F, g, h, l, f));
+                this.addEffect(new BakedGlyph.Effect(g + m, this.y + m + 9.0F, this.x + m + f, this.y + m + 9.0F - 1.0F, 0.01F, k));
             }
 
-            this.x += r;
+            this.x += f;
             return true;
         }
 
-        public float finish(int i, float f) {
-            if (i != 0) {
-                float g = (i >> 24 & 0xFF) / 255.0F;
-                float h = (i >> 16 & 0xFF) / 255.0F;
-                float j = (i >> 8 & 0xFF) / 255.0F;
-                float k = (i & 0xFF) / 255.0F;
-                this.addEffect(new BakedGlyph.Effect(f - 1.0F, this.y + 9.0F, this.x, this.y - 1.0F, 0.01F, h, j, k, g));
-            }
-
+        public float finish() {
             if (this.effects != null) {
                 BakedGlyph bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
                 VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
