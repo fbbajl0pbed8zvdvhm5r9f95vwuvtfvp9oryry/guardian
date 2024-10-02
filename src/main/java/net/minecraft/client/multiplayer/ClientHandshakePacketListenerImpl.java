@@ -250,6 +250,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     public void fillListenerSpecificCrashDetails(CrashReport crashReport, CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Server type", () -> this.serverData != null ? this.serverData.type().toString() : "<unknown>");
         crashReportCategory.setDetail("Login phase", () -> this.state.get().toString());
+        crashReportCategory.setDetail("Is Local", () -> String.valueOf(this.connection.isMemoryConnection()));
     }
 
     @Environment(EnvType.CLIENT)

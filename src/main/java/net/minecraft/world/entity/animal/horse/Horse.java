@@ -204,6 +204,11 @@ public class Horse extends AbstractHorse implements VariantHolder<Variant> {
         return true;
     }
 
+    @Override
+    protected void hurtArmor(DamageSource damageSource, float f) {
+        this.doHurtEquipment(damageSource, f, EquipmentSlot.BODY);
+    }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(

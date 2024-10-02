@@ -178,8 +178,8 @@ public class CrafterBlock extends BaseEntityBlock {
         }
     }
 
-    public static Optional<RecipeHolder<CraftingRecipe>> getPotentialResults(Level level, CraftingInput craftingInput) {
-        return RECIPE_CACHE.get(level, craftingInput);
+    public static Optional<RecipeHolder<CraftingRecipe>> getPotentialResults(ServerLevel serverLevel, CraftingInput craftingInput) {
+        return RECIPE_CACHE.get(serverLevel, craftingInput);
     }
 
     private void dispenseItem(
@@ -188,7 +188,7 @@ public class CrafterBlock extends BaseEntityBlock {
         CrafterBlockEntity crafterBlockEntity,
         ItemStack itemStack,
         BlockState blockState,
-        RecipeHolder<CraftingRecipe> recipeHolder
+        RecipeHolder<?> recipeHolder
     ) {
         Direction direction = blockState.getValue(ORIENTATION).front();
         Container container = HopperBlockEntity.getContainerAt(serverLevel, blockPos.relative(direction));

@@ -411,6 +411,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         try {
             realmsClient.updateSlot(this.serverData.id, this.serverData.activeSlot, realmsWorldOptions);
             this.serverData.slots.put(this.serverData.activeSlot, realmsWorldOptions);
+            if (realmsWorldOptions2.gameMode != realmsWorldOptions.gameMode || realmsWorldOptions2.hardcore != realmsWorldOptions.hardcore) {
+                RealmsMainScreen.refreshServerList();
+            }
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save slot settings", realmsServiceException);
             this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this));
