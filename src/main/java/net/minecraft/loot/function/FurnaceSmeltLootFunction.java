@@ -35,11 +35,12 @@ public class FurnaceSmeltLootFunction extends ConditionalLootFunction {
             return stack;
         }
 
+        SingleStackRecipeInput singleStackRecipeInput = new SingleStackRecipeInput(stack);
         Optional<RecipeEntry<SmeltingRecipe>> optional = context.getWorld()
             .getRecipeManager()
-            .getFirstMatch(RecipeType.SMELTING, new SingleStackRecipeInput(stack), context.getWorld());
+            .getFirstMatch(RecipeType.SMELTING, singleStackRecipeInput, context.getWorld());
         if (optional.isPresent()) {
-            ItemStack itemStack = optional.get().value().getResult(context.getWorld().getRegistryManager());
+            ItemStack itemStack = optional.get().value().craft(singleStackRecipeInput, context.getWorld().getRegistryManager());
             if (!itemStack.isEmpty()) {
                 return itemStack.copyWithCount(stack.getCount());
             }

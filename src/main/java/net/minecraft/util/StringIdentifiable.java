@@ -124,6 +124,10 @@ public interface StringIdentifiable {
         public E byId(@Nullable String id, E fallback) {
             return Objects.requireNonNullElse(this.byId(id), fallback);
         }
+
+        public E byId(@Nullable String id, Supplier<? extends E> fallbackSupplier) {
+            return Objects.requireNonNullElseGet(this.byId(id), fallbackSupplier);
+        }
     }
 }
 

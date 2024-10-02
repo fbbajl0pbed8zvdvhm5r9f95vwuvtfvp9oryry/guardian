@@ -290,6 +290,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void addCustomCrashReportInfo(CrashReport report, CrashReportSection section) {
+        section.add("Is Local", () -> String.valueOf(this.connection.isLocal()));
         section.add("Server type", () -> this.serverInfo != null ? this.serverInfo.getServerType().toString() : "<none>");
         section.add("Server brand", () -> this.brand);
         if (!this.customReportDetails.isEmpty()) {

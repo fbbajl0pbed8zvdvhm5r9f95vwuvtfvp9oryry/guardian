@@ -16,32 +16,32 @@ public class CraftingDecoratedPotRecipe extends SpecialCraftingRecipe {
     }
 
     public boolean matches(CraftingRecipeInput craftingRecipeInput, World world) {
-        if (!this.fits(craftingRecipeInput.getWidth(), craftingRecipeInput.getHeight())) {
+        if (craftingRecipeInput.getWidth() == 3 && craftingRecipeInput.getHeight() == 3) {
+            for (int i = 0; i < craftingRecipeInput.size(); i++) {
+                ItemStack itemStack = craftingRecipeInput.getStackInSlot(i);
+                switch (i) {
+                    case 1:
+                    case 3:
+                    case 5:
+                    case 7:
+                        if (!itemStack.isIn(ItemTags.DECORATED_POT_INGREDIENTS)) {
+                            return false;
+                        }
+                        break;
+                    case 2:
+                    case 4:
+                    case 6:
+                    default:
+                        if (!itemStack.isOf(Items.AIR)) {
+                            return false;
+                        }
+                }
+            }
+
+            return true;
+        } else {
             return false;
         }
-
-        for (int i = 0; i < craftingRecipeInput.size(); i++) {
-            ItemStack itemStack = craftingRecipeInput.getStackInSlot(i);
-            switch (i) {
-                case 1:
-                case 3:
-                case 5:
-                case 7:
-                    if (!itemStack.isIn(ItemTags.DECORATED_POT_INGREDIENTS)) {
-                        return false;
-                    }
-                    break;
-                case 2:
-                case 4:
-                case 6:
-                default:
-                    if (!itemStack.isOf(Items.AIR)) {
-                        return false;
-                    }
-            }
-        }
-
-        return true;
     }
 
     public ItemStack craft(CraftingRecipeInput craftingRecipeInput, RegistryWrapper.WrapperLookup wrapperLookup) {
@@ -55,12 +55,7 @@ public class CraftingDecoratedPotRecipe extends SpecialCraftingRecipe {
     }
 
     @Override
-    public boolean fits(int width, int height) {
-        return width == 3 && height == 3;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<CraftingDecoratedPotRecipe> getSerializer() {
         return RecipeSerializer.CRAFTING_DECORATED_POT;
     }
 }

@@ -76,11 +76,25 @@ public class ColorHelper {
     }
 
     public static int scaleRgb(int argb, float scale) {
-        return getArgb(getAlpha(argb), (int)(getRed(argb) * scale), (int)(getGreen(argb) * scale), (int)(getBlue(argb) * scale));
+        return scaleRgb(argb, scale, scale, scale);
+    }
+
+    public static int scaleRgb(int argb, float redScale, float greenScale, float blueScale) {
+        return getArgb(
+            getAlpha(argb),
+            Math.clamp((int)(getRed(argb) * redScale), 0, 255),
+            Math.clamp((int)(getGreen(argb) * greenScale), 0, 255),
+            Math.clamp((int)(getBlue(argb) * blueScale), 0, 255)
+        );
     }
 
     public static int scaleRgb(int argb, int scale) {
-        return getArgb(getAlpha(argb), getRed(argb) * scale / 255, getGreen(argb) * scale / 255, getBlue(argb) * scale / 255);
+        return getArgb(
+            getAlpha(argb),
+            Math.clamp((long)getRed(argb) * scale / 255L, 0, 255),
+            Math.clamp((long)getGreen(argb) * scale / 255L, 0, 255),
+            Math.clamp((long)getBlue(argb) * scale / 255L, 0, 255)
+        );
     }
 
     public static int grayscale(int argb) {

@@ -104,7 +104,7 @@ public class FenceBlock extends HorizontalConnectingBlock {
             tickView.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
 
-        return direction.getAxis().getType() == Direction.Type.HORIZONTAL
+        return direction.getAxis().isHorizontal()
             ? state.with(
                 FACING_PROPERTIES.get(direction),
                 this.canConnect(neighborState, neighborState.isSideSolidFullSquare(world, neighborPos, direction.getOpposite()), direction.getOpposite())

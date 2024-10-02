@@ -53,7 +53,9 @@ public record ArmorMaterial(
             );
     }
 
-    public Item.Settings applyBodyArmorSettings(Item.Settings settings, SoundEvent equipSound, RegistryEntryList<EntityType<?>> allowedEntities) {
+    public Item.Settings applyBodyArmorSettings(
+        Item.Settings settings, SoundEvent equipSound, boolean damageOnHurt, RegistryEntryList<EntityType<?>> allowedEntities
+    ) {
         return settings.maxDamage(EquipmentType.BODY.getMaxDamage(this.durability))
             .attributeModifiers(this.createAttributeModifiers(EquipmentType.BODY))
             .repairable(this.repairIngredient)
@@ -63,6 +65,7 @@ public record ArmorMaterial(
                     .equipSound(RegistryEntry.of(equipSound))
                     .model(this.modelId)
                     .allowedEntities(allowedEntities)
+                    .damageOnHurt(damageOnHurt)
                     .build()
             );
     }

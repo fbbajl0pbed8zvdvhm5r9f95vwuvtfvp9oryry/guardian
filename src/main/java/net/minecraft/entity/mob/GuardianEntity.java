@@ -488,7 +488,7 @@ public class GuardianEntity extends HostileEntity {
         }
 
         @Override
-        public boolean method_18303(@Nullable LivingEntity target, ServerWorld world) {
+        public boolean test(@Nullable LivingEntity target, ServerWorld world) {
             return (target instanceof PlayerEntity || target instanceof SquidEntity || target instanceof AxolotlEntity)
                 && target.squaredDistanceTo(this.owner) > 9.0;
         }

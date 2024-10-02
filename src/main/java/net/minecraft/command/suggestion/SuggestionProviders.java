@@ -22,9 +22,6 @@ public class SuggestionProviders {
     public static final SuggestionProvider<CommandSource> ASK_SERVER = register(
         ASK_SERVER_NAME, (context, builder) -> context.getSource().getCompletions(context)
     );
-    public static final SuggestionProvider<ServerCommandSource> ALL_RECIPES = register(
-        Identifier.ofVanilla("all_recipes"), (context, builder) -> CommandSource.suggestIdentifiers(context.getSource().getRecipeIds(), builder)
-    );
     public static final SuggestionProvider<ServerCommandSource> AVAILABLE_SOUNDS = register(
         Identifier.ofVanilla("available_sounds"), (context, builder) -> CommandSource.suggestIdentifiers(context.getSource().getSoundIds(), builder)
     );

@@ -176,7 +176,7 @@ public class TextRenderer {
             vertexConsumers, x, y, tweakTransparency(color), false, matrix, TextRenderer.TextLayerType.POLYGON_OFFSET, light
         );
         text.accept(drawer2);
-        drawer2.drawLayer(0, x);
+        drawer2.drawLayer();
     }
 
     private static int tweakTransparency(int argb) {
@@ -243,12 +243,12 @@ public class TextRenderer {
         Matrix4f matrix,
         VertexConsumerProvider vertexConsumerProvider,
         TextRenderer.TextLayerType layerType,
-        int underlineColor,
+        int backgroundColor,
         int light
     ) {
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(vertexConsumerProvider, x, y, color, shadow, matrix, layerType, light);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(vertexConsumerProvider, x, y, color, backgroundColor, shadow, matrix, layerType, light);
         TextVisitFactory.visitFormatted(text, Style.EMPTY, drawer);
-        return drawer.drawLayer(underlineColor, x);
+        return drawer.drawLayer();
     }
 
     private float drawLayer(
@@ -260,12 +260,12 @@ public class TextRenderer {
         Matrix4f matrix,
         VertexConsumerProvider vertexConsumerProvider,
         TextRenderer.TextLayerType layerType,
-        int underlineColor,
+        int backgroundColor,
         int light
     ) {
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(vertexConsumerProvider, x, y, color, shadow, matrix, layerType, light);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(vertexConsumerProvider, x, y, color, backgroundColor, shadow, matrix, layerType, light);
         text.accept(drawer);
-        return drawer.drawLayer(underlineColor, x);
+        return drawer.drawLayer();
     }
 
     void drawGlyph(
@@ -277,15 +277,12 @@ public class TextRenderer {
         float y,
         Matrix4f matrix,
         VertexConsumer vertexConsumer,
-        float red,
-        float green,
-        float blue,
-        float alpha,
+        int color,
         int light
     ) {
-        glyphRenderer.draw(italic, x, y, matrix, vertexConsumer, red, green, blue, alpha, light);
+        glyphRenderer.draw(italic, x, y, matrix, vertexConsumer, color, light);
         if (bold) {
-            glyphRenderer.draw(italic, x + weight, y, matrix, vertexConsumer, red, green, blue, alpha, light);
+            glyphRenderer.draw(italic, x + weight, y, matrix, vertexConsumer, color, light);
         }
     }
 
@@ -388,10 +385,8 @@ public class TextRenderer {
         final VertexConsumerProvider vertexConsumers;
         private final boolean shadow;
         private final float brightnessMultiplier;
-        private final float red;
-        private final float green;
-        private final float blue;
-        private final float alpha;
+        private final int color;
+        private final int backgroundColor;
         private final Matrix4f matrix;
         private final TextRenderer.TextLayerType layerType;
         private final int light;
@@ -418,15 +413,27 @@ public class TextRenderer {
             final TextRenderer.TextLayerType layerType,
             final int light
         ) {
+            this(vertexConsumers, x, y, color, 0, shadow, matrix, layerType, light);
+        }
+
+        public Drawer(
+            final VertexConsumerProvider vertexConsumers,
+            final float x,
+            final float y,
+            final int color,
+            final int backgroundColor,
+            final boolean shadow,
+            final Matrix4f matrix,
+            final TextRenderer.TextLayerType layerType,
+            final int light
+        ) {
             this.vertexConsumers = vertexConsumers;
             this.x = x;
             this.y = y;
             this.shadow = shadow;
             this.brightnessMultiplier = shadow ? 0.25F : 1.0F;
-            this.red = (color >> 16 & 0xFF) / 255.0F * this.brightnessMultiplier;
-            this.green = (color >> 8 & 0xFF) / 255.0F * this.brightnessMultiplier;
-            this.blue = (color & 0xFF) / 255.0F * this.brightnessMultiplier;
-            this.alpha = (color >> 24 & 0xFF) / 255.0F;
+            this.color = ColorHelper.scaleRgb(color, this.brightnessMultiplier);
+            this.backgroundColor = backgroundColor;
             this.matrix = matrix;
             this.layerType = layerType;
             this.light = light;
@@ -440,56 +447,40 @@ public class TextRenderer {
                 ? fontStorage.getObfuscatedGlyphRenderer(glyph)
                 : fontStorage.getGlyphRenderer(codePoint);
             boolean bl = style.isBold();
-            float f = this.alpha;
             TextColor textColor = style.getColor();
-            float g;
-            float h;
-            float j;
-            if (textColor != null) {
-                int i = textColor.getRgb();
-                g = (i >> 16 & 0xFF) / 255.0F * this.brightnessMultiplier;
-                h = (i >> 8 & 0xFF) / 255.0F * this.brightnessMultiplier;
-                j = (i & 0xFF) / 255.0F * this.brightnessMultiplier;
-            } else {
-                g = this.red;
-                h = this.green;
-                j = this.blue;
+            int i = textColor != null
+                ? ColorHelper.withAlpha(ColorHelper.getAlpha(this.color), ColorHelper.scaleRgb(textColor.getRgb(), this.brightnessMultiplier))
+                : this.color;
+            float f = glyph.getAdvance(bl);
+            float g = index == 0 ? this.x - 1.0F : this.x;
+            if (this.backgroundColor != 0) {
+                GlyphRenderer.Rectangle rectangle = new GlyphRenderer.Rectangle(g, this.y + 9.0F, this.x + f, this.y - 1.0F, -0.01F, this.backgroundColor);
+                GlyphRenderer glyphRenderer2 = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleRenderer();
+                VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(glyphRenderer2.getLayer(this.layerType));
+                glyphRenderer2.drawRectangle(rectangle, this.matrix, vertexConsumer, this.light);
             }
 
             if (!(glyphRenderer instanceof EmptyGlyphRenderer)) {
-                float n = bl ? glyph.getBoldOffset() : 0.0F;
-                float o = this.shadow ? glyph.getShadowOffset() : 0.0F;
-                VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(glyphRenderer.getLayer(this.layerType));
-                TextRenderer.this.drawGlyph(glyphRenderer, bl, style.isItalic(), n, this.x + o, this.y + o, this.matrix, vertexConsumer, g, h, j, f, this.light);
+                float h = bl ? glyph.getBoldOffset() : 0.0F;
+                float j = this.shadow ? glyph.getShadowOffset() : 0.0F;
+                VertexConsumer vertexConsumer2 = this.vertexConsumers.getBuffer(glyphRenderer.getLayer(this.layerType));
+                TextRenderer.this.drawGlyph(glyphRenderer, bl, style.isItalic(), h, this.x + j, this.y + j, this.matrix, vertexConsumer2, i, this.light);
             }
 
-            float p = glyph.getAdvance(bl);
-            float q = this.shadow ? 1.0F : 0.0F;
+            float k = this.shadow ? 1.0F : 0.0F;
             if (style.isStrikethrough()) {
-                this.addRectangle(
-                    new GlyphRenderer.Rectangle(this.x + q - 1.0F, this.y + q + 4.5F, this.x + q + p, this.y + q + 4.5F - 1.0F, 0.01F, g, h, j, f)
-                );
+                this.addRectangle(new GlyphRenderer.Rectangle(g + k, this.y + k + 4.5F, this.x + k + f, this.y + k + 4.5F - 1.0F, 0.01F, i));
             }
 
             if (style.isUnderlined()) {
-                this.addRectangle(
-                    new GlyphRenderer.Rectangle(this.x + q - 1.0F, this.y + q + 9.0F, this.x + q + p, this.y + q + 9.0F - 1.0F, 0.01F, g, h, j, f)
-                );
+                this.addRectangle(new GlyphRenderer.Rectangle(g + k, this.y + k + 9.0F, this.x + k + f, this.y + k + 9.0F - 1.0F, 0.01F, i));
             }
 
-            this.x += p;
+            this.x += f;
             return true;
         }
 
-        public float drawLayer(int underlineColor, float x) {
-            if (underlineColor != 0) {
-                float f = (underlineColor >> 24 & 0xFF) / 255.0F;
-                float g = (underlineColor >> 16 & 0xFF) / 255.0F;
-                float h = (underlineColor >> 8 & 0xFF) / 255.0F;
-                float i = (underlineColor & 0xFF) / 255.0F;
-                this.addRectangle(new GlyphRenderer.Rectangle(x - 1.0F, this.y + 9.0F, this.x, this.y - 1.0F, 0.01F, g, h, i, f));
-            }
-
+        public float drawLayer() {
             if (this.rectangles != null) {
                 GlyphRenderer glyphRenderer = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleRenderer();
                 VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(glyphRenderer.getLayer(this.layerType));

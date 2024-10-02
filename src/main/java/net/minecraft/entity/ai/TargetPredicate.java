@@ -66,7 +66,7 @@ public class TargetPredicate {
             return false;
         }
 
-        if (this.predicate != null && !this.predicate.method_18303(target, world)) {
+        if (this.predicate != null && !this.predicate.test(target, world)) {
             return false;
         }
 
@@ -98,7 +98,7 @@ public class TargetPredicate {
 
     @FunctionalInterface
     public interface EntityPredicate {
-        boolean method_18303(LivingEntity target, ServerWorld world);
+        boolean test(LivingEntity target, ServerWorld world);
     }
 }
 

@@ -259,9 +259,15 @@ public class WorldCreator {
         this.extendedWorldTypes.addAll(getWorldPresetList(registry, WorldPresetTags.EXTENDED).orElse(this.normalWorldTypes));
         RegistryEntry<WorldPreset> registryEntry = this.worldType.preset();
         if (registryEntry != null) {
-            this.worldType = getWorldPreset(this.getGeneratorOptionsHolder(), registryEntry.getKey())
+            WorldCreator.WorldType worldType = getWorldPreset(this.getGeneratorOptionsHolder(), registryEntry.getKey())
                 .map(WorldCreator.WorldType::new)
-                .orElse(this.normalWorldTypes.get(0));
+                .orElse(this.normalWorldTypes.getFirst());
+            boolean bl = LevelScreenProvider.WORLD_PRESET_TO_SCREEN_PROVIDER.get(registryEntry.getKey()) != null;
+            if (bl) {
+                this.worldType = worldType;
+            } else {
+                this.setWorldType(worldType);
+            }
         }
     }
 

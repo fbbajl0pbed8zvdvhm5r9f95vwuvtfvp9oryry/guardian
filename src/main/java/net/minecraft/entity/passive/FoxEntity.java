@@ -1504,7 +1504,7 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
 
     public class WorriableEntityFilter implements TargetPredicate.EntityPredicate {
         @Override
-        public boolean method_18303(LivingEntity target, ServerWorld world) {
+        public boolean test(LivingEntity target, ServerWorld world) {
             if (target instanceof FoxEntity) {
                 return false;
             } else if (target instanceof ChickenEntity || target instanceof RabbitEntity || target instanceof HostileEntity) {

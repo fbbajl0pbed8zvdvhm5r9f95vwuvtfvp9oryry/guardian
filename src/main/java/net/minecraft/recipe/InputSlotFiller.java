@@ -103,7 +103,7 @@ public class InputSlotFiller<R extends Recipe<?>> {
                 this.returnInputs();
                 int k = j;
                 RecipeGridAligner.alignRecipeToGrid(
-                    this.width, this.height, recipe, recipe.value().getIngredientPlacement().getPlacementSlots(), (slot, index, x, y) -> {
+                    this.width, this.height, recipe.value(), recipe.value().getIngredientPlacement().getPlacementSlots(), (slot, index, x, y) -> {
                         if (!slot.isEmpty()) {
                             Slot slot2 = this.inputSlots.get(index);
                             int jx = slot.get().placerOutputPosition();

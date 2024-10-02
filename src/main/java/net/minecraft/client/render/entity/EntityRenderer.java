@@ -216,13 +216,12 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             matrices.multiply(this.dispatcher.getRotation());
             matrices.scale(0.025F, -0.025F, 0.025F);
             Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-            float f = MinecraftClient.getInstance().options.getTextBackgroundOpacity(0.25F);
-            int j = (int)(f * 255.0F) << 24;
             TextRenderer textRenderer = this.getTextRenderer();
-            float g = -textRenderer.getWidth(text) / 2;
+            float f = -textRenderer.getWidth(text) / 2.0F;
+            int j = (int)(MinecraftClient.getInstance().options.getTextBackgroundOpacity(0.25F) * 255.0F) << 24;
             textRenderer.draw(
                 text,
-                g,
+                f,
                 i,
                 -2130706433,
                 false,
@@ -235,7 +234,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             if (bl) {
                 textRenderer.draw(
                     text,
-                    g,
+                    f,
                     i,
                     Colors.WHITE,
                     false,
