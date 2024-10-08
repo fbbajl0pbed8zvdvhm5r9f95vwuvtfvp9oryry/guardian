@@ -15,14 +15,18 @@ public class BannerDuplicateRecipe extends CustomRecipe {
     }
 
     public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() != 2) {
+            return false;
+        }
+
         DyeColor dyeColor = null;
-        ItemStack itemStack = null;
-        ItemStack itemStack2 = null;
+        boolean bl = false;
+        boolean bl2 = false;
 
         for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack3 = craftingInput.getItem(i);
-            if (!itemStack3.isEmpty()) {
-                if (!(itemStack3.getItem() instanceof BannerItem bannerItem)) {
+            ItemStack itemStack = craftingInput.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (!(itemStack.getItem() instanceof BannerItem bannerItem)) {
                     return false;
                 }
 
@@ -32,28 +36,28 @@ public class BannerDuplicateRecipe extends CustomRecipe {
                     return false;
                 }
 
-                int j = itemStack3.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().size();
+                int j = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().size();
                 if (j > 6) {
                     return false;
                 }
 
                 if (j > 0) {
-                    if (itemStack != null) {
+                    if (bl2) {
                         return false;
                     }
 
-                    itemStack = itemStack3;
+                    bl2 = true;
                 } else {
-                    if (itemStack2 != null) {
+                    if (bl) {
                         return false;
                     }
 
-                    itemStack2 = itemStack3;
+                    bl = true;
                 }
             }
         }
 
-        return itemStack != null && itemStack2 != null;
+        return bl2 && bl;
     }
 
     public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {

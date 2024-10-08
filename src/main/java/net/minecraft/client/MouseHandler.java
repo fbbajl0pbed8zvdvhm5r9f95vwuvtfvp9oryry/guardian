@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
@@ -82,7 +85,6 @@ public class MouseHandler {
                 this.activeButton = -1;
             }
 
-            boolean[] bls = new boolean[]{false};
             if (this.minecraft.getOverlay() == null) {
                 if (this.minecraft.screen == null) {
                     if (!this.mouseGrabbed && bl) {
@@ -94,16 +96,39 @@ public class MouseHandler {
                     Screen screen = this.minecraft.screen;
                     if (bl) {
                         screen.afterMouseAction();
-                        Screen.wrapScreenError(() -> bls[0] = screen.mouseClicked(d, e, m), "mouseClicked event handler", screen.getClass().getCanonicalName());
+
+                        try {
+                            if (screen.mouseClicked(d, e, m)) {
+                                return;
+                            }
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.forThrowable(throwable, "mouseClicked event handler");
+                            screen.fillCrashDetails(crashReport);
+                            CrashReportCategory crashReportCategory = crashReport.addCategory("Mouse");
+                            crashReportCategory.setDetail("Scaled X", d);
+                            crashReportCategory.setDetail("Scaled Y", e);
+                            crashReportCategory.setDetail("Button", m);
+                            throw new ReportedException(crashReport);
+                        }
                     } else {
-                        Screen.wrapScreenError(
-                            () -> bls[0] = screen.mouseReleased(d, e, m), "mouseReleased event handler", screen.getClass().getCanonicalName()
-                        );
+                        try {
+                            if (screen.mouseReleased(d, e, m)) {
+                                return;
+                            }
+                        } catch (Throwable throwable2) {
+                            CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseReleased event handler");
+                            screen.fillCrashDetails(crashReport2);
+                            CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Mouse");
+                            crashReportCategory2.setDetail("Scaled X", d);
+                            crashReportCategory2.setDetail("Scaled Y", e);
+                            crashReportCategory2.setDetail("Button", m);
+                            throw new ReportedException(crashReport2);
+                        }
                     }
                 }
             }
 
-            if (!bls[0] && this.minecraft.screen == null && this.minecraft.getOverlay() == null) {
+            if (this.minecraft.screen == null && this.minecraft.getOverlay() == null) {
                 if (m == 0) {
                     this.isLeftPressed = bl;
                 } else if (m == 2) {
@@ -232,13 +257,32 @@ public class MouseHandler {
             if (screen != null && this.minecraft.getOverlay() == null && bl) {
                 double f = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
                 double g = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
-                Screen.wrapScreenError(() -> screen.mouseMoved(f, g), "mouseMoved event handler", screen.getClass().getCanonicalName());
+
+                try {
+                    screen.mouseMoved(f, g);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.forThrowable(throwable, "mouseMoved event handler");
+                    screen.fillCrashDetails(crashReport);
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Mouse");
+                    crashReportCategory.setDetail("Scaled X", f);
+                    crashReportCategory.setDetail("Scaled Y", g);
+                    throw new ReportedException(crashReport);
+                }
+
                 if (this.activeButton != -1 && this.mousePressedTime > 0.0) {
                     double h = this.accumulatedDX * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
                     double i = this.accumulatedDY * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
-                    Screen.wrapScreenError(
-                        () -> screen.mouseDragged(f, g, this.activeButton, h, i), "mouseDragged event handler", screen.getClass().getCanonicalName()
-                    );
+
+                    try {
+                        screen.mouseDragged(f, g, this.activeButton, h, i);
+                    } catch (Throwable throwable2) {
+                        CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseDragged event handler");
+                        screen.fillCrashDetails(crashReport2);
+                        CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Mouse");
+                        crashReportCategory2.setDetail("Scaled X", f);
+                        crashReportCategory2.setDetail("Scaled Y", g);
+                        throw new ReportedException(crashReport2);
+                    }
                 }
 
                 screen.afterMouseMove();

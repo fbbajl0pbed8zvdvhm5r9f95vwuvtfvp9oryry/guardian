@@ -67,7 +67,7 @@ public class PostPass {
             for (PostChainConfig.Uniform uniform : this.uniforms) {
                 Uniform uniform2 = this.shader.getUniform(uniform.name());
                 if (uniform2 != null) {
-                    storeUniform(uniform2, uniform.values());
+                    uniform2.setFromConfig(uniform.values(), uniform.values().size());
                 }
             }
 
@@ -91,22 +91,19 @@ public class PostPass {
             for (PostPass.Input input2 : this.inputs) {
                 input2.cleanup(map);
             }
+
+            this.restoreDefaultUniforms();
         });
     }
 
-    private static void storeUniform(Uniform uniform, List<Float> list) {
-        switch (list.size()) {
-            case 1:
-                uniform.set(list.getFirst());
-                break;
-            case 2:
-                uniform.set(list.get(0), list.get(1));
-                break;
-            case 3:
-                uniform.set(list.get(0), list.get(1), list.get(2));
-                break;
-            case 4:
-                uniform.set(list.get(0), list.get(1), list.get(2), list.get(3));
+    private void restoreDefaultUniforms() {
+        for (PostChainConfig.Uniform uniform : this.uniforms) {
+            String string = uniform.name();
+            Uniform uniform2 = this.shader.getUniform(string);
+            ShaderProgramConfig.Uniform uniform3 = this.shader.getUniformConfig(string);
+            if (uniform2 != null && uniform3 != null && !uniform.values().equals(uniform3.values())) {
+                uniform2.setFromConfig(uniform3);
+            }
         }
     }
 

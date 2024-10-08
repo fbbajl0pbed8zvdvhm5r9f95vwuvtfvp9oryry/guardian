@@ -38,6 +38,10 @@ public class TransmuteRecipe implements CraftingRecipe {
     }
 
     public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() != 2) {
+            return false;
+        }
+
         boolean bl = false;
         boolean bl2 = false;
 

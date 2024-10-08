@@ -67,14 +67,7 @@ public class CreakingHeartBlock extends BaseEntityBlock {
             if (blockState.getValue(CREAKING) != CreakingHeartBlock.CreakingHeartState.DISABLED) {
                 if (randomSource.nextInt(16) == 0 && isSurroundedByLogs(level, blockPos)) {
                     level.playLocalSound(
-                        blockPos.getX() + level.random.nextIntBetweenInclusive(-16, 16),
-                        blockPos.getY() + level.random.nextIntBetweenInclusive(-14, 2),
-                        blockPos.getZ() + level.random.nextIntBetweenInclusive(-16, 16),
-                        SoundEvents.CREAKING_HEART_IDLE,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        1.0F,
-                        false
+                        blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.CREAKING_HEART_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false
                     );
                 }
             }
@@ -121,7 +114,7 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         for (Direction direction : Direction.values()) {
             BlockPos blockPos2 = blockPos.relative(direction);
             BlockState blockState = levelAccessor.getBlockState(blockPos2);
-            if (!blockState.is(BlockTags.LOGS)) {
+            if (!blockState.is(BlockTags.PALE_OAK_LOGS)) {
                 return false;
             }
         }
@@ -170,6 +163,22 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         }
 
         return super.playerWillDestroy(level, blockPos, blockState, player);
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+        if (blockState.getValue(CREAKING) != CreakingHeartBlock.CreakingHeartState.ACTIVE) {
+            return 0;
+        } else {
+            return level.getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+                ? creakingHeartBlockEntity.getAnalogOutputSignal()
+                : 0;
+        }
     }
 
     public enum CreakingHeartState implements StringRepresentable {

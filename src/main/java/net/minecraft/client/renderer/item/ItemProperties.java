@@ -130,11 +130,15 @@ public class ItemProperties {
                 ? 1.0F
                 : 0.0F
         );
-        register(
-            Items.BUNDLE,
-            ResourceLocation.withDefaultNamespace("filled"),
-            (itemStack, clientLevel, livingEntity, i) -> BundleItem.getFullnessDisplay(itemStack)
-        );
+
+        for (BundleItem bundleItem : BundleItem.getAllBundleItemColors()) {
+            register(
+                bundleItem.asItem(),
+                ResourceLocation.withDefaultNamespace("filled"),
+                (itemStack, clientLevel, livingEntity, i) -> BundleItem.getFullnessDisplay(itemStack)
+            );
+        }
+
         register(Items.CLOCK, ResourceLocation.withDefaultNamespace("time"), new ClampedItemPropertyFunction() {
             private double rotation;
             private double rota;

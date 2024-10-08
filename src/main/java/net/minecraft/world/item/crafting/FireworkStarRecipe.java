@@ -44,6 +44,10 @@ public class FireworkStarRecipe extends CustomRecipe {
     }
 
     public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() < 2) {
+            return false;
+        }
+
         boolean bl = false;
         boolean bl2 = false;
         boolean bl3 = false;
@@ -106,8 +110,8 @@ public class FireworkStarRecipe extends CustomRecipe {
                     bl = true;
                 } else if (TRAIL_INGREDIENT.test(itemStack)) {
                     bl2 = true;
-                } else if (itemStack.getItem() instanceof DyeItem) {
-                    intList.add(((DyeItem)itemStack.getItem()).getDyeColor().getFireworkColor());
+                } else if (itemStack.getItem() instanceof DyeItem dyeItem) {
+                    intList.add(dyeItem.getDyeColor().getFireworkColor());
                 }
             }
         }

@@ -15,29 +15,33 @@ public class BookCloningRecipe extends CustomRecipe {
     }
 
     public boolean matches(CraftingInput craftingInput, Level level) {
-        int i = 0;
-        ItemStack itemStack = ItemStack.EMPTY;
+        if (craftingInput.ingredientCount() < 2) {
+            return false;
+        }
 
-        for (int j = 0; j < craftingInput.size(); j++) {
-            ItemStack itemStack2 = craftingInput.getItem(j);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack2.is(Items.WRITTEN_BOOK)) {
-                    if (!itemStack.isEmpty()) {
+        boolean bl = false;
+        boolean bl2 = false;
+
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack = craftingInput.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.is(Items.WRITTEN_BOOK)) {
+                    if (bl2) {
                         return false;
                     }
 
-                    itemStack = itemStack2;
+                    bl2 = true;
                 } else {
-                    if (!itemStack2.is(Items.WRITABLE_BOOK)) {
+                    if (!itemStack.is(Items.WRITABLE_BOOK)) {
                         return false;
                     }
 
-                    i++;
+                    bl = true;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && i > 0;
+        return bl2 && bl;
     }
 
     public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
