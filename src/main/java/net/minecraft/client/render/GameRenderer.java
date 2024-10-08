@@ -480,11 +480,13 @@ public class GameRenderer implements AutoCloseable {
                     21000.0F
                 );
             RenderSystem.setProjectionMatrix(matrix4f, VertexSorter.BY_Z);
+            float f = 1000.0F;
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
             matrix4fStack.pushMatrix();
-            matrix4fStack.translation(0.0F, 0.0F, -11000.0F);
+            matrix4fStack.translation(0.0F, 0.0F, -10000.0F);
             DiffuseLighting.enableGuiDepthLighting();
             DrawContext drawContext = new DrawContext(this.client, this.buffers.getEntityVertexConsumers());
+            drawContext.getMatrices().translate(0.0F, 0.0F, -1000.0F);
             if (bl && tick && this.client.world != null) {
                 profiler.swap("gui");
                 if (!this.client.options.hudHidden) {

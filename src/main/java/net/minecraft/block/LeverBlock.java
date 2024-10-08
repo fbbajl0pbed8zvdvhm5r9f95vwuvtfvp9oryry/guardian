@@ -129,7 +129,7 @@ public class LeverBlock extends WallMountedBlock {
         double d = pos.getX() + 0.5 + 0.1 * direction.getOffsetX() + 0.2 * direction2.getOffsetX();
         double e = pos.getY() + 0.5 + 0.1 * direction.getOffsetY() + 0.2 * direction2.getOffsetY();
         double f = pos.getZ() + 0.5 + 0.1 * direction.getOffsetZ() + 0.2 * direction2.getOffsetZ();
-        world.addParticle(new DustParticleEffect(DustParticleEffect.RED, alpha), d, e, f, 0.0, 0.0, 0.0);
+        world.addParticle(new DustParticleEffect(16711680, alpha), d, e, f, 0.0, 0.0, 0.0);
     }
 
     @Override

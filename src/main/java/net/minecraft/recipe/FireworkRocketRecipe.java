@@ -22,6 +22,10 @@ public class FireworkRocketRecipe extends SpecialCraftingRecipe {
     }
 
     public boolean matches(CraftingRecipeInput craftingRecipeInput, World world) {
+        if (craftingRecipeInput.getStackCount() < 2) {
+            return false;
+        }
+
         boolean bl = false;
         int i = 0;
 

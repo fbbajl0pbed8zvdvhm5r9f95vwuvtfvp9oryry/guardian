@@ -14,29 +14,33 @@ public class MapCloningRecipe extends SpecialCraftingRecipe {
     }
 
     public boolean matches(CraftingRecipeInput craftingRecipeInput, World world) {
-        int i = 0;
-        ItemStack itemStack = ItemStack.EMPTY;
+        if (craftingRecipeInput.getStackCount() < 2) {
+            return false;
+        }
 
-        for (int j = 0; j < craftingRecipeInput.size(); j++) {
-            ItemStack itemStack2 = craftingRecipeInput.getStackInSlot(j);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack2.contains(DataComponentTypes.MAP_ID)) {
-                    if (!itemStack.isEmpty()) {
+        boolean bl = false;
+        boolean bl2 = false;
+
+        for (int i = 0; i < craftingRecipeInput.size(); i++) {
+            ItemStack itemStack = craftingRecipeInput.getStackInSlot(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.contains(DataComponentTypes.MAP_ID)) {
+                    if (bl2) {
                         return false;
                     }
 
-                    itemStack = itemStack2;
+                    bl2 = true;
                 } else {
-                    if (!itemStack2.isOf(Items.MAP)) {
+                    if (!itemStack.isOf(Items.MAP)) {
                         return false;
                     }
 
-                    i++;
+                    bl = true;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && i > 0;
+        return bl2 && bl;
     }
 
     public ItemStack craft(CraftingRecipeInput craftingRecipeInput, RegistryWrapper.WrapperLookup wrapperLookup) {

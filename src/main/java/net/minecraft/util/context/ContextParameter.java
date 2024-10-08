@@ -1,12 +1,16 @@
-package net.minecraft.loot.context;
+package net.minecraft.util.context;
 
 import net.minecraft.util.Identifier;
 
-public class LootContextParameter<T> {
+public class ContextParameter<T> {
     private final Identifier id;
 
-    public LootContextParameter(Identifier id) {
+    public ContextParameter(Identifier id) {
         this.id = id;
+    }
+
+    public static <T> ContextParameter<T> of(String id) {
+        return new ContextParameter<>(Identifier.ofVanilla(id));
     }
 
     public Identifier getId() {

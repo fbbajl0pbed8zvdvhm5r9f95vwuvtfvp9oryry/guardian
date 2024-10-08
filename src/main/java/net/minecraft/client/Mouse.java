@@ -16,6 +16,9 @@ import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.util.GlfwUtil;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Smoother;
 import org.joml.Vector2i;
@@ -86,7 +89,6 @@ public class Mouse {
                 this.activeButton = -1;
             }
 
-            boolean[] bls = new boolean[]{false};
             if (this.client.getOverlay() == null) {
                 if (this.client.currentScreen == null) {
                     if (!this.cursorLocked && bl) {
@@ -98,16 +100,39 @@ public class Mouse {
                     Screen screen = this.client.currentScreen;
                     if (bl) {
                         screen.applyMousePressScrollNarratorDelay();
-                        Screen.wrapScreenError(() -> bls[0] = screen.mouseClicked(d, e, i), "mouseClicked event handler", screen.getClass().getCanonicalName());
+
+                        try {
+                            if (screen.mouseClicked(d, e, i)) {
+                                return;
+                            }
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.create(throwable, "mouseClicked event handler");
+                            screen.addCrashReportSection(crashReport);
+                            CrashReportSection crashReportSection = crashReport.addElement("Mouse");
+                            crashReportSection.add("Scaled X", d);
+                            crashReportSection.add("Scaled Y", e);
+                            crashReportSection.add("Button", i);
+                            throw new CrashException(crashReport);
+                        }
                     } else {
-                        Screen.wrapScreenError(
-                            () -> bls[0] = screen.mouseReleased(d, e, i), "mouseReleased event handler", screen.getClass().getCanonicalName()
-                        );
+                        try {
+                            if (screen.mouseReleased(d, e, i)) {
+                                return;
+                            }
+                        } catch (Throwable throwable2) {
+                            CrashReport crashReport2 = CrashReport.create(throwable2, "mouseReleased event handler");
+                            screen.addCrashReportSection(crashReport2);
+                            CrashReportSection crashReportSection2 = crashReport2.addElement("Mouse");
+                            crashReportSection2.add("Scaled X", d);
+                            crashReportSection2.add("Scaled Y", e);
+                            crashReportSection2.add("Button", i);
+                            throw new CrashException(crashReport2);
+                        }
                     }
                 }
             }
 
-            if (!bls[0] && this.client.currentScreen == null && this.client.getOverlay() == null) {
+            if (this.client.currentScreen == null && this.client.getOverlay() == null) {
                 if (i == 0) {
                     this.leftButtonClicked = bl;
                 } else if (i == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
@@ -243,13 +268,32 @@ public class Mouse {
             if (screen != null && this.client.getOverlay() == null && bl) {
                 double f = this.x * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth();
                 double g = this.y * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight();
-                Screen.wrapScreenError(() -> screen.mouseMoved(f, g), "mouseMoved event handler", screen.getClass().getCanonicalName());
+
+                try {
+                    screen.mouseMoved(f, g);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.create(throwable, "mouseMoved event handler");
+                    screen.addCrashReportSection(crashReport);
+                    CrashReportSection crashReportSection = crashReport.addElement("Mouse");
+                    crashReportSection.add("Scaled X", f);
+                    crashReportSection.add("Scaled Y", g);
+                    throw new CrashException(crashReport);
+                }
+
                 if (this.activeButton != -1 && this.glfwTime > 0.0) {
                     double h = this.cursorDeltaX * this.client.getWindow().getScaledWidth() / this.client.getWindow().getWidth();
                     double i = this.cursorDeltaY * this.client.getWindow().getScaledHeight() / this.client.getWindow().getHeight();
-                    Screen.wrapScreenError(
-                        () -> screen.mouseDragged(f, g, this.activeButton, h, i), "mouseDragged event handler", screen.getClass().getCanonicalName()
-                    );
+
+                    try {
+                        screen.mouseDragged(f, g, this.activeButton, h, i);
+                    } catch (Throwable throwable2) {
+                        CrashReport crashReport2 = CrashReport.create(throwable2, "mouseDragged event handler");
+                        screen.addCrashReportSection(crashReport2);
+                        CrashReportSection crashReportSection2 = crashReport2.addElement("Mouse");
+                        crashReportSection2.add("Scaled X", f);
+                        crashReportSection2.add("Scaled Y", g);
+                        throw new CrashException(crashReport2);
+                    }
                 }
 
                 screen.applyMouseMoveNarratorDelay();

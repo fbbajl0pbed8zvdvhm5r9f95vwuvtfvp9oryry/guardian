@@ -47,7 +47,7 @@ dependencies {
     implementation("com.mojang:brigadier:1.3.10")
     implementation("com.mojang:datafixerupper:8.0.16")
     implementation("com.mojang:jtracy:1.0.29")
-    implementation("com.mojang:logging:1.3.8")
+    implementation("com.mojang:logging:1.4.9")
     implementation("com.mojang:patchy:2.2.10")
     implementation("com.mojang:text2speech:1.17.9")
     implementation("com.nimbusds:content-type:2.3")

@@ -40,6 +40,10 @@ public class TransmuteRecipe implements CraftingRecipe {
     }
 
     public boolean matches(CraftingRecipeInput craftingRecipeInput, World world) {
+        if (craftingRecipeInput.getStackCount() != 2) {
+            return false;
+        }
+
         boolean bl = false;
         boolean bl2 = false;
 

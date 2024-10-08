@@ -99,7 +99,7 @@ public class ShapedRecipe implements CraftingRecipe {
                 this.raw
                     .getIngredients()
                     .stream()
-                    .map(ingredient -> ingredient.map(Ingredient::toDisplay).orElse(SlotDisplay.EmptySlotDisplay.INSTANCE))
+                    .map(ingredient -> ingredient.<SlotDisplay>map(Ingredient::toDisplay).orElse(SlotDisplay.EmptySlotDisplay.INSTANCE))
                     .toList(),
                 new SlotDisplay.StackSlotDisplay(this.result),
                 new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)

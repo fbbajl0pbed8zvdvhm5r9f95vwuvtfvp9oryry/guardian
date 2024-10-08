@@ -25,7 +25,7 @@ public interface StructurePoolAliasLookup {
         Builder<RegistryKey<StructurePool>, RegistryKey<StructurePool>> builder = ImmutableMap.builder();
         bindings.forEach(binding -> binding.forEach(random, builder::put));
         Map<RegistryKey<StructurePool>, RegistryKey<StructurePool>> map = builder.build();
-        return alias -> Objects.requireNonNull(map.getOrDefault(alias, alias), () -> "alias " + alias + " was mapped to null value");
+        return alias -> Objects.requireNonNull(map.getOrDefault(alias, alias), () -> "alias " + alias.getValue() + " was mapped to null value");
     }
 }
 

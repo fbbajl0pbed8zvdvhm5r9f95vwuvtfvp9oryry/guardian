@@ -391,7 +391,13 @@ public class Items {
     public static final Item CRIMSON_FENCE = register(Blocks.CRIMSON_FENCE);
     public static final Item WARPED_FENCE = register(Blocks.WARPED_FENCE);
     public static final Item PUMPKIN = register(Blocks.PUMPKIN);
-    public static final Item CARVED_PUMPKIN = register(Blocks.CARVED_PUMPKIN, settings -> settings.equippableUnswappable(EquipmentSlot.HEAD));
+    public static final Item CARVED_PUMPKIN = register(
+        Blocks.CARVED_PUMPKIN,
+        settings -> settings.component(
+            DataComponentTypes.EQUIPPABLE,
+            EquippableComponent.builder(EquipmentSlot.HEAD).swappable(false).cameraOverlay(Identifier.ofVanilla("misc/pumpkinblur")).build()
+        )
+    );
     public static final Item JACK_O_LANTERN = register(Blocks.JACK_O_LANTERN);
     public static final Item NETHERRACK = register(Blocks.NETHERRACK);
     public static final Item SOUL_SAND = register(Blocks.SOUL_SAND);

@@ -20,13 +20,13 @@ public interface Glyph {
         return 1.0F;
     }
 
-    GlyphRenderer bake(Function<RenderableGlyph, GlyphRenderer> glyphRendererGetter);
+    BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter);
 
     @Environment(EnvType.CLIENT)
     interface EmptyGlyph extends Glyph {
         @Override
-        default GlyphRenderer bake(Function<RenderableGlyph, GlyphRenderer> glyphRendererGetter) {
-            return EmptyGlyphRenderer.INSTANCE;
+        default BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
+            return EmptyBakedGlyph.INSTANCE;
         }
     }
 }

@@ -164,7 +164,7 @@ public class TrueTypeFont implements Font {
         }
 
         @Override
-        public GlyphRenderer bake(Function<RenderableGlyph, GlyphRenderer> glyphRendererGetter) {
+        public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
             return glyphRendererGetter.apply(new RenderableGlyph() {
                 @Override
                 public int getWidth() {

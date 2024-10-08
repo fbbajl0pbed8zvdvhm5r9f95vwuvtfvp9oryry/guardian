@@ -16,12 +16,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
-import net.minecraft.loot.context.LootContextParameter;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.context.ContextParameter;
 import org.slf4j.Logger;
 
 public class SetNameLootFunction extends ConditionalLootFunction {
@@ -56,8 +56,8 @@ public class SetNameLootFunction extends ConditionalLootFunction {
     }
 
     @Override
-    public Set<LootContextParameter<?>> getRequiredParameters() {
-        return this.entity.<Set<LootContextParameter<?>>>map(entity -> Set.of(entity.getParameter())).orElse(Set.of());
+    public Set<ContextParameter<?>> getAllowedParameters() {
+        return this.entity.<Set<ContextParameter<?>>>map(entity -> Set.of(entity.getParameter())).orElse(Set.of());
     }
 
     public static UnaryOperator<Text> applySourceEntity(LootContext context, @Nullable LootContext.EntityTarget sourceEntity) {

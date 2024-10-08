@@ -297,7 +297,6 @@ public class IntegratedServerLoader {
             return;
         } catch (OutOfMemoryError outOfMemoryError) {
             CrashMemoryReserve.releaseMemory();
-            System.gc();
             String string = "Ran out of memory trying to read level data of world folder \"" + session.getDirectoryName() + "\"";
             LOGGER.error(LogUtils.FATAL_MARKER, string);
             OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");

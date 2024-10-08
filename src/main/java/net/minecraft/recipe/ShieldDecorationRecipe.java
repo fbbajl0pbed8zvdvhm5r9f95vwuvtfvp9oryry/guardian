@@ -16,40 +16,44 @@ public class ShieldDecorationRecipe extends SpecialCraftingRecipe {
     }
 
     public boolean matches(CraftingRecipeInput craftingRecipeInput, World world) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        ItemStack itemStack2 = ItemStack.EMPTY;
+        if (craftingRecipeInput.getStackCount() != 2) {
+            return false;
+        }
+
+        boolean bl = false;
+        boolean bl2 = false;
 
         for (int i = 0; i < craftingRecipeInput.size(); i++) {
-            ItemStack itemStack3 = craftingRecipeInput.getStackInSlot(i);
-            if (!itemStack3.isEmpty()) {
-                if (itemStack3.getItem() instanceof BannerItem) {
-                    if (!itemStack2.isEmpty()) {
+            ItemStack itemStack = craftingRecipeInput.getStackInSlot(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.getItem() instanceof BannerItem) {
+                    if (bl2) {
                         return false;
                     }
 
-                    itemStack2 = itemStack3;
+                    bl2 = true;
                 } else {
-                    if (!itemStack3.isOf(Items.SHIELD)) {
+                    if (!itemStack.isOf(Items.SHIELD)) {
                         return false;
                     }
 
-                    if (!itemStack.isEmpty()) {
+                    if (bl) {
                         return false;
                     }
 
-                    BannerPatternsComponent bannerPatternsComponent = itemStack3.getOrDefault(
+                    BannerPatternsComponent bannerPatternsComponent = itemStack.getOrDefault(
                         DataComponentTypes.BANNER_PATTERNS, BannerPatternsComponent.DEFAULT
                     );
                     if (!bannerPatternsComponent.layers().isEmpty()) {
                         return false;
                     }
 
-                    itemStack = itemStack3;
+                    bl = true;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && !itemStack2.isEmpty();
+        return bl && bl2;
     }
 
     public ItemStack craft(CraftingRecipeInput craftingRecipeInput, RegistryWrapper.WrapperLookup wrapperLookup) {
