@@ -459,11 +459,13 @@ public class GameRenderer implements AutoCloseable {
             Matrix4f matrix4f = new Matrix4f()
                 .setOrtho(0.0F, (float)(window.getWidth() / window.getGuiScale()), (float)(window.getHeight() / window.getGuiScale()), 0.0F, 1000.0F, 21000.0F);
             RenderSystem.setProjectionMatrix(matrix4f, VertexSorting.ORTHOGRAPHIC_Z);
+            float f = 1000.0F;
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
             matrix4fStack.pushMatrix();
-            matrix4fStack.translation(0.0F, 0.0F, -11000.0F);
+            matrix4fStack.translation(0.0F, 0.0F, -10000.0F);
             Lighting.setupFor3DItems();
             GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.renderBuffers.bufferSource());
+            guiGraphics.pose().translate(0.0F, 0.0F, -1000.0F);
             if (bl2 && bl && this.minecraft.level != null) {
                 profilerFiller.popPush("gui");
                 if (!this.minecraft.options.hideGui) {

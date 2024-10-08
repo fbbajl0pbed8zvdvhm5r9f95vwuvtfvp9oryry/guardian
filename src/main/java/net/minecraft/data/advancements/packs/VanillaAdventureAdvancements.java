@@ -1018,7 +1018,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         VanillaRecipeProvider.smithingTrims()
             .filter(trimTemplate -> set.contains(trimTemplate.template()))
             .forEach(
-                trimTemplate -> builder.addCriterion("armor_trimmed_" + trimTemplate.id(), RecipeCraftedTrigger.TriggerInstance.craftedItem(trimTemplate.id()))
+                trimTemplate -> builder.addCriterion(
+                    "armor_trimmed_" + trimTemplate.id().location(), RecipeCraftedTrigger.TriggerInstance.craftedItem(trimTemplate.id())
+                )
             );
         return builder;
     }
@@ -1029,7 +1031,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .map(VanillaRecipeProvider.TrimTemplate::id)
             .forEach(
                 resourceKey -> builder.addCriterion(
-                    "armor_trimmed_" + resourceKey, RecipeCraftedTrigger.TriggerInstance.craftedItem((ResourceKey<Recipe<?>>)resourceKey)
+                    "armor_trimmed_" + resourceKey.location(), RecipeCraftedTrigger.TriggerInstance.craftedItem((ResourceKey<Recipe<?>>)resourceKey)
                 )
             );
         return builder;

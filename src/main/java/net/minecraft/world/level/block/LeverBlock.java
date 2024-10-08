@@ -134,7 +134,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
         double d = blockPos.getX() + 0.5 + 0.1 * direction.getStepX() + 0.2 * direction2.getStepX();
         double e = blockPos.getY() + 0.5 + 0.1 * direction.getStepY() + 0.2 * direction2.getStepY();
         double g = blockPos.getZ() + 0.5 + 0.1 * direction.getStepZ() + 0.2 * direction2.getStepZ();
-        levelAccessor.addParticle(new DustParticleOptions(DustParticleOptions.REDSTONE_PARTICLE_COLOR, f), d, e, g, 0.0, 0.0, 0.0);
+        levelAccessor.addParticle(new DustParticleOptions(16711680, f), d, e, g, 0.0, 0.0, 0.0);
     }
 
     @Override

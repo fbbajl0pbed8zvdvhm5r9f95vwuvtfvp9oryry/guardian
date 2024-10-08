@@ -20,6 +20,10 @@ public class FireworkRocketRecipe extends CustomRecipe {
     }
 
     public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() < 2) {
+            return false;
+        }
+
         boolean bl = false;
         int i = 0;
 

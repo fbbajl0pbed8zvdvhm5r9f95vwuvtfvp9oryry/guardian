@@ -899,10 +899,9 @@ public class ServerGamePacketListenerImpl
                                     q = 1;
                                 }
 
-                                if (!this.player.isChangingDimension()
-                                    && (!this.player.serverLevel().getGameRules().getBoolean(GameRules.RULE_DISABLE_ELYTRA_MOVEMENT_CHECK) || !bl)) {
+                                if (this.shouldCheckPlayerMovement(bl)) {
                                     float r = bl ? 300.0F : 100.0F;
-                                    if (p - o > r * q && !this.isSingleplayerOwner()) {
+                                    if (p - o > r * q) {
                                         LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), l, m, n);
                                         this.teleport(this.player.getX(), this.player.getY(), this.player.getZ(), this.player.getYRot(), this.player.getXRot());
                                         return;
@@ -996,6 +995,21 @@ public class ServerGamePacketListenerImpl
                 }
             }
         }
+    }
+
+    private boolean shouldCheckPlayerMovement(boolean bl) {
+        if (this.isSingleplayerOwner()) {
+            return false;
+        }
+
+        if (this.player.isChangingDimension()) {
+            return false;
+        }
+
+        GameRules gameRules = this.player.serverLevel().getGameRules();
+        return gameRules.getBoolean(GameRules.RULE_DISABLE_PLAYER_MOVEMENT_CHECK)
+            ? false
+            : !bl || !gameRules.getBoolean(GameRules.RULE_DISABLE_ELYTRA_MOVEMENT_CHECK);
     }
 
     private boolean updateAwaitingTeleport() {
@@ -1755,6 +1769,7 @@ public class ServerGamePacketListenerImpl
         if (this.player.gameMode.isCreative()) {
             boolean bl = serverboundSetCreativeModeSlotPacket.slotNum() < 0;
             ItemStack itemStack = serverboundSetCreativeModeSlotPacket.itemStack();
+            ItemStack itemStack2 = itemStack.copy();
             if (!itemStack.isItemEnabled(this.player.level().enabledFeatures())) {
                 return;
             }
@@ -1774,7 +1789,7 @@ public class ServerGamePacketListenerImpl
             boolean bl3 = itemStack.isEmpty() || itemStack.getCount() <= itemStack.getMaxStackSize();
             if (bl2 && bl3) {
                 this.player.inventoryMenu.getSlot(serverboundSetCreativeModeSlotPacket.slotNum()).setByPlayer(itemStack);
-                this.player.inventoryMenu.setRemoteSlot(serverboundSetCreativeModeSlotPacket.slotNum(), itemStack);
+                this.player.inventoryMenu.setRemoteSlot(serverboundSetCreativeModeSlotPacket.slotNum(), itemStack2);
                 this.player.inventoryMenu.broadcastChanges();
             } else if (bl && bl3) {
                 if (this.dropSpamThrottler.isUnderThreshold()) {

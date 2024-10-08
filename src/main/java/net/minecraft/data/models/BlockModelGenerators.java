@@ -4489,7 +4489,7 @@ public class BlockModelGenerators {
                     return Variant.variant().with(VariantProperties.MODEL, resourceLocation);
                 }
             );
-        this.createSimpleFlatItemModel(block, "_tip");
+        this.createSimpleFlatItemModel(block);
         this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(propertyDispatch));
     }
 
