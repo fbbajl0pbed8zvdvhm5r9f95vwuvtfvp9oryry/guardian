@@ -1,7 +1,7 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.systems.VertexSorter;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -369,7 +369,7 @@ public class GameRenderer implements AutoCloseable {
     private void renderHand(Camera camera, float tickDelta, Matrix4f matrix4f) {
         if (!this.renderingPanorama) {
             Matrix4f matrix4f2 = this.getBasicProjectionMatrix(this.getFov(camera, tickDelta, false));
-            RenderSystem.setProjectionMatrix(matrix4f2, VertexSorter.BY_DISTANCE);
+            RenderSystem.setProjectionMatrix(matrix4f2, ProjectionType.PERSPECTIVE);
             MatrixStack matrixStack = new MatrixStack();
             matrixStack.push();
             matrixStack.multiplyPositionMatrix(matrix4f.invert(new Matrix4f()));
@@ -479,14 +479,12 @@ public class GameRenderer implements AutoCloseable {
                     1000.0F,
                     21000.0F
                 );
-            RenderSystem.setProjectionMatrix(matrix4f, VertexSorter.BY_Z);
-            float f = 1000.0F;
+            RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.ORTHOGRAPHIC);
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
             matrix4fStack.pushMatrix();
-            matrix4fStack.translation(0.0F, 0.0F, -10000.0F);
+            matrix4fStack.translation(0.0F, 0.0F, -11000.0F);
             DiffuseLighting.enableGuiDepthLighting();
             DrawContext drawContext = new DrawContext(this.client, this.buffers.getEntityVertexConsumers());
-            drawContext.getMatrices().translate(0.0F, 0.0F, -1000.0F);
             if (bl && tick && this.client.world != null) {
                 profiler.swap("gui");
                 if (!this.client.options.hudHidden) {
@@ -676,7 +674,7 @@ public class GameRenderer implements AutoCloseable {
 
         float n = Math.max(h, this.client.options.getFov().getValue().intValue());
         Matrix4f matrix4f2 = this.getBasicProjectionMatrix(n);
-        RenderSystem.setProjectionMatrix(matrix4f, VertexSorter.BY_DISTANCE);
+        RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.PERSPECTIVE);
         Quaternionf quaternionf = camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.client.worldRenderer.setupFrustum(camera.getPos(), matrix4f3, matrix4f2);

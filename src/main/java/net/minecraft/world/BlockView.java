@@ -1,6 +1,6 @@
 package net.minecraft.world;
 
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
@@ -206,7 +206,7 @@ public interface BlockView extends HeightLimitView {
             return iterable;
         }
 
-        Set<BlockPos> set = new ObjectOpenHashSet<>();
+        Set<BlockPos> set = new ObjectLinkedOpenHashSet<>();
 
         for (BlockPos blockPos : iterable) {
             set.add(blockPos.toImmutable());
