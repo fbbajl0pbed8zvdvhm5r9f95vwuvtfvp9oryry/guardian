@@ -26,7 +26,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
 
     public static SimpleSoundInstance forUI(SoundEvent soundEvent, float f, float g) {
         return new SimpleSoundInstance(
-            soundEvent.getLocation(),
+            soundEvent.location(),
             SoundSource.MASTER,
             g,
             f,
@@ -43,7 +43,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
 
     public static SimpleSoundInstance forMusic(SoundEvent soundEvent) {
         return new SimpleSoundInstance(
-            soundEvent.getLocation(),
+            soundEvent.location(),
             SoundSource.MUSIC,
             1.0F,
             1.0F,
@@ -76,7 +76,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
 
     public static SimpleSoundInstance forLocalAmbience(SoundEvent soundEvent, float f, float g) {
         return new SimpleSoundInstance(
-            soundEvent.getLocation(),
+            soundEvent.location(),
             SoundSource.AMBIENT,
             g,
             f,
@@ -116,7 +116,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         double e,
         double h
     ) {
-        this(soundEvent.getLocation(), soundSource, f, g, randomSource, bl, i, attenuation, d, e, h, false);
+        this(soundEvent.location(), soundSource, f, g, randomSource, bl, i, attenuation, d, e, h, false);
     }
 
     public SimpleSoundInstance(
