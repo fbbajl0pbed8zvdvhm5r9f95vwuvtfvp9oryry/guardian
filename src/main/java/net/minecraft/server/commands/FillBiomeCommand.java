@@ -143,7 +143,7 @@ public class FillBiomeCommand {
             chunkAccess2.fillBiomesFromNoise(
                 makeResolver(mutableInt, chunkAccess2, boundingBox, holder, predicate), serverLevel.getChunkSource().randomState().sampler()
             );
-            chunkAccess2.setUnsaved(true);
+            chunkAccess2.markUnsaved();
         }
 
         serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);

@@ -145,7 +145,7 @@ public class ChunkHolder extends GenerationChunkHolder {
             return false;
         }
 
-        chunkAccess.setUnsaved(true);
+        chunkAccess.markUnsaved();
         LevelChunk levelChunk = this.getTickingChunk();
         if (levelChunk == null) {
             return false;
