@@ -33,7 +33,7 @@ public class AxolotlEntityRenderer extends AgeableMobEntityRenderer<AxolotlEntit
         return TEXTURES.get(axolotlEntityRenderState.variant);
     }
 
-    public AxolotlEntityRenderState getRenderState() {
+    public AxolotlEntityRenderState createRenderState() {
         return new AxolotlEntityRenderState();
     }
 

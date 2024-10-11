@@ -160,7 +160,7 @@ public class ChunkHolder extends AbstractChunkHolder {
             return false;
         }
 
-        chunk.setNeedsSaving(true);
+        chunk.markNeedsSaving();
         WorldChunk worldChunk = this.getWorldChunk();
         if (worldChunk == null) {
             return false;

@@ -38,7 +38,7 @@ public class PandaEntityRenderer extends AgeableMobEntityRenderer<PandaEntity, P
         return TEXTURES.getOrDefault(pandaEntityRenderState.gene, TEXTURES.get(PandaEntity.Gene.NORMAL));
     }
 
-    public PandaEntityRenderState getRenderState() {
+    public PandaEntityRenderState createRenderState() {
         return new PandaEntityRenderState();
     }
 

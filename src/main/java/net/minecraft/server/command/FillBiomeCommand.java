@@ -148,7 +148,7 @@ public class FillBiomeCommand {
             chunk2.populateBiomes(
                 createBiomeSupplier(mutableInt, chunk2, blockBox, biome, filter), world.getChunkManager().getNoiseConfig().getMultiNoiseSampler()
             );
-            chunk2.setNeedsSaving(true);
+            chunk2.markNeedsSaving();
         }
 
         world.getChunkManager().chunkLoadingManager.sendChunkBiomePackets(list);

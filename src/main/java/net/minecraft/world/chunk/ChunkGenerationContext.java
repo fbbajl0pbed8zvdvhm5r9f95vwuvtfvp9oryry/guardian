@@ -11,7 +11,8 @@ public record ChunkGenerationContext(
     ChunkGenerator generator,
     StructureTemplateManager structureManager,
     ServerLightingProvider lightingProvider,
-    Executor mainThreadExecutor
+    Executor mainThreadExecutor,
+    WorldChunk.UnsavedListener unsavedListener
 ) {
 }
 

@@ -33,7 +33,7 @@ public class MooshroomEntityRenderer extends AgeableMobEntityRenderer<MooshroomE
         return TEXTURES.get(mooshroomEntityRenderState.type);
     }
 
-    public MooshroomEntityRenderState getRenderState() {
+    public MooshroomEntityRenderState createRenderState() {
         return new MooshroomEntityRenderState();
     }
 
