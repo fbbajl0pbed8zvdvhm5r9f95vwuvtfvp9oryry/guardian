@@ -369,6 +369,10 @@ public record SerializedChunk(
     }
 
     public static SerializedChunk fromChunk(ServerWorld world, Chunk chunk) {
+        if (!chunk.isSerializable()) {
+            throw new IllegalArgumentException("Chunk can't be serialized: " + chunk);
+        }
+
         ChunkPos chunkPos = chunk.getPos();
         List<SerializedChunk.SectionData> list = new ArrayList<>();
         ChunkSection[] chunkSections = chunk.getSectionArray();
