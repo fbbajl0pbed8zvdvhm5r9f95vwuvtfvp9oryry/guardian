@@ -375,6 +375,10 @@ public record SerializableChunkData(
     }
 
     public static SerializableChunkData copyOf(ServerLevel serverLevel, ChunkAccess chunkAccess) {
+        if (!chunkAccess.canBeSerialized()) {
+            throw new IllegalArgumentException("Chunk can't be serialized: " + chunkAccess);
+        }
+
         ChunkPos chunkPos = chunkAccess.getPos();
         List<SerializableChunkData.SectionData> list = new ArrayList<>();
         LevelChunkSection[] levelChunkSections = chunkAccess.getSections();

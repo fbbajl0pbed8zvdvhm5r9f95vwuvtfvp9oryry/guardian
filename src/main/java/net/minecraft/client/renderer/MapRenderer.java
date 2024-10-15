@@ -86,9 +86,10 @@ public class MapRenderer {
                         false,
                         poseStack.last().pose(),
                         multiBufferSource,
-                        Font.DisplayMode.SEE_THROUGH,
+                        Font.DisplayMode.NORMAL,
                         Integer.MIN_VALUE,
-                        i
+                        i,
+                        false
                     );
                     poseStack.popPose();
                 }
