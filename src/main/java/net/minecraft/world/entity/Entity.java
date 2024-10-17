@@ -2073,28 +2073,32 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             return false;
         }
 
-        if (entity.couldAcceptPassenger() && entity.type.canSerialize()) {
-            for (Entity entity2 = entity; entity2.vehicle != null; entity2 = entity2.vehicle) {
-                if (entity2.vehicle == this) {
-                    return false;
-                }
-            }
+        if (!entity.couldAcceptPassenger()) {
+            return false;
+        }
 
-            if (bl || this.canRide(entity) && entity.canAddPassenger(this)) {
-                if (this.isPassenger()) {
-                    this.stopRiding();
-                }
+        if (!this.level().isClientSide() && !entity.type.canSerialize()) {
+            return false;
+        }
 
-                this.setPose(Pose.STANDING);
-                this.vehicle = entity;
-                this.vehicle.addPassenger(this);
-                entity.getIndirectPassengersStream()
-                    .filter(entityx -> entityx instanceof ServerPlayer)
-                    .forEach(entityx -> CriteriaTriggers.START_RIDING_TRIGGER.trigger((ServerPlayer)entityx));
-                return true;
-            } else {
+        for (Entity entity2 = entity; entity2.vehicle != null; entity2 = entity2.vehicle) {
+            if (entity2.vehicle == this) {
                 return false;
             }
+        }
+
+        if (bl || this.canRide(entity) && entity.canAddPassenger(this)) {
+            if (this.isPassenger()) {
+                this.stopRiding();
+            }
+
+            this.setPose(Pose.STANDING);
+            this.vehicle = entity;
+            this.vehicle.addPassenger(this);
+            entity.getIndirectPassengersStream()
+                .filter(entityx -> entityx instanceof ServerPlayer)
+                .forEach(entityx -> CriteriaTriggers.START_RIDING_TRIGGER.trigger((ServerPlayer)entityx));
+            return true;
         } else {
             return false;
         }
