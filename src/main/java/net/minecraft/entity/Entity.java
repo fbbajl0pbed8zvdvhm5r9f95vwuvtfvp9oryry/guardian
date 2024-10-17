@@ -2800,28 +2800,32 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             return false;
         }
 
-        if (entity.couldAcceptPassenger() && entity.type.isSaveable()) {
-            for (Entity entity2 = entity; entity2.vehicle != null; entity2 = entity2.vehicle) {
-                if (entity2.vehicle == this) {
-                    return false;
-                }
-            }
+        if (!entity.couldAcceptPassenger()) {
+            return false;
+        }
 
-            if (force || this.canStartRiding(entity) && entity.canAddPassenger(this)) {
-                if (this.hasVehicle()) {
-                    this.stopRiding();
-                }
+        if (!this.getWorld().isClient() && !entity.type.isSaveable()) {
+            return false;
+        }
 
-                this.setPose(EntityPose.STANDING);
-                this.vehicle = entity;
-                this.vehicle.addPassenger(this);
-                entity.streamIntoPassengers()
-                    .filter(passenger -> passenger instanceof ServerPlayerEntity)
-                    .forEach(player -> Criteria.STARTED_RIDING.trigger((ServerPlayerEntity)player));
-                return true;
-            } else {
+        for (Entity entity2 = entity; entity2.vehicle != null; entity2 = entity2.vehicle) {
+            if (entity2.vehicle == this) {
                 return false;
             }
+        }
+
+        if (force || this.canStartRiding(entity) && entity.canAddPassenger(this)) {
+            if (this.hasVehicle()) {
+                this.stopRiding();
+            }
+
+            this.setPose(EntityPose.STANDING);
+            this.vehicle = entity;
+            this.vehicle.addPassenger(this);
+            entity.streamIntoPassengers()
+                .filter(passenger -> passenger instanceof ServerPlayerEntity)
+                .forEach(player -> Criteria.STARTED_RIDING.trigger((ServerPlayerEntity)player));
+            return true;
         } else {
             return false;
         }
