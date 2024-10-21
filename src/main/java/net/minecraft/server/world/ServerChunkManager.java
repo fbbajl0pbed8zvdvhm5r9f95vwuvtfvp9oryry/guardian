@@ -572,6 +572,12 @@ public class ServerChunkManager extends ChunkManager {
         this.ticketManager.removePersistentTickets();
     }
 
+    public void markForUpdate(ChunkHolder chunkHolder) {
+        if (chunkHolder.hasPendingUpdates()) {
+            this.chunksToBroadcastUpdate.add(chunkHolder);
+        }
+    }
+
     record ChunkWithHolder(WorldChunk chunk, ChunkHolder holder) {
     }
 
