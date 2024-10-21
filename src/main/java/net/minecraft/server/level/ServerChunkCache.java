@@ -554,6 +554,12 @@ public class ServerChunkCache extends ChunkSource {
         this.distanceManager.removeTicketsOnClosing();
     }
 
+    public void onChunkReadyToSend(ChunkHolder chunkHolder) {
+        if (chunkHolder.hasChangesToBroadcast()) {
+            this.chunkHoldersToBroadcast.add(chunkHolder);
+        }
+    }
+
     record ChunkAndHolder(LevelChunk chunk, ChunkHolder holder) {
     }
 
