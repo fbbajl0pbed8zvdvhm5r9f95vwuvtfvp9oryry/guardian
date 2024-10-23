@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.ping.ServerPingPacketListener;
 /**
  * PacketListener for the server side of the PLAY protocol.
  */
-public interface ServerGamePacketListener extends ServerPingPacketListener, ServerCommonPacketListener {
+public interface ServerGamePacketListener extends ServerCommonPacketListener, ServerPingPacketListener {
     @Override
     default ConnectionProtocol protocol() {
         return ConnectionProtocol.PLAY;
@@ -107,6 +107,8 @@ public interface ServerGamePacketListener extends ServerPingPacketListener, Serv
 
     void handleRecipeBookSeenRecipePacket(ServerboundRecipeBookSeenRecipePacket packet);
 
+    void handleBundleItemSelectedPacket(ServerboundSelectBundleItemPacket packet);
+
     void handleRecipeBookChangeSettingsPacket(ServerboundRecipeBookChangeSettingsPacket packet);
 
     void handleSeenAdvancements(ServerboundSeenAdvancementsPacket packet);
@@ -153,5 +155,7 @@ public interface ServerGamePacketListener extends ServerPingPacketListener, Serv
     void handleChunkBatchReceived(ServerboundChunkBatchReceivedPacket packet);
 
     void handleDebugSampleSubscription(ServerboundDebugSampleSubscriptionPacket packet);
+
+    void handleClientTickEnd(ServerboundClientTickEndPacket packet);
 }
 

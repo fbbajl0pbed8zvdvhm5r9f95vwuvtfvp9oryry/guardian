@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.ValidationContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 public class CriterionValidator {
@@ -29,14 +29,14 @@ public class CriterionValidator {
         this.validate(entity, LootContextParamSets.ADVANCEMENT_ENTITY, name);
     }
 
-    public void validate(ContextAwarePredicate entity, LootContextParamSet contextParams, String name) {
-        entity.validate(new ValidationContext(this.reporter.forChild(name), contextParams, this.lootData));
+    public void validate(ContextAwarePredicate entity, ContextKeySet contextKeySet, String name) {
+        entity.validate(new ValidationContext(this.reporter.forChild(name), contextKeySet, this.lootData));
     }
 
-    public void validate(List<ContextAwarePredicate> entities, LootContextParamSet contextParams, String name) {
+    public void validate(List<ContextAwarePredicate> entities, ContextKeySet contextKeySet, String name) {
         for (int i = 0; i < entities.size(); i++) {
             ContextAwarePredicate contextAwarePredicate = entities.get(i);
-            contextAwarePredicate.validate(new ValidationContext(this.reporter.forChild(name + "[" + i + "]"), contextParams, this.lootData));
+            contextAwarePredicate.validate(new ValidationContext(this.reporter.forChild(name + "[" + i + "]"), contextKeySet, this.lootData));
         }
     }
 }

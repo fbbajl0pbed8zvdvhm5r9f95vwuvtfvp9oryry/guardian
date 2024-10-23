@@ -26,11 +26,11 @@ public class ExplosionDamageCalculator {
         return 1.0F;
     }
 
-    public float getEntityDamageAmount(Explosion explosion, Entity entity) {
+    public float getEntityDamageAmount(Explosion explosion, Entity entity, float seenPercent) {
         float f = explosion.radius() * 2.0F;
         Vec3 vec3 = explosion.center();
         double d = Math.sqrt(entity.distanceToSqr(vec3)) / f;
-        double e = (1.0 - d) * Explosion.getSeenPercent(vec3, entity);
+        double e = (1.0 - d) * seenPercent;
         return (float)((e * e + e) / 2.0 * 7.0 * f + 1.0);
     }
 }

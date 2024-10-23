@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.ByteArrayOutputStream;
@@ -14,11 +15,13 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.ToIntFunction;
 import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
@@ -38,9 +41,26 @@ public interface DataProvider {
      */
     String getName();
 
+    static <T> CompletableFuture<?> saveAll(CachedOutput output, Codec<T> codec, PackOutput.PathProvider pathProvider, Map<ResourceLocation, T> entries) {
+        return CompletableFuture.allOf(
+            entries.entrySet()
+                .stream()
+                .map(entry -> saveStable(output, codec, entry.getValue(), pathProvider.json(entry.getKey())))
+                .toArray(CompletableFuture[]::new)
+        );
+    }
+
     static <T> CompletableFuture<?> saveStable(CachedOutput output, HolderLookup.Provider registries, Codec<T> codec, T value, Path path) {
         RegistryOps<JsonElement> registryOps = registries.createSerializationContext(JsonOps.INSTANCE);
-        JsonElement jsonElement = codec.encodeStart(registryOps, value).getOrThrow();
+        return saveStable(output, registryOps, codec, value, path);
+    }
+
+    static <T> CompletableFuture<?> saveStable(CachedOutput output, Codec<T> codec, T value, Path path) {
+        return saveStable(output, JsonOps.INSTANCE, codec, value, path);
+    }
+
+    private static <T> CompletableFuture<?> saveStable(CachedOutput output, DynamicOps<JsonElement> ops, Codec<T> codec, T value, Path path) {
+        JsonElement jsonElement = codec.encodeStart(ops, value).getOrThrow();
         return saveStable(output, jsonElement, path);
     }
 
@@ -60,7 +80,7 @@ public interface DataProvider {
             } catch (IOException iOException) {
                 LOGGER.error("Failed to save file to {}", path, iOException);
             }
-        }, Util.backgroundExecutor());
+        }, Util.backgroundExecutor().forName("saveStable"));
     }
 
     @FunctionalInterface

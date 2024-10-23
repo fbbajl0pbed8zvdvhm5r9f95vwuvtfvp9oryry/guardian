@@ -56,7 +56,7 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
 
             if (this.item.isPresent()) {
                 boolean bl = false;
-                Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+                Entity entity = context.getOptionalParameter(LootContextParams.THIS_ENTITY);
                 if (entity instanceof ItemEntity itemEntity && this.item.get().test(itemEntity.getItem())) {
                     bl = true;
                 }

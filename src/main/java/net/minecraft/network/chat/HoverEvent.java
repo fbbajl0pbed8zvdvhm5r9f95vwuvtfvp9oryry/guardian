@@ -181,7 +181,7 @@ public class HoverEvent {
                 CompoundTag compoundTag = TagParser.parseTag(name.getString());
                 DynamicOps<JsonElement> dynamicOps = ops != null ? ops.withParent(JsonOps.INSTANCE) : JsonOps.INSTANCE;
                 DataResult<Component> dataResult = ComponentSerialization.CODEC.parse(dynamicOps, JsonParser.parseString(compoundTag.getString("name")));
-                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(compoundTag.getString("type")));
+                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.parse(compoundTag.getString("type")));
                 UUID uUID = UUID.fromString(compoundTag.getString("id"));
                 return dataResult.map(component -> new HoverEvent.EntityTooltipInfo(entityType, uUID, component));
             } catch (Exception exception) {

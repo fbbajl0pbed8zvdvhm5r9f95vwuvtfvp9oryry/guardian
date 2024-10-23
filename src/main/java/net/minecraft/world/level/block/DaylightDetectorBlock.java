@@ -83,19 +83,18 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (player.mayBuild()) {
-            if (level.isClientSide) {
-                return InteractionResult.SUCCESS;
-            }
+        if (!player.mayBuild()) {
+            return super.useWithoutItem(state, level, pos, player, hitResult);
+        }
 
+        if (!level.isClientSide) {
             BlockState blockState = state.cycle(INVERTED);
             level.setBlock(pos, blockState, 2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, blockState));
             updateSignalStrength(blockState, level, pos);
-            return InteractionResult.CONSUME;
-        } else {
-            return super.useWithoutItem(state, level, pos, player, hitResult);
         }
+
+        return InteractionResult.SUCCESS;
     }
 
     /**

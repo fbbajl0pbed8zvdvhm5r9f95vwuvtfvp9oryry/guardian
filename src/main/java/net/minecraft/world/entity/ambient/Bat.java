@@ -8,22 +8,25 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public class Bat extends AmbientCreature {
@@ -137,32 +140,31 @@ public class Bat extends AmbientCreature {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         BlockPos blockPos = this.blockPosition();
         BlockPos blockPos2 = blockPos.above();
         if (this.isResting()) {
             boolean bl = this.isSilent();
-            if (this.level().getBlockState(blockPos2).isRedstoneConductor(this.level(), blockPos)) {
+            if (level.getBlockState(blockPos2).isRedstoneConductor(level, blockPos)) {
                 if (this.random.nextInt(200) == 0) {
                     this.yHeadRot = this.random.nextInt(360);
                 }
 
-                if (this.level().getNearestPlayer(BAT_RESTING_TARGETING, this) != null) {
+                if (level.getNearestPlayer(BAT_RESTING_TARGETING, this) != null) {
                     this.setResting(false);
                     if (!bl) {
-                        this.level().levelEvent(null, 1025, blockPos, 0);
+                        level.levelEvent(null, 1025, blockPos, 0);
                     }
                 }
             } else {
                 this.setResting(false);
                 if (!bl) {
-                    this.level().levelEvent(null, 1025, blockPos, 0);
+                    level.levelEvent(null, 1025, blockPos, 0);
                 }
             }
         } else {
-            if (this.targetPosition != null
-                && (!this.level().isEmptyBlock(this.targetPosition) || this.targetPosition.getY() <= this.level().getMinBuildHeight())) {
+            if (this.targetPosition != null && (!level.isEmptyBlock(this.targetPosition) || this.targetPosition.getY() <= level.getMinY())) {
                 this.targetPosition = null;
             }
 
@@ -184,7 +186,7 @@ public class Bat extends AmbientCreature {
             float h = Mth.wrapDegrees(g - this.getYRot());
             this.zza = 0.5F;
             this.setYRot(this.getYRot() + h);
-            if (this.random.nextInt(100) == 0 && this.level().getBlockState(blockPos2).isRedstoneConductor(this.level(), blockPos2)) {
+            if (this.random.nextInt(100) == 0 && level.getBlockState(blockPos2).isRedstoneConductor(level, blockPos2)) {
                 this.setResting(true);
             }
         }
@@ -207,20 +209,17 @@ public class Bat extends AmbientCreature {
         return true;
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (this.isInvulnerableTo(level, damageSource)) {
             return false;
         }
 
-        if (!this.level().isClientSide && this.isResting()) {
+        if (this.isResting()) {
             this.setResting(false);
         }
 
-        return super.hurt(source, amount);
+        return super.hurtServer(level, damageSource, amount);
     }
 
     /**
@@ -238,8 +237,10 @@ public class Bat extends AmbientCreature {
         compound.putByte("BatFlags", this.entityData.get(DATA_ID_FLAGS));
     }
 
-    public static boolean checkBatSpawnRules(EntityType<Bat> bat, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        if (pos.getY() >= level.getSeaLevel()) {
+    public static boolean checkBatSpawnRules(
+        EntityType<Bat> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource randomSource
+    ) {
+        if (pos.getY() >= level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos).getY()) {
             return false;
         }
 
@@ -247,11 +248,17 @@ public class Bat extends AmbientCreature {
         int j = 4;
         if (isHalloween()) {
             j = 7;
-        } else if (random.nextBoolean()) {
+        } else if (randomSource.nextBoolean()) {
             return false;
         }
 
-        return i > random.nextInt(j) ? false : checkMobSpawnRules(bat, level, spawnType, pos, random);
+        if (i > randomSource.nextInt(j)) {
+            return false;
+        } else {
+            return !level.getBlockState(pos.below()).is(BlockTags.BATS_SPAWNABLE_ON)
+                ? false
+                : checkMobSpawnRules(entityType, level, spawnReason, pos, randomSource);
+        }
     }
 
     private static boolean isHalloween() {

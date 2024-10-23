@@ -13,10 +13,6 @@ public record ModelResourceLocation(ResourceLocation id, String variant) {
         variant = lowercaseVariant(variant);
     }
 
-    public static ModelResourceLocation vanilla(String path, String variant) {
-        return new ModelResourceLocation(ResourceLocation.withDefaultNamespace(path), variant);
-    }
-
     public static ModelResourceLocation inventory(ResourceLocation id) {
         return new ModelResourceLocation(id, "inventory");
     }

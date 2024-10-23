@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +34,7 @@ public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipPr
 
     public static int getOrDefault(ItemStack stack, int defaultValue) {
         DyedItemColor dyedItemColor = stack.get(DataComponents.DYED_COLOR);
-        return dyedItemColor != null ? FastColor.ARGB32.opaque(dyedItemColor.rgb()) : defaultValue;
+        return dyedItemColor != null ? ARGB.opaque(dyedItemColor.rgb()) : defaultValue;
     }
 
     public static ItemStack applyDyes(ItemStack stack, List<DyeItem> dyes) {
@@ -50,9 +50,9 @@ public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipPr
         int m = 0;
         DyedItemColor dyedItemColor = itemStack.get(DataComponents.DYED_COLOR);
         if (dyedItemColor != null) {
-            int n = FastColor.ARGB32.red(dyedItemColor.rgb());
-            int o = FastColor.ARGB32.green(dyedItemColor.rgb());
-            int p = FastColor.ARGB32.blue(dyedItemColor.rgb());
+            int n = ARGB.red(dyedItemColor.rgb());
+            int o = ARGB.green(dyedItemColor.rgb());
+            int p = ARGB.blue(dyedItemColor.rgb());
             l += Math.max(n, Math.max(o, p));
             i += n;
             j += o;
@@ -62,9 +62,9 @@ public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipPr
 
         for (DyeItem dyeItem : dyes) {
             int q = dyeItem.getDyeColor().getTextureDiffuseColor();
-            int r = FastColor.ARGB32.red(q);
-            int s = FastColor.ARGB32.green(q);
-            int t = FastColor.ARGB32.blue(q);
+            int r = ARGB.red(q);
+            int s = ARGB.green(q);
+            int t = ARGB.blue(q);
             l += Math.max(r, Math.max(s, t));
             i += r;
             j += s;
@@ -80,7 +80,7 @@ public record DyedItemColor(int rgb, boolean showInTooltip) implements TooltipPr
         u = (int)(u * f / g);
         v = (int)(v * f / g);
         w = (int)(w * f / g);
-        int x = FastColor.ARGB32.color(0, u, v, w);
+        int x = ARGB.color(0, u, v, w);
         boolean bl = dyedItemColor == null || dyedItemColor.showInTooltip();
         itemStack.set(DataComponents.DYED_COLOR, new DyedItemColor(x, bl));
         return itemStack;

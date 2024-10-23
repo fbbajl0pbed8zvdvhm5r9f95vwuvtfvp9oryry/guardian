@@ -3,12 +3,13 @@ package net.minecraft.data.models;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
-import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplate;
@@ -16,23 +17,24 @@ import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.data.models.model.TextureSlot;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.EquipmentModel;
+import net.minecraft.world.item.equipment.EquipmentModels;
+import net.minecraft.world.item.equipment.Equippable;
 
 public class ItemModelGenerators {
     public static final ResourceLocation TRIM_TYPE_PREDICATE_ID = ResourceLocation.withDefaultNamespace("trim_type");
     private static final List<ItemModelGenerators.TrimModelData> GENERATED_TRIM_MODELS = List.of(
         new ItemModelGenerators.TrimModelData("quartz", 0.1F, Map.of()),
-        new ItemModelGenerators.TrimModelData("iron", 0.2F, Map.of(ArmorMaterials.IRON, "iron_darker")),
-        new ItemModelGenerators.TrimModelData("netherite", 0.3F, Map.of(ArmorMaterials.NETHERITE, "netherite_darker")),
+        new ItemModelGenerators.TrimModelData("iron", 0.2F, Map.of(EquipmentModels.IRON, "iron_darker")),
+        new ItemModelGenerators.TrimModelData("netherite", 0.3F, Map.of(EquipmentModels.NETHERITE, "netherite_darker")),
         new ItemModelGenerators.TrimModelData("redstone", 0.4F, Map.of()),
         new ItemModelGenerators.TrimModelData("copper", 0.5F, Map.of()),
-        new ItemModelGenerators.TrimModelData("gold", 0.6F, Map.of(ArmorMaterials.GOLD, "gold_darker")),
+        new ItemModelGenerators.TrimModelData("gold", 0.6F, Map.of(EquipmentModels.GOLD, "gold_darker")),
         new ItemModelGenerators.TrimModelData("emerald", 0.7F, Map.of()),
-        new ItemModelGenerators.TrimModelData("diamond", 0.8F, Map.of(ArmorMaterials.DIAMOND, "diamond_darker")),
+        new ItemModelGenerators.TrimModelData("diamond", 0.8F, Map.of(EquipmentModels.DIAMOND, "diamond_darker")),
         new ItemModelGenerators.TrimModelData("lapis", 0.9F, Map.of()),
         new ItemModelGenerators.TrimModelData("amethyst", 1.0F, Map.of())
     );
@@ -90,9 +92,7 @@ public class ItemModelGenerators {
         return modelLocation.withSuffix("_" + trimId + "_trim");
     }
 
-    private JsonObject generateBaseArmorTrimTemplate(
-        ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> modelGetter, Holder<ArmorMaterial> armorMaterial
-    ) {
+    private JsonObject generateBaseArmorTrimTemplate(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> modelGetter, ResourceLocation name) {
         JsonObject jsonObject = ModelTemplates.TWO_LAYERED_ITEM.createBaseTemplate(modelLocation, modelGetter);
         JsonArray jsonArray = new JsonArray();
 
@@ -101,7 +101,7 @@ public class ItemModelGenerators {
             JsonObject jsonObject3 = new JsonObject();
             jsonObject3.addProperty(TRIM_TYPE_PREDICATE_ID.getPath(), trimModelData.itemModelIndex());
             jsonObject2.add("predicate", jsonObject3);
-            jsonObject2.addProperty("model", this.getItemModelForTrimMaterial(modelLocation, trimModelData.name(armorMaterial)).toString());
+            jsonObject2.addProperty("model", this.getItemModelForTrimMaterial(modelLocation, trimModelData.name(name)).toString());
             jsonArray.add(jsonObject2);
         }
 
@@ -109,18 +109,20 @@ public class ItemModelGenerators {
         return jsonObject;
     }
 
-    private void generateArmorTrims(ArmorItem armorItem) {
-        if (armorItem.getType().hasTrims()) {
-            ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(armorItem);
-            ResourceLocation resourceLocation2 = TextureMapping.getItemTexture(armorItem);
-            ResourceLocation resourceLocation3 = TextureMapping.getItemTexture(armorItem, "_overlay");
-            if (armorItem.getMaterial().is(ArmorMaterials.LEATHER)) {
+    private void generateArmorTrims(Item item, ResourceLocation modelId, EquipmentModel model, EquipmentSlot slot) {
+        List<EquipmentModel.Layer> list = model.getLayers(EquipmentModel.LayerType.HUMANOID);
+        if (!list.isEmpty()) {
+            boolean bl = list.size() == 2 && list.getFirst().dyeable().isPresent();
+            ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(item);
+            ResourceLocation resourceLocation2 = TextureMapping.getItemTexture(item);
+            ResourceLocation resourceLocation3 = TextureMapping.getItemTexture(item, "_overlay");
+            if (bl) {
                 ModelTemplates.TWO_LAYERED_ITEM
                     .create(
                         resourceLocation,
                         TextureMapping.layered(resourceLocation2, resourceLocation3),
                         this.output,
-                        (resourceLocationx, map) -> this.generateBaseArmorTrimTemplate(resourceLocationx, map, armorItem.getMaterial())
+                        (resourceLocation2x, map) -> this.generateBaseArmorTrimTemplate(resourceLocation2x, map, modelId)
                     );
             } else {
                 ModelTemplates.FLAT_ITEM
@@ -128,16 +130,23 @@ public class ItemModelGenerators {
                         resourceLocation,
                         TextureMapping.layer0(resourceLocation2),
                         this.output,
-                        (resourceLocationx, map) -> this.generateBaseArmorTrimTemplate(resourceLocationx, map, armorItem.getMaterial())
+                        (resourceLocation2x, map) -> this.generateBaseArmorTrimTemplate(resourceLocation2x, map, modelId)
                     );
             }
+            String string = switch (slot) {
+                case HEAD -> "helmet";
+                case CHEST -> "chestplate";
+                case LEGS -> "leggings";
+                case FEET -> "boots";
+                default -> throw new UnsupportedOperationException();
+            };
 
             for (ItemModelGenerators.TrimModelData trimModelData : GENERATED_TRIM_MODELS) {
-                String string = trimModelData.name(armorItem.getMaterial());
-                ResourceLocation resourceLocation4 = this.getItemModelForTrimMaterial(resourceLocation, string);
-                String string2 = armorItem.getType().getName() + "_trim_" + string;
-                ResourceLocation resourceLocation5 = ResourceLocation.withDefaultNamespace(string2).withPrefix("trims/items/");
-                if (armorItem.getMaterial().is(ArmorMaterials.LEATHER)) {
+                String string2 = trimModelData.name(modelId);
+                ResourceLocation resourceLocation4 = this.getItemModelForTrimMaterial(resourceLocation, string2);
+                String string3 = string + "_trim_" + string2;
+                ResourceLocation resourceLocation5 = ResourceLocation.withDefaultNamespace(string3).withPrefix("trims/items/");
+                if (bl) {
                     this.generateLayeredItem(resourceLocation4, resourceLocation2, resourceLocation3, resourceLocation5);
                 } else {
                     this.generateLayeredItem(resourceLocation4, resourceLocation2, resourceLocation5);
@@ -168,11 +177,12 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.BLAZE_ROD, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.BLUE_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BONE_MEAL, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BORDURE_INDENTED_BANNER_PATTERN, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BOOK, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BOWL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BREAD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BRICK, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.BREEZE_ROD, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BREEZE_ROD, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.BROWN_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CARROT_ON_A_STICK, ModelTemplates.FLAT_HANDHELD_ROD_ITEM);
@@ -219,6 +229,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.END_CRYSTAL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.EXPERIENCE_BOTTLE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.FERMENTED_SPIDER_EYE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.FIELD_MASONED_BANNER_PATTERN, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.FIREWORK_ROCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.FIRE_CHARGE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.FLINT, ModelTemplates.FLAT_ITEM);
@@ -322,6 +333,8 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.OAK_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ORANGE_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.PAINTING, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.PALE_OAK_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.PALE_OAK_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.PAPER, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.PHANTOM_MEMBRANE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.PIGLIN_BANNER_PATTERN, ModelTemplates.FLAT_ITEM);
@@ -408,10 +421,19 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DEBUG_STICK, Items.STICK, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE, ModelTemplates.FLAT_ITEM);
+        Map<ResourceLocation, EquipmentModel> map = new HashMap<>();
+        EquipmentModels.bootstrap(map::put);
 
         for (Item item : BuiltInRegistries.ITEM) {
-            if (item instanceof ArmorItem armorItem) {
-                this.generateArmorTrims(armorItem);
+            Equippable equippable = item.components().get(DataComponents.EQUIPPABLE);
+            if (equippable != null && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR && equippable.model().isPresent()) {
+                ResourceLocation resourceLocation = equippable.model().get();
+                EquipmentModel equipmentModel = map.get(resourceLocation);
+                if (equipmentModel == null) {
+                    throw new IllegalStateException("Referenced equipment model does not exist: " + resourceLocation);
+                }
+
+                this.generateArmorTrims(item, resourceLocation, equipmentModel, equippable.slot());
             }
         }
 
@@ -441,11 +463,28 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.TRIAL_KEY, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.OMINOUS_TRIAL_KEY, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.OMINOUS_BOTTLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BLACK_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.WHITE_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.GRAY_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.LIGHT_GRAY_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.LIGHT_BLUE_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BLUE_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.CYAN_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.YELLOW_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.RED_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.PURPLE_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.MAGENTA_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.PINK_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.GREEN_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.LIME_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BROWN_BUNDLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.ORANGE_BUNDLE, ModelTemplates.FLAT_ITEM);
     }
 
-    record TrimModelData(String name, float itemModelIndex, Map<Holder<ArmorMaterial>, String> overrideArmorMaterials) {
-        public String name(Holder<ArmorMaterial> armorMaterial) {
-            return this.overrideArmorMaterials.getOrDefault(armorMaterial, this.name);
+    record TrimModelData(String name, float itemModelIndex, Map<ResourceLocation, String> overrideArmorMaterials) {
+        public String name(ResourceLocation name) {
+            return this.overrideArmorMaterials.getOrDefault(name, this.name);
         }
     }
 }

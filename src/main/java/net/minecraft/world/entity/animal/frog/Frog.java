@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -27,15 +28,17 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -130,7 +133,7 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT_ID, BuiltInRegistries.FROG_VARIANT.getHolderOrThrow(DEFAULT_VARIANT));
+        builder.define(DATA_VARIANT_ID, BuiltInRegistries.FROG_VARIANT.getOrThrow(DEFAULT_VARIANT));
         builder.define(DATA_TONGUE_TARGET_ID, OptionalInt.empty());
     }
 
@@ -178,19 +181,20 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         super.readAdditionalSaveData(compound);
         Optional.ofNullable(ResourceLocation.tryParse(compound.getString("variant")))
             .map(resourceLocation -> ResourceKey.create(Registries.FROG_VARIANT, resourceLocation))
-            .flatMap(BuiltInRegistries.FROG_VARIANT::getHolder)
+            .flatMap(BuiltInRegistries.FROG_VARIANT::get)
             .ifPresent(this::setVariant);
     }
 
     @Override
-    protected void customServerAiStep() {
-        this.level().getProfiler().push("frogBrain");
-        this.getBrain().tick((ServerLevel)this.level(), this);
-        this.level().getProfiler().pop();
-        this.level().getProfiler().push("frogActivityUpdate");
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("frogBrain");
+        this.getBrain().tick(level, this);
+        profilerFiller.pop();
+        profilerFiller.push("frogActivityUpdate");
         FrogAi.updateActivity(this);
-        this.level().getProfiler().pop();
-        super.customServerAiStep();
+        profilerFiller.pop();
+        super.customServerAiStep(level);
     }
 
     /**
@@ -240,13 +244,18 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
             f = Math.min(partialTick * 25.0F, 1.0F);
         }
 
-        this.walkAnimation.update(f, 0.4F);
+        this.walkAnimation.update(f, 0.4F, this.isBaby() ? 3.0F : 1.0F);
+    }
+
+    @Override
+    public void playEatingSound() {
+        this.level().playSound(null, this, SoundEvents.FROG_EAT, SoundSource.NEUTRAL, 2.0F, 1.0F);
     }
 
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Frog frog = EntityType.FROG.create(level);
+        Frog frog = EntityType.FROG.create(level, EntitySpawnReason.BREEDING);
         if (frog != null) {
             FrogAi.initMemories(frog, level.getRandom());
         }
@@ -277,23 +286,23 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         Holder<Biome> holder = level.getBiome(this.blockPosition());
         if (holder.is(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)) {
-            this.setVariant(BuiltInRegistries.FROG_VARIANT.getHolderOrThrow(FrogVariant.COLD));
+            this.setVariant(BuiltInRegistries.FROG_VARIANT.getOrThrow(FrogVariant.COLD));
         } else if (holder.is(BiomeTags.SPAWNS_WARM_VARIANT_FROGS)) {
-            this.setVariant(BuiltInRegistries.FROG_VARIANT.getHolderOrThrow(FrogVariant.WARM));
+            this.setVariant(BuiltInRegistries.FROG_VARIANT.getOrThrow(FrogVariant.WARM));
         } else {
-            this.setVariant(BuiltInRegistries.FROG_VARIANT.getHolderOrThrow(DEFAULT_VARIANT));
+            this.setVariant(BuiltInRegistries.FROG_VARIANT.getOrThrow(DEFAULT_VARIANT));
         }
 
         FrogAi.initMemories(this, level.getRandom());
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
             .add(Attributes.MOVEMENT_SPEED, 1.0)
             .add(Attributes.MAX_HEALTH, 10.0)
             .add(Attributes.ATTACK_DAMAGE, 10.0)
@@ -377,7 +386,7 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
     }
 
     public static boolean checkFrogSpawnRules(
-        EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+        EntityType<? extends Animal> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
     ) {
         return level.getBlockState(pos.below()).is(BlockTags.FROGS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }

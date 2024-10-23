@@ -153,7 +153,7 @@ public class ChaseClient {
                         ServerPlayer serverPlayer = list.get(0);
                         ServerLevel serverLevel = this.server.overworld();
                         CommandSourceStack commandSourceStack = new CommandSourceStack(
-                            serverPlayer,
+                            serverPlayer.commandSource(),
                             Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()),
                             Vec2.ZERO,
                             serverLevel,

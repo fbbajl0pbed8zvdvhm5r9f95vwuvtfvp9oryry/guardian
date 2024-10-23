@@ -63,6 +63,10 @@ public interface RandomSource {
         return center + maxDeviation * (this.nextDouble() - this.nextDouble());
     }
 
+    default float triangle(float center, float maxDeviation) {
+        return center + maxDeviation * (this.nextFloat() - this.nextFloat());
+    }
+
     default void consumeCount(int count) {
         for (int i = 0; i < count; i++) {
             this.nextInt();

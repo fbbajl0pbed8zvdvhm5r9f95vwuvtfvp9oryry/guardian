@@ -64,6 +64,7 @@ public final class TreeGrower {
         "cherry", Optional.empty(), Optional.of(TreeFeatures.CHERRY), Optional.of(TreeFeatures.CHERRY_BEES_005)
     );
     public static final TreeGrower DARK_OAK = new TreeGrower("dark_oak", Optional.of(TreeFeatures.DARK_OAK), Optional.empty(), Optional.empty());
+    public static final TreeGrower PALE_OAK = new TreeGrower("pale_oak", Optional.of(TreeFeatures.PALE_OAK), Optional.empty(), Optional.empty());
     private final String name;
     private final float secondaryChance;
     private final Optional<ResourceKey<ConfiguredFeature<?, ?>>> megaTree;
@@ -126,7 +127,7 @@ public final class TreeGrower {
     public boolean growTree(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, RandomSource random) {
         ResourceKey<ConfiguredFeature<?, ?>> resourceKey = this.getConfiguredMegaFeature(random);
         if (resourceKey != null) {
-            Holder<ConfiguredFeature<?, ?>> holder = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(resourceKey).orElse(null);
+            Holder<ConfiguredFeature<?, ?>> holder = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(resourceKey).orElse(null);
             if (holder != null) {
                 for (int i = 0; i >= -1; i--) {
                     for (int j = 0; j >= -1; j--) {
@@ -157,7 +158,7 @@ public final class TreeGrower {
             return false;
         }
 
-        Holder<ConfiguredFeature<?, ?>> holder2 = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(resourceKey2).orElse(null);
+        Holder<ConfiguredFeature<?, ?>> holder2 = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(resourceKey2).orElse(null);
         if (holder2 == null) {
             return false;
         }

@@ -15,11 +15,16 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -43,9 +48,10 @@ import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class Zoglin extends Monster implements Enemy, HoglinBase {
+public class Zoglin extends Monster implements HoglinBase {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(Zoglin.class, EntityDataSerializers.BOOLEAN);
     private static final int MAX_HEALTH = 40;
     private static final int ATTACK_KNOCKBACK = 1;
@@ -105,7 +111,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
             Activity.IDLE,
             10,
             ImmutableList.of(
-                StartAttacking.create(Zoglin::findNearestValidAttackTarget),
+                StartAttacking.create((level, zoglin) -> zoglin.findNearestValidAttackTarget(level)),
                 SetEntityLookTargetSometimes.create(8.0F, UniformInt.of(30, 60)),
                 new RunOne<>(
                     ImmutableList.of(
@@ -130,16 +136,16 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         );
     }
 
-    private Optional<? extends LivingEntity> findNearestValidAttackTarget() {
+    private Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel level) {
         return this.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .orElse(NearestVisibleLivingEntities.empty())
-            .findClosest(this::isTargetable);
+            .findClosest(entity -> this.isTargetable(level, entity));
     }
 
-    private boolean isTargetable(LivingEntity livingEntity) {
-        EntityType<?> entityType = livingEntity.getType();
-        return entityType != EntityType.ZOGLIN && entityType != EntityType.CREEPER && Sensor.isEntityAttackable(this, livingEntity);
+    private boolean isTargetable(ServerLevel level, LivingEntity entity) {
+        EntityType<?> entityType = entity.getType();
+        return entityType != EntityType.ZOGLIN && entityType != EntityType.CREEPER && Sensor.isEntityAttackable(level, this, entity);
     }
 
     @Override
@@ -156,6 +162,18 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         }
     }
 
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
+    ) {
+        if (level.getRandom().nextFloat() < 0.2F) {
+            this.setBaby(true);
+        }
+
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
             .add(Attributes.MAX_HEALTH, 40.0)
@@ -170,15 +188,15 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        if (!(entity instanceof LivingEntity)) {
+    public boolean doHurtTarget(ServerLevel level, Entity source) {
+        if (source instanceof LivingEntity livingEntity) {
+            this.attackAnimationRemainingTicks = 10;
+            level.broadcastEntityEvent(this, (byte)4);
+            this.makeSound(SoundEvents.ZOGLIN_ATTACK);
+            return HoglinBase.hurtAndThrowTarget(level, this, livingEntity);
+        } else {
             return false;
         }
-
-        this.attackAnimationRemainingTicks = 10;
-        this.level().broadcastEntityEvent(this, (byte)4);
-        this.makeSound(SoundEvents.ZOGLIN_ATTACK);
-        return HoglinBase.hurtAndThrowTarget(this, (LivingEntity)entity);
     }
 
     @Override
@@ -193,23 +211,15 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         }
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean bl = super.hurt(source, amount);
-        if (this.level().isClientSide) {
-            return false;
-        }
-
-        if (bl && source.getEntity() instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)source.getEntity();
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        boolean bl = super.hurtServer(level, damageSource, amount);
+        if (bl && damageSource.getEntity() instanceof LivingEntity livingEntity) {
             if (this.canAttack(livingEntity) && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(this, livingEntity, 4.0)) {
                 this.setAttackTarget(livingEntity);
             }
 
-            return bl;
+            return true;
         } else {
             return bl;
         }
@@ -237,10 +247,11 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     }
 
     @Override
-    protected void customServerAiStep() {
-        this.level().getProfiler().push("zoglinBrain");
-        this.getBrain().tick((ServerLevel)this.level(), this);
-        this.level().getProfiler().pop();
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("zoglinBrain");
+        this.getBrain().tick(level, this);
+        profilerFiller.pop();
         this.updateActivity();
     }
 

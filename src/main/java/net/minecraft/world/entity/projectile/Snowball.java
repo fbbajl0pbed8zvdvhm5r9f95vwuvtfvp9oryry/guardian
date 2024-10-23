@@ -19,12 +19,12 @@ public class Snowball extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public Snowball(Level level, LivingEntity shooter) {
-        super(EntityType.SNOWBALL, shooter, level);
+    public Snowball(Level level, LivingEntity owner, ItemStack item) {
+        super(EntityType.SNOWBALL, owner, level, item);
     }
 
-    public Snowball(Level level, double x, double y, double z) {
-        super(EntityType.SNOWBALL, x, y, z, level);
+    public Snowball(Level level, double x, double y, double z, ItemStack item) {
+        super(EntityType.SNOWBALL, x, y, z, level, item);
     }
 
     @Override

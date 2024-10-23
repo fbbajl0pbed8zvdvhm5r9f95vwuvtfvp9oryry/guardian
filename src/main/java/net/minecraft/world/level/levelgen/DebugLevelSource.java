@@ -114,13 +114,7 @@ public class DebugLevelSource extends ChunkGenerator {
 
     @Override
     public void applyCarvers(
-        WorldGenRegion level,
-        long seed,
-        RandomState random,
-        BiomeManager biomeManager,
-        StructureManager structureManager,
-        ChunkAccess chunk,
-        GenerationStep.Carving step
+        WorldGenRegion level, long seed, RandomState random, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunk
     ) {
     }
 

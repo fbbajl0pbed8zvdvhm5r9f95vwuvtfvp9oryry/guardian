@@ -44,23 +44,26 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
         BlockPos blockPos = pos.above();
         BlockState blockState = Blocks.SHORT_GRASS.defaultBlockState();
         Optional<Holder.Reference<PlacedFeature>> optional = level.registryAccess()
-            .registryOrThrow(Registries.PLACED_FEATURE)
-            .getHolder(VegetationPlacements.GRASS_BONEMEAL);
+            .lookupOrThrow(Registries.PLACED_FEATURE)
+            .get(VegetationPlacements.GRASS_BONEMEAL);
 
-        label49:
+        label51:
         for (int i = 0; i < 128; i++) {
             BlockPos blockPos2 = blockPos;
 
             for (int j = 0; j < i / 16; j++) {
                 blockPos2 = blockPos2.offset(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
                 if (!level.getBlockState(blockPos2.below()).is(this) || level.getBlockState(blockPos2).isCollisionShapeFullBlock(level, blockPos2)) {
-                    continue label49;
+                    continue label51;
                 }
             }
 
             BlockState blockState2 = level.getBlockState(blockPos2);
             if (blockState2.is(blockState.getBlock()) && random.nextInt(10) == 0) {
-                ((BonemealableBlock)blockState.getBlock()).performBonemeal(level, random, blockPos2, blockState2);
+                BonemealableBlock bonemealableBlock = (BonemealableBlock)blockState.getBlock();
+                if (bonemealableBlock.isValidBonemealTarget(level, blockPos2, blockState2)) {
+                    bonemealableBlock.performBonemeal(level, random, blockPos2, blockState2);
+                }
             }
 
             if (blockState2.isAir()) {

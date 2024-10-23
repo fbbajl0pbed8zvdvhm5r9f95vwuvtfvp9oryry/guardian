@@ -26,10 +26,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class Bogged extends AbstractSkeleton implements Shearable {
     private static final int HARD_ATTACK_INTERVAL = 50;
@@ -78,13 +74,13 @@ public class Bogged extends AbstractSkeleton implements Shearable {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
-            this.shear(SoundSource.PLAYERS);
-            this.gameEvent(GameEvent.SHEAR, player);
-            if (!this.level().isClientSide) {
+            if (this.level() instanceof ServerLevel serverLevel) {
+                this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
+                this.gameEvent(GameEvent.SHEAR, player);
                 itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
             }
 
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return super.mobInteract(player, hand);
         }
@@ -131,24 +127,16 @@ public class Bogged extends AbstractSkeleton implements Shearable {
     }
 
     @Override
-    public void shear(SoundSource source) {
-        this.level().playSound(null, this, SoundEvents.BOGGED_SHEAR, source, 1.0F, 1.0F);
-        this.spawnShearedMushrooms();
+    public void shear(ServerLevel level, SoundSource soundSource, ItemStack shears) {
+        level.playSound(null, this, SoundEvents.BOGGED_SHEAR, soundSource, 1.0F, 1.0F);
+        this.spawnShearedMushrooms(level, shears);
         this.setSheared(true);
     }
 
-    private void spawnShearedMushrooms() {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.BOGGED_SHEAR);
-            LootParams lootParams = new LootParams.Builder(serverLevel)
-                .withParameter(LootContextParams.ORIGIN, this.position())
-                .withParameter(LootContextParams.THIS_ENTITY, this)
-                .create(LootContextParamSets.SHEARING);
-
-            for (ItemStack itemStack : lootTable.getRandomItems(lootParams)) {
-                this.spawnAtLocation(itemStack, this.getBbHeight());
-            }
-        }
+    private void spawnShearedMushrooms(ServerLevel level, ItemStack stack) {
+        this.dropFromShearingLootTable(
+            level, BuiltInLootTables.BOGGED_SHEAR, stack, (serverLevel, itemStack) -> this.spawnAtLocation(serverLevel, itemStack, (float)this.getBbHeight())
+        );
     }
 
     @Override

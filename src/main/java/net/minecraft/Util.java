@@ -11,6 +11,8 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.jtracy.TracyClient;
+import com.mojang.jtracy.Zone;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
@@ -38,6 +40,7 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -88,9 +91,9 @@ public class Util {
     private static final int DEFAULT_MAX_THREADS = 255;
     private static final int DEFAULT_SAFE_FILE_OPERATION_RETRIES = 10;
     private static final String MAX_THREADS_SYSTEM_PROPERTY = "max.bg.threads";
-    private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
-    private static final ExecutorService IO_POOL = makeIoExecutor("IO-Worker-", false);
-    private static final ExecutorService DOWNLOAD_POOL = makeIoExecutor("Download-", true);
+    private static final TracingExecutor BACKGROUND_EXECUTOR = makeExecutor("Main");
+    private static final TracingExecutor IO_POOL = makeIoExecutor("IO-Worker-", false);
+    private static final TracingExecutor DOWNLOAD_POOL = makeIoExecutor("Download-", true);
     private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
     public static final int LINEAR_LOOKUP_THRESHOLD = 8;
     private static final Set<String> ALLOWED_UNTRUSTED_LINK_PROTOCOLS = Set.of("http", "https");
@@ -142,7 +145,7 @@ public class Util {
         return FILENAME_DATE_TIME_FORMATTER.format(ZonedDateTime.now());
     }
 
-    private static ExecutorService makeExecutor(String serviceName) {
+    private static TracingExecutor makeExecutor(String name) {
         int i = Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, getMaxThreads());
         ExecutorService executorService;
         if (i <= 0) {
@@ -150,7 +153,14 @@ public class Util {
         } else {
             AtomicInteger atomicInteger = new AtomicInteger(1);
             executorService = new ForkJoinPool(i, forkJoinPool -> {
+                final String string2 = "Worker-" + name + "-" + atomicInteger.getAndIncrement();
                 ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {
+                    @Override
+                    protected void onStart() {
+                        TracyClient.setThreadName(string2, name.hashCode());
+                        super.onStart();
+                    }
+
                     @Override
                     protected void onTermination(Throwable throwOnTermination) {
                         if (throwOnTermination != null) {
@@ -162,12 +172,12 @@ public class Util {
                         super.onTermination(throwOnTermination);
                     }
                 };
-                forkJoinWorkerThread.setName("Worker-" + serviceName + "-" + atomicInteger.getAndIncrement());
+                forkJoinWorkerThread.setName(string2);
                 return forkJoinWorkerThread;
             }, Util::onThreadException, true);
         }
 
-        return executorService;
+        return new TracingExecutor(executorService);
     }
 
     private static int getMaxThreads() {
@@ -188,47 +198,34 @@ public class Util {
         return 255;
     }
 
-    public static ExecutorService backgroundExecutor() {
+    public static TracingExecutor backgroundExecutor() {
         return BACKGROUND_EXECUTOR;
     }
 
-    public static ExecutorService ioPool() {
+    public static TracingExecutor ioPool() {
         return IO_POOL;
     }
 
-    public static ExecutorService nonCriticalIoPool() {
+    public static TracingExecutor nonCriticalIoPool() {
         return DOWNLOAD_POOL;
     }
 
     public static void shutdownExecutors() {
-        shutdownExecutor(BACKGROUND_EXECUTOR);
-        shutdownExecutor(IO_POOL);
+        BACKGROUND_EXECUTOR.shutdownAndAwait(3L, TimeUnit.SECONDS);
+        IO_POOL.shutdownAndAwait(3L, TimeUnit.SECONDS);
     }
 
-    private static void shutdownExecutor(ExecutorService service) {
-        service.shutdown();
-
-        boolean bl;
-        try {
-            bl = service.awaitTermination(3L, TimeUnit.SECONDS);
-        } catch (InterruptedException interruptedException) {
-            bl = false;
-        }
-
-        if (!bl) {
-            service.shutdownNow();
-        }
-    }
-
-    private static ExecutorService makeIoExecutor(String name, boolean daemon) {
+    private static TracingExecutor makeIoExecutor(String name, boolean daemon) {
         AtomicInteger atomicInteger = new AtomicInteger(1);
-        return Executors.newCachedThreadPool(runnable -> {
+        return new TracingExecutor(Executors.newCachedThreadPool(runnable -> {
             Thread thread = new Thread(runnable);
-            thread.setName(name + atomicInteger.getAndIncrement());
+            String string2 = name + atomicInteger.getAndIncrement();
+            TracyClient.setThreadName(string2, name.hashCode());
+            thread.setName(string2);
             thread.setDaemon(daemon);
             thread.setUncaughtExceptionHandler(Util::onThreadException);
             return thread;
-        });
+        }));
     }
 
     public static void throwAsRuntime(Throwable throwable) {
@@ -272,32 +269,22 @@ public class Util {
         return type2;
     }
 
-    public static Runnable wrapThreadWithTaskName(String name, Runnable task) {
-        return SharedConstants.IS_RUNNING_IN_IDE ? () -> {
+    public static void runNamed(Runnable task, String name) {
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
             Thread thread = Thread.currentThread();
-            String string2 = thread.getName();
+            String string = thread.getName();
             thread.setName(name);
 
-            try {
+            try (Zone zone = TracyClient.beginZone(name, SharedConstants.IS_RUNNING_IN_IDE)) {
                 task.run();
             } finally {
-                thread.setName(string2);
+                thread.setName(string);
             }
-        } : task;
-    }
-
-    public static <V> Supplier<V> wrapThreadWithTaskName(String name, Supplier<V> task) {
-        return SharedConstants.IS_RUNNING_IN_IDE ? () -> {
-            Thread thread = Thread.currentThread();
-            String string2 = thread.getName();
-            thread.setName(name);
-
-            try {
-                return task.get();
-            } finally {
-                thread.setName(string2);
+        } else {
+            try (Zone zone2 = TracyClient.beginZone(name, SharedConstants.IS_RUNNING_IN_IDE)) {
+                task.run();
             }
-        } : task;
+        }
     }
 
     public static <T> String getRegisteredName(Registry<T> registry, T value) {
@@ -305,42 +292,144 @@ public class Util {
         return resourceLocation == null ? "[unregistered]" : resourceLocation.toString();
     }
 
-    public static <T> Predicate<T> allOf(List<? extends Predicate<T>> predicates) {
-        return switch (predicates.size()) {
-            case 0 -> object -> true;
-            case 1 -> (Predicate)predicates.get(0);
-            case 2 -> predicates.get(0).and((Predicate<? super T>)predicates.get(1));
-            default -> {
-                Predicate<T>[] predicates2 = predicates.toArray(Predicate[]::new);
-                yield object -> {
-                    for (Predicate<T> predicate : predicates2) {
-                        if (!predicate.test((T)object)) {
-                            return false;
-                        }
-                    }
+    public static <T> Predicate<T> allOf() {
+        return object -> true;
+    }
 
-                    return true;
-                };
+    public static <T> Predicate<T> allOf(Predicate<? super T> predicate) {
+        return (Predicate<T>)predicate;
+    }
+
+    public static <T> Predicate<T> allOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2) {
+        return object -> predicate1.test(object) && predicate2.test(object);
+    }
+
+    public static <T> Predicate<T> allOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3) {
+        return object -> predicate1.test(object) && predicate2.test(object) && predicate3.test(object);
+    }
+
+    public static <T> Predicate<T> allOf(
+        Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3, Predicate<? super T> predicate4
+    ) {
+        return object -> predicate1.test(object) && predicate2.test(object) && predicate3.test(object) && predicate4.test(object);
+    }
+
+    public static <T> Predicate<T> allOf(
+        Predicate<? super T> predicate1,
+        Predicate<? super T> predicate2,
+        Predicate<? super T> predicate3,
+        Predicate<? super T> predicate4,
+        Predicate<? super T> predicate5
+    ) {
+        return object -> predicate1.test(object) && predicate2.test(object) && predicate3.test(object) && predicate4.test(object) && predicate5.test(object);
+    }
+
+    @SafeVarargs
+    public static <T> Predicate<T> allOf(Predicate<? super T>... predicates) {
+        return object -> {
+            for (Predicate<? super T> predicate : predicates) {
+                if (!predicate.test(object)) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
+    }
+
+    public static <T> Predicate<T> allOf(List<? extends Predicate<? super T>> predicates) {
+        return switch (predicates.size()) {
+            case 0 -> allOf();
+            case 1 -> allOf((Predicate<? super T>)predicates.get(0));
+            case 2 -> allOf((Predicate<? super T>)predicates.get(0), (Predicate<? super T>)predicates.get(1));
+            case 3 -> allOf((Predicate<? super T>)predicates.get(0), (Predicate<? super T>)predicates.get(1), (Predicate<? super T>)predicates.get(2));
+            case 4 -> allOf(
+                (Predicate<? super T>)predicates.get(0),
+                (Predicate<? super T>)predicates.get(1),
+                (Predicate<? super T>)predicates.get(2),
+                (Predicate<? super T>)predicates.get(3)
+            );
+            case 5 -> allOf(
+                (Predicate<? super T>)predicates.get(0),
+                (Predicate<? super T>)predicates.get(1),
+                (Predicate<? super T>)predicates.get(2),
+                (Predicate<? super T>)predicates.get(3),
+                (Predicate<? super T>)predicates.get(4)
+            );
+            default -> {
+                Predicate<? super T>[] predicates2 = predicates.toArray(Predicate[]::new);
+                yield allOf(predicates2);
             }
         };
     }
 
-    public static <T> Predicate<T> anyOf(List<? extends Predicate<T>> predicates) {
-        return switch (predicates.size()) {
-            case 0 -> object -> false;
-            case 1 -> (Predicate)predicates.get(0);
-            case 2 -> predicates.get(0).or((Predicate<? super T>)predicates.get(1));
-            default -> {
-                Predicate<T>[] predicates2 = predicates.toArray(Predicate[]::new);
-                yield object -> {
-                    for (Predicate<T> predicate : predicates2) {
-                        if (predicate.test((T)object)) {
-                            return true;
-                        }
-                    }
+    public static <T> Predicate<T> anyOf() {
+        return object -> false;
+    }
 
-                    return false;
-                };
+    public static <T> Predicate<T> anyOf(Predicate<? super T> predicate) {
+        return (Predicate<T>)predicate;
+    }
+
+    public static <T> Predicate<T> anyOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2) {
+        return object -> predicate1.test(object) || predicate2.test(object);
+    }
+
+    public static <T> Predicate<T> anyOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3) {
+        return object -> predicate1.test(object) || predicate2.test(object) || predicate3.test(object);
+    }
+
+    public static <T> Predicate<T> anyOf(
+        Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3, Predicate<? super T> predicate4
+    ) {
+        return object -> predicate1.test(object) || predicate2.test(object) || predicate3.test(object) || predicate4.test(object);
+    }
+
+    public static <T> Predicate<T> anyOf(
+        Predicate<? super T> predicate1,
+        Predicate<? super T> predicate2,
+        Predicate<? super T> predicate3,
+        Predicate<? super T> predicate4,
+        Predicate<? super T> predicate5
+    ) {
+        return object -> predicate1.test(object) || predicate2.test(object) || predicate3.test(object) || predicate4.test(object) || predicate5.test(object);
+    }
+
+    @SafeVarargs
+    public static <T> Predicate<T> anyOf(Predicate<? super T>... predicates) {
+        return object -> {
+            for (Predicate<? super T> predicate : predicates) {
+                if (predicate.test(object)) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+    }
+
+    public static <T> Predicate<T> anyOf(List<? extends Predicate<? super T>> predicates) {
+        return switch (predicates.size()) {
+            case 0 -> anyOf();
+            case 1 -> anyOf((Predicate<? super T>)predicates.get(0));
+            case 2 -> anyOf((Predicate<? super T>)predicates.get(0), (Predicate<? super T>)predicates.get(1));
+            case 3 -> anyOf((Predicate<? super T>)predicates.get(0), (Predicate<? super T>)predicates.get(1), (Predicate<? super T>)predicates.get(2));
+            case 4 -> anyOf(
+                (Predicate<? super T>)predicates.get(0),
+                (Predicate<? super T>)predicates.get(1),
+                (Predicate<? super T>)predicates.get(2),
+                (Predicate<? super T>)predicates.get(3)
+            );
+            case 5 -> anyOf(
+                (Predicate<? super T>)predicates.get(0),
+                (Predicate<? super T>)predicates.get(1),
+                (Predicate<? super T>)predicates.get(2),
+                (Predicate<? super T>)predicates.get(3),
+                (Predicate<? super T>)predicates.get(4)
+            );
+            default -> {
+                Predicate<? super T>[] predicates2 = predicates.toArray(Predicate[]::new);
+                yield anyOf(predicates2);
             }
         };
     }
@@ -400,7 +489,7 @@ public class Util {
 
     public static Stream<String> getVmArguments() {
         RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        return runtimeMXBean.getInputArguments().stream().filter(string -> string.startsWith("-X"));
+        return runtimeMXBean.getInputArguments().stream().filter(argument -> argument.startsWith("-X"));
     }
 
     public static <T> T lastOf(List<T> list) {
@@ -453,6 +542,16 @@ public class Util {
     public static <T> T make(T object, Consumer<? super T> consumer) {
         consumer.accept(object);
         return object;
+    }
+
+    public static <K extends Enum<K>, V> EnumMap<K, V> makeEnumMap(Class<K> enumClass, Function<K, V> valueGetter) {
+        EnumMap<K, V> enumMap = new EnumMap<>(enumClass);
+
+        for (K enum_ : (Enum[])enumClass.getEnumConstants()) {
+            enumMap.put(enum_, valueGetter.apply(enum_));
+        }
+
+        return enumMap;
     }
 
     /**
@@ -680,7 +779,7 @@ public class Util {
         safeReplaceOrMoveFile(current, latest, oldBackup, false);
     }
 
-    public static boolean safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean bl) {
+    public static boolean safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean restore) {
         if (Files.exists(current)
             && !runWithRetries(10, "create backup " + oldBackup, createDeleter(oldBackup), createRenamer(current, oldBackup), createFileCreatedCheck(oldBackup))
             )
@@ -688,7 +787,7 @@ public class Util {
             return false;
         } else if (!runWithRetries(10, "remove old " + current, createDeleter(current), createFileDeletedCheck(current))) {
             return false;
-        } else if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !bl) {
+        } else if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !restore) {
             runWithRetries(10, "restore " + current + " from " + oldBackup, createRenamer(oldBackup, current), createFileCreatedCheck(current));
             return false;
         } else {

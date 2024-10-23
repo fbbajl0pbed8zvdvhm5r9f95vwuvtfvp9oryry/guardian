@@ -14,8 +14,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -90,7 +90,7 @@ public class VineBlock extends Block {
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
@@ -165,18 +165,22 @@ public class VineBlock extends Block {
         return state;
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        if (facing == Direction.DOWN) {
-            return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
+        if (direction == Direction.DOWN) {
+            return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
         }
 
-        BlockState blockState = this.getUpdatedState(state, level, currentPos);
+        BlockState blockState = this.getUpdatedState(state, level, pos);
         return !this.hasFaces(blockState) ? Blocks.AIR.defaultBlockState() : blockState;
     }
 
@@ -219,7 +223,7 @@ public class VineBlock extends Block {
                         }
                     }
                 } else {
-                    if (direction == Direction.UP && pos.getY() < level.getMaxBuildHeight() - 1) {
+                    if (direction == Direction.UP && pos.getY() < level.getMaxY()) {
                         if (this.canSupportAtFace(level, pos, direction)) {
                             level.setBlock(pos, state.setValue(UP, true), 2);
                             return;
@@ -246,7 +250,7 @@ public class VineBlock extends Block {
                         }
                     }
 
-                    if (pos.getY() > level.getMinBuildHeight()) {
+                    if (pos.getY() > level.getMinY()) {
                         BlockPos blockPos5 = pos.below();
                         BlockState blockState3 = level.getBlockState(blockPos5);
                         if (blockState3.isAir() || blockState3.is(this)) {

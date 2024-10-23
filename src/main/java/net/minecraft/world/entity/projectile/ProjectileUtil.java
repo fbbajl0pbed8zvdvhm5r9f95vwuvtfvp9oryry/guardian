@@ -46,7 +46,7 @@ public final class ProjectileUtil {
         Vec3 pos, Entity projectile, Predicate<Entity> filter, Vec3 deltaMovement, Level level, float margin, ClipContext.Block clipContext
     ) {
         Vec3 vec3 = pos.add(deltaMovement);
-        HitResult hitResult = level.clip(new ClipContext(pos, vec3, clipContext, ClipContext.Fluid.NONE, projectile));
+        HitResult hitResult = level.clipIncludingBorder(new ClipContext(pos, vec3, clipContext, ClipContext.Fluid.NONE, projectile));
         if (hitResult.getType() != HitResult.Type.MISS) {
             vec3 = hitResult.getLocation();
         }
@@ -117,21 +117,23 @@ public final class ProjectileUtil {
         Level level, Entity projectile, Vec3 startVec, Vec3 endVec, AABB boundingBox, Predicate<Entity> filter, float inflationAmount
     ) {
         double d = Double.MAX_VALUE;
+        Optional<Vec3> optional = Optional.empty();
         Entity entity = null;
 
         for (Entity entity2 : level.getEntities(projectile, boundingBox, filter)) {
             AABB aABB = entity2.getBoundingBox().inflate(inflationAmount);
-            Optional<Vec3> optional = aABB.clip(startVec, endVec);
-            if (optional.isPresent()) {
-                double e = startVec.distanceToSqr(optional.get());
+            Optional<Vec3> optional2 = aABB.clip(startVec, endVec);
+            if (optional2.isPresent()) {
+                double e = startVec.distanceToSqr(optional2.get());
                 if (e < d) {
                     entity = entity2;
                     d = e;
+                    optional = optional2;
                 }
             }
         }
 
-        return entity == null ? null : new EntityHitResult(entity);
+        return entity == null ? null : new EntityHitResult(entity, optional.get());
     }
 
     public static void rotateTowardsMovement(Entity projectile, float rotationSpeed) {

@@ -2,14 +2,15 @@ package net.minecraft.world.effect;
 
 import java.util.function.ToIntFunction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Silverfish;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -24,20 +25,18 @@ class InfestedMobEffect extends MobEffect {
     }
 
     @Override
-    public void onMobHurt(LivingEntity livingEntity, int amplifier, DamageSource damageSource, float amount) {
-        if (livingEntity.getRandom().nextFloat() <= this.chanceToSpawn) {
-            int i = this.spawnedCount.applyAsInt(livingEntity.getRandom());
+    public void onMobHurt(ServerLevel level, LivingEntity entity, int amplifier, DamageSource damageSource, float amount) {
+        if (entity.getRandom().nextFloat() <= this.chanceToSpawn) {
+            int i = this.spawnedCount.applyAsInt(entity.getRandom());
 
             for (int j = 0; j < i; j++) {
-                this.spawnSilverfish(
-                    livingEntity.level(), livingEntity, livingEntity.getX(), livingEntity.getY() + livingEntity.getBbHeight() / 2.0, livingEntity.getZ()
-                );
+                this.spawnSilverfish(level, entity, entity.getX(), entity.getY() + entity.getBbHeight() / 2.0, entity.getZ());
             }
         }
     }
 
-    private void spawnSilverfish(Level level, LivingEntity entity, double x, double y, double z) {
-        Silverfish silverfish = EntityType.SILVERFISH.create(level);
+    private void spawnSilverfish(ServerLevel level, LivingEntity entity, double x, double y, double z) {
+        Silverfish silverfish = EntityType.SILVERFISH.create(level, EntitySpawnReason.TRIGGERED);
         if (silverfish != null) {
             RandomSource randomSource = entity.getRandom();
             float f = (float) (Math.PI / 2);

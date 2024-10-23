@@ -5,23 +5,21 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class KeyframeAnimations {
-    public static void animate(
-        HierarchicalModel<?> model, AnimationDefinition animationDefinition, long accumulatedTime, float scale, Vector3f animationVecCache
-    ) {
-        float f = getElapsedSeconds(animationDefinition, accumulatedTime);
+    public static void animate(Model model, AnimationDefinition definition, long accumulatedTime, float scale, Vector3f vector) {
+        float f = getElapsedSeconds(definition, accumulatedTime);
 
-        for (Entry<String, List<AnimationChannel>> entry : animationDefinition.boneAnimations().entrySet()) {
+        for (Entry<String, List<AnimationChannel>> entry : definition.boneAnimations().entrySet()) {
             Optional<ModelPart> optional = model.getAnyDescendantWithName(entry.getKey());
             List<AnimationChannel> list = entry.getValue();
-            optional.ifPresent(modelPart -> list.forEach(animationChannel -> {
-                Keyframe[] keyframes = animationChannel.keyframes();
+            optional.ifPresent(modelPart -> list.forEach(channel -> {
+                Keyframe[] keyframes = channel.keyframes();
                 int i = Math.max(0, Mth.binarySearch(0, keyframes.length, index -> f <= keyframes[index].timestamp()) - 1);
                 int j = Math.min(keyframes.length - 1, i + 1);
                 Keyframe keyframe = keyframes[i];
@@ -34,8 +32,8 @@ public class KeyframeAnimations {
                     k = 0.0F;
                 }
 
-                keyframe2.interpolation().apply(animationVecCache, k, keyframes, i, j, scale);
-                animationChannel.target().apply(modelPart, animationVecCache);
+                keyframe2.interpolation().apply(vector, k, keyframes, i, j, scale);
+                channel.target().apply(modelPart, vector);
             }));
         }
     }

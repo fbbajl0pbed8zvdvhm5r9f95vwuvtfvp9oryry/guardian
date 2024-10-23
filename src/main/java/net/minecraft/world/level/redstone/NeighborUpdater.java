@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface NeighborUpdater {
@@ -18,29 +19,31 @@ public interface NeighborUpdater {
 
     void shapeUpdate(Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int flags, int recursionLevel);
 
-    void neighborChanged(BlockPos pos, Block neighborBlock, BlockPos neighborPos);
+    void neighborChanged(BlockPos pos, Block neighborBlock, @Nullable Orientation orientation);
 
-    void neighborChanged(BlockState state, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston);
+    void neighborChanged(BlockState state, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston);
 
-    default void updateNeighborsAtExceptFromFacing(BlockPos pos, Block block, @Nullable Direction facing) {
+    default void updateNeighborsAtExceptFromFacing(BlockPos pos, Block block, @Nullable Direction facing, @Nullable Orientation orientation) {
         for (Direction direction : UPDATE_ORDER) {
             if (direction != facing) {
-                this.neighborChanged(pos.relative(direction), block, pos);
+                this.neighborChanged(pos.relative(direction), block, null);
             }
         }
     }
 
     static void executeShapeUpdate(
-        LevelAccessor level, Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int flags, int recursionLevel
+        LevelAccessor level, Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, int flags, int recursionLeft
     ) {
         BlockState blockState = level.getBlockState(pos);
-        BlockState blockState2 = blockState.updateShape(direction, state, level, pos, neighborPos);
-        Block.updateOrDestroy(blockState, blockState2, level, pos, flags, recursionLevel);
+        if ((flags & 128) == 0 || !blockState.is(Blocks.REDSTONE_WIRE)) {
+            BlockState blockState2 = blockState.updateShape(level, level, pos, direction, neighborPos, neighborState, level.getRandom());
+            Block.updateOrDestroy(blockState, blockState2, level, pos, flags, recursionLeft);
+        }
     }
 
-    static void executeUpdate(Level level, BlockState state, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+    static void executeUpdate(Level level, BlockState state, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
         try {
-            state.handleNeighborChanged(level, pos, neighborBlock, neighborPos, movedByPiston);
+            state.handleNeighborChanged(level, pos, neighborBlock, orientation, movedByPiston);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while updating neighbours");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");

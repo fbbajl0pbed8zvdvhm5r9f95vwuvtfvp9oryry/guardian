@@ -22,7 +22,9 @@ public class RegistryDumpReport implements DataProvider {
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
         JsonObject jsonObject = new JsonObject();
-        BuiltInRegistries.REGISTRY.holders().forEach(holder -> jsonObject.add(holder.key().location().toString(), dumpRegistry((Registry<?>)holder.value())));
+        BuiltInRegistries.REGISTRY
+            .listElements()
+            .forEach(holder -> jsonObject.add(holder.key().location().toString(), dumpRegistry((Registry<?>)holder.value())));
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("registries.json");
         return DataProvider.saveStable(output, jsonObject, path);
     }
@@ -37,7 +39,7 @@ public class RegistryDumpReport implements DataProvider {
         int i = BuiltInRegistries.REGISTRY.getId(registry);
         jsonObject.addProperty("protocol_id", i);
         JsonObject jsonObject2 = new JsonObject();
-        registry.holders().forEach(holder -> {
+        registry.listElements().forEach(holder -> {
             T object = holder.value();
             int ix = registry.getId(object);
             JsonObject jsonObject2x = new JsonObject();

@@ -13,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HalfTransparentBlock;
@@ -44,28 +43,29 @@ public class LiquidBlockRenderer {
         return secondState.getType().isSame(firstState.getType());
     }
 
-    private static boolean isFaceOccludedByState(BlockGetter level, Direction face, float height, BlockPos pos, BlockState state) {
-        if (state.canOcclude()) {
-            VoxelShape voxelShape = Shapes.box(0.0, 0.0, 0.0, 1.0, height, 1.0);
-            VoxelShape voxelShape2 = state.getOcclusionShape(level, pos);
-            return Shapes.blockOccudes(voxelShape, voxelShape2, face);
-        } else {
+    private static boolean isFaceOccludedByState(Direction face, float height, BlockState state) {
+        VoxelShape voxelShape = state.getFaceOcclusionShape(face.getOpposite());
+        if (voxelShape == Shapes.empty()) {
             return false;
+        } else if (voxelShape == Shapes.block()) {
+            boolean bl = height == 1.0F;
+            return face != Direction.UP || bl;
+        } else {
+            VoxelShape voxelShape2 = Shapes.box(0.0, 0.0, 0.0, 1.0, height, 1.0);
+            return Shapes.blockOccudes(voxelShape2, voxelShape, face);
         }
     }
 
-    private static boolean isFaceOccludedByNeighbor(BlockGetter level, BlockPos pos, Direction side, float height, BlockState blockState) {
-        return isFaceOccludedByState(level, side, height, pos.relative(side), blockState);
+    private static boolean isFaceOccludedByNeighbor(Direction face, float height, BlockState state) {
+        return isFaceOccludedByState(face, height, state);
     }
 
-    private static boolean isFaceOccludedBySelf(BlockGetter level, BlockPos pos, BlockState state, Direction face) {
-        return isFaceOccludedByState(level, face.getOpposite(), 1.0F, pos, state);
+    private static boolean isFaceOccludedBySelf(BlockState state, Direction face) {
+        return isFaceOccludedByState(face.getOpposite(), 1.0F, state);
     }
 
-    public static boolean shouldRenderFace(
-        BlockAndTintGetter level, BlockPos pos, FluidState fluidState, BlockState blockState, Direction side, FluidState neighborFluid
-    ) {
-        return !isFaceOccludedBySelf(level, pos, blockState, side) && !isNeighborSameFluid(fluidState, neighborFluid);
+    public static boolean shouldRenderFace(FluidState fluidState, BlockState blockState, Direction side, FluidState neighborFluid) {
+        return !isFaceOccludedBySelf(blockState, side) && !isNeighborSameFluid(fluidState, neighborFluid);
     }
 
     public void tesselate(BlockAndTintGetter level, BlockPos pos, VertexConsumer buffer, BlockState blockState, FluidState fluidState) {
@@ -88,12 +88,12 @@ public class LiquidBlockRenderer {
         BlockState blockState7 = level.getBlockState(pos.relative(Direction.EAST));
         FluidState fluidState7 = blockState7.getFluidState();
         boolean bl2 = !isNeighborSameFluid(fluidState, fluidState3);
-        boolean bl3 = shouldRenderFace(level, pos, fluidState, blockState, Direction.DOWN, fluidState2)
-            && !isFaceOccludedByNeighbor(level, pos, Direction.DOWN, 0.8888889F, blockState2);
-        boolean bl4 = shouldRenderFace(level, pos, fluidState, blockState, Direction.NORTH, fluidState4);
-        boolean bl5 = shouldRenderFace(level, pos, fluidState, blockState, Direction.SOUTH, fluidState5);
-        boolean bl6 = shouldRenderFace(level, pos, fluidState, blockState, Direction.WEST, fluidState6);
-        boolean bl7 = shouldRenderFace(level, pos, fluidState, blockState, Direction.EAST, fluidState7);
+        boolean bl3 = shouldRenderFace(fluidState, blockState, Direction.DOWN, fluidState2)
+            && !isFaceOccludedByNeighbor(Direction.DOWN, 0.8888889F, blockState2);
+        boolean bl4 = shouldRenderFace(fluidState, blockState, Direction.NORTH, fluidState4);
+        boolean bl5 = shouldRenderFace(fluidState, blockState, Direction.SOUTH, fluidState5);
+        boolean bl6 = shouldRenderFace(fluidState, blockState, Direction.WEST, fluidState6);
+        boolean bl7 = shouldRenderFace(fluidState, blockState, Direction.EAST, fluidState7);
         if (bl2 || bl3 || bl7 || bl6 || bl4 || bl5) {
             float j = level.getShade(Direction.DOWN, true);
             float k = level.getShade(Direction.UP, true);
@@ -126,7 +126,7 @@ public class LiquidBlockRenderer {
             float cb = pos.getZ() & 15;
             float db = 0.001F;
             float eb = bl3 ? 0.001F : 0.0F;
-            if (bl2 && !isFaceOccludedByNeighbor(level, pos, Direction.UP, Math.min(Math.min(p, r), Math.min(q, o)), blockState3)) {
+            if (bl2 && !isFaceOccludedByNeighbor(Direction.UP, Math.min(Math.min(p, r), Math.min(q, o)), blockState3)) {
                 p -= 0.001F;
                 r -= 0.001F;
                 q -= 0.001F;
@@ -256,7 +256,7 @@ public class LiquidBlockRenderer {
                         bl8 = bl7;
                 }
 
-                if (bl8 && !isFaceOccludedByNeighbor(level, pos, direction, Math.max(pc, qc), level.getBlockState(pos.relative(direction)))) {
+                if (bl8 && !isFaceOccludedByNeighbor(direction, Math.max(pc, qc), level.getBlockState(pos.relative(direction)))) {
                     BlockPos blockPos = pos.relative(direction);
                     TextureAtlasSprite textureAtlasSprite3 = textureAtlasSprites[1];
                     if (!bl) {

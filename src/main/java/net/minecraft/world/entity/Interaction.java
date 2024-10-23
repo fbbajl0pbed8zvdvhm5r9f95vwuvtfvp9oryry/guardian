@@ -13,9 +13,11 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
@@ -53,57 +55,57 @@ public class Interaction extends Entity implements Attackable, Targeting {
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        if (compound.contains("width", 99)) {
-            this.setWidth(compound.getFloat("width"));
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        if (tag.contains("width", 99)) {
+            this.setWidth(tag.getFloat("width"));
         }
 
-        if (compound.contains("height", 99)) {
-            this.setHeight(compound.getFloat("height"));
+        if (tag.contains("height", 99)) {
+            this.setHeight(tag.getFloat("height"));
         }
 
-        if (compound.contains("attack")) {
+        if (tag.contains("attack")) {
             Interaction.PlayerAction.CODEC
-                .decode(NbtOps.INSTANCE, compound.get("attack"))
+                .decode(NbtOps.INSTANCE, tag.get("attack"))
                 .resultOrPartial(Util.prefix("Interaction entity", LOGGER::error))
                 .ifPresent(pair -> this.attack = pair.getFirst());
         } else {
             this.attack = null;
         }
 
-        if (compound.contains("interaction")) {
+        if (tag.contains("interaction")) {
             Interaction.PlayerAction.CODEC
-                .decode(NbtOps.INSTANCE, compound.get("interaction"))
+                .decode(NbtOps.INSTANCE, tag.get("interaction"))
                 .resultOrPartial(Util.prefix("Interaction entity", LOGGER::error))
                 .ifPresent(pair -> this.interaction = pair.getFirst());
         } else {
             this.interaction = null;
         }
 
-        this.setResponse(compound.getBoolean("response"));
+        this.setResponse(tag.getBoolean("response"));
         this.setBoundingBox(this.makeBoundingBox());
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        compound.putFloat("width", this.getWidth());
-        compound.putFloat("height", this.getHeight());
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putFloat("width", this.getWidth());
+        tag.putFloat("height", this.getHeight());
         if (this.attack != null) {
-            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.attack).ifSuccess(tag -> compound.put("attack", tag));
+            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.attack).ifSuccess(tagx -> tag.put("attack", tagx));
         }
 
         if (this.interaction != null) {
-            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.interaction).ifSuccess(tag -> compound.put("interaction", tag));
+            Interaction.PlayerAction.CODEC.encodeStart(NbtOps.INSTANCE, this.interaction).ifSuccess(tagx -> tag.put("interaction", tagx));
         }
 
-        compound.putBoolean("response", this.getResponse());
+        tag.putBoolean("response", this.getResponse());
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (DATA_HEIGHT_ID.equals(key) || DATA_WIDTH_ID.equals(key)) {
-            this.setBoundingBox(this.makeBoundingBox());
+            this.refreshDimensions();
         }
     }
 
@@ -148,6 +150,11 @@ public class Interaction extends Entity implements Attackable, Targeting {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public final boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        return false;
     }
 
     @Override

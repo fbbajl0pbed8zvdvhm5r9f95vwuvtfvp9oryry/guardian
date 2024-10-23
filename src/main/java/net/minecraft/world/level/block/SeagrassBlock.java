@@ -13,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -54,10 +55,19 @@ public class SeagrassBlock extends BushBlock implements BonemealableBlock, Liqui
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        BlockState blockState = super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
+        BlockState blockState = super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
         if (!blockState.isAir()) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return blockState;
@@ -65,7 +75,7 @@ public class SeagrassBlock extends BushBlock implements BonemealableBlock, Liqui
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return true;
+        return level.getBlockState(pos.above()).is(Blocks.WATER);
     }
 
     @Override
@@ -83,10 +93,8 @@ public class SeagrassBlock extends BushBlock implements BonemealableBlock, Liqui
         BlockState blockState = Blocks.TALL_SEAGRASS.defaultBlockState();
         BlockState blockState2 = blockState.setValue(TallSeagrassBlock.HALF, DoubleBlockHalf.UPPER);
         BlockPos blockPos = pos.above();
-        if (level.getBlockState(blockPos).is(Blocks.WATER)) {
-            level.setBlock(pos, blockState, 2);
-            level.setBlock(blockPos, blockState2, 2);
-        }
+        level.setBlock(pos, blockState, 2);
+        level.setBlock(blockPos, blockState2, 2);
     }
 
     @Override

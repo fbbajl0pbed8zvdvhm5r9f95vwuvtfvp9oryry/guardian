@@ -1,12 +1,8 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -17,34 +13,29 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class GiveGiftToHero extends Behavior<Villager> {
     private static final int THROW_GIFT_AT_DISTANCE = 5;
     private static final int MIN_TIME_BETWEEN_GIFTS = 600;
     private static final int MAX_TIME_BETWEEN_GIFTS = 6600;
     private static final int TIME_TO_DELAY_FOR_HEAD_TO_FINISH_TURNING = 20;
-    private static final Map<VillagerProfession, ResourceKey<LootTable>> GIFTS = Util.make(Maps.newHashMap(), map -> {
-        map.put(VillagerProfession.ARMORER, BuiltInLootTables.ARMORER_GIFT);
-        map.put(VillagerProfession.BUTCHER, BuiltInLootTables.BUTCHER_GIFT);
-        map.put(VillagerProfession.CARTOGRAPHER, BuiltInLootTables.CARTOGRAPHER_GIFT);
-        map.put(VillagerProfession.CLERIC, BuiltInLootTables.CLERIC_GIFT);
-        map.put(VillagerProfession.FARMER, BuiltInLootTables.FARMER_GIFT);
-        map.put(VillagerProfession.FISHERMAN, BuiltInLootTables.FISHERMAN_GIFT);
-        map.put(VillagerProfession.FLETCHER, BuiltInLootTables.FLETCHER_GIFT);
-        map.put(VillagerProfession.LEATHERWORKER, BuiltInLootTables.LEATHERWORKER_GIFT);
-        map.put(VillagerProfession.LIBRARIAN, BuiltInLootTables.LIBRARIAN_GIFT);
-        map.put(VillagerProfession.MASON, BuiltInLootTables.MASON_GIFT);
-        map.put(VillagerProfession.SHEPHERD, BuiltInLootTables.SHEPHERD_GIFT);
-        map.put(VillagerProfession.TOOLSMITH, BuiltInLootTables.TOOLSMITH_GIFT);
-        map.put(VillagerProfession.WEAPONSMITH, BuiltInLootTables.WEAPONSMITH_GIFT);
-    });
+    private static final Map<VillagerProfession, ResourceKey<LootTable>> GIFTS = ImmutableMap.<VillagerProfession, ResourceKey<LootTable>>builder()
+        .put(VillagerProfession.ARMORER, BuiltInLootTables.ARMORER_GIFT)
+        .put(VillagerProfession.BUTCHER, BuiltInLootTables.BUTCHER_GIFT)
+        .put(VillagerProfession.CARTOGRAPHER, BuiltInLootTables.CARTOGRAPHER_GIFT)
+        .put(VillagerProfession.CLERIC, BuiltInLootTables.CLERIC_GIFT)
+        .put(VillagerProfession.FARMER, BuiltInLootTables.FARMER_GIFT)
+        .put(VillagerProfession.FISHERMAN, BuiltInLootTables.FISHERMAN_GIFT)
+        .put(VillagerProfession.FLETCHER, BuiltInLootTables.FLETCHER_GIFT)
+        .put(VillagerProfession.LEATHERWORKER, BuiltInLootTables.LEATHERWORKER_GIFT)
+        .put(VillagerProfession.LIBRARIAN, BuiltInLootTables.LIBRARIAN_GIFT)
+        .put(VillagerProfession.MASON, BuiltInLootTables.MASON_GIFT)
+        .put(VillagerProfession.SHEPHERD, BuiltInLootTables.SHEPHERD_GIFT)
+        .put(VillagerProfession.TOOLSMITH, BuiltInLootTables.TOOLSMITH_GIFT)
+        .put(VillagerProfession.WEAPONSMITH, BuiltInLootTables.WEAPONSMITH_GIFT)
+        .build();
     private static final float SPEED_MODIFIER = 0.5F;
     private int timeUntilNextGift = 600;
     private boolean giftGivenDuringThisRun;
@@ -94,7 +85,7 @@ public class GiveGiftToHero extends Behavior<Villager> {
         BehaviorUtils.lookAtEntity(owner, player);
         if (this.isWithinThrowingDistance(owner, player)) {
             if (gameTime - this.timeSinceStart > 20L) {
-                this.throwGift(owner, player);
+                this.throwGift(level, owner, player);
                 this.giftGivenDuringThisRun = true;
             }
         } else {
@@ -109,28 +100,19 @@ public class GiveGiftToHero extends Behavior<Villager> {
         entity.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
-    private void throwGift(Villager villager, LivingEntity hero) {
-        for (ItemStack itemStack : this.getItemToThrow(villager)) {
-            BehaviorUtils.throwItem(villager, itemStack, hero.position());
-        }
+    private void throwGift(ServerLevel level, Villager villager, LivingEntity target) {
+        villager.dropFromGiftLootTable(
+            level, getLootTableToThrow(villager), (serverLevel, itemStack) -> BehaviorUtils.throwItem(villager, itemStack, target.position())
+        );
     }
 
-    private List<ItemStack> getItemToThrow(Villager villager) {
+    private static ResourceKey<LootTable> getLootTableToThrow(Villager villager) {
         if (villager.isBaby()) {
-            return ImmutableList.of(new ItemStack(Items.POPPY));
-        } else {
-            VillagerProfession villagerProfession = villager.getVillagerData().getProfession();
-            if (GIFTS.containsKey(villagerProfession)) {
-                LootTable lootTable = villager.level().getServer().reloadableRegistries().getLootTable(GIFTS.get(villagerProfession));
-                LootParams lootParams = new LootParams.Builder((ServerLevel)villager.level())
-                    .withParameter(LootContextParams.ORIGIN, villager.position())
-                    .withParameter(LootContextParams.THIS_ENTITY, villager)
-                    .create(LootContextParamSets.GIFT);
-                return lootTable.getRandomItems(lootParams);
-            } else {
-                return ImmutableList.of(new ItemStack(Items.WHEAT_SEEDS));
-            }
+            return BuiltInLootTables.BABY_VILLAGER_GIFT;
         }
+
+        VillagerProfession villagerProfession = villager.getVillagerData().getProfession();
+        return GIFTS.getOrDefault(villagerProfession, BuiltInLootTables.UNEMPLOYED_GIFT);
     }
 
     private boolean isHeroVisible(Villager villager) {

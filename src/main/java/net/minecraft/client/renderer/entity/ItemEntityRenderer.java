@@ -6,10 +6,9 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -19,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
-public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
+public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRenderState> {
     private static final float ITEM_BUNDLE_OFFSET_SCALE = 0.15F;
     private static final float FLAT_ITEM_BUNDLE_OFFSET_X = 0.0F;
     private static final float FLAT_ITEM_BUNDLE_OFFSET_Y = 0.0F;
@@ -34,28 +33,36 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         this.shadowStrength = 0.75F;
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(ItemEntity entity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+    public ItemEntityRenderState createRenderState() {
+        return new ItemEntityRenderState();
     }
 
-    public void render(ItemEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        poseStack.pushPose();
+    public void extractRenderState(ItemEntity entity, ItemEntityRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.ageInTicks = entity.getAge() + partialTick;
+        reusedState.bobOffset = entity.bobOffs;
         ItemStack itemStack = entity.getItem();
-        this.random.setSeed(getSeedForItemStack(itemStack));
-        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId());
-        boolean bl = bakedModel.isGui3d();
-        float f = 0.25F;
-        float g = Mth.sin((entity.getAge() + partialTicks) / 10.0F + entity.bobOffs) * 0.1F + 0.1F;
-        float h = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
-        poseStack.translate(0.0F, g + 0.25F * h, 0.0F);
-        float i = entity.getSpin(partialTicks);
-        poseStack.mulPose(Axis.YP.rotation(i));
-        renderMultipleFromCount(this.itemRenderer, poseStack, buffer, packedLight, itemStack, bakedModel, bl, this.random);
-        poseStack.popPose();
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        reusedState.item = itemStack.copy();
+        reusedState.itemModel = this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId());
+    }
+
+    public void render(ItemEntityRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        BakedModel bakedModel = renderState.itemModel;
+        if (bakedModel != null) {
+            poseStack.pushPose();
+            ItemStack itemStack = renderState.item;
+            this.random.setSeed(getSeedForItemStack(itemStack));
+            boolean bl = bakedModel.isGui3d();
+            float f = 0.25F;
+            float g = Mth.sin(renderState.ageInTicks / 10.0F + renderState.bobOffset) * 0.1F + 0.1F;
+            float h = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
+            poseStack.translate(0.0F, g + 0.25F * h, 0.0F);
+            float i = ItemEntity.getSpin(renderState.ageInTicks, renderState.bobOffset);
+            poseStack.mulPose(Axis.YP.rotation(i));
+            renderMultipleFromCount(this.itemRenderer, poseStack, bufferSource, packedLight, itemStack, bakedModel, bl, this.random);
+            poseStack.popPose();
+            super.render(renderState, poseStack, bufferSource, packedLight);
+        }
     }
 
     public static int getSeedForItemStack(ItemStack stack) {

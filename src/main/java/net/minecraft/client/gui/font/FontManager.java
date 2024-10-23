@@ -44,6 +44,7 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
@@ -72,18 +73,11 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier preparationBarrier,
-        ResourceManager resourceManager,
-        ProfilerFiller preparationsProfiler,
-        ProfilerFiller reloadProfiler,
-        Executor backgroundExecutor,
-        Executor gameExecutor
+        PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
     ) {
-        preparationsProfiler.startTick();
-        preparationsProfiler.endTick();
-        return this.prepare(resourceManager, backgroundExecutor)
-            .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(preparation -> this.apply(preparation, reloadProfiler), gameExecutor);
+        return this.prepare(manager, backgroundExecutor)
+            .thenCompose(barrier::wait)
+            .thenAcceptAsync(preparation -> this.apply(preparation, Profiler.get()), gameExecutor);
     }
 
     private CompletableFuture<FontManager.Preparation> prepare(ResourceManager resourceManager, Executor executor) {
@@ -191,7 +185,6 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     private void apply(FontManager.Preparation preperation, ProfilerFiller profiler) {
-        profiler.startTick();
         profiler.push("closing");
         this.lastFontSetCache = null;
         this.fontSets.values().forEach(FontSet::close);
@@ -207,7 +200,6 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         });
         this.providersToClose.addAll(preperation.allProviders);
         profiler.pop();
-        profiler.endTick();
         if (!this.fontSets.containsKey(Minecraft.DEFAULT_FONT)) {
             throw new IllegalStateException("Default font failed to load");
         }

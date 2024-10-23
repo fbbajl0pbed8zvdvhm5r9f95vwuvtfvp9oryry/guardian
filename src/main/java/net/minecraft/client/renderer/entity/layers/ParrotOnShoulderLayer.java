@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ParrotModel;
@@ -11,72 +10,57 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ParrotRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.ParrotRenderState;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Parrot;
-import net.minecraft.world.entity.player.Player;
 
 @Environment(EnvType.CLIENT)
-public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, PlayerModel<T>> {
+public class ParrotOnShoulderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
     private final ParrotModel model;
+    private final ParrotRenderState parrotState = new ParrotRenderState();
 
-    public ParrotOnShoulderLayer(RenderLayerParent<T, PlayerModel<T>> renderer, EntityModelSet modelSet) {
+    public ParrotOnShoulderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> renderer, EntityModelSet modelSet) {
         super(renderer);
         this.model = new ParrotModel(modelSet.bakeLayer(ModelLayers.PARROT));
+        this.parrotState.pose = ParrotModel.Pose.ON_SHOULDER;
     }
 
-    public void render(
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, PlayerRenderState renderState, float yRot, float xRot) {
+        Parrot.Variant variant = renderState.parrotOnLeftShoulder;
+        if (variant != null) {
+            this.renderOnShoulder(poseStack, bufferSource, packedLight, renderState, variant, yRot, xRot, true);
+        }
+
+        Parrot.Variant variant2 = renderState.parrotOnRightShoulder;
+        if (variant2 != null) {
+            this.renderOnShoulder(poseStack, bufferSource, packedLight, renderState, variant2, yRot, xRot, false);
+        }
+    }
+
+    private void renderOnShoulder(
         PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
-        T livingEntity,
-        float limbSwing,
-        float limbSwingAmount,
-        float partialTicks,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        this.render(poseStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, true);
-        this.render(poseStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, false);
-    }
-
-    private void render(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        T livingEntity,
-        float limbSwing,
-        float limbSwingAmount,
-        float netHeadYaw,
-        float headPitch,
+        PlayerRenderState renderState,
+        Parrot.Variant variant,
+        float yRot,
+        float xRot,
         boolean leftShoulder
     ) {
-        CompoundTag compoundTag = leftShoulder ? livingEntity.getShoulderEntityLeft() : livingEntity.getShoulderEntityRight();
-        EntityType.byString(compoundTag.getString("id"))
-            .filter(entityType -> entityType == EntityType.PARROT)
-            .ifPresent(
-                entityType -> {
-                    poseStack.pushPose();
-                    poseStack.translate(leftShoulder ? 0.4F : -0.4F, livingEntity.isCrouching() ? -1.3F : -1.5F, 0.0F);
-                    Parrot.Variant variant = Parrot.Variant.byId(compoundTag.getInt("Variant"));
-                    VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(ParrotRenderer.getVariantTexture(variant)));
-                    this.model
-                        .renderOnShoulder(
-                            poseStack,
-                            vertexConsumer,
-                            packedLight,
-                            OverlayTexture.NO_OVERLAY,
-                            limbSwing,
-                            limbSwingAmount,
-                            netHeadYaw,
-                            headPitch,
-                            livingEntity.tickCount
-                        );
-                    poseStack.popPose();
-                }
+        poseStack.pushPose();
+        poseStack.translate(leftShoulder ? 0.4F : -0.4F, renderState.isCrouching ? -1.3F : -1.5F, 0.0F);
+        this.parrotState.ageInTicks = renderState.ageInTicks;
+        this.parrotState.walkAnimationPos = renderState.walkAnimationPos;
+        this.parrotState.walkAnimationSpeed = renderState.walkAnimationSpeed;
+        this.parrotState.yRot = yRot;
+        this.parrotState.xRot = xRot;
+        this.model.setupAnim(this.parrotState);
+        this.model
+            .renderToBuffer(
+                poseStack, buffer.getBuffer(this.model.renderType(ParrotRenderer.getVariantTexture(variant))), packedLight, OverlayTexture.NO_OVERLAY
             );
+        poseStack.popPose();
     }
 }
 

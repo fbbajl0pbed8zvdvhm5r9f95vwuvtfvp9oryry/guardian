@@ -213,7 +213,7 @@ public class WorldGenSettingsFix extends DataFix {
         return noise(seed, data, data.createString("minecraft:overworld"), vanillaBiomeSource(data, seed, false, false));
     }
 
-    protected static <T> T vanillaLevels(Dynamic<T> data, long seed, Dynamic<T> dynamic, boolean caves) {
+    protected static <T> T vanillaLevels(Dynamic<T> data, long seed, Dynamic<T> generator, boolean caves) {
         DynamicOps<T> dynamicOps = data.getOps();
         return dynamicOps.createMap(
             ImmutableMap.of(
@@ -223,7 +223,7 @@ public class WorldGenSettingsFix extends DataFix {
                         dynamicOps.createString("type"),
                         dynamicOps.createString("minecraft:overworld" + (caves ? "_caves" : "")),
                         dynamicOps.createString("generator"),
-                        dynamic.getValue()
+                        generator.getValue()
                     )
                 ),
                 dynamicOps.createString("minecraft:the_nether"),
@@ -396,10 +396,12 @@ public class WorldGenSettingsFix extends DataFix {
         return Math.max(minValue, getInt(string, defaultValue));
     }
 
-    private static void setSpacing(Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> map, String string, String spacing, int i) {
-        WorldGenSettingsFix.StructureFeatureConfiguration structureFeatureConfiguration = map.getOrDefault(string, DEFAULTS.get(string));
-        int j = getInt(spacing, structureFeatureConfiguration.spacing, i);
-        map.put(string, new WorldGenSettingsFix.StructureFeatureConfiguration(j, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt));
+    private static void setSpacing(Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> map, String structure, String spacing, int minValue) {
+        WorldGenSettingsFix.StructureFeatureConfiguration structureFeatureConfiguration = map.getOrDefault(structure, DEFAULTS.get(structure));
+        int i = getInt(spacing, structureFeatureConfiguration.spacing, minValue);
+        map.put(
+            structure, new WorldGenSettingsFix.StructureFeatureConfiguration(i, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt)
+        );
     }
 
     static final class StructureFeatureConfiguration {

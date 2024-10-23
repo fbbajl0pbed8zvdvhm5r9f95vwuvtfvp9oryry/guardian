@@ -1,5 +1,6 @@
 package net.minecraft.world.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 
 class PoisonMobEffect extends MobEffect {
@@ -8,9 +9,9 @@ class PoisonMobEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        if (livingEntity.getHealth() > 1.0F) {
-            livingEntity.hurt(livingEntity.damageSources().magic(), 1.0F);
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        if (entity.getHealth() > 1.0F) {
+            entity.hurtServer(level, entity.damageSources().magic(), 1.0F);
         }
 
         return true;

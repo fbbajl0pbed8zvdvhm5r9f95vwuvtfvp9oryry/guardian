@@ -75,17 +75,15 @@ public interface NeutralMob {
         }
     }
 
-    default boolean isAngryAt(LivingEntity target) {
-        if (!this.canAttack(target)) {
+    default boolean isAngryAt(LivingEntity entity, ServerLevel level) {
+        if (!this.canAttack(entity)) {
             return false;
         } else {
-            return target.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(target.level())
-                ? true
-                : target.getUUID().equals(this.getPersistentAngerTarget());
+            return entity.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(level) ? true : entity.getUUID().equals(this.getPersistentAngerTarget());
         }
     }
 
-    default boolean isAngryAtAllPlayers(Level level) {
+    default boolean isAngryAtAllPlayers(ServerLevel level) {
         return level.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) && this.isAngry() && this.getPersistentAngerTarget() == null;
     }
 
@@ -93,8 +91,8 @@ public interface NeutralMob {
         return this.getRemainingPersistentAngerTime() > 0;
     }
 
-    default void playerDied(Player player) {
-        if (player.level().getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
+    default void playerDied(ServerLevel level, Player player) {
+        if (level.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
             if (player.getUUID().equals(this.getPersistentAngerTarget())) {
                 this.stopBeingAngry();
             }

@@ -19,6 +19,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
@@ -263,7 +264,7 @@ public class PresetFlatWorldScreen extends Screen {
         public PresetsList(final RegistryAccess registryAccess, final FeatureFlagSet flags) {
             super(PresetFlatWorldScreen.this.minecraft, PresetFlatWorldScreen.this.width, PresetFlatWorldScreen.this.height - 117, 80, 24);
 
-            for (Holder<FlatLevelGeneratorPreset> holder : registryAccess.registryOrThrow(Registries.FLAT_LEVEL_GENERATOR_PRESET)
+            for (Holder<FlatLevelGeneratorPreset> holder : registryAccess.lookupOrThrow(Registries.FLAT_LEVEL_GENERATOR_PRESET)
                 .getTagOrEmpty(FlatLevelGeneratorPresetTags.VISIBLE)) {
                 Set<Block> set = holder.value()
                     .settings()
@@ -361,7 +362,7 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             private void blitSlotBg(GuiGraphics guiGraphics, int x, int y) {
-                guiGraphics.blitSprite(PresetFlatWorldScreen.SLOT_SPRITE, x, y, 0, 18, 18);
+                guiGraphics.blitSprite(RenderType::guiTextured, PresetFlatWorldScreen.SLOT_SPRITE, x, y, 18, 18);
             }
 
             @Override

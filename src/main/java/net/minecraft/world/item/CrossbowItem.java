@@ -22,7 +22,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -73,23 +73,20 @@ public class CrossbowItem extends ProjectileWeaponItem {
         return ARROW_ONLY;
     }
 
-    /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
-     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         ChargedProjectiles chargedProjectiles = itemStack.get(DataComponents.CHARGED_PROJECTILES);
         if (chargedProjectiles != null && !chargedProjectiles.isEmpty()) {
             this.performShooting(level, player, hand, itemStack, getShootingPower(chargedProjectiles), 1.0F, null);
-            return InteractionResultHolder.consume(itemStack);
+            return InteractionResult.CONSUME;
         } else if (!player.getProjectile(itemStack).isEmpty()) {
             this.startSoundPlayed = false;
             this.midLoadSoundPlayed = false;
             player.startUsingItem(hand);
-            return InteractionResultHolder.consume(itemStack);
+            return InteractionResult.CONSUME;
         } else {
-            return InteractionResultHolder.fail(itemStack);
+            return InteractionResult.FAIL;
         }
     }
 
@@ -97,28 +94,28 @@ public class CrossbowItem extends ProjectileWeaponItem {
         return projectile.contains(Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
     }
 
-    /**
-     * Called when the player stops using an Item (stops holding the right mouse button).
-     */
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
-        int i = this.getUseDuration(stack, entityLiving) - timeLeft;
-        float f = getPowerForTime(i, stack, entityLiving);
-        if (f >= 1.0F && !isCharged(stack) && tryLoadProjectiles(entityLiving, stack)) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        int i = this.getUseDuration(stack, entity) - timeLeft;
+        float f = getPowerForTime(i, stack, entity);
+        if (f >= 1.0F && !isCharged(stack) && tryLoadProjectiles(entity, stack)) {
             CrossbowItem.ChargingSounds chargingSounds = this.getChargingSounds(stack);
             chargingSounds.end()
                 .ifPresent(
                     sound -> level.playSound(
                         null,
-                        entityLiving.getX(),
-                        entityLiving.getY(),
-                        entityLiving.getZ(),
+                        entity.getX(),
+                        entity.getY(),
+                        entity.getZ(),
                         sound.value(),
-                        entityLiving.getSoundSource(),
+                        entity.getSoundSource(),
                         1.0F,
                         1.0F / (level.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
                     )
                 );
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -260,12 +257,9 @@ public class CrossbowItem extends ProjectileWeaponItem {
         return Mth.floor(f * 20.0F);
     }
 
-    /**
-     * Returns the action that specifies what animation to play when the item is being used.
-     */
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.CROSSBOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.CROSSBOW;
     }
 
     CrossbowItem.ChargingSounds getChargingSounds(ItemStack stack) {

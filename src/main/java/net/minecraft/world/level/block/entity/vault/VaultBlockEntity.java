@@ -35,7 +35,6 @@ import net.minecraft.world.level.block.VaultBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -62,7 +61,7 @@ public class VaultBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return Util.make(new CompoundTag(), compoundTag -> compoundTag.put("shared_data", encode(VaultSharedData.CODEC, this.sharedData, registries)));
+        return Util.make(new CompoundTag(), tag -> tag.put("shared_data", encode(VaultSharedData.CODEC, this.sharedData, registries)));
     }
 
     @Override
@@ -86,7 +85,7 @@ public class VaultBlockEntity extends BlockEntity {
         }
 
         if (tag.contains("config")) {
-            VaultConfig.CODEC.parse(dynamicOps, tag.get("config")).resultOrPartial(LOGGER::error).ifPresent(vaultConfig -> this.config = vaultConfig);
+            VaultConfig.CODEC.parse(dynamicOps, tag.get("config")).resultOrPartial(LOGGER::error).ifPresent(config -> this.config = config);
         }
 
         if (tag.contains("shared_data")) {
@@ -269,7 +268,7 @@ public class VaultBlockEntity extends BlockEntity {
                 } else if (serverData.hasRewardedPlayer(player)) {
                     playInsertFailSound(level, serverData, pos, SoundEvents.VAULT_REJECT_REWARDED_PLAYER);
                 } else {
-                    List<ItemStack> list = resolveItemsToEject(level, config, pos, player);
+                    List<ItemStack> list = resolveItemsToEject(level, config, pos, player, stack);
                     if (!list.isEmpty()) {
                         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
                         stack.consume(config.keyItem().getCount(), player);
@@ -321,18 +320,19 @@ public class VaultBlockEntity extends BlockEntity {
             setVaultState(level, pos, state, state.setValue(VaultBlock.STATE, VaultState.UNLOCKING), config, sharedData);
         }
 
-        private static List<ItemStack> resolveItemsToEject(ServerLevel level, VaultConfig config, BlockPos pos, Player player) {
+        private static List<ItemStack> resolveItemsToEject(ServerLevel level, VaultConfig config, BlockPos pos, Player player, ItemStack key) {
             LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(config.lootTable());
             LootParams lootParams = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                 .withLuck(player.getLuck())
                 .withParameter(LootContextParams.THIS_ENTITY, player)
+                .withParameter(LootContextParams.TOOL, key)
                 .create(LootContextParamSets.VAULT);
             return lootTable.getRandomItems(lootParams);
         }
 
         private static boolean canEjectReward(VaultConfig config, VaultState state) {
-            return config.lootTable() != BuiltInLootTables.EMPTY && !config.keyItem().isEmpty() && state != VaultState.INACTIVE;
+            return !config.keyItem().isEmpty() && state != VaultState.INACTIVE;
         }
 
         private static boolean isValidToInsert(VaultConfig config, ItemStack stack) {

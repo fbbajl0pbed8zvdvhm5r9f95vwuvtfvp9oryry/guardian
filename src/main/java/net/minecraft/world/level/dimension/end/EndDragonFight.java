@@ -36,6 +36,7 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -294,7 +295,7 @@ public class EndDragonFight {
         BlockPos blockPos2 = EndPodiumFeature.getLocation(this.origin);
         int k = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos2).getY();
 
-        for (int l = k; l >= this.level.getMinBuildHeight(); l--) {
+        for (int l = k; l >= this.level.getMinY(); l--) {
             BlockPattern.BlockPatternMatch blockPatternMatch2 = this.exitPortalPattern.find(this.level, new BlockPos(blockPos2.getX(), l, blockPos2.getZ()));
             if (blockPatternMatch2 != null) {
                 if (this.portalLocation == null) {
@@ -397,8 +398,8 @@ public class EndDragonFight {
         this.level.levelEvent(3000, pos, 0);
         this.level
             .registryAccess()
-            .registry(Registries.CONFIGURED_FEATURE)
-            .flatMap(registry -> registry.getHolder(EndFeatures.END_GATEWAY_DELAYED))
+            .lookup(Registries.CONFIGURED_FEATURE)
+            .flatMap(registry -> registry.get(EndFeatures.END_GATEWAY_DELAYED))
             .ifPresent(endGatewayFeature -> endGatewayFeature.value().place(this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), pos));
     }
 
@@ -407,7 +408,7 @@ public class EndDragonFight {
         if (this.portalLocation == null) {
             this.portalLocation = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.origin)).below();
 
-            while (this.level.getBlockState(this.portalLocation).is(Blocks.BEDROCK) && this.portalLocation.getY() > this.level.getSeaLevel()) {
+            while (this.level.getBlockState(this.portalLocation).is(Blocks.BEDROCK) && this.portalLocation.getY() > 63) {
                 this.portalLocation = this.portalLocation.below();
             }
         }
@@ -423,7 +424,7 @@ public class EndDragonFight {
     @Nullable
     private EnderDragon createNewDragon() {
         this.level.getChunkAt(new BlockPos(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ()));
-        EnderDragon enderDragon = EntityType.ENDER_DRAGON.create(this.level);
+        EnderDragon enderDragon = EntityType.ENDER_DRAGON.create(this.level, EntitySpawnReason.EVENT);
         if (enderDragon != null) {
             enderDragon.setDragonFight(this);
             enderDragon.setFightOrigin(this.origin);
@@ -459,9 +460,8 @@ public class EndDragonFight {
             this.spawnExitPortal(true);
         } else {
             this.updateCrystalCount();
-            Entity entity = this.level.getEntity(this.dragonUUID);
-            if (entity instanceof EnderDragon) {
-                ((EnderDragon)entity).onCrystalDestroyed(crystal, crystal.blockPosition(), dmgSrc);
+            if (this.level.getEntity(this.dragonUUID) instanceof EnderDragon enderDragon) {
+                enderDragon.onCrystalDestroyed(this.level, crystal, crystal.blockPosition(), dmgSrc);
             }
         }
     }

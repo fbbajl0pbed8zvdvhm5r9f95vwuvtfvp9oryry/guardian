@@ -32,12 +32,11 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("normal_config")) {
-            CompoundTag compoundTag = tag.getCompound("normal_config").copy();
-            tag.put("ominous_config", compoundTag.merge(tag.getCompound("ominous_config")));
-        }
-
-        this.trialSpawner.codec().parse(NbtOps.INSTANCE, tag).resultOrPartial(LOGGER::error).ifPresent(trialSpawner -> this.trialSpawner = trialSpawner);
+        this.trialSpawner
+            .codec()
+            .parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+            .resultOrPartial(LOGGER::error)
+            .ifPresent(trialSpawner -> this.trialSpawner = trialSpawner);
         if (this.level != null) {
             this.markUpdated();
         }
@@ -48,7 +47,7 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
         super.saveAdditional(tag, registries);
         this.trialSpawner
             .codec()
-            .encodeStart(NbtOps.INSTANCE, this.trialSpawner)
+            .encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this.trialSpawner)
             .ifSuccess(tagx -> tag.merge((CompoundTag)tagx))
             .ifError(error -> LOGGER.warn("Failed to encode TrialSpawner {}", error.message()));
     }

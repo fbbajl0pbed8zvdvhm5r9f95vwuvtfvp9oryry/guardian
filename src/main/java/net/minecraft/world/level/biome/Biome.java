@@ -93,26 +93,27 @@ public final class Biome {
         return this.climateSettings.hasPrecipitation();
     }
 
-    public Biome.Precipitation getPrecipitationAt(BlockPos pos) {
+    public Biome.Precipitation getPrecipitationAt(BlockPos pos, int seaLevel) {
         if (!this.hasPrecipitation()) {
             return Biome.Precipitation.NONE;
         } else {
-            return this.coldEnoughToSnow(pos) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+            return this.coldEnoughToSnow(pos, seaLevel) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
         }
     }
 
-    private float getHeightAdjustedTemperature(BlockPos pos) {
+    private float getHeightAdjustedTemperature(BlockPos pos, int seaLevel) {
         float f = this.climateSettings.temperatureModifier.modifyTemperature(pos, this.getBaseTemperature());
-        if (pos.getY() > 80) {
+        int i = seaLevel + 17;
+        if (pos.getY() > i) {
             float g = (float)(TEMPERATURE_NOISE.getValue(pos.getX() / 8.0F, pos.getZ() / 8.0F, false) * 8.0);
-            return f - (g + pos.getY() - 80.0F) * 0.05F / 40.0F;
+            return f - (g + pos.getY() - i) * 0.05F / 40.0F;
         } else {
             return f;
         }
     }
 
     @Deprecated
-    private float getTemperature(BlockPos pos) {
+    private float getTemperature(BlockPos pos, int seaLevel) {
         long l = pos.asLong();
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = this.temperatureCache.get();
         float f = long2FloatLinkedOpenHashMap.get(l);
@@ -120,7 +121,7 @@ public final class Biome {
             return f;
         }
 
-        float g = this.getHeightAdjustedTemperature(pos);
+        float g = this.getHeightAdjustedTemperature(pos, seaLevel);
         if (long2FloatLinkedOpenHashMap.size() == 1024) {
             long2FloatLinkedOpenHashMap.removeFirstFloat();
         }
@@ -134,11 +135,11 @@ public final class Biome {
     }
 
     public boolean shouldFreeze(LevelReader level, BlockPos water, boolean mustBeAtEdge) {
-        if (this.warmEnoughToRain(water)) {
+        if (this.warmEnoughToRain(water, level.getSeaLevel())) {
             return false;
         }
 
-        if (water.getY() >= level.getMinBuildHeight() && water.getY() < level.getMaxBuildHeight() && level.getBrightness(LightLayer.BLOCK, water) < 10) {
+        if (level.isInsideBuildHeight(water.getY()) && level.getBrightness(LightLayer.BLOCK, water) < 10) {
             BlockState blockState = level.getBlockState(water);
             FluidState fluidState = level.getFluidState(water);
             if (fluidState.getType() == Fluids.WATER && blockState.getBlock() instanceof LiquidBlock) {
@@ -156,24 +157,24 @@ public final class Biome {
         return false;
     }
 
-    public boolean coldEnoughToSnow(BlockPos pos) {
-        return !this.warmEnoughToRain(pos);
+    public boolean coldEnoughToSnow(BlockPos pos, int seaLevel) {
+        return !this.warmEnoughToRain(pos, seaLevel);
     }
 
-    public boolean warmEnoughToRain(BlockPos pos) {
-        return this.getTemperature(pos) >= 0.15F;
+    public boolean warmEnoughToRain(BlockPos pos, int seaLevel) {
+        return this.getTemperature(pos, seaLevel) >= 0.15F;
     }
 
-    public boolean shouldMeltFrozenOceanIcebergSlightly(BlockPos pos) {
-        return this.getTemperature(pos) > 0.1F;
+    public boolean shouldMeltFrozenOceanIcebergSlightly(BlockPos pos, int seaLevel) {
+        return this.getTemperature(pos, seaLevel) > 0.1F;
     }
 
     public boolean shouldSnow(LevelReader level, BlockPos pos) {
-        if (this.warmEnoughToRain(pos)) {
+        if (this.warmEnoughToRain(pos, level.getSeaLevel())) {
             return false;
         }
 
-        if (pos.getY() >= level.getMinBuildHeight() && pos.getY() < level.getMaxBuildHeight() && level.getBrightness(LightLayer.BLOCK, pos) < 10) {
+        if (level.isInsideBuildHeight(pos.getY()) && level.getBrightness(LightLayer.BLOCK, pos) < 10) {
             BlockState blockState = level.getBlockState(pos);
             if ((blockState.isAir() || blockState.is(Blocks.SNOW)) && Blocks.SNOW.defaultBlockState().canSurvive(level, pos)) {
                 return true;

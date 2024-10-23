@@ -3,10 +3,11 @@ package com.mojang.blaze3d.platform;
 import com.google.common.base.Charsets;
 import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.jtracy.Plot;
+import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
@@ -23,6 +24,7 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL32;
 import org.lwjgl.opengl.GL32C;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -31,6 +33,10 @@ import org.lwjgl.system.MemoryUtil;
 @DontObfuscate
 public class GlStateManager {
     private static final boolean ON_LINUX = Util.getPlatform() == Util.OS.LINUX;
+    private static final Plot PLOT_TEXTURES = TracyClient.createPlot("GPU Textures");
+    private static int numTextures = 0;
+    private static final Plot PLOT_BUFFERS = TracyClient.createPlot("GPU Buffers");
+    private static int numBuffers = 0;
     public static final int TEXTURE_COUNT = 12;
     private static final GlStateManager.BlendState BLEND = new GlStateManager.BlendState();
     private static final GlStateManager.DepthState DEPTH = new GlStateManager.DepthState();
@@ -39,6 +45,8 @@ public class GlStateManager {
     private static final GlStateManager.ColorLogicState COLOR_LOGIC = new GlStateManager.ColorLogicState();
     private static final GlStateManager.StencilState STENCIL = new GlStateManager.StencilState();
     private static final GlStateManager.ScissorState SCISSOR = new GlStateManager.ScissorState();
+    private static final GlStateManager.FramebufferState READ_FRAMEBUFFER = new GlStateManager.FramebufferState();
+    private static final GlStateManager.FramebufferState DRAW_FRAMEBUFFER = new GlStateManager.FramebufferState();
     private static int activeTexture;
     private static final GlStateManager.TextureState[] TEXTURES = IntStream.range(0, 12)
         .mapToObj(index -> new GlStateManager.TextureState())
@@ -141,18 +149,9 @@ public class GlStateManager {
         return GL20.glCreateShader(type);
     }
 
-    /**
-     * @param shader The shader object whose source code is to be replaced.
-     */
-    public static void glShaderSource(int shader, List<String> shaderData) {
+    public static void glShaderSource(int type, String source) {
         RenderSystem.assertOnRenderThread();
-        StringBuilder stringBuilder = new StringBuilder();
-
-        for (String string : shaderData) {
-            stringBuilder.append(string);
-        }
-
-        byte[] bs = stringBuilder.toString().getBytes(Charsets.UTF_8);
+        byte[] bs = source.getBytes(Charsets.UTF_8);
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length + 1);
         byteBuffer.put(bs);
         byteBuffer.put((byte)0);
@@ -161,7 +160,7 @@ public class GlStateManager {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
             pointerBuffer.put(byteBuffer);
-            GL20C.nglShaderSource(shader, 1, pointerBuffer.address0(), 0L);
+            GL20C.nglShaderSource(type, 1, pointerBuffer.address0(), 0L);
         } finally {
             MemoryUtil.memFree(byteBuffer);
         }
@@ -274,6 +273,8 @@ public class GlStateManager {
 
     public static int _glGenBuffers() {
         RenderSystem.assertOnRenderThreadOrInit();
+        numBuffers++;
+        PLOT_BUFFERS.setValue(numBuffers);
         return GL15.glGenBuffers();
     }
 
@@ -297,6 +298,11 @@ public class GlStateManager {
         GL15.glBufferData(target, data, usage);
     }
 
+    public static void _glBufferSubData(int target, int offset, ByteBuffer data) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        GL15.glBufferSubData(target, offset, data);
+    }
+
     public static void _glBufferData(int target, long size, int usage) {
         RenderSystem.assertOnRenderThreadOrInit();
         GL15.glBufferData(target, size, usage);
@@ -306,6 +312,12 @@ public class GlStateManager {
     public static ByteBuffer _glMapBuffer(int target, int access) {
         RenderSystem.assertOnRenderThreadOrInit();
         return GL15.glMapBuffer(target, access);
+    }
+
+    @Nullable
+    public static ByteBuffer _glMapBufferRange(int target, int offset, int length, int access) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        return GL30.glMapBufferRange(target, offset, length, access);
     }
 
     public static void _glUnmapBuffer(int target) {
@@ -321,6 +333,8 @@ public class GlStateManager {
             GL32C.glBindBuffer(34962, 0);
         }
 
+        numBuffers--;
+        PLOT_BUFFERS.setValue(numBuffers);
         GL15.glDeleteBuffers(buffer);
     }
 
@@ -336,7 +350,16 @@ public class GlStateManager {
 
     public static void _glBindFramebuffer(int target, int framebuffer) {
         RenderSystem.assertOnRenderThreadOrInit();
-        GL30.glBindFramebuffer(target, framebuffer);
+
+        boolean bl = switch (target) {
+            case 36008 -> READ_FRAMEBUFFER.update(framebuffer);
+            case 36009 -> DRAW_FRAMEBUFFER.update(framebuffer);
+            case 36160 -> READ_FRAMEBUFFER.update(framebuffer) | DRAW_FRAMEBUFFER.update(framebuffer);
+            default -> true;
+        };
+        if (bl) {
+            GL30.glBindFramebuffer(target, framebuffer);
+        }
     }
 
     public static void _glBlitFrameBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter) {
@@ -510,11 +533,15 @@ public class GlStateManager {
 
     public static int _genTexture() {
         RenderSystem.assertOnRenderThreadOrInit();
+        numTextures++;
+        PLOT_TEXTURES.setValue(numTextures);
         return GL11.glGenTextures();
     }
 
     public static void _genTextures(int[] textures) {
         RenderSystem.assertOnRenderThreadOrInit();
+        numTextures += textures.length;
+        PLOT_TEXTURES.setValue(numTextures);
         GL11.glGenTextures(textures);
     }
 
@@ -527,6 +554,9 @@ public class GlStateManager {
                 textureState.binding = -1;
             }
         }
+
+        numTextures--;
+        PLOT_TEXTURES.setValue(numTextures);
     }
 
     public static void _deleteTextures(int[] textures) {
@@ -541,6 +571,8 @@ public class GlStateManager {
         }
 
         GL11.glDeleteTextures(textures);
+        numTextures -= textures.length;
+        PLOT_TEXTURES.setValue(numTextures);
     }
 
     public static void _bindTexture(int texture) {
@@ -665,10 +697,10 @@ public class GlStateManager {
         GL11.glClearStencil(index);
     }
 
-    public static void _clear(int mask, boolean checkError) {
+    public static void _clear(int mask) {
         RenderSystem.assertOnRenderThreadOrInit();
         GL11.glClear(mask);
-        if (checkError) {
+        if (MacosUtil.IS_MACOS) {
             _getError();
         }
     }
@@ -731,6 +763,21 @@ public class GlStateManager {
     public static int _getInteger(int pname) {
         RenderSystem.assertOnRenderThreadOrInit();
         return GL11.glGetInteger(pname);
+    }
+
+    public static long _glFenceSync(int condition, int flags) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        return GL32.glFenceSync(condition, flags);
+    }
+
+    public static int _glClientWaitSync(long sync, int flags, long timeout) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        return GL32.glClientWaitSync(sync, flags, timeout);
+    }
+
+    public static void _glDeleteSync(long sync) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        GL32.glDeleteSync(sync);
     }
 
     @Environment(EnvType.CLIENT)
@@ -821,6 +868,20 @@ public class GlStateManager {
 
         DestFactor(final int value) {
             this.value = value;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class FramebufferState {
+        public int binding;
+
+        public boolean update(int binding) {
+            if (binding != this.binding) {
+                this.binding = binding;
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 

@@ -3,7 +3,6 @@ package net.minecraft.world.entity.animal.horse;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntUnaryOperator;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -34,13 +33,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
@@ -92,8 +90,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     private static final float MAX_HEALTH = generateMaxHealth(i -> i - 1);
     private static final float BACKWARDS_MOVE_SPEED_FACTOR = 0.25F;
     private static final float SIDEWAYS_MOVE_SPEED_FACTOR = 0.5F;
-    private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = livingEntity -> livingEntity instanceof AbstractHorse
-        && ((AbstractHorse)livingEntity).isBred();
+    private static final TargetingConditions.Selector PARENT_HORSE_SELECTOR = (entity, level) -> entity instanceof AbstractHorse abstractHorse
+        && abstractHorse.isBred();
     private static final TargetingConditions MOMMY_TARGETING = TargetingConditions.forNonCombat()
         .range(16.0)
         .ignoreLineOfSight()
@@ -107,6 +105,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     private static final int FLAG_OPEN_MOUTH = 64;
     public static final int INV_SLOT_SADDLE = 0;
     public static final int INV_BASE_COUNT = 1;
+    public static final int INVENTORY_ROWS = 3;
     private int eatingCounter;
     private int mouthCounter;
     private int standCounter;
@@ -177,7 +176,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     protected void addBehaviourGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, itemStack -> itemStack.is(ItemTags.HORSE_TEMPT_ITEMS), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.HORSE_TEMPT_ITEMS), false));
     }
 
     @Override
@@ -261,10 +260,14 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public void equipBodyArmor(Player player, ItemStack stack) {
-        if (this.isBodyArmorItem(stack)) {
-            this.setBodyArmorItem(stack.copyWithCount(1));
-            stack.consume(1, player);
+        if (this.isEquippableInSlot(stack, EquipmentSlot.BODY)) {
+            this.setBodyArmorItem(stack.consumeAndReturn(1, player));
         }
+    }
+
+    @Override
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.BODY && this.isTamed() || super.canDispenserEquipIntoSlot(slot);
     }
 
     @Override
@@ -381,12 +384,9 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean bl = super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        boolean bl = super.hurtServer(level, damageSource, amount);
         if (bl && this.random.nextInt(3) == 0) {
             this.standIfPossible();
         }
@@ -445,7 +445,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public static AttributeSupplier.Builder createBaseHorseAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
             .add(Attributes.JUMP_STRENGTH, 0.7)
             .add(Attributes.MAX_HEALTH, 53.0)
             .add(Attributes.MOVEMENT_SPEED, 0.225F)
@@ -495,11 +495,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             stack.consume(1, player);
         }
 
-        if (this.level().isClientSide) {
-            return InteractionResult.CONSUME;
-        } else {
-            return bl ? InteractionResult.SUCCESS : InteractionResult.PASS;
-        }
+        return !bl && !this.level().isClientSide ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
     }
 
     protected boolean handleEating(Player player, ItemStack stack) {
@@ -597,13 +593,13 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    protected void dropEquipment() {
-        super.dropEquipment();
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
         if (this.inventory != null) {
             for (int i = 0; i < this.inventory.getContainerSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
                 if (!itemStack.isEmpty() && !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
-                    this.spawnAtLocation(itemStack);
+                    this.spawnAtLocation(level, itemStack);
                 }
             }
         }
@@ -619,7 +615,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
 
         super.aiStep();
-        if (!this.level().isClientSide && this.isAlive()) {
+        if (this.level() instanceof ServerLevel serverLevel && this.isAlive()) {
             if (this.random.nextInt(900) == 0 && this.deathTime == 0) {
                 this.heal(1.0F);
             }
@@ -628,7 +624,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 if (!this.isEating()
                     && !this.isVehicle()
                     && this.random.nextInt(300) == 0
-                    && this.level().getBlockState(this.blockPosition().below()).is(Blocks.GRASS_BLOCK)) {
+                    && serverLevel.getBlockState(this.blockPosition().below()).is(Blocks.GRASS_BLOCK)) {
                     this.setEating(true);
                 }
 
@@ -638,14 +634,15 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 }
             }
 
-            this.followMommy();
+            this.followMommy(serverLevel);
         }
     }
 
-    protected void followMommy() {
+    protected void followMommy(ServerLevel level) {
         if (this.isBred() && this.isBaby() && !this.isEating()) {
-            LivingEntity livingEntity = this.level()
-                .getNearestEntity(AbstractHorse.class, MOMMY_TARGETING, this, this.getX(), this.getY(), this.getZ(), this.getBoundingBox().inflate(16.0));
+            LivingEntity livingEntity = level.getNearestEntity(
+                AbstractHorse.class, MOMMY_TARGETING, this, this.getX(), this.getY(), this.getZ(), this.getBoundingBox().inflate(16.0)
+            );
             if (livingEntity != null && this.distanceToSqr(livingEntity) > 4.0) {
                 this.navigation.createPath(livingEntity, 0);
             }
@@ -734,7 +731,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
         if (this.isTamed() && player.isSecondaryUseActive()) {
             this.openCustomInventoryScreen(player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         ItemStack itemStack = player.getItemInHand(hand);
@@ -744,14 +741,14 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 return interactionResult;
             }
 
-            if (this.canUseSlot(EquipmentSlot.BODY) && this.isBodyArmorItem(itemStack) && !this.isWearingBodyArmor()) {
+            if (this.isEquippableInSlot(itemStack, EquipmentSlot.BODY) && !this.isWearingBodyArmor()) {
                 this.equipBodyArmor(player, itemStack);
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                return InteractionResult.SUCCESS;
             }
         }
 
         this.doPlayerRide(player);
-        return InteractionResult.sidedSuccess(this.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     private void openMouth() {
@@ -1165,14 +1162,14 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         if (spawnGroupData == null) {
             spawnGroupData = new AgeableMob.AgeableMobGroupData(0.2F);
         }
 
         this.randomizeAttributes(level.getRandom());
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     public boolean hasInventoryChanged(Container inventory) {

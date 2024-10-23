@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.navigation;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -54,34 +55,36 @@ public class GroundPathNavigation extends PathNavigation {
         }
 
         if (levelChunk.getBlockState(pos).isAir()) {
-            BlockPos blockPos = pos.below();
+            BlockPos.MutableBlockPos mutableBlockPos = pos.mutable().move(Direction.DOWN);
 
-            while (blockPos.getY() > this.level.getMinBuildHeight() && levelChunk.getBlockState(blockPos).isAir()) {
-                blockPos = blockPos.below();
+            while (mutableBlockPos.getY() > this.level.getMinY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
+                mutableBlockPos.move(Direction.DOWN);
             }
 
-            if (blockPos.getY() > this.level.getMinBuildHeight()) {
-                return super.createPath(blockPos.above(), accuracy);
+            if (mutableBlockPos.getY() > this.level.getMinY()) {
+                return super.createPath(mutableBlockPos.above(), accuracy);
             }
 
-            while (blockPos.getY() < this.level.getMaxBuildHeight() && levelChunk.getBlockState(blockPos).isAir()) {
-                blockPos = blockPos.above();
+            mutableBlockPos.setY(pos.getY() + 1);
+
+            while (mutableBlockPos.getY() <= this.level.getMaxY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
+                mutableBlockPos.move(Direction.UP);
             }
 
-            pos = blockPos;
+            pos = mutableBlockPos;
         }
 
         if (!levelChunk.getBlockState(pos).isSolid()) {
             return super.createPath(pos, accuracy);
         }
 
-        BlockPos blockPos2 = pos.above();
+        BlockPos.MutableBlockPos mutableBlockPos2 = pos.mutable().move(Direction.UP);
 
-        while (blockPos2.getY() < this.level.getMaxBuildHeight() && levelChunk.getBlockState(blockPos2).isSolid()) {
-            blockPos2 = blockPos2.above();
+        while (mutableBlockPos2.getY() <= this.level.getMaxY() && levelChunk.getBlockState(mutableBlockPos2).isSolid()) {
+            mutableBlockPos2.move(Direction.UP);
         }
 
-        return super.createPath(blockPos2, accuracy);
+        return super.createPath(mutableBlockPos2.immutable(), accuracy);
     }
 
     /**

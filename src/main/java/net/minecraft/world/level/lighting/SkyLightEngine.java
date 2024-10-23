@@ -149,7 +149,7 @@ public final class SkyLightEngine extends LightEngine<SkyLightSectionStorage.Sky
                     if (k > j) {
                         this.mutablePos.set(l);
                         BlockState blockState2 = this.getState(this.mutablePos);
-                        int m = lightLevel - this.getOpacity(blockState2, this.mutablePos);
+                        int m = lightLevel - this.getOpacity(blockState2);
                         if (m > j) {
                             if (blockState == null) {
                                 blockState = LightEngine.QueueEntry.isFromEmptyShape(queueEntry)
@@ -157,7 +157,7 @@ public final class SkyLightEngine extends LightEngine<SkyLightSectionStorage.Sky
                                     : this.getState(this.mutablePos.set(packedPos));
                             }
 
-                            if (!this.shapeOccludes(packedPos, blockState, l, blockState2, direction)) {
+                            if (!this.shapeOccludes(blockState, blockState2, direction)) {
                                 this.storage.setStoredLevel(l, m);
                                 if (m > 1) {
                                     this.enqueueIncrease(

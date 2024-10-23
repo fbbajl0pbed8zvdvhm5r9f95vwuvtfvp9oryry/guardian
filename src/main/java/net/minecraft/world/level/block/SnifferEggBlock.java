@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.player.Player;
@@ -69,7 +70,7 @@ public class SnifferEggBlock extends Block {
         } else {
             level.playSound((Player)null, pos, SoundEvents.SNIFFER_EGG_HATCH, SoundSource.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
             level.destroyBlock(pos, false);
-            Sniffer sniffer = EntityType.SNIFFER.create(level);
+            Sniffer sniffer = EntityType.SNIFFER.create(level, EntitySpawnReason.BREEDING);
             if (sniffer != null) {
                 Vec3 vec3 = pos.getCenter();
                 sniffer.setBaby(true);

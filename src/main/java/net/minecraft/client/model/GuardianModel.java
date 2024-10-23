@@ -2,20 +2,20 @@ package net.minecraft.client.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.GuardianRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class GuardianModel extends HierarchicalModel<Guardian> {
+public class GuardianModel extends EntityModel<GuardianRenderState> {
+    public static final MeshTransformer ELDER_GUARDIAN_SCALE = MeshTransformer.scaling(2.35F);
     private static final float[] SPIKE_X_ROT = new float[]{1.75F, 0.25F, 0.0F, 0.0F, 0.5F, 0.5F, 0.5F, 0.5F, 1.25F, 0.75F, 0.0F, 0.0F};
     private static final float[] SPIKE_Y_ROT = new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 1.75F, 1.25F, 0.75F, 0.0F, 0.0F, 0.0F, 0.0F};
     private static final float[] SPIKE_Z_ROT = new float[]{0.0F, 0.0F, 0.25F, 1.75F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.75F, 1.25F};
@@ -26,15 +26,13 @@ public class GuardianModel extends HierarchicalModel<Guardian> {
     private static final String TAIL_0 = "tail0";
     private static final String TAIL_1 = "tail1";
     private static final String TAIL_2 = "tail2";
-    private final ModelPart root;
     private final ModelPart head;
     private final ModelPart eye;
-    private final ModelPart[] spikeParts;
+    private final ModelPart[] spikeParts = new ModelPart[12];
     private final ModelPart[] tailParts;
 
     public GuardianModel(ModelPart root) {
-        this.root = root;
-        this.spikeParts = new ModelPart[12];
+        super(root);
         this.head = root.getChild("head");
 
         for (int i = 0; i < this.spikeParts.length; i++) {
@@ -99,71 +97,62 @@ public class GuardianModel extends HierarchicalModel<Guardian> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    @Override
-    public ModelPart root() {
-        return this.root;
+    public static LayerDefinition createElderGuardianLayer() {
+        return createBodyLayer().apply(ELDER_GUARDIAN_SCALE);
     }
 
-    /**
-     * Sets this entity's model rotation angles
-     */
-    public void setupAnim(Guardian entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float f = ageInTicks - entity.tickCount;
-        this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
-        this.head.xRot = headPitch * (float) (Math.PI / 180.0);
-        float g = (1.0F - entity.getSpikesAnimation(f)) * 0.55F;
-        this.setupSpikes(ageInTicks, g);
-        Entity entity2 = Minecraft.getInstance().getCameraEntity();
-        if (entity.hasActiveAttackTarget()) {
-            entity2 = entity.getActiveAttackTarget();
-        }
-
-        if (entity2 != null) {
-            Vec3 vec3 = entity2.getEyePosition(0.0F);
-            Vec3 vec32 = entity.getEyePosition(0.0F);
-            double d = vec3.y - vec32.y;
+    public void setupAnim(GuardianRenderState renderState) {
+        super.setupAnim(renderState);
+        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
+        float f = (1.0F - renderState.spikesAnimation) * 0.55F;
+        this.setupSpikes(renderState.ageInTicks, f);
+        if (renderState.lookAtPosition != null && renderState.lookDirection != null) {
+            double d = renderState.lookAtPosition.y - renderState.eyePosition.y;
             if (d > 0.0) {
                 this.eye.y = 0.0F;
             } else {
                 this.eye.y = 1.0F;
             }
 
-            Vec3 vec33 = entity.getViewVector(0.0F);
-            vec33 = new Vec3(vec33.x, 0.0, vec33.z);
-            Vec3 vec34 = new Vec3(vec32.x - vec3.x, 0.0, vec32.z - vec3.z).normalize().yRot((float) (Math.PI / 2));
-            double e = vec33.dot(vec34);
+            Vec3 vec3 = renderState.lookDirection;
+            vec3 = new Vec3(vec3.x, 0.0, vec3.z);
+            Vec3 vec32 = new Vec3(renderState.eyePosition.x - renderState.lookAtPosition.x, 0.0, renderState.eyePosition.z - renderState.lookAtPosition.z)
+                .normalize()
+                .yRot((float) (Math.PI / 2));
+            double e = vec3.dot(vec32);
             this.eye.x = Mth.sqrt((float)Math.abs(e)) * 2.0F * (float)Math.signum(e);
         }
 
         this.eye.visible = true;
-        float h = entity.getTailAnimation(f);
-        this.tailParts[0].yRot = Mth.sin(h) * (float) Math.PI * 0.05F;
-        this.tailParts[1].yRot = Mth.sin(h) * (float) Math.PI * 0.1F;
-        this.tailParts[2].yRot = Mth.sin(h) * (float) Math.PI * 0.15F;
+        float g = renderState.tailAnimation;
+        this.tailParts[0].yRot = Mth.sin(g) * (float) Math.PI * 0.05F;
+        this.tailParts[1].yRot = Mth.sin(g) * (float) Math.PI * 0.1F;
+        this.tailParts[2].yRot = Mth.sin(g) * (float) Math.PI * 0.15F;
     }
 
-    private void setupSpikes(float ageInTicks, float f) {
+    private void setupSpikes(float ageInTicks, float spikeAnimation) {
         for (int i = 0; i < 12; i++) {
-            this.spikeParts[i].x = getSpikeX(i, ageInTicks, f);
-            this.spikeParts[i].y = getSpikeY(i, ageInTicks, f);
-            this.spikeParts[i].z = getSpikeZ(i, ageInTicks, f);
+            this.spikeParts[i].x = getSpikeX(i, ageInTicks, spikeAnimation);
+            this.spikeParts[i].y = getSpikeY(i, ageInTicks, spikeAnimation);
+            this.spikeParts[i].z = getSpikeZ(i, ageInTicks, spikeAnimation);
         }
     }
 
-    private static float getSpikeOffset(int index, float ageInTicks, float f) {
-        return 1.0F + Mth.cos(ageInTicks * 1.5F + index) * 0.01F - f;
+    private static float getSpikeOffset(int index, float ageInTicks, float spikeAnimation) {
+        return 1.0F + Mth.cos(ageInTicks * 1.5F + index) * 0.01F - spikeAnimation;
     }
 
-    private static float getSpikeX(int index, float ageInTicks, float f) {
-        return SPIKE_X[index] * getSpikeOffset(index, ageInTicks, f);
+    private static float getSpikeX(int index, float ageInTicks, float spikeAnimation) {
+        return SPIKE_X[index] * getSpikeOffset(index, ageInTicks, spikeAnimation);
     }
 
-    private static float getSpikeY(int index, float ageInTicks, float f) {
-        return 16.0F + SPIKE_Y[index] * getSpikeOffset(index, ageInTicks, f);
+    private static float getSpikeY(int index, float ageInTicks, float spikeAnimation) {
+        return 16.0F + SPIKE_Y[index] * getSpikeOffset(index, ageInTicks, spikeAnimation);
     }
 
-    private static float getSpikeZ(int index, float ageInTicks, float f) {
-        return SPIKE_Z[index] * getSpikeOffset(index, ageInTicks, f);
+    private static float getSpikeZ(int index, float ageInTicks, float spikeAnimation) {
+        return SPIKE_Z[index] * getSpikeOffset(index, ageInTicks, spikeAnimation);
     }
 }
 

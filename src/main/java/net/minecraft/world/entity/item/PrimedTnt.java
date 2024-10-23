@@ -10,6 +10,9 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,14 +25,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 
 public class PrimedTnt extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.BLOCK_STATE);
     private static final int DEFAULT_FUSE_TIME = 80;
+    private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
     private static final String TAG_BLOCK_STATE = "block_state";
-    public static final String TAG_FUSE = "fuse";
+    private static final String TAG_FUSE = "fuse";
+    private static final String TAG_EXPLOSION_POWER = "explosion_power";
     private static final ExplosionDamageCalculator USED_PORTAL_DAMAGE_CALCULATOR = new ExplosionDamageCalculator() {
         @Override
         public boolean shouldBlockExplode(Explosion explosion, BlockGetter reader, BlockPos pos, BlockState state, float power) {
@@ -44,6 +49,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     @Nullable
     private LivingEntity owner;
     private boolean usedPortal;
+    private float explosionPower = 4.0F;
 
     public PrimedTnt(EntityType<? extends PrimedTnt> entityType, Level level) {
         super(entityType, level);
@@ -94,6 +100,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.handlePortal();
         this.applyGravity();
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
         if (this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
@@ -115,7 +122,6 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     private void explode() {
-        float f = 4.0F;
         this.level()
             .explode(
                 this,
@@ -124,7 +130,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
                 this.getX(),
                 this.getY(0.0625),
                 this.getZ(),
-                4.0F,
+                this.explosionPower,
                 false,
                 Level.ExplosionInteraction.TNT
             );
@@ -134,6 +140,9 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     protected void addAdditionalSaveData(CompoundTag compound) {
         compound.putShort("fuse", (short)this.getFuse());
         compound.put("block_state", NbtUtils.writeBlockState(this.getBlockState()));
+        if (this.explosionPower != 4.0F) {
+            compound.putFloat("explosion_power", this.explosionPower);
+        }
     }
 
     /**
@@ -144,6 +153,10 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.setFuse(compound.getShort("fuse"));
         if (compound.contains("block_state", 10)) {
             this.setBlockState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("block_state")));
+        }
+
+        if (compound.contains("explosion_power", 99)) {
+            this.explosionPower = Mth.clamp(compound.getFloat("explosion_power"), 0.0F, 128.0F);
         }
     }
 
@@ -191,13 +204,18 @@ public class PrimedTnt extends Entity implements TraceableEntity {
 
     @Nullable
     @Override
-    public Entity changeDimension(DimensionTransition transition) {
-        Entity entity = super.changeDimension(transition);
+    public Entity teleport(TeleportTransition teleportTransition) {
+        Entity entity = super.teleport(teleportTransition);
         if (entity instanceof PrimedTnt primedTnt) {
             primedTnt.setUsedPortal(true);
         }
 
         return entity;
+    }
+
+    @Override
+    public final boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        return false;
     }
 }
 

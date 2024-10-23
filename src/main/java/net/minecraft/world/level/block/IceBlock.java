@@ -55,7 +55,7 @@ public class IceBlock extends HalfTransparentBlock {
      */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock(level, pos)) {
+        if (level.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock()) {
             this.melt(state, level, pos);
         }
     }
@@ -65,7 +65,7 @@ public class IceBlock extends HalfTransparentBlock {
             level.removeBlock(pos, false);
         } else {
             level.setBlockAndUpdate(pos, meltsInto());
-            level.neighborChanged(pos, meltsInto().getBlock(), pos);
+            level.neighborChanged(pos, meltsInto().getBlock(), null);
         }
     }
 }

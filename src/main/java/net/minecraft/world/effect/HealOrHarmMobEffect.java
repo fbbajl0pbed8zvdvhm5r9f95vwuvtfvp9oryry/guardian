@@ -1,6 +1,7 @@
 package net.minecraft.world.effect;
 
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -13,27 +14,29 @@ class HealOrHarmMobEffect extends InstantenousMobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        if (this.isHarm == livingEntity.isInvertedHealAndHarm()) {
-            livingEntity.heal(Math.max(4 << amplifier, 0));
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        if (this.isHarm == entity.isInvertedHealAndHarm()) {
+            entity.heal(Math.max(4 << amplifier, 0));
         } else {
-            livingEntity.hurt(livingEntity.damageSources().magic(), 6 << amplifier);
+            entity.hurtServer(level, entity.damageSources().magic(), 6 << amplifier);
         }
 
         return true;
     }
 
     @Override
-    public void applyInstantenousEffect(@Nullable Entity source, @Nullable Entity indirectSource, LivingEntity livingEntity, int amplifier, double health) {
-        if (this.isHarm == livingEntity.isInvertedHealAndHarm()) {
+    public void applyInstantenousEffect(
+        ServerLevel level, @Nullable Entity source, @Nullable Entity indirectSource, LivingEntity entity, int amplifier, double health
+    ) {
+        if (this.isHarm == entity.isInvertedHealAndHarm()) {
             int i = (int)(health * (4 << amplifier) + 0.5);
-            livingEntity.heal(i);
+            entity.heal(i);
         } else {
             int j = (int)(health * (6 << amplifier) + 0.5);
             if (source == null) {
-                livingEntity.hurt(livingEntity.damageSources().magic(), j);
+                entity.hurtServer(level, entity.damageSources().magic(), j);
             } else {
-                livingEntity.hurt(livingEntity.damageSources().indirectMagic(source, indirectSource), j);
+                entity.hurtServer(level, entity.damageSources().indirectMagic(source, indirectSource), j);
             }
         }
     }

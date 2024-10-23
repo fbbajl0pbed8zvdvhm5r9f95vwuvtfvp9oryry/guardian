@@ -55,7 +55,7 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
         float l = Mth.lerp(partialTick, blockEntity.oOpen, blockEntity.open);
         this.bookModel.setupAnim(f, Mth.clamp(j, 0.0F, 1.0F), Mth.clamp(k, 0.0F, 1.0F), l);
         VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(bufferSource, RenderType::entitySolid);
-        this.bookModel.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+        this.bookModel.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
         poseStack.popPose();
     }
 }

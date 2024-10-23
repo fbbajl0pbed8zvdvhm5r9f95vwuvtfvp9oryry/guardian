@@ -4,17 +4,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.state.ThrownItemRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityRenderer<T> {
-    private static final float MIN_CAMERA_DISTANCE_SQUARED = 12.25F;
+public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityRenderer<T, ThrownItemRenderState> {
     private final ItemRenderer itemRenderer;
     private final float scale;
     private final boolean fullBright;
@@ -35,27 +34,30 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
         return this.fullBright ? 15 : super.getBlockLightLevel(entity, pos);
     }
 
-    @Override
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        if (entity.tickCount >= 2 || !(this.entityRenderDispatcher.camera.getEntity().distanceToSqr(entity) < 12.25)) {
-            poseStack.pushPose();
-            poseStack.scale(this.scale, this.scale, this.scale);
-            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+    public void render(ThrownItemRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        poseStack.pushPose();
+        poseStack.scale(this.scale, this.scale, this.scale);
+        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        if (renderState.itemModel != null) {
             this.itemRenderer
-                .renderStatic(
-                    entity.getItem(), ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId()
+                .render(
+                    renderState.item, ItemDisplayContext.GROUND, false, poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY, renderState.itemModel
                 );
-            poseStack.popPose();
-            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         }
+
+        poseStack.popPose();
+        super.render(renderState, poseStack, bufferSource, packedLight);
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    @Override
-    public ResourceLocation getTextureLocation(Entity entity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+    public ThrownItemRenderState createRenderState() {
+        return new ThrownItemRenderState();
+    }
+
+    public void extractRenderState(T entity, ThrownItemRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        ItemStack itemStack = entity.getItem();
+        reusedState.itemModel = !itemStack.isEmpty() ? this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId()) : null;
+        reusedState.item = itemStack.copy();
     }
 }
 

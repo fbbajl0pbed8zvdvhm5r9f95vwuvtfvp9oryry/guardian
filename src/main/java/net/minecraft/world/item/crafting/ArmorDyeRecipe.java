@@ -1,6 +1,6 @@
 package net.minecraft.world.item.crafting;
 
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.ItemTags;
@@ -10,42 +10,46 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 
 public class ArmorDyeRecipe extends CustomRecipe {
-    public ArmorDyeRecipe(CraftingBookCategory category) {
-        super(category);
+    public ArmorDyeRecipe(CraftingBookCategory craftingBookCategory) {
+        super(craftingBookCategory);
     }
 
-    public boolean matches(CraftingInput input, Level level) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        List<ItemStack> list = Lists.newArrayList();
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() < 2) {
+            return false;
+        }
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack itemStack2 = input.getItem(i);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack2.is(ItemTags.DYEABLE)) {
-                    if (!itemStack.isEmpty()) {
+        boolean bl = false;
+        boolean bl2 = false;
+
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack = craftingInput.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.is(ItemTags.DYEABLE)) {
+                    if (bl) {
                         return false;
                     }
 
-                    itemStack = itemStack2;
+                    bl = true;
                 } else {
-                    if (!(itemStack2.getItem() instanceof DyeItem)) {
+                    if (!(itemStack.getItem() instanceof DyeItem)) {
                         return false;
                     }
 
-                    list.add(itemStack2);
+                    bl2 = true;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && !list.isEmpty();
+        return bl2 && bl;
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
-        List<DyeItem> list = Lists.newArrayList();
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
+        List<DyeItem> list = new ArrayList<>();
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack itemStack2 = input.getItem(i);
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack2 = craftingInput.getItem(i);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(ItemTags.DYEABLE)) {
                     if (!itemStack.isEmpty()) {
@@ -66,16 +70,8 @@ public class ArmorDyeRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && !list.isEmpty() ? DyedItemColor.applyDyes(itemStack, list) : ItemStack.EMPTY;
     }
 
-    /**
-     * Used to determine if this recipe can fit in a grid of the given width/height
-     */
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<ArmorDyeRecipe> getSerializer() {
         return RecipeSerializer.ARMOR_DYE;
     }
 }

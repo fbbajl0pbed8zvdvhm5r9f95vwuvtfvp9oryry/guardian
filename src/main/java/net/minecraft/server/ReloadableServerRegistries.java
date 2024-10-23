@@ -1,7 +1,5 @@
 package net.minecraft.server;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
@@ -29,8 +27,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+import net.minecraft.tags.TagLoader;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -39,103 +37,89 @@ import org.slf4j.Logger;
 
 public class ReloadableServerRegistries {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().create();
     private static final RegistrationInfo DEFAULT_REGISTRATION_INFO = new RegistrationInfo(Optional.empty(), Lifecycle.experimental());
 
-    public static CompletableFuture<LayeredRegistryAccess<RegistryLayer>> reload(
-        LayeredRegistryAccess<RegistryLayer> registries, ResourceManager resourceManager, Executor backgroundExecutor
+    public static CompletableFuture<ReloadableServerRegistries.LoadResult> reload(
+        LayeredRegistryAccess<RegistryLayer> registryAccess,
+        List<Registry.PendingTags<?>> postponedTags,
+        ResourceManager resourceManager,
+        Executor backgroundExecutor
     ) {
-        RegistryAccess.Frozen frozen = registries.getAccessForLoading(RegistryLayer.RELOADABLE);
-        RegistryOps<JsonElement> registryOps = new ReloadableServerRegistries.EmptyTagLookupWrapper(frozen).createSerializationContext(JsonOps.INSTANCE);
-        List<CompletableFuture<WritableRegistry<?>>> list = LootDataType.values()
-            .map(lootDataType -> scheduleElementParse((LootDataType<?>)lootDataType, registryOps, resourceManager, backgroundExecutor))
+        List<HolderLookup.RegistryLookup<?>> list = TagLoader.buildUpdatedLookups(registryAccess.getAccessForLoading(RegistryLayer.RELOADABLE), postponedTags);
+        HolderLookup.Provider provider = HolderLookup.Provider.create(list.stream());
+        RegistryOps<JsonElement> registryOps = provider.createSerializationContext(JsonOps.INSTANCE);
+        List<CompletableFuture<WritableRegistry<?>>> list2 = LootDataType.values()
+            .map(lootDataType -> scheduleRegistryLoad((LootDataType<?>)lootDataType, registryOps, resourceManager, backgroundExecutor))
             .toList();
-        CompletableFuture<List<WritableRegistry<?>>> completableFuture = Util.sequence(list);
-        return completableFuture.thenApplyAsync(listx -> apply(registries, listx), backgroundExecutor);
+        CompletableFuture<List<WritableRegistry<?>>> completableFuture = Util.sequence(list2);
+        return completableFuture.thenApplyAsync(listx -> createAndValidateFullContext(registryAccess, provider, listx), backgroundExecutor);
     }
 
-    private static <T> CompletableFuture<WritableRegistry<?>> scheduleElementParse(
-        LootDataType<T> lootDataType, RegistryOps<JsonElement> registryOps, ResourceManager resourceManager, Executor backgroundExecutor
+    private static <T> CompletableFuture<WritableRegistry<?>> scheduleRegistryLoad(
+        LootDataType<T> lootDataType, RegistryOps<JsonElement> ops, ResourceManager resourceManager, Executor backgroundExecutor
     ) {
         return CompletableFuture.supplyAsync(
             () -> {
                 WritableRegistry<T> writableRegistry = new MappedRegistry<>(lootDataType.registryKey(), Lifecycle.experimental());
-                Map<ResourceLocation, JsonElement> map = new HashMap<>();
+                Map<ResourceLocation, T> map = new HashMap<>();
                 String string = Registries.elementsDirPath(lootDataType.registryKey());
-                SimpleJsonResourceReloadListener.scanDirectory(resourceManager, string, GSON, map);
+                SimpleJsonResourceReloadListener.scanDirectory(resourceManager, string, ops, lootDataType.codec(), map);
                 map.forEach(
-                    (resourceLocation, jsonElement) -> lootDataType.deserialize(resourceLocation, registryOps, jsonElement)
-                        .ifPresent(
-                            object -> writableRegistry.register(
-                                ResourceKey.create(lootDataType.registryKey(), resourceLocation), (T)object, DEFAULT_REGISTRATION_INFO
-                            )
-                        )
+                    (resourceLocation, object) -> writableRegistry.register(
+                        ResourceKey.create(lootDataType.registryKey(), resourceLocation), (T)object, DEFAULT_REGISTRATION_INFO
+                    )
                 );
+                TagLoader.loadTagsForRegistry(resourceManager, writableRegistry);
                 return writableRegistry;
             },
             backgroundExecutor
         );
     }
 
-    private static LayeredRegistryAccess<RegistryLayer> apply(LayeredRegistryAccess<RegistryLayer> registryAccess, List<WritableRegistry<?>> registries) {
+    private static ReloadableServerRegistries.LoadResult createAndValidateFullContext(
+        LayeredRegistryAccess<RegistryLayer> registryAccess, HolderLookup.Provider provider, List<WritableRegistry<?>> registries
+    ) {
         LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess = createUpdatedRegistries(registryAccess, registries);
+        HolderLookup.Provider provider2 = concatenateLookups(provider, layeredRegistryAccess.getLayer(RegistryLayer.RELOADABLE));
+        validateLootRegistries(provider2);
+        return new ReloadableServerRegistries.LoadResult(layeredRegistryAccess, provider2);
+    }
+
+    private static HolderLookup.Provider concatenateLookups(HolderLookup.Provider lookup1, HolderLookup.Provider lookup2) {
+        return HolderLookup.Provider.create(Stream.concat(lookup1.listRegistries(), lookup2.listRegistries()));
+    }
+
+    private static void validateLootRegistries(HolderLookup.Provider registries) {
         ProblemReporter.Collector collector = new ProblemReporter.Collector();
-        RegistryAccess.Frozen frozen = layeredRegistryAccess.compositeAccess();
-        ValidationContext validationContext = new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, frozen.asGetterLookup());
-        LootDataType.values().forEach(lootDataType -> validateRegistry(validationContext, (LootDataType<?>)lootDataType, frozen));
+        ValidationContext validationContext = new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, registries);
+        LootDataType.values().forEach(lootDataType -> validateRegistry(validationContext, (LootDataType<?>)lootDataType, registries));
         collector.get().forEach((string, string2) -> LOGGER.warn("Found loot table element validation problem in {}: {}", string, string2));
-        return layeredRegistryAccess;
     }
 
     private static LayeredRegistryAccess<RegistryLayer> createUpdatedRegistries(
         LayeredRegistryAccess<RegistryLayer> registryAccess, List<WritableRegistry<?>> registries
     ) {
-        RegistryAccess registryAccess2 = new RegistryAccess.ImmutableRegistryAccess(registries);
-        ((WritableRegistry)registryAccess2.<LootTable>registryOrThrow(Registries.LOOT_TABLE))
-            .register(BuiltInLootTables.EMPTY, LootTable.EMPTY, DEFAULT_REGISTRATION_INFO);
-        return registryAccess.replaceFrom(RegistryLayer.RELOADABLE, registryAccess2.freeze());
+        return registryAccess.replaceFrom(RegistryLayer.RELOADABLE, new RegistryAccess.ImmutableRegistryAccess(registries).freeze());
     }
 
-    private static <T> void validateRegistry(ValidationContext context, LootDataType<T> lootDataType, RegistryAccess registryAccess) {
-        Registry<T> registry = registryAccess.registryOrThrow(lootDataType.registryKey());
-        registry.holders().forEach(reference -> lootDataType.runValidation(context, reference.key(), reference.value()));
-    }
-
-    static class EmptyTagLookupWrapper implements HolderLookup.Provider {
-        private final RegistryAccess registryAccess;
-
-        EmptyTagLookupWrapper(RegistryAccess registryAccess) {
-            this.registryAccess = registryAccess;
-        }
-
-        @Override
-        public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
-            return this.registryAccess.listRegistries();
-        }
-
-        @Override
-        public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
-            return this.registryAccess.registry(registryKey).map(Registry::asTagAddingLookup);
-        }
+    private static <T> void validateRegistry(ValidationContext context, LootDataType<T> lootDataType, HolderLookup.Provider registries) {
+        HolderLookup<T> holderLookup = registries.lookupOrThrow(lootDataType.registryKey());
+        holderLookup.listElements().forEach(reference -> lootDataType.runValidation(context, reference.key(), reference.value()));
     }
 
     public static class Holder {
-        private final RegistryAccess.Frozen registries;
+        private final HolderLookup.Provider registries;
 
-        public Holder(RegistryAccess.Frozen registries) {
+        public Holder(HolderLookup.Provider registries) {
             this.registries = registries;
         }
 
-        public RegistryAccess.Frozen get() {
+        public HolderGetter.Provider lookup() {
             return this.registries;
         }
 
-        public HolderGetter.Provider lookup() {
-            return this.registries.asGetterLookup();
-        }
-
         public Collection<ResourceLocation> getKeys(ResourceKey<? extends Registry<?>> registryKey) {
-            return this.registries.registry(registryKey).stream().flatMap(registry -> registry.holders().map(reference -> reference.key().location())).toList();
+            return this.registries.lookupOrThrow(registryKey).listElementIds().map(ResourceKey::location).toList();
         }
 
         public LootTable getLootTable(ResourceKey<LootTable> lootTableKey) {
@@ -145,6 +129,9 @@ public class ReloadableServerRegistries {
                 .map(net.minecraft.core.Holder::value)
                 .orElse(LootTable.EMPTY);
         }
+    }
+
+    public record LoadResult(LayeredRegistryAccess<RegistryLayer> layers, HolderLookup.Provider lookupWithUpdatedTags) {
     }
 }
 

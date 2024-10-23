@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
+import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
@@ -128,6 +129,16 @@ public abstract class GlslPreprocessor {
 
     @Nullable
     public abstract String applyImport(boolean useFullPath, String directory);
+
+    public static String injectDefines(String shaderSource, ShaderDefines defines) {
+        if (defines.isEmpty()) {
+            return shaderSource;
+        }
+
+        int i = shaderSource.indexOf(10);
+        int j = i + 1;
+        return shaderSource.substring(0, j) + defines.asSourceDirectives() + "#line 1 0\n" + shaderSource.substring(j);
+    }
 
     @Environment(EnvType.CLIENT)
     static final class Context {

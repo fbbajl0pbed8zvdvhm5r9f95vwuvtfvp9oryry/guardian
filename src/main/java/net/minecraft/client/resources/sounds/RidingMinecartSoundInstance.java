@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
 
 @Environment(EnvType.CLIENT)
 public class RidingMinecartSoundInstance extends AbstractTickableSoundInstance {
@@ -45,7 +46,8 @@ public class RidingMinecartSoundInstance extends AbstractTickableSoundInstance {
             this.volume = 0.0F;
         } else {
             float f = (float)this.minecart.getDeltaMovement().horizontalDistance();
-            if (f >= 0.01F) {
+            boolean bl = !this.minecart.isOnRails() && this.minecart.getBehavior() instanceof NewMinecartBehavior;
+            if (f >= 0.01F && !bl) {
                 this.volume = Mth.clampedLerp(0.0F, 0.75F, f);
             } else {
                 this.volume = 0.0F;

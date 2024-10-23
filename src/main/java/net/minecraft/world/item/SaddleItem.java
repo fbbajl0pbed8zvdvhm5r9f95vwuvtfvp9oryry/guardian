@@ -24,7 +24,7 @@ public class SaddleItem extends Item {
                 target.level().gameEvent(target, GameEvent.EQUIP, target.position());
             }
 
-            return InteractionResult.sidedSuccess(player.level().isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
         }

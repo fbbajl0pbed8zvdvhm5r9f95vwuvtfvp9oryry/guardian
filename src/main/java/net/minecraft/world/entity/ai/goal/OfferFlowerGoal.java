@@ -30,8 +30,7 @@ public class OfferFlowerGoal extends Goal {
             return false;
         }
 
-        this.villager = this.golem
-            .level()
+        this.villager = getServerLevel(this.golem)
             .getNearestEntity(
                 Villager.class,
                 OFFER_TARGER_CONTEXT,

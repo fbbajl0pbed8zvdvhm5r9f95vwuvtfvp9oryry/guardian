@@ -7,35 +7,35 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.LeashKnotModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 
 @Environment(EnvType.CLIENT)
-public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity> {
+public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity, EntityRenderState> {
     private static final ResourceLocation KNOT_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/lead_knot.png");
-    private final LeashKnotModel<LeashFenceKnotEntity> model;
+    private final LeashKnotModel model;
 
     public LeashKnotRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.model = new LeashKnotModel<>(context.bakeLayer(ModelLayers.LEASH_KNOT));
+        this.model = new LeashKnotModel(context.bakeLayer(ModelLayers.LEASH_KNOT));
     }
 
-    public void render(LeashFenceKnotEntity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    @Override
+    public void render(EntityRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        this.model.setupAnim(entity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(KNOT_LOCATION));
+        this.model.setupAnim(renderState);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(this.model.renderType(KNOT_LOCATION));
         this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(renderState, poseStack, bufferSource, packedLight);
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(LeashFenceKnotEntity entity) {
-        return KNOT_LOCATION;
+    @Override
+    public EntityRenderState createRenderState() {
+        return new EntityRenderState();
     }
 }
 

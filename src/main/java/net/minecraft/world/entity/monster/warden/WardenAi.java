@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.LivingEntity;
@@ -117,7 +118,7 @@ public class WardenAi {
 
     private static void initCoreActivity(Brain<Warden> brain) {
         brain.addActivity(
-            Activity.CORE, 0, ImmutableList.of(new Swim(0.8F), SetWardenLookTarget.create(), new LookAtTargetSink(45, 90), new MoveToTargetSink())
+            Activity.CORE, 0, ImmutableList.of(new Swim<>(0.8F), SetWardenLookTarget.create(), new LookAtTargetSink(45, 90), new MoveToTargetSink())
         );
     }
 
@@ -177,9 +178,9 @@ public class WardenAi {
             ImmutableList.of(
                 DIG_COOLDOWN_SETTER,
                 StopAttackingIfTargetInvalid.<Warden>create(
-                    livingEntity -> !warden.getAngerLevel().isAngry() || !warden.canTargetEntity(livingEntity), WardenAi::onTargetInvalid, false
+                    (level, entity) -> !warden.getAngerLevel().isAngry() || !warden.canTargetEntity(entity), WardenAi::onTargetInvalid, false
                 ),
-                SetEntityLookTarget.create(livingEntity -> isTarget(warden, livingEntity), (float)warden.getAttributeValue(Attributes.FOLLOW_RANGE)),
+                SetEntityLookTarget.create(entity -> isTarget(warden, entity), (float)warden.getAttributeValue(Attributes.FOLLOW_RANGE)),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.2F),
                 new SonicBoom(),
                 MeleeAttack.create(18)
@@ -189,10 +190,10 @@ public class WardenAi {
     }
 
     private static boolean isTarget(Warden warden, LivingEntity entity) {
-        return warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(livingEntity2 -> livingEntity2 == entity).isPresent();
+        return warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter(attackTarget -> attackTarget == entity).isPresent();
     }
 
-    private static void onTargetInvalid(Warden warden, LivingEntity target) {
+    private static void onTargetInvalid(ServerLevel level, Warden warden, LivingEntity target) {
         if (!warden.canTargetEntity(target)) {
             warden.clearAnger(target);
         }

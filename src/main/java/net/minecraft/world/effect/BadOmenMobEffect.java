@@ -17,16 +17,16 @@ class BadOmenMobEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        if (livingEntity instanceof ServerPlayer serverPlayer && !serverPlayer.isSpectator()) {
-            ServerLevel serverLevel = serverPlayer.serverLevel();
-            if (serverLevel.getDifficulty() != Difficulty.PEACEFUL && serverLevel.isVillage(serverPlayer.blockPosition())) {
-                Raid raid = serverLevel.getRaidAt(serverPlayer.blockPosition());
-                if (raid == null || raid.getRaidOmenLevel() < raid.getMaxRaidOmenLevel()) {
-                    serverPlayer.addEffect(new MobEffectInstance(MobEffects.RAID_OMEN, 600, amplifier));
-                    serverPlayer.setRaidOmenPosition(serverPlayer.blockPosition());
-                    return false;
-                }
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        if (entity instanceof ServerPlayer serverPlayer
+            && !serverPlayer.isSpectator()
+            && level.getDifficulty() != Difficulty.PEACEFUL
+            && level.isVillage(serverPlayer.blockPosition())) {
+            Raid raid = level.getRaidAt(serverPlayer.blockPosition());
+            if (raid == null || raid.getRaidOmenLevel() < raid.getMaxRaidOmenLevel()) {
+                serverPlayer.addEffect(new MobEffectInstance(MobEffects.RAID_OMEN, 600, amplifier));
+                serverPlayer.setRaidOmenPosition(serverPlayer.blockPosition());
+                return false;
             }
         }
 

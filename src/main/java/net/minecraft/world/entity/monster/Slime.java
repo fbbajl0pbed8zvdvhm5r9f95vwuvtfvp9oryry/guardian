@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -22,12 +21,14 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.ConversionType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -44,6 +45,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
 
 public class Slime extends Mob implements Enemy {
     private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Slime.class, EntityDataSerializers.INT);
@@ -69,7 +71,10 @@ public class Slime extends Mob implements Enemy {
         this.goalSelector.addGoal(5, new Slime.SlimeKeepOnJumpingGoal(this));
         this.targetSelector
             .addGoal(
-                1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0)
+                1,
+                new NearestAttackableTargetGoal<>(
+                    this, Player.class, 10, true, false, (livingEntity, serverLevel) -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0
+                )
             );
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
@@ -143,8 +148,8 @@ public class Slime extends Mob implements Enemy {
      */
     @Override
     public void tick() {
-        this.squish = this.squish + (this.targetSquish - this.squish) * 0.5F;
         this.oSquish = this.squish;
+        this.squish = this.squish + (this.targetSquish - this.squish) * 0.5F;
         super.tick();
         if (this.onGround() && !this.wasOnGround) {
             float f = this.getDimensions(this.getPose()).width() * 2.0F;
@@ -211,29 +216,21 @@ public class Slime extends Mob implements Enemy {
     public void remove(Entity.RemovalReason reason) {
         int i = this.getSize();
         if (!this.level().isClientSide && i > 1 && this.isDeadOrDying()) {
-            Component component = this.getCustomName();
-            boolean bl = this.isNoAi();
             float f = this.getDimensions(this.getPose()).width();
             float g = f / 2.0F;
             int j = i / 2;
             int k = 2 + this.random.nextInt(3);
+            PlayerTeam playerTeam = this.getTeam();
 
             for (int l = 0; l < k; l++) {
                 float h = (l % 2 - 0.5F) * g;
                 float m = (l / 2 - 0.5F) * g;
-                Slime slime = this.getType().create(this.level());
-                if (slime != null) {
-                    if (this.isPersistenceRequired()) {
-                        slime.setPersistenceRequired();
+                this.convertTo(
+                    this.getType(), new ConversionParams(ConversionType.SPLIT_ON_DEATH, false, false, playerTeam), EntitySpawnReason.TRIGGERED, slime -> {
+                        slime.setSize(j, true);
+                        slime.moveTo(this.getX() + h, this.getY() + 0.5, this.getZ() + m, this.random.nextFloat() * 360.0F, 0.0F);
                     }
-
-                    slime.setCustomName(component);
-                    slime.setNoAi(bl);
-                    slime.setInvulnerable(this.isInvulnerable());
-                    slime.setSize(j, true);
-                    slime.moveTo(this.getX() + h, this.getY() + 0.5, this.getZ() + m, this.random.nextFloat() * 360.0F, 0.0F);
-                    this.level().addFreshEntity(slime);
-                }
+                );
             }
         }
 
@@ -262,13 +259,14 @@ public class Slime extends Mob implements Enemy {
     }
 
     protected void dealDamage(LivingEntity livingEntity) {
-        if (this.isAlive() && this.isWithinMeleeAttackRange(livingEntity) && this.hasLineOfSight(livingEntity)) {
+        if (this.level() instanceof ServerLevel serverLevel
+            && this.isAlive()
+            && this.isWithinMeleeAttackRange(livingEntity)
+            && this.hasLineOfSight(livingEntity)) {
             DamageSource damageSource = this.damageSources().mobAttack(this);
-            if (livingEntity.hurt(damageSource, this.getAttackDamage())) {
+            if (livingEntity.hurtServer(serverLevel, damageSource, this.getAttackDamage())) {
                 this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                if (this.level() instanceof ServerLevel serverLevel) {
-                    EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
-                }
+                EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
             }
         }
     }
@@ -303,14 +301,12 @@ public class Slime extends Mob implements Enemy {
         return this.isTiny() ? SoundEvents.SLIME_SQUISH_SMALL : SoundEvents.SLIME_SQUISH;
     }
 
-    public static boolean checkSlimeSpawnRules(EntityType<Slime> slime, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        if (MobSpawnType.isSpawner(spawnType)) {
-            return checkMobSpawnRules(slime, level, spawnType, pos, random);
-        }
-
+    public static boolean checkSlimeSpawnRules(
+        EntityType<Slime> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
+    ) {
         if (level.getDifficulty() != Difficulty.PEACEFUL) {
-            if (spawnType == MobSpawnType.SPAWNER) {
-                return checkMobSpawnRules(slime, level, spawnType, pos, random);
+            if (EntitySpawnReason.isSpawner(spawnReason)) {
+                return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
             }
 
             if (level.getBiome(pos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS)
@@ -319,7 +315,7 @@ public class Slime extends Mob implements Enemy {
                 && random.nextFloat() < 0.5F
                 && random.nextFloat() < level.getMoonBrightness()
                 && level.getMaxLocalRawBrightness(pos) <= random.nextInt(8)) {
-                return checkMobSpawnRules(slime, level, spawnType, pos, random);
+                return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
             }
 
             if (!(level instanceof WorldGenLevel)) {
@@ -329,7 +325,7 @@ public class Slime extends Mob implements Enemy {
             ChunkPos chunkPos = new ChunkPos(pos);
             boolean bl = WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, ((WorldGenLevel)level).getSeed(), 987234911L).nextInt(10) == 0;
             if (random.nextInt(10) == 0 && bl && pos.getY() < 40) {
-                return checkMobSpawnRules(slime, level, spawnType, pos, random);
+                return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
             }
         }
 
@@ -372,7 +368,7 @@ public class Slime extends Mob implements Enemy {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
         int i = randomSource.nextInt(3);
@@ -382,7 +378,7 @@ public class Slime extends Mob implements Enemy {
 
         int j = 1 << i;
         this.setSize(j, true);
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     float getSoundPitch() {

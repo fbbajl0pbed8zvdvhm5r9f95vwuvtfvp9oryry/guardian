@@ -1,36 +1,33 @@
 package net.minecraft.client.renderer.entity;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.AbstractEquineModel;
 import net.minecraft.client.model.HorseModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.entity.state.EquineRenderState;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 
 @Environment(EnvType.CLIENT)
-public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, HorseModel<AbstractHorse>> {
-    private static final Map<EntityType<?>, ResourceLocation> MAP = Maps.newHashMap(
-        ImmutableMap.of(
-            EntityType.ZOMBIE_HORSE,
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_zombie.png"),
-            EntityType.SKELETON_HORSE,
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_skeleton.png")
-        )
-    );
+public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, EquineRenderState, AbstractEquineModel<EquineRenderState>> {
+    private static final ResourceLocation ZOMBIE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_zombie.png");
+    private static final ResourceLocation SKELETON_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_skeleton.png");
+    private final ResourceLocation texture;
 
-    public UndeadHorseRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer) {
-        super(context, new HorseModel<>(context.bakeLayer(layer)), 1.0F);
+    public UndeadHorseRenderer(
+        EntityRendererProvider.Context context, ModelLayerLocation adultModelLayer, ModelLayerLocation babyModelLayer, boolean skeletonHorse
+    ) {
+        super(context, new HorseModel(context.bakeLayer(adultModelLayer)), new HorseModel(context.bakeLayer(babyModelLayer)), 1.0F);
+        this.texture = skeletonHorse ? SKELETON_TEXTURE : ZOMBIE_TEXTURE;
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(AbstractHorse entity) {
-        return MAP.get(entity.getType());
+    public ResourceLocation getTextureLocation(EquineRenderState renderState) {
+        return this.texture;
+    }
+
+    public EquineRenderState createRenderState() {
+        return new EquineRenderState();
     }
 }
 

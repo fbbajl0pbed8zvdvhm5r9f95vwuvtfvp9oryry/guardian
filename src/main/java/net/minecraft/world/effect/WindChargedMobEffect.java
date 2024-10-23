@@ -14,14 +14,14 @@ class WindChargedMobEffect extends MobEffect {
     }
 
     @Override
-    public void onMobRemoved(LivingEntity livingEntity, int amplifier, Entity.RemovalReason reason) {
-        if (reason == Entity.RemovalReason.KILLED && livingEntity.level() instanceof ServerLevel serverLevel) {
-            double d = livingEntity.getX();
-            double e = livingEntity.getY() + livingEntity.getBbHeight() / 2.0F;
-            double f = livingEntity.getZ();
-            float g = 3.0F + livingEntity.getRandom().nextFloat() * 2.0F;
-            serverLevel.explode(
-                livingEntity,
+    public void onMobRemoved(ServerLevel level, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
+        if (reason == Entity.RemovalReason.KILLED) {
+            double d = entity.getX();
+            double e = entity.getY() + entity.getBbHeight() / 2.0F;
+            double f = entity.getZ();
+            float g = 3.0F + entity.getRandom().nextFloat() * 2.0F;
+            level.explode(
+                entity,
                 null,
                 AbstractWindCharge.EXPLOSION_DAMAGE_CALCULATOR,
                 d,

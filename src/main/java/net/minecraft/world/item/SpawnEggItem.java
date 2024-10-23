@@ -15,12 +15,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.component.CustomData;
@@ -56,7 +55,7 @@ public class SpawnEggItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
-        if (!(level instanceof ServerLevel)) {
+        if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         } else {
             ItemStack itemStack = context.getItemInHand();
@@ -69,7 +68,7 @@ public class SpawnEggItem extends Item {
                 level.sendBlockUpdated(blockPos, blockState, blockState, 3);
                 level.gameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
                 itemStack.shrink(1);
-                return InteractionResult.CONSUME;
+                return InteractionResult.SUCCESS;
             } else {
                 BlockPos blockPos2;
                 if (blockState.getCollisionShape(level, blockPos).isEmpty()) {
@@ -84,7 +83,7 @@ public class SpawnEggItem extends Item {
                         itemStack,
                         context.getPlayer(),
                         blockPos2,
-                        MobSpawnType.SPAWN_EGG,
+                        EntitySpawnReason.SPAWN_ITEM_USE,
                         true,
                         !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
                     )
@@ -93,45 +92,42 @@ public class SpawnEggItem extends Item {
                     level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, blockPos);
                 }
 
-                return InteractionResult.CONSUME;
+                return InteractionResult.SUCCESS;
             }
         }
     }
 
-    /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
-     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (blockHitResult.getType() != HitResult.Type.BLOCK) {
-            return InteractionResultHolder.pass(itemStack);
+            return InteractionResult.PASS;
         }
 
-        if (!(level instanceof ServerLevel)) {
-            return InteractionResultHolder.success(itemStack);
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
         }
 
         BlockHitResult blockHitResult2 = blockHitResult;
         BlockPos blockPos = blockHitResult2.getBlockPos();
         if (!(level.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
-            return InteractionResultHolder.pass(itemStack);
+            return InteractionResult.PASS;
         }
 
         if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, blockHitResult2.getDirection(), itemStack)) {
             EntityType<?> entityType = this.getType(itemStack);
-            Entity entity = entityType.spawn((ServerLevel)level, itemStack, player, blockPos, MobSpawnType.SPAWN_EGG, false, false);
+            Entity entity = entityType.spawn((ServerLevel)level, itemStack, player, blockPos, EntitySpawnReason.SPAWN_ITEM_USE, false, false);
             if (entity == null) {
-                return InteractionResultHolder.pass(itemStack);
+                return InteractionResult.PASS;
             }
 
             itemStack.consume(1, player);
             player.awardStat(Stats.ITEM_USED.get(this));
             level.gameEvent(player, GameEvent.ENTITY_PLACE, entity.position());
-            return InteractionResultHolder.consume(itemStack);
+            return InteractionResult.SUCCESS;
         } else {
-            return InteractionResultHolder.fail(itemStack);
+            return InteractionResult.FAIL;
         }
     }
 
@@ -173,7 +169,7 @@ public class SpawnEggItem extends Item {
         if (mob instanceof AgeableMob) {
             mob2 = ((AgeableMob)mob).getBreedOffspring(serverLevel, (AgeableMob)mob);
         } else {
-            mob2 = entityType.create(serverLevel);
+            mob2 = entityType.create(serverLevel, EntitySpawnReason.SPAWN_ITEM_USE);
         }
 
         if (mob2 == null) {

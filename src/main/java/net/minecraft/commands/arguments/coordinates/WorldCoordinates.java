@@ -105,13 +105,6 @@ public class WorldCoordinates implements Coordinates {
         return new WorldCoordinates(new WorldCoordinate(false, vector.x), new WorldCoordinate(false, vector.y), new WorldCoordinate(true, 0.0));
     }
 
-    /**
-     * A location with a delta of 0 for all values (equivalent to <code>~ ~ ~</code> or <code>~0 ~0 ~0</code>)
-     */
-    public static WorldCoordinates current() {
-        return new WorldCoordinates(new WorldCoordinate(true, 0.0), new WorldCoordinate(true, 0.0), new WorldCoordinate(true, 0.0));
-    }
-
     @Override
     public int hashCode() {
         int i = this.x.hashCode();

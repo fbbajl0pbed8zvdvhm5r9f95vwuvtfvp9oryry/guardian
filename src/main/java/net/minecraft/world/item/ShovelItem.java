@@ -34,8 +34,8 @@ public class ShovelItem extends DiggerItem {
             .build()
     );
 
-    public ShovelItem(Tier tier, Item.Properties properties) {
-        super(tier, BlockTags.MINEABLE_WITH_SHOVEL, properties);
+    public ShovelItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Properties properties) {
+        super(material, BlockTags.MINEABLE_WITH_SHOVEL, attackDamage, attackSpeed, properties);
     }
 
     /**
@@ -74,7 +74,7 @@ public class ShovelItem extends DiggerItem {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
         }

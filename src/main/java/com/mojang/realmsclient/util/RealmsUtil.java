@@ -47,7 +47,7 @@ public class RealmsUtil {
         Minecraft minecraft = Minecraft.getInstance();
         ProfileResult profileResult = minecraft.getMinecraftSessionService().fetchProfile(playerUuid, false);
         PlayerSkin playerSkin = profileResult != null ? minecraft.getSkinManager().getInsecureSkin(profileResult.profile()) : DefaultPlayerSkin.get(playerUuid);
-        PlayerFaceRenderer.draw(guiGraphics, playerSkin.texture(), x, y, size);
+        PlayerFaceRenderer.draw(guiGraphics, playerSkin, x, y, size);
     }
 }
 

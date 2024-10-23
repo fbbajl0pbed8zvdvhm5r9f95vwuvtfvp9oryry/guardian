@@ -4,23 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class PartPose {
+public record PartPose(float x, float y, float z, float xRot, float yRot, float zRot, float xScale, float yScale, float zScale) {
     public static final PartPose ZERO = offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-    public final float x;
-    public final float y;
-    public final float z;
-    public final float xRot;
-    public final float yRot;
-    public final float zRot;
-
-    private PartPose(float x, float y, float z, float xRot, float yRot, float zRot) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-        this.xRot = xRot;
-        this.yRot = yRot;
-        this.zRot = zRot;
-    }
 
     public static PartPose offset(float x, float y, float z) {
         return offsetAndRotation(x, y, z, 0.0F, 0.0F, 0.0F);
@@ -31,7 +16,23 @@ public class PartPose {
     }
 
     public static PartPose offsetAndRotation(float x, float y, float z, float xRot, float yRot, float zRot) {
-        return new PartPose(x, y, z, xRot, yRot, zRot);
+        return new PartPose(x, y, z, xRot, yRot, zRot, 1.0F, 1.0F, 1.0F);
+    }
+
+    public PartPose translated(float x, float y, float z) {
+        return new PartPose(this.x + x, this.y + y, this.z + z, this.xRot, this.yRot, this.zRot, this.xScale, this.yScale, this.zScale);
+    }
+
+    public PartPose withScale(float scale) {
+        return new PartPose(this.x, this.y, this.z, this.xRot, this.yRot, this.zRot, scale, scale, scale);
+    }
+
+    public PartPose scaled(float scale) {
+        return scale == 1.0F ? this : this.scaled(scale, scale, scale);
+    }
+
+    public PartPose scaled(float x, float y, float z) {
+        return new PartPose(this.x * x, this.y * y, this.z * z, this.xRot, this.yRot, this.zRot, this.xScale * x, this.yScale * y, this.zScale * z);
     }
 }
 

@@ -10,7 +10,7 @@ public class StopHoldingItemIfNoLongerAdmiring {
         return BehaviorBuilder.create(
             instance -> instance.group(instance.absent(MemoryModuleType.ADMIRING_ITEM)).apply(instance, admiringItem -> (level, piglin, gameTime) -> {
                 if (!piglin.getOffhandItem().isEmpty() && !piglin.getOffhandItem().is(Items.SHIELD)) {
-                    PiglinAi.stopHoldingOffHandItem(piglin, true);
+                    PiglinAi.stopHoldingOffHandItem(level, piglin, true);
                     return true;
                 } else {
                     return false;

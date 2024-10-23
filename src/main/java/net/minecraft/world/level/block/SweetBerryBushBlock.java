@@ -8,7 +8,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -83,25 +82,26 @@ public class SweetBerryBushBlock extends BushBlock implements BonemealableBlock 
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (entity instanceof LivingEntity && entity.getType() != EntityType.FOX && entity.getType() != EntityType.BEE) {
             entity.makeStuckInBlock(state, new Vec3(0.8F, 0.75, 0.8F));
-            if (!level.isClientSide && state.getValue(AGE) > 0 && (entity.xOld != entity.getX() || entity.zOld != entity.getZ())) {
-                double d = Math.abs(entity.getX() - entity.xOld);
-                double e = Math.abs(entity.getZ() - entity.zOld);
-                if (d >= 0.003F || e >= 0.003F) {
-                    entity.hurt(level.damageSources().sweetBerryBush(), 1.0F);
+            if (level instanceof ServerLevel serverLevel && state.getValue(AGE) != 0) {
+                Vec3 vec3 = entity.isControlledByClient() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
+                if (vec3.horizontalDistanceSqr() > 0.0) {
+                    double d = Math.abs(vec3.x());
+                    double e = Math.abs(vec3.z());
+                    if (d >= 0.003F || e >= 0.003F) {
+                        entity.hurtServer(serverLevel, level.damageSources().sweetBerryBush(), 1.0F);
+                    }
                 }
             }
         }
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
     ) {
         int i = state.getValue(AGE);
         boolean bl = i == 3;
-        return !bl && stack.is(Items.BONE_MEAL)
-            ? ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
-            : super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        return !bl && stack.is(Items.BONE_MEAL) ? InteractionResult.PASS : super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 
     @Override
@@ -115,7 +115,7 @@ public class SweetBerryBushBlock extends BushBlock implements BonemealableBlock 
             BlockState blockState = state.setValue(AGE, 1);
             level.setBlock(pos, blockState, 2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, blockState));
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return super.useWithoutItem(state, level, pos, player, hitResult);
         }

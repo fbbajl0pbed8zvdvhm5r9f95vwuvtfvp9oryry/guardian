@@ -19,6 +19,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -29,10 +30,10 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.CommonLinks;
@@ -325,8 +326,19 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            guiGraphics.blit(RealmsTextureManager.worldTemplate(this.template.id, this.template.image), left + 1, top + 1 + 1, 0.0F, 0.0F, 38, 38, 38, 38);
-            guiGraphics.blitSprite(RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, left, top + 1, 40, 40);
+            guiGraphics.blit(
+                RenderType::guiTextured,
+                RealmsTextureManager.worldTemplate(this.template.id, this.template.image),
+                left + 1,
+                top + 1 + 1,
+                0.0F,
+                0.0F,
+                38,
+                38,
+                38,
+                38
+            );
+            guiGraphics.blitSprite(RenderType::guiTextured, RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, left, top + 1, 40, 40);
             int i = 5;
             int j = RealmsSelectWorldTemplateScreen.this.font.width(this.template.version);
             if (this.websiteButton != null) {
@@ -362,13 +374,14 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class WorldTemplateList extends RealmsObjectSelectionList<RealmsSelectWorldTemplateScreen.Entry> {
+    class WorldTemplateList extends ObjectSelectionList<RealmsSelectWorldTemplateScreen.Entry> {
         public WorldTemplateList() {
             this(Collections.emptyList());
         }
 
         public WorldTemplateList(final Iterable<WorldTemplate> templates) {
             super(
+                Minecraft.getInstance(),
                 RealmsSelectWorldTemplateScreen.this.width,
                 RealmsSelectWorldTemplateScreen.this.height - 33 - RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),
                 RealmsSelectWorldTemplateScreen.this.getHeaderHeight(),
@@ -395,11 +408,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             super.setSelected(selected);
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = selected == null ? null : selected.template;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-        }
-
-        @Override
-        public int getMaxPosition() {
-            return this.getItemCount() * 46;
         }
 
         @Override

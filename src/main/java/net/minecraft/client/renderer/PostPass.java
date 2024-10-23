@@ -1,107 +1,170 @@
 package net.minecraft.client.renderer;
 
-import com.google.common.collect.Lists;
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.resource.ResourceHandle;
+import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.IntSupplier;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class PostPass implements AutoCloseable {
-    private final EffectInstance effect;
-    public final RenderTarget inTarget;
-    public final RenderTarget outTarget;
-    private final List<IntSupplier> auxAssets = Lists.newArrayList();
-    private final List<String> auxNames = Lists.newArrayList();
-    private final List<Integer> auxWidths = Lists.newArrayList();
-    private final List<Integer> auxHeights = Lists.newArrayList();
-    private Matrix4f shaderOrthoMatrix;
-    private final int filterMode;
+public class PostPass {
+    private final String name;
+    private final CompiledShaderProgram shader;
+    private final ResourceLocation outputTargetId;
+    private final List<PostChainConfig.Uniform> uniforms;
+    private final List<PostPass.Input> inputs = new ArrayList<>();
 
-    public PostPass(ResourceProvider resourceProvider, String name, RenderTarget inTarget, RenderTarget outTarget, boolean useLinearFilter) throws IOException {
-        this.effect = new EffectInstance(resourceProvider, name);
-        this.inTarget = inTarget;
-        this.outTarget = outTarget;
-        this.filterMode = useLinearFilter ? 9729 : 9728;
+    public PostPass(String name, CompiledShaderProgram shader, ResourceLocation outputTargetId, List<PostChainConfig.Uniform> uniforms) {
+        this.name = name;
+        this.shader = shader;
+        this.outputTargetId = outputTargetId;
+        this.uniforms = uniforms;
     }
 
-    @Override
-    public void close() {
-        this.effect.close();
+    public void addInput(PostPass.Input input) {
+        this.inputs.add(input);
     }
 
-    public final String getName() {
-        return this.effect.getName();
-    }
+    public void addToFrame(FrameGraphBuilder frameGraphBuilder, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets, Matrix4f projectionMatrix) {
+        FramePass framePass = frameGraphBuilder.addPass(this.name);
 
-    public void addAuxAsset(String auxName, IntSupplier auxFramebuffer, int width, int height) {
-        this.auxNames.add(this.auxNames.size(), auxName);
-        this.auxAssets.add(this.auxAssets.size(), auxFramebuffer);
-        this.auxWidths.add(this.auxWidths.size(), width);
-        this.auxHeights.add(this.auxHeights.size(), height);
-    }
-
-    public void setOrthoMatrix(Matrix4f shaderOrthoMatrix) {
-        this.shaderOrthoMatrix = shaderOrthoMatrix;
-    }
-
-    public void process(float partialTicks) {
-        this.inTarget.unbindWrite();
-        float f = this.outTarget.width;
-        float g = this.outTarget.height;
-        RenderSystem.viewport(0, 0, (int)f, (int)g);
-        this.effect.setSampler("DiffuseSampler", this.inTarget::getColorTextureId);
-
-        for (int i = 0; i < this.auxAssets.size(); i++) {
-            this.effect.setSampler(this.auxNames.get(i), this.auxAssets.get(i));
-            this.effect.safeGetUniform("AuxSize" + i).set((float)this.auxWidths.get(i).intValue(), (float)this.auxHeights.get(i).intValue());
+        for (PostPass.Input input : this.inputs) {
+            input.addToPass(framePass, targets);
         }
 
-        this.effect.safeGetUniform("ProjMat").set(this.shaderOrthoMatrix);
-        this.effect.safeGetUniform("InSize").set((float)this.inTarget.width, (float)this.inTarget.height);
-        this.effect.safeGetUniform("OutSize").set(f, g);
-        this.effect.safeGetUniform("Time").set(partialTicks);
-        Minecraft minecraft = Minecraft.getInstance();
-        this.effect.safeGetUniform("ScreenSize").set((float)minecraft.getWindow().getWidth(), (float)minecraft.getWindow().getHeight());
-        this.effect.apply();
-        this.outTarget.clear(Minecraft.ON_OSX);
-        this.outTarget.bindWrite(false);
-        RenderSystem.depthFunc(519);
-        BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        bufferBuilder.addVertex(0.0F, 0.0F, 500.0F);
-        bufferBuilder.addVertex(f, 0.0F, 500.0F);
-        bufferBuilder.addVertex(f, g, 500.0F);
-        bufferBuilder.addVertex(0.0F, g, 500.0F);
-        BufferUploader.draw(bufferBuilder.buildOrThrow());
-        RenderSystem.depthFunc(515);
-        this.effect.clear();
-        this.outTarget.unbindWrite();
-        this.inTarget.unbindRead();
+        ResourceHandle<RenderTarget> resourceHandle = targets.computeIfPresent(
+            this.outputTargetId, (resourceLocation, resourceHandlex) -> framePass.readsAndWrites((ResourceHandle<RenderTarget>)resourceHandlex)
+        );
+        if (resourceHandle == null) {
+            throw new IllegalStateException("Missing handle for target " + this.outputTargetId);
+        }
 
-        for (Object object : this.auxAssets) {
-            if (object instanceof RenderTarget) {
-                ((RenderTarget)object).unbindRead();
+        framePass.executes(() -> {
+            RenderTarget renderTarget = resourceHandle.get();
+            RenderSystem.viewport(0, 0, renderTarget.width, renderTarget.height);
+
+            for (PostPass.Input inputx : this.inputs) {
+                inputx.bindTo(this.shader, targets);
+            }
+
+            this.shader.safeGetUniform("OutSize").set((float)renderTarget.width, (float)renderTarget.height);
+
+            for (PostChainConfig.Uniform uniform : this.uniforms) {
+                Uniform uniform2 = this.shader.getUniform(uniform.name());
+                if (uniform2 != null) {
+                    uniform2.setFromConfig(uniform.values(), uniform.values().size());
+                }
+            }
+
+            renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+            renderTarget.clear();
+            renderTarget.bindWrite(false);
+            RenderSystem.depthFunc(519);
+            RenderSystem.setShader(this.shader);
+            RenderSystem.backupProjectionMatrix();
+            RenderSystem.setProjectionMatrix(projectionMatrix, ProjectionType.ORTHOGRAPHIC);
+            BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+            bufferBuilder.addVertex(0.0F, 0.0F, 500.0F);
+            bufferBuilder.addVertex(renderTarget.width, 0.0F, 500.0F);
+            bufferBuilder.addVertex(renderTarget.width, renderTarget.height, 500.0F);
+            bufferBuilder.addVertex(0.0F, renderTarget.height, 500.0F);
+            BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
+            RenderSystem.depthFunc(515);
+            RenderSystem.restoreProjectionMatrix();
+            renderTarget.unbindWrite();
+
+            for (PostPass.Input input2 : this.inputs) {
+                input2.cleanup(targets);
+            }
+
+            this.restoreDefaultUniforms();
+        });
+    }
+
+    private void restoreDefaultUniforms() {
+        for (PostChainConfig.Uniform uniform : this.uniforms) {
+            String string = uniform.name();
+            Uniform uniform2 = this.shader.getUniform(string);
+            ShaderProgramConfig.Uniform uniform3 = this.shader.getUniformConfig(string);
+            if (uniform2 != null && uniform3 != null && !uniform.values().equals(uniform3.values())) {
+                uniform2.setFromConfig(uniform3);
             }
         }
     }
 
-    public EffectInstance getEffect() {
-        return this.effect;
+    public CompiledShaderProgram getShader() {
+        return this.shader;
     }
 
-    public int getFilterMode() {
-        return this.filterMode;
+    @Environment(EnvType.CLIENT)
+    public interface Input {
+        void addToPass(FramePass pass, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets);
+
+        void bindTo(CompiledShaderProgram shaderProgram, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets);
+
+        default void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record TargetInput(String samplerName, ResourceLocation targetId, boolean depthBuffer, boolean bilinear) implements PostPass.Input {
+        private ResourceHandle<RenderTarget> getHandle(Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+            ResourceHandle<RenderTarget> resourceHandle = targets.get(this.targetId);
+            if (resourceHandle == null) {
+                throw new IllegalStateException("Missing handle for target " + this.targetId);
+            } else {
+                return resourceHandle;
+            }
+        }
+
+        @Override
+        public void addToPass(FramePass pass, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+            pass.reads(this.getHandle(targets));
+        }
+
+        @Override
+        public void bindTo(CompiledShaderProgram shaderProgram, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+            ResourceHandle<RenderTarget> resourceHandle = this.getHandle(targets);
+            RenderTarget renderTarget = resourceHandle.get();
+            renderTarget.setFilterMode(this.bilinear ? 9729 : 9728);
+            shaderProgram.bindSampler(this.samplerName + "Sampler", this.depthBuffer ? renderTarget.getDepthTextureId() : renderTarget.getColorTextureId());
+            shaderProgram.safeGetUniform(this.samplerName + "Size").set((float)renderTarget.width, (float)renderTarget.height);
+        }
+
+        @Override
+        public void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+            if (this.bilinear) {
+                this.getHandle(targets).get().setFilterMode(9728);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record TextureInput(String samplerName, AbstractTexture texture, int width, int height) implements PostPass.Input {
+        @Override
+        public void addToPass(FramePass pass, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+        }
+
+        @Override
+        public void bindTo(CompiledShaderProgram shaderProgram, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+            shaderProgram.bindSampler(this.samplerName + "Sampler", this.texture.getId());
+            shaderProgram.safeGetUniform(this.samplerName + "Size").set((float)this.width, (float)this.height);
+        }
     }
 }
 

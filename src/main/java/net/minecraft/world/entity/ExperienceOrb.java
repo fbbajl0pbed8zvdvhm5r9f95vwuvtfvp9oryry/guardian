@@ -109,6 +109,7 @@ public class ExperienceOrb extends Entity {
         }
 
         this.move(MoverType.SELF, this.getDeltaMovement());
+        this.applyEffectsFromBlocks();
         float f = 0.98F;
         if (this.onGround()) {
             f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
@@ -193,17 +194,15 @@ public class ExperienceOrb extends Entity {
     protected void doWaterSplashEffect() {
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        }
+    public final boolean hurtClient(DamageSource damageSource) {
+        return !this.isInvulnerableToBase(damageSource);
+    }
 
-        if (this.level().isClientSide) {
-            return true;
+    @Override
+    public final boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (this.isInvulnerableToBase(damageSource)) {
+            return false;
         }
 
         this.markHurt();

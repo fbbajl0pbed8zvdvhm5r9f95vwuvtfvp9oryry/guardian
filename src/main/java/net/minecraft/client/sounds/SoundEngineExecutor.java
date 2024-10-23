@@ -40,7 +40,7 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
      * @param runnable The original runnable task
      */
     @Override
-    protected Runnable wrapRunnable(Runnable runnable) {
+    public Runnable wrapRunnable(Runnable runnable) {
         return runnable;
     }
 

@@ -3,7 +3,7 @@ package net.minecraft.client.renderer.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
-import com.google.common.primitives.Doubles;
+import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -20,16 +20,14 @@ import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.Executor;
-import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
+import net.minecraft.TracingExecutor;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -44,7 +42,10 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.util.thread.ProcessorMailbox;
+import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.Zone;
+import net.minecraft.util.thread.ConsecutiveExecutor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
@@ -52,17 +53,14 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class SectionRenderDispatcher {
-    private static final int MAX_HIGH_PRIORITY_QUOTA = 2;
-    private final PriorityBlockingQueue<SectionRenderDispatcher.RenderSection.CompileTask> toBatchHighPriority = Queues.newPriorityBlockingQueue();
-    private final Queue<SectionRenderDispatcher.RenderSection.CompileTask> toBatchLowPriority = Queues.newLinkedBlockingDeque();
-    private int highPriorityQuota = 2;
+    private final CompileTaskDynamicQueue compileQueue = new CompileTaskDynamicQueue();
     private final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
     final SectionBufferBuilderPack fixedBuffers;
     private final SectionBufferBuilderPool bufferPool;
     private volatile int toBatchCount;
     private volatile boolean closed;
-    private final ProcessorMailbox<Runnable> mailbox;
-    private final Executor executor;
+    private final ConsecutiveExecutor consecutiveExecutor;
+    private final TracingExecutor executor;
     ClientLevel level;
     final LevelRenderer renderer;
     private Vec3 camera = Vec3.ZERO;
@@ -71,18 +69,18 @@ public class SectionRenderDispatcher {
     public SectionRenderDispatcher(
         ClientLevel level,
         LevelRenderer renderer,
-        Executor executor,
-        RenderBuffers buffers,
+        TracingExecutor executor,
+        RenderBuffers buffer,
         BlockRenderDispatcher blockRenderer,
         BlockEntityRenderDispatcher blockEntityRenderer
     ) {
         this.level = level;
         this.renderer = renderer;
-        this.fixedBuffers = buffers.fixedBufferPack();
-        this.bufferPool = buffers.sectionBufferPool();
+        this.fixedBuffers = buffer.fixedBufferPack();
+        this.bufferPool = buffer.sectionBufferPool();
         this.executor = executor;
-        this.mailbox = ProcessorMailbox.create(executor, "Section Renderer");
-        this.mailbox.tell(this::runTask);
+        this.consecutiveExecutor = new ConsecutiveExecutor(executor, "Section Renderer");
+        this.consecutiveExecutor.schedule(this::runTask);
         this.sectionCompiler = new SectionCompiler(blockRenderer, blockEntityRenderer);
     }
 
@@ -92,19 +90,20 @@ public class SectionRenderDispatcher {
 
     private void runTask() {
         if (!this.closed && !this.bufferPool.isEmpty()) {
-            SectionRenderDispatcher.RenderSection.CompileTask compileTask = this.pollTask();
+            SectionRenderDispatcher.RenderSection.CompileTask compileTask = this.compileQueue.poll(this.getCameraPosition());
             if (compileTask != null) {
                 SectionBufferBuilderPack sectionBufferBuilderPack = Objects.requireNonNull(this.bufferPool.acquire());
-                this.toBatchCount = this.toBatchHighPriority.size() + this.toBatchLowPriority.size();
-                CompletableFuture.supplyAsync(
-                        Util.wrapThreadWithTaskName(compileTask.name(), () -> compileTask.doTask(sectionBufferBuilderPack)), this.executor
+                this.toBatchCount = this.compileQueue.size();
+                CompletableFuture.<CompletableFuture<SectionRenderDispatcher.SectionTaskResult>>supplyAsync(
+                        () -> compileTask.doTask(sectionBufferBuilderPack), this.executor.forName(compileTask.name())
                     )
                     .thenCompose(completableFuture -> (CompletionStage<SectionRenderDispatcher.SectionTaskResult>)completableFuture)
                     .whenComplete((sectionTaskResult, throwable) -> {
                         if (throwable != null) {
                             Minecraft.getInstance().delayCrash(CrashReport.forThrowable(throwable, "Batching sections"));
                         } else {
-                            this.mailbox.tell(() -> {
+                            compileTask.isCompleted.set(true);
+                            this.consecutiveExecutor.schedule(() -> {
                                 if (sectionTaskResult == SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL) {
                                     sectionBufferBuilderPack.clearAll();
                                 } else {
@@ -117,26 +116,6 @@ public class SectionRenderDispatcher {
                         }
                     });
             }
-        }
-    }
-
-    @Nullable
-    private SectionRenderDispatcher.RenderSection.CompileTask pollTask() {
-        if (this.highPriorityQuota <= 0) {
-            SectionRenderDispatcher.RenderSection.CompileTask compileTask = this.toBatchLowPriority.poll();
-            if (compileTask != null) {
-                this.highPriorityQuota = 2;
-                return compileTask;
-            }
-        }
-
-        SectionRenderDispatcher.RenderSection.CompileTask compileTask2 = this.toBatchHighPriority.poll();
-        if (compileTask2 != null) {
-            this.highPriorityQuota--;
-            return compileTask2;
-        } else {
-            this.highPriorityQuota = 2;
-            return this.toBatchLowPriority.poll();
         }
     }
 
@@ -181,15 +160,10 @@ public class SectionRenderDispatcher {
 
     public void schedule(SectionRenderDispatcher.RenderSection.CompileTask task) {
         if (!this.closed) {
-            this.mailbox.tell(() -> {
+            this.consecutiveExecutor.schedule(() -> {
                 if (!this.closed) {
-                    if (task.isHighPriority) {
-                        this.toBatchHighPriority.offer(task);
-                    } else {
-                        this.toBatchLowPriority.offer(task);
-                    }
-
-                    this.toBatchCount = this.toBatchHighPriority.size() + this.toBatchLowPriority.size();
+                    this.compileQueue.add(task);
+                    this.toBatchCount = this.compileQueue.size();
                     this.runTask();
                 }
             });
@@ -201,9 +175,11 @@ public class SectionRenderDispatcher {
             if (vertexBuffer.isInvalid()) {
                 meshData.close();
             } else {
-                vertexBuffer.bind();
-                vertexBuffer.upload(meshData);
-                VertexBuffer.unbind();
+                try (Zone zone = Profiler.get().zone("Upload Section Layer")) {
+                    vertexBuffer.bind();
+                    vertexBuffer.upload(meshData);
+                    VertexBuffer.unbind();
+                }
             }
         }, this.toUpload::add);
     }
@@ -213,28 +189,17 @@ public class SectionRenderDispatcher {
             if (vertexBuffer.isInvalid()) {
                 result.close();
             } else {
-                vertexBuffer.bind();
-                vertexBuffer.uploadIndexBuffer(result);
-                VertexBuffer.unbind();
+                try (Zone zone = Profiler.get().zone("Upload Section Indices")) {
+                    vertexBuffer.bind();
+                    vertexBuffer.uploadIndexBuffer(result);
+                    VertexBuffer.unbind();
+                }
             }
         }, this.toUpload::add);
     }
 
     private void clearBatchQueue() {
-        while (!this.toBatchHighPriority.isEmpty()) {
-            SectionRenderDispatcher.RenderSection.CompileTask compileTask = this.toBatchHighPriority.poll();
-            if (compileTask != null) {
-                compileTask.cancel();
-            }
-        }
-
-        while (!this.toBatchLowPriority.isEmpty()) {
-            SectionRenderDispatcher.RenderSection.CompileTask compileTask2 = this.toBatchLowPriority.poll();
-            if (compileTask2 != null) {
-                compileTask2.cancel();
-            }
-        }
-
+        this.compileQueue.clear();
         this.toBatchCount = 0;
     }
 
@@ -268,8 +233,8 @@ public class SectionRenderDispatcher {
         @Nullable
         MeshData.SortState transparencyState;
 
-        public boolean hasNoRenderableLayers() {
-            return this.hasBlocks.isEmpty();
+        public boolean hasRenderableLayers() {
+            return !this.hasBlocks.isEmpty();
         }
 
         public boolean isEmpty(RenderType renderType) {
@@ -292,7 +257,7 @@ public class SectionRenderDispatcher {
         public final AtomicReference<SectionRenderDispatcher.CompiledSection> compiled = new AtomicReference<>(
             SectionRenderDispatcher.CompiledSection.UNCOMPILED
         );
-        private final AtomicInteger initialCompilationCancelCount = new AtomicInteger(0);
+        public final AtomicReference<SectionRenderDispatcher.TranslucencyPointOfView> pointOfView = new AtomicReference<>(null);
         @Nullable
         private SectionRenderDispatcher.RenderSection.RebuildTask lastRebuildTask;
         @Nullable
@@ -300,36 +265,30 @@ public class SectionRenderDispatcher {
         private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
         private final Map<RenderType, VertexBuffer> buffers = RenderType.chunkBufferLayers()
             .stream()
-            .collect(Collectors.toMap(renderType -> (RenderType)renderType, renderType -> new VertexBuffer(VertexBuffer.Usage.STATIC)));
+            .collect(Collectors.toMap(renderType -> (RenderType)renderType, renderType -> new VertexBuffer(BufferUsage.STATIC_WRITE)));
         private AABB bb;
         private boolean dirty = true;
+        long sectionNode = SectionPos.asLong(-1, -1, -1);
         final BlockPos.MutableBlockPos origin = new BlockPos.MutableBlockPos(-1, -1, -1);
-        private final BlockPos.MutableBlockPos[] relativeOrigins = Util.make(new BlockPos.MutableBlockPos[6], mutableBlockPoss -> {
-            for (int i = 0; i < mutableBlockPoss.length; i++) {
-                mutableBlockPoss[i] = new BlockPos.MutableBlockPos();
-            }
-        });
         private boolean playerChanged;
 
-        public RenderSection(final int index, final int originX, final int originY, final int originZ) {
+        public RenderSection(final int index, final long sectionNode) {
             this.index = index;
-            this.setOrigin(originX, originY, originZ);
+            this.setSectionNode(sectionNode);
         }
 
-        private boolean doesChunkExistAt(BlockPos pos) {
-            return SectionRenderDispatcher.this.level
-                    .getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()), ChunkStatus.FULL, false)
-                != null;
+        private boolean doesChunkExistAt(long pos) {
+            return SectionRenderDispatcher.this.level.getChunk(SectionPos.x(pos), SectionPos.z(pos), ChunkStatus.FULL, false) != null;
         }
 
         public boolean hasAllNeighbors() {
             int i = 24;
             return !(this.getDistToPlayerSqr() > 576.0)
                 ? true
-                : this.doesChunkExistAt(this.relativeOrigins[Direction.WEST.ordinal()])
-                    && this.doesChunkExistAt(this.relativeOrigins[Direction.NORTH.ordinal()])
-                    && this.doesChunkExistAt(this.relativeOrigins[Direction.EAST.ordinal()])
-                    && this.doesChunkExistAt(this.relativeOrigins[Direction.SOUTH.ordinal()]);
+                : this.doesChunkExistAt(SectionPos.offset(this.sectionNode, Direction.WEST))
+                    && this.doesChunkExistAt(SectionPos.offset(this.sectionNode, Direction.NORTH))
+                    && this.doesChunkExistAt(SectionPos.offset(this.sectionNode, Direction.EAST))
+                    && this.doesChunkExistAt(SectionPos.offset(this.sectionNode, Direction.SOUTH));
         }
 
         public AABB getBoundingBox() {
@@ -340,14 +299,14 @@ public class SectionRenderDispatcher {
             return this.buffers.get(renderType);
         }
 
-        public void setOrigin(int x, int y, int z) {
+        public void setSectionNode(long sectionNode) {
             this.reset();
-            this.origin.set(x, y, z);
-            this.bb = new AABB(x, y, z, x + 16, y + 16, z + 16);
-
-            for (Direction direction : Direction.values()) {
-                this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
-            }
+            this.sectionNode = sectionNode;
+            int i = SectionPos.sectionToBlockCoord(SectionPos.x(sectionNode));
+            int j = SectionPos.sectionToBlockCoord(SectionPos.y(sectionNode));
+            int k = SectionPos.sectionToBlockCoord(SectionPos.z(sectionNode));
+            this.origin.set(i, j, k);
+            this.bb = new AABB(i, j, k, i + 16, j + 16, k + 16);
         }
 
         protected double getDistToPlayerSqr() {
@@ -365,6 +324,7 @@ public class SectionRenderDispatcher {
         private void reset() {
             this.cancelTasks();
             this.compiled.set(SectionRenderDispatcher.CompiledSection.UNCOMPILED);
+            this.pointOfView.set(null);
             this.dirty = true;
         }
 
@@ -375,6 +335,10 @@ public class SectionRenderDispatcher {
 
         public BlockPos getOrigin() {
             return this.origin;
+        }
+
+        public long getSectionNode() {
+            return this.sectionNode;
         }
 
         public void setDirty(boolean playerChanged) {
@@ -396,52 +360,40 @@ public class SectionRenderDispatcher {
             return this.dirty && this.playerChanged;
         }
 
-        public BlockPos getRelativeOrigin(Direction direction) {
-            return this.relativeOrigins[direction.ordinal()];
+        public long getNeighborSectionNode(Direction direction) {
+            return SectionPos.offset(this.sectionNode, direction);
         }
 
-        public boolean resortTransparency(RenderType renderType, SectionRenderDispatcher sectionRenderDispatcher) {
-            SectionRenderDispatcher.CompiledSection compiledSection = this.getCompiled();
-            if (this.lastResortTransparencyTask != null) {
-                this.lastResortTransparencyTask.cancel();
-            }
-
-            if (!compiledSection.hasBlocks.contains(renderType)) {
-                return false;
-            }
-
-            this.lastResortTransparencyTask = new SectionRenderDispatcher.RenderSection.ResortTransparencyTask(this.getDistToPlayerSqr(), compiledSection);
-            sectionRenderDispatcher.schedule(this.lastResortTransparencyTask);
-            return true;
+        public void resortTransparency(SectionRenderDispatcher dispatcher) {
+            this.lastResortTransparencyTask = new SectionRenderDispatcher.RenderSection.ResortTransparencyTask(this.getCompiled());
+            dispatcher.schedule(this.lastResortTransparencyTask);
         }
 
-        protected boolean cancelTasks() {
-            boolean bl = false;
+        public boolean hasTranslucentGeometry() {
+            return this.getCompiled().hasBlocks.contains(RenderType.translucent());
+        }
+
+        public boolean transparencyResortingScheduled() {
+            return this.lastResortTransparencyTask != null && !this.lastResortTransparencyTask.isCompleted.get();
+        }
+
+        protected void cancelTasks() {
             if (this.lastRebuildTask != null) {
                 this.lastRebuildTask.cancel();
                 this.lastRebuildTask = null;
-                bl = true;
             }
 
             if (this.lastResortTransparencyTask != null) {
                 this.lastResortTransparencyTask.cancel();
                 this.lastResortTransparencyTask = null;
             }
-
-            return bl;
         }
 
         public SectionRenderDispatcher.RenderSection.CompileTask createCompileTask(RenderRegionCache regionCache) {
-            boolean bl = this.cancelTasks();
-            RenderChunkRegion renderChunkRegion = regionCache.createRegion(SectionRenderDispatcher.this.level, SectionPos.of(this.origin));
-            boolean bl2 = this.compiled.get() == SectionRenderDispatcher.CompiledSection.UNCOMPILED;
-            if (bl2 && bl) {
-                this.initialCompilationCancelCount.incrementAndGet();
-            }
-
-            this.lastRebuildTask = new SectionRenderDispatcher.RenderSection.RebuildTask(
-                this.getDistToPlayerSqr(), renderChunkRegion, !bl2 || this.initialCompilationCancelCount.get() > 2
-            );
+            this.cancelTasks();
+            RenderChunkRegion renderChunkRegion = regionCache.createRegion(SectionRenderDispatcher.this.level, SectionPos.of(this.sectionNode));
+            boolean bl = this.compiled.get() != SectionRenderDispatcher.CompiledSection.UNCOMPILED;
+            this.lastRebuildTask = new SectionRenderDispatcher.RenderSection.RebuildTask(renderChunkRegion, bl);
             return this.lastRebuildTask;
         }
 
@@ -469,16 +421,8 @@ public class SectionRenderDispatcher {
             compileTask.doTask(SectionRenderDispatcher.this.fixedBuffers);
         }
 
-        public boolean isAxisAlignedWith(int x, int y, int z) {
-            BlockPos blockPos = this.getOrigin();
-            return x == SectionPos.blockToSectionCoord(blockPos.getX())
-                || z == SectionPos.blockToSectionCoord(blockPos.getZ())
-                || y == SectionPos.blockToSectionCoord(blockPos.getY());
-        }
-
         void setCompiled(SectionRenderDispatcher.CompiledSection compiled) {
             this.compiled.set(compiled);
-            this.initialCompilationCancelCount.set(0);
             SectionRenderDispatcher.this.renderer.addRecentlyCompiledSection(this);
         }
 
@@ -488,14 +432,13 @@ public class SectionRenderDispatcher {
         }
 
         @Environment(EnvType.CLIENT)
-        abstract class CompileTask implements Comparable<SectionRenderDispatcher.RenderSection.CompileTask> {
-            protected final double distAtCreation;
+        public abstract class CompileTask {
             protected final AtomicBoolean isCancelled = new AtomicBoolean(false);
-            protected final boolean isHighPriority;
+            protected final AtomicBoolean isCompleted = new AtomicBoolean(false);
+            protected final boolean isRecompile;
 
-            public CompileTask(final double distAtCreation, final boolean isHighPriority) {
-                this.distAtCreation = distAtCreation;
-                this.isHighPriority = isHighPriority;
+            public CompileTask(final boolean isRecompile) {
+                this.isRecompile = isRecompile;
             }
 
             public abstract CompletableFuture<SectionRenderDispatcher.SectionTaskResult> doTask(SectionBufferBuilderPack sectionBufferBuilderPack);
@@ -504,18 +447,22 @@ public class SectionRenderDispatcher {
 
             protected abstract String name();
 
-            public int compareTo(SectionRenderDispatcher.RenderSection.CompileTask other) {
-                return Doubles.compare(this.distAtCreation, other.distAtCreation);
+            public boolean isRecompile() {
+                return this.isRecompile;
+            }
+
+            public BlockPos getOrigin() {
+                return RenderSection.this.origin;
             }
         }
 
         @Environment(EnvType.CLIENT)
         class RebuildTask extends SectionRenderDispatcher.RenderSection.CompileTask {
             @Nullable
-            protected RenderChunkRegion region;
+            protected volatile RenderChunkRegion region;
 
-            public RebuildTask(final double distAtCreation, @Nullable final RenderChunkRegion region, final boolean isHighPriority) {
-                super(distAtCreation, isHighPriority);
+            public RebuildTask(@Nullable final RenderChunkRegion region, final boolean isRecompile) {
+                super(isRecompile);
                 this.region = region;
             }
 
@@ -528,49 +475,65 @@ public class SectionRenderDispatcher {
             public CompletableFuture<SectionRenderDispatcher.SectionTaskResult> doTask(SectionBufferBuilderPack sectionBufferBuilderPack) {
                 if (this.isCancelled.get()) {
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                } else if (!RenderSection.this.hasAllNeighbors()) {
+                }
+
+                if (!RenderSection.this.hasAllNeighbors()) {
                     this.cancel();
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                } else if (this.isCancelled.get()) {
+                }
+
+                if (this.isCancelled.get()) {
+                    return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
+                }
+
+                RenderChunkRegion renderChunkRegion = this.region;
+                this.region = null;
+                if (renderChunkRegion == null) {
+                    RenderSection.this.setCompiled(SectionRenderDispatcher.CompiledSection.EMPTY);
+                    return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL);
+                }
+
+                SectionPos sectionPos = SectionPos.of(RenderSection.this.origin);
+                if (this.isCancelled.get()) {
+                    return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
+                }
+
+                SectionCompiler.Results results;
+                try (Zone zone = Profiler.get().zone("Compile Section")) {
+                    results = SectionRenderDispatcher.this.sectionCompiler
+                        .compile(sectionPos, renderChunkRegion, RenderSection.this.createVertexSorting(), sectionBufferBuilderPack);
+                }
+
+                SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView = SectionRenderDispatcher.TranslucencyPointOfView.of(
+                    SectionRenderDispatcher.this.getCameraPosition(), RenderSection.this.sectionNode
+                );
+                RenderSection.this.updateGlobalBlockEntities(results.globalBlockEntities);
+                if (this.isCancelled.get()) {
+                    results.release();
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                 } else {
-                    RenderChunkRegion renderChunkRegion = this.region;
-                    this.region = null;
-                    if (renderChunkRegion == null) {
-                        RenderSection.this.setCompiled(SectionRenderDispatcher.CompiledSection.EMPTY);
-                        return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL);
-                    } else {
-                        SectionPos sectionPos = SectionPos.of(RenderSection.this.origin);
-                        SectionCompiler.Results results = SectionRenderDispatcher.this.sectionCompiler
-                            .compile(sectionPos, renderChunkRegion, RenderSection.this.createVertexSorting(), sectionBufferBuilderPack);
-                        RenderSection.this.updateGlobalBlockEntities(results.globalBlockEntities);
-                        if (this.isCancelled.get()) {
-                            results.release();
-                            return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                        } else {
-                            SectionRenderDispatcher.CompiledSection compiledSection = new SectionRenderDispatcher.CompiledSection();
-                            compiledSection.visibilitySet = results.visibilitySet;
-                            compiledSection.renderableBlockEntities.addAll(results.blockEntities);
-                            compiledSection.transparencyState = results.transparencyState;
-                            List<CompletableFuture<Void>> list = new ArrayList<>(results.renderedLayers.size());
-                            results.renderedLayers.forEach((renderType, meshData) -> {
-                                list.add(SectionRenderDispatcher.this.uploadSectionLayer(meshData, RenderSection.this.getBuffer(renderType)));
-                                compiledSection.hasBlocks.add(renderType);
-                            });
-                            return Util.sequenceFailFast(list).handle((listx, exception) -> {
-                                if (exception != null && !(exception instanceof CancellationException) && !(exception instanceof InterruptedException)) {
-                                    Minecraft.getInstance().delayCrash(CrashReport.forThrowable(exception, "Rendering section"));
-                                }
-
-                                if (this.isCancelled.get()) {
-                                    return SectionRenderDispatcher.SectionTaskResult.CANCELLED;
-                                }
-
-                                RenderSection.this.setCompiled(compiledSection);
-                                return SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL;
-                            });
+                    SectionRenderDispatcher.CompiledSection compiledSection = new SectionRenderDispatcher.CompiledSection();
+                    compiledSection.visibilitySet = results.visibilitySet;
+                    compiledSection.renderableBlockEntities.addAll(results.blockEntities);
+                    compiledSection.transparencyState = results.transparencyState;
+                    List<CompletableFuture<Void>> list = new ArrayList<>(results.renderedLayers.size());
+                    results.renderedLayers.forEach((renderType, meshData) -> {
+                        list.add(SectionRenderDispatcher.this.uploadSectionLayer(meshData, RenderSection.this.getBuffer(renderType)));
+                        compiledSection.hasBlocks.add(renderType);
+                    });
+                    return Util.sequenceFailFast(list).handle((listx, throwable) -> {
+                        if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
+                            Minecraft.getInstance().delayCrash(CrashReport.forThrowable(throwable, "Rendering section"));
                         }
-                    }
+
+                        if (this.isCancelled.get()) {
+                            return SectionRenderDispatcher.SectionTaskResult.CANCELLED;
+                        }
+
+                        RenderSection.this.setCompiled(compiledSection);
+                        RenderSection.this.pointOfView.set(translucencyPointOfView);
+                        return SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL;
+                    });
                 }
             }
 
@@ -587,8 +550,8 @@ public class SectionRenderDispatcher {
         class ResortTransparencyTask extends SectionRenderDispatcher.RenderSection.CompileTask {
             private final SectionRenderDispatcher.CompiledSection compiledSection;
 
-            public ResortTransparencyTask(final double distAtCreation, final SectionRenderDispatcher.CompiledSection compiledSection) {
-                super(distAtCreation, true);
+            public ResortTransparencyTask(final SectionRenderDispatcher.CompiledSection compiledSection) {
+                super(true);
                 this.compiledSection = compiledSection;
             }
 
@@ -615,28 +578,38 @@ public class SectionRenderDispatcher {
                 MeshData.SortState sortState = this.compiledSection.transparencyState;
                 if (sortState != null && !this.compiledSection.isEmpty(RenderType.translucent())) {
                     VertexSorting vertexSorting = RenderSection.this.createVertexSorting();
-                    ByteBufferBuilder.Result result = sortState.buildSortedIndexBuffer(sectionBufferBuilderPack.buffer(RenderType.translucent()), vertexSorting);
-                    if (result == null) {
-                        return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                    } else if (this.isCancelled.get()) {
-                        result.close();
+                    SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView = SectionRenderDispatcher.TranslucencyPointOfView.of(
+                        SectionRenderDispatcher.this.getCameraPosition(), RenderSection.this.sectionNode
+                    );
+                    if (translucencyPointOfView.equals(RenderSection.this.pointOfView.get()) && !translucencyPointOfView.isAxisAligned()) {
                         return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                     } else {
-                        CompletableFuture<SectionRenderDispatcher.SectionTaskResult> completableFuture = SectionRenderDispatcher.this.uploadSectionIndexBuffer(
-                                result, RenderSection.this.getBuffer(RenderType.translucent())
-                            )
-                            .thenApply(void_ -> SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                        return completableFuture.handle(
-                            (resultx, exception) -> {
-                                if (exception != null && !(exception instanceof CancellationException) && !(exception instanceof InterruptedException)) {
-                                    Minecraft.getInstance().delayCrash(CrashReport.forThrowable(exception, "Rendering section"));
+                        ByteBufferBuilder.Result result = sortState.buildSortedIndexBuffer(
+                            sectionBufferBuilderPack.buffer(RenderType.translucent()), vertexSorting
+                        );
+                        if (result == null) {
+                            return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
+                        } else if (this.isCancelled.get()) {
+                            result.close();
+                            return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
+                        } else {
+                            CompletableFuture<SectionRenderDispatcher.SectionTaskResult> completableFuture = SectionRenderDispatcher.this.uploadSectionIndexBuffer(
+                                    result, RenderSection.this.getBuffer(RenderType.translucent())
+                                )
+                                .thenApply(void_ -> SectionRenderDispatcher.SectionTaskResult.CANCELLED);
+                            return completableFuture.handle((sectionTaskResult, throwable) -> {
+                                if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
+                                    Minecraft.getInstance().delayCrash(CrashReport.forThrowable(throwable, "Rendering section"));
                                 }
 
-                                return this.isCancelled.get()
-                                    ? SectionRenderDispatcher.SectionTaskResult.CANCELLED
-                                    : SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL;
-                            }
-                        );
+                                if (this.isCancelled.get()) {
+                                    return SectionRenderDispatcher.SectionTaskResult.CANCELLED;
+                                }
+
+                                RenderSection.this.pointOfView.set(translucencyPointOfView);
+                                return SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL;
+                            });
+                        }
                     }
                 } else {
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
@@ -654,6 +627,44 @@ public class SectionRenderDispatcher {
     enum SectionTaskResult {
         SUCCESSFUL,
         CANCELLED;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static final class TranslucencyPointOfView {
+        private int x;
+        private int y;
+        private int z;
+
+        public static SectionRenderDispatcher.TranslucencyPointOfView of(Vec3 cameraPosition, long sectionNode) {
+            return new SectionRenderDispatcher.TranslucencyPointOfView().set(cameraPosition, sectionNode);
+        }
+
+        public SectionRenderDispatcher.TranslucencyPointOfView set(Vec3 cameraPosition, long sectionNode) {
+            this.x = getCoordinate(cameraPosition.x(), SectionPos.x(sectionNode));
+            this.y = getCoordinate(cameraPosition.y(), SectionPos.y(sectionNode));
+            this.z = getCoordinate(cameraPosition.z(), SectionPos.z(sectionNode));
+            return this;
+        }
+
+        private static int getCoordinate(double cameraCoord, int sectionCoord) {
+            int i = SectionPos.blockToSectionCoord(cameraCoord) - sectionCoord;
+            return Mth.clamp(i, -1, 1);
+        }
+
+        public boolean isAxisAligned() {
+            return this.x == 0 || this.y == 0 || this.z == 0;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (other == this) {
+                return true;
+            } else {
+                return !(other instanceof SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView)
+                    ? false
+                    : this.x == translucencyPointOfView.x && this.y == translucencyPointOfView.y && this.z == translucencyPointOfView.z;
+            }
+        }
     }
 }
 

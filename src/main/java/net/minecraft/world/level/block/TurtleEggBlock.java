@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
@@ -69,10 +70,11 @@ public class TurtleEggBlock extends Block {
     }
 
     private void destroyEgg(Level level, BlockState state, BlockPos pos, Entity entity, int chance) {
-        if (this.canDestroyEgg(level, entity)) {
-            if (!level.isClientSide && level.random.nextInt(chance) == 0 && state.is(Blocks.TURTLE_EGG)) {
-                this.decreaseEggs(level, pos, state);
-            }
+        if (state.is(Blocks.TURTLE_EGG)
+            && level instanceof ServerLevel serverLevel
+            && this.canDestroyEgg(serverLevel, entity)
+            && level.random.nextInt(chance) == 0) {
+            this.decreaseEggs(serverLevel, pos, state);
         }
     }
 
@@ -106,7 +108,7 @@ public class TurtleEggBlock extends Block {
 
                 for (int j = 0; j < state.getValue(EGGS); j++) {
                     level.levelEvent(2001, pos, Block.getId(state));
-                    Turtle turtle = EntityType.TURTLE.create(level);
+                    Turtle turtle = EntityType.TURTLE.create(level, EntitySpawnReason.BREEDING);
                     if (turtle != null) {
                         turtle.setAge(-24000);
                         turtle.setHomePos(pos);
@@ -171,7 +173,7 @@ public class TurtleEggBlock extends Block {
         builder.add(HATCH, EGGS);
     }
 
-    private boolean canDestroyEgg(Level level, Entity entity) {
+    private boolean canDestroyEgg(ServerLevel level, Entity entity) {
         if (entity instanceof Turtle || entity instanceof Bat) {
             return false;
         } else {

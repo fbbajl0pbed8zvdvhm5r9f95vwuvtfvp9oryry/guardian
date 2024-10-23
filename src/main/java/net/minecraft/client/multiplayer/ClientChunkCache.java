@@ -1,6 +1,7 @@
 package net.minecraft.client.multiplayer;
 
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import org.slf4j.Logger;
@@ -37,9 +39,7 @@ public class ClientChunkCache extends ChunkSource {
 
     public ClientChunkCache(ClientLevel level, int viewDistance) {
         this.level = level;
-        this.emptyChunk = new EmptyLevelChunk(
-            level, new ChunkPos(0, 0), level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS)
-        );
+        this.emptyChunk = new EmptyLevelChunk(level, new ChunkPos(0, 0), level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
         this.lightEngine = new LevelLightEngine(this, true, level.dimensionType().hasSkyLight());
         this.storage = new ClientChunkCache.Storage(calculateStorageRange(viewDistance));
     }
@@ -63,7 +63,7 @@ public class ClientChunkCache extends ChunkSource {
             int i = this.storage.getIndex(chunkPos.x, chunkPos.z);
             LevelChunk levelChunk = this.storage.getChunk(i);
             if (isValidChunk(levelChunk, chunkPos.x, chunkPos.z)) {
-                this.storage.replace(i, levelChunk, null);
+                this.storage.drop(i, levelChunk);
             }
         }
     }
@@ -176,9 +176,19 @@ public class ClientChunkCache extends ChunkSource {
         Minecraft.getInstance().levelRenderer.setSectionDirty(pos.x(), pos.y(), pos.z());
     }
 
+    public LongOpenHashSet getLoadedEmptySections() {
+        return this.storage.loadedEmptySections;
+    }
+
+    @Override
+    public void onSectionEmptinessChanged(int x, int y, int z, boolean isEmpty) {
+        this.storage.onSectionEmptinessChanged(x, y, z, isEmpty);
+    }
+
     @Environment(EnvType.CLIENT)
     final class Storage {
         final AtomicReferenceArray<LevelChunk> chunks;
+        final LongOpenHashSet loadedEmptySections = new LongOpenHashSet();
         final int chunkRadius;
         private final int viewRange;
         volatile int viewCenterX;
@@ -195,25 +205,59 @@ public class ClientChunkCache extends ChunkSource {
             return Math.floorMod(z, this.viewRange) * this.viewRange + Math.floorMod(x, this.viewRange);
         }
 
-        protected void replace(int chunkIndex, @Nullable LevelChunk chunk) {
+        void replace(int chunkIndex, @Nullable LevelChunk chunk) {
             LevelChunk levelChunk = this.chunks.getAndSet(chunkIndex, chunk);
             if (levelChunk != null) {
                 this.chunkCount--;
+                this.dropEmptySections(levelChunk);
                 ClientChunkCache.this.level.unload(levelChunk);
             }
 
             if (chunk != null) {
                 this.chunkCount++;
+                this.addEmptySections(chunk);
             }
         }
 
-        protected LevelChunk replace(int chunkIndex, LevelChunk chunk, @Nullable LevelChunk replaceWith) {
-            if (this.chunks.compareAndSet(chunkIndex, chunk, replaceWith) && replaceWith == null) {
+        void drop(int chunkIndex, LevelChunk chunk) {
+            if (this.chunks.compareAndSet(chunkIndex, chunk, null)) {
                 this.chunkCount--;
+                this.dropEmptySections(chunk);
             }
 
             ClientChunkCache.this.level.unload(chunk);
-            return chunk;
+        }
+
+        public void onSectionEmptinessChanged(int x, int y, int z, boolean isEmpty) {
+            if (this.inRange(x, z)) {
+                long l = SectionPos.asLong(x, y, z);
+                if (isEmpty) {
+                    this.loadedEmptySections.add(l);
+                } else if (this.loadedEmptySections.remove(l)) {
+                    ClientChunkCache.this.level.onSectionBecomingNonEmpty(l);
+                }
+            }
+        }
+
+        private void dropEmptySections(LevelChunk chunk) {
+            LevelChunkSection[] levelChunkSections = chunk.getSections();
+
+            for (int i = 0; i < levelChunkSections.length; i++) {
+                ChunkPos chunkPos = chunk.getPos();
+                this.loadedEmptySections.remove(SectionPos.asLong(chunkPos.x, chunk.getSectionYFromSectionIndex(i), chunkPos.z));
+            }
+        }
+
+        private void addEmptySections(LevelChunk chunk) {
+            LevelChunkSection[] levelChunkSections = chunk.getSections();
+
+            for (int i = 0; i < levelChunkSections.length; i++) {
+                LevelChunkSection levelChunkSection = levelChunkSections[i];
+                if (levelChunkSection.hasOnlyAir()) {
+                    ChunkPos chunkPos = chunk.getPos();
+                    this.loadedEmptySections.add(SectionPos.asLong(chunkPos.x, chunk.getSectionYFromSectionIndex(i), chunkPos.z));
+                }
+            }
         }
 
         boolean inRange(int x, int z) {

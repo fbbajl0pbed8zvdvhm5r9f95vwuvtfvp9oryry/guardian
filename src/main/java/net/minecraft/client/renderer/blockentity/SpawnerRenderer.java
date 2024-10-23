@@ -58,7 +58,7 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         poseStack.translate(0.0F, -0.2F, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
         poseStack.scale(f, f, f);
-        entityRenderer.render(entity, 0.0, 0.0, 0.0, 0.0F, partialTick, poseStack, buffer, packedLight);
+        entityRenderer.render(entity, 0.0, 0.0, 0.0, partialTick, poseStack, buffer, packedLight);
         poseStack.popPose();
     }
 }

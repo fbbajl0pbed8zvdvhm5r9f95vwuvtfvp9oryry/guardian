@@ -11,6 +11,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
@@ -94,33 +95,31 @@ public class LevelLoadingScreen extends Screen {
         guiGraphics.drawCenteredString(this.font, this.getFormattedProgress(), i, j - k, 16777215);
     }
 
-    public static void renderChunks(GuiGraphics guiGraphics, StoringChunkProgressListener progressListener, int x, int y, int i, int j) {
-        int k = i + j;
-        int l = progressListener.getFullDiameter();
-        int m = l * k - j;
-        int n = progressListener.getDiameter();
-        int o = n * k - j;
-        int p = x - o / 2;
-        int q = y - o / 2;
-        int r = m / 2 + 1;
-        int s = -16772609;
-        guiGraphics.drawManaged(() -> {
-            if (j != 0) {
-                guiGraphics.fill(x - r, y - r, x - r + 1, y + r, -16772609);
-                guiGraphics.fill(x + r - 1, y - r, x + r, y + r, -16772609);
-                guiGraphics.fill(x - r, y - r, x + r, y - r + 1, -16772609);
-                guiGraphics.fill(x - r, y + r - 1, x + r, y + r, -16772609);
-            }
+    public static void renderChunks(GuiGraphics guiGraphics, StoringChunkProgressListener progressListener, int x, int y, int size, int spacing) {
+        int i = size + spacing;
+        int j = progressListener.getFullDiameter();
+        int k = j * i - spacing;
+        int l = progressListener.getDiameter();
+        int m = l * i - spacing;
+        int n = x - m / 2;
+        int o = y - m / 2;
+        int p = k / 2 + 1;
+        int q = -16772609;
+        if (spacing != 0) {
+            guiGraphics.fill(x - p, y - p, x - p + 1, y + p, -16772609);
+            guiGraphics.fill(x + p - 1, y - p, x + p, y + p, -16772609);
+            guiGraphics.fill(x - p, y - p, x + p, y - p + 1, -16772609);
+            guiGraphics.fill(x - p, y + p - 1, x + p, y + p, -16772609);
+        }
 
-            for (int rx = 0; rx < n; rx++) {
-                for (int sx = 0; sx < n; sx++) {
-                    ChunkStatus chunkStatus = progressListener.getStatus(rx, sx);
-                    int t = p + rx * k;
-                    int u = q + sx * k;
-                    guiGraphics.fill(t, u, t + i, u + i, COLORS.getInt(chunkStatus) | 0xFF000000);
-                }
+        for (int r = 0; r < l; r++) {
+            for (int s = 0; s < l; s++) {
+                ChunkStatus chunkStatus = progressListener.getStatus(r, s);
+                int t = n + r * i;
+                int u = o + s * i;
+                guiGraphics.fill(t, u, t + size, u + size, ARGB.opaque(COLORS.getInt(chunkStatus)));
             }
-        });
+        }
     }
 }
 

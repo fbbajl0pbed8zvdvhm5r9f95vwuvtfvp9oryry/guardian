@@ -53,7 +53,7 @@ public class WoodlandMansionStructure extends Structure {
         PiecesContainer pieces
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int i = level.getMinBuildHeight();
+        int i = level.getMinY();
         BoundingBox boundingBox2 = pieces.calculateBoundingBox();
         int j = boundingBox2.minY();
 

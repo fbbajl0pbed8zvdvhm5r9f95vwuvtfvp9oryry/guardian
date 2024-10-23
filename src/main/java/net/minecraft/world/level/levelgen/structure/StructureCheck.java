@@ -173,12 +173,12 @@ public class StructureCheck {
         }
 
         Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
-        Registry<Structure> registry = this.registryAccess.registryOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registry = this.registryAccess.lookupOrThrow(Registries.STRUCTURE);
 
         for (String string : compoundTag2.getAllKeys()) {
             ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
             if (resourceLocation != null) {
-                Structure structure = registry.get(resourceLocation);
+                Structure structure = registry.getValue(resourceLocation);
                 if (structure != null) {
                     CompoundTag compoundTag3 = compoundTag2.getCompound(string);
                     if (!compoundTag3.isEmpty()) {

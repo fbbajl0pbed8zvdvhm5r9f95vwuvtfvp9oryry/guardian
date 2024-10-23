@@ -18,11 +18,13 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.execution.TraceCallbacks;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -495,7 +497,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         Component component = Component.translatable("chat.type.admin", this.getDisplayName(), message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         if (this.server.getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
             for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-                if (serverPlayer != this.source && this.server.getPlayerList().isOp(serverPlayer.getGameProfile())) {
+                if (serverPlayer.commandSource() != this.source && this.server.getPlayerList().isOp(serverPlayer.getGameProfile())) {
                     serverPlayer.sendSystemMessage(component);
                 }
             }
@@ -529,12 +531,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
 
     @Override
     public Stream<ResourceLocation> getAvailableSounds() {
-        return BuiltInRegistries.SOUND_EVENT.stream().map(SoundEvent::getLocation);
-    }
-
-    @Override
-    public Stream<ResourceLocation> getRecipeNames() {
-        return this.server.getRecipeManager().getRecipeIds();
+        return BuiltInRegistries.SOUND_EVENT.stream().map(SoundEvent::location);
     }
 
     @Override
@@ -549,10 +546,19 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         SuggestionsBuilder builder,
         CommandContext<?> context
     ) {
-        return this.registryAccess().registry(resourceKey).map(registry -> {
-            this.suggestRegistryElements((Registry<?>)registry, registryKey, builder);
-            return builder.buildFuture();
-        }).orElseGet(Suggestions::empty);
+        if (resourceKey == Registries.RECIPE) {
+            return SharedSuggestionProvider.suggestResource(
+                this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().location()), builder
+            );
+        } else if (resourceKey == Registries.ADVANCEMENT) {
+            Collection<AdvancementHolder> collection = this.server.getAdvancements().getAllAdvancements();
+            return SharedSuggestionProvider.suggestResource(collection.stream().map(AdvancementHolder::id), builder);
+        } else {
+            return this.registryAccess().lookup(resourceKey).map(registry -> {
+                this.suggestRegistryElements((Registry<?>)registry, registryKey, builder);
+                return builder.buildFuture();
+            }).orElseGet(Suggestions::empty);
+        }
     }
 
     @Override

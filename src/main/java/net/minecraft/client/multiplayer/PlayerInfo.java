@@ -35,6 +35,7 @@ public class PlayerInfo {
     @Nullable
     private RemoteChatSession chatSession;
     private SignedMessageValidator messageValidator;
+    private int tabListOrder;
 
     public PlayerInfo(GameProfile profile, boolean enforeSecureChat) {
         this.profile = profile;
@@ -121,6 +122,14 @@ public class PlayerInfo {
     @Nullable
     public Component getTabListDisplayName() {
         return this.tabListDisplayName;
+    }
+
+    public void setTabListOrder(int tabListOrder) {
+        this.tabListOrder = tabListOrder;
+    }
+
+    public int getTabListOrder() {
+        return this.tabListOrder;
     }
 }
 

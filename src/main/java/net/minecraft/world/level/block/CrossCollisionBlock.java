@@ -88,7 +88,7 @@ public abstract class CrossCollisionBlock extends Block implements SimpleWaterlo
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return !state.getValue(WATERLOGGED);
     }
 

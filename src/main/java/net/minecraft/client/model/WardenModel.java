@@ -12,14 +12,13 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.state.WardenRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.monster.warden.Warden;
 
 @Environment(EnvType.CLIENT)
-public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
+public class WardenModel extends EntityModel<WardenRenderState> {
     private static final float DEFAULT_ARM_X_Y = 13.0F;
     private static final float DEFAULT_ARM_Z = 1.0F;
-    private final ModelPart root;
     protected final ModelPart bone;
     protected final ModelPart body;
     protected final ModelPart head;
@@ -37,8 +36,7 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
     private final List<ModelPart> pulsatingSpotsLayerModelParts;
 
     public WardenModel(ModelPart root) {
-        super(RenderType::entityCutoutNoCull);
-        this.root = root;
+        super(root, RenderType::entityCutoutNoCull);
         this.bone = root.getChild("bone");
         this.body = this.bone.getChild("body");
         this.head = this.body.getChild("head");
@@ -95,22 +93,18 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
         return LayerDefinition.create(meshDefinition, 128, 128);
     }
 
-    /**
-     * Sets this entity's model rotation angles
-     */
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.root().getAllParts().forEach(ModelPart::resetPose);
-        float f = ageInTicks - entity.tickCount;
-        this.animateHeadLookTarget(netHeadYaw, headPitch);
-        this.animateWalk(limbSwing, limbSwingAmount);
-        this.animateIdlePose(ageInTicks);
-        this.animateTendrils(entity, ageInTicks, f);
-        this.animate(entity.attackAnimationState, WardenAnimation.WARDEN_ATTACK, ageInTicks);
-        this.animate(entity.sonicBoomAnimationState, WardenAnimation.WARDEN_SONIC_BOOM, ageInTicks);
-        this.animate(entity.diggingAnimationState, WardenAnimation.WARDEN_DIG, ageInTicks);
-        this.animate(entity.emergeAnimationState, WardenAnimation.WARDEN_EMERGE, ageInTicks);
-        this.animate(entity.roarAnimationState, WardenAnimation.WARDEN_ROAR, ageInTicks);
-        this.animate(entity.sniffAnimationState, WardenAnimation.WARDEN_SNIFF, ageInTicks);
+    public void setupAnim(WardenRenderState renderState) {
+        super.setupAnim(renderState);
+        this.animateHeadLookTarget(renderState.yRot, renderState.xRot);
+        this.animateWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed);
+        this.animateIdlePose(renderState.ageInTicks);
+        this.animateTendrils(renderState, renderState.ageInTicks);
+        this.animate(renderState.attackAnimationState, WardenAnimation.WARDEN_ATTACK, renderState.ageInTicks);
+        this.animate(renderState.sonicBoomAnimationState, WardenAnimation.WARDEN_SONIC_BOOM, renderState.ageInTicks);
+        this.animate(renderState.diggingAnimationState, WardenAnimation.WARDEN_DIG, renderState.ageInTicks);
+        this.animate(renderState.emergeAnimationState, WardenAnimation.WARDEN_EMERGE, renderState.ageInTicks);
+        this.animate(renderState.roarAnimationState, WardenAnimation.WARDEN_ROAR, renderState.ageInTicks);
+        this.animate(renderState.sniffAnimationState, WardenAnimation.WARDEN_SNIFF, renderState.ageInTicks);
     }
 
     private void animateHeadLookTarget(float yaw, float pitch) {
@@ -158,30 +152,25 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
         this.rightArm.y = -13.0F;
     }
 
-    private void animateTendrils(T entity, float ageInTicks, float partialTick) {
-        float f = entity.getTendrilAnimation(partialTick) * (float)(Math.cos(ageInTicks * 2.25) * Math.PI * 0.1F);
+    private void animateTendrils(WardenRenderState renderState, float ageInTicks) {
+        float f = renderState.tendrilAnimation * (float)(Math.cos(ageInTicks * 2.25) * Math.PI * 0.1F);
         this.leftTendril.xRot = f;
         this.rightTendril.xRot = -f;
     }
 
-    @Override
-    public ModelPart root() {
-        return this.root;
-    }
-
-    public List<ModelPart> getTendrilsLayerModelParts() {
+    public List<ModelPart> getTendrilsLayerModelParts(WardenRenderState renderState) {
         return this.tendrilsLayerModelParts;
     }
 
-    public List<ModelPart> getHeartLayerModelParts() {
+    public List<ModelPart> getHeartLayerModelParts(WardenRenderState renderState) {
         return this.heartLayerModelParts;
     }
 
-    public List<ModelPart> getBioluminescentLayerModelParts() {
+    public List<ModelPart> getBioluminescentLayerModelParts(WardenRenderState renderState) {
         return this.bioluminescentLayerModelParts;
     }
 
-    public List<ModelPart> getPulsatingSpotsLayerModelParts() {
+    public List<ModelPart> getPulsatingSpotsLayerModelParts(WardenRenderState renderState) {
         return this.pulsatingSpotsLayerModelParts;
     }
 }

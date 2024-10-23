@@ -12,7 +12,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -81,6 +80,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static final int UPDATE_KNOWN_SHAPE = 16;
     public static final int UPDATE_SUPPRESS_DROPS = 32;
     public static final int UPDATE_MOVE_BY_PISTON = 64;
+    public static final int UPDATE_SKIP_SHAPE_UPDATE_ON_WIRE = 128;
     public static final int UPDATE_NONE = 4;
     public static final int UPDATE_ALL = 3;
     public static final int UPDATE_ALL_IMMEDIATE = 11;
@@ -90,23 +90,17 @@ public class Block extends BlockBehaviour implements ItemLike {
     protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultBlockState;
     @Nullable
-    private String descriptionId;
-    @Nullable
     private Item item;
-    private static final int CACHE_SIZE = 2048;
-    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(
-        () -> {
-            Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>(
-                2048, 0.25F
-            ) {
-                @Override
-                protected void rehash(int newN) {
-                }
-            };
-            object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
-            return object2ByteLinkedOpenHashMap;
-        }
-    );
+    private static final int CACHE_SIZE = 256;
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.ShapePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
+        Object2ByteLinkedOpenHashMap<Block.ShapePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.ShapePairKey>(256, 0.25F) {
+            @Override
+            protected void rehash(int newN) {
+            }
+        };
+        object2ByteLinkedOpenHashMap.defaultReturnValue((byte)127);
+        return object2ByteLinkedOpenHashMap;
+    });
 
     @Override
     protected MapCodec<? extends Block> codec() {
@@ -159,7 +153,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
         for (Direction direction : UPDATE_SHAPE_ORDER) {
             mutableBlockPos.setWithOffset(pos, direction);
-            blockState = blockState.updateShape(direction, level.getBlockState(mutableBlockPos), level, pos, mutableBlockPos);
+            blockState = blockState.updateShape(level, level, pos, direction, mutableBlockPos, level.getBlockState(mutableBlockPos), level.getRandom());
         }
 
         return blockState;
@@ -208,36 +202,39 @@ public class Block extends BlockBehaviour implements ItemLike {
             || state.is(BlockTags.SHULKER_BOXES);
     }
 
-    public static boolean shouldRenderFace(BlockState state, BlockGetter level, BlockPos offset, Direction face, BlockPos pos) {
-        BlockState blockState = level.getBlockState(pos);
-        if (state.skipRendering(blockState, face)) {
+    public static boolean shouldRenderFace(BlockState currentFace, BlockState neighboringFace, Direction face) {
+        VoxelShape voxelShape = neighboringFace.getFaceOcclusionShape(face.getOpposite());
+        if (voxelShape == Shapes.block()) {
             return false;
         }
 
-        if (blockState.canOcclude()) {
-            Block.BlockStatePairKey blockStatePairKey = new Block.BlockStatePairKey(state, blockState, face);
-            Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2ByteLinkedOpenHashMap = OCCLUSION_CACHE.get();
-            byte b = object2ByteLinkedOpenHashMap.getAndMoveToFirst(blockStatePairKey);
-            if (b != 127) {
-                return b != 0;
-            }
+        if (currentFace.skipRendering(neighboringFace, face)) {
+            return false;
+        }
 
-            VoxelShape voxelShape = state.getFaceOcclusionShape(level, offset, face);
-            if (voxelShape.isEmpty()) {
-                return true;
-            }
-
-            VoxelShape voxelShape2 = blockState.getFaceOcclusionShape(level, pos, face.getOpposite());
-            boolean bl = Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.ONLY_FIRST);
-            if (object2ByteLinkedOpenHashMap.size() == 2048) {
-                object2ByteLinkedOpenHashMap.removeLastByte();
-            }
-
-            object2ByteLinkedOpenHashMap.putAndMoveToFirst(blockStatePairKey, (byte)(bl ? 1 : 0));
-            return bl;
-        } else {
+        if (voxelShape == Shapes.empty()) {
             return true;
         }
+
+        VoxelShape voxelShape2 = currentFace.getFaceOcclusionShape(face);
+        if (voxelShape2 == Shapes.empty()) {
+            return true;
+        }
+
+        Block.ShapePairKey shapePairKey = new Block.ShapePairKey(voxelShape2, voxelShape);
+        Object2ByteLinkedOpenHashMap<Block.ShapePairKey> object2ByteLinkedOpenHashMap = OCCLUSION_CACHE.get();
+        byte b = object2ByteLinkedOpenHashMap.getAndMoveToFirst(shapePairKey);
+        if (b != 127) {
+            return b != 0;
+        }
+
+        boolean bl = Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.ONLY_FIRST);
+        if (object2ByteLinkedOpenHashMap.size() == 256) {
+            object2ByteLinkedOpenHashMap.removeLastByte();
+        }
+
+        object2ByteLinkedOpenHashMap.putAndMoveToFirst(shapePairKey, (byte)(bl ? 1 : 0));
+        return bl;
     }
 
     /**
@@ -348,7 +345,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     private static void popResource(Level level, Supplier<ItemEntity> itemEntitySupplier, ItemStack stack) {
-        if (!level.isClientSide && !stack.isEmpty() && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+        if (level instanceof ServerLevel serverLevel && !stack.isEmpty() && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
             ItemEntity itemEntity = itemEntitySupplier.get();
             itemEntity.setDefaultPickUpDelay();
             level.addFreshEntity(itemEntity);
@@ -371,10 +368,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.explosionResistance;
     }
 
-    /**
-     * Called when this Block is destroyed by an Explosion
-     */
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
+    public void wasExploded(ServerLevel level, BlockPos pos, Explosion explosion) {
     }
 
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
@@ -408,26 +402,11 @@ public class Block extends BlockBehaviour implements ItemLike {
         return Component.translatable(this.getDescriptionId());
     }
 
-    /**
-     * @return the description ID of this block, for use with language files.
-     */
-    public String getDescriptionId() {
-        if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("block", BuiltInRegistries.BLOCK.getKey(this));
-        }
-
-        return this.descriptionId;
-    }
-
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
         entity.causeFallDamage(fallDistance, 1.0F, entity.damageSources().fall());
     }
 
-    /**
-     * Called when an Entity lands on this Block.
-     * This method is responsible for doing any modification on the motion of the entity that should result from the landing.
-     */
-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+    public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
@@ -453,8 +432,8 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         this.spawnDestroyParticles(level, player, pos, state);
-        if (state.is(BlockTags.GUARDED_BY_PIGLINS)) {
-            PiglinAi.angerNearbyPiglins(player, false);
+        if (state.is(BlockTags.GUARDED_BY_PIGLINS) && level instanceof ServerLevel serverLevel) {
+            PiglinAi.angerNearbyPiglins(serverLevel, player, false);
         }
 
         level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state));
@@ -547,33 +526,15 @@ public class Block extends BlockBehaviour implements ItemLike {
         }
     }
 
-    public static final class BlockStatePairKey {
-        private final BlockState first;
-        private final BlockState second;
-        private final Direction direction;
-
-        public BlockStatePairKey(BlockState first, BlockState second, Direction direction) {
-            this.first = first;
-            this.second = second;
-            this.direction = direction;
-        }
-
+    record ShapePairKey(VoxelShape first, VoxelShape second) {
         @Override
         public boolean equals(Object other) {
-            if (this == other) {
-                return true;
-            } else {
-                return !(other instanceof Block.BlockStatePairKey blockStatePairKey)
-                    ? false
-                    : this.first == blockStatePairKey.first && this.second == blockStatePairKey.second && this.direction == blockStatePairKey.direction;
-            }
+            return other instanceof Block.ShapePairKey shapePairKey && this.first == shapePairKey.first && this.second == shapePairKey.second;
         }
 
         @Override
         public int hashCode() {
-            int i = this.first.hashCode();
-            i = 31 * i + this.second.hashCode();
-            return 31 * i + this.direction.hashCode();
+            return System.identityHashCode(this.first) * 31 + System.identityHashCode(this.second);
         }
     }
 }

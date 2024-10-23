@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 
@@ -21,28 +21,26 @@ public class PlayerFaceRenderer {
     public static final int SKIN_TEX_HEIGHT = 64;
 
     public static void draw(GuiGraphics guiGraphics, PlayerSkin skin, int x, int y, int size) {
-        draw(guiGraphics, skin.texture(), x, y, size);
+        draw(guiGraphics, skin, x, y, size, -1);
     }
 
-    public static void draw(GuiGraphics guiGraphics, ResourceLocation atlasLocation, int x, int y, int size) {
-        draw(guiGraphics, atlasLocation, x, y, size, true, false);
+    public static void draw(GuiGraphics guiGraphics, PlayerSkin skin, int x, int y, int size, int color) {
+        draw(guiGraphics, skin.texture(), x, y, size, true, false, color);
     }
 
-    public static void draw(GuiGraphics guiGraphics, ResourceLocation atlasLocation, int x, int y, int size, boolean drawHat, boolean upsideDown) {
+    public static void draw(GuiGraphics guiGraphics, ResourceLocation skinTexture, int x, int y, int size, boolean drawHat, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
-        guiGraphics.blit(atlasLocation, x, y, size, size, 8.0F, i, 8, j, 64, 64);
+        guiGraphics.blit(RenderType::guiTextured, skinTexture, x, y, 8.0F, i, size, size, 8, j, 64, 64, color);
         if (drawHat) {
-            drawHat(guiGraphics, atlasLocation, x, y, size, upsideDown);
+            drawHat(guiGraphics, skinTexture, x, y, size, upsideDown, color);
         }
     }
 
-    private static void drawHat(GuiGraphics guiGraphics, ResourceLocation atlasLocation, int x, int y, int size, boolean upsideDown) {
+    private static void drawHat(GuiGraphics guiGraphics, ResourceLocation skinTexture, int x, int y, int size, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
-        RenderSystem.enableBlend();
-        guiGraphics.blit(atlasLocation, x, y, size, size, 40.0F, i, 8, j, 64, 64);
-        RenderSystem.disableBlend();
+        guiGraphics.blit(RenderType::guiTextured, skinTexture, x, y, 40.0F, i, size, size, 8, j, 64, 64, color);
     }
 }
 

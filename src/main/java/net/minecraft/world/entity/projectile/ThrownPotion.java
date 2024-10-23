@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -31,21 +32,21 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
-public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplier {
+public class ThrownPotion extends ThrowableItemProjectile {
     public static final double SPLASH_RANGE = 4.0;
     private static final double SPLASH_RANGE_SQ = 16.0;
-    public static final Predicate<LivingEntity> WATER_SENSITIVE_OR_ON_FIRE = livingEntity -> livingEntity.isSensitiveToWater() || livingEntity.isOnFire();
+    public static final Predicate<LivingEntity> WATER_SENSITIVE_OR_ON_FIRE = entity -> entity.isSensitiveToWater() || entity.isOnFire();
 
     public ThrownPotion(EntityType<? extends ThrownPotion> entityType, Level level) {
         super(entityType, level);
     }
 
-    public ThrownPotion(Level level, LivingEntity shooter) {
-        super(EntityType.POTION, shooter, level);
+    public ThrownPotion(Level level, LivingEntity owner, ItemStack item) {
+        super(EntityType.POTION, owner, level, item);
     }
 
-    public ThrownPotion(Level level, double x, double y, double z) {
-        super(EntityType.POTION, x, y, z, level);
+    public ThrownPotion(Level level, double x, double y, double z, ItemStack item) {
+        super(EntityType.POTION, x, y, z, level, item);
     }
 
     @Override
@@ -84,33 +85,35 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        if (!this.level().isClientSide) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             ItemStack itemStack = this.getItem();
             PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
             if (potionContents.is(Potions.WATER)) {
-                this.applyWater();
+                this.applyWater(serverLevel);
             } else if (potionContents.hasEffects()) {
                 if (this.isLingering()) {
                     this.makeAreaOfEffectCloud(potionContents);
                 } else {
-                    this.applySplash(potionContents.getAllEffects(), result.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)result).getEntity() : null);
+                    this.applySplash(
+                        serverLevel, potionContents.getAllEffects(), result.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)result).getEntity() : null
+                    );
                 }
             }
 
             int i = potionContents.potion().isPresent() && potionContents.potion().get().value().hasInstantEffects() ? 2007 : 2002;
-            this.level().levelEvent(i, this.blockPosition(), potionContents.getColor());
+            serverLevel.levelEvent(i, this.blockPosition(), potionContents.getColor());
             this.discard();
         }
     }
 
-    private void applyWater() {
+    private void applyWater(ServerLevel level) {
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
 
         for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, aABB, WATER_SENSITIVE_OR_ON_FIRE)) {
             double d = this.distanceToSqr(livingEntity);
             if (d < 16.0) {
                 if (livingEntity.isSensitiveToWater()) {
-                    livingEntity.hurt(this.damageSources().indirectMagic(this, this.getOwner()), 1.0F);
+                    livingEntity.hurtServer(level, this.damageSources().indirectMagic(this, this.getOwner()), 1.0F);
                 }
 
                 if (livingEntity.isOnFire() && livingEntity.isAlive()) {
@@ -124,9 +127,9 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         }
     }
 
-    private void applySplash(Iterable<MobEffectInstance> effects, @Nullable Entity entity) {
+    private void applySplash(ServerLevel level, Iterable<MobEffectInstance> effects, @Nullable Entity entity) {
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
-        List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, aABB);
+        List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, aABB);
         if (!list.isEmpty()) {
             Entity entity2 = this.getEffectSource();
 
@@ -144,7 +147,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                         for (MobEffectInstance mobEffectInstance : effects) {
                             Holder<MobEffect> holder = mobEffectInstance.getEffect();
                             if (holder.value().isInstantenous()) {
-                                holder.value().applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
+                                holder.value().applyInstantenousEffect(level, this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
                             } else {
                                 int i = mobEffectInstance.mapDuration(ix -> (int)(e * ix + 0.5));
                                 MobEffectInstance mobEffectInstance2 = new MobEffectInstance(

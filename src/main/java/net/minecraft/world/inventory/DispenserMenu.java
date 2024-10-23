@@ -23,21 +23,16 @@ public class DispenserMenu extends AbstractContainerMenu {
         checkContainerSize(container, 9);
         this.dispenser = container;
         container.startOpen(playerInventory.player);
+        this.add3x3GridSlots(container, 62, 17);
+        this.addStandardInventorySlots(playerInventory, 8, 84);
+    }
 
+    protected void add3x3GridSlots(Container container, int x, int y) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
-                this.addSlot(new Slot(container, j + i * 3, 62 + j * 18, 17 + i * 18));
+                int k = j + i * 3;
+                this.addSlot(new Slot(container, k, x + j * 18, y + i * 18));
             }
-        }
-
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new Slot(playerInventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
-            }
-        }
-
-        for (int m = 0; m < 9; m++) {
-            this.addSlot(new Slot(playerInventory, m, 8 + m * 18, 142));
         }
     }
 

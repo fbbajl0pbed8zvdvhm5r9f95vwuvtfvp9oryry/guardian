@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -28,12 +28,12 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 
 @Environment(EnvType.CLIENT)
 public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
-    private final ModelPart headRoot;
-    private final ModelPart footRoot;
+    private final Model headModel;
+    private final Model footModel;
 
     public BedRenderer(BlockEntityRendererProvider.Context context) {
-        this.headRoot = context.bakeLayer(ModelLayers.BED_HEAD);
-        this.footRoot = context.bakeLayer(ModelLayers.BED_FOOT);
+        this.headModel = new Model.Simple(context.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
+        this.footModel = new Model.Simple(context.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
     }
 
     public static LayerDefinition createHeadLayer() {
@@ -89,7 +89,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
             this.renderPiece(
                 poseStack,
                 bufferSource,
-                blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headRoot : this.footRoot,
+                blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headModel : this.footModel,
                 blockState.getValue(BedBlock.FACING),
                 material,
                 i,
@@ -97,32 +97,29 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
                 false
             );
         } else {
-            this.renderPiece(poseStack, bufferSource, this.headRoot, Direction.SOUTH, material, packedLight, packedOverlay, false);
-            this.renderPiece(poseStack, bufferSource, this.footRoot, Direction.SOUTH, material, packedLight, packedOverlay, true);
+            this.renderPiece(poseStack, bufferSource, this.headModel, Direction.SOUTH, material, packedLight, packedOverlay, false);
+            this.renderPiece(poseStack, bufferSource, this.footModel, Direction.SOUTH, material, packedLight, packedOverlay, true);
         }
     }
 
-    /**
-     * @param foot {@code true} if piece to render is the foot of the bed, {@code false} otherwise or if being rendered by a {@link net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer}
-     */
     private void renderPiece(
         PoseStack poseStack,
         MultiBufferSource bufferSource,
-        ModelPart modelPart,
+        Model model,
         Direction direction,
         Material material,
         int packedLight,
         int packedOverlay,
-        boolean foot
+        boolean isFeet
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.5625F, foot ? -1.0F : 0.0F);
+        poseStack.translate(0.0F, 0.5625F, isFeet ? -1.0F : 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         poseStack.translate(0.5F, 0.5F, 0.5F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F + direction.toYRot()));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
         VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entitySolid);
-        modelPart.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
         poseStack.popPose();
     }
 }

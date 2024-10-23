@@ -21,7 +21,7 @@ public class ClientActivePlayersTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public int getHeight() {
+    public int getHeight(Font font) {
         return this.activePlayers.size() * 12 + 2;
     }
 
@@ -40,7 +40,7 @@ public class ClientActivePlayersTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics) {
+    public void renderImage(Font font, int x, int y, int width, int height, GuiGraphics guiGraphics) {
         for (int i = 0; i < this.activePlayers.size(); i++) {
             ProfileResult profileResult = this.activePlayers.get(i);
             int j = y + 2 + i * 12;

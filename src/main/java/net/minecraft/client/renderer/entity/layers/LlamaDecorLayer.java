@@ -1,76 +1,50 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.LlamaModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.entity.state.LlamaRenderState;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.horse.Llama;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.EquipmentModel;
+import net.minecraft.world.item.equipment.EquipmentModels;
+import net.minecraft.world.item.equipment.Equippable;
 
 @Environment(EnvType.CLIENT)
-public class LlamaDecorLayer extends RenderLayer<Llama, LlamaModel<Llama>> {
-    private static final ResourceLocation[] TEXTURE_LOCATION = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/white.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/orange.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/magenta.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/light_blue.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/yellow.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/lime.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/pink.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/gray.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/light_gray.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/cyan.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/purple.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/blue.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/brown.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/green.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/red.png"),
-        ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/black.png")
-    };
-    private static final ResourceLocation TRADER_LLAMA = ResourceLocation.withDefaultNamespace("textures/entity/llama/decor/trader_llama.png");
-    private final LlamaModel<Llama> model;
+public class LlamaDecorLayer extends RenderLayer<LlamaRenderState, LlamaModel> {
+    private final LlamaModel adultModel;
+    private final LlamaModel babyModel;
+    private final EquipmentLayerRenderer equipmentRenderer;
 
-    public LlamaDecorLayer(RenderLayerParent<Llama, LlamaModel<Llama>> renderer, EntityModelSet modelSet) {
+    public LlamaDecorLayer(RenderLayerParent<LlamaRenderState, LlamaModel> renderer, EntityModelSet models, EquipmentLayerRenderer equipmentRenderer) {
         super(renderer);
-        this.model = new LlamaModel<>(modelSet.bakeLayer(ModelLayers.LLAMA_DECOR));
+        this.equipmentRenderer = equipmentRenderer;
+        this.adultModel = new LlamaModel(models.bakeLayer(ModelLayers.LLAMA_DECOR));
+        this.babyModel = new LlamaModel(models.bakeLayer(ModelLayers.LLAMA_BABY_DECOR));
     }
 
-    public void render(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        Llama livingEntity,
-        float limbSwing,
-        float limbSwingAmount,
-        float partialTicks,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        DyeColor dyeColor = livingEntity.getSwag();
-        ResourceLocation resourceLocation;
-        if (dyeColor != null) {
-            resourceLocation = TEXTURE_LOCATION[dyeColor.getId()];
-        } else {
-            if (!livingEntity.isTraderLlama()) {
-                return;
-            }
-
-            resourceLocation = TRADER_LLAMA;
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, LlamaRenderState renderState, float yRot, float xRot) {
+        ItemStack itemStack = renderState.bodyItem;
+        Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && equippable.model().isPresent()) {
+            this.renderEquipment(poseStack, bufferSource, renderState, itemStack, equippable.model().get(), packedLight);
+        } else if (renderState.isTraderLlama) {
+            this.renderEquipment(poseStack, bufferSource, renderState, ItemStack.EMPTY, EquipmentModels.TRADER_LLAMA, packedLight);
         }
+    }
 
-        this.getParentModel().copyPropertiesTo(this.model);
-        this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(resourceLocation));
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+    private void renderEquipment(
+        PoseStack poseStack, MultiBufferSource bufferSource, LlamaRenderState renderState, ItemStack item, ResourceLocation equipmentModel, int packedLight
+    ) {
+        LlamaModel llamaModel = renderState.isBaby ? this.babyModel : this.adultModel;
+        llamaModel.setupAnim(renderState);
+        this.equipmentRenderer.renderLayers(EquipmentModel.LayerType.LLAMA_BODY, equipmentModel, llamaModel, item, poseStack, bufferSource, packedLight);
     }
 }
 

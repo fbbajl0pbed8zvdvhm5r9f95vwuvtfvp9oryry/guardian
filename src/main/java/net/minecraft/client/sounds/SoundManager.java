@@ -37,6 +37,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.Zone;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.MultipliedFloats;
 import org.slf4j.Logger;
@@ -79,15 +80,13 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
      */
     protected SoundManager.Preparations prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         SoundManager.Preparations preparations = new SoundManager.Preparations();
-        profiler.startTick();
-        profiler.push("list");
-        preparations.listResources(resourceManager);
-        profiler.pop();
+
+        try (Zone zone = profiler.zone("list")) {
+            preparations.listResources(resourceManager);
+        }
 
         for (String string : resourceManager.getNamespaces()) {
-            profiler.push(string);
-
-            try {
+            try (Zone zone2 = profiler.zone(string)) {
                 for (Resource resource : resourceManager.getResourceStack(ResourceLocation.fromNamespaceAndPath(string, "sounds.json"))) {
                     profiler.push(resource.sourcePackId());
 
@@ -107,13 +106,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
                     profiler.pop();
                 }
-            } catch (IOException var16) {
+            } catch (IOException var21) {
             }
-
-            profiler.pop();
         }
 
-        profiler.endTick();
         return preparations;
     }
 

@@ -4,7 +4,6 @@ import java.util.Locale;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelHeightAccessor;
 
 public interface LevelData {
@@ -38,11 +37,6 @@ public interface LevelData {
      * Returns {@code true} if hardcore mode is enabled, otherwise {@code false}.
      */
     boolean isHardcore();
-
-    /**
-     * Gets the GameRules class Instance.
-     */
-    GameRules getGameRules();
 
     Difficulty getDifficulty();
 

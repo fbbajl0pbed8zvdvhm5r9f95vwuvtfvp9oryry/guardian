@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
@@ -17,22 +17,6 @@ import net.minecraft.world.level.Level;
 public class WrittenBookItem extends Item {
     public WrittenBookItem(Item.Properties properties) {
         super(properties);
-    }
-
-    /**
-     * Gets the title name of the book
-     */
-    @Override
-    public Component getName(ItemStack stack) {
-        WrittenBookContent writtenBookContent = stack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        if (writtenBookContent != null) {
-            String string = writtenBookContent.title().raw();
-            if (!StringUtil.isBlank(string)) {
-                return Component.literal(string);
-            }
-        }
-
-        return super.getName(stack);
     }
 
     @Override
@@ -47,15 +31,12 @@ public class WrittenBookItem extends Item {
         }
     }
 
-    /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
-     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         player.openItemGui(itemStack, hand);
         player.awardStat(Stats.ITEM_USED.get(this));
-        return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     public static boolean resolveBookComponents(ItemStack bookStack, CommandSourceStack resolvingSource, @Nullable Player resolvingPlayer) {

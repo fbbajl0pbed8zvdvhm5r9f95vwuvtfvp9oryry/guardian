@@ -2,7 +2,7 @@ package net.minecraft.world.item;
 
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -15,29 +15,26 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
     private final EntityType<T> canInteractWith;
     private final int consumeItemDamage;
 
-    public FoodOnAStickItem(Item.Properties properties, EntityType<T> canInteractWith, int consumeItemDamage) {
+    public FoodOnAStickItem(EntityType<T> canInteractWith, int consumeItemDamage, Item.Properties properties) {
         super(properties);
         this.canInteractWith = canInteractWith;
         this.consumeItemDamage = consumeItemDamage;
     }
 
-    /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
-     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (level.isClientSide) {
-            return InteractionResultHolder.pass(itemStack);
+            return InteractionResult.PASS;
         } else {
             Entity entity = player.getControlledVehicle();
             if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.canInteractWith && itemSteerable.boost()) {
                 EquipmentSlot equipmentSlot = LivingEntity.getSlotForHand(hand);
                 ItemStack itemStack2 = itemStack.hurtAndConvertOnBreak(this.consumeItemDamage, Items.FISHING_ROD, player, equipmentSlot);
-                return InteractionResultHolder.success(itemStack2);
+                return InteractionResult.SUCCESS_SERVER.heldItemTransformedTo(itemStack2);
             } else {
                 player.awardStat(Stats.ITEM_USED.get(this));
-                return InteractionResultHolder.pass(itemStack);
+                return InteractionResult.PASS;
             }
         }
     }

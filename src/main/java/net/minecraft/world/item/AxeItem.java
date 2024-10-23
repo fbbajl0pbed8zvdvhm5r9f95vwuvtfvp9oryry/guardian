@@ -29,6 +29,8 @@ public class AxeItem extends DiggerItem {
         .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)
         .put(Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_WOOD)
         .put(Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG)
+        .put(Blocks.PALE_OAK_WOOD, Blocks.STRIPPED_PALE_OAK_WOOD)
+        .put(Blocks.PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_LOG)
         .put(Blocks.ACACIA_WOOD, Blocks.STRIPPED_ACACIA_WOOD)
         .put(Blocks.ACACIA_LOG, Blocks.STRIPPED_ACACIA_LOG)
         .put(Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_WOOD)
@@ -48,8 +50,8 @@ public class AxeItem extends DiggerItem {
         .put(Blocks.BAMBOO_BLOCK, Blocks.STRIPPED_BAMBOO_BLOCK)
         .build();
 
-    public AxeItem(Tier tier, Item.Properties properties) {
-        super(tier, BlockTags.MINEABLE_WITH_AXE, properties);
+    public AxeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Properties properties) {
+        super(material, BlockTags.MINEABLE_WITH_AXE, attackDamage, attackSpeed, properties);
     }
 
     /**
@@ -80,7 +82,7 @@ public class AxeItem extends DiggerItem {
             itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
         }
 
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     private static boolean playerHasShieldUseIntent(UseOnContext context) {

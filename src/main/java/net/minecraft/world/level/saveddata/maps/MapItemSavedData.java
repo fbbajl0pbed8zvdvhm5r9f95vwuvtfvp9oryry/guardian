@@ -2,6 +2,7 @@ package net.minecraft.world.level.saveddata.maps;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
@@ -29,8 +30,10 @@ import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -79,7 +82,6 @@ public class MapItemSavedData extends SavedData {
         this.trackingPosition = trackingPosition;
         this.unlimitedTracking = unlimitedTracking;
         this.locked = locked;
-        this.setDirty();
     }
 
     public static MapItemSavedData createFresh(
@@ -151,7 +153,7 @@ public class MapItemSavedData extends SavedData {
         ResourceLocation.CODEC
             .encodeStart(NbtOps.INSTANCE, this.dimension.location())
             .resultOrPartial(LOGGER::error)
-            .ifPresent(tagx -> tag.put("dimension", tagx));
+            .ifPresent(dimension -> tag.put("dimension", dimension));
         tag.putInt("xCenter", this.centerX);
         tag.putInt("zCenter", this.centerZ);
         tag.putByte("scale", this.scale);
@@ -179,7 +181,6 @@ public class MapItemSavedData extends SavedData {
         mapItemSavedData.decorations.putAll(this.decorations);
         mapItemSavedData.trackedDecorationCount = this.trackedDecorationCount;
         System.arraycopy(this.colors, 0, mapItemSavedData.colors, 0, this.colors.length);
-        mapItemSavedData.setDirty();
         return mapItemSavedData;
     }
 
@@ -209,22 +210,19 @@ public class MapItemSavedData extends SavedData {
 
         for (int i = 0; i < this.carriedBy.size(); i++) {
             MapItemSavedData.HoldingPlayer holdingPlayer2 = this.carriedBy.get(i);
-            String string = holdingPlayer2.player.getName().getString();
-            if (!holdingPlayer2.player.isRemoved() && (holdingPlayer2.player.getInventory().contains(predicate) || mapStack.isFramed())) {
-                if (!mapStack.isFramed() && holdingPlayer2.player.level().dimension() == this.dimension && this.trackingPosition) {
-                    this.addDecoration(
-                        MapDecorationTypes.PLAYER,
-                        holdingPlayer2.player.level(),
-                        string,
-                        holdingPlayer2.player.getX(),
-                        holdingPlayer2.player.getZ(),
-                        holdingPlayer2.player.getYRot(),
-                        null
-                    );
+            Player player2 = holdingPlayer2.player;
+            String string = player2.getName().getString();
+            if (!player2.isRemoved() && (player2.getInventory().contains(predicate) || mapStack.isFramed())) {
+                if (!mapStack.isFramed() && player2.level().dimension() == this.dimension && this.trackingPosition) {
+                    this.addDecoration(MapDecorationTypes.PLAYER, player2.level(), string, player2.getX(), player2.getZ(), player2.getYRot(), null);
                 }
             } else {
-                this.carriedByPlayers.remove(holdingPlayer2.player);
+                this.carriedByPlayers.remove(player2);
                 this.carriedBy.remove(holdingPlayer2);
+                this.removeDecoration(string);
+            }
+
+            if (!player2.equals(player) && hasMapInvisibilityItemEquipped(player2)) {
                 this.removeDecoration(string);
             }
         }
@@ -260,6 +258,18 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
+    private static boolean hasMapInvisibilityItemEquipped(Player player) {
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
+            if (equipmentSlot != EquipmentSlot.MAINHAND
+                && equipmentSlot != EquipmentSlot.OFFHAND
+                && player.getItemBySlot(equipmentSlot).is(ItemTags.MAP_INVISIBILITY_EQUIPMENT)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void removeDecoration(String identifier) {
         MapDecoration mapDecoration = this.decorations.remove(identifier);
         if (mapDecoration != null && mapDecoration.type().value().trackCount()) {
@@ -271,7 +281,7 @@ public class MapItemSavedData extends SavedData {
 
     public static void addTargetDecoration(ItemStack stack, BlockPos pos, String type, Holder<MapDecorationType> mapDecorationType) {
         MapDecorations.Entry entry = new MapDecorations.Entry(mapDecorationType, pos.getX(), pos.getZ(), 180.0F);
-        stack.update(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY, mapDecorations -> mapDecorations.withDecoration(type, entry));
+        stack.update(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY, decorations -> decorations.withDecoration(type, entry));
         if (mapDecorationType.value().hasMapColor()) {
             stack.set(DataComponents.MAP_COLOR, new MapItemColor(mapDecorationType.value().mapColor()));
         }
@@ -283,65 +293,92 @@ public class MapItemSavedData extends SavedData {
         int i = 1 << this.scale;
         float f = (float)(x - this.centerX) / i;
         float g = (float)(z - this.centerZ) / i;
-        byte b = (byte)(f * 2.0F + 0.5);
-        byte c = (byte)(g * 2.0F + 0.5);
-        int j = 63;
-        byte d;
-        if (f >= -63.0F && g >= -63.0F && f <= 63.0F && g <= 63.0F) {
-            yRot += yRot < 0.0 ? -8.0 : 8.0;
-            d = (byte)(yRot * 16.0 / 360.0);
-            if (this.dimension == Level.NETHER && level != null) {
-                int k = (int)(level.getLevelData().getDayTime() / 10L);
-                d = (byte)(k * k * 34187121 + k * 121 >> 15 & 15);
-            }
+        MapItemSavedData.MapDecorationLocation mapDecorationLocation = this.calculateDecorationLocationAndType(decorationType, level, yRot, f, g);
+        if (mapDecorationLocation == null) {
+            this.removeDecoration(id);
         } else {
-            if (!decorationType.is(MapDecorationTypes.PLAYER)) {
-                this.removeDecoration(id);
-                return;
-            }
-
-            int l = 320;
-            if (Math.abs(f) < 320.0F && Math.abs(g) < 320.0F) {
-                decorationType = MapDecorationTypes.PLAYER_OFF_MAP;
-            } else {
-                if (!this.unlimitedTracking) {
-                    this.removeDecoration(id);
-                    return;
+            MapDecoration mapDecoration = new MapDecoration(
+                mapDecorationLocation.type(),
+                mapDecorationLocation.x(),
+                mapDecorationLocation.y(),
+                mapDecorationLocation.rot(),
+                Optional.ofNullable(displayName)
+            );
+            MapDecoration mapDecoration2 = this.decorations.put(id, mapDecoration);
+            if (!mapDecoration.equals(mapDecoration2)) {
+                if (mapDecoration2 != null && mapDecoration2.type().value().trackCount()) {
+                    this.trackedDecorationCount--;
                 }
 
-                decorationType = MapDecorationTypes.PLAYER_OFF_LIMITS;
-            }
+                if (mapDecorationLocation.type().value().trackCount()) {
+                    this.trackedDecorationCount++;
+                }
 
-            d = 0;
-            if (f <= -63.0F) {
-                b = -128;
-            }
-
-            if (g <= -63.0F) {
-                c = -128;
-            }
-
-            if (f >= 63.0F) {
-                b = 127;
-            }
-
-            if (g >= 63.0F) {
-                c = 127;
+                this.setDecorationsDirty();
             }
         }
+    }
 
-        MapDecoration mapDecoration = new MapDecoration(decorationType, b, c, d, Optional.ofNullable(displayName));
-        MapDecoration mapDecoration2 = this.decorations.put(id, mapDecoration);
-        if (!mapDecoration.equals(mapDecoration2)) {
-            if (mapDecoration2 != null && mapDecoration2.type().value().trackCount()) {
-                this.trackedDecorationCount--;
-            }
+    @Nullable
+    private MapItemSavedData.MapDecorationLocation calculateDecorationLocationAndType(
+        Holder<MapDecorationType> decorationType, @Nullable LevelAccessor level, double yRot, float x, float z
+    ) {
+        byte b = clampMapCoordinate(x);
+        byte c = clampMapCoordinate(z);
+        if (decorationType.is(MapDecorationTypes.PLAYER)) {
+            Pair<Holder<MapDecorationType>, Byte> pair = this.playerDecorationTypeAndRotation(decorationType, level, yRot, x, z);
+            return pair == null ? null : new MapItemSavedData.MapDecorationLocation(pair.getFirst(), b, c, pair.getSecond());
+        } else {
+            return !isInsideMap(x, z) && !this.unlimitedTracking
+                ? null
+                : new MapItemSavedData.MapDecorationLocation(decorationType, b, c, this.calculateRotation(level, yRot));
+        }
+    }
 
-            if (decorationType.value().trackCount()) {
-                this.trackedDecorationCount++;
-            }
+    @Nullable
+    private Pair<Holder<MapDecorationType>, Byte> playerDecorationTypeAndRotation(
+        Holder<MapDecorationType> decorationType, @Nullable LevelAccessor level, double yRot, float x, float z
+    ) {
+        if (isInsideMap(x, z)) {
+            return Pair.of(decorationType, this.calculateRotation(level, yRot));
+        }
 
-            this.setDecorationsDirty();
+        Holder<MapDecorationType> holder = this.decorationTypeForPlayerOutsideMap(x, z);
+        return holder == null ? null : Pair.of(holder, (byte)0);
+    }
+
+    private byte calculateRotation(@Nullable LevelAccessor level, double yRot) {
+        if (this.dimension == Level.NETHER && level != null) {
+            int i = (int)(level.getLevelData().getDayTime() / 10L);
+            return (byte)(i * i * 34187121 + i * 121 >> 15 & 15);
+        } else {
+            double d = yRot < 0.0 ? yRot - 8.0 : yRot + 8.0;
+            return (byte)(d * 16.0 / 360.0);
+        }
+    }
+
+    private static boolean isInsideMap(float x, float z) {
+        int i = 63;
+        return x >= -63.0F && z >= -63.0F && x <= 63.0F && z <= 63.0F;
+    }
+
+    @Nullable
+    private Holder<MapDecorationType> decorationTypeForPlayerOutsideMap(float x, float z) {
+        int i = 320;
+        boolean bl = Math.abs(x) < 320.0F && Math.abs(z) < 320.0F;
+        if (bl) {
+            return MapDecorationTypes.PLAYER_OFF_MAP;
+        } else {
+            return this.unlimitedTracking ? MapDecorationTypes.PLAYER_OFF_LIMITS : null;
+        }
+    }
+
+    private static byte clampMapCoordinate(float coord) {
+        int i = 63;
+        if (coord <= -63.0F) {
+            return -128;
+        } else {
+            return coord >= 63.0F ? 127 : (byte)(coord * 2.0F + 0.5);
         }
     }
 
@@ -425,6 +462,7 @@ public class MapItemSavedData extends SavedData {
     public void removedFromFrame(BlockPos pos, int entityId) {
         this.removeDecoration(getFrameKey(entityId));
         this.frameMarkers.remove(MapFrame.frameId(pos));
+        this.setDirty();
     }
 
     public boolean updateColor(int x, int z, byte color) {
@@ -561,6 +599,9 @@ public class MapItemSavedData extends SavedData {
         private void markDecorationsDirty() {
             this.dirtyDecorations = true;
         }
+    }
+
+    record MapDecorationLocation(Holder<MapDecorationType> type, byte x, byte y, byte rot) {
     }
 
     public record MapPatch(int startX, int startY, int width, int height, byte[] mapColors) {

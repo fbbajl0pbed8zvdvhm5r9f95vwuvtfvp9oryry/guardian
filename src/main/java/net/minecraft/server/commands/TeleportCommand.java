@@ -17,16 +17,14 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +46,7 @@ public class TeleportCommand {
                                 Collections.singleton(context.getSource().getEntityOrException()),
                                 context.getSource().getLevel(),
                                 Vec3Argument.getCoordinates(context, "location"),
-                                WorldCoordinates.current(),
+                                null,
                                 null
                             )
                         )
@@ -103,7 +101,7 @@ public class TeleportCommand {
                                                                 context.getSource().getLevel(),
                                                                 Vec3Argument.getCoordinates(context, "location"),
                                                                 null,
-                                                                new TeleportCommand.LookAtEntity(
+                                                                new LookAt.LookAtEntity(
                                                                     EntityArgument.getEntity(context, "facingEntity"), EntityAnchorArgument.Anchor.FEET
                                                                 )
                                                             )
@@ -117,7 +115,7 @@ public class TeleportCommand {
                                                                         context.getSource().getLevel(),
                                                                         Vec3Argument.getCoordinates(context, "location"),
                                                                         null,
-                                                                        new TeleportCommand.LookAtEntity(
+                                                                        new LookAt.LookAtEntity(
                                                                             EntityArgument.getEntity(context, "facingEntity"),
                                                                             EntityAnchorArgument.getAnchor(context, "facingAnchor")
                                                                         )
@@ -135,7 +133,7 @@ public class TeleportCommand {
                                                         context.getSource().getLevel(),
                                                         Vec3Argument.getCoordinates(context, "location"),
                                                         null,
-                                                        new TeleportCommand.LookAtPosition(Vec3Argument.getVec3(context, "facingLocation"))
+                                                        new LookAt.LookAtPosition(Vec3Argument.getVec3(context, "facingLocation"))
                                                     )
                                                 )
                                         )
@@ -163,7 +161,7 @@ public class TeleportCommand {
                 destination.getX(),
                 destination.getY(),
                 destination.getZ(),
-                EnumSet.noneOf(RelativeMovement.class),
+                EnumSet.noneOf(Relative.class),
                 destination.getYRot(),
                 destination.getXRot(),
                 null
@@ -190,41 +188,17 @@ public class TeleportCommand {
         ServerLevel level,
         Coordinates position,
         @Nullable Coordinates rotation,
-        @Nullable TeleportCommand.LookAt facing
+        @Nullable LookAt lookAt
     ) throws CommandSyntaxException {
         Vec3 vec3 = position.getPosition(source);
         Vec2 vec2 = rotation == null ? null : rotation.getRotation(source);
-        Set<RelativeMovement> set = EnumSet.noneOf(RelativeMovement.class);
-        if (position.isXRelative()) {
-            set.add(RelativeMovement.X);
-        }
-
-        if (position.isYRelative()) {
-            set.add(RelativeMovement.Y);
-        }
-
-        if (position.isZRelative()) {
-            set.add(RelativeMovement.Z);
-        }
-
-        if (rotation == null) {
-            set.add(RelativeMovement.X_ROT);
-            set.add(RelativeMovement.Y_ROT);
-        } else {
-            if (rotation.isXRelative()) {
-                set.add(RelativeMovement.X_ROT);
-            }
-
-            if (rotation.isYRelative()) {
-                set.add(RelativeMovement.Y_ROT);
-            }
-        }
 
         for (Entity entity : targets) {
-            if (rotation == null) {
-                performTeleport(source, entity, level, vec3.x, vec3.y, vec3.z, set, entity.getYRot(), entity.getXRot(), facing);
+            Set<Relative> set = getRelatives(position, rotation, entity.level().dimension() == level.dimension());
+            if (vec2 == null) {
+                performTeleport(source, entity, level, vec3.x, vec3.y, vec3.z, set, entity.getYRot(), entity.getXRot(), lookAt);
             } else {
-                performTeleport(source, entity, level, vec3.x, vec3.y, vec3.z, set, vec2.y, vec2.x, facing);
+                performTeleport(source, entity, level, vec3.x, vec3.y, vec3.z, set, vec2.y, vec2.x, lookAt);
             }
         }
 
@@ -251,65 +225,81 @@ public class TeleportCommand {
         return targets.size();
     }
 
+    private static Set<Relative> getRelatives(Coordinates position, @Nullable Coordinates rotation, boolean absolute) {
+        Set<Relative> set = EnumSet.noneOf(Relative.class);
+        if (position.isXRelative()) {
+            set.add(Relative.DELTA_X);
+            if (absolute) {
+                set.add(Relative.X);
+            }
+        }
+
+        if (position.isYRelative()) {
+            set.add(Relative.DELTA_Y);
+            if (absolute) {
+                set.add(Relative.Y);
+            }
+        }
+
+        if (position.isZRelative()) {
+            set.add(Relative.DELTA_Z);
+            if (absolute) {
+                set.add(Relative.Z);
+            }
+        }
+
+        if (rotation == null || rotation.isXRelative()) {
+            set.add(Relative.X_ROT);
+        }
+
+        if (rotation == null || rotation.isYRelative()) {
+            set.add(Relative.Y_ROT);
+        }
+
+        return set;
+    }
+
     private static String formatDouble(double value) {
         return String.format(Locale.ROOT, "%f", value);
     }
 
     private static void performTeleport(
         CommandSourceStack source,
-        Entity entity,
+        Entity target,
         ServerLevel level,
         double x,
         double y,
         double z,
-        Set<RelativeMovement> relativeList,
-        float yaw,
-        float pitch,
-        @Nullable TeleportCommand.LookAt facing
+        Set<Relative> relatives,
+        float yRot,
+        float xRot,
+        @Nullable LookAt lookAt
     ) throws CommandSyntaxException {
         BlockPos blockPos = BlockPos.containing(x, y, z);
         if (!Level.isInSpawnableBounds(blockPos)) {
             throw INVALID_POSITION.create();
         }
 
-        float f = Mth.wrapDegrees(yaw);
-        float g = Mth.wrapDegrees(pitch);
-        if (entity.teleportTo(level, x, y, z, relativeList, f, g)) {
-            if (facing != null) {
-                facing.perform(source, entity);
+        double d = relatives.contains(Relative.X) ? x - target.getX() : x;
+        double e = relatives.contains(Relative.Y) ? y - target.getY() : y;
+        double f = relatives.contains(Relative.Z) ? z - target.getZ() : z;
+        float g = relatives.contains(Relative.Y_ROT) ? yRot - target.getYRot() : yRot;
+        float h = relatives.contains(Relative.X_ROT) ? xRot - target.getXRot() : xRot;
+        float i = Mth.wrapDegrees(g);
+        float j = Mth.wrapDegrees(h);
+        if (target.teleportTo(level, d, e, f, relatives, i, j, true)) {
+            if (lookAt != null) {
+                lookAt.perform(source, target);
             }
 
-            if (!(entity instanceof LivingEntity livingEntity && livingEntity.isFallFlying())) {
-                entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
-                entity.setOnGround(true);
+            if (!(target instanceof LivingEntity livingEntity && livingEntity.isFallFlying())) {
+                target.setDeltaMovement(target.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+                target.setOnGround(true);
             }
 
-            if (entity instanceof PathfinderMob pathfinderMob) {
+            if (target instanceof PathfinderMob pathfinderMob) {
                 pathfinderMob.getNavigation().stop();
             }
-        }
-    }
-
-    @FunctionalInterface
-    interface LookAt {
-        void perform(CommandSourceStack source, Entity entity);
-    }
-
-    record LookAtEntity(Entity entity, EntityAnchorArgument.Anchor anchor) implements TeleportCommand.LookAt {
-        @Override
-        public void perform(CommandSourceStack source, Entity entity) {
-            if (entity instanceof ServerPlayer serverPlayer) {
-                serverPlayer.lookAt(source.getAnchor(), this.entity, this.anchor);
-            } else {
-                entity.lookAt(source.getAnchor(), this.anchor.apply(this.entity));
-            }
-        }
-    }
-
-    record LookAtPosition(Vec3 position) implements TeleportCommand.LookAt {
-        @Override
-        public void perform(CommandSourceStack source, Entity entity) {
-            entity.lookAt(source.getAnchor(), this.position);
         }
     }
 }

@@ -5,8 +5,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
@@ -98,11 +98,11 @@ public class PatrolSpawner implements CustomSpawner {
             return false;
         }
 
-        if (!PatrollingMonster.checkPatrollingMonsterSpawnRules(EntityType.PILLAGER, level, MobSpawnType.PATROL, pos, random)) {
+        if (!PatrollingMonster.checkPatrollingMonsterSpawnRules(EntityType.PILLAGER, level, EntitySpawnReason.PATROL, pos, random)) {
             return false;
         }
 
-        PatrollingMonster patrollingMonster = EntityType.PILLAGER.create(level);
+        PatrollingMonster patrollingMonster = EntityType.PILLAGER.create(level, EntitySpawnReason.PATROL);
         if (patrollingMonster != null) {
             if (leader) {
                 patrollingMonster.setPatrolLeader(true);
@@ -110,7 +110,7 @@ public class PatrolSpawner implements CustomSpawner {
             }
 
             patrollingMonster.setPos(pos.getX(), pos.getY(), pos.getZ());
-            patrollingMonster.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.PATROL, null);
+            patrollingMonster.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.PATROL, null);
             level.addFreshEntityWithPassengers(patrollingMonster);
             return true;
         } else {

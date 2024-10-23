@@ -131,7 +131,7 @@ public class RuinedPortalStructure extends Structure {
         return Optional.of(
             new Structure.GenerationStub(
                 blockPos4,
-                builder -> {
+                structurePiecesBuilder -> {
                     if (setup4.canBeCold()) {
                         properties.cold = isCold(
                             blockPos4,
@@ -142,11 +142,12 @@ public class RuinedPortalStructure extends Structure {
                                     QuartPos.fromBlock(blockPos4.getY()),
                                     QuartPos.fromBlock(blockPos4.getZ()),
                                     randomState.sampler()
-                                )
+                                ),
+                            chunkGenerator.getSeaLevel()
                         );
                     }
 
-                    builder.addPiece(
+                    structurePiecesBuilder.addPiece(
                         new RuinedPortalPiece(
                             context.structureTemplateManager(),
                             blockPos4,
@@ -172,8 +173,8 @@ public class RuinedPortalStructure extends Structure {
         }
     }
 
-    private static boolean isCold(BlockPos pos, Holder<Biome> biome) {
-        return biome.value().coldEnoughToSnow(pos);
+    private static boolean isCold(BlockPos pos, Holder<Biome> biome, int seaLevel) {
+        return biome.value().coldEnoughToSnow(pos, seaLevel);
     }
 
     private static int findSuitableY(
@@ -187,7 +188,7 @@ public class RuinedPortalStructure extends Structure {
         LevelHeightAccessor level,
         RandomState randomState
     ) {
-        int i = level.getMinBuildHeight() + 15;
+        int i = level.getMinY() + 15;
         int j;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
             if (airPocket) {

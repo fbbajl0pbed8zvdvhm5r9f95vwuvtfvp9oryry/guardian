@@ -23,15 +23,16 @@ import net.minecraft.util.ByIdMap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -45,6 +46,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class Armadillo extends Animal {
     public static final float BABY_SCALE = 0.6F;
@@ -71,11 +73,11 @@ public class Armadillo extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.ARMADILLO.create(level);
+        return EntityType.ARMADILLO.create(level, EntitySpawnReason.BREEDING);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 12.0).add(Attributes.MOVEMENT_SPEED, 0.14);
+        return Animal.createAnimalAttributes().add(Attributes.MAX_HEALTH, 12.0).add(Attributes.MOVEMENT_SPEED, 0.14);
     }
 
     @Override
@@ -130,21 +132,24 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    protected void customServerAiStep() {
-        this.level().getProfiler().push("armadilloBrain");
-        ((Brain<Armadillo>)this.brain).tick((ServerLevel)this.level(), this);
-        this.level().getProfiler().pop();
-        this.level().getProfiler().push("armadilloActivityUpdate");
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("armadilloBrain");
+        ((Brain<Armadillo>)this.brain).tick(level, this);
+        profilerFiller.pop();
+        profilerFiller.push("armadilloActivityUpdate");
         ArmadilloAi.updateActivity(this);
-        this.level().getProfiler().pop();
+        profilerFiller.pop();
         if (this.isAlive() && !this.isBaby() && --this.scuteTime <= 0) {
-            this.playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            this.spawnAtLocation(Items.ARMADILLO_SCUTE);
-            this.gameEvent(GameEvent.ENTITY_PLACE);
+            if (this.dropFromGiftLootTable(level, BuiltInLootTables.ARMADILLO_SHED, this::spawnAtLocation)) {
+                this.playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.gameEvent(GameEvent.ENTITY_PLACE);
+            }
+
             this.scuteTime = this.pickNextScuteDropTime();
         }
 
-        super.customServerAiStep();
+        super.customServerAiStep(level);
     }
 
     private int pickNextScuteDropTime() {
@@ -229,7 +234,7 @@ public class Armadillo extends Animal {
     }
 
     public static boolean checkArmadilloSpawnRules(
-        EntityType<Armadillo> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+        EntityType<Armadillo> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
     ) {
         return level.getBlockState(pos.below()).is(BlockTags.ARMADILLO_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
@@ -285,24 +290,18 @@ public class Armadillo extends Animal {
         }
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
         if (this.isScared()) {
             amount = (amount - 1.0F) / 2.0F;
         }
 
-        return super.hurt(source, amount);
+        return super.hurtServer(level, damageSource, amount);
     }
 
-    /**
-     * Deals damage to the entity. This will take the armor of the entity into consideration before damaging the health bar.
-     */
     @Override
-    protected void actuallyHurt(DamageSource damageSource, float damageAmount) {
-        super.actuallyHurt(damageSource, damageAmount);
+    protected void actuallyHurt(ServerLevel level, DamageSource damageSource, float amount) {
+        super.actuallyHurt(level, damageSource, amount);
         if (!this.isNoAi() && !this.isDeadOrDying()) {
             if (damageSource.getEntity() instanceof LivingEntity) {
                 this.getBrain().setMemoryWithExpiry(MemoryModuleType.DANGER_DETECTED_RECENTLY, true, 80L);
@@ -320,19 +319,10 @@ public class Armadillo extends Animal {
         ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.BRUSH) && this.brushOffScute()) {
             itemStack.hurtAndBreak(16, player, getSlotForHand(hand));
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return this.isScared() ? InteractionResult.FAIL : super.mobInteract(player, hand);
         }
-    }
-
-    @Override
-    public void ageUp(int amount, boolean forced) {
-        if (this.isBaby() && forced) {
-            this.makeSound(SoundEvents.ARMADILLO_EAT);
-        }
-
-        super.ageUp(amount, forced);
     }
 
     public boolean brushOffScute() {
@@ -340,9 +330,12 @@ public class Armadillo extends Animal {
             return false;
         }
 
-        this.spawnAtLocation(new ItemStack(Items.ARMADILLO_SCUTE));
-        this.gameEvent(GameEvent.ENTITY_INTERACT);
-        this.playSound(SoundEvents.ARMADILLO_BRUSH);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.spawnAtLocation(serverLevel, new ItemStack(Items.ARMADILLO_SCUTE));
+            this.gameEvent(GameEvent.ENTITY_INTERACT);
+            this.playSound(SoundEvents.ARMADILLO_BRUSH);
+        }
+
         return true;
     }
 
@@ -351,24 +344,18 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    public void setInLove(@Nullable Player player) {
-        super.setInLove(player);
-        this.makeSound(SoundEvents.ARMADILLO_EAT);
-    }
-
-    @Override
     public boolean canFallInLove() {
         return super.canFallInLove() && !this.isScared();
     }
 
     @Override
-    public SoundEvent getEatingSound(ItemStack stack) {
-        return SoundEvents.ARMADILLO_EAT;
+    protected SoundEvent getAmbientSound() {
+        return this.isScared() ? null : SoundEvents.ARMADILLO_AMBIENT;
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return this.isScared() ? null : SoundEvents.ARMADILLO_AMBIENT;
+    protected void playEatingSound() {
+        this.makeSound(SoundEvents.ARMADILLO_EAT);
     }
 
     @Override

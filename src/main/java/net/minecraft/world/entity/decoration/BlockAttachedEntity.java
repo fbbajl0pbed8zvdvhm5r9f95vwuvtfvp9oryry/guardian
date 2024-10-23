@@ -9,8 +9,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -36,13 +39,13 @@ public abstract class BlockAttachedEntity extends Entity {
      */
     @Override
     public void tick() {
-        if (!this.level().isClientSide) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             this.checkBelowWorld();
             if (this.checkInterval++ == 100) {
                 this.checkInterval = 0;
                 if (!this.isRemoved() && !this.survives()) {
                     this.discard();
-                    this.dropItem(null);
+                    this.dropItem(serverLevel, null);
                 }
             }
         }
@@ -64,35 +67,46 @@ public abstract class BlockAttachedEntity extends Entity {
     @Override
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
-            return !this.level().mayInteract(player, this.pos) ? true : this.hurt(this.damageSources().playerAttack(player), 0.0F);
+            return !this.level().mayInteract(player, this.pos) ? true : this.hurtOrSimulate(this.damageSources().playerAttack(player), 0.0F);
         } else {
             return false;
         }
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtClient(DamageSource damageSource) {
+        return !this.isInvulnerableToBase(damageSource);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (this.isInvulnerableToBase(damageSource)) {
             return false;
         }
 
-        if (!this.isRemoved() && !this.level().isClientSide) {
-            this.kill();
+        if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && damageSource.getEntity() instanceof Mob) {
+            return false;
+        }
+
+        if (!this.isRemoved()) {
+            this.kill(level);
             this.markHurt();
-            this.dropItem(source.getEntity());
+            this.dropItem(level, damageSource.getEntity());
         }
 
         return true;
     }
 
     @Override
-    public void move(MoverType type, Vec3 pos) {
-        if (!this.level().isClientSide && !this.isRemoved() && pos.lengthSqr() > 0.0) {
-            this.kill();
-            this.dropItem(null);
+    public boolean ignoreExplosion(Explosion explosion) {
+        return explosion.shouldAffectBlocklikeEntities() ? super.ignoreExplosion(explosion) : true;
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved() && movement.lengthSqr() > 0.0) {
+            this.kill(serverLevel);
+            this.dropItem(serverLevel, null);
         }
     }
 
@@ -101,26 +115,26 @@ public abstract class BlockAttachedEntity extends Entity {
      */
     @Override
     public void push(double x, double y, double z) {
-        if (!this.level().isClientSide && !this.isRemoved() && x * x + y * y + z * z > 0.0) {
-            this.kill();
-            this.dropItem(null);
+        if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved() && x * x + y * y + z * z > 0.0) {
+            this.kill(serverLevel);
+            this.dropItem(serverLevel, null);
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(CompoundTag tag) {
         BlockPos blockPos = this.getPos();
-        compound.putInt("TileX", blockPos.getX());
-        compound.putInt("TileY", blockPos.getY());
-        compound.putInt("TileZ", blockPos.getZ());
+        tag.putInt("TileX", blockPos.getX());
+        tag.putInt("TileY", blockPos.getY());
+        tag.putInt("TileZ", blockPos.getZ());
     }
 
     /**
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        BlockPos blockPos = new BlockPos(compound.getInt("TileX"), compound.getInt("TileY"), compound.getInt("TileZ"));
+    public void readAdditionalSaveData(CompoundTag tag) {
+        BlockPos blockPos = new BlockPos(tag.getInt("TileX"), tag.getInt("TileY"), tag.getInt("TileZ"));
         if (!blockPos.closerThan(this.blockPosition(), 16.0)) {
             LOGGER.error("Block-attached entity at invalid position: {}", blockPos);
         } else {
@@ -128,7 +142,7 @@ public abstract class BlockAttachedEntity extends Entity {
         }
     }
 
-    public abstract void dropItem(@Nullable Entity entity);
+    public abstract void dropItem(ServerLevel level, @Nullable Entity entity);
 
     @Override
     protected boolean repositionEntityAfterLoad() {

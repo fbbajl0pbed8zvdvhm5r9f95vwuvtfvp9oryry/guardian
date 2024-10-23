@@ -74,7 +74,7 @@ public class LegacyServerPinger extends SimpleChannelInboundHandler<ByteBuf> {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Output {
-        void handleResponse(int i, String version, String motd, int players, int capacity);
+        void handleResponse(int protocolVersion, String version, String motd, int players, int capacity);
     }
 }
 

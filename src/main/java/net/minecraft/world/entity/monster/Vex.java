@@ -14,12 +14,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TraceableEntity;
@@ -65,9 +64,8 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     @Override
-    public void move(MoverType type, Vec3 pos) {
-        super.move(type, pos);
-        this.checkInsideBlocks();
+    protected boolean isAffectedByBlocks() {
+        return !this.isRemoved();
     }
 
     /**
@@ -218,12 +216,12 @@ public class Vex extends Monster implements TraceableEntity {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficulty);
         this.populateDefaultEquipmentEnchantments(level, randomSource, difficulty);
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     @Override
@@ -295,7 +293,7 @@ public class Vex extends Monster implements TraceableEntity {
             LivingEntity livingEntity = Vex.this.getTarget();
             if (livingEntity != null) {
                 if (Vex.this.getBoundingBox().intersects(livingEntity.getBoundingBox())) {
-                    Vex.this.doHurtTarget(livingEntity);
+                    Vex.this.doHurtTarget(getServerLevel(Vex.this.level()), livingEntity);
                     Vex.this.setIsCharging(false);
                 } else {
                     double d = Vex.this.distanceToSqr(livingEntity);

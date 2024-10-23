@@ -22,6 +22,8 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import org.slf4j.Logger;
 
@@ -68,7 +70,8 @@ public class ChatComponent {
             int i = this.getLinesPerPage();
             int j = this.trimmedMessages.size();
             if (j > 0) {
-                this.minecraft.getProfiler().push("chat");
+                ProfilerFiller profilerFiller = Profiler.get();
+                profilerFiller.push("chat");
                 float f = (float)this.getScale();
                 int k = Mth.ceil(this.getWidth() / f);
                 int l = guiGraphics.guiHeight();
@@ -147,7 +150,7 @@ public class ChatComponent {
                 }
 
                 guiGraphics.pose().popPose();
-                this.minecraft.getProfiler().pop();
+                profilerFiller.pop();
             }
         }
     }

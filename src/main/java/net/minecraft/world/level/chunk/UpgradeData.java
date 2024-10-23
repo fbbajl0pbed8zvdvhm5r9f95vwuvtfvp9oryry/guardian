@@ -3,6 +3,7 @@ package net.minecraft.world.level.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import java.util.EnumSet;
@@ -92,6 +93,18 @@ public class UpgradeData {
         );
     }
 
+    private UpgradeData(UpgradeData other) {
+        this.sides.addAll(other.sides);
+        this.neighborBlockTicks.addAll(other.neighborBlockTicks);
+        this.neighborFluidTicks.addAll(other.neighborFluidTicks);
+        this.index = new int[other.index.length][];
+
+        for (int i = 0; i < other.index.length; i++) {
+            int[] is = other.index[i];
+            this.index[i] = is != null ? IntArrays.copy(is) : null;
+        }
+    }
+
     private static <T> void loadTicks(CompoundTag tag, String identifier, Function<String, Optional<T>> valueFunction, List<SavedTick<T>> ticks) {
         if (tag.contains(identifier, 9)) {
             for (Tag tag2 : tag.getList(identifier, 10)) {
@@ -138,7 +151,7 @@ public class UpgradeData {
             Direction[] directions = Direction.values();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-            for (BlockPos blockPos : BlockPos.betweenClosed(k, level.getMinBuildHeight(), m, l, level.getMaxBuildHeight() - 1, n)) {
+            for (BlockPos blockPos : BlockPos.betweenClosed(k, level.getMinY(), m, l, level.getMaxY(), n)) {
                 BlockState blockState = level.getBlockState(blockPos);
                 BlockState blockState2 = blockState;
 
@@ -250,6 +263,10 @@ public class UpgradeData {
         return compoundTag;
     }
 
+    public UpgradeData copy() {
+        return this == EMPTY ? EMPTY : new UpgradeData(this);
+    }
+
     public interface BlockFixer {
         BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos);
 
@@ -291,24 +308,28 @@ public class UpgradeData {
             Blocks.CHERRY_SIGN,
             Blocks.JUNGLE_SIGN,
             Blocks.DARK_OAK_SIGN,
+            Blocks.PALE_OAK_SIGN,
             Blocks.OAK_WALL_SIGN,
             Blocks.SPRUCE_WALL_SIGN,
             Blocks.BIRCH_WALL_SIGN,
             Blocks.ACACIA_WALL_SIGN,
             Blocks.JUNGLE_WALL_SIGN,
             Blocks.DARK_OAK_WALL_SIGN,
+            Blocks.PALE_OAK_WALL_SIGN,
             Blocks.OAK_HANGING_SIGN,
             Blocks.SPRUCE_HANGING_SIGN,
             Blocks.BIRCH_HANGING_SIGN,
             Blocks.ACACIA_HANGING_SIGN,
             Blocks.JUNGLE_HANGING_SIGN,
             Blocks.DARK_OAK_HANGING_SIGN,
+            Blocks.PALE_OAK_HANGING_SIGN,
             Blocks.OAK_WALL_HANGING_SIGN,
             Blocks.SPRUCE_WALL_HANGING_SIGN,
             Blocks.BIRCH_WALL_HANGING_SIGN,
             Blocks.ACACIA_WALL_HANGING_SIGN,
             Blocks.JUNGLE_WALL_HANGING_SIGN,
-            Blocks.DARK_OAK_WALL_HANGING_SIGN
+            Blocks.DARK_OAK_WALL_HANGING_SIGN,
+            Blocks.PALE_OAK_WALL_HANGING_SIGN
         ) {
             @Override
             public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
@@ -318,7 +339,7 @@ public class UpgradeData {
         DEFAULT {
             @Override
             public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
-                return state.updateShape(direction, level.getBlockState(offsetPos), level, pos, offsetPos);
+                return state.updateShape(level, level, pos, direction, offsetPos, level.getBlockState(offsetPos), level.getRandom());
             }
         },
         CHEST(Blocks.CHEST, Blocks.TRAPPED_CHEST) {
@@ -352,6 +373,7 @@ public class UpgradeData {
             Blocks.ACACIA_LEAVES,
             Blocks.CHERRY_LEAVES,
             Blocks.BIRCH_LEAVES,
+            Blocks.PALE_OAK_LEAVES,
             Blocks.DARK_OAK_LEAVES,
             Blocks.JUNGLE_LEAVES,
             Blocks.OAK_LEAVES,
@@ -361,7 +383,7 @@ public class UpgradeData {
 
             @Override
             public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {
-                BlockState blockState = state.updateShape(direction, level.getBlockState(offsetPos), level, pos, offsetPos);
+                BlockState blockState = state.updateShape(level, level, pos, direction, offsetPos, level.getBlockState(offsetPos), level.getRandom());
                 if (state != blockState) {
                     int i = blockState.getValue(BlockStateProperties.DISTANCE);
                     List<ObjectSet<BlockPos>> list = this.queue.get();

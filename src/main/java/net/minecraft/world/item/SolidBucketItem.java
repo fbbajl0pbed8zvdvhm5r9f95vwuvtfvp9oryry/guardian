@@ -35,14 +35,6 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
         return interactionResult;
     }
 
-    /**
-     * Returns the unlocalized name of this item.
-     */
-    @Override
-    public String getDescriptionId() {
-        return this.getOrCreateDescriptionId();
-    }
-
     @Override
     protected SoundEvent getPlaceSound(BlockState state) {
         return this.placeSound;

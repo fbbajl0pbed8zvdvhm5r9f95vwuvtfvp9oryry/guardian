@@ -4,21 +4,26 @@ import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.component.UseCooldown;
 
 public class ItemCooldowns {
-    private final Map<Item, ItemCooldowns.CooldownInstance> cooldowns = Maps.newHashMap();
+    private final Map<ResourceLocation, ItemCooldowns.CooldownInstance> cooldowns = Maps.newHashMap();
     private int tickCount;
 
-    public boolean isOnCooldown(Item item) {
-        return this.getCooldownPercent(item, 0.0F) > 0.0F;
+    public boolean isOnCooldown(ItemStack stack) {
+        return this.getCooldownPercent(stack, 0.0F) > 0.0F;
     }
 
-    public float getCooldownPercent(Item item, float partialTicks) {
-        ItemCooldowns.CooldownInstance cooldownInstance = this.cooldowns.get(item);
+    public float getCooldownPercent(ItemStack stack, float partialTick) {
+        ResourceLocation resourceLocation = this.getCooldownGroup(stack);
+        ItemCooldowns.CooldownInstance cooldownInstance = this.cooldowns.get(resourceLocation);
         if (cooldownInstance != null) {
             float f = cooldownInstance.endTime - cooldownInstance.startTime;
-            float g = cooldownInstance.endTime - (this.tickCount + partialTicks);
+            float g = cooldownInstance.endTime - (this.tickCount + partialTick);
             return Mth.clamp(g / f, 0.0F, 1.0F);
         } else {
             return 0.0F;
@@ -28,10 +33,10 @@ public class ItemCooldowns {
     public void tick() {
         this.tickCount++;
         if (!this.cooldowns.isEmpty()) {
-            Iterator<Entry<Item, ItemCooldowns.CooldownInstance>> iterator = this.cooldowns.entrySet().iterator();
+            Iterator<Entry<ResourceLocation, ItemCooldowns.CooldownInstance>> iterator = this.cooldowns.entrySet().iterator();
 
             while (iterator.hasNext()) {
-                Entry<Item, ItemCooldowns.CooldownInstance> entry = iterator.next();
+                Entry<ResourceLocation, ItemCooldowns.CooldownInstance> entry = iterator.next();
                 if (entry.getValue().endTime <= this.tickCount) {
                     iterator.remove();
                     this.onCooldownEnded(entry.getKey());
@@ -40,30 +45,33 @@ public class ItemCooldowns {
         }
     }
 
-    public void addCooldown(Item item, int ticks) {
-        this.cooldowns.put(item, new ItemCooldowns.CooldownInstance(this.tickCount, this.tickCount + ticks));
-        this.onCooldownStarted(item, ticks);
+    public ResourceLocation getCooldownGroup(ItemStack stack) {
+        UseCooldown useCooldown = stack.get(DataComponents.USE_COOLDOWN);
+        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return useCooldown == null ? resourceLocation : useCooldown.cooldownGroup().orElse(resourceLocation);
     }
 
-    public void removeCooldown(Item item) {
-        this.cooldowns.remove(item);
-        this.onCooldownEnded(item);
+    public void addCooldown(ItemStack stack, int cooldown) {
+        this.addCooldown(this.getCooldownGroup(stack), cooldown);
     }
 
-    protected void onCooldownStarted(Item item, int ticks) {
+    public void addCooldown(ResourceLocation group, int cooldown) {
+        this.cooldowns.put(group, new ItemCooldowns.CooldownInstance(this.tickCount, this.tickCount + cooldown));
+        this.onCooldownStarted(group, cooldown);
     }
 
-    protected void onCooldownEnded(Item item) {
+    public void removeCooldown(ResourceLocation group) {
+        this.cooldowns.remove(group);
+        this.onCooldownEnded(group);
     }
 
-    static class CooldownInstance {
-        final int startTime;
-        final int endTime;
+    protected void onCooldownStarted(ResourceLocation group, int cooldown) {
+    }
 
-        CooldownInstance(int startTime, int endTime) {
-            this.startTime = startTime;
-            this.endTime = endTime;
-        }
+    protected void onCooldownEnded(ResourceLocation group) {
+    }
+
+    record CooldownInstance(int startTime, int endTime) {
     }
 }
 

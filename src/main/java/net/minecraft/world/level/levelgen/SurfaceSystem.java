@@ -86,7 +86,7 @@ public class SurfaceSystem {
             @Override
             public void setBlock(int pos, BlockState state) {
                 LevelHeightAccessor levelHeightAccessor = chunk.getHeightAccessorForGeneration();
-                if (pos >= levelHeightAccessor.getMinBuildHeight() && pos < levelHeightAccessor.getMaxBuildHeight()) {
+                if (levelHeightAccessor.isInsideBuildHeight(pos)) {
                     chunk.setBlockState(mutableBlockPos.setY(pos), state, false);
                     if (!state.getFluidState().isEmpty()) {
                         chunk.markPosForPostprocessing(mutableBlockPos);
@@ -119,7 +119,7 @@ public class SurfaceSystem {
                 int q = 0;
                 int r = Integer.MIN_VALUE;
                 int s = Integer.MAX_VALUE;
-                int t = chunk.getMinBuildHeight();
+                int t = chunk.getMinY();
 
                 for (int u = p; u >= t; u--) {
                     BlockState blockState = blockColumn.getBlock(u);
@@ -175,6 +175,10 @@ public class SurfaceSystem {
         return !state.isAir() && state.getFluidState().isEmpty();
     }
 
+    public int getSeaLevel() {
+        return this.seaLevel;
+    }
+
     @Deprecated
     public Optional<BlockState> topMaterial(
         SurfaceRules.RuleSource rule,
@@ -186,7 +190,7 @@ public class SurfaceSystem {
         boolean hasFluid
     ) {
         SurfaceRules.Context context2 = new SurfaceRules.Context(
-            this, context.randomState(), chunk, noiseChunk, biomeGetter, context.registryAccess().registryOrThrow(Registries.BIOME), context
+            this, context.randomState(), chunk, noiseChunk, biomeGetter, context.registryAccess().lookupOrThrow(Registries.BIOME), context
         );
         SurfaceRules.SurfaceRule surfaceRule = rule.apply(context2);
         int i = pos.getX();
@@ -208,7 +212,7 @@ public class SurfaceSystem {
             double i = 64.0 + Math.min(e * e * 2.5, Math.ceil(h * 50.0) + 24.0);
             int j = Mth.floor(i);
             if (height <= j) {
-                for (int k = j; k >= level.getMinBuildHeight(); k--) {
+                for (int k = j; k >= level.getMinY(); k--) {
                     BlockState blockState = blockColumn.getBlock(k);
                     if (blockState.is(this.defaultBlock.getBlock())) {
                         break;
@@ -219,7 +223,7 @@ public class SurfaceSystem {
                     }
                 }
 
-                for (int l = j; l >= level.getMinBuildHeight() && blockColumn.getBlock(l).isAir(); l--) {
+                for (int l = j; l >= level.getMinY() && blockColumn.getBlock(l).isAir(); l--) {
                     blockColumn.setBlock(l, this.defaultBlock);
                 }
             }
@@ -234,7 +238,7 @@ public class SurfaceSystem {
             double g = 1.5;
             double h = Math.abs(this.icebergPillarRoofNoise.getValue(x * 1.17, 0.0, z * 1.17) * 1.5);
             double i = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
-            if (biome.shouldMeltFrozenOceanIcebergSlightly(topWaterPos.set(x, 63, z))) {
+            if (biome.shouldMeltFrozenOceanIcebergSlightly(topWaterPos.set(x, this.seaLevel, z), this.seaLevel)) {
                 i -= 2.0;
             }
 

@@ -27,7 +27,7 @@ import com.mojang.realmsclient.dto.WorldTemplatePaginatedList;
 import com.mojang.realmsclient.exception.RealmsHttpException;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.exception.RetryCallException;
-import com.mojang.realmsclient.util.WorldGenerationInfo;
+import com.mojang.realmsclient.util.UploadTokenCache;
 import com.mojang.util.UndashedUuid;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -304,15 +304,6 @@ public class RealmsClient {
         return Boolean.valueOf(string2);
     }
 
-    public Boolean resetWorldWithSeed(long worldId, WorldGenerationInfo generationInfo) throws RealmsServiceException {
-        RealmsWorldResetDto realmsWorldResetDto = new RealmsWorldResetDto(
-            generationInfo.seed(), -1L, generationInfo.levelType().getDtoIndex(), generationInfo.generateStructures(), generationInfo.experiments()
-        );
-        String string = this.url("worlds" + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(worldId)));
-        String string2 = this.execute(Request.post(string, GSON.toJson(realmsWorldResetDto), 30000, 80000));
-        return Boolean.valueOf(string2);
-    }
-
     public Boolean resetWorldWithTemplate(long worldId, String worldTemplateId) throws RealmsServiceException {
         RealmsWorldResetDto realmsWorldResetDto = new RealmsWorldResetDto(null, Long.valueOf(worldTemplateId), -1, false, Set.of());
         String string = this.url("worlds" + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(worldId)));
@@ -356,9 +347,15 @@ public class RealmsClient {
     }
 
     @Nullable
-    public UploadInfo requestUploadInfo(long worldId, @Nullable String token) throws RealmsServiceException {
+    public UploadInfo requestUploadInfo(long worldId) throws RealmsServiceException {
         String string = this.url("worlds" + "/$WORLD_ID/backups/upload".replace("$WORLD_ID", String.valueOf(worldId)));
-        return UploadInfo.parse(this.execute(Request.put(string, UploadInfo.createRequest(token))));
+        String string2 = UploadTokenCache.get(worldId);
+        UploadInfo uploadInfo = UploadInfo.parse(this.execute(Request.put(string, UploadInfo.createRequest(string2))));
+        if (uploadInfo != null) {
+            UploadTokenCache.put(worldId, uploadInfo.getToken());
+        }
+
+        return uploadInfo;
     }
 
     public void rejectInvitation(String inviteId) throws RealmsServiceException {

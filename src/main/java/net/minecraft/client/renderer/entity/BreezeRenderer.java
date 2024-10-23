@@ -9,33 +9,45 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.BreezeEyesLayer;
 import net.minecraft.client.renderer.entity.layers.BreezeWindLayer;
+import net.minecraft.client.renderer.entity.state.BreezeRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 
 @Environment(EnvType.CLIENT)
-public class BreezeRenderer extends MobRenderer<Breeze, BreezeModel<Breeze>> {
+public class BreezeRenderer extends MobRenderer<Breeze, BreezeRenderState, BreezeModel> {
     private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/breeze/breeze.png");
 
     public BreezeRenderer(EntityRendererProvider.Context context) {
-        super(context, new BreezeModel<>(context.bakeLayer(ModelLayers.BREEZE)), 0.5F);
+        super(context, new BreezeModel(context.bakeLayer(ModelLayers.BREEZE)), 0.5F);
         this.addLayer(new BreezeWindLayer(context, this));
         this.addLayer(new BreezeEyesLayer(this));
     }
 
-    public void render(Breeze entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        BreezeModel<Breeze> breezeModel = this.getModel();
+    public void render(BreezeRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        BreezeModel breezeModel = this.getModel();
         enable(breezeModel, breezeModel.head(), breezeModel.rods());
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+        super.render(renderState, poseStack, bufferSource, packedLight);
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(Breeze entity) {
+    public ResourceLocation getTextureLocation(BreezeRenderState renderState) {
         return TEXTURE_LOCATION;
     }
 
-    public static BreezeModel<Breeze> enable(BreezeModel<Breeze> model, ModelPart... parts) {
+    public BreezeRenderState createRenderState() {
+        return new BreezeRenderState();
+    }
+
+    public void extractRenderState(Breeze entity, BreezeRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.idle.copyFrom(entity.idle);
+        reusedState.shoot.copyFrom(entity.shoot);
+        reusedState.slide.copyFrom(entity.slide);
+        reusedState.slideBack.copyFrom(entity.slideBack);
+        reusedState.inhale.copyFrom(entity.inhale);
+        reusedState.longJump.copyFrom(entity.longJump);
+    }
+
+    public static BreezeModel enable(BreezeModel model, ModelPart... parts) {
         model.head().visible = false;
         model.eyes().visible = false;
         model.rods().visible = false;

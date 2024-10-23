@@ -20,8 +20,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -55,49 +56,48 @@ public class MobEffect implements FeatureElement {
     protected MobEffect(MobEffectCategory category, int color) {
         this.category = category;
         this.color = color;
-        this.particleFactory = mobEffectInstance -> {
-            int j = mobEffectInstance.isAmbient() ? AMBIENT_ALPHA : 255;
-            return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, FastColor.ARGB32.color(j, color));
+        this.particleFactory = effect -> {
+            int j = effect.isAmbient() ? AMBIENT_ALPHA : 255;
+            return ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.color(j, color));
         };
     }
 
     protected MobEffect(MobEffectCategory category, int color, ParticleOptions particle) {
         this.category = category;
         this.color = color;
-        this.particleFactory = mobEffectInstance -> particle;
+        this.particleFactory = effect -> particle;
     }
 
     public int getBlendDurationTicks() {
         return this.blendDurationTicks;
     }
 
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
         return true;
     }
 
-    public void applyInstantenousEffect(@Nullable Entity source, @Nullable Entity indirectSource, LivingEntity livingEntity, int amplifier, double health) {
-        this.applyEffectTick(livingEntity, amplifier);
+    public void applyInstantenousEffect(
+        ServerLevel level, @Nullable Entity source, @Nullable Entity indirectSource, LivingEntity entity, int amplifier, double health
+    ) {
+        this.applyEffectTick(level, entity, amplifier);
     }
 
     public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
         return false;
     }
 
-    public void onEffectStarted(LivingEntity livingEntity, int amplifier) {
+    public void onEffectStarted(LivingEntity entity, int amplifier) {
     }
 
-    public void onEffectAdded(LivingEntity livingEntity, int amplifier) {
+    public void onEffectAdded(LivingEntity entity, int amplifier) {
         this.soundOnAdded
-            .ifPresent(
-                soundEvent -> livingEntity.level()
-                    .playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), soundEvent, livingEntity.getSoundSource(), 1.0F, 1.0F)
-            );
+            .ifPresent(sound -> entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, entity.getSoundSource(), 1.0F, 1.0F));
     }
 
-    public void onMobRemoved(LivingEntity livingEntity, int amplifier, Entity.RemovalReason reason) {
+    public void onMobRemoved(ServerLevel level, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
     }
 
-    public void onMobHurt(LivingEntity livingEntity, int amplifier, DamageSource damageSource, float amount) {
+    public void onMobHurt(ServerLevel level, LivingEntity entity, int amplifier, DamageSource damageSource, float amount) {
     }
 
     /**

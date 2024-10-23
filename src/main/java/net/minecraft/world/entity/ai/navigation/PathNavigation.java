@@ -10,6 +10,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -58,12 +60,26 @@ public abstract class PathNavigation {
     private float maxVisitedNodesMultiplier = 1.0F;
     private final PathFinder pathFinder;
     private boolean isStuck;
+    private float requiredPathLength = 16.0F;
 
     public PathNavigation(Mob mob, Level level) {
         this.mob = mob;
         this.level = level;
-        int i = Mth.floor(mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 16.0);
-        this.pathFinder = this.createPathFinder(i);
+        this.pathFinder = this.createPathFinder(Mth.floor(mob.getAttributeBaseValue(Attributes.FOLLOW_RANGE) * 16.0));
+    }
+
+    public void updatePathfinderMaxVisitedNodes() {
+        int i = Mth.floor(this.getMaxPathLength() * 16.0F);
+        this.pathFinder.setMaxVisitedNodes(i);
+    }
+
+    public void setRequiredPathLength(float requiredPathLength) {
+        this.requiredPathLength = requiredPathLength;
+        this.updatePathfinderMaxVisitedNodes();
+    }
+
+    private float getMaxPathLength() {
+        return Math.max((float)this.mob.getAttributeValue(Attributes.FOLLOW_RANGE), this.requiredPathLength);
     }
 
     public void resetMaxVisitedNodesMultiplier() {
@@ -148,7 +164,7 @@ public abstract class PathNavigation {
      */
     @Nullable
     protected Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy) {
-        return this.createPath(targets, regionOffset, offsetUpward, accuracy, (float)this.mob.getAttributeValue(Attributes.FOLLOW_RANGE));
+        return this.createPath(targets, regionOffset, offsetUpward, accuracy, this.getMaxPathLength());
     }
 
     @Nullable
@@ -157,7 +173,7 @@ public abstract class PathNavigation {
             return null;
         }
 
-        if (this.mob.getY() < this.level.getMinBuildHeight()) {
+        if (this.mob.getY() < this.level.getMinY()) {
             return null;
         }
 
@@ -169,12 +185,13 @@ public abstract class PathNavigation {
             return this.path;
         }
 
-        this.level.getProfiler().push("pathfind");
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("pathfind");
         BlockPos blockPos = offsetUpward ? this.mob.blockPosition().above() : this.mob.blockPosition();
         int i = (int)(followRange + regionOffset);
         PathNavigationRegion pathNavigationRegion = new PathNavigationRegion(this.level, blockPos.offset(-i, -i, -i), blockPos.offset(i, i, i));
         Path path = this.pathFinder.findPath(pathNavigationRegion, this.mob, targets, followRange, accuracy, this.maxVisitedNodesMultiplier);
-        this.level.getProfiler().pop();
+        profilerFiller.pop();
         if (path != null && path.getTarget() != null) {
             this.targetPos = path.getTarget();
             this.reachRange = accuracy;
@@ -429,7 +446,7 @@ public abstract class PathNavigation {
 
     public boolean isStableDestination(BlockPos pos) {
         BlockPos blockPos = pos.below();
-        return this.level.getBlockState(blockPos).isSolidRender(this.level, blockPos);
+        return this.level.getBlockState(blockPos).isSolidRender();
     }
 
     public NodeEvaluator getNodeEvaluator() {

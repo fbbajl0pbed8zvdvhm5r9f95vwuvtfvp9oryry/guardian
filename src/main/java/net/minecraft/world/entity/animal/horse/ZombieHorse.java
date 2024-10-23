@@ -13,8 +13,8 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -38,11 +38,11 @@ public class ZombieHorse extends AbstractHorse {
     }
 
     public static boolean checkZombieHorseSpawnRules(
-        EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+        EntityType<? extends Animal> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
     ) {
-        return !MobSpawnType.isSpawner(spawnType)
-            ? Animal.checkAnimalSpawnRules(animal, level, spawnType, pos, random)
-            : MobSpawnType.ignoresLightRequirements(spawnType) || isBrightEnoughToSpawn(level, pos);
+        return !EntitySpawnReason.isSpawner(spawnReason)
+            ? Animal.checkAnimalSpawnRules(entityType, level, spawnReason, pos, random)
+            : EntitySpawnReason.ignoresLightRequirements(spawnReason) || isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
@@ -68,7 +68,7 @@ public class ZombieHorse extends AbstractHorse {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.ZOMBIE_HORSE.create(level);
+        return EntityType.ZOMBIE_HORSE.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override

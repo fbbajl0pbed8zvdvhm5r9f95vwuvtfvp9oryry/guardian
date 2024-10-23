@@ -65,19 +65,20 @@ public class ThrownTrident extends AbstractArrow {
         int i = this.entityData.get(ID_LOYALTY);
         if (i > 0 && (this.dealtDamage || this.isNoPhysics()) && entity != null) {
             if (!this.isAcceptibleReturnOwner()) {
-                if (!this.level().isClientSide && this.pickup == AbstractArrow.Pickup.ALLOWED) {
-                    this.spawnAtLocation(this.getPickupItem(), 0.1F);
+                if (this.level() instanceof ServerLevel serverLevel && this.pickup == AbstractArrow.Pickup.ALLOWED) {
+                    this.spawnAtLocation(serverLevel, this.getPickupItem(), (float)0.1F);
                 }
 
                 this.discard();
             } else {
+                if (!(entity instanceof Player) && this.position().distanceTo(entity.getEyePosition()) < entity.getBbWidth() + 1.0) {
+                    this.discard();
+                    return;
+                }
+
                 this.setNoPhysics(true);
                 Vec3 vec3 = entity.getEyePosition().subtract(this.position());
                 this.setPosRaw(this.getX(), this.getY() + vec3.y * 0.015 * i, this.getZ());
-                if (this.level().isClientSide) {
-                    this.yOld = this.getY();
-                }
-
                 double d = 0.05 * i;
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.95).add(vec3.normalize().scale(d)));
                 if (this.clientSideReturnTridentTickCount == 0) {
@@ -123,13 +124,15 @@ public class ThrownTrident extends AbstractArrow {
         }
 
         this.dealtDamage = true;
-        if (entity.hurt(damageSource, f)) {
+        if (entity.hurtOrSimulate(damageSource, f)) {
             if (entity.getType() == EntityType.ENDERMAN) {
                 return;
             }
 
             if (this.level() instanceof ServerLevel serverLevel2) {
-                EnchantmentHelper.doPostAttackEffectsWithItemSource(serverLevel2, entity, damageSource, this.getWeaponItem());
+                EnchantmentHelper.doPostAttackEffectsWithItemSourceOnBreak(
+                    serverLevel2, entity, damageSource, this.getWeaponItem(), item -> this.kill(serverLevel2)
+                );
             }
 
             if (entity instanceof LivingEntity livingEntity) {
@@ -138,7 +141,8 @@ public class ThrownTrident extends AbstractArrow {
             }
         }
 
-        this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
+        this.deflect(ProjectileDeflection.REVERSE, entity, this.getOwner(), false);
+        this.setDeltaMovement(this.getDeltaMovement().multiply(0.02, 0.2, 0.02));
         this.playSound(SoundEvents.TRIDENT_HIT, 1.0F, 1.0F);
     }
 
@@ -153,7 +157,7 @@ public class ThrownTrident extends AbstractArrow {
             null,
             vec3,
             level.getBlockState(hitResult.getBlockPos()),
-            item -> this.kill()
+            item -> this.kill(level)
         );
     }
 

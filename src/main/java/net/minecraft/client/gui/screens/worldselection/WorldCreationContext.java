@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import net.fabricmc.api.EnvType;
@@ -23,7 +24,8 @@ public record WorldCreationContext(
     WorldDimensions selectedDimensions,
     LayeredRegistryAccess<RegistryLayer> worldgenRegistries,
     ReloadableServerResources dataPackResources,
-    WorldDataConfiguration dataConfiguration
+    WorldDataConfiguration dataConfiguration,
+    InitialWorldCreationOptions initialWorldCreationOptions
 ) {
     public WorldCreationContext(
         WorldGenSettings worldGenSettings,
@@ -31,29 +33,44 @@ public record WorldCreationContext(
         ReloadableServerResources dataPackResources,
         WorldDataConfiguration dataConfiguration
     ) {
-        this(worldGenSettings.options(), worldGenSettings.dimensions(), worldGenRegistries, dataPackResources, dataConfiguration);
+        this(
+            worldGenSettings.options(),
+            worldGenSettings.dimensions(),
+            worldGenRegistries,
+            dataPackResources,
+            dataConfiguration,
+            new InitialWorldCreationOptions(WorldCreationUiState.SelectedGameMode.SURVIVAL, Set.of(), null)
+        );
     }
 
     public WorldCreationContext(
-        WorldOptions options,
-        WorldDimensions selectedDimensions,
+        WorldOptions worldOptions,
+        WorldDimensions worldDimensions,
         LayeredRegistryAccess<RegistryLayer> worldGenRegistries,
         ReloadableServerResources dataPackResources,
-        WorldDataConfiguration dataConfiguration
+        WorldDataConfiguration dataConfiguration,
+        InitialWorldCreationOptions initialWorldCreationOptions
     ) {
         this(
-            options,
-            worldGenRegistries.getLayer(RegistryLayer.DIMENSIONS).registryOrThrow(Registries.LEVEL_STEM),
-            selectedDimensions,
+            worldOptions,
+            worldGenRegistries.getLayer(RegistryLayer.DIMENSIONS).lookupOrThrow(Registries.LEVEL_STEM),
+            worldDimensions,
             worldGenRegistries.replaceFrom(RegistryLayer.DIMENSIONS),
             dataPackResources,
-            dataConfiguration
+            dataConfiguration,
+            initialWorldCreationOptions
         );
     }
 
     public WorldCreationContext withSettings(WorldOptions options, WorldDimensions selectedDimensions) {
         return new WorldCreationContext(
-            options, this.datapackDimensions, selectedDimensions, this.worldgenRegistries, this.dataPackResources, this.dataConfiguration
+            options,
+            this.datapackDimensions,
+            selectedDimensions,
+            this.worldgenRegistries,
+            this.dataPackResources,
+            this.dataConfiguration,
+            this.initialWorldCreationOptions
         );
     }
 
@@ -64,7 +81,8 @@ public record WorldCreationContext(
             this.selectedDimensions,
             this.worldgenRegistries,
             this.dataPackResources,
-            this.dataConfiguration
+            this.dataConfiguration,
+            this.initialWorldCreationOptions
         );
     }
 
@@ -75,7 +93,8 @@ public record WorldCreationContext(
             dimensionsUpdater.apply(this.worldgenLoadContext(), this.selectedDimensions),
             this.worldgenRegistries,
             this.dataPackResources,
-            this.dataConfiguration
+            this.dataConfiguration,
+            this.initialWorldCreationOptions
         );
     }
 

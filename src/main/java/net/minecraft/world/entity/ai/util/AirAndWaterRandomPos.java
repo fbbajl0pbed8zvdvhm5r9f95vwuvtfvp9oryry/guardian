@@ -20,7 +20,7 @@ public class AirAndWaterRandomPos {
         } else {
             BlockPos blockPos2 = RandomPos.generateRandomPosTowardDirection(mob, maxDistance, mob.getRandom(), blockPos);
             if (!GoalUtils.isOutsideLimits(blockPos2, mob) && !GoalUtils.isRestricted(shortCircuit, mob, blockPos2)) {
-                blockPos2 = RandomPos.moveUpOutOfSolid(blockPos2, mob.level().getMaxBuildHeight(), pos -> GoalUtils.isSolid(mob, pos));
+                blockPos2 = RandomPos.moveUpOutOfSolid(blockPos2, mob.level().getMaxY(), pos -> GoalUtils.isSolid(mob, pos));
                 return GoalUtils.hasMalus(mob, blockPos2) ? null : blockPos2;
             } else {
                 return null;

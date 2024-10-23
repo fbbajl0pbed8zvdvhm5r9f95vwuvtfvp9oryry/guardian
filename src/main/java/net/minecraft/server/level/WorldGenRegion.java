@@ -250,7 +250,7 @@ public class WorldGenRegion implements WorldGenLevel {
         if (k <= this.generatingStep.blockStateWriteRadius() && l <= this.generatingStep.blockStateWriteRadius()) {
             if (this.center.isUpgrading()) {
                 LevelHeightAccessor levelHeightAccessor = this.center.getHeightAccessorForGeneration();
-                if (pos.getY() < levelHeightAccessor.getMinBuildHeight() || pos.getY() >= levelHeightAccessor.getMaxBuildHeight()) {
+                if (levelHeightAccessor.isOutsideBuildHeight(pos.getY())) {
                     return false;
                 }
             }
@@ -471,8 +471,8 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public int getMinBuildHeight() {
-        return this.level.getMinBuildHeight();
+    public int getMinY() {
+        return this.level.getMinY();
     }
 
     @Override

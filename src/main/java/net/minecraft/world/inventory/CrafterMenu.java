@@ -1,12 +1,12 @@
 package net.minecraft.world.inventory;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CrafterBlock;
 
 public class CrafterMenu extends AbstractContainerMenu implements ContainerListener {
@@ -47,16 +47,7 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
             }
         }
 
-        for (int l = 0; l < 3; l++) {
-            for (int m = 0; m < 9; m++) {
-                this.addSlot(new Slot(playerInventory, m + l * 9 + 9, 8 + m * 18, 84 + l * 18));
-            }
-        }
-
-        for (int n = 0; n < 9; n++) {
-            this.addSlot(new Slot(playerInventory, n, 8 + n * 18, 142));
-        }
-
+        this.addStandardInventorySlots(playerInventory, 8, 84);
         this.addSlot(new NonInteractiveResultSlot(this.resultContainer, 0, 134, 35));
         this.addDataSlots(this.containerData);
         this.refreshRecipeResult();
@@ -120,10 +111,10 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
 
     private void refreshRecipeResult() {
         if (this.player instanceof ServerPlayer serverPlayer) {
-            Level level = serverPlayer.level();
+            ServerLevel serverLevel = serverPlayer.serverLevel();
             CraftingInput craftingInput = this.container.asCraftInput();
-            ItemStack itemStack = CrafterBlock.getPotentialResults(level, craftingInput)
-                .map(recipeHolder -> recipeHolder.value().assemble(craftingInput, level.registryAccess()))
+            ItemStack itemStack = CrafterBlock.getPotentialResults(serverLevel, craftingInput)
+                .map(recipeHolder -> recipeHolder.value().assemble(craftingInput, serverLevel.registryAccess()))
                 .orElse(ItemStack.EMPTY);
             this.resultContainer.setItem(0, itemStack);
         }

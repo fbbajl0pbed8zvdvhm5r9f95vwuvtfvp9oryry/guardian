@@ -5,10 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.flag.FeatureFlag;
-import net.minecraft.world.item.armortrim.TrimPattern;
 
 public class SmithingTemplateItem extends Item {
     private static final ChatFormatting TITLE_FORMAT = ChatFormatting.GRAY;
@@ -21,8 +18,8 @@ public class SmithingTemplateItem extends Item {
             Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.applies_to"))
         )
         .withStyle(TITLE_FORMAT);
-    private static final Component NETHERITE_UPGRADE = Component.translatable(
-            Util.makeDescriptionId("upgrade", ResourceLocation.withDefaultNamespace("netherite_upgrade"))
+    private static final Component SMITHING_TEMPLATE_SUFFIX = Component.translatable(
+            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template"))
         )
         .withStyle(TITLE_FORMAT);
     private static final Component ARMOR_TRIM_APPLIES_TO = Component.translatable(
@@ -71,7 +68,6 @@ public class SmithingTemplateItem extends Item {
     private static final ResourceLocation EMPTY_SLOT_AMETHYST_SHARD = ResourceLocation.withDefaultNamespace("item/empty_slot_amethyst_shard");
     private final Component appliesTo;
     private final Component ingredients;
-    private final Component upgradeDescription;
     private final Component baseSlotDescription;
     private final Component additionsSlotDescription;
     private final List<ResourceLocation> baseSlotEmptyIcons;
@@ -80,49 +76,42 @@ public class SmithingTemplateItem extends Item {
     public SmithingTemplateItem(
         Component appliesTo,
         Component ingredients,
-        Component upgradeDescription,
         Component baseSlotDescription,
         Component additionsSlotDescription,
         List<ResourceLocation> baseSlotEmptyIcons,
         List<ResourceLocation> additionalSlotEmptyIcons,
-        FeatureFlag... requiredFeatures
+        Item.Properties properties
     ) {
-        super(new Item.Properties().requiredFeatures(requiredFeatures));
+        super(properties);
         this.appliesTo = appliesTo;
         this.ingredients = ingredients;
-        this.upgradeDescription = upgradeDescription;
         this.baseSlotDescription = baseSlotDescription;
         this.additionsSlotDescription = additionsSlotDescription;
         this.baseSlotEmptyIcons = baseSlotEmptyIcons;
         this.additionalSlotEmptyIcons = additionalSlotEmptyIcons;
     }
 
-    public static SmithingTemplateItem createArmorTrimTemplate(ResourceKey<TrimPattern> key, FeatureFlag... requiredFeatures) {
-        return createArmorTrimTemplate(key.location(), requiredFeatures);
-    }
-
-    public static SmithingTemplateItem createArmorTrimTemplate(ResourceLocation name, FeatureFlag... requiredFeatures) {
+    public static SmithingTemplateItem createArmorTrimTemplate(Item.Properties properties) {
         return new SmithingTemplateItem(
             ARMOR_TRIM_APPLIES_TO,
             ARMOR_TRIM_INGREDIENTS,
-            Component.translatable(Util.makeDescriptionId("trim_pattern", name)).withStyle(TITLE_FORMAT),
             ARMOR_TRIM_BASE_SLOT_DESCRIPTION,
             ARMOR_TRIM_ADDITIONS_SLOT_DESCRIPTION,
             createTrimmableArmorIconList(),
             createTrimmableMaterialIconList(),
-            requiredFeatures
+            properties
         );
     }
 
-    public static SmithingTemplateItem createNetheriteUpgradeTemplate() {
+    public static SmithingTemplateItem createNetheriteUpgradeTemplate(Item.Properties properties) {
         return new SmithingTemplateItem(
             NETHERITE_UPGRADE_APPLIES_TO,
             NETHERITE_UPGRADE_INGREDIENTS,
-            NETHERITE_UPGRADE,
             NETHERITE_UPGRADE_BASE_SLOT_DESCRIPTION,
             NETHERITE_UPGRADE_ADDITIONS_SLOT_DESCRIPTION,
             createNetheriteUpgradeIconList(),
-            createNetheriteUpgradeMaterialList()
+            createNetheriteUpgradeMaterialList(),
+            properties
         );
     }
 
@@ -163,7 +152,7 @@ public class SmithingTemplateItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        tooltipComponents.add(this.upgradeDescription);
+        tooltipComponents.add(SMITHING_TEMPLATE_SUFFIX);
         tooltipComponents.add(CommonComponents.EMPTY);
         tooltipComponents.add(APPLIES_TO_TITLE);
         tooltipComponents.add(CommonComponents.space().append(this.appliesTo));

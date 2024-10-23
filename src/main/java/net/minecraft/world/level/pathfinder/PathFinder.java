@@ -12,6 +12,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.world.entity.Mob;
@@ -20,13 +21,17 @@ import net.minecraft.world.level.PathNavigationRegion;
 public class PathFinder {
     private static final float FUDGING = 1.5F;
     private final Node[] neighbors = new Node[32];
-    private final int maxVisitedNodes;
+    private int maxVisitedNodes;
     private final NodeEvaluator nodeEvaluator;
     private static final boolean DEBUG = false;
     private final BinaryHeap openSet = new BinaryHeap();
 
     public PathFinder(NodeEvaluator nodeEvaluator, int maxVisitedNodes) {
         this.nodeEvaluator = nodeEvaluator;
+        this.maxVisitedNodes = maxVisitedNodes;
+    }
+
+    public void setMaxVisitedNodes(int maxVisitedNodes) {
         this.maxVisitedNodes = maxVisitedNodes;
     }
 
@@ -44,16 +49,20 @@ public class PathFinder {
 
         Map<Target, BlockPos> map = targetPositions.stream()
             .collect(Collectors.toMap(pos -> this.nodeEvaluator.getTarget(pos.getX(), pos.getY(), pos.getZ()), Function.identity()));
-        Path path = this.findPath(region.getProfiler(), node, map, maxRange, accuracy, searchDepthMultiplier);
+        Path path = this.findPath(node, map, maxRange, accuracy, searchDepthMultiplier);
         this.nodeEvaluator.done();
         return path;
     }
 
+    /**
+     * Finds a path to one of the specified positions and post-processes it or returns null if no path could be found within given accuracy
+     */
     @Nullable
-    private Path findPath(ProfilerFiller profiler, Node node, Map<Target, BlockPos> targetPos, float maxRange, int accuracy, float searchDepthMultiplier) {
-        profiler.push("find_path");
-        profiler.markForCharting(MetricCategory.PATH_FINDING);
-        Set<Target> set = targetPos.keySet();
+    private Path findPath(Node node, Map<Target, BlockPos> targetPositions, float maxRange, int accuracy, float searchDepthMultiplier) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("find_path");
+        profilerFiller.markForCharting(MetricCategory.PATH_FINDING);
+        Set<Target> set = targetPositions.keySet();
         node.g = 0.0F;
         node.h = this.getBestH(node, set);
         node.f = node.h;
@@ -104,12 +113,12 @@ public class PathFinder {
 
         Optional<Path> optional = !set3.isEmpty()
             ? set3.stream()
-                .map(pathfinder -> this.reconstructPath(pathfinder.getBestNode(), targetPos.get(pathfinder), true))
+                .map(pathfinder -> this.reconstructPath(pathfinder.getBestNode(), targetPositions.get(pathfinder), true))
                 .min(Comparator.comparingInt(Path::getNodeCount))
             : set.stream()
-                .map(pathfinder -> this.reconstructPath(pathfinder.getBestNode(), targetPos.get(pathfinder), false))
+                .map(pathfinder -> this.reconstructPath(pathfinder.getBestNode(), targetPositions.get(pathfinder), false))
                 .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
-        profiler.pop();
+        profilerFiller.pop();
         return optional.isEmpty() ? null : optional.get();
     }
 

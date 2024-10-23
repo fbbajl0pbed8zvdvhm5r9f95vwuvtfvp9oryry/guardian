@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.sensing;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -7,15 +8,12 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 public class AxolotlAttackablesSensor extends NearestVisibleLivingEntitySensor {
     public static final float TARGET_DETECTION_DISTANCE = 8.0F;
 
-    /**
-     * @return if the second entity is hostile to the axolotl or is huntable by it
-     */
     @Override
-    protected boolean isMatchingEntity(LivingEntity attacker, LivingEntity target) {
-        return this.isClose(attacker, target)
+    protected boolean isMatchingEntity(ServerLevel level, LivingEntity entity, LivingEntity target) {
+        return this.isClose(entity, target)
             && target.isInWaterOrBubble()
-            && (this.isHostileTarget(target) || this.isHuntTarget(attacker, target))
-            && Sensor.isEntityAttackable(attacker, target);
+            && (this.isHostileTarget(target) || this.isHuntTarget(entity, target))
+            && Sensor.isEntityAttackable(level, entity, target);
     }
 
     private boolean isHuntTarget(LivingEntity attacker, LivingEntity target) {

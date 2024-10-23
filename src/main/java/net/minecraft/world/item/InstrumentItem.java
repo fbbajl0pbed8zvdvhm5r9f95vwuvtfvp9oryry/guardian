@@ -4,20 +4,22 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -26,7 +28,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public class InstrumentItem extends Item {
     private final TagKey<Instrument> instruments;
 
-    public InstrumentItem(Item.Properties properties, TagKey<Instrument> instruments) {
+    public InstrumentItem(TagKey<Instrument> instruments, Item.Properties properties) {
         super(properties);
         this.instruments = instruments;
     }
@@ -34,10 +36,14 @@ public class InstrumentItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        Optional<ResourceKey<Instrument>> optional = this.getInstrument(stack).flatMap(Holder::unwrapKey);
-        if (optional.isPresent()) {
-            MutableComponent mutableComponent = Component.translatable(Util.makeDescriptionId("instrument", optional.get().location()));
-            tooltipComponents.add(mutableComponent.withStyle(ChatFormatting.GRAY));
+        HolderLookup.Provider provider = context.registries();
+        if (provider != null) {
+            Optional<Holder<Instrument>> optional = this.getInstrument(stack, provider);
+            if (optional.isPresent()) {
+                MutableComponent mutableComponent = optional.get().value().description().copy();
+                ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
+                tooltipComponents.add(mutableComponent);
+            }
         }
     }
 
@@ -47,52 +53,48 @@ public class InstrumentItem extends Item {
         return itemStack;
     }
 
-    public static void setRandom(ItemStack stack, TagKey<Instrument> instrumentTag, RandomSource random) {
-        Optional<Holder<Instrument>> optional = BuiltInRegistries.INSTRUMENT.getRandomElementOf(instrumentTag, random);
-        optional.ifPresent(holder -> stack.set(DataComponents.INSTRUMENT, (Holder<Instrument>)holder));
-    }
-
-    /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn(net.minecraft.world.item.context.UseOnContext)}.
-     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
-        ItemStack itemStack = player.getItemInHand(usedHand);
-        Optional<? extends Holder<Instrument>> optional = this.getInstrument(itemStack);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        Optional<? extends Holder<Instrument>> optional = this.getInstrument(itemStack, player.registryAccess());
         if (optional.isPresent()) {
             Instrument instrument = optional.get().value();
-            player.startUsingItem(usedHand);
+            player.startUsingItem(hand);
             play(level, player, instrument);
-            player.getCooldowns().addCooldown(this, instrument.useDuration());
+            player.getCooldowns().addCooldown(itemStack, Mth.floor(instrument.useDuration() * 20.0F));
             player.awardStat(Stats.ITEM_USED.get(this));
-            return InteractionResultHolder.consume(itemStack);
+            return InteractionResult.CONSUME;
         } else {
-            return InteractionResultHolder.fail(itemStack);
+            return InteractionResult.FAIL;
         }
     }
 
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
-        Optional<Holder<Instrument>> optional = this.getInstrument(stack);
-        return optional.<Integer>map(holder -> holder.value().useDuration()).orElse(0);
+        Optional<Holder<Instrument>> optional = this.getInstrument(stack, entity.registryAccess());
+        return optional.<Integer>map(holder -> Mth.floor(holder.value().useDuration() * 20.0F)).orElse(0);
     }
 
-    private Optional<Holder<Instrument>> getInstrument(ItemStack stack) {
+    private Optional<Holder<Instrument>> getInstrument(ItemStack stack, HolderLookup.Provider registries) {
         Holder<Instrument> holder = stack.get(DataComponents.INSTRUMENT);
         if (holder != null) {
             return Optional.of(holder);
         }
 
-        Iterator<Holder<Instrument>> iterator = BuiltInRegistries.INSTRUMENT.getTagOrEmpty(this.instruments).iterator();
-        return iterator.hasNext() ? Optional.of(iterator.next()) : Optional.empty();
+        Optional<HolderSet.Named<Instrument>> optional = registries.lookupOrThrow(Registries.INSTRUMENT).get(this.instruments);
+        if (optional.isPresent()) {
+            Iterator<Holder<Instrument>> iterator = optional.get().iterator();
+            if (iterator.hasNext()) {
+                return Optional.of(iterator.next());
+            }
+        }
+
+        return Optional.empty();
     }
 
-    /**
-     * Returns the action that specifies what animation to play when the item is being used.
-     */
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.TOOT_HORN;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.TOOT_HORN;
     }
 
     private static void play(Level level, Player player, Instrument instrument) {

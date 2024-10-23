@@ -54,7 +54,7 @@ public class EndCrystal extends Entity {
     @Override
     public void tick() {
         this.time++;
-        this.checkInsideBlocks();
+        this.applyEffectsFromBlocks();
         this.handlePortal();
         if (this.level() instanceof ServerLevel) {
             BlockPos blockPos = this.blockPosition();
@@ -92,47 +92,44 @@ public class EndCrystal extends Entity {
         return true;
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public final boolean hurtClient(DamageSource damageSource) {
+        return this.isInvulnerableToBase(damageSource) ? false : !(damageSource.getEntity() instanceof EnderDragon);
+    }
+
+    @Override
+    public final boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (this.isInvulnerableToBase(damageSource)) {
             return false;
         }
 
-        if (source.getEntity() instanceof EnderDragon) {
+        if (damageSource.getEntity() instanceof EnderDragon) {
             return false;
         }
 
-        if (!this.isRemoved() && !this.level().isClientSide) {
+        if (!this.isRemoved()) {
             this.remove(Entity.RemovalReason.KILLED);
-            if (!source.is(DamageTypeTags.IS_EXPLOSION)) {
-                DamageSource damageSource = source.getEntity() != null ? this.damageSources().explosion(this, source.getEntity()) : null;
-                this.level().explode(this, damageSource, null, this.getX(), this.getY(), this.getZ(), 6.0F, false, Level.ExplosionInteraction.BLOCK);
+            if (!damageSource.is(DamageTypeTags.IS_EXPLOSION)) {
+                DamageSource damageSource2 = damageSource.getEntity() != null ? this.damageSources().explosion(this, damageSource.getEntity()) : null;
+                level.explode(this, damageSource2, null, this.getX(), this.getY(), this.getZ(), 6.0F, false, Level.ExplosionInteraction.BLOCK);
             }
 
-            this.onDestroyedBy(source);
+            this.onDestroyedBy(level, damageSource);
         }
 
         return true;
     }
 
-    /**
-     * Called by the /kill command.
-     */
     @Override
-    public void kill() {
-        this.onDestroyedBy(this.damageSources().generic());
-        super.kill();
+    public void kill(ServerLevel level) {
+        this.onDestroyedBy(level, this.damageSources().generic());
+        super.kill(level);
     }
 
-    private void onDestroyedBy(DamageSource source) {
-        if (this.level() instanceof ServerLevel) {
-            EndDragonFight endDragonFight = ((ServerLevel)this.level()).getDragonFight();
-            if (endDragonFight != null) {
-                endDragonFight.onCrystalDestroyed(this, source);
-            }
+    private void onDestroyedBy(ServerLevel level, DamageSource damageSource) {
+        EndDragonFight endDragonFight = level.getDragonFight();
+        if (endDragonFight != null) {
+            endDragonFight.onCrystalDestroyed(this, damageSource);
         }
     }
 

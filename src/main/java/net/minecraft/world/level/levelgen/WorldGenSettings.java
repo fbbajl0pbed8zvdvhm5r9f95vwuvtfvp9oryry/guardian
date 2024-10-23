@@ -18,7 +18,7 @@ public record WorldGenSettings(WorldOptions options, WorldDimensions dimensions)
     }
 
     public static <T> DataResult<T> encode(DynamicOps<T> ops, WorldOptions options, RegistryAccess access) {
-        return encode(ops, options, new WorldDimensions(access.registryOrThrow(Registries.LEVEL_STEM)));
+        return encode(ops, options, new WorldDimensions(access.lookupOrThrow(Registries.LEVEL_STEM)));
     }
 }
 

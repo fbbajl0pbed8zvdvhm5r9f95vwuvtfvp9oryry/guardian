@@ -14,6 +14,7 @@ import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import com.mojang.realmsclient.gui.screens.RealmsTermsScreen;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -81,17 +82,23 @@ public class GetServerDetailsTask extends LongRunningTask {
             return;
         }
 
-        boolean bl2 = realmsServerAddress.resourcePackUrl != null && realmsServerAddress.resourcePackHash != null;
-        Screen screen = bl2
-            ? this.resourcePackDownloadConfirmationScreen(realmsServerAddress, generatePackId(this.server), this::connectScreen)
-            : this.connectScreen(realmsServerAddress);
-        setScreen(screen);
+        if (realmsServerAddress.address == null) {
+            this.error(Component.translatable("mco.errorMessage.connectionFailure"));
+        } else {
+            boolean bl2 = realmsServerAddress.resourcePackUrl != null && realmsServerAddress.resourcePackHash != null;
+            Screen screen = bl2
+                ? this.resourcePackDownloadConfirmationScreen(realmsServerAddress, generatePackId(this.server), this::connectScreen)
+                : this.connectScreen(realmsServerAddress);
+            setScreen(screen);
+        }
     }
 
     private static UUID generatePackId(RealmsServer realmsServer) {
         return realmsServer.minigameName != null
             ? UUID.nameUUIDFromBytes(("minigame:" + realmsServer.minigameName).getBytes(StandardCharsets.UTF_8))
-            : UUID.nameUUIDFromBytes(("realms:" + realmsServer.name + ":" + realmsServer.activeSlot).getBytes(StandardCharsets.UTF_8));
+            : UUID.nameUUIDFromBytes(
+                ("realms:" + Objects.requireNonNullElse(realmsServer.name, "") + ":" + realmsServer.activeSlot).getBytes(StandardCharsets.UTF_8)
+            );
     }
 
     @Override
@@ -138,15 +145,21 @@ public class GetServerDetailsTask extends LongRunningTask {
 
     private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress serverAddress, UUID id) {
         try {
+            if (serverAddress.resourcePackUrl == null) {
+                return CompletableFuture.failedFuture(new IllegalStateException("resourcePackUrl was null"));
+            }
+
+            if (serverAddress.resourcePackHash == null) {
+                return CompletableFuture.failedFuture(new IllegalStateException("resourcePackHash was null"));
+            }
+
             DownloadedPackSource downloadedPackSource = Minecraft.getInstance().getDownloadedPackSource();
             CompletableFuture<Void> completableFuture = downloadedPackSource.waitForPackFeedback(id);
             downloadedPackSource.allowServerPacks();
             downloadedPackSource.pushPack(id, new URL(serverAddress.resourcePackUrl), serverAddress.resourcePackHash);
             return completableFuture;
         } catch (Exception exception) {
-            CompletableFuture<Void> completableFuture2 = new CompletableFuture<>();
-            completableFuture2.completeExceptionally(exception);
-            return completableFuture2;
+            return CompletableFuture.failedFuture(exception);
         }
     }
 }

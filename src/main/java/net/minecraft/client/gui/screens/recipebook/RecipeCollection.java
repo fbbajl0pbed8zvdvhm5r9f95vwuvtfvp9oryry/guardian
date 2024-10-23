@@ -1,44 +1,41 @@
 package net.minecraft.client.gui.screens.recipebook;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.stats.RecipeBook;
-import net.minecraft.world.entity.player.StackedContents;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.entity.player.StackedItemContents;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
+import net.minecraft.world.item.crafting.display.RecipeDisplayId;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
-    private final RegistryAccess registryAccess;
-    private final List<RecipeHolder<?>> recipes;
+    private final List<RecipeDisplayEntry> entries;
     private final boolean singleResultItem;
-    private final Set<RecipeHolder<?>> craftable = Sets.newHashSet();
-    private final Set<RecipeHolder<?>> fitsDimensions = Sets.newHashSet();
-    private final Set<RecipeHolder<?>> known = Sets.newHashSet();
+    private final Set<RecipeDisplayId> craftable = new HashSet<>();
+    private final Set<RecipeDisplayId> selected = new HashSet<>();
 
-    public RecipeCollection(RegistryAccess registryAccess, List<RecipeHolder<?>> recipes) {
-        this.registryAccess = registryAccess;
-        this.recipes = ImmutableList.copyOf(recipes);
-        if (recipes.size() <= 1) {
+    public RecipeCollection(List<RecipeDisplayEntry> entries) {
+        this.entries = entries;
+        if (entries.size() <= 1) {
             this.singleResultItem = true;
         } else {
-            this.singleResultItem = allRecipesHaveSameResult(registryAccess, recipes);
+            this.singleResultItem = allRecipesHaveSameResult(this.entries);
         }
     }
 
-    private static boolean allRecipesHaveSameResult(RegistryAccess registryAccess, List<RecipeHolder<?>> recipes) {
+    private static boolean allRecipesHaveSameResult(List<RecipeDisplayEntry> recipes) {
         int i = recipes.size();
-        ItemStack itemStack = recipes.get(0).value().getResultItem(registryAccess);
+        SlotDisplay slotDisplay = recipes.getFirst().display().result();
 
         for (int j = 1; j < i; j++) {
-            ItemStack itemStack2 = recipes.get(j).value().getResultItem(registryAccess);
-            if (!ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
+            SlotDisplay slotDisplay2 = recipes.get(j).display().result();
+            if (!slotDisplay2.equals(slotDisplay)) {
                 return false;
             }
         }
@@ -46,43 +43,24 @@ public class RecipeCollection {
         return true;
     }
 
-    public RegistryAccess registryAccess() {
-        return this.registryAccess;
-    }
-
-    /**
-     * Checks if recipebook is not empty
-     */
-    public boolean hasKnownRecipes() {
-        return !this.known.isEmpty();
-    }
-
-    public void updateKnownRecipes(RecipeBook book) {
-        for (RecipeHolder<?> recipeHolder : this.recipes) {
-            if (book.contains(recipeHolder)) {
-                this.known.add(recipeHolder);
-            }
-        }
-    }
-
-    public void canCraft(StackedContents handler, int width, int height, RecipeBook book) {
-        for (RecipeHolder<?> recipeHolder : this.recipes) {
-            boolean bl = recipeHolder.value().canCraftInDimensions(width, height) && book.contains(recipeHolder);
+    public void selectRecipes(StackedItemContents stackedItemContents, Predicate<RecipeDisplay> filter) {
+        for (RecipeDisplayEntry recipeDisplayEntry : this.entries) {
+            boolean bl = filter.test(recipeDisplayEntry.display());
             if (bl) {
-                this.fitsDimensions.add(recipeHolder);
+                this.selected.add(recipeDisplayEntry.id());
             } else {
-                this.fitsDimensions.remove(recipeHolder);
+                this.selected.remove(recipeDisplayEntry.id());
             }
 
-            if (bl && handler.canCraft(recipeHolder.value(), null)) {
-                this.craftable.add(recipeHolder);
+            if (bl && recipeDisplayEntry.canCraft(stackedItemContents)) {
+                this.craftable.add(recipeDisplayEntry.id());
             } else {
-                this.craftable.remove(recipeHolder);
+                this.craftable.remove(recipeDisplayEntry.id());
             }
         }
     }
 
-    public boolean isCraftable(RecipeHolder<?> recipe) {
+    public boolean isCraftable(RecipeDisplayId recipe) {
         return this.craftable.contains(recipe);
     }
 
@@ -90,36 +68,25 @@ public class RecipeCollection {
         return !this.craftable.isEmpty();
     }
 
-    public boolean hasFitting() {
-        return !this.fitsDimensions.isEmpty();
+    public boolean hasAnySelected() {
+        return !this.selected.isEmpty();
     }
 
-    public List<RecipeHolder<?>> getRecipes() {
-        return this.recipes;
+    public List<RecipeDisplayEntry> getRecipes() {
+        return this.entries;
     }
 
-    public List<RecipeHolder<?>> getRecipes(boolean onlyCraftable) {
-        List<RecipeHolder<?>> list = Lists.newArrayList();
-        Set<RecipeHolder<?>> set = onlyCraftable ? this.craftable : this.fitsDimensions;
+    public List<RecipeDisplayEntry> getSelectedRecipes(RecipeCollection.CraftableStatus craftableStatus) {
+        Predicate<RecipeDisplayId> predicate = switch (craftableStatus) {
+            case ANY -> this.selected::contains;
+            case CRAFTABLE -> this.craftable::contains;
+            case NOT_CRAFTABLE -> recipe -> this.selected.contains(recipe) && !this.craftable.contains(recipe);
+        };
+        List<RecipeDisplayEntry> list = new ArrayList<>();
 
-        for (RecipeHolder<?> recipeHolder : this.recipes) {
-            if (set.contains(recipeHolder)) {
-                list.add(recipeHolder);
-            }
-        }
-
-        return list;
-    }
-
-    /**
-     * @param craftable If true, this method will only return craftable recipes. If false, this method will only return uncraftable recipes.
-     */
-    public List<RecipeHolder<?>> getDisplayRecipes(boolean craftable) {
-        List<RecipeHolder<?>> list = Lists.newArrayList();
-
-        for (RecipeHolder<?> recipeHolder : this.recipes) {
-            if (this.fitsDimensions.contains(recipeHolder) && this.craftable.contains(recipeHolder) == craftable) {
-                list.add(recipeHolder);
+        for (RecipeDisplayEntry recipeDisplayEntry : this.entries) {
+            if (predicate.test(recipeDisplayEntry.id())) {
+                list.add(recipeDisplayEntry);
             }
         }
 
@@ -128,6 +95,13 @@ public class RecipeCollection {
 
     public boolean hasSingleResultItem() {
         return this.singleResultItem;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum CraftableStatus {
+        ANY,
+        CRAFTABLE,
+        NOT_CRAFTABLE;
     }
 }
 

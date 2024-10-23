@@ -3,7 +3,6 @@ package net.minecraft.world.entity.monster;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -218,21 +217,8 @@ public class EnderMan extends Monster implements NeutralMob {
         this.readPersistentAngerSaveData(this.level(), compound);
     }
 
-    /**
-     * Checks to see if this enderman should be attacking this player
-     */
-    boolean isLookingAtMe(Player player) {
-        ItemStack itemStack = player.getInventory().armor.get(3);
-        if (itemStack.is(Blocks.CARVED_PUMPKIN.asItem())) {
-            return false;
-        }
-
-        Vec3 vec3 = player.getViewVector(1.0F).normalize();
-        Vec3 vec32 = new Vec3(this.getX() - player.getX(), this.getEyeY() - player.getEyeY(), this.getZ() - player.getZ());
-        double d = vec32.length();
-        vec32 = vec32.normalize();
-        double e = vec3.dot(vec32);
-        return e > 1.0 - 0.025 / d ? player.hasLineOfSight(this) : false;
+    boolean isBeingStaredBy(Player player) {
+        return this.isLookingAtMe(player, 0.025, true, false, LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM, this::getEyeY);
     }
 
     /**
@@ -269,16 +255,16 @@ public class EnderMan extends Monster implements NeutralMob {
     }
 
     @Override
-    protected void customServerAiStep() {
-        if (this.level().isDay() && this.tickCount >= this.targetChangeTime + 600) {
+    protected void customServerAiStep(ServerLevel level) {
+        if (level.isDay() && this.tickCount >= this.targetChangeTime + 600) {
             float f = this.getLightLevelDependentMagicValue();
-            if (f > 0.5F && this.level().canSeeSky(this.blockPosition()) && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F) {
+            if (f > 0.5F && level.canSeeSky(this.blockPosition()) && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F) {
                 this.setTarget(null);
                 this.teleport();
             }
         }
 
-        super.customServerAiStep();
+        super.customServerAiStep(level);
     }
 
     /**
@@ -314,7 +300,7 @@ public class EnderMan extends Monster implements NeutralMob {
     private boolean teleport(double x, double y, double z) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(x, y, z);
 
-        while (mutableBlockPos.getY() > this.level().getMinBuildHeight() && !this.level().getBlockState(mutableBlockPos).blocksMotion()) {
+        while (mutableBlockPos.getY() > this.level().getMinY() && !this.level().getBlockState(mutableBlockPos).blocksMotion()) {
             mutableBlockPos.move(Direction.DOWN);
         }
 
@@ -372,7 +358,7 @@ public class EnderMan extends Monster implements NeutralMob {
                 .withOptionalParameter(LootContextParams.THIS_ENTITY, this);
 
             for (ItemStack itemStack2 : blockState.getDrops(builder)) {
-                this.spawnAtLocation(itemStack2);
+                this.spawnAtLocation(level, itemStack2);
             }
         }
     }
@@ -386,25 +372,22 @@ public class EnderMan extends Monster implements NeutralMob {
         return this.entityData.get(DATA_CARRY_STATE).orElse(null);
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (this.isInvulnerableTo(level, damageSource)) {
             return false;
         }
 
-        boolean bl = source.getDirectEntity() instanceof ThrownPotion;
-        if (!source.is(DamageTypeTags.IS_PROJECTILE) && !bl) {
-            boolean bl3 = super.hurt(source, amount);
-            if (!this.level().isClientSide() && !(source.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
+        boolean bl = damageSource.getDirectEntity() instanceof ThrownPotion;
+        if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && !bl) {
+            boolean bl3 = super.hurtServer(level, damageSource, amount);
+            if (!(damageSource.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
                 this.teleport();
             }
 
             return bl3;
         } else {
-            boolean bl2 = bl && this.hurtWithCleanWater(source, (ThrownPotion)source.getDirectEntity(), amount);
+            boolean bl2 = bl && this.hurtWithCleanWater(level, damageSource, (ThrownPotion)damageSource.getDirectEntity(), amount);
 
             for (int i = 0; i < 64; i++) {
                 if (this.teleport()) {
@@ -416,10 +399,10 @@ public class EnderMan extends Monster implements NeutralMob {
         }
     }
 
-    private boolean hurtWithCleanWater(DamageSource source, ThrownPotion potion, float amount) {
+    private boolean hurtWithCleanWater(ServerLevel level, DamageSource damageSource, ThrownPotion potion, float amount) {
         ItemStack itemStack = potion.getItem();
         PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        return potionContents.is(Potions.WATER) ? super.hurt(source, amount) : false;
+        return potionContents.is(Potions.WATER) ? super.hurtServer(level, damageSource, amount) : false;
     }
 
     public boolean isCreepy() {
@@ -460,7 +443,7 @@ public class EnderMan extends Monster implements NeutralMob {
             }
 
             double d = this.target.distanceToSqr(this.enderman);
-            return d > 256.0 ? false : this.enderman.isLookingAtMe((Player)this.target);
+            return d > 256.0 ? false : this.enderman.isBeingStaredBy((Player)this.target);
         }
 
         /**
@@ -495,7 +478,7 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() == null) {
                 return false;
             } else {
-                return !this.enderman.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                return !getServerLevel(this.enderman).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(reducedTickDelay(2000)) == 0;
             }
@@ -554,12 +537,13 @@ public class EnderMan extends Monster implements NeutralMob {
         private int teleportTime;
         private final TargetingConditions startAggroTargetConditions;
         private final TargetingConditions continueAggroTargetConditions = TargetingConditions.forCombat().ignoreLineOfSight();
-        private final Predicate<LivingEntity> isAngerInducing;
+        private final TargetingConditions.Selector isAngerInducing;
 
-        public EndermanLookForPlayerGoal(EnderMan enderman, @Nullable Predicate<LivingEntity> selectionPredicate) {
-            super(enderman, Player.class, 10, false, false, selectionPredicate);
+        public EndermanLookForPlayerGoal(EnderMan enderman, @Nullable TargetingConditions.Selector selector) {
+            super(enderman, Player.class, 10, false, false, selector);
             this.enderman = enderman;
-            this.isAngerInducing = entity -> (enderman.isLookingAtMe((Player)entity) || enderman.isAngryAt(entity)) && !enderman.hasIndirectPassenger(entity);
+            this.isAngerInducing = (entity, level) -> (enderman.isBeingStaredBy((Player)entity) || enderman.isAngryAt(entity, level))
+                && !enderman.hasIndirectPassenger(entity);
             this.startAggroTargetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(this.isAngerInducing);
         }
 
@@ -568,7 +552,7 @@ public class EnderMan extends Monster implements NeutralMob {
          */
         @Override
         public boolean canUse() {
-            this.pendingTarget = this.enderman.level().getNearestPlayer(this.startAggroTargetConditions, this.enderman);
+            this.pendingTarget = getServerLevel(this.enderman).getNearestPlayer(this.startAggroTargetConditions.range(this.getFollowDistance()), this.enderman);
             return this.pendingTarget != null;
         }
 
@@ -597,7 +581,7 @@ public class EnderMan extends Monster implements NeutralMob {
         @Override
         public boolean canContinueToUse() {
             if (this.pendingTarget != null) {
-                if (!this.isAngerInducing.test(this.pendingTarget)) {
+                if (!this.isAngerInducing.test(this.pendingTarget, getServerLevel(this.enderman))) {
                     return false;
                 }
 
@@ -609,7 +593,7 @@ public class EnderMan extends Monster implements NeutralMob {
                         return false;
                     }
 
-                    if (this.continueAggroTargetConditions.test(this.enderman, this.target)) {
+                    if (this.continueAggroTargetConditions.test(getServerLevel(this.enderman), this.enderman, this.target)) {
                         return true;
                     }
                 }
@@ -635,7 +619,7 @@ public class EnderMan extends Monster implements NeutralMob {
                 }
             } else {
                 if (this.target != null && !this.enderman.isPassenger()) {
-                    if (this.enderman.isLookingAtMe((Player)this.target)) {
+                    if (this.enderman.isBeingStaredBy((Player)this.target)) {
                         if (this.target.distanceToSqr(this.enderman) < 16.0) {
                             this.enderman.teleport();
                         }
@@ -668,7 +652,7 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() != null) {
                 return false;
             } else {
-                return !this.enderman.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                return !getServerLevel(this.enderman).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                     ? false
                     : this.enderman.getRandom().nextInt(reducedTickDelay(20)) == 0;
             }

@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,6 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 
 public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackMob {
@@ -52,7 +55,8 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0, 1.0000001E-5F));
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, entity -> entity instanceof Enemy));
+        this.targetSelector
+            .addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, (livingEntity, serverLevel) -> livingEntity instanceof Enemy));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -93,12 +97,12 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide) {
+        if (this.level() instanceof ServerLevel serverLevel) {
             if (this.level().getBiome(this.blockPosition()).is(BiomeTags.SNOW_GOLEM_MELTS)) {
-                this.hurt(this.damageSources().onFire(), 1.0F);
+                this.hurtServer(serverLevel, this.damageSources().onFire(), 1.0F);
             }
 
-            if (!this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                 return;
             }
 
@@ -122,40 +126,46 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
      */
     @Override
     public void performRangedAttack(LivingEntity target, float distanceFactor) {
-        Snowball snowball = new Snowball(this.level(), this);
-        double d = target.getEyeY() - 1.1F;
-        double e = target.getX() - this.getX();
-        double f = d - snowball.getY();
-        double g = target.getZ() - this.getZ();
-        double h = Math.sqrt(e * e + g * g) * 0.2F;
-        snowball.shoot(e, f + h, g, 1.6F, 12.0F);
+        double d = target.getX() - this.getX();
+        double e = target.getEyeY() - 1.1F;
+        double f = target.getZ() - this.getZ();
+        double g = Math.sqrt(d * d + f * f) * 0.2F;
+        if (this.level() instanceof ServerLevel serverLevel) {
+            ItemStack itemStack = new ItemStack(Items.SNOWBALL);
+            Projectile.spawnProjectile(
+                new Snowball(serverLevel, this, itemStack), serverLevel, itemStack, snowball -> snowball.shoot(d, e + g - snowball.getY(), f, 1.6F, 12.0F)
+            );
+        }
+
         this.playSound(SoundEvents.SNOW_GOLEM_SHOOT, 1.0F, 0.4F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.level().addFreshEntity(snowball);
     }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
-            this.shear(SoundSource.PLAYERS);
-            this.gameEvent(GameEvent.SHEAR, player);
-            if (!this.level().isClientSide) {
+            if (this.level() instanceof ServerLevel serverLevel) {
+                this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
+                this.gameEvent(GameEvent.SHEAR, player);
                 itemStack.hurtAndBreak(1, player, getSlotForHand(hand));
             }
 
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
         }
     }
 
     @Override
-    public void shear(SoundSource category) {
-        this.level().playSound(null, this, SoundEvents.SNOW_GOLEM_SHEAR, category, 1.0F, 1.0F);
-        if (!this.level().isClientSide()) {
-            this.setPumpkin(false);
-            this.spawnAtLocation(new ItemStack(Items.CARVED_PUMPKIN), this.getEyeHeight());
-        }
+    public void shear(ServerLevel level, SoundSource soundSource, ItemStack shears) {
+        level.playSound(null, this, SoundEvents.SNOW_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
+        this.setPumpkin(false);
+        this.dropFromShearingLootTable(
+            level,
+            BuiltInLootTables.SHEAR_SNOW_GOLEM,
+            shears,
+            (serverLevel, itemStack) -> this.spawnAtLocation(serverLevel, itemStack, (float)this.getEyeHeight())
+        );
     }
 
     @Override

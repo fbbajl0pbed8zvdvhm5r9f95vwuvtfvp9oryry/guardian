@@ -15,13 +15,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -48,7 +49,6 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     @Nullable
     Component toolTip;
     RealmsPendingInvitesScreen.PendingInvitationSelectionList pendingInvitationSelectionList;
-    int selectedInvite = -1;
     private Button acceptButton;
     private Button rejectButton;
 
@@ -62,26 +62,22 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         RealmsMainScreen.refreshPendingInvites();
         this.pendingInvitationSelectionList = new RealmsPendingInvitesScreen.PendingInvitationSelectionList();
         this.pendingInvites.thenAcceptAsync(list -> {
-            List<RealmsPendingInvitesScreen.Entry> list2 = list.stream().map(pendingInvite -> new RealmsPendingInvitesScreen.Entry(pendingInvite)).toList();
+            List<RealmsPendingInvitesScreen.Entry> list2 = list.stream().map(invite -> new RealmsPendingInvitesScreen.Entry(invite)).toList();
             this.pendingInvitationSelectionList.replaceEntries(list2);
             if (list2.isEmpty()) {
                 this.minecraft.getNarrator().say(NO_PENDING_INVITES_TEXT);
             }
         }, this.screenExecutor);
         this.addRenderableWidget(this.pendingInvitationSelectionList);
-        this.acceptButton = this.addRenderableWidget(Button.builder(ACCEPT_INVITE, button -> {
-            this.handleInvitation(this.selectedInvite, true);
-            this.selectedInvite = -1;
-            this.updateButtonStates();
-        }).bounds(this.width / 2 - 174, this.height - 32, 100, 20).build());
+        this.acceptButton = this.addRenderableWidget(
+            Button.builder(ACCEPT_INVITE, button -> this.handleInvitation(true)).bounds(this.width / 2 - 174, this.height - 32, 100, 20).build()
+        );
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(this.width / 2 - 50, this.height - 32, 100, 20).build()
         );
-        this.rejectButton = this.addRenderableWidget(Button.builder(REJECT_INVITE, button -> {
-            this.handleInvitation(this.selectedInvite, false);
-            this.selectedInvite = -1;
-            this.updateButtonStates();
-        }).bounds(this.width / 2 + 74, this.height - 32, 100, 20).build());
+        this.rejectButton = this.addRenderableWidget(
+            Button.builder(REJECT_INVITE, button -> this.handleInvitation(false)).bounds(this.width / 2 + 74, this.height - 32, 100, 20).build()
+        );
         this.updateButtonStates();
     }
 
@@ -90,13 +86,13 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    void handleInvitation(int index, boolean shouldAccept) {
-        if (index < this.pendingInvitationSelectionList.getItemCount()) {
-            String string = this.pendingInvitationSelectionList.children().get(index).pendingInvite.invitationId;
+    void handleInvitation(boolean accept) {
+        if (this.pendingInvitationSelectionList.getSelected() instanceof RealmsPendingInvitesScreen.Entry entry) {
+            String string = entry.pendingInvite.invitationId;
             CompletableFuture.<Boolean>supplyAsync(() -> {
                 try {
                     RealmsClient realmsClient = RealmsClient.create();
-                    if (shouldAccept) {
+                    if (accept) {
                         realmsClient.acceptInvitation(string);
                     } else {
                         realmsClient.rejectInvitation(string);
@@ -109,9 +105,10 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
                 }
             }, Util.ioPool()).thenAcceptAsync(boolean_ -> {
                 if (boolean_) {
-                    this.pendingInvitationSelectionList.removeAtIndex(index);
+                    this.pendingInvitationSelectionList.removeInvitation(entry);
+                    this.updateButtonStates();
                     RealmsDataFetcher realmsDataFetcher = this.minecraft.realmsDataFetcher();
-                    if (shouldAccept) {
+                    if (accept) {
                         realmsDataFetcher.serverListUpdateTask.reset();
                     }
 
@@ -131,25 +128,22 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.toolTip = null;
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 12, -1);
         if (this.toolTip != null) {
             guiGraphics.renderTooltip(this.font, this.toolTip, mouseX, mouseY);
         }
 
-        if (this.pendingInvites.isDone() && this.pendingInvitationSelectionList.getItemCount() == 0) {
+        if (this.pendingInvites.isDone() && this.pendingInvitationSelectionList.hasPendingInvites()) {
             guiGraphics.drawCenteredString(this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, -1);
         }
     }
 
     void updateButtonStates() {
-        this.acceptButton.visible = this.shouldAcceptAndRejectButtonBeVisible(this.selectedInvite);
-        this.rejectButton.visible = this.shouldAcceptAndRejectButtonBeVisible(this.selectedInvite);
-    }
-
-    private boolean shouldAcceptAndRejectButtonBeVisible(int selectedInvite) {
-        return selectedInvite != -1;
+        RealmsPendingInvitesScreen.Entry entry = this.pendingInvitationSelectionList.getSelected();
+        this.acceptButton.visible = entry != null;
+        this.rejectButton.visible = entry != null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -214,7 +208,12 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(GuiGraphics guiGraphics, int x, int y, boolean showTooltip) {
                 guiGraphics.blitSprite(
-                    showTooltip ? RealmsPendingInvitesScreen.ACCEPT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.ACCEPT_SPRITE, x, y, 18, 18
+                    RenderType::guiTextured,
+                    showTooltip ? RealmsPendingInvitesScreen.ACCEPT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.ACCEPT_SPRITE,
+                    x,
+                    y,
+                    18,
+                    18
                 );
                 if (showTooltip) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.ACCEPT_INVITE;
@@ -223,7 +222,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
             @Override
             public void onClick(int index) {
-                RealmsPendingInvitesScreen.this.handleInvitation(index, true);
+                RealmsPendingInvitesScreen.this.handleInvitation(true);
             }
         }
 
@@ -236,7 +235,12 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(GuiGraphics guiGraphics, int x, int y, boolean showTooltip) {
                 guiGraphics.blitSprite(
-                    showTooltip ? RealmsPendingInvitesScreen.REJECT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.REJECT_SPRITE, x, y, 18, 18
+                    RenderType::guiTextured,
+                    showTooltip ? RealmsPendingInvitesScreen.REJECT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.REJECT_SPRITE,
+                    x,
+                    y,
+                    18,
+                    18
                 );
                 if (showTooltip) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.REJECT_INVITE;
@@ -245,24 +249,15 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
             @Override
             public void onClick(int index) {
-                RealmsPendingInvitesScreen.this.handleInvitation(index, false);
+                RealmsPendingInvitesScreen.this.handleInvitation(false);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class PendingInvitationSelectionList extends RealmsObjectSelectionList<RealmsPendingInvitesScreen.Entry> {
+    class PendingInvitationSelectionList extends ObjectSelectionList<RealmsPendingInvitesScreen.Entry> {
         public PendingInvitationSelectionList() {
-            super(RealmsPendingInvitesScreen.this.width, RealmsPendingInvitesScreen.this.height - 72, 32, 36);
-        }
-
-        public void removeAtIndex(int index) {
-            this.remove(index);
-        }
-
-        @Override
-        public int getMaxPosition() {
-            return this.getItemCount() * 36;
+            super(Minecraft.getInstance(), RealmsPendingInvitesScreen.this.width, RealmsPendingInvitesScreen.this.height - 72, 32, 36);
         }
 
         @Override
@@ -271,20 +266,17 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         @Override
-        public void selectItem(int index) {
-            super.selectItem(index);
-            this.selectInviteListItem(index);
-        }
-
-        public void selectInviteListItem(int index) {
-            RealmsPendingInvitesScreen.this.selectedInvite = index;
+        public void setSelectedIndex(int selected) {
+            super.setSelectedIndex(selected);
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
 
-        public void setSelected(@Nullable RealmsPendingInvitesScreen.Entry selected) {
-            super.setSelected(selected);
-            RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(selected);
-            RealmsPendingInvitesScreen.this.updateButtonStates();
+        public boolean hasPendingInvites() {
+            return this.getItemCount() == 0;
+        }
+
+        public void removeInvitation(RealmsPendingInvitesScreen.Entry entry) {
+            this.removeEntry(entry);
         }
     }
 }

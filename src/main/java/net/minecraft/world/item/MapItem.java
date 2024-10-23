@@ -13,7 +13,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -35,7 +34,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
-public class MapItem extends ComplexItem {
+public class MapItem extends Item {
     public static final int IMAGE_WIDTH = 128;
     public static final int IMAGE_HEIGHT = 128;
 
@@ -120,15 +119,15 @@ public class MapItem extends ComplexItem {
                                             mutableBlockPos.set(r + v, 0, s + w);
                                             int x = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, mutableBlockPos.getX(), mutableBlockPos.getZ()) + 1;
                                             BlockState blockState3;
-                                            if (x <= level.getMinBuildHeight() + 1) {
+                                            if (x <= level.getMinY() + 1) {
                                                 blockState3 = Blocks.BEDROCK.defaultBlockState();
                                             } else {
                                                 do {
                                                     mutableBlockPos.setY(--x);
                                                     blockState3 = levelChunk.getBlockState(mutableBlockPos);
-                                                } while (blockState3.getMapColor(level, mutableBlockPos) == MapColor.NONE && x > level.getMinBuildHeight());
+                                                } while (blockState3.getMapColor(level, mutableBlockPos) == MapColor.NONE && x > level.getMinY());
 
-                                                if (x > level.getMinBuildHeight() && !blockState3.getFluidState().isEmpty()) {
+                                                if (x > level.getMinY() && !blockState3.getFluidState().isEmpty()) {
                                                     int y = x - 1;
                                                     mutableBlockPos2.set(mutableBlockPos);
 
@@ -137,7 +136,7 @@ public class MapItem extends ComplexItem {
                                                         mutableBlockPos2.setY(y--);
                                                         blockState2 = levelChunk.getBlockState(mutableBlockPos2);
                                                         t++;
-                                                    } while (y > level.getMinBuildHeight() && !blockState2.getFluidState().isEmpty());
+                                                    } while (y > level.getMinY() && !blockState2.getFluidState().isEmpty());
 
                                                     blockState3 = this.getCorrectStateForFluidBlock(level, blockState3, mutableBlockPos);
                                                 }
@@ -288,14 +287,6 @@ public class MapItem extends ComplexItem {
         }
     }
 
-    @Nullable
-    @Override
-    public Packet<?> getUpdatePacket(ItemStack stack, Level level, Player player) {
-        MapId mapId = stack.get(DataComponents.MAP_ID);
-        MapItemSavedData mapItemSavedData = getSavedData(mapId, level);
-        return mapItemSavedData != null ? mapItemSavedData.getUpdatePacket(mapId, player) : null;
-    }
-
     @Override
     public void onCraftedPostProcess(ItemStack stack, Level level) {
         MapPostProcessing mapPostProcessing = stack.remove(DataComponents.MAP_POST_PROCESSING);
@@ -372,7 +363,7 @@ public class MapItem extends ComplexItem {
                 }
             }
 
-            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return super.useOn(context);
         }

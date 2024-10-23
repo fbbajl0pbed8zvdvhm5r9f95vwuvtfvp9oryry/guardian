@@ -60,8 +60,7 @@ public class EnderDragon extends Mob implements Enemy {
     private static final float SITTING_ALLOWED_DAMAGE_PERCENTAGE = 0.25F;
     private static final String DRAGON_DEATH_TIME_KEY = "DragonDeathTime";
     private static final String DRAGON_PHASE_KEY = "DragonPhase";
-    public final double[][] positions = new double[64][3];
-    public int posPointer = -1;
+    public final DragonFlightHistory flightHistory = new DragonFlightHistory();
     private final EnderDragonPart[] subEntities;
     public final EnderDragonPart head;
     private final EnderDragonPart neck;
@@ -101,7 +100,6 @@ public class EnderDragon extends Mob implements Enemy {
         this.subEntities = new EnderDragonPart[]{this.head, this.neck, this.body, this.tail1, this.tail2, this.tail3, this.wing1, this.wing2};
         this.setHealth(this.getMaxHealth());
         this.noPhysics = true;
-        this.noCulling = true;
         this.phaseManager = new EnderDragonPhaseManager(this);
     }
 
@@ -149,28 +147,6 @@ public class EnderDragon extends Mob implements Enemy {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_PHASE, EnderDragonPhase.HOVERING.getId());
-    }
-
-    /**
-     * Returns a double[3] array with movement offsets, used to calculate trailing tail/neck positions. [0] = yaw offset, [1] = y offset, [2] = unused, always 0. Parameters: buffer index offset, partial ticks.
-     */
-    public double[] getLatencyPos(int bufferIndexOffset, float partialTicks) {
-        if (this.isDeadOrDying()) {
-            partialTicks = 0.0F;
-        }
-
-        partialTicks = 1.0F - partialTicks;
-        int i = this.posPointer - bufferIndexOffset & 63;
-        int j = this.posPointer - bufferIndexOffset - 1 & 63;
-        double[] ds = new double[3];
-        double d = this.positions[i][0];
-        double e = Mth.wrapDegrees(this.positions[j][0] - d);
-        ds[0] = d + e * partialTicks;
-        d = this.positions[i][1];
-        e = this.positions[j][1] - d;
-        ds[1] = d + e * partialTicks;
-        ds[2] = Mth.lerp(partialTicks, this.positions[i][2], this.positions[j][2]);
-        return ds;
     }
 
     /**
@@ -227,44 +203,25 @@ public class EnderDragon extends Mob implements Enemy {
             if (this.isNoAi()) {
                 this.flapTime = 0.5F;
             } else {
-                if (this.posPointer < 0) {
-                    for (int j = 0; j < this.positions.length; j++) {
-                        this.positions[j][0] = this.getYRot();
-                        this.positions[j][1] = this.getY();
-                    }
-                }
-
-                if (++this.posPointer == this.positions.length) {
-                    this.posPointer = 0;
-                }
-
-                this.positions[this.posPointer][0] = this.getYRot();
-                this.positions[this.posPointer][1] = this.getY();
-                if (this.level().isClientSide) {
-                    if (this.lerpSteps > 0) {
-                        this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
-                        this.lerpSteps--;
-                    }
-
-                    this.phaseManager.getCurrentPhase().doClientTick();
-                } else {
+                this.flightHistory.record(this.getY(), this.getYRot());
+                if (this.level() instanceof ServerLevel serverLevel2) {
                     DragonPhaseInstance dragonPhaseInstance = this.phaseManager.getCurrentPhase();
-                    dragonPhaseInstance.doServerTick();
+                    dragonPhaseInstance.doServerTick(serverLevel2);
                     if (this.phaseManager.getCurrentPhase() != dragonPhaseInstance) {
                         dragonPhaseInstance = this.phaseManager.getCurrentPhase();
-                        dragonPhaseInstance.doServerTick();
+                        dragonPhaseInstance.doServerTick(serverLevel2);
                     }
 
                     Vec3 vec32 = dragonPhaseInstance.getFlyTargetLocation();
                     if (vec32 != null) {
                         double d = vec32.x - this.getX();
                         double e = vec32.y - this.getY();
-                        double k = vec32.z - this.getZ();
-                        double l = d * d + e * e + k * k;
-                        float m = dragonPhaseInstance.getFlySpeed();
-                        double n = Math.sqrt(d * d + k * k);
-                        if (n > 0.0) {
-                            e = Mth.clamp(e / n, -m, m);
+                        double j = vec32.z - this.getZ();
+                        double k = d * d + e * e + j * j;
+                        float l = dragonPhaseInstance.getFlySpeed();
+                        double m = Math.sqrt(d * d + j * j);
+                        if (m > 0.0) {
+                            e = Mth.clamp(e / m, -l, l);
                         }
 
                         this.setDeltaMovement(this.getDeltaMovement().add(0.0, e * 0.01, 0.0));
@@ -276,17 +233,17 @@ public class EnderDragon extends Mob implements Enemy {
                                 -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
                             )
                             .normalize();
-                        float o = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
-                        if (Math.abs(d) > 1.0E-5F || Math.abs(k) > 1.0E-5F) {
-                            float p = Mth.clamp(Mth.wrapDegrees(180.0F - (float)Mth.atan2(d, k) * (180.0F / (float)Math.PI) - this.getYRot()), -50.0F, 50.0F);
+                        float n = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
+                        if (Math.abs(d) > 1.0E-5F || Math.abs(j) > 1.0E-5F) {
+                            float o = Mth.clamp(Mth.wrapDegrees(180.0F - (float)Mth.atan2(d, j) * (180.0F / (float)Math.PI) - this.getYRot()), -50.0F, 50.0F);
                             this.yRotA *= 0.8F;
-                            this.yRotA = this.yRotA + p * dragonPhaseInstance.getTurnSpeed();
+                            this.yRotA = this.yRotA + o * dragonPhaseInstance.getTurnSpeed();
                             this.setYRot(this.getYRot() + this.yRotA * 0.1F);
                         }
 
-                        float q = (float)(2.0 / (l + 1.0));
-                        float r = 0.06F;
-                        this.moveRelative(0.06F * (o * q + (1.0F - q)), new Vec3(0.0, 0.0, -1.0));
+                        float p = (float)(2.0 / (k + 1.0));
+                        float q = 0.06F;
+                        this.moveRelative(0.06F * (n * p + (1.0F - p)), new Vec3(0.0, 0.0, -1.0));
                         if (this.inWall) {
                             this.move(MoverType.SELF, this.getDeltaMovement().scale(0.8F));
                         } else {
@@ -294,90 +251,101 @@ public class EnderDragon extends Mob implements Enemy {
                         }
 
                         Vec3 vec35 = this.getDeltaMovement().normalize();
-                        double s = 0.8 + 0.15 * (vec35.dot(vec34) + 1.0) / 2.0;
-                        this.setDeltaMovement(this.getDeltaMovement().multiply(s, 0.91F, s));
+                        double r = 0.8 + 0.15 * (vec35.dot(vec34) + 1.0) / 2.0;
+                        this.setDeltaMovement(this.getDeltaMovement().multiply(r, 0.91F, r));
                     }
+                } else {
+                    if (this.lerpSteps > 0) {
+                        this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
+                        this.lerpSteps--;
+                    }
+
+                    this.phaseManager.getCurrentPhase().doClientTick();
+                }
+
+                if (!this.level().isClientSide()) {
+                    this.applyEffectsFromBlocks();
                 }
 
                 this.yBodyRot = this.getYRot();
                 Vec3[] vec3s = new Vec3[this.subEntities.length];
 
-                for (int t = 0; t < this.subEntities.length; t++) {
-                    vec3s[t] = new Vec3(this.subEntities[t].getX(), this.subEntities[t].getY(), this.subEntities[t].getZ());
+                for (int s = 0; s < this.subEntities.length; s++) {
+                    vec3s[s] = new Vec3(this.subEntities[s].getX(), this.subEntities[s].getY(), this.subEntities[s].getZ());
                 }
 
-                float u = (float)(this.getLatencyPos(5, 1.0F)[1] - this.getLatencyPos(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
-                float v = Mth.cos(u);
-                float w = Mth.sin(u);
-                float x = this.getYRot() * (float) (Math.PI / 180.0);
-                float y = Mth.sin(x);
-                float z = Mth.cos(x);
-                this.tickPart(this.body, y * 0.5F, 0.0, -z * 0.5F);
-                this.tickPart(this.wing1, z * 4.5F, 2.0, y * 4.5F);
-                this.tickPart(this.wing2, z * -4.5F, 2.0, y * -4.5F);
-                if (this.level() instanceof ServerLevel serverLevel2 && this.hurtTime == 0) {
+                float t = (float)(this.flightHistory.get(5).y() - this.flightHistory.get(10).y()) * 10.0F * (float) (Math.PI / 180.0);
+                float u = Mth.cos(t);
+                float v = Mth.sin(t);
+                float w = this.getYRot() * (float) (Math.PI / 180.0);
+                float x = Mth.sin(w);
+                float y = Mth.cos(w);
+                this.tickPart(this.body, x * 0.5F, 0.0, -y * 0.5F);
+                this.tickPart(this.wing1, y * 4.5F, 2.0, x * 4.5F);
+                this.tickPart(this.wing2, y * -4.5F, 2.0, x * -4.5F);
+                if (this.level() instanceof ServerLevel serverLevel4 && this.hurtTime == 0) {
                     this.knockBack(
-                        serverLevel2,
-                        serverLevel2.getEntities(
+                        serverLevel4,
+                        serverLevel4.getEntities(
                             this, this.wing1.getBoundingBox().inflate(4.0, 2.0, 4.0).move(0.0, -2.0, 0.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR
                         )
                     );
                     this.knockBack(
-                        serverLevel2,
-                        serverLevel2.getEntities(
+                        serverLevel4,
+                        serverLevel4.getEntities(
                             this, this.wing2.getBoundingBox().inflate(4.0, 2.0, 4.0).move(0.0, -2.0, 0.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR
                         )
                     );
-                    this.hurt(serverLevel2.getEntities(this, this.head.getBoundingBox().inflate(1.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
-                    this.hurt(serverLevel2.getEntities(this, this.neck.getBoundingBox().inflate(1.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
+                    this.hurt(serverLevel4, serverLevel4.getEntities(this, this.head.getBoundingBox().inflate(1.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
+                    this.hurt(serverLevel4, serverLevel4.getEntities(this, this.neck.getBoundingBox().inflate(1.0), EntitySelector.NO_CREATIVE_OR_SPECTATOR));
                 }
 
-                float ab = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0) - this.yRotA * 0.01F);
-                float bb = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0) - this.yRotA * 0.01F);
-                float cb = this.getHeadYOffset();
-                this.tickPart(this.head, ab * 6.5F * v, cb + w * 6.5F, -bb * 6.5F * v);
-                this.tickPart(this.neck, ab * 5.5F * v, cb + w * 5.5F, -bb * 5.5F * v);
-                double[] ds = this.getLatencyPos(5, 1.0F);
+                float z = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0) - this.yRotA * 0.01F);
+                float ab = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0) - this.yRotA * 0.01F);
+                float bb = this.getHeadYOffset();
+                this.tickPart(this.head, z * 6.5F * u, bb + v * 6.5F, -ab * 6.5F * u);
+                this.tickPart(this.neck, z * 5.5F * u, bb + v * 5.5F, -ab * 5.5F * u);
+                DragonFlightHistory.Sample sample = this.flightHistory.get(5);
 
-                for (int db = 0; db < 3; db++) {
+                for (int cb = 0; cb < 3; cb++) {
                     EnderDragonPart enderDragonPart = null;
-                    if (db == 0) {
+                    if (cb == 0) {
                         enderDragonPart = this.tail1;
                     }
 
-                    if (db == 1) {
+                    if (cb == 1) {
                         enderDragonPart = this.tail2;
                     }
 
-                    if (db == 2) {
+                    if (cb == 2) {
                         enderDragonPart = this.tail3;
                     }
 
-                    double[] es = this.getLatencyPos(12 + db * 2, 1.0F);
-                    float eb = this.getYRot() * (float) (Math.PI / 180.0) + this.rotWrap(es[0] - ds[0]) * (float) (Math.PI / 180.0);
-                    float fb = Mth.sin(eb);
-                    float gb = Mth.cos(eb);
-                    float hb = 1.5F;
-                    float ib = (db + 1) * 2.0F;
-                    this.tickPart(enderDragonPart, -(y * 1.5F + fb * ib) * v, es[1] - ds[1] - (ib + 1.5F) * w + 1.5, (z * 1.5F + gb * ib) * v);
+                    DragonFlightHistory.Sample sample2 = this.flightHistory.get(12 + cb * 2);
+                    float db = this.getYRot() * (float) (Math.PI / 180.0) + this.rotWrap(sample2.yRot() - sample.yRot()) * (float) (Math.PI / 180.0);
+                    float eb = Mth.sin(db);
+                    float fb = Mth.cos(db);
+                    float gb = 1.5F;
+                    float hb = (cb + 1) * 2.0F;
+                    this.tickPart(enderDragonPart, -(x * 1.5F + eb * hb) * u, sample2.y() - sample.y() - (hb + 1.5F) * v + 1.5, (y * 1.5F + fb * hb) * u);
                 }
 
-                if (!this.level().isClientSide) {
-                    this.inWall = this.checkWalls(this.head.getBoundingBox())
-                        | this.checkWalls(this.neck.getBoundingBox())
-                        | this.checkWalls(this.body.getBoundingBox());
+                if (this.level() instanceof ServerLevel serverLevel5) {
+                    this.inWall = this.checkWalls(serverLevel5, this.head.getBoundingBox())
+                        | this.checkWalls(serverLevel5, this.neck.getBoundingBox())
+                        | this.checkWalls(serverLevel5, this.body.getBoundingBox());
                     if (this.dragonFight != null) {
                         this.dragonFight.updateDragon(this);
                     }
                 }
 
-                for (int jb = 0; jb < this.subEntities.length; jb++) {
-                    this.subEntities[jb].xo = vec3s[jb].x;
-                    this.subEntities[jb].yo = vec3s[jb].y;
-                    this.subEntities[jb].zo = vec3s[jb].z;
-                    this.subEntities[jb].xOld = vec3s[jb].x;
-                    this.subEntities[jb].yOld = vec3s[jb].y;
-                    this.subEntities[jb].zOld = vec3s[jb].z;
+                for (int ib = 0; ib < this.subEntities.length; ib++) {
+                    this.subEntities[ib].xo = vec3s[ib].x;
+                    this.subEntities[ib].yo = vec3s[ib].y;
+                    this.subEntities[ib].zo = vec3s[ib].z;
+                    this.subEntities[ib].xOld = vec3s[ib].x;
+                    this.subEntities[ib].yOld = vec3s[ib].y;
+                    this.subEntities[ib].zOld = vec3s[ib].z;
                 }
             }
         }
@@ -392,9 +360,9 @@ public class EnderDragon extends Mob implements Enemy {
             return -1.0F;
         }
 
-        double[] ds = this.getLatencyPos(5, 1.0F);
-        double[] es = this.getLatencyPos(0, 1.0F);
-        return (float)(ds[1] - es[1]);
+        DragonFlightHistory.Sample sample = this.flightHistory.get(5);
+        DragonFlightHistory.Sample sample2 = this.flightHistory.get(0);
+        return (float)(sample.y() - sample2.y());
     }
 
     /**
@@ -438,24 +406,19 @@ public class EnderDragon extends Mob implements Enemy {
                 entity.push(f / h * 4.0, 0.2F, g / h * 4.0);
                 if (!this.phaseManager.getCurrentPhase().isSitting() && livingEntity.getLastHurtByMobTimestamp() < entity.tickCount - 2) {
                     DamageSource damageSource = this.damageSources().mobAttack(this);
-                    entity.hurt(damageSource, 5.0F);
+                    entity.hurtServer(level, damageSource, 5.0F);
                     EnchantmentHelper.doPostAttackEffects(level, entity, damageSource);
                 }
             }
         }
     }
 
-    /**
-     * Attacks all entities inside this list, dealing 5 hearts of damage.
-     */
-    private void hurt(List<Entity> entities) {
+    private void hurt(ServerLevel level, List<Entity> entities) {
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity) {
                 DamageSource damageSource = this.damageSources().mobAttack(this);
-                entity.hurt(damageSource, 10.0F);
-                if (this.level() instanceof ServerLevel serverLevel) {
-                    EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
-                }
+                entity.hurtServer(level, damageSource, 10.0F);
+                EnchantmentHelper.doPostAttackEffects(level, entity, damageSource);
             }
         }
     }
@@ -467,16 +430,13 @@ public class EnderDragon extends Mob implements Enemy {
         return (float)Mth.wrapDegrees(angle);
     }
 
-    /**
-     * Destroys all blocks that aren't associated with 'The End' inside the given bounding box.
-     */
-    private boolean checkWalls(AABB area) {
-        int i = Mth.floor(area.minX);
-        int j = Mth.floor(area.minY);
-        int k = Mth.floor(area.minZ);
-        int l = Mth.floor(area.maxX);
-        int m = Mth.floor(area.maxY);
-        int n = Mth.floor(area.maxZ);
+    private boolean checkWalls(ServerLevel level, AABB box) {
+        int i = Mth.floor(box.minX);
+        int j = Mth.floor(box.minY);
+        int k = Mth.floor(box.minZ);
+        int l = Mth.floor(box.maxX);
+        int m = Mth.floor(box.maxY);
+        int n = Mth.floor(box.maxZ);
         boolean bl = false;
         boolean bl2 = false;
 
@@ -484,10 +444,10 @@ public class EnderDragon extends Mob implements Enemy {
             for (int p = j; p <= m; p++) {
                 for (int q = k; q <= n; q++) {
                     BlockPos blockPos = new BlockPos(o, p, q);
-                    BlockState blockState = this.level().getBlockState(blockPos);
+                    BlockState blockState = level.getBlockState(blockPos);
                     if (!blockState.isAir() && !blockState.is(BlockTags.DRAGON_TRANSPARENT)) {
-                        if (this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && !blockState.is(BlockTags.DRAGON_IMMUNE)) {
-                            bl2 = this.level().removeBlock(blockPos, false) || bl2;
+                        if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && !blockState.is(BlockTags.DRAGON_IMMUNE)) {
+                            bl2 = level.removeBlock(blockPos, false) || bl2;
                         } else {
                             bl = true;
                         }
@@ -498,29 +458,29 @@ public class EnderDragon extends Mob implements Enemy {
 
         if (bl2) {
             BlockPos blockPos2 = new BlockPos(i + this.random.nextInt(l - i + 1), j + this.random.nextInt(m - j + 1), k + this.random.nextInt(n - k + 1));
-            this.level().levelEvent(2008, blockPos2, 0);
+            level.levelEvent(2008, blockPos2, 0);
         }
 
         return bl;
     }
 
-    public boolean hurt(EnderDragonPart part, DamageSource source, float damage) {
+    public boolean hurt(ServerLevel level, EnderDragonPart part, DamageSource damageSource, float amount) {
         if (this.phaseManager.getCurrentPhase().getPhase() == EnderDragonPhase.DYING) {
             return false;
         }
 
-        damage = this.phaseManager.getCurrentPhase().onHurt(source, damage);
+        amount = this.phaseManager.getCurrentPhase().onHurt(damageSource, amount);
         if (part != this.head) {
-            damage = damage / 4.0F + Math.min(damage, 1.0F);
+            amount = amount / 4.0F + Math.min(amount, 1.0F);
         }
 
-        if (damage < 0.01F) {
+        if (amount < 0.01F) {
             return false;
         }
 
-        if (source.getEntity() instanceof Player || source.is(DamageTypeTags.ALWAYS_HURTS_ENDER_DRAGONS)) {
+        if (damageSource.getEntity() instanceof Player || damageSource.is(DamageTypeTags.ALWAYS_HURTS_ENDER_DRAGONS)) {
             float f = this.getHealth();
-            this.reallyHurt(source, damage);
+            this.reallyHurt(level, damageSource, amount);
             if (this.isDeadOrDying() && !this.phaseManager.getCurrentPhase().isSitting()) {
                 this.setHealth(1.0F);
                 this.phaseManager.setPhase(EnderDragonPhase.DYING);
@@ -538,26 +498,17 @@ public class EnderDragon extends Mob implements Enemy {
         return true;
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return !this.level().isClientSide ? this.hurt(this.body, source, amount) : false;
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        return this.hurt(level, this.body, damageSource, amount);
     }
 
-    /**
-     * Provides a way to cause damage to an ender dragon.
-     */
-    protected boolean reallyHurt(DamageSource damageSource, float amount) {
-        return super.hurt(damageSource, amount);
+    protected void reallyHurt(ServerLevel level, DamageSource damageSource, float amount) {
+        super.hurtServer(level, damageSource, amount);
     }
 
-    /**
-     * Called by the /kill command.
-     */
     @Override
-    public void kill() {
+    public void kill(ServerLevel level) {
         this.remove(Entity.RemovalReason.KILLED);
         this.gameEvent(GameEvent.ENTITY_DIE);
         if (this.dragonFight != null) {
@@ -583,26 +534,25 @@ public class EnderDragon extends Mob implements Enemy {
             this.level().addParticle(ParticleTypes.EXPLOSION_EMITTER, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
         }
 
-        boolean bl = this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
         int i = 500;
         if (this.dragonFight != null && !this.dragonFight.hasPreviouslyKilledDragon()) {
             i = 12000;
         }
 
-        if (this.level() instanceof ServerLevel) {
-            if (this.dragonDeathTime > 150 && this.dragonDeathTime % 5 == 0 && bl) {
-                ExperienceOrb.award((ServerLevel)this.level(), this.position(), Mth.floor(i * 0.08F));
+        if (this.level() instanceof ServerLevel serverLevel) {
+            if (this.dragonDeathTime > 150 && this.dragonDeathTime % 5 == 0 && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                ExperienceOrb.award(serverLevel, this.position(), Mth.floor(i * 0.08F));
             }
 
             if (this.dragonDeathTime == 1 && !this.isSilent()) {
-                this.level().globalLevelEvent(1028, this.blockPosition(), 0);
+                serverLevel.globalLevelEvent(1028, this.blockPosition(), 0);
             }
         }
 
         this.move(MoverType.SELF, new Vec3(0.0, 0.1F, 0.0));
-        if (this.dragonDeathTime == 200 && this.level() instanceof ServerLevel) {
-            if (bl) {
-                ExperienceOrb.award((ServerLevel)this.level(), this.position(), Mth.floor(i * 0.2F));
+        if (this.dragonDeathTime == 200 && this.level() instanceof ServerLevel serverLevel2) {
+            if (serverLevel2.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                ExperienceOrb.award(serverLevel2, this.position(), Mth.floor(i * 0.2F));
             }
 
             if (this.dragonFight != null) {
@@ -638,9 +588,7 @@ public class EnderDragon extends Mob implements Enemy {
                     m = Mth.floor(20.0F * Mth.sin(2.0F * ((float) -Math.PI + (float) (Math.PI / 4) * k)));
                 }
 
-                int r = Math.max(
-                    this.level().getSeaLevel() + 10, this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(l, 0, m)).getY() + j
-                );
+                int r = Math.max(73, this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(l, 0, m)).getY() + j);
                 this.nodes[i] = new Node(l, r, m);
             }
 
@@ -867,25 +815,6 @@ public class EnderDragon extends Mob implements Enemy {
         return 5.0F;
     }
 
-    public float getHeadPartYOffset(int partIndex, double[] spineEndOffsets, double[] headPartOffsets) {
-        DragonPhaseInstance dragonPhaseInstance = this.phaseManager.getCurrentPhase();
-        EnderDragonPhase<? extends DragonPhaseInstance> enderDragonPhase = dragonPhaseInstance.getPhase();
-        double e;
-        if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
-            BlockPos blockPos = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.fightOrigin));
-            double d = Math.max(Math.sqrt(blockPos.distToCenterSqr(this.position())) / 4.0, 1.0);
-            e = partIndex / d;
-        } else if (dragonPhaseInstance.isSitting()) {
-            e = partIndex;
-        } else if (partIndex == 6) {
-            e = 0.0;
-        } else {
-            e = headPartOffsets[1] - spineEndOffsets[1];
-        }
-
-        return (float)e;
-    }
-
     public Vec3 getHeadLookVector(float partialTicks) {
         DragonPhaseInstance dragonPhaseInstance = this.phaseManager.getCurrentPhase();
         EnderDragonPhase<? extends DragonPhaseInstance> enderDragonPhase = dragonPhaseInstance.getPhase();
@@ -912,16 +841,16 @@ public class EnderDragon extends Mob implements Enemy {
         return vec3;
     }
 
-    public void onCrystalDestroyed(EndCrystal crystal, BlockPos pos, DamageSource damageSource) {
+    public void onCrystalDestroyed(ServerLevel level, EndCrystal crystal, BlockPos pos, DamageSource damageSource) {
         Player player;
         if (damageSource.getEntity() instanceof Player) {
             player = (Player)damageSource.getEntity();
         } else {
-            player = this.level().getNearestPlayer(CRYSTAL_DESTROY_TARGETING, pos.getX(), pos.getY(), pos.getZ());
+            player = level.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, pos.getX(), pos.getY(), pos.getZ());
         }
 
         if (crystal == this.nearestCrystal) {
-            this.hurt(this.head, this.damageSources().explosion(crystal, player), 10.0F);
+            this.hurt(level, this.head, this.damageSources().explosion(crystal, player), 10.0F);
         }
 
         this.phaseManager.getCurrentPhase().onCrystalDestroyed(crystal, pos, damageSource, player);

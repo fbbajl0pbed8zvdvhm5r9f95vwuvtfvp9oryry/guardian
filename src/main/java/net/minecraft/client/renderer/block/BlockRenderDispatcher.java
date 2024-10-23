@@ -101,7 +101,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
                     this.modelRenderer
                         .renderModel(
                             poseStack.last(),
-                            bufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(state, false)),
+                            bufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(state)),
                             state,
                             bakedModel,
                             f,

@@ -182,6 +182,8 @@ public class CommandBlockEntity extends BlockEntity {
     public void removeComponentsFromTag(CompoundTag tag) {
         super.removeComponentsFromTag(tag);
         tag.remove("CustomName");
+        tag.remove("conditionMet");
+        tag.remove("powered");
     }
 
     public enum Mode {

@@ -10,6 +10,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -52,14 +53,17 @@ public class LootCommand {
     private static final DynamicCommandExceptionType ERROR_NO_HELD_ITEMS = new DynamicCommandExceptionType(
         target -> Component.translatableEscape("commands.drop.no_held_items", target)
     );
-    private static final DynamicCommandExceptionType ERROR_NO_LOOT_TABLE = new DynamicCommandExceptionType(
-        target -> Component.translatableEscape("commands.drop.no_loot_table", target)
+    private static final DynamicCommandExceptionType ERROR_NO_ENTITY_LOOT_TABLE = new DynamicCommandExceptionType(
+        target -> Component.translatableEscape("commands.drop.no_loot_table.entity", target)
+    );
+    private static final DynamicCommandExceptionType ERROR_NO_BLOCK_LOOT_TABLE = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.drop.no_loot_table.block", object)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             addTargets(
-                Commands.literal("loot").requires(source -> source.hasPermission(2)),
+                Commands.literal("loot").requires(commandSourceStack -> commandSourceStack.hasPermission(2)),
                 (argumentBuilder, dropConsumer) -> argumentBuilder.then(
                         Commands.literal("fish")
                             .then(
@@ -162,10 +166,10 @@ public class LootCommand {
                                     .then(
                                         Commands.literal("offhand")
                                             .executes(
-                                                contextx -> dropBlockLoot(
-                                                    contextx,
-                                                    BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
-                                                    getSourceHandItem((CommandSourceStack)contextx.getSource(), EquipmentSlot.OFFHAND),
+                                                commandContext -> dropBlockLoot(
+                                                    commandContext,
+                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                    getSourceHandItem(commandContext.getSource(), EquipmentSlot.OFFHAND),
                                                     dropConsumer
                                                 )
                                             )
@@ -267,7 +271,9 @@ public class LootCommand {
                     .then(
                         tailProvider.construct(
                             Commands.argument("targetPos", Vec3Argument.vec3()),
-                            (context, items, callback) -> dropInWorld(context.getSource(), Vec3Argument.getVec3(context, "targetPos"), items, callback)
+                            (commandContext, list, callback) -> dropInWorld(
+                                commandContext.getSource(), Vec3Argument.getVec3(commandContext, "targetPos"), list, callback
+                            )
                         )
                     )
             );
@@ -439,6 +445,11 @@ public class LootCommand {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         BlockState blockState = serverLevel.getBlockState(pos);
         BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
+        Optional<ResourceKey<LootTable>> optional = blockState.getBlock().getLootTable();
+        if (optional.isEmpty()) {
+            throw ERROR_NO_BLOCK_LOOT_TABLE.create(blockState.getBlock().getName());
+        }
+
         LootParams.Builder builder = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
             .withParameter(LootContextParams.BLOCK_STATE, blockState)
@@ -446,15 +457,15 @@ public class LootCommand {
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .withParameter(LootContextParams.TOOL, tool);
         List<ItemStack> list = blockState.getDrops(builder);
-        return dropConsumer.accept(context, list, itemsDropped -> callback(commandSourceStack, itemsDropped, blockState.getBlock().getLootTable()));
+        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx, optional.get()));
     }
 
     private static int dropKillLoot(CommandContext<CommandSourceStack> context, Entity entity, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
-        if (!(entity instanceof LivingEntity)) {
-            throw ERROR_NO_LOOT_TABLE.create(entity.getDisplayName());
+        Optional<ResourceKey<LootTable>> optional = entity.getLootTable();
+        if (optional.isEmpty()) {
+            throw ERROR_NO_ENTITY_LOOT_TABLE.create(entity.getDisplayName());
         }
 
-        ResourceKey<LootTable> resourceKey = ((LivingEntity)entity).getLootTable();
         CommandSourceStack commandSourceStack = context.getSource();
         LootParams.Builder builder = new LootParams.Builder(commandSourceStack.getLevel());
         Entity entity2 = commandSourceStack.getEntity();
@@ -468,9 +479,9 @@ public class LootCommand {
         builder.withParameter(LootContextParams.THIS_ENTITY, entity);
         builder.withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition());
         LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
-        LootTable lootTable = commandSourceStack.getServer().reloadableRegistries().getLootTable(resourceKey);
+        LootTable lootTable = commandSourceStack.getServer().reloadableRegistries().getLootTable(optional.get());
         List<ItemStack> list = lootTable.getRandomItems(lootParams);
-        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx, resourceKey));
+        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx, optional.get()));
     }
 
     private static int dropChestLoot(CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, LootCommand.DropConsumer dropCOnsimer) throws CommandSyntaxException {
@@ -497,7 +508,7 @@ public class LootCommand {
     private static int drop(CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, LootParams params, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
         CommandSourceStack commandSourceStack = context.getSource();
         List<ItemStack> list = lootTable.value().getRandomItems(params);
-        return dropConsumer.accept(context, list, itemsDropped -> callback(commandSourceStack, itemsDropped));
+        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx));
     }
 
     @FunctionalInterface

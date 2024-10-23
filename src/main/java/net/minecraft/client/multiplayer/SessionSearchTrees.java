@@ -21,9 +21,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
 public class SessionSearchTrees {
@@ -47,30 +50,33 @@ public class SessionSearchTrees {
     }
 
     private static Stream<String> getTooltipLines(Stream<ItemStack> items, Item.TooltipContext context, TooltipFlag tooltipFlag) {
-        return items.<Component>flatMap(itemStack -> itemStack.getTooltipLines(context, null, tooltipFlag).stream())
+        return items.<Component>flatMap(stack -> stack.getTooltipLines(context, null, tooltipFlag).stream())
             .map(component -> ChatFormatting.stripFormatting(component.getString()).trim())
             .filter(string -> !string.isEmpty());
     }
 
-    public void updateRecipes(ClientRecipeBook recipeBook, RegistryAccess.Frozen registries) {
+    public void updateRecipes(ClientRecipeBook recipeBook, Level level) {
         this.register(
             RECIPE_COLLECTIONS,
             () -> {
                 List<RecipeCollection> list = recipeBook.getCollections();
-                Registry<Item> registry = registries.registryOrThrow(Registries.ITEM);
-                Item.TooltipContext tooltipContext = Item.TooltipContext.of(registries);
+                RegistryAccess registryAccess = level.registryAccess();
+                Registry<Item> registry = registryAccess.lookupOrThrow(Registries.ITEM);
+                Item.TooltipContext tooltipContext = Item.TooltipContext.of(registryAccess);
+                ContextMap contextMap = SlotDisplayContext.fromLevel(level);
                 TooltipFlag tooltipFlag = TooltipFlag.Default.NORMAL;
                 CompletableFuture<?> completableFuture = this.recipeSearch;
                 this.recipeSearch = CompletableFuture.supplyAsync(
                     () -> new FullTextSearchTree<>(
                         recipeCollection -> getTooltipLines(
-                            recipeCollection.getRecipes().stream().map(recipeHolder -> recipeHolder.value().getResultItem(registries)),
+                            recipeCollection.getRecipes().stream().flatMap(recipeDisplayEntry -> recipeDisplayEntry.resultItems(contextMap).stream()),
                             tooltipContext,
                             tooltipFlag
                         ),
                         recipeCollection -> recipeCollection.getRecipes()
                             .stream()
-                            .map(recipeHolder -> registry.getKey(recipeHolder.value().getResultItem(registries).getItem())),
+                            .flatMap(recipeDisplayEntry -> recipeDisplayEntry.resultItems(contextMap).stream())
+                            .map(stack -> registry.getKey(stack.getItem())),
                         list
                     ),
                     Util.backgroundExecutor()
@@ -90,7 +96,7 @@ public class SessionSearchTrees {
             () -> {
                 CompletableFuture<?> completableFuture = this.creativeByTagSearch;
                 this.creativeByTagSearch = CompletableFuture.supplyAsync(
-                    () -> new IdSearchTree<>(itemStack -> itemStack.getTags().map(TagKey::location), items), Util.backgroundExecutor()
+                    () -> new IdSearchTree<>(stack -> stack.getTags().map(TagKey::location), items), Util.backgroundExecutor()
                 );
                 completableFuture.cancel(true);
             }
@@ -110,7 +116,7 @@ public class SessionSearchTrees {
                 CompletableFuture<?> completableFuture = this.creativeByNameSearch;
                 this.creativeByNameSearch = CompletableFuture.supplyAsync(
                     () -> new FullTextSearchTree<>(
-                        itemStack -> getTooltipLines(Stream.of(itemStack), tooltipContext, tooltipFlag),
+                        stack -> getTooltipLines(Stream.of(stack), tooltipContext, tooltipFlag),
                         itemStack -> itemStack.getItemHolder().unwrapKey().map(ResourceKey::location).stream(),
                         items
                     ),

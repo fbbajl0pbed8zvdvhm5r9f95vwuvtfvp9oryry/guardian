@@ -113,8 +113,8 @@ public class LinearPalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy() {
-        return new LinearPalette<>(this.registry, (T[])((Object[])this.values.clone()), this.resizeHandler, this.bits, this.size);
+    public Palette<T> copy(PaletteResize<T> resizeHandler) {
+        return new LinearPalette<>(this.registry, (T[])((Object[])this.values.clone()), resizeHandler, this.bits, this.size);
     }
 }
 

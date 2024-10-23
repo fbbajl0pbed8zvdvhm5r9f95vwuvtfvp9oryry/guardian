@@ -400,7 +400,6 @@ public class OverworldBiomes {
         builder.addSpawn(MobCategory.WATER_AMBIENT, new MobSpawnSettings.SpawnerData(EntityType.SALMON, 15, 1, 5));
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(placedFeatures, worldCarvers);
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, isDeep ? AquaticPlacements.SEAGRASS_DEEP_COLD : AquaticPlacements.SEAGRASS_COLD);
-        BiomeDefaultFeatures.addDefaultSeagrass(builder2);
         BiomeDefaultFeatures.addColdOceanExtraVegetation(builder2);
         return baseOcean(builder, 4020182, 329011, builder2);
     }
@@ -411,7 +410,6 @@ public class OverworldBiomes {
         builder.addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.DOLPHIN, 1, 1, 2));
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(placedFeatures, worldCarvers);
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, isDeep ? AquaticPlacements.SEAGRASS_DEEP : AquaticPlacements.SEAGRASS_NORMAL);
-        BiomeDefaultFeatures.addDefaultSeagrass(builder2);
         BiomeDefaultFeatures.addColdOceanExtraVegetation(builder2);
         return baseOcean(builder, 4159204, 329011, builder2);
     }
@@ -429,10 +427,6 @@ public class OverworldBiomes {
             .addSpawn(MobCategory.WATER_CREATURE, new MobSpawnSettings.SpawnerData(EntityType.DOLPHIN, 2, 1, 2));
         BiomeGenerationSettings.Builder builder2 = baseOceanGeneration(placedFeatures, worldCarvers);
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, isDeep ? AquaticPlacements.SEAGRASS_DEEP_WARM : AquaticPlacements.SEAGRASS_WARM);
-        if (isDeep) {
-            BiomeDefaultFeatures.addDefaultSeagrass(builder2);
-        }
-
         BiomeDefaultFeatures.addLukeWarmKelp(builder2);
         return baseOcean(builder, 4566514, 267827, builder2);
     }
@@ -566,19 +560,34 @@ public class OverworldBiomes {
         return biome(true, f, isCold ? 0.4F : 0.8F, isCold ? 4020182 : 4159204, 329011, null, null, builder, builder2, NORMAL_MUSIC);
     }
 
-    public static Biome darkForest(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
+    public static Biome darkForest(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isPaleGarden) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
-        BiomeDefaultFeatures.farmAnimals(builder);
+        if (!isPaleGarden) {
+            BiomeDefaultFeatures.farmAnimals(builder);
+        }
+
         BiomeDefaultFeatures.commonSpawns(builder);
         BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
         globalOverworldGeneration(builder2);
-        builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.DARK_FOREST_VEGETATION);
-        BiomeDefaultFeatures.addForestFlowers(builder2);
+        builder2.addFeature(
+            GenerationStep.Decoration.VEGETAL_DECORATION,
+            isPaleGarden ? VegetationPlacements.PALE_GARDEN_VEGETATION : VegetationPlacements.DARK_FOREST_VEGETATION
+        );
+        if (!isPaleGarden) {
+            BiomeDefaultFeatures.addForestFlowers(builder2);
+        }
+
         BiomeDefaultFeatures.addDefaultOres(builder2);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
-        BiomeDefaultFeatures.addDefaultFlowers(builder2);
+        if (!isPaleGarden) {
+            BiomeDefaultFeatures.addDefaultFlowers(builder2);
+        }
+
         BiomeDefaultFeatures.addForestGrass(builder2);
-        BiomeDefaultFeatures.addDefaultMushrooms(builder2);
+        if (!isPaleGarden) {
+            BiomeDefaultFeatures.addDefaultMushrooms(builder2);
+        }
+
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FOREST);
         return new Biome.BiomeBuilder()
@@ -586,15 +595,26 @@ public class OverworldBiomes {
             .temperature(0.7F)
             .downfall(0.8F)
             .specialEffects(
-                new BiomeSpecialEffects.Builder()
-                    .waterColor(4159204)
-                    .waterFogColor(329011)
-                    .fogColor(12638463)
-                    .skyColor(calculateSkyColor(0.7F))
-                    .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.DARK_FOREST)
-                    .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
-                    .backgroundMusic(music)
-                    .build()
+                isPaleGarden
+                    ? new BiomeSpecialEffects.Builder()
+                        .waterColor(7768221)
+                        .waterFogColor(5597568)
+                        .fogColor(8484720)
+                        .skyColor(12171705)
+                        .grassColorOverride(7832178)
+                        .foliageColorOverride(8883574)
+                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                        .backgroundMusic(music)
+                        .build()
+                    : new BiomeSpecialEffects.Builder()
+                        .waterColor(4159204)
+                        .waterFogColor(329011)
+                        .fogColor(12638463)
+                        .skyColor(calculateSkyColor(0.7F))
+                        .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.DARK_FOREST)
+                        .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
+                        .backgroundMusic(music)
+                        .build()
             )
             .mobSpawnSettings(builder.build())
             .generationSettings(builder2.build())
@@ -873,9 +893,9 @@ public class OverworldBiomes {
     public static Biome deepDark(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeGenerationSettings.Builder builder2 = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
-        builder2.addCarver(GenerationStep.Carving.AIR, Carvers.CAVE);
-        builder2.addCarver(GenerationStep.Carving.AIR, Carvers.CAVE_EXTRA_UNDERGROUND);
-        builder2.addCarver(GenerationStep.Carving.AIR, Carvers.CANYON);
+        builder2.addCarver(Carvers.CAVE);
+        builder2.addCarver(Carvers.CAVE_EXTRA_UNDERGROUND);
+        builder2.addCarver(Carvers.CANYON);
         BiomeDefaultFeatures.addDefaultCrystalFormations(builder2);
         BiomeDefaultFeatures.addDefaultMonsterRoom(builder2);
         BiomeDefaultFeatures.addDefaultUndergroundVariety(builder2);

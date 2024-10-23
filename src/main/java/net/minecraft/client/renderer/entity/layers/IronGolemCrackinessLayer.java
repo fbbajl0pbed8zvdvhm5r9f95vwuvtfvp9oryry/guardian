@@ -8,12 +8,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.IronGolemModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Crackiness;
-import net.minecraft.world.entity.animal.IronGolem;
 
 @Environment(EnvType.CLIENT)
-public class IronGolemCrackinessLayer extends RenderLayer<IronGolem, IronGolemModel<IronGolem>> {
+public class IronGolemCrackinessLayer extends RenderLayer<IronGolemRenderState, IronGolemModel> {
     private static final Map<Crackiness.Level, ResourceLocation> resourceLocations = ImmutableMap.of(
         Crackiness.Level.LOW,
         ResourceLocation.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_low.png"),
@@ -23,27 +23,16 @@ public class IronGolemCrackinessLayer extends RenderLayer<IronGolem, IronGolemMo
         ResourceLocation.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_high.png")
     );
 
-    public IronGolemCrackinessLayer(RenderLayerParent<IronGolem, IronGolemModel<IronGolem>> renderer) {
-        super(renderer);
+    public IronGolemCrackinessLayer(RenderLayerParent<IronGolemRenderState, IronGolemModel> renderLayerParent) {
+        super(renderLayerParent);
     }
 
-    public void render(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        IronGolem livingEntity,
-        float limbSwing,
-        float limbSwingAmount,
-        float partialTicks,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        if (!livingEntity.isInvisible()) {
-            Crackiness.Level level = livingEntity.getCrackiness();
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, IronGolemRenderState ironGolemRenderState, float f, float g) {
+        if (!ironGolemRenderState.isInvisible) {
+            Crackiness.Level level = ironGolemRenderState.crackiness;
             if (level != Crackiness.Level.NONE) {
                 ResourceLocation resourceLocation = resourceLocations.get(level);
-                renderColoredCutoutModel(this.getParentModel(), resourceLocation, poseStack, buffer, packedLight, livingEntity, -1);
+                renderColoredCutoutModel(this.getParentModel(), resourceLocation, poseStack, multiBufferSource, i, ironGolemRenderState, -1);
             }
         }
     }

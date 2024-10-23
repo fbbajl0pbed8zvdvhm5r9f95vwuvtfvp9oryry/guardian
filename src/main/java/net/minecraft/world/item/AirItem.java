@@ -12,18 +12,15 @@ public class AirItem extends Item {
         this.block = block;
     }
 
-    /**
-     * Returns the unlocalized name of this item.
-     */
-    @Override
-    public String getDescriptionId() {
-        return this.block.getDescriptionId();
-    }
-
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
         this.block.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return this.getName();
     }
 }
 

@@ -3,24 +3,28 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.GuardianModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.state.GuardianRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
+public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState, GuardianModel> {
     private static final ResourceLocation GUARDIAN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian.png");
     private static final ResourceLocation GUARDIAN_BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
     private static final RenderType BEAM_RENDER_TYPE = RenderType.entityCutoutNoCull(GUARDIAN_BEAM_LOCATION);
@@ -57,75 +61,69 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
         return new Vec3(d, e, f);
     }
 
-    public void render(Guardian entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
-        LivingEntity livingEntity = entity.getActiveAttackTarget();
-        if (livingEntity != null) {
-            float f = entity.getAttackAnimationScale(partialTicks);
-            float g = entity.getClientSideAttackTime() + partialTicks;
-            float h = g * 0.5F % 1.0F;
-            float i = entity.getEyeHeight();
+    public void render(GuardianRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        super.render(renderState, poseStack, bufferSource, packedLight);
+        Vec3 vec3 = renderState.attackTargetPosition;
+        if (vec3 != null) {
+            float f = renderState.attackTime * 0.5F % 1.0F;
             poseStack.pushPose();
-            poseStack.translate(0.0F, i, 0.0F);
-            Vec3 vec3 = this.getPosition(livingEntity, livingEntity.getBbHeight() * 0.5, partialTicks);
-            Vec3 vec32 = this.getPosition(entity, i, partialTicks);
-            Vec3 vec33 = vec3.subtract(vec32);
-            float j = (float)(vec33.length() + 1.0);
-            vec33 = vec33.normalize();
-            float k = (float)Math.acos(vec33.y);
-            float l = (float)Math.atan2(vec33.z, vec33.x);
-            poseStack.mulPose(Axis.YP.rotationDegrees(((float) (Math.PI / 2) - l) * (180.0F / (float)Math.PI)));
-            poseStack.mulPose(Axis.XP.rotationDegrees(k * (180.0F / (float)Math.PI)));
-            int m = 1;
-            float n = g * 0.05F * -1.5F;
-            float o = f * f;
-            int p = 64 + (int)(o * 191.0F);
-            int q = 32 + (int)(o * 191.0F);
-            int r = 128 - (int)(o * 64.0F);
-            float s = 0.2F;
-            float t = 0.282F;
-            float u = Mth.cos(n + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
-            float v = Mth.sin(n + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
-            float w = Mth.cos(n + (float) (Math.PI / 4)) * 0.282F;
-            float x = Mth.sin(n + (float) (Math.PI / 4)) * 0.282F;
-            float y = Mth.cos(n + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
-            float z = Mth.sin(n + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
-            float ab = Mth.cos(n + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
-            float bb = Mth.sin(n + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
-            float cb = Mth.cos(n + (float) Math.PI) * 0.2F;
-            float db = Mth.sin(n + (float) Math.PI) * 0.2F;
-            float eb = Mth.cos(n + 0.0F) * 0.2F;
-            float fb = Mth.sin(n + 0.0F) * 0.2F;
-            float gb = Mth.cos(n + (float) (Math.PI / 2)) * 0.2F;
-            float hb = Mth.sin(n + (float) (Math.PI / 2)) * 0.2F;
-            float ib = Mth.cos(n + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
-            float jb = Mth.sin(n + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
-            float kb = j;
-            float lb = 0.0F;
-            float mb = 0.4999F;
-            float nb = -1.0F + h;
-            float ob = j * 2.5F + nb;
-            VertexConsumer vertexConsumer = buffer.getBuffer(BEAM_RENDER_TYPE);
-            PoseStack.Pose pose = poseStack.last();
-            vertex(vertexConsumer, pose, cb, kb, db, p, q, r, 0.4999F, ob);
-            vertex(vertexConsumer, pose, cb, 0.0F, db, p, q, r, 0.4999F, nb);
-            vertex(vertexConsumer, pose, eb, 0.0F, fb, p, q, r, 0.0F, nb);
-            vertex(vertexConsumer, pose, eb, kb, fb, p, q, r, 0.0F, ob);
-            vertex(vertexConsumer, pose, gb, kb, hb, p, q, r, 0.4999F, ob);
-            vertex(vertexConsumer, pose, gb, 0.0F, hb, p, q, r, 0.4999F, nb);
-            vertex(vertexConsumer, pose, ib, 0.0F, jb, p, q, r, 0.0F, nb);
-            vertex(vertexConsumer, pose, ib, kb, jb, p, q, r, 0.0F, ob);
-            float pb = 0.0F;
-            if (entity.tickCount % 2 == 0) {
-                pb = 0.5F;
-            }
-
-            vertex(vertexConsumer, pose, u, kb, v, p, q, r, 0.5F, pb + 0.5F);
-            vertex(vertexConsumer, pose, w, kb, x, p, q, r, 1.0F, pb + 0.5F);
-            vertex(vertexConsumer, pose, ab, kb, bb, p, q, r, 1.0F, pb);
-            vertex(vertexConsumer, pose, y, kb, z, p, q, r, 0.5F, pb);
+            poseStack.translate(0.0F, renderState.eyeHeight, 0.0F);
+            renderBeam(
+                poseStack, bufferSource.getBuffer(BEAM_RENDER_TYPE), vec3.subtract(renderState.eyePosition), renderState.attackTime, renderState.attackScale, f
+            );
             poseStack.popPose();
         }
+    }
+
+    private static void renderBeam(PoseStack poseStack, VertexConsumer buffer, Vec3 beamVector, float attackTime, float scale, float animationTime) {
+        float f = (float)(beamVector.length() + 1.0);
+        beamVector = beamVector.normalize();
+        float g = (float)Math.acos(beamVector.y);
+        float h = (float) (Math.PI / 2) - (float)Math.atan2(beamVector.z, beamVector.x);
+        poseStack.mulPose(Axis.YP.rotationDegrees(h * (180.0F / (float)Math.PI)));
+        poseStack.mulPose(Axis.XP.rotationDegrees(g * (180.0F / (float)Math.PI)));
+        float i = attackTime * 0.05F * -1.5F;
+        float j = scale * scale;
+        int k = 64 + (int)(j * 191.0F);
+        int l = 32 + (int)(j * 191.0F);
+        int m = 128 - (int)(j * 64.0F);
+        float n = 0.2F;
+        float o = 0.282F;
+        float p = Mth.cos(i + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+        float q = Mth.sin(i + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+        float r = Mth.cos(i + (float) (Math.PI / 4)) * 0.282F;
+        float s = Mth.sin(i + (float) (Math.PI / 4)) * 0.282F;
+        float t = Mth.cos(i + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+        float u = Mth.sin(i + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+        float v = Mth.cos(i + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+        float w = Mth.sin(i + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+        float x = Mth.cos(i + (float) Math.PI) * 0.2F;
+        float y = Mth.sin(i + (float) Math.PI) * 0.2F;
+        float z = Mth.cos(i + 0.0F) * 0.2F;
+        float ab = Mth.sin(i + 0.0F) * 0.2F;
+        float bb = Mth.cos(i + (float) (Math.PI / 2)) * 0.2F;
+        float cb = Mth.sin(i + (float) (Math.PI / 2)) * 0.2F;
+        float db = Mth.cos(i + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+        float eb = Mth.sin(i + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+        float fb = f;
+        float gb = 0.0F;
+        float hb = 0.4999F;
+        float ib = -1.0F + animationTime;
+        float jb = ib + f * 2.5F;
+        PoseStack.Pose pose = poseStack.last();
+        vertex(buffer, pose, x, fb, y, k, l, m, 0.4999F, jb);
+        vertex(buffer, pose, x, 0.0F, y, k, l, m, 0.4999F, ib);
+        vertex(buffer, pose, z, 0.0F, ab, k, l, m, 0.0F, ib);
+        vertex(buffer, pose, z, fb, ab, k, l, m, 0.0F, jb);
+        vertex(buffer, pose, bb, fb, cb, k, l, m, 0.4999F, jb);
+        vertex(buffer, pose, bb, 0.0F, cb, k, l, m, 0.4999F, ib);
+        vertex(buffer, pose, db, 0.0F, eb, k, l, m, 0.0F, ib);
+        vertex(buffer, pose, db, fb, eb, k, l, m, 0.0F, jb);
+        float kb = Mth.floor(attackTime) % 2 == 0 ? 0.5F : 0.0F;
+        vertex(buffer, pose, p, fb, q, k, l, m, 0.5F, kb + 0.5F);
+        vertex(buffer, pose, r, fb, s, k, l, m, 1.0F, kb + 0.5F);
+        vertex(buffer, pose, v, fb, w, k, l, m, 1.0F, kb);
+        vertex(buffer, pose, t, fb, u, k, l, m, 0.5F, kb);
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, int red, int green, int blue, float u, float v) {
@@ -137,11 +135,42 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(Guardian entity) {
+    public ResourceLocation getTextureLocation(GuardianRenderState renderState) {
         return GUARDIAN_LOCATION;
+    }
+
+    public GuardianRenderState createRenderState() {
+        return new GuardianRenderState();
+    }
+
+    public void extractRenderState(Guardian entity, GuardianRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.spikesAnimation = entity.getSpikesAnimation(partialTick);
+        reusedState.tailAnimation = entity.getTailAnimation(partialTick);
+        reusedState.eyePosition = entity.getEyePosition(partialTick);
+        Entity entity2 = getEntityToLookAt(entity);
+        if (entity2 != null) {
+            reusedState.lookDirection = entity.getViewVector(partialTick);
+            reusedState.lookAtPosition = entity2.getEyePosition(partialTick);
+        } else {
+            reusedState.lookDirection = null;
+            reusedState.lookAtPosition = null;
+        }
+
+        LivingEntity livingEntity = entity.getActiveAttackTarget();
+        if (livingEntity != null) {
+            reusedState.attackScale = entity.getAttackAnimationScale(partialTick);
+            reusedState.attackTime = entity.getClientSideAttackTime() + partialTick;
+            reusedState.attackTargetPosition = this.getPosition(livingEntity, livingEntity.getBbHeight() * 0.5, partialTick);
+        } else {
+            reusedState.attackTargetPosition = null;
+        }
+    }
+
+    @Nullable
+    private static Entity getEntityToLookAt(Guardian guardian) {
+        Entity entity = Minecraft.getInstance().getCameraEntity();
+        return guardian.hasActiveAttackTarget() ? guardian.getActiveAttackTarget() : entity;
     }
 }
 

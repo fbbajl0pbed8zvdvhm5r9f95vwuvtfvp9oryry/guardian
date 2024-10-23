@@ -117,12 +117,10 @@
         {pos: [4, 1, 14], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 0], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 1], state: "minecraft:tuff_bricks"},
-        {pos: [1, 2, 2], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 3], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 4], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 5], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 6], state: "minecraft:tuff_bricks"},
-        {pos: [1, 2, 7], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 8], state: "minecraft:waxed_copper_bulb{powered:false,lit:true}"},
         {pos: [1, 2, 9], state: "minecraft:tuff_bricks"},
         {pos: [1, 2, 10], state: "minecraft:tuff_bricks"},
@@ -1192,6 +1190,8 @@
         {pos: [4, 13, 12], state: "minecraft:air"},
         {pos: [4, 13, 13], state: "minecraft:air"},
         {pos: [4, 13, 14], state: "minecraft:air"},
+        {pos: [1, 2, 2], state: "minecraft:jigsaw{orientation:down_west}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
+        {pos: [1, 2, 7], state: "minecraft:jigsaw{orientation:down_west}", nbt: {final_state: "minecraft:tuff_bricks", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 0, pool: "minecraft:trial_chambers/dispensers/chamber", selection_priority: 0, target: "minecraft:copper_dispenser"}},
         {pos: [4, 7, 3], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:middle_start", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}},
         {pos: [2, 12, 13], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:empty", placement_priority: 1, pool: "minecraft:trial_chambers/spawner/ranged", selection_priority: 1, target: "minecraft:spawner_connector"}},
         {pos: [4, 12, 3], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:upper_start", placement_priority: 0, pool: "minecraft:empty", selection_priority: 0, target: "minecraft:empty"}}
@@ -1210,6 +1210,7 @@
         "minecraft:air",
         "minecraft:waxed_oxidized_cut_copper_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}",
         "minecraft:waxed_oxidized_cut_copper_stairs{half:bottom,waterlogged:false,shape:straight,facing:north}",
+        "minecraft:jigsaw{orientation:down_west}",
         "minecraft:jigsaw{orientation:east_up}",
         "minecraft:jigsaw{orientation:west_up}"
     ]

@@ -27,13 +27,17 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.GameEventTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -54,9 +58,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
@@ -78,9 +80,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     private static final int LIFTING_ITEM_ANIMATION_DURATION = 5;
     private static final float DANCING_LOOP_DURATION = 55.0F;
     private static final float SPINNING_ANIMATION_DURATION = 15.0F;
-    private static final Ingredient DUPLICATION_ITEM = Ingredient.of(Items.AMETHYST_SHARD);
     private static final int DUPLICATION_COOLDOWN_TICKS = 6000;
     private static final int NUM_OF_DUPLICATION_HEARTS = 3;
+    public static final int MAX_NOTEBLOCK_DISTANCE = 1024;
     private static final EntityDataAccessor<Boolean> DATA_DANCING = SynchedEntityData.defineId(Allay.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_CAN_DUPLICATE = SynchedEntityData.defineId(Allay.class, EntityDataSerializers.BOOLEAN);
     protected static final ImmutableList<SensorType<? extends Sensor<? super Allay>>> SENSOR_TYPES = ImmutableList.of(
@@ -149,8 +151,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
             .add(Attributes.MAX_HEALTH, 20.0)
             .add(Attributes.FLYING_SPEED, 0.1F)
             .add(Attributes.MOVEMENT_SPEED, 0.1F)
-            .add(Attributes.ATTACK_DAMAGE, 2.0)
-            .add(Attributes.FOLLOW_RANGE, 48.0);
+            .add(Attributes.ATTACK_DAMAGE, 2.0);
     }
 
     @Override
@@ -159,6 +160,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(true);
         flyingPathNavigation.setCanPassDoors(true);
+        flyingPathNavigation.setRequiredPathLength(48.0F);
         return flyingPathNavigation;
     }
 
@@ -186,23 +188,18 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.91F));
             }
         }
-
-        this.calculateEntityAnimation(false);
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (source.getEntity() instanceof Player player) {
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (damageSource.getEntity() instanceof Player player) {
             Optional<UUID> optional = this.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
             if (optional.isPresent() && player.getUUID().equals(optional.get())) {
                 return false;
             }
         }
 
-        return super.hurt(source, amount);
+        return super.hurtServer(level, damageSource, amount);
     }
 
     @Override
@@ -237,14 +234,15 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected void customServerAiStep() {
-        this.level().getProfiler().push("allayBrain");
-        this.getBrain().tick((ServerLevel)this.level(), this);
-        this.level().getProfiler().pop();
-        this.level().getProfiler().push("allayActivityUpdate");
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("allayBrain");
+        this.getBrain().tick(level, this);
+        profilerFiller.pop();
+        profilerFiller.push("allayActivityUpdate");
         AllayAi.updateActivity(this);
-        this.level().getProfiler().pop();
-        super.customServerAiStep();
+        profilerFiller.pop();
+        super.customServerAiStep(level);
     }
 
     /**
@@ -312,7 +310,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    public boolean canTakeItem(ItemStack itemstack) {
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
         return false;
     }
 
@@ -324,7 +322,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         ItemStack itemStack2 = this.getItemInHand(InteractionHand.MAIN_HAND);
-        if (this.isDancing() && this.isDuplicationItem(itemStack) && this.canDuplicate()) {
+        if (this.isDancing() && itemStack.is(ItemTags.DUPLICATES_ALLAYS) && this.canDuplicate()) {
             this.duplicateAllay();
             this.level().broadcastEntityEvent(this, (byte)18);
             this.level().playSound(player, this, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 2.0F, 1.0F);
@@ -381,10 +379,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack stack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack stack) {
         ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
         return !itemStack.isEmpty()
-            && this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+            && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
             && this.inventory.canAddItem(stack)
             && this.allayConsidersItemEqual(itemStack, stack);
     }
@@ -399,12 +397,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return !Objects.equals(potionContents, potionContents2);
     }
 
-    /**
-     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
-     */
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
-        InventoryCarrier.pickUpItem(this, this, itemEntity);
+    protected void pickUpItem(ServerLevel level, ItemEntity entity) {
+        InventoryCarrier.pickUpItem(level, this, this, entity);
     }
 
     @Override
@@ -461,12 +456,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected void dropEquipment() {
-        super.dropEquipment();
-        this.inventory.removeAllItems().forEach(this::spawnAtLocation);
+    protected void dropEquipment(ServerLevel level) {
+        super.dropEquipment(level);
+        this.inventory.removeAllItems().forEach(itemStackx -> this.spawnAtLocation(level, itemStackx));
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!itemStack.isEmpty() && !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
-            this.spawnAtLocation(itemStack);
+            this.spawnAtLocation(level, itemStack);
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
     }
@@ -523,12 +518,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         }
     }
 
-    private boolean isDuplicationItem(ItemStack stack) {
-        return DUPLICATION_ITEM.test(stack);
-    }
-
     private void duplicateAllay() {
-        Allay allay = EntityType.ALLAY.create(this.level());
+        Allay allay = EntityType.ALLAY.create(this.level(), EntitySpawnReason.BREEDING);
         if (allay != null) {
             allay.moveTo(this.position());
             allay.setPersistenceRequired();
@@ -652,7 +643,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
             }
 
             GlobalPos globalPos = optional.get();
-            return globalPos.dimension().equals(level.dimension()) && globalPos.pos().equals(pos);
+            return globalPos.isCloseEnough(level.dimension(), Allay.this.blockPosition(), 1024) && globalPos.pos().equals(pos);
         }
 
         @Override

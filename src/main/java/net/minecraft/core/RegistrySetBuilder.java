@@ -97,11 +97,11 @@ public class RegistrySetBuilder {
         }
 
         final Map<ResourceKey<? extends Registry<?>>, Entry<?>> map = new HashMap<>();
-        registryAccess.registries().forEach(registry -> map.put(registry.key(), Entry.createForContextRegistry(registry.value().asLookup())));
+        registryAccess.registries().forEach(registry -> map.put(registry.key(), Entry.createForContextRegistry(registry.value())));
         lookups.forEach(lookup -> map.put(lookup.key(), Entry.createForNewRegistry(owner, lookup)));
         return new HolderLookup.Provider() {
             @Override
-            public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
+            public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
                 return map.keySet().stream();
             }
 
@@ -206,8 +206,8 @@ public class RegistrySetBuilder {
             .stream()
             .map(entry -> entry.collectRegisteredValues(buildState))
             .forEach(registryContents -> map.put(registryContents.key, (RegistrySetBuilder.RegistryContents<?>)registryContents));
-        Set<ResourceKey<? extends Registry<?>>> set = registryAccess.listRegistries().collect(Collectors.toUnmodifiableSet());
-        lookupProvider.listRegistries()
+        Set<ResourceKey<? extends Registry<?>>> set = registryAccess.listRegistryKeys().collect(Collectors.toUnmodifiableSet());
+        lookupProvider.listRegistryKeys()
             .filter(registry -> !set.contains(registry))
             .forEach(
                 registry -> map.putIfAbsent(
@@ -236,7 +236,7 @@ public class RegistrySetBuilder {
             RegistrySetBuilder.UniversalLookup universalLookup = new RegistrySetBuilder.UniversalLookup(universalOwner);
             Builder<ResourceLocation, HolderGetter<?>> builder = ImmutableMap.builder();
             registryAccess.registries()
-                .forEach(registryEntry -> builder.put(registryEntry.key().location(), RegistrySetBuilder.wrapContextLookup(registryEntry.value().asLookup())));
+                .forEach(registryEntry -> builder.put(registryEntry.key().location(), RegistrySetBuilder.wrapContextLookup(registryEntry.value())));
             registries.forEach(registryKey -> builder.put(registryKey.location(), universalLookup));
             return new RegistrySetBuilder.BuildState(universalOwner, universalLookup, builder.build(), new HashMap<>(), list);
         }

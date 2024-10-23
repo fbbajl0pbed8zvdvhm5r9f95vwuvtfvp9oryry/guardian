@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
@@ -50,25 +51,25 @@ public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions)
     }
 
     public WorldDimensions(Registry<LevelStem> stemRegistry) {
-        this(stemRegistry.holders().collect(Collectors.toMap(Holder.Reference::key, Holder.Reference::value)));
+        this(stemRegistry.listElements().collect(Collectors.toMap(Holder.Reference::key, Holder.Reference::value)));
     }
 
     public static Stream<ResourceKey<LevelStem>> keysInOrder(Stream<ResourceKey<LevelStem>> stemKeys) {
         return Stream.concat(BUILTIN_ORDER.stream(), stemKeys.filter(resourceKey -> !BUILTIN_ORDER.contains(resourceKey)));
     }
 
-    public WorldDimensions replaceOverworldGenerator(RegistryAccess registryAccess, ChunkGenerator chunkGenerator) {
-        Registry<DimensionType> registry = registryAccess.registryOrThrow(Registries.DIMENSION_TYPE);
-        Map<ResourceKey<LevelStem>, LevelStem> map = withOverworld(registry, this.dimensions, chunkGenerator);
+    public WorldDimensions replaceOverworldGenerator(HolderLookup.Provider registries, ChunkGenerator chunkGenerator) {
+        HolderLookup<DimensionType> holderLookup = registries.lookupOrThrow(Registries.DIMENSION_TYPE);
+        Map<ResourceKey<LevelStem>, LevelStem> map = withOverworld(holderLookup, this.dimensions, chunkGenerator);
         return new WorldDimensions(map);
     }
 
     public static Map<ResourceKey<LevelStem>, LevelStem> withOverworld(
-        Registry<DimensionType> dimensionTypeRegistry, Map<ResourceKey<LevelStem>, LevelStem> stemMap, ChunkGenerator chunkGenerator
+        HolderLookup<DimensionType> dimensionTypeRegistry, Map<ResourceKey<LevelStem>, LevelStem> dimensions, ChunkGenerator chunkGenerator
     ) {
-        LevelStem levelStem = stemMap.get(LevelStem.OVERWORLD);
-        Holder<DimensionType> holder = levelStem == null ? dimensionTypeRegistry.getHolderOrThrow(BuiltinDimensionTypes.OVERWORLD) : levelStem.type();
-        return withOverworld(stemMap, holder, chunkGenerator);
+        LevelStem levelStem = dimensions.get(LevelStem.OVERWORLD);
+        Holder<DimensionType> holder = levelStem == null ? dimensionTypeRegistry.getOrThrow(BuiltinDimensionTypes.OVERWORLD) : levelStem.type();
+        return withOverworld(dimensions, holder, chunkGenerator);
     }
 
     public static Map<ResourceKey<LevelStem>, LevelStem> withOverworld(

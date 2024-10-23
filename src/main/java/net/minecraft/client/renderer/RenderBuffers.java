@@ -18,28 +18,31 @@ public class RenderBuffers {
 
     public RenderBuffers(int bufferCount) {
         this.sectionBufferPool = SectionBufferBuilderPool.allocate(bufferCount);
-        SequencedMap<RenderType, ByteBufferBuilder> sequencedMap = Util.make(new Object2ObjectLinkedOpenHashMap<>(), fixedBuffersMap -> {
-            fixedBuffersMap.put(Sheets.solidBlockSheet(), this.fixedBufferPack.buffer(RenderType.solid()));
-            fixedBuffersMap.put(Sheets.cutoutBlockSheet(), this.fixedBufferPack.buffer(RenderType.cutout()));
-            fixedBuffersMap.put(Sheets.bannerSheet(), this.fixedBufferPack.buffer(RenderType.cutoutMipped()));
-            fixedBuffersMap.put(Sheets.translucentCullBlockSheet(), this.fixedBufferPack.buffer(RenderType.translucent()));
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, Sheets.shieldSheet());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, Sheets.bedSheet());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, Sheets.shulkerBoxSheet());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, Sheets.signSheet());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, Sheets.hangingSignSheet());
-            fixedBuffersMap.put(Sheets.chestSheet(), new ByteBufferBuilder(786432));
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, RenderType.armorEntityGlint());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, RenderType.glint());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, RenderType.glintTranslucent());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, RenderType.entityGlint());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, RenderType.entityGlintDirect());
-            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)fixedBuffersMap, RenderType.waterMask());
-            ModelBakery.DESTROY_TYPES.forEach(renderType -> put(fixedBuffersMap, renderType));
+        SequencedMap<RenderType, ByteBufferBuilder> sequencedMap = Util.make(new Object2ObjectLinkedOpenHashMap<>(), object2ObjectLinkedOpenHashMap -> {
+            object2ObjectLinkedOpenHashMap.put(Sheets.solidBlockSheet(), this.fixedBufferPack.buffer(RenderType.solid()));
+            object2ObjectLinkedOpenHashMap.put(Sheets.cutoutBlockSheet(), this.fixedBufferPack.buffer(RenderType.cutout()));
+            object2ObjectLinkedOpenHashMap.put(Sheets.bannerSheet(), this.fixedBufferPack.buffer(RenderType.cutoutMipped()));
+            object2ObjectLinkedOpenHashMap.put(Sheets.translucentItemSheet(), this.fixedBufferPack.buffer(RenderType.translucent()));
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, Sheets.shieldSheet());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, Sheets.bedSheet());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, Sheets.shulkerBoxSheet());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, Sheets.signSheet());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, Sheets.hangingSignSheet());
+            object2ObjectLinkedOpenHashMap.put(Sheets.chestSheet(), new ByteBufferBuilder(786432));
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, RenderType.armorEntityGlint());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, RenderType.glint());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, RenderType.glintTranslucent());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, RenderType.entityGlint());
+            put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, RenderType.waterMask());
         });
-        this.crumblingBufferSource = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
         this.bufferSource = MultiBufferSource.immediateWithBuffers(sequencedMap, new ByteBufferBuilder(786432));
         this.outlineBufferSource = new OutlineBufferSource(this.bufferSource);
+        SequencedMap<RenderType, ByteBufferBuilder> sequencedMap2 = Util.make(
+            new Object2ObjectLinkedOpenHashMap<>(),
+            object2ObjectLinkedOpenHashMap -> ModelBakery.DESTROY_TYPES
+                .forEach(renderType -> put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, renderType))
+        );
+        this.crumblingBufferSource = MultiBufferSource.immediateWithBuffers(sequencedMap2, new ByteBufferBuilder(0));
     }
 
     private static void put(Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder> mapBuilders, RenderType renderType) {

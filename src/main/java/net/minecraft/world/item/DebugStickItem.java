@@ -48,7 +48,7 @@ public class DebugStickItem extends Item {
             }
         }
 
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     private boolean handleInteraction(
@@ -62,7 +62,7 @@ public class DebugStickItem extends Item {
         StateDefinition<Block, BlockState> stateDefinition = holder.value().getStateDefinition();
         Collection<Property<?>> collection = stateDefinition.getProperties();
         if (collection.isEmpty()) {
-            message(player, Component.translatable(this.getDescriptionId() + ".empty", holder.getRegisteredName()));
+            message(player, Component.translatable(this.descriptionId + ".empty", holder.getRegisteredName()));
             return false;
         }
 
@@ -79,11 +79,11 @@ public class DebugStickItem extends Item {
 
             BlockState blockState = cycleState(stateClicked, property, player.isSecondaryUseActive());
             accessor.setBlock(pos, blockState, 18);
-            message(player, Component.translatable(this.getDescriptionId() + ".update", property.getName(), getNameHelper(blockState, property)));
+            message(player, Component.translatable(this.descriptionId + ".update", property.getName(), getNameHelper(blockState, property)));
         } else {
             property = getRelative(collection, property, player.isSecondaryUseActive());
             debugStack.set(DataComponents.DEBUG_STICK_STATE, debugStickState.withProperty(holder, property));
-            message(player, Component.translatable(this.getDescriptionId() + ".select", property.getName(), getNameHelper(stateClicked, property)));
+            message(player, Component.translatable(this.descriptionId + ".select", property.getName(), getNameHelper(stateClicked, property)));
         }
 
         return true;

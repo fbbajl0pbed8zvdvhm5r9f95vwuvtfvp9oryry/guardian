@@ -11,6 +11,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -63,7 +64,7 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
             for (int j = -1; j <= 1; j++) {
                 BlockPos blockPos = pos.offset(i, 0, j);
                 FluidState fluidState = level.getFluidState(blockPos);
-                if (!fluidState.getType().isSame(this.getType()) && !level.getBlockState(blockPos).isSolidRender(level, blockPos)) {
+                if (!fluidState.getType().isSame(this.getType()) && !level.getBlockState(blockPos).isSolidRender()) {
                     return true;
                 }
             }
@@ -72,8 +73,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return false;
     }
 
-    public void tick(Level level, BlockPos pos) {
-        this.getType().tick(level, pos, this);
+    public void tick(ServerLevel level, BlockPos pos, BlockState state) {
+        this.getType().tick(level, pos, state, this);
     }
 
     public void animateTick(Level level, BlockPos pos, RandomSource random) {
@@ -84,7 +85,7 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().isRandomlyTicking();
     }
 
-    public void randomTick(Level level, BlockPos pos, RandomSource random) {
+    public void randomTick(ServerLevel level, BlockPos pos, RandomSource random) {
         this.getType().randomTick(level, pos, this, random);
     }
 

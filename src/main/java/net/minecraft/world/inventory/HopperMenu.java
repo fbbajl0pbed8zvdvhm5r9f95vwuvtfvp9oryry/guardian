@@ -19,21 +19,12 @@ public class HopperMenu extends AbstractContainerMenu {
         this.hopper = container;
         checkContainerSize(container, 5);
         container.startOpen(playerInventory.player);
-        int i = 51;
 
-        for (int j = 0; j < 5; j++) {
-            this.addSlot(new Slot(container, j, 44 + j * 18, 20));
+        for (int i = 0; i < 5; i++) {
+            this.addSlot(new Slot(container, i, 44 + i * 18, 20));
         }
 
-        for (int k = 0; k < 3; k++) {
-            for (int l = 0; l < 9; l++) {
-                this.addSlot(new Slot(playerInventory, l + k * 9 + 9, 8 + l * 18, k * 18 + 51));
-            }
-        }
-
-        for (int m = 0; m < 9; m++) {
-            this.addSlot(new Slot(playerInventory, m, 8 + m * 18, 109));
-        }
+        this.addStandardInventorySlots(playerInventory, 8, 51);
     }
 
     /**

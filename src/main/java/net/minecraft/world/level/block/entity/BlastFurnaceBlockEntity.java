@@ -20,8 +20,8 @@ public class BlastFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    protected int getBurnDuration(ItemStack fuel) {
-        return super.getBurnDuration(fuel) / 2;
+    protected int getBurnDuration(FuelValues fuelValues, ItemStack stack) {
+        return super.getBurnDuration(fuelValues, stack) / 2;
     }
 
     @Override

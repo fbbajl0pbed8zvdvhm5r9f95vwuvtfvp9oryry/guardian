@@ -3,20 +3,22 @@ package net.minecraft.client.renderer.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.Mob;
 
 @Environment(EnvType.CLIENT)
-public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> extends LivingEntityRenderer<T, M> {
-    public MobRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) {
-        super(context, model, shadowRadius);
+public abstract class MobRenderer<T extends Mob, S extends LivingEntityRenderState, M extends EntityModel<? super S>> extends LivingEntityRenderer<T, S, M> {
+    public MobRenderer(EntityRendererProvider.Context context, M entityModel, float f) {
+        super(context, entityModel, f);
     }
 
-    protected boolean shouldShowName(T entity) {
-        return super.shouldShowName(entity) && (entity.shouldShowName() || entity.hasCustomName() && entity == this.entityRenderDispatcher.crosshairPickEntity);
+    protected boolean shouldShowName(T mob, double d) {
+        return super.shouldShowName(mob, d) && (mob.shouldShowName() || mob.hasCustomName() && mob == this.entityRenderDispatcher.crosshairPickEntity);
     }
 
-    protected float getShadowRadius(T entity) {
-        return super.getShadowRadius(entity) * entity.getAgeScale();
+    @Override
+    protected float getShadowRadius(S renderState) {
+        return super.getShadowRadius(renderState) * renderState.ageScale;
     }
 }
 

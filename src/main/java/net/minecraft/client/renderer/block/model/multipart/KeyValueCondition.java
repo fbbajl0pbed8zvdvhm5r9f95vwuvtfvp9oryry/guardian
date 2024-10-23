@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -47,10 +47,7 @@ public class KeyValueCondition implements Condition {
         if (list.size() == 1) {
             predicate = this.getBlockStatePredicate(definition, property, string);
         } else {
-            List<Predicate<BlockState>> list2 = list.stream()
-                .map(value -> this.getBlockStatePredicate(definition, property, value))
-                .collect(Collectors.toList());
-            predicate = state -> list2.stream().anyMatch(predicatex -> predicatex.test(state));
+            predicate = Util.anyOf(list.stream().map(value -> this.getBlockStatePredicate(definition, property, value)).toList());
         }
 
         return bl ? predicate.negate() : predicate;
@@ -63,7 +60,7 @@ public class KeyValueCondition implements Condition {
                 String.format(Locale.ROOT, "Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, definition.getOwner(), this.value)
             );
         } else {
-            return state -> state.getValue(property).equals(optional.get());
+            return blockState -> blockState.getValue(property).equals(optional.get());
         }
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.world.entity.boss.enderdragon.phases;
 import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -28,12 +29,8 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
         super(dragon);
     }
 
-    /**
-     * Gives the phase a chance to update its status.
-     * Called by dragon's onLivingUpdate. Only used when !worldObj.isRemote.
-     */
     @Override
-    public void doServerTick() {
+    public void doServerTick(ServerLevel level) {
         if (this.attackTarget == null) {
             LOGGER.warn("Skipping player strafe phase because no player was found");
             this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
@@ -76,12 +73,12 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                         double t = this.attackTarget.getZ() - q;
                         Vec3 vec34 = new Vec3(r, s, t);
                         if (!this.dragon.isSilent()) {
-                            this.dragon.level().levelEvent(null, 1017, this.dragon.blockPosition(), 0);
+                            level.levelEvent(null, 1017, this.dragon.blockPosition(), 0);
                         }
 
-                        DragonFireball dragonFireball = new DragonFireball(this.dragon.level(), this.dragon, vec34.normalize());
+                        DragonFireball dragonFireball = new DragonFireball(level, this.dragon, vec34.normalize());
                         dragonFireball.moveTo(o, p, q, 0.0F, 0.0F);
-                        this.dragon.level().addFreshEntity(dragonFireball);
+                        level.addFreshEntity(dragonFireball);
                         this.fireballCharge = 0;
                         if (this.currentPath != null) {
                             while (!this.currentPath.isDone()) {

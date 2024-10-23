@@ -3,7 +3,7 @@ package net.minecraft.world.item;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -21,22 +21,16 @@ public class SpyglassItem extends Item {
         return 1200;
     }
 
-    /**
-     * Returns the action that specifies what animation to play when the item is being used.
-     */
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.SPYGLASS;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.SPYGLASS;
     }
 
-    /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn(net.minecraft.world.item.context.UseOnContext)}.
-     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         player.playSound(SoundEvents.SPYGLASS_USE, 1.0F, 1.0F);
         player.awardStat(Stats.ITEM_USED.get(this));
-        return ItemUtils.startUsingInstantly(level, player, usedHand);
+        return ItemUtils.startUsingInstantly(level, player, hand);
     }
 
     /**
@@ -48,12 +42,10 @@ public class SpyglassItem extends Item {
         return stack;
     }
 
-    /**
-     * Called when the player stops using an Item (stops holding the right mouse button).
-     */
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity livingEntity, int timeCharged) {
-        this.stopUsing(livingEntity);
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        this.stopUsing(entity);
+        return true;
     }
 
     private void stopUsing(LivingEntity user) {

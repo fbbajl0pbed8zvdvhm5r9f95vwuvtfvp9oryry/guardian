@@ -1,18 +1,22 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.realmsclient.RealmsMainScreen;
+import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
-import com.mojang.realmsclient.util.task.CreateSnapshotRealmTask;
+import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.task.RealmCreationTask;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -31,16 +35,10 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
     private EditBox descriptionBox;
     private final Runnable createWorldRunnable;
 
-    public RealmsCreateRealmScreen(RealmsMainScreen lastScreen, RealmsServer realmsServer) {
+    public RealmsCreateRealmScreen(RealmsMainScreen lastScreen, RealmsServer server, boolean isSnapshor) {
         super(CREATE_REALM_TEXT);
         this.lastScreen = lastScreen;
-        this.createWorldRunnable = () -> this.createWorld(realmsServer);
-    }
-
-    public RealmsCreateRealmScreen(RealmsMainScreen lastScreen, long parentId) {
-        super(CREATE_REALM_TEXT);
-        this.lastScreen = lastScreen;
-        this.createWorldRunnable = () -> this.createSnapshotWorld(parentId);
+        this.createWorldRunnable = () -> this.createWorld(server, isSnapshor);
     }
 
     @Override
@@ -73,37 +71,54 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
         this.layout.arrangeElements();
     }
 
-    private void createWorld(RealmsServer realmsServer) {
-        RealmCreationTask realmCreationTask = new RealmCreationTask(realmsServer.id, this.nameBox.getValue(), this.descriptionBox.getValue());
+    private void createWorld(RealmsServer server, boolean isSnapshot) {
+        if (!server.isSnapshotRealm() && isSnapshot) {
+            AtomicBoolean atomicBoolean = new AtomicBoolean();
+            this.minecraft.setScreen(new AlertScreen(() -> {
+                atomicBoolean.set(true);
+                this.lastScreen.resetScreen();
+                this.minecraft.setScreen(this.lastScreen);
+            }, Component.translatable("mco.upload.preparing"), Component.empty()));
+            CompletableFuture.<RealmsServer>supplyAsync(() -> createSnapshotRealm(server), Util.backgroundExecutor()).thenAcceptAsync(realmsServer -> {
+                if (!atomicBoolean.get()) {
+                    this.showResetWorldScreen(realmsServer);
+                }
+            }, this.minecraft).exceptionallyAsync(throwable -> {
+                this.lastScreen.resetScreen();
+                Component component;
+                if (throwable.getCause() instanceof RealmsServiceException realmsServiceException) {
+                    component = realmsServiceException.realmsError.errorMessage();
+                } else {
+                    component = Component.translatable("mco.errorMessage.initialize.failed");
+                }
+
+                this.minecraft.setScreen(new RealmsGenericErrorScreen(component, this.lastScreen));
+                return null;
+            }, this.minecraft);
+        } else {
+            this.showResetWorldScreen(server);
+        }
+    }
+
+    private static RealmsServer createSnapshotRealm(RealmsServer server) {
+        RealmsClient realmsClient = RealmsClient.create();
+
+        try {
+            return realmsClient.createSnapshotRealm(server.id);
+        } catch (RealmsServiceException realmsServiceException) {
+            throw new RuntimeException(realmsServiceException);
+        }
+    }
+
+    private void showResetWorldScreen(RealmsServer server) {
+        RealmCreationTask realmCreationTask = new RealmCreationTask(server.id, this.nameBox.getValue(), this.descriptionBox.getValue());
         RealmsResetWorldScreen realmsResetWorldScreen = RealmsResetWorldScreen.forNewRealm(
-            this, realmsServer, realmCreationTask, () -> this.minecraft.execute(() -> {
+            this, server, realmCreationTask, () -> this.minecraft.execute(() -> {
                 RealmsMainScreen.refreshServerList();
                 this.minecraft.setScreen(this.lastScreen);
             })
         );
         this.minecraft.setScreen(realmsResetWorldScreen);
-    }
-
-    private void createSnapshotWorld(long parentId) {
-        Screen screen = new RealmsResetNormalWorldScreen(
-            worldGenerationInfo -> {
-                if (worldGenerationInfo == null) {
-                    this.minecraft.setScreen(this);
-                } else {
-                    this.minecraft
-                        .setScreen(
-                            new RealmsLongRunningMcoTaskScreen(
-                                this,
-                                new CreateSnapshotRealmTask(
-                                    this.lastScreen, parentId, worldGenerationInfo, this.nameBox.getValue(), this.descriptionBox.getValue()
-                                )
-                            )
-                        );
-                }
-            },
-            CREATE_REALM_TEXT
-        );
-        this.minecraft.setScreen(screen);
     }
 
     @Override

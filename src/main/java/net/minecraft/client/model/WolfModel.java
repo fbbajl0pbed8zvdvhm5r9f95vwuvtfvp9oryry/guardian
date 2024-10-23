@@ -1,6 +1,6 @@
 package net.minecraft.client.model;
 
-import com.google.common.collect.ImmutableList;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -8,12 +8,14 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Wolf;
 
 @Environment(EnvType.CLIENT)
-public class WolfModel<T extends Wolf> extends ColorableAgeableListModel<T> {
+public class WolfModel extends EntityModel<WolfRenderState> {
+    public static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(Set.of("head"));
     private static final String REAL_HEAD = "real_head";
     private static final String UPPER_BODY = "upper_body";
     private static final String REAL_TAIL = "real_tail";
@@ -36,6 +38,7 @@ public class WolfModel<T extends Wolf> extends ColorableAgeableListModel<T> {
     private static final int LEG_SIZE = 8;
 
     public WolfModel(ModelPart root) {
+        super(root);
         this.head = root.getChild("head");
         this.realHead = this.head.getChild("real_head");
         this.body = root.getChild("body");
@@ -90,67 +93,52 @@ public class WolfModel<T extends Wolf> extends ColorableAgeableListModel<T> {
         return meshDefinition;
     }
 
-    @Override
-    protected Iterable<ModelPart> headParts() {
-        return ImmutableList.of(this.head);
-    }
-
-    @Override
-    protected Iterable<ModelPart> bodyParts() {
-        return ImmutableList.of(this.body, this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.tail, this.upperBody);
-    }
-
-    public void prepareMobModel(T entity, float limbSwing, float limbSwingAmount, float partialTick) {
-        if (entity.isAngry()) {
+    public void setupAnim(WolfRenderState renderState) {
+        super.setupAnim(renderState);
+        float f = renderState.walkAnimationPos;
+        float g = renderState.walkAnimationSpeed;
+        if (renderState.isAngry) {
             this.tail.yRot = 0.0F;
         } else {
-            this.tail.yRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
+            this.tail.yRot = Mth.cos(f * 0.6662F) * 1.4F * g;
         }
 
-        if (entity.isInSittingPose()) {
-            this.upperBody.setPos(-1.0F, 16.0F, -3.0F);
+        if (renderState.isSitting) {
+            float h = renderState.ageScale;
+            this.upperBody.y += 2.0F * h;
             this.upperBody.xRot = (float) (Math.PI * 2.0 / 5.0);
             this.upperBody.yRot = 0.0F;
-            this.body.setPos(0.0F, 18.0F, 0.0F);
+            this.body.y += 4.0F * h;
+            this.body.z -= 2.0F * h;
             this.body.xRot = (float) (Math.PI / 4);
-            this.tail.setPos(-1.0F, 21.0F, 6.0F);
-            this.rightHindLeg.setPos(-2.5F, 22.7F, 2.0F);
+            this.tail.y += 9.0F * h;
+            this.tail.z -= 2.0F * h;
+            this.rightHindLeg.y += 6.7F * h;
+            this.rightHindLeg.z -= 5.0F * h;
             this.rightHindLeg.xRot = (float) (Math.PI * 3.0 / 2.0);
-            this.leftHindLeg.setPos(0.5F, 22.7F, 2.0F);
+            this.leftHindLeg.y += 6.7F * h;
+            this.leftHindLeg.z -= 5.0F * h;
             this.leftHindLeg.xRot = (float) (Math.PI * 3.0 / 2.0);
             this.rightFrontLeg.xRot = 5.811947F;
-            this.rightFrontLeg.setPos(-2.49F, 17.0F, -4.0F);
+            this.rightFrontLeg.x += 0.01F * h;
+            this.rightFrontLeg.y += 1.0F * h;
             this.leftFrontLeg.xRot = 5.811947F;
-            this.leftFrontLeg.setPos(0.51F, 17.0F, -4.0F);
+            this.leftFrontLeg.x -= 0.01F * h;
+            this.leftFrontLeg.y += 1.0F * h;
         } else {
-            this.body.setPos(0.0F, 14.0F, 2.0F);
-            this.body.xRot = (float) (Math.PI / 2);
-            this.upperBody.setPos(-1.0F, 14.0F, -3.0F);
-            this.upperBody.xRot = this.body.xRot;
-            this.tail.setPos(-1.0F, 12.0F, 8.0F);
-            this.rightHindLeg.setPos(-2.5F, 16.0F, 7.0F);
-            this.leftHindLeg.setPos(0.5F, 16.0F, 7.0F);
-            this.rightFrontLeg.setPos(-2.5F, 16.0F, -4.0F);
-            this.leftFrontLeg.setPos(0.5F, 16.0F, -4.0F);
-            this.rightHindLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
-            this.leftHindLeg.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-            this.rightFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-            this.leftFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
+            this.rightHindLeg.xRot = Mth.cos(f * 0.6662F) * 1.4F * g;
+            this.leftHindLeg.xRot = Mth.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+            this.rightFrontLeg.xRot = Mth.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+            this.leftFrontLeg.xRot = Mth.cos(f * 0.6662F) * 1.4F * g;
         }
 
-        this.realHead.zRot = entity.getHeadRollAngle(partialTick) + entity.getBodyRollAngle(partialTick, 0.0F);
-        this.upperBody.zRot = entity.getBodyRollAngle(partialTick, -0.08F);
-        this.body.zRot = entity.getBodyRollAngle(partialTick, -0.16F);
-        this.realTail.zRot = entity.getBodyRollAngle(partialTick, -0.2F);
-    }
-
-    /**
-     * Sets this entity's model rotation angles
-     */
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.xRot = headPitch * (float) (Math.PI / 180.0);
-        this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
-        this.tail.xRot = ageInTicks;
+        this.realHead.zRot = renderState.headRollAngle + renderState.getBodyRollAngle(0.0F);
+        this.upperBody.zRot = renderState.getBodyRollAngle(-0.08F);
+        this.body.zRot = renderState.getBodyRollAngle(-0.16F);
+        this.realTail.zRot = renderState.getBodyRollAngle(-0.2F);
+        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
+        this.tail.xRot = renderState.tailAngle;
     }
 }
 

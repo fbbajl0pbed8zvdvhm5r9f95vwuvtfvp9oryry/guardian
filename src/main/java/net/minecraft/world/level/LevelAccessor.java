@@ -19,15 +19,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.redstone.NeighborUpdater;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
 
-public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
+public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, ScheduledTickAccess {
     @Override
     default long dayTime() {
         return this.getLevelData().getDayTime();
@@ -35,32 +33,14 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
 
     long nextSubTickCount();
 
-    LevelTickAccess<Block> getBlockTicks();
-
-    private <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay, TickPriority priority) {
+    @Override
+    default <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay, TickPriority priority) {
         return new ScheduledTick<>(type, pos, this.getLevelData().getGameTime() + delay, priority, this.nextSubTickCount());
     }
 
-    private <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay) {
+    @Override
+    default <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay) {
         return new ScheduledTick<>(type, pos, this.getLevelData().getGameTime() + delay, this.nextSubTickCount());
-    }
-
-    default void scheduleTick(BlockPos pos, Block block, int delay, TickPriority priority) {
-        this.getBlockTicks().schedule(this.createTick(pos, block, delay, priority));
-    }
-
-    default void scheduleTick(BlockPos pos, Block block, int delay) {
-        this.getBlockTicks().schedule(this.createTick(pos, block, delay));
-    }
-
-    LevelTickAccess<Fluid> getFluidTicks();
-
-    default void scheduleTick(BlockPos pos, Fluid fluid, int delay, TickPriority priority) {
-        this.getFluidTicks().schedule(this.createTick(pos, fluid, delay, priority));
-    }
-
-    default void scheduleTick(BlockPos pos, Fluid fluid, int delay) {
-        this.getFluidTicks().schedule(this.createTick(pos, fluid, delay));
     }
 
     /**
@@ -92,13 +72,8 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     default void blockUpdated(BlockPos pos, Block block) {
     }
 
-    /**
-     * @param queried The block state of the current block
-     * @param pos The position of the neighbor block
-     * @param offsetPos The position of the current block
-     */
-    default void neighborShapeChanged(Direction direction, BlockState queried, BlockPos pos, BlockPos offsetPos, int flags, int recursionLevel) {
-        NeighborUpdater.executeShapeUpdate(this, direction, queried, pos, offsetPos, flags, recursionLevel - 1);
+    default void neighborShapeChanged(Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, int flags, int recursionLeft) {
+        NeighborUpdater.executeShapeUpdate(this, direction, pos, neighborPos, neighborState, flags, recursionLeft - 1);
     }
 
     default void playSound(@Nullable Player player, BlockPos pos, SoundEvent sound, SoundSource source) {
@@ -133,7 +108,7 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     }
 
     default void gameEvent(ResourceKey<GameEvent> gameEvent, BlockPos pos, GameEvent.Context context) {
-        this.gameEvent(this.registryAccess().registryOrThrow(Registries.GAME_EVENT).getHolderOrThrow(gameEvent), pos, context);
+        this.gameEvent(this.registryAccess().lookupOrThrow(Registries.GAME_EVENT).getOrThrow(gameEvent), pos, context);
     }
 }
 

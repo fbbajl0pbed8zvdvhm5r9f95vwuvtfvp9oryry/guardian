@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -30,10 +30,10 @@ public class Pufferfish extends AbstractFish {
     private static final EntityDataAccessor<Integer> PUFF_STATE = SynchedEntityData.defineId(Pufferfish.class, EntityDataSerializers.INT);
     int inflateCounter;
     int deflateTimer;
-    private static final Predicate<LivingEntity> SCARY_MOB = entity -> entity instanceof Player player && player.isCreative()
+    private static final TargetingConditions.Selector SCARY_MOB = (entity, level) -> entity instanceof Player player && player.isCreative()
         ? false
         : !entity.getType().is(EntityTypeTags.NOT_SCARY_FOR_PUFFERFISH);
-    static final TargetingConditions targetingConditions = TargetingConditions.forNonCombat()
+    static final TargetingConditions TARGETING_CONDITIONS = TargetingConditions.forNonCombat()
         .ignoreInvisibilityTesting()
         .ignoreLineOfSight()
         .selector(SCARY_MOB);
@@ -133,18 +133,19 @@ public class Pufferfish extends AbstractFish {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.isAlive() && this.getPuffState() > 0) {
-            for (Mob mob : this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), entity -> targetingConditions.test(this, entity))) {
+        if (this.level() instanceof ServerLevel serverLevel && this.isAlive() && this.getPuffState() > 0) {
+            for (Mob mob : this.level()
+                .getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), mobx -> TARGETING_CONDITIONS.test(serverLevel, this, mobx))) {
                 if (mob.isAlive()) {
-                    this.touch(mob);
+                    this.touch(serverLevel, mob);
                 }
             }
         }
     }
 
-    private void touch(Mob mob) {
+    private void touch(ServerLevel level, Mob mob) {
         int i = this.getPuffState();
-        if (mob.hurt(this.damageSources().mobAttack(this), 1 + i)) {
+        if (mob.hurtServer(level, this.damageSources().mobAttack(this), 1 + i)) {
             mob.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
             this.playSound(SoundEvents.PUFFER_FISH_STING, 1.0F, 1.0F);
         }
@@ -156,9 +157,9 @@ public class Pufferfish extends AbstractFish {
     @Override
     public void playerTouch(Player entity) {
         int i = this.getPuffState();
-        if (entity instanceof ServerPlayer && i > 0 && entity.hurt(this.damageSources().mobAttack(this), 1 + i)) {
+        if (entity instanceof ServerPlayer serverPlayer && i > 0 && entity.hurtServer(serverPlayer.serverLevel(), this.damageSources().mobAttack(this), 1 + i)) {
             if (!this.isSilent()) {
-                ((ServerPlayer)entity).connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PUFFER_FISH_STING, 0.0F));
+                serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PUFFER_FISH_STING, 0.0F));
             }
 
             entity.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
@@ -216,7 +217,9 @@ public class Pufferfish extends AbstractFish {
             List<LivingEntity> list = this.fish
                 .level()
                 .getEntitiesOfClass(
-                    LivingEntity.class, this.fish.getBoundingBox().inflate(2.0), livingEntity -> Pufferfish.targetingConditions.test(this.fish, livingEntity)
+                    LivingEntity.class,
+                    this.fish.getBoundingBox().inflate(2.0),
+                    entity -> Pufferfish.TARGETING_CONDITIONS.test(getServerLevel(this.fish), this.fish, entity)
                 );
             return !list.isEmpty();
         }

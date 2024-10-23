@@ -179,7 +179,7 @@ public class Main {
                         executor -> WorldLoader.load(
                             initConfig,
                             dataLoadContext -> {
-                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().registryOrThrow(Registries.LEVEL_STEM);
+                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
                                 if (dynamic5 != null) {
                                     LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
                                         dynamic5, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
@@ -205,7 +205,7 @@ public class Main {
                                         dedicatedServerProperties.hardcore,
                                         dedicatedServerProperties.difficulty,
                                         false,
-                                        new GameRules(),
+                                        new GameRules(dataLoadContext.dataConfiguration().enabledFeatures()),
                                         dataLoadContext.dataConfiguration()
                                     );
                                     worldOptions = optionSet.has(optionSpec4)
@@ -315,28 +315,30 @@ public class Main {
         boolean recreateRegionFiles
     ) {
         LOGGER.info("Forcing world upgrade!");
-        WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorage, dataFixer, registryAccess, eraseCache, recreateRegionFiles);
-        Component component = null;
 
-        while (!worldUpgrader.isFinished()) {
-            Component component2 = worldUpgrader.getStatus();
-            if (component != component2) {
-                component = component2;
-                LOGGER.info(worldUpgrader.getStatus().getString());
-            }
+        try (WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorage, dataFixer, registryAccess, eraseCache, recreateRegionFiles)) {
+            Component component = null;
 
-            int i = worldUpgrader.getTotalChunks();
-            if (i > 0) {
-                int j = worldUpgrader.getConverted() + worldUpgrader.getSkipped();
-                LOGGER.info("{}% completed ({} / {} chunks)...", Mth.floor((float)j / i * 100.0F), j, i);
-            }
+            while (!worldUpgrader.isFinished()) {
+                Component component2 = worldUpgrader.getStatus();
+                if (component != component2) {
+                    component = component2;
+                    LOGGER.info(worldUpgrader.getStatus().getString());
+                }
 
-            if (!shouldContinue.getAsBoolean()) {
-                worldUpgrader.cancel();
-            } else {
-                try {
-                    Thread.sleep(1000L);
-                } catch (InterruptedException var11) {
+                int i = worldUpgrader.getTotalChunks();
+                if (i > 0) {
+                    int j = worldUpgrader.getConverted() + worldUpgrader.getSkipped();
+                    LOGGER.info("{}% completed ({} / {} chunks)...", Mth.floor((float)j / i * 100.0F), j, i);
+                }
+
+                if (!shouldContinue.getAsBoolean()) {
+                    worldUpgrader.cancel();
+                } else {
+                    try {
+                        Thread.sleep(1000L);
+                    } catch (InterruptedException var12) {
+                    }
                 }
             }
         }

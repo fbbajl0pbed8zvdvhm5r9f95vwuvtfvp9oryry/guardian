@@ -8,26 +8,33 @@ import net.minecraft.Util;
 import net.minecraft.client.model.CowModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.MushroomCowMushroomLayer;
+import net.minecraft.client.renderer.entity.state.MushroomCowRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.MushroomCow;
 
 @Environment(EnvType.CLIENT)
-public class MushroomCowRenderer extends MobRenderer<MushroomCow, CowModel<MushroomCow>> {
-    private static final Map<MushroomCow.MushroomType, ResourceLocation> TEXTURES = Util.make(Maps.newHashMap(), map -> {
-        map.put(MushroomCow.MushroomType.BROWN, ResourceLocation.withDefaultNamespace("textures/entity/cow/brown_mooshroom.png"));
-        map.put(MushroomCow.MushroomType.RED, ResourceLocation.withDefaultNamespace("textures/entity/cow/red_mooshroom.png"));
+public class MushroomCowRenderer extends AgeableMobRenderer<MushroomCow, MushroomCowRenderState, CowModel> {
+    private static final Map<MushroomCow.Variant, ResourceLocation> TEXTURES = Util.make(Maps.newHashMap(), map -> {
+        map.put(MushroomCow.Variant.BROWN, ResourceLocation.withDefaultNamespace("textures/entity/cow/brown_mooshroom.png"));
+        map.put(MushroomCow.Variant.RED, ResourceLocation.withDefaultNamespace("textures/entity/cow/red_mooshroom.png"));
     });
 
     public MushroomCowRenderer(EntityRendererProvider.Context context) {
-        super(context, new CowModel<>(context.bakeLayer(ModelLayers.MOOSHROOM)), 0.7F);
-        this.addLayer(new MushroomCowMushroomLayer<>(this, context.getBlockRenderDispatcher()));
+        super(context, new CowModel(context.bakeLayer(ModelLayers.MOOSHROOM)), new CowModel(context.bakeLayer(ModelLayers.MOOSHROOM_BABY)), 0.7F);
+        this.addLayer(new MushroomCowMushroomLayer(this, context.getBlockRenderDispatcher()));
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(MushroomCow entity) {
-        return TEXTURES.get(entity.getVariant());
+    public ResourceLocation getTextureLocation(MushroomCowRenderState renderState) {
+        return TEXTURES.get(renderState.variant);
+    }
+
+    public MushroomCowRenderState createRenderState() {
+        return new MushroomCowRenderState();
+    }
+
+    public void extractRenderState(MushroomCow entity, MushroomCowRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.variant = entity.getVariant();
     }
 }
 

@@ -17,6 +17,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -25,12 +27,10 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -50,7 +50,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddleable {
+public class Camel extends AbstractHorse {
     public static final float BABY_SCALE = 0.45F;
     public static final int DASH_COOLDOWN_TICKS = 55;
     public static final int MAX_HEAD_Y_ROT = 30;
@@ -120,11 +120,11 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         CamelAi.initMemories(this, level.getRandom());
         this.resetLastPoseChangeTickToFullStand(level.getLevel().getGameTime());
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     @Override
@@ -147,15 +147,16 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
     }
 
     @Override
-    protected void customServerAiStep() {
-        this.level().getProfiler().push("camelBrain");
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("camelBrain");
         Brain<?> brain = this.getBrain();
-        ((Brain<Camel>)brain).tick((ServerLevel)this.level(), this);
-        this.level().getProfiler().pop();
-        this.level().getProfiler().push("camelActivityUpdate");
+        ((Brain<Camel>)brain).tick(level, this);
+        profilerFiller.pop();
+        profilerFiller.push("camelActivityUpdate");
         CamelAi.updateActivity(this);
-        this.level().getProfiler().pop();
-        super.customServerAiStep();
+        profilerFiller.pop();
+        super.customServerAiStep(level);
     }
 
     /**
@@ -223,7 +224,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
             f = 0.0F;
         }
 
-        this.walkAnimation.update(f, 0.2F);
+        this.walkAnimation.update(f, 0.2F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
@@ -357,7 +358,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
         ItemStack itemStack = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && !this.isBaby()) {
             this.openCustomInventoryScreen(player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, hand);
@@ -373,7 +374,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
             this.doPlayerRide(player);
         }
 
-        return InteractionResult.sidedSuccess(this.level().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -453,7 +454,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
 
     @Nullable
     public Camel getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.CAMEL.create(level);
+        return EntityType.CAMEL.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Nullable
@@ -462,13 +463,10 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
         return SoundEvents.CAMEL_EAT;
     }
 
-    /**
-     * Deals damage to the entity. This will take the armor of the entity into consideration before damaging the health bar.
-     */
     @Override
-    protected void actuallyHurt(DamageSource damageSource, float damageAmount) {
+    protected void actuallyHurt(ServerLevel level, DamageSource damageSource, float amount) {
         this.standUpInstantly();
-        super.actuallyHurt(damageSource, damageAmount);
+        super.actuallyHurt(level, damageSource, amount);
     }
 
     @Override

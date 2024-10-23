@@ -83,7 +83,7 @@ public class ServerData {
             }
         }
 
-        if (nbtCompound.contains("acceptTextures", 1)) {
+        if (nbtCompound.contains("acceptTextures", 99)) {
             if (nbtCompound.getBoolean("acceptTextures")) {
                 serverData.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
             } else {

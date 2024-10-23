@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.net.URI;
@@ -18,7 +17,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
@@ -42,6 +40,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositione
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -287,8 +286,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 try {
                     URI uRI = Util.parseAndValidateUntrustedUri(clickEvent.getValue());
                     if (this.minecraft.options.chatLinksPrompt().get()) {
-                        this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
-                            if (bl) {
+                        this.minecraft.setScreen(new ConfirmLinkScreen(confirmed -> {
+                            if (confirmed) {
                                 Util.getPlatform().openUri(uRI);
                             }
 
@@ -374,12 +373,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             this.renderPanorama(guiGraphics, partialTick);
         }
 
-        this.renderBlurredBackground(partialTick);
+        this.renderBlurredBackground();
         this.renderMenuBackground(guiGraphics);
     }
 
-    protected void renderBlurredBackground(float partialTick) {
-        this.minecraft.gameRenderer.processBlurEffect(partialTick);
+    protected void renderBlurredBackground() {
+        this.minecraft.gameRenderer.processBlurEffect();
         this.minecraft.getMainRenderTarget().bindWrite(false);
     }
 
@@ -399,9 +398,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float uOffset, float vOffset, int width, int height
     ) {
         int i = 32;
-        RenderSystem.enableBlend();
-        guiGraphics.blit(texture, x, y, 0, uOffset, vOffset, width, height, 32, 32);
-        RenderSystem.disableBlend();
+        guiGraphics.blit(RenderType::guiTextured, texture, x, y, uOffset, vOffset, width, height, 32, 32);
     }
 
     public void renderTransparentBackground(GuiGraphics guiGraphics) {
@@ -456,15 +453,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.repositionElements();
     }
 
-    public static void wrapScreenError(Runnable action, String errorDesc, String screenName) {
-        try {
-            action.run();
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, errorDesc);
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Affected screen");
-            crashReportCategory.setDetail("Screen name", () -> screenName);
-            throw new ReportedException(crashReport);
-        }
+    public void fillCrashDetails(CrashReport crashReport) {
+        CrashReportCategory crashReportCategory = crashReport.addCategory("Affected screen", 1);
+        crashReportCategory.setDetail("Screen name", () -> this.getClass().getCanonicalName());
     }
 
     protected boolean isValidCharacterForName(String text, char charTyped, int cursorPos) {
@@ -642,6 +633,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public void setTooltipForNextRenderPass(Tooltip tooltip, ClientTooltipPositioner positioner, boolean override) {
         this.setTooltipForNextRenderPass(tooltip.toCharSequence(this.minecraft), positioner, override);
+    }
+
+    public Font getFont() {
+        return this.font;
+    }
+
+    public boolean showsActiveEffects() {
+        return false;
     }
 
     /**

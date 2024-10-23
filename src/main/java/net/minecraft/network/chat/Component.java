@@ -12,6 +12,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.Message;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.JsonOps;
 import java.io.StringReader;
 import java.lang.reflect.Type;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.commands.arguments.selector.SelectorPattern;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.contents.DataSource;
 import net.minecraft.network.chat.contents.KeybindContents;
@@ -204,12 +206,16 @@ public interface Component extends Message, FormattedText {
         return MutableComponent.create(new NbtContents(nbtPathPattern, interpreting, separator, dataSource));
     }
 
-    static MutableComponent score(String name, String objective) {
-        return MutableComponent.create(new ScoreContents(name, objective));
+    static MutableComponent score(SelectorPattern selectorPattern, String objective) {
+        return MutableComponent.create(new ScoreContents(Either.left(selectorPattern), objective));
     }
 
-    static MutableComponent selector(String pattern, Optional<Component> separator) {
-        return MutableComponent.create(new SelectorContents(pattern, separator));
+    static MutableComponent score(String name, String objective) {
+        return MutableComponent.create(new ScoreContents(Either.right(name), objective));
+    }
+
+    static MutableComponent selector(SelectorPattern selectorPattern, Optional<Component> seperator) {
+        return MutableComponent.create(new SelectorContents(selectorPattern, seperator));
     }
 
     static Component translationArg(Date date) {

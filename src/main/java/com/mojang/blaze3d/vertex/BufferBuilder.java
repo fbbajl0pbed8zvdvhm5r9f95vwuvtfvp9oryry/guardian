@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.lwjgl.system.MemoryUtil;
 
@@ -126,7 +126,7 @@ public class BufferBuilder implements VertexConsumer {
     }
 
     private static void putRgba(long pointer, int color) {
-        int i = FastColor.ABGR32.fromArgb32(color);
+        int i = ARGB.toABGR(color);
         MemoryUtil.memPutInt(pointer, IS_LITTLE_ENDIAN ? i : Integer.reverseBytes(i));
     }
 

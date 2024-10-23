@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -14,11 +15,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -48,7 +49,10 @@ public class Ghast extends FlyingMob implements Enemy {
         this.goalSelector.addGoal(7, new Ghast.GhastShootFireballGoal(this));
         this.targetSelector
             .addGoal(
-                1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0)
+                1,
+                new NearestAttackableTargetGoal<>(
+                    this, Player.class, 10, true, false, (livingEntity, serverLevel) -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0
+                )
             );
     }
 
@@ -73,24 +77,19 @@ public class Ghast extends FlyingMob implements Enemy {
         return damageSource.getDirectEntity() instanceof LargeFireball && damageSource.getEntity() instanceof Player;
     }
 
-    /**
-     * Returns whether this Entity is invulnerable to the given DamageSource.
-     */
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return this.isInvulnerable() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !isReflectedFireball(source) && super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return this.isInvulnerable() && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+            || !isReflectedFireball(damageSource) && super.isInvulnerableTo(level, damageSource);
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (isReflectedFireball(source)) {
-            super.hurt(source, 1000.0F);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (isReflectedFireball(damageSource)) {
+            super.hurtServer(level, damageSource, 1000.0F);
             return true;
         } else {
-            return this.isInvulnerableTo(source) ? false : super.hurt(source, amount);
+            return this.isInvulnerableTo(level, damageSource) ? false : super.hurtServer(level, damageSource, amount);
         }
     }
 
@@ -132,8 +131,10 @@ public class Ghast extends FlyingMob implements Enemy {
         return 5.0F;
     }
 
-    public static boolean checkGhastSpawnRules(EntityType<Ghast> ghast, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(20) == 0 && checkMobSpawnRules(ghast, level, spawnType, pos, random);
+    public static boolean checkGhastSpawnRules(
+        EntityType<Ghast> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
+    ) {
+        return level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(20) == 0 && checkMobSpawnRules(entityType, level, spawnReason, pos, random);
     }
 
     /**

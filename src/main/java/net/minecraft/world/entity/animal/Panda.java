@@ -3,7 +3,6 @@ package net.minecraft.world.entity.animal;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.IntFunction;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -31,11 +30,11 @@ import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -65,10 +64,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 public class Panda extends Animal {
@@ -101,10 +96,6 @@ public class Panda extends Animal {
     private float rollAmount;
     private float rollAmountO;
     Panda.PandaLookAtPlayerGoal lookAtPlayerGoal;
-    static final Predicate<ItemEntity> PANDA_ITEMS = itemEntity -> {
-        ItemStack itemStack = itemEntity.getItem();
-        return (itemStack.is(Blocks.BAMBOO.asItem()) || itemStack.is(Blocks.CAKE.asItem())) && itemEntity.isAlive() && !itemEntity.hasPickUpDelay();
-    };
 
     public Panda(EntityType<? extends Panda> entityType, Level level) {
         super(entityType, level);
@@ -115,9 +106,8 @@ public class Panda extends Animal {
     }
 
     @Override
-    public boolean canTakeItem(ItemStack itemstack) {
-        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemstack);
-        return !this.getItemBySlot(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAINHAND && super.canTakeItem(itemstack);
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND && this.canPickUpLoot();
     }
 
     public int getUnhappyCounter() {
@@ -255,7 +245,7 @@ public class Panda extends Animal {
     @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Panda panda = EntityType.PANDA.create(level);
+        Panda panda = EntityType.PANDA.create(level, EntitySpawnReason.BREEDING);
         if (panda != null) {
             if (otherParent instanceof Panda panda2) {
                 panda.setGeneFromParents(this, panda2);
@@ -273,7 +263,7 @@ public class Panda extends Animal {
         this.goalSelector.addGoal(2, new Panda.PandaPanicGoal(this, 2.0));
         this.goalSelector.addGoal(2, new Panda.PandaBreedGoal(this, 1.0));
         this.goalSelector.addGoal(3, new Panda.PandaAttackGoal(this, 1.2F, true));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0, itemStack -> itemStack.is(ItemTags.PANDA_FOOD), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0, stack -> stack.is(ItemTags.PANDA_FOOD), false));
         this.goalSelector.addGoal(6, new Panda.PandaAvoidGoal<>(this, Player.class, 8.0F, 2.0, 2.0));
         this.goalSelector.addGoal(6, new Panda.PandaAvoidGoal<>(this, Monster.class, 4.0F, 2.0, 2.0));
         this.goalSelector.addGoal(7, new Panda.PandaSitGoal());
@@ -289,7 +279,7 @@ public class Panda extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.15F).add(Attributes.ATTACK_DAMAGE, 6.0);
+        return Animal.createAnimalAttributes().add(Attributes.MOVEMENT_SPEED, 0.15F).add(Attributes.ATTACK_DAMAGE, 6.0);
     }
 
     public Panda.Gene getVariant() {
@@ -327,12 +317,12 @@ public class Panda extends Animal {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
+    public boolean doHurtTarget(ServerLevel level, Entity source) {
         if (!this.isAggressive()) {
             this.didBite = true;
         }
 
-        return super.doHurtTarget(entity);
+        return super.doHurtTarget(level, source);
     }
 
     @Override
@@ -413,7 +403,7 @@ public class Panda extends Animal {
         if (this.isEating()) {
             this.addEatingParticles();
             if (!this.level().isClientSide && this.getEatCounter() > 80 && this.random.nextInt(20) == 1) {
-                if (this.getEatCounter() > 100 && this.isFoodOrCake(this.getItemBySlot(EquipmentSlot.MAINHAND))) {
+                if (this.getEatCounter() > 100 && this.getItemBySlot(EquipmentSlot.MAINHAND).is(ItemTags.PANDA_EATS_FROM_GROUND)) {
                     if (!this.level().isClientSide) {
                         this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                         this.gameEvent(GameEvent.EAT);
@@ -536,51 +526,33 @@ public class Panda extends Animal {
             }
         }
 
-        if (!level.isClientSide() && level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-            ServerLevel serverLevel = (ServerLevel)level;
-            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.PANDA_SNEEZE);
-            LootParams lootParams = new LootParams.Builder(serverLevel)
-                .withParameter(LootContextParams.ORIGIN, this.position())
-                .withParameter(LootContextParams.THIS_ENTITY, this)
-                .create(LootContextParamSets.GIFT);
-
-            for (ItemStack itemStack : lootTable.getRandomItems(lootParams)) {
-                this.spawnAtLocation(itemStack);
-            }
+        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            this.dropFromGiftLootTable(serverLevel, BuiltInLootTables.PANDA_SNEEZE, this::spawnAtLocation);
         }
     }
 
-    /**
-     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
-     */
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
-        if (this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty() && PANDA_ITEMS.test(itemEntity)) {
-            this.onItemPickup(itemEntity);
-            ItemStack itemStack = itemEntity.getItem();
+    protected void pickUpItem(ServerLevel level, ItemEntity entity) {
+        if (this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty() && canPickUpAndEat(entity)) {
+            this.onItemPickup(entity);
+            ItemStack itemStack = entity.getItem();
             this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
             this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
-            this.take(itemEntity, itemStack.getCount());
-            itemEntity.discard();
+            this.take(entity, itemStack.getCount());
+            entity.discard();
         }
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide) {
-            this.sit(false);
-        }
-
-        return super.hurt(source, amount);
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        this.sit(false);
+        return super.hurtServer(level, damageSource, amount);
     }
 
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
         this.setMainGene(Panda.Gene.getRandom(randomSource));
@@ -590,7 +562,7 @@ public class Panda extends Animal {
             spawnGroupData = new AgeableMob.AgeableMobGroupData(0.2F);
         }
 
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     public void setGeneFromParents(Panda father, @Nullable Panda mother) {
@@ -650,7 +622,7 @@ public class Panda extends Animal {
 
         if (this.isOnBack()) {
             this.setOnBack(false);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            return InteractionResult.SUCCESS;
         }
 
         if (this.isFood(itemStack)) {
@@ -665,7 +637,7 @@ public class Panda extends Animal {
                 this.usePlayerItem(player, hand, itemStack);
                 this.setInLove(player);
             } else {
-                if (this.level().isClientSide || this.isSitting() || this.isInWater()) {
+                if (!(this.level() instanceof ServerLevel serverLevel) || this.isSitting() || this.isInWater()) {
                     return InteractionResult.PASS;
                 }
 
@@ -673,14 +645,14 @@ public class Panda extends Animal {
                 this.eat(true);
                 ItemStack itemStack2 = this.getItemBySlot(EquipmentSlot.MAINHAND);
                 if (!itemStack2.isEmpty() && !player.hasInfiniteMaterials()) {
-                    this.spawnAtLocation(itemStack2);
+                    this.spawnAtLocation(serverLevel, itemStack2);
                 }
 
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(itemStack.getItem(), 1));
                 this.usePlayerItem(player, hand, itemStack);
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS_SERVER;
         } else {
             return InteractionResult.PASS;
         }
@@ -709,10 +681,6 @@ public class Panda extends Animal {
         return stack.is(ItemTags.PANDA_FOOD);
     }
 
-    private boolean isFoodOrCake(ItemStack stack) {
-        return this.isFood(stack) || stack.is(Blocks.CAKE.asItem());
-    }
-
     @Nullable
     @Override
     protected SoundEvent getDeathSound() {
@@ -732,6 +700,10 @@ public class Panda extends Animal {
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
+    }
+
+    private static boolean canPickUpAndEat(ItemEntity itemEntity) {
+        return itemEntity.getItem().is(ItemTags.PANDA_EATS_FROM_GROUND) && itemEntity.isAlive() && !itemEntity.hasPickUpDelay();
     }
 
     public enum Gene implements StringRepresentable {
@@ -999,23 +971,20 @@ public class Panda extends Animal {
             }
 
             if (this.lookAt == null) {
+                ServerLevel serverLevel = getServerLevel(this.mob);
                 if (this.lookAtType == Player.class) {
-                    this.lookAt = this.mob.level().getNearestPlayer(this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+                    this.lookAt = serverLevel.getNearestPlayer(this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
                 } else {
-                    this.lookAt = this.mob
-                        .level()
-                        .getNearestEntity(
-                            this.mob
-                                .level()
-                                .getEntitiesOfClass(
-                                    this.lookAtType, this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance), livingEntity -> true
-                                ),
-                            this.lookAtContext,
-                            this.mob,
-                            this.mob.getX(),
-                            this.mob.getEyeY(),
-                            this.mob.getZ()
-                        );
+                    this.lookAt = serverLevel.getNearestEntity(
+                        this.mob
+                            .level()
+                            .getEntitiesOfClass(this.lookAtType, this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance), entity -> true),
+                        this.lookAtContext,
+                        this.mob,
+                        this.mob.getX(),
+                        this.mob.getEyeY(),
+                        this.mob.getZ()
+                    );
                 }
             }
 
@@ -1140,16 +1109,18 @@ public class Panda extends Animal {
          */
         @Override
         public boolean canUse() {
-            if (this.cooldown <= Panda.this.tickCount
-                && !Panda.this.isBaby()
-                && !Panda.this.isInWater()
-                && Panda.this.canPerformAction()
-                && Panda.this.getUnhappyCounter() <= 0) {
-                List<ItemEntity> list = Panda.this.level()
-                    .getEntitiesOfClass(ItemEntity.class, Panda.this.getBoundingBox().inflate(6.0, 6.0, 6.0), Panda.PANDA_ITEMS);
-                return !list.isEmpty() || !Panda.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
-            } else {
+            if (this.cooldown > Panda.this.tickCount
+                || Panda.this.isBaby()
+                || Panda.this.isInWater()
+                || !Panda.this.canPerformAction()
+                || Panda.this.getUnhappyCounter() > 0) {
                 return false;
+            } else {
+                return !Panda.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()
+                    ? true
+                    : !Panda.this.level()
+                        .getEntitiesOfClass(ItemEntity.class, Panda.this.getBoundingBox().inflate(6.0, 6.0, 6.0), Panda::canPickUpAndEat)
+                        .isEmpty();
             }
         }
 
@@ -1178,11 +1149,13 @@ public class Panda extends Animal {
          */
         @Override
         public void start() {
-            List<ItemEntity> list = Panda.this.level()
-                .getEntitiesOfClass(ItemEntity.class, Panda.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Panda.PANDA_ITEMS);
-            if (!list.isEmpty() && Panda.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
-                Panda.this.getNavigation().moveTo(list.get(0), 1.2F);
-            } else if (!Panda.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
+            if (Panda.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
+                List<ItemEntity> list = Panda.this.level()
+                    .getEntitiesOfClass(ItemEntity.class, Panda.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Panda::canPickUpAndEat);
+                if (!list.isEmpty()) {
+                    Panda.this.getNavigation().moveTo(list.getFirst(), 1.2F);
+                }
+            } else {
                 Panda.this.tryToSit();
             }
 
@@ -1196,7 +1169,7 @@ public class Panda extends Animal {
         public void stop() {
             ItemStack itemStack = Panda.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (!itemStack.isEmpty()) {
-                Panda.this.spawnAtLocation(itemStack);
+                Panda.this.spawnAtLocation(getServerLevel(Panda.this.level()), itemStack);
                 Panda.this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 int i = Panda.this.isLazy() ? Panda.this.random.nextInt(50) + 10 : Panda.this.random.nextInt(150) + 10;
                 this.cooldown = Panda.this.tickCount + i * 20;

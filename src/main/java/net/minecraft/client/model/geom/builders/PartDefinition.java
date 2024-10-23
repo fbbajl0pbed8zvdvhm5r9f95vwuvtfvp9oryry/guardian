@@ -5,7 +5,9 @@ import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,12 +27,20 @@ public class PartDefinition {
 
     public PartDefinition addOrReplaceChild(String name, CubeListBuilder cubes, PartPose partPose) {
         PartDefinition partDefinition = new PartDefinition(cubes.getCubes(), partPose);
-        PartDefinition partDefinition2 = this.children.put(name, partDefinition);
-        if (partDefinition2 != null) {
-            partDefinition.children.putAll(partDefinition2.children);
+        return this.addOrReplaceChild(name, partDefinition);
+    }
+
+    public PartDefinition addOrReplaceChild(String name, PartDefinition chuld) {
+        PartDefinition partDefinition = this.children.put(name, chuld);
+        if (partDefinition != null) {
+            chuld.children.putAll(partDefinition.children);
         }
 
-        return partDefinition;
+        return chuld;
+    }
+
+    public PartDefinition clearChild(String name) {
+        return this.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
     }
 
     public ModelPart bake(int texWidth, int texHeight) {
@@ -54,6 +64,16 @@ public class PartDefinition {
 
     public PartDefinition getChild(String name) {
         return this.children.get(name);
+    }
+
+    public Set<Entry<String, PartDefinition>> getChildren() {
+        return this.children.entrySet();
+    }
+
+    public PartDefinition transformed(UnaryOperator<PartPose> transformer) {
+        PartDefinition partDefinition = new PartDefinition(this.cubes, transformer.apply(this.partPose));
+        partDefinition.children.putAll(this.children);
+        return partDefinition;
     }
 }
 

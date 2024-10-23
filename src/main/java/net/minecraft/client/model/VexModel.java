@@ -11,30 +11,21 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.state.VexRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.monster.Vex;
-import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
-    private final ModelPart root;
-    private final ModelPart body;
-    private final ModelPart rightArm;
-    private final ModelPart leftArm;
-    private final ModelPart rightWing;
-    private final ModelPart leftWing;
-    private final ModelPart head;
+public class VexModel extends EntityModel<VexRenderState> implements ArmedModel {
+    private final ModelPart body = this.root.getChild("body");
+    private final ModelPart rightArm = this.body.getChild("right_arm");
+    private final ModelPart leftArm = this.body.getChild("left_arm");
+    private final ModelPart rightWing = this.body.getChild("right_wing");
+    private final ModelPart leftWing = this.body.getChild("left_wing");
+    private final ModelPart head = this.root.getChild("head");
 
     public VexModel(ModelPart root) {
-        super(RenderType::entityTranslucent);
-        this.root = root.getChild("root");
-        this.body = this.root.getChild("body");
-        this.rightArm = this.body.getChild("right_arm");
-        this.leftArm = this.body.getChild("left_arm");
-        this.rightWing = this.body.getChild("right_wing");
-        this.leftWing = this.body.getChild("left_wing");
-        this.head = this.root.getChild("head");
+        super(root.getChild("root"), RenderType::entityTranslucent);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -78,24 +69,21 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    /**
-     * Sets this entity's model rotation angles
-     */
-    public void setupAnim(Vex entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.root().getAllParts().forEach(ModelPart::resetPose);
-        this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
-        this.head.xRot = headPitch * (float) (Math.PI / 180.0);
-        float f = Mth.cos(ageInTicks * 5.5F * (float) (Math.PI / 180.0)) * 0.1F;
+    public void setupAnim(VexRenderState renderState) {
+        super.setupAnim(renderState);
+        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
+        float f = Mth.cos(renderState.ageInTicks * 5.5F * (float) (Math.PI / 180.0)) * 0.1F;
         this.rightArm.zRot = (float) (Math.PI / 5) + f;
         this.leftArm.zRot = -((float) (Math.PI / 5) + f);
-        if (entity.isCharging()) {
+        if (renderState.isCharging) {
             this.body.xRot = 0.0F;
-            this.setArmsCharging(entity.getMainHandItem(), entity.getOffhandItem(), f);
+            this.setArmsCharging(!renderState.rightHandItem.isEmpty(), !renderState.leftHandItem.isEmpty(), f);
         } else {
             this.body.xRot = (float) (Math.PI / 20);
         }
 
-        this.leftWing.yRot = 1.0995574F + Mth.cos(ageInTicks * 45.836624F * (float) (Math.PI / 180.0)) * (float) (Math.PI / 180.0) * 16.2F;
+        this.leftWing.yRot = 1.0995574F + Mth.cos(renderState.ageInTicks * 45.836624F * (float) (Math.PI / 180.0)) * (float) (Math.PI / 180.0) * 16.2F;
         this.rightWing.yRot = -this.leftWing.yRot;
         this.leftWing.xRot = 0.47123888F;
         this.leftWing.zRot = -0.47123888F;
@@ -103,32 +91,27 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
         this.rightWing.zRot = 0.47123888F;
     }
 
-    private void setArmsCharging(ItemStack rightHandItem, ItemStack leftHandItem, float f) {
-        if (rightHandItem.isEmpty() && leftHandItem.isEmpty()) {
+    private void setArmsCharging(boolean rightArm, boolean leftArm, float chargeAmount) {
+        if (!rightArm && !leftArm) {
             this.rightArm.xRot = -1.2217305F;
             this.rightArm.yRot = (float) (Math.PI / 12);
-            this.rightArm.zRot = -0.47123888F - f;
+            this.rightArm.zRot = -0.47123888F - chargeAmount;
             this.leftArm.xRot = -1.2217305F;
             this.leftArm.yRot = (float) (-Math.PI / 12);
-            this.leftArm.zRot = 0.47123888F + f;
+            this.leftArm.zRot = 0.47123888F + chargeAmount;
         } else {
-            if (!rightHandItem.isEmpty()) {
+            if (rightArm) {
                 this.rightArm.xRot = (float) (Math.PI * 7.0 / 6.0);
                 this.rightArm.yRot = (float) (Math.PI / 12);
-                this.rightArm.zRot = -0.47123888F - f;
+                this.rightArm.zRot = -0.47123888F - chargeAmount;
             }
 
-            if (!leftHandItem.isEmpty()) {
+            if (leftArm) {
                 this.leftArm.xRot = (float) (Math.PI * 7.0 / 6.0);
                 this.leftArm.yRot = (float) (-Math.PI / 12);
-                this.leftArm.zRot = 0.47123888F + f;
+                this.leftArm.zRot = 0.47123888F + chargeAmount;
             }
         }
-    }
-
-    @Override
-    public ModelPart root() {
-        return this.root;
     }
 
     @Override

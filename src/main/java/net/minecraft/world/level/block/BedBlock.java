@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,7 +23,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -80,7 +82,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level.isClientSide) {
-            return InteractionResult.CONSUME;
+            return InteractionResult.SUCCESS_SERVER;
         }
 
         if (state.getValue(PART) != BedPart.HEAD) {
@@ -100,20 +102,20 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
             Vec3 vec3 = pos.getCenter();
             level.explode(null, level.damageSources().badRespawnPointExplosion(vec3), null, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK);
-            return InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS_SERVER;
         } else if (state.getValue(OCCUPIED)) {
             if (!this.kickVillagerOutOfBed(level, pos)) {
                 player.displayClientMessage(Component.translatable("block.minecraft.bed.occupied"), true);
             }
 
-            return InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS_SERVER;
         } else {
             player.startSleepInBed(pos).ifLeft(bedSleepingProblem -> {
                 if (bedSleepingProblem.getMessage() != null) {
                     player.displayClientMessage(bedSleepingProblem.getMessage(), true);
                 }
             });
-            return InteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS_SERVER;
         }
     }
 
@@ -136,14 +138,10 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         super.fallOn(level, state, pos, entity, fallDistance * 0.5F);
     }
 
-    /**
-     * Called when an Entity lands on this Block.
-     * This method is responsible for doing any modification on the motion of the entity that should result from the landing.
-     */
     @Override
-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+    public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
         if (entity.isSuppressingBounce()) {
-            super.updateEntityAfterFallOn(level, entity);
+            super.updateEntityMovementAfterFallOn(level, entity);
         } else {
             this.bounceUp(entity);
         }
@@ -157,19 +155,23 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         }
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        if (facing == getNeighbourDirection(state.getValue(PART), state.getValue(FACING))) {
-            return facingState.is(this) && facingState.getValue(PART) != state.getValue(PART)
-                ? state.setValue(OCCUPIED, facingState.getValue(OCCUPIED))
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
+        if (direction == getNeighbourDirection(state.getValue(PART), state.getValue(FACING))) {
+            return neighborState.is(this) && neighborState.getValue(PART) != state.getValue(PART)
+                ? state.setValue(OCCUPIED, neighborState.getValue(OCCUPIED))
                 : Blocks.AIR.defaultBlockState();
         } else {
-            return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
         }
     }
 

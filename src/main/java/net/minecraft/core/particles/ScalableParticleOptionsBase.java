@@ -9,9 +9,7 @@ public abstract class ScalableParticleOptionsBase implements ParticleOptions {
     public static final float MAX_SCALE = 4.0F;
     protected static final Codec<Float> SCALE = Codec.FLOAT
         .validate(
-            float_ -> float_ >= 0.01F && float_ <= 4.0F
-                ? DataResult.success(float_)
-                : DataResult.error(() -> "Value must be within range [0.01;4.0]: " + float_)
+            scale -> scale >= 0.01F && scale <= 4.0F ? DataResult.success(scale) : DataResult.error(() -> "Value must be within range [0.01;4.0]: " + scale)
         );
     private final float scale;
 

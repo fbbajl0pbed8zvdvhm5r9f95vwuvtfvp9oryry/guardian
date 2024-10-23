@@ -1,62 +1,69 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
-public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & ArmedModel & HeadedModel> extends ItemInHandLayer<T, M> {
-    private final ItemInHandRenderer itemInHandRenderer;
+public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends EntityModel<S> & ArmedModel & HeadedModel> extends ItemInHandLayer<S, M> {
+    private final ItemRenderer itemRenderer;
     private static final float X_ROT_MIN = (float) (-Math.PI / 6);
     private static final float X_ROT_MAX = (float) (Math.PI / 2);
 
-    public PlayerItemInHandLayer(RenderLayerParent<T, M> renderer, ItemInHandRenderer itemInHandRenderer) {
-        super(renderer, itemInHandRenderer);
-        this.itemInHandRenderer = itemInHandRenderer;
+    public PlayerItemInHandLayer(RenderLayerParent<S, M> renderer, ItemRenderer itemRenderer) {
+        super(renderer, itemRenderer);
+        this.itemRenderer = itemRenderer;
     }
 
-    @Override
     protected void renderArmWithItem(
-        LivingEntity livingEntity,
-        ItemStack itemStack,
+        S renderState,
+        @Nullable BakedModel itemModel,
+        ItemStack item,
         ItemDisplayContext displayContext,
         HumanoidArm arm,
         PoseStack poseStack,
-        MultiBufferSource buffer,
+        MultiBufferSource bufferSource,
         int packedLight
     ) {
-        if (itemStack.is(Items.SPYGLASS) && livingEntity.getUseItem() == itemStack && livingEntity.swingTime == 0) {
-            this.renderArmWithSpyglass(livingEntity, itemStack, arm, poseStack, buffer, packedLight);
-        } else {
-            super.renderArmWithItem(livingEntity, itemStack, displayContext, arm, poseStack, buffer, packedLight);
+        if (itemModel != null) {
+            InteractionHand interactionHand = arm == renderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+            if (renderState.isUsingItem && renderState.useItemHand == interactionHand && renderState.attackTime < 1.0E-5F && item.is(Items.SPYGLASS)) {
+                this.renderArmWithSpyglass(itemModel, item, arm, poseStack, bufferSource, packedLight);
+            } else {
+                super.renderArmWithItem(renderState, itemModel, item, displayContext, arm, poseStack, bufferSource, packedLight);
+            }
         }
     }
 
-    private void renderArmWithSpyglass(LivingEntity entity, ItemStack stack, HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffer, int combinedLight) {
+    private void renderArmWithSpyglass(BakedModel model, ItemStack item, HumanoidArm arm, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         poseStack.pushPose();
+        this.getParentModel().root().translateAndRotate(poseStack);
         ModelPart modelPart = this.getParentModel().getHead();
         float f = modelPart.xRot;
         modelPart.xRot = Mth.clamp(modelPart.xRot, (float) (-Math.PI / 6), (float) (Math.PI / 2));
         modelPart.translateAndRotate(poseStack);
         modelPart.xRot = f;
-        CustomHeadLayer.translateToHead(poseStack, false);
+        CustomHeadLayer.translateToHead(poseStack, CustomHeadLayer.Transforms.DEFAULT);
         boolean bl = arm == HumanoidArm.LEFT;
         poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        this.itemInHandRenderer.renderItem(entity, stack, ItemDisplayContext.HEAD, false, poseStack, buffer, combinedLight);
+        this.itemRenderer.render(item, ItemDisplayContext.HEAD, false, poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY, model);
         poseStack.popPose();
     }
 }

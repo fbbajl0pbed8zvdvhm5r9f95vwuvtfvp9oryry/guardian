@@ -142,20 +142,6 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
             };
         }
 
-        /**
-         * Called when a mouse button is clicked within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param mouseX the X coordinate of the mouse.
-         * @param mouseY the Y coordinate of the mouse.
-         * @param button the button that was clicked.
-         */
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            return true;
-        }
-
         @Override
         public Component getNarration() {
             return Component.translatable("narrator.select", this.key + " " + this.value);

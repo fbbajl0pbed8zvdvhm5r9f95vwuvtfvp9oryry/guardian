@@ -3,16 +3,12 @@ package net.minecraft.client.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 
 @Environment(EnvType.CLIENT)
-public class GiantZombieModel extends AbstractZombieModel<Giant> {
-    public GiantZombieModel(ModelPart root) {
-        super(root);
-    }
-
-    public boolean isAggressive(Giant entity) {
-        return false;
+public class GiantZombieModel extends AbstractZombieModel<ZombieRenderState> {
+    public GiantZombieModel(ModelPart modelPart) {
+        super(modelPart);
     }
 }
 

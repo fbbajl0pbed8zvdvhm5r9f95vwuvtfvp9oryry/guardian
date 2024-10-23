@@ -9,6 +9,8 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
@@ -49,12 +51,25 @@ public class Camera {
         this.entity = entity;
         this.detached = detached;
         this.partialTickTime = partialTick;
-        this.setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
-        this.setPosition(
-            Mth.lerp(partialTick, entity.xo, entity.getX()),
-            Mth.lerp(partialTick, entity.yo, entity.getY()) + Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight),
-            Mth.lerp(partialTick, entity.zo, entity.getZ())
-        );
+        if (entity.isPassenger()
+            && entity.getVehicle() instanceof Minecart minecart
+            && minecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior
+            && newMinecartBehavior.cartHasPosRotLerp()) {
+            Vec3 vec3 = minecart.getPassengerRidingPosition(entity)
+                .subtract(minecart.position())
+                .subtract(entity.getVehicleAttachmentPoint(minecart))
+                .add(new Vec3(0.0, Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight), 0.0));
+            this.setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
+            this.setPosition(newMinecartBehavior.getCartLerpPosition(partialTick).add(vec3));
+        } else {
+            this.setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
+            this.setPosition(
+                Mth.lerp(partialTick, entity.xo, entity.getX()),
+                Mth.lerp(partialTick, entity.yo, entity.getY()) + Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight),
+                Mth.lerp(partialTick, entity.zo, entity.getZ())
+            );
+        }
+
         if (detached) {
             if (thirdPersonReverse) {
                 this.setRotation(this.yRot + 180.0F, -this.xRot);

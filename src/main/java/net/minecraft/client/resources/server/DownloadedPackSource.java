@@ -83,7 +83,7 @@ public class DownloadedPackSource implements AutoCloseable {
             throw new UncheckedIOException("Failed to open download queue in directory " + directory, iOException);
         }
 
-        Executor executor = minecraft::tell;
+        Executor executor = minecraft::schedule;
         this.manager = new ServerPackManager(this.createDownloader(this.downloadQueue, executor, userData.user, userData.proxy), new PackLoadFeedback() {
             @Override
             public void reportUpdate(UUID id, PackLoadFeedback.Update update) {
@@ -108,7 +108,7 @@ public class DownloadedPackSource implements AutoCloseable {
             private OptionalLong totalBytes = OptionalLong.empty();
 
             private void updateToast() {
-                SystemToast.addOrUpdate(DownloadedPackSource.this.minecraft.getToasts(), this.toastId, this.title, this.message);
+                SystemToast.addOrUpdate(DownloadedPackSource.this.minecraft.getToastManager(), this.toastId, this.title, this.message);
             }
 
             private void updateProgress(long progress) {
@@ -157,7 +157,7 @@ public class DownloadedPackSource implements AutoCloseable {
                         this.message = null;
                         this.updateToast();
                     } else {
-                        SystemToast.forceHide(DownloadedPackSource.this.minecraft.getToasts(), this.toastId);
+                        SystemToast.forceHide(DownloadedPackSource.this.minecraft.getToastManager(), this.toastId);
                     }
                 }
             }

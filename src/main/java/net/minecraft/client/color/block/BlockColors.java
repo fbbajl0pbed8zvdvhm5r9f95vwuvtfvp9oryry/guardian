@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
@@ -83,7 +83,7 @@ public class BlockColors {
         blockColors.register((state, lightReader, pos, tintIndex) -> -2046180, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
         blockColors.register((state, level, pos, tintIndex) -> {
             int i = state.getValue(StemBlock.AGE);
-            return FastColor.ARGB32.color(i * 32, 255 - i * 8, i * 4);
+            return ARGB.color(i * 32, 255 - i * 8, i * 4);
         }, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         blockColors.addColoringState(StemBlock.AGE, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         blockColors.register(

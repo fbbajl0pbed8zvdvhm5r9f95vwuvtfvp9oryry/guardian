@@ -1,5 +1,6 @@
 package net.minecraft.world.level.redstone;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -15,18 +16,18 @@ public class InstantNeighborUpdater implements NeighborUpdater {
 
     @Override
     public void shapeUpdate(Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int flags, int recursionLevel) {
-        NeighborUpdater.executeShapeUpdate(this.level, direction, state, pos, neighborPos, flags, recursionLevel - 1);
+        NeighborUpdater.executeShapeUpdate(this.level, direction, pos, neighborPos, state, flags, recursionLevel - 1);
     }
 
     @Override
-    public void neighborChanged(BlockPos pos, Block neighborBlock, BlockPos neighborPos) {
+    public void neighborChanged(BlockPos pos, Block neighborBlock, @Nullable Orientation orientation) {
         BlockState blockState = this.level.getBlockState(pos);
-        this.neighborChanged(blockState, pos, neighborBlock, neighborPos, false);
+        this.neighborChanged(blockState, pos, neighborBlock, orientation, false);
     }
 
     @Override
-    public void neighborChanged(BlockState state, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-        NeighborUpdater.executeUpdate(this.level, state, pos, neighborBlock, neighborPos, movedByPiston);
+    public void neighborChanged(BlockState state, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
+        NeighborUpdater.executeUpdate(this.level, state, pos, neighborBlock, orientation, movedByPiston);
     }
 }
 

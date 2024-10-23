@@ -29,7 +29,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected RandomSource random;
 
     protected AbstractSoundInstance(SoundEvent soundEvent, SoundSource source, RandomSource random) {
-        this(soundEvent.getLocation(), source, random);
+        this(soundEvent.location(), source, random);
     }
 
     protected AbstractSoundInstance(ResourceLocation location, SoundSource source, RandomSource random) {

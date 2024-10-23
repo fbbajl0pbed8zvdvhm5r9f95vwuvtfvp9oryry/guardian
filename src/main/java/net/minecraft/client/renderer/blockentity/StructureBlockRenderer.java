@@ -5,9 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.gametest.framework.StructureUtils;
@@ -87,7 +87,7 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
                     float fb = 0.5F;
                     if (blockEntity.getMode() == StructureMode.SAVE || blockEntity.getShowBoundingBox()) {
                         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
-                        LevelRenderer.renderLineBox(poseStack, vertexConsumer, z, f, ab, bb, g, cb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
+                        ShapeRenderer.renderLineBox(poseStack, vertexConsumer, z, f, ab, bb, g, cb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
                     }
 
                     if (blockEntity.getMode() == StructureMode.SAVE && blockEntity.getShowAir()) {
@@ -120,13 +120,13 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
                 double i = blockPos3.getY() - blockPos.getY() + 0.55F + f;
                 double j = blockPos3.getZ() - blockPos.getZ() + 0.55F + f;
                 if (bl) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
+                    ShapeRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
                 } else if (bl2) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
+                    ShapeRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
                 } else if (bl3) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
+                    ShapeRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
                 } else if (bl4) {
-                    LevelRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
+                    ShapeRenderer.renderLineBox(poseStack, vertexConsumer, d, e, g, h, i, j, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
                 }
             }
         }
@@ -154,7 +154,7 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
                 float m = i + blockPos2.getX() - blockPos.getX() + 0.5F + 0.48F;
                 float n = j + blockPos2.getY() - blockPos.getY() + 0.5F + 0.48F;
                 float o = k + blockPos2.getZ() - blockPos.getZ() + 0.5F + 0.48F;
-                LevelRenderer.renderFace(poseStack, buffer, direction, g, h, l, m, n, o, 0.75F, 0.75F, 1.0F, 0.2F);
+                ShapeRenderer.renderFace(poseStack, buffer, direction, g, h, l, m, n, o, 0.75F, 0.75F, 1.0F, 0.2F);
             });
         }
     }

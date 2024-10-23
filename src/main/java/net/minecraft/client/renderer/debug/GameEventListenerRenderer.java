@@ -10,9 +10,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
@@ -59,7 +59,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                             double jx = pos.x() + trackedListener.getListenerRadius();
                             double k = pos.y() + trackedListener.getListenerRadius();
                             double l = pos.z() + trackedListener.getListenerRadius();
-                            LevelRenderer.renderVoxelShape(
+                            DebugRenderer.renderVoxelShape(
                                 poseStack, vertexConsumer, Shapes.create(new AABB(gx, hx, ix, jx, k, l)), -camX, -camY, -camZ, 1.0F, 1.0F, 0.0F, 0.35F, true
                             );
                         }
@@ -71,7 +71,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             for (GameEventListenerRenderer.TrackedListener trackedListener2 : this.trackedListeners) {
                 trackedListener2.getPosition(level)
                     .ifPresent(
-                        position -> LevelRenderer.addChainedFilledBoxVertices(
+                        position -> ShapeRenderer.addChainedFilledBoxVertices(
                             poseStack,
                             vertexConsumer2,
                             position.x() - 0.25 - camX,

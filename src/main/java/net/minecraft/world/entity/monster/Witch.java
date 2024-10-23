@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableWitchTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestHealableRaiderTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
@@ -59,7 +60,7 @@ public class Witch extends Raider implements RangedAttackMob {
     protected void registerGoals() {
         super.registerGoals();
         this.healRaidersGoal = new NearestHealableRaiderTargetGoal<>(
-            this, Raider.class, true, livingEntity -> livingEntity != null && this.hasActiveRaid() && livingEntity.getType() != EntityType.WITCH
+            this, Raider.class, true, (livingEntity, serverLevel) -> this.hasActiveRaid() && livingEntity.getType() != EntityType.WITCH
         );
         this.attackPlayersGoal = new NearestAttackableWitchTargetGoal<>(this, Player.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new FloatGoal(this));
@@ -256,10 +257,11 @@ public class Witch extends Raider implements RangedAttackMob {
                 holder = Potions.WEAKNESS;
             }
 
-            ThrownPotion thrownPotion = new ThrownPotion(this.level(), this);
-            thrownPotion.setItem(PotionContents.createItemStack(Items.SPLASH_POTION, holder));
-            thrownPotion.setXRot(thrownPotion.getXRot() - -20.0F);
-            thrownPotion.shoot(d, e + g * 0.2, f, 0.75F, 8.0F);
+            if (this.level() instanceof ServerLevel serverLevel) {
+                ItemStack itemStack = PotionContents.createItemStack(Items.SPLASH_POTION, holder);
+                Projectile.spawnProjectileUsingShoot(ThrownPotion::new, serverLevel, itemStack, this, d, e + g * 0.2, f, 0.75F, 8.0F);
+            }
+
             if (!this.isSilent()) {
                 this.level()
                     .playSound(
@@ -273,8 +275,6 @@ public class Witch extends Raider implements RangedAttackMob {
                         0.8F + this.random.nextFloat() * 0.4F
                     );
             }
-
-            this.level().addFreshEntity(thrownPotion);
         }
     }
 

@@ -1,7 +1,8 @@
 package net.minecraft.client.resources.model;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -9,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -25,26 +25,23 @@ public class SimpleBakedModel implements BakedModel {
     protected final boolean usesBlockLight;
     protected final TextureAtlasSprite particleIcon;
     protected final ItemTransforms transforms;
-    protected final ItemOverrides overrides;
 
     public SimpleBakedModel(
         List<BakedQuad> unculledFaces,
         Map<Direction, List<BakedQuad>> culledFaces,
         boolean hasAmbientOcclusion,
-        boolean usesBlockLight,
+        boolean useBlockLight,
         boolean isGui3d,
         TextureAtlasSprite particleIcon,
-        ItemTransforms transforms,
-        ItemOverrides overrides
+        ItemTransforms transforms
     ) {
         this.unculledFaces = unculledFaces;
         this.culledFaces = culledFaces;
         this.hasAmbientOcclusion = hasAmbientOcclusion;
         this.isGui3d = isGui3d;
-        this.usesBlockLight = usesBlockLight;
+        this.usesBlockLight = useBlockLight;
         this.particleIcon = particleIcon;
         this.transforms = transforms;
-        this.overrides = overrides;
     }
 
     @Override
@@ -82,36 +79,30 @@ public class SimpleBakedModel implements BakedModel {
         return this.transforms;
     }
 
-    @Override
-    public ItemOverrides getOverrides() {
-        return this.overrides;
-    }
-
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        private final List<BakedQuad> unculledFaces = Lists.newArrayList();
-        private final Map<Direction, List<BakedQuad>> culledFaces = Maps.newEnumMap(Direction.class);
-        private final ItemOverrides overrides;
+        private final ImmutableList.Builder<BakedQuad> unculledFaces = ImmutableList.builder();
+        private final EnumMap<Direction, ImmutableList.Builder<BakedQuad>> culledFaces = Maps.newEnumMap(Direction.class);
         private final boolean hasAmbientOcclusion;
+        @Nullable
         private TextureAtlasSprite particleIcon;
         private final boolean usesBlockLight;
         private final boolean isGui3d;
         private final ItemTransforms transforms;
 
-        public Builder(BlockModel blockModel, ItemOverrides overrides, boolean isGui3d) {
-            this(blockModel.hasAmbientOcclusion(), blockModel.getGuiLight().lightLikeBlock(), isGui3d, blockModel.getTransforms(), overrides);
+        public Builder(BlockModel model, boolean isGui3d) {
+            this(model.hasAmbientOcclusion(), model.getGuiLight().lightLikeBlock(), isGui3d, model.getTransforms());
         }
 
-        private Builder(boolean hasAmbientOcclusion, boolean usesBlockLight, boolean isGui3d, ItemTransforms transforms, ItemOverrides overrides) {
-            for (Direction direction : Direction.values()) {
-                this.culledFaces.put(direction, Lists.newArrayList());
-            }
-
-            this.overrides = overrides;
+        private Builder(boolean hasAmbientOcclusion, boolean useBlockLight, boolean isGui3d, ItemTransforms trnsforms) {
             this.hasAmbientOcclusion = hasAmbientOcclusion;
-            this.usesBlockLight = usesBlockLight;
+            this.usesBlockLight = useBlockLight;
             this.isGui3d = isGui3d;
-            this.transforms = transforms;
+            this.transforms = trnsforms;
+
+            for (Direction direction : Direction.values()) {
+                this.culledFaces.put(direction, ImmutableList.builder());
+            }
         }
 
         public SimpleBakedModel.Builder addCulledFace(Direction facing, BakedQuad quad) {
@@ -136,18 +127,12 @@ public class SimpleBakedModel implements BakedModel {
         public BakedModel build() {
             if (this.particleIcon == null) {
                 throw new RuntimeException("Missing particle!");
-            } else {
-                return new SimpleBakedModel(
-                    this.unculledFaces,
-                    this.culledFaces,
-                    this.hasAmbientOcclusion,
-                    this.usesBlockLight,
-                    this.isGui3d,
-                    this.particleIcon,
-                    this.transforms,
-                    this.overrides
-                );
             }
+
+            Map<Direction, List<BakedQuad>> map = Maps.transformValues(this.culledFaces, ImmutableList.Builder::build);
+            return new SimpleBakedModel(
+                this.unculledFaces.build(), new EnumMap<>(map), this.hasAmbientOcclusion, this.usesBlockLight, this.isGui3d, this.particleIcon, this.transforms
+            );
         }
     }
 }

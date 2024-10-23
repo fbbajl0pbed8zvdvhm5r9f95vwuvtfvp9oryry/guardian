@@ -29,5 +29,9 @@ public record GlobalPos(ResourceKey<Level> dimension, BlockPos pos) {
     public String toString() {
         return this.dimension + " " + this.pos;
     }
+
+    public boolean isCloseEnough(ResourceKey<Level> dimension, BlockPos pos, int maxDistance) {
+        return this.dimension.equals(dimension) && this.pos.distChessboard(pos) <= maxDistance;
+    }
 }
 

@@ -53,7 +53,7 @@ public class ListPoolElement extends StructurePoolElement {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(
+    public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
         StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation, RandomSource random
     ) {
         return this.elements.get(0).getShuffledJigsawBlocks(structureTemplateManager, pos, rotation, random);

@@ -6,24 +6,23 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.entity.state.LightningBoltRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LightningBolt;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
+public class LightningBoltRenderer extends EntityRenderer<LightningBolt, LightningBoltRenderState> {
     public LightningBoltRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
-    public void render(LightningBolt entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    public void render(LightningBoltRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         float[] fs = new float[8];
         float[] gs = new float[8];
         float f = 0.0F;
         float g = 0.0F;
-        RandomSource randomSource = RandomSource.create(entity.seed);
+        RandomSource randomSource = RandomSource.create(renderState.seed);
 
         for (int i = 7; i >= 0; i--) {
             fs[i] = f;
@@ -32,11 +31,11 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
             g += randomSource.nextInt(11) - 5;
         }
 
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lightning());
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lightning());
         Matrix4f matrix4f = poseStack.last().pose();
 
         for (int j = 0; j < 4; j++) {
-            RandomSource randomSource2 = RandomSource.create(entity.seed);
+            RandomSource randomSource2 = RandomSource.create(renderState.seed);
 
             for (int k = 0; k < 3; k++) {
                 int l = 7;
@@ -87,34 +86,64 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
     }
 
     private static void quad(
-        Matrix4f matrix,
-        VertexConsumer consumer,
+        Matrix4f pose,
+        VertexConsumer buffer,
         float x1,
         float z1,
-        int index,
+        int sectionY,
         float x2,
         float z2,
         float red,
         float green,
         float blue,
-        float f,
-        float g,
-        boolean bl,
-        boolean bl2,
-        boolean bl3,
-        boolean bl4
+        float innerThickness,
+        float outerThickness,
+        boolean addThicknessLeftSideX,
+        boolean addThicknessLeftSideZ,
+        boolean addThicknessRightSideX,
+        boolean addThicknessRightSideZ
     ) {
-        consumer.addVertex(matrix, x1 + (bl ? g : -g), index * 16, z1 + (bl2 ? g : -g)).setColor(red, green, blue, 0.3F);
-        consumer.addVertex(matrix, x2 + (bl ? f : -f), (index + 1) * 16, z2 + (bl2 ? f : -f)).setColor(red, green, blue, 0.3F);
-        consumer.addVertex(matrix, x2 + (bl3 ? f : -f), (index + 1) * 16, z2 + (bl4 ? f : -f)).setColor(red, green, blue, 0.3F);
-        consumer.addVertex(matrix, x1 + (bl3 ? g : -g), index * 16, z1 + (bl4 ? g : -g)).setColor(red, green, blue, 0.3F);
+        buffer.addVertex(
+                pose,
+                x1 + (addThicknessLeftSideX ? outerThickness : -outerThickness),
+                sectionY * 16,
+                z1 + (addThicknessLeftSideZ ? outerThickness : -outerThickness)
+            )
+            .setColor(red, green, blue, 0.3F);
+        buffer.addVertex(
+                pose,
+                x2 + (addThicknessLeftSideX ? innerThickness : -innerThickness),
+                (sectionY + 1) * 16,
+                z2 + (addThicknessLeftSideZ ? innerThickness : -innerThickness)
+            )
+            .setColor(red, green, blue, 0.3F);
+        buffer.addVertex(
+                pose,
+                x2 + (addThicknessRightSideX ? innerThickness : -innerThickness),
+                (sectionY + 1) * 16,
+                z2 + (addThicknessRightSideZ ? innerThickness : -innerThickness)
+            )
+            .setColor(red, green, blue, 0.3F);
+        buffer.addVertex(
+                pose,
+                x1 + (addThicknessRightSideX ? outerThickness : -outerThickness),
+                sectionY * 16,
+                z1 + (addThicknessRightSideZ ? outerThickness : -outerThickness)
+            )
+            .setColor(red, green, blue, 0.3F);
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(LightningBolt entity) {
-        return TextureAtlas.LOCATION_BLOCKS;
+    public LightningBoltRenderState createRenderState() {
+        return new LightningBoltRenderState();
+    }
+
+    public void extractRenderState(LightningBolt entity, LightningBoltRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.seed = entity.seed;
+    }
+
+    protected boolean affectedByCulling(LightningBolt display) {
+        return false;
     }
 }
 

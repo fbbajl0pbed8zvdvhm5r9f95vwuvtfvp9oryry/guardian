@@ -5,8 +5,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.Arrays;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.ShaderProgramConfig;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -35,14 +38,11 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     private final IntBuffer intValues;
     private final FloatBuffer floatValues;
     private final String name;
-    private boolean dirty;
-    private final Shader parent;
 
-    public Uniform(String name, int type, int count, Shader parent) {
+    public Uniform(String name, int type, int count) {
         this.name = name;
         this.count = count;
         this.type = type;
-        this.parent = parent;
         if (type <= 3) {
             this.intValues = MemoryUtil.memAllocInt(count);
             this.floatValues = null;
@@ -63,12 +63,27 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
         RenderSystem.glUniform1i(location, value);
     }
 
-    public static int glGetAttribLocation(int program, CharSequence name) {
-        return GlStateManager._glGetAttribLocation(program, name);
+    public void setFromConfig(ShaderProgramConfig.Uniform uniform) {
+        this.setFromConfig(uniform.values(), uniform.count());
     }
 
-    public static void glBindAttribLocation(int program, int index, CharSequence name) {
-        GlStateManager._glBindAttribLocation(program, index, name);
+    public void setFromConfig(List<Float> values, int count) {
+        float[] fs = new float[Math.max(count, 16)];
+        if (values.size() == 1) {
+            Arrays.fill(fs, values.getFirst().floatValue());
+        } else {
+            for (int i = 0; i < values.size(); i++) {
+                fs[i] = values.get(i);
+            }
+        }
+
+        if (this.type <= 3) {
+            this.setSafe((int)fs[0], (int)fs[1], (int)fs[2], (int)fs[3]);
+        } else if (this.type <= 7) {
+            this.setSafe(fs[0], fs[1], fs[2], fs[3]);
+        } else {
+            this.set(Arrays.copyOfRange(fs, 0, count));
+        }
     }
 
     @Override
@@ -83,10 +98,6 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     }
 
     private void markDirty() {
-        this.dirty = true;
-        if (this.parent != null) {
-            this.parent.markDirty();
-        }
     }
 
     public static int getTypeFromString(String typeName) {
@@ -432,10 +443,6 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     }
 
     public void upload() {
-        if (!this.dirty) {
-        }
-
-        this.dirty = false;
         if (this.type <= 3) {
             this.uploadAsInteger();
         } else if (this.type <= 7) {

@@ -228,6 +228,14 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                 )
         );
         output.accept(
+            BuiltInLootTables.UNEMPLOYED_GIFT,
+            LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.WHEAT_SEEDS)))
+        );
+        output.accept(
+            BuiltInLootTables.BABY_VILLAGER_GIFT,
+            LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.POPPY)))
+        );
+        output.accept(
             BuiltInLootTables.SNIFFER_DIGGING,
             LootTable.lootTable()
                 .withPool(
@@ -246,6 +254,14 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.SLIME_BALL).setWeight(1))
                         .add(EmptyLootItem.emptyItem().setWeight(699))
                 )
+        );
+        output.accept(
+            BuiltInLootTables.CHICKEN_LAY,
+            LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.EGG)))
+        );
+        output.accept(
+            BuiltInLootTables.ARMADILLO_SHED,
+            LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.ARMADILLO_SCUTE)))
         );
     }
 }

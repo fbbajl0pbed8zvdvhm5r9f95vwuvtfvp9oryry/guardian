@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -23,6 +24,8 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -94,16 +97,15 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
             if (blockState.getValue(POWERED)) {
                 makeParticle(blockState, level, pos, 1.0F);
             }
-
-            return InteractionResult.SUCCESS;
         } else {
             this.pull(state, level, pos, null);
-            return InteractionResult.CONSUME;
         }
+
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+    protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
         if (explosion.canTriggerBlocks()) {
             this.pull(state, level, pos, null);
         }
@@ -130,7 +132,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
         double d = pos.getX() + 0.5 + 0.1 * direction.getStepX() + 0.2 * direction2.getStepX();
         double e = pos.getY() + 0.5 + 0.1 * direction.getStepY() + 0.2 * direction2.getStepY();
         double f = pos.getZ() + 0.5 + 0.1 * direction.getStepZ() + 0.2 * direction2.getStepZ();
-        level.addParticle(new DustParticleOptions(DustParticleOptions.REDSTONE_PARTICLE_COLOR, alpha), d, e, f, 0.0, 0.0, 0.0);
+        level.addParticle(new DustParticleOptions(16711680, alpha), d, e, f, 0.0, 0.0, 0.0);
     }
 
     /**
@@ -187,8 +189,12 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     private void updateNeighbours(BlockState state, Level level, BlockPos pos) {
-        level.updateNeighborsAt(pos, this);
-        level.updateNeighborsAt(pos.relative(getConnectedDirection(state).getOpposite()), this);
+        Direction direction = getConnectedDirection(state).getOpposite();
+        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(
+            level, direction, direction.getAxis().isHorizontal() ? Direction.UP : state.getValue(FACING)
+        );
+        level.updateNeighborsAt(pos, this, orientation);
+        level.updateNeighborsAt(pos.relative(direction), this, orientation);
     }
 
     @Override

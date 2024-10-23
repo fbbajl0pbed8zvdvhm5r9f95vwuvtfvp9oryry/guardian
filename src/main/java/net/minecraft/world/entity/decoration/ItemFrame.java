@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -135,38 +136,40 @@ public class ItemFrame extends HangingEntity {
         }
     }
 
-    /**
-     * Called by the /kill command.
-     */
     @Override
-    public void kill() {
+    public void kill(ServerLevel level) {
         this.removeFramedMap(this.getItem());
-        super.kill();
+        super.kill(level);
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
+    private boolean shouldDamageDropItem(DamageSource damageSource) {
+        return !damageSource.is(DamageTypeTags.IS_EXPLOSION) && !this.getItem().isEmpty();
+    }
+
+    private static boolean canHurtWhenFixed(DamageSource damageSource) {
+        return damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || damageSource.isCreativePlayer();
+    }
+
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (this.fixed) {
-            return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.isCreativePlayer() ? false : super.hurt(source, amount);
-        }
+    public boolean hurtClient(DamageSource damageSource) {
+        return this.fixed && !canHurtWhenFixed(damageSource) ? false : !this.isInvulnerableToBase(damageSource);
+    }
 
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        }
-
-        if (!source.is(DamageTypeTags.IS_EXPLOSION) && !this.getItem().isEmpty()) {
-            if (!this.level().isClientSide) {
-                this.dropItem(source.getEntity(), false);
-                this.gameEvent(GameEvent.BLOCK_CHANGE, source.getEntity());
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (!this.fixed) {
+            if (this.isInvulnerableToBase(damageSource)) {
+                return false;
+            } else if (this.shouldDamageDropItem(damageSource)) {
+                this.dropItem(level, damageSource.getEntity(), false);
+                this.gameEvent(GameEvent.BLOCK_CHANGE, damageSource.getEntity());
                 this.playSound(this.getRemoveItemSound(), 1.0F, 1.0F);
+                return true;
+            } else {
+                return super.hurtServer(level, damageSource, amount);
             }
-
-            return true;
         } else {
-            return super.hurt(source, amount);
+            return canHurtWhenFixed(damageSource) && super.hurtServer(level, damageSource, amount);
         }
     }
 
@@ -184,14 +187,11 @@ public class ItemFrame extends HangingEntity {
         return distance < d * d;
     }
 
-    /**
-     * Called when this entity is broken. Entity parameter may be null.
-     */
     @Override
-    public void dropItem(@Nullable Entity brokenEntity) {
+    public void dropItem(ServerLevel level, @Nullable Entity entity) {
         this.playSound(this.getBreakSound(), 1.0F, 1.0F);
-        this.dropItem(brokenEntity, true);
-        this.gameEvent(GameEvent.BLOCK_CHANGE, brokenEntity);
+        this.dropItem(level, entity, true);
+        this.gameEvent(GameEvent.BLOCK_CHANGE, entity);
     }
 
     public SoundEvent getBreakSound() {
@@ -207,26 +207,26 @@ public class ItemFrame extends HangingEntity {
         return SoundEvents.ITEM_FRAME_PLACE;
     }
 
-    private void dropItem(@Nullable Entity entity, boolean dropSelf) {
+    private void dropItem(ServerLevel level, @Nullable Entity entity, boolean dropItem) {
         if (!this.fixed) {
             ItemStack itemStack = this.getItem();
             this.setItem(ItemStack.EMPTY);
-            if (!this.level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+            if (!level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                 if (entity == null) {
                     this.removeFramedMap(itemStack);
                 }
             } else if (entity instanceof Player player && player.hasInfiniteMaterials()) {
                 this.removeFramedMap(itemStack);
             } else {
-                if (dropSelf) {
-                    this.spawnAtLocation(this.getFrameItemStack());
+                if (dropItem) {
+                    this.spawnAtLocation(level, this.getFrameItemStack());
                 }
 
                 if (!itemStack.isEmpty()) {
                     itemStack = itemStack.copy();
                     this.removeFramedMap(itemStack);
                     if (this.random.nextFloat() < this.dropChance) {
-                        this.spawnAtLocation(itemStack);
+                        this.spawnAtLocation(level, itemStack);
                     }
                 }
             }
@@ -242,7 +242,6 @@ public class ItemFrame extends HangingEntity {
             MapItemSavedData mapItemSavedData = MapItem.getSavedData(mapId, this.level());
             if (mapItemSavedData != null) {
                 mapItemSavedData.removedFromFrame(this.pos, this.getId());
-                mapItemSavedData.setDirty(true);
             }
         }
 
@@ -379,27 +378,27 @@ public class ItemFrame extends HangingEntity {
             return InteractionResult.PASS;
         }
 
-        if (!this.level().isClientSide) {
+        if (!player.level().isClientSide) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
-                    if (itemStack.is(Items.FILLED_MAP)) {
-                        MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());
-                        if (mapItemSavedData != null && mapItemSavedData.isTrackedCountOverLimit(256)) {
-                            return InteractionResult.FAIL;
-                        }
+                    MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());
+                    if (mapItemSavedData != null && mapItemSavedData.isTrackedCountOverLimit(256)) {
+                        return InteractionResult.FAIL;
                     }
 
                     this.setItem(itemStack);
                     this.gameEvent(GameEvent.BLOCK_CHANGE, player);
                     itemStack.consume(1, player);
+                    return InteractionResult.SUCCESS;
+                } else {
+                    return InteractionResult.PASS;
                 }
             } else {
                 this.playSound(this.getRotateItemSound(), 1.0F, 1.0F);
                 this.setRotation(this.getRotation() + 1);
                 this.gameEvent(GameEvent.BLOCK_CHANGE, player);
+                return InteractionResult.SUCCESS;
             }
-
-            return InteractionResult.CONSUME;
         } else {
             return !bl && !bl2 ? InteractionResult.PASS : InteractionResult.SUCCESS;
         }

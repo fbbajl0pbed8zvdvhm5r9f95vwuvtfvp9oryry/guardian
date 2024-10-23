@@ -26,6 +26,25 @@ public interface ProfilerFiller {
 
     void popPush(Supplier<String> nameSupplier);
 
+    default void addZoneText(String text) {
+    }
+
+    default void addZoneValue(long value) {
+    }
+
+    default void setZoneColor(int color) {
+    }
+
+    default Zone zone(String name) {
+        this.push(name);
+        return new Zone(this);
+    }
+
+    default Zone zone(Supplier<String> name) {
+        this.push(name);
+        return new Zone(this);
+    }
+
     void markForCharting(MetricCategory category);
 
     default void incrementCounter(String entryId) {
@@ -40,71 +59,105 @@ public interface ProfilerFiller {
 
     void incrementCounter(Supplier<String> counterNameSupplier, int increment);
 
-    static ProfilerFiller tee(final ProfilerFiller first, final ProfilerFiller second) {
+    static ProfilerFiller combine(ProfilerFiller first, ProfilerFiller second) {
         if (first == InactiveProfiler.INSTANCE) {
             return second;
         } else {
-            return second == InactiveProfiler.INSTANCE ? first : new ProfilerFiller() {
-                @Override
-                public void startTick() {
-                    first.startTick();
-                    second.startTick();
-                }
+            return second == InactiveProfiler.INSTANCE ? first : new ProfilerFiller.CombinedProfileFiller(first, second);
+        }
+    }
 
-                @Override
-                public void endTick() {
-                    first.endTick();
-                    second.endTick();
-                }
+    class CombinedProfileFiller implements ProfilerFiller {
+        private final ProfilerFiller first;
+        private final ProfilerFiller second;
 
-                @Override
-                public void push(String name) {
-                    first.push(name);
-                    second.push(name);
-                }
+        public CombinedProfileFiller(ProfilerFiller first, ProfilerFiller second) {
+            this.first = first;
+            this.second = second;
+        }
 
-                @Override
-                public void push(Supplier<String> nameSupplier) {
-                    first.push(nameSupplier);
-                    second.push(nameSupplier);
-                }
+        @Override
+        public void startTick() {
+            this.first.startTick();
+            this.second.startTick();
+        }
 
-                @Override
-                public void markForCharting(MetricCategory category) {
-                    first.markForCharting(category);
-                    second.markForCharting(category);
-                }
+        @Override
+        public void endTick() {
+            this.first.endTick();
+            this.second.endTick();
+        }
 
-                @Override
-                public void pop() {
-                    first.pop();
-                    second.pop();
-                }
+        /**
+         * Start section
+         */
+        @Override
+        public void push(String name) {
+            this.first.push(name);
+            this.second.push(name);
+        }
 
-                @Override
-                public void popPush(String name) {
-                    first.popPush(name);
-                    second.popPush(name);
-                }
+        @Override
+        public void push(Supplier<String> nameSupplier) {
+            this.first.push(nameSupplier);
+            this.second.push(nameSupplier);
+        }
 
-                @Override
-                public void popPush(Supplier<String> nameSupplier) {
-                    first.popPush(nameSupplier);
-                    second.popPush(nameSupplier);
-                }
+        @Override
+        public void markForCharting(MetricCategory category) {
+            this.first.markForCharting(category);
+            this.second.markForCharting(category);
+        }
 
-                @Override
-                public void incrementCounter(String counterName, int increment) {
-                    first.incrementCounter(counterName, increment);
-                    second.incrementCounter(counterName, increment);
-                }
+        /**
+         * End section
+         */
+        @Override
+        public void pop() {
+            this.first.pop();
+            this.second.pop();
+        }
 
-                @Override
-                public void incrementCounter(Supplier<String> counterNameSupplier, int increment) {
-                    first.incrementCounter(counterNameSupplier, increment);
-                    second.incrementCounter(counterNameSupplier, increment);
-                }
-            };
+        @Override
+        public void popPush(String name) {
+            this.first.popPush(name);
+            this.second.popPush(name);
+        }
+
+        @Override
+        public void popPush(Supplier<String> nameSupplier) {
+            this.first.popPush(nameSupplier);
+            this.second.popPush(nameSupplier);
+        }
+
+        @Override
+        public void incrementCounter(String counterName, int increment) {
+            this.first.incrementCounter(counterName, increment);
+            this.second.incrementCounter(counterName, increment);
+        }
+
+        @Override
+        public void incrementCounter(Supplier<String> counterNameSupplier, int increment) {
+            this.first.incrementCounter(counterNameSupplier, increment);
+            this.second.incrementCounter(counterNameSupplier, increment);
+        }
+
+        @Override
+        public void addZoneText(String text) {
+            this.first.addZoneText(text);
+            this.second.addZoneText(text);
+        }
+
+        @Override
+        public void addZoneValue(long value) {
+            this.first.addZoneValue(value);
+            this.second.addZoneValue(value);
+        }
+
+        @Override
+        public void setZoneColor(int color) {
+            this.first.setZoneColor(color);
+            this.second.setZoneColor(color);
         }
     }
 }

@@ -14,12 +14,14 @@ import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchMinigameTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -227,7 +229,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         if (this.serverData == null) {
             guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
         } else {
-            String string = this.serverData.getName();
+            String string = Objects.requireNonNullElse(this.serverData.getName(), "");
             int i = this.font.width(string);
             int j = this.serverData.state == RealmsServer.State.CLOSED ? -6250336 : 8388479;
             int k = this.font.width(this.title);
@@ -258,7 +260,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         }
     }
 
-    private void fetchServerData(long serverId) {
+    public void fetchServerData(long serverId) {
         new Thread(() -> {
             RealmsClient realmsClient = RealmsClient.create();
 
@@ -381,7 +383,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     private void drawRealmStatus(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, ResourceLocation sprite, Supplier<Component> tooltipSupplier) {
-        guiGraphics.blitSprite(sprite, x, y, 10, 28);
+        guiGraphics.blitSprite(RenderType::guiTextured, sprite, x, y, 10, 28);
         if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
             this.setTooltipForNextRenderPass(tooltipSupplier.get());
         }
@@ -418,6 +420,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         try {
             realmsClient.updateSlot(this.serverData.id, this.serverData.activeSlot, worldOptions);
             this.serverData.slots.put(this.serverData.activeSlot, worldOptions);
+            if (realmsWorldOptions.gameMode != worldOptions.gameMode || realmsWorldOptions.hardcore != worldOptions.hardcore) {
+                RealmsMainScreen.refreshServerList();
+            }
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save slot settings", realmsServiceException);
             this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this));
@@ -428,7 +433,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void saveSettings(String key, String value) {
-        String string = StringUtil.isBlank(value) ? null : value;
+        String string = StringUtil.isBlank(value) ? "" : value;
         RealmsClient realmsClient = RealmsClient.create();
 
         try {

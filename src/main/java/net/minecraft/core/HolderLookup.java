@@ -26,10 +26,15 @@ public interface HolderLookup<T> extends HolderGetter<T> {
         return this.listTags().map(HolderSet.Named::key);
     }
 
-    interface Provider {
-        Stream<ResourceKey<? extends Registry<?>>> listRegistries();
+    interface Provider extends HolderGetter.Provider {
+        Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys();
 
-        <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey);
+        default Stream<HolderLookup.RegistryLookup<?>> listRegistries() {
+            return this.listRegistryKeys().map(this::lookupOrThrow);
+        }
+
+        @Override
+        <T> Optional<? extends HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey);
 
         default <T> HolderLookup.RegistryLookup<T> lookupOrThrow(ResourceKey<? extends Registry<? extends T>> registryKey) {
             return this.lookup(registryKey).orElseThrow(() -> new IllegalStateException("Registry " + registryKey.location() + " not found"));
@@ -39,22 +44,13 @@ public interface HolderLookup<T> extends HolderGetter<T> {
             return RegistryOps.create(ops, this);
         }
 
-        default HolderGetter.Provider asGetterLookup() {
-            return new HolderGetter.Provider() {
-                @Override
-                public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
-                    return Provider.this.lookup(registryKey).map(registryLookup -> (HolderGetter<T>)registryLookup);
-                }
-            };
-        }
-
         static HolderLookup.Provider create(Stream<HolderLookup.RegistryLookup<?>> lookupStream) {
             final Map<ResourceKey<? extends Registry<?>>, HolderLookup.RegistryLookup<?>> map = lookupStream.collect(
                 Collectors.toUnmodifiableMap(HolderLookup.RegistryLookup::key, registryLookup -> registryLookup)
             );
             return new HolderLookup.Provider() {
                 @Override
-                public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
+                public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
                     return map.keySet().stream();
                 }
 
@@ -63,6 +59,10 @@ public interface HolderLookup<T> extends HolderGetter<T> {
                     return Optional.ofNullable((HolderLookup.RegistryLookup<T>)map.get(registryKey));
                 }
             };
+        }
+
+        default Lifecycle allRegistriesLifecycle() {
+            return this.listRegistries().map(HolderLookup.RegistryLookup::registryLifecycle).reduce(Lifecycle.stable(), Lifecycle::add);
         }
     }
 

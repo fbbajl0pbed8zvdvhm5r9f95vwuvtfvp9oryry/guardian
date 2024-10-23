@@ -16,21 +16,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TripWireHookBlock extends Block {
     public static final MapCodec<TripWireHookBlock> CODEC = simpleCodec(TripWireHookBlock::new);
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty ATTACHED = BlockStateProperties.ATTACHED;
     protected static final int WIRE_DIST_MIN = 1;
@@ -75,16 +77,20 @@ public class TripWireHookBlock extends Block {
         return direction.getAxis().isHorizontal() && blockState.isFaceSturdy(level, blockPos, direction);
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return facing.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, currentPos)
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
+        return direction.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+            : super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Nullable
@@ -183,8 +189,9 @@ public class TripWireHookBlock extends Block {
                     BlockPos blockPos3 = pos.relative(direction, k);
                     BlockState blockState3 = blockStates[k];
                     if (blockState3 != null) {
-                        level.setBlock(blockPos3, blockState3.trySetValue(ATTACHED, bl3), 3);
-                        if (!level.getBlockState(blockPos3).isAir()) {
+                        BlockState blockState4 = level.getBlockState(blockPos3);
+                        if (blockState4.is(Blocks.TRIPWIRE) || blockState4.is(Blocks.TRIPWIRE_HOOK)) {
+                            level.setBlock(blockPos3, blockState3.trySetValue(ATTACHED, bl3), 3);
                         }
                     }
                 }
@@ -214,8 +221,10 @@ public class TripWireHookBlock extends Block {
     }
 
     private static void notifyNeighbors(Block block, Level level, BlockPos pos, Direction direction) {
-        level.updateNeighborsAt(pos, block);
-        level.updateNeighborsAt(pos.relative(direction.getOpposite()), block);
+        Direction direction2 = direction.getOpposite();
+        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, direction2, Direction.UP);
+        level.updateNeighborsAt(pos, block, orientation);
+        level.updateNeighborsAt(pos.relative(direction2), block, orientation);
     }
 
     @Override
@@ -228,8 +237,7 @@ public class TripWireHookBlock extends Block {
             }
 
             if (bl2) {
-                level.updateNeighborsAt(pos, this);
-                level.updateNeighborsAt(pos.relative(state.getValue(FACING).getOpposite()), this);
+                notifyNeighbors(this, level, pos, state.getValue(FACING));
             }
 
             super.onRemove(state, level, pos, newState, isMoving);

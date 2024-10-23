@@ -6,13 +6,13 @@ import java.util.Locale;
 
 public record ColorRGBA(int rgba) {
     private static final String CUSTOM_COLOR_PREFIX = "#";
-    public static final Codec<ColorRGBA> CODEC = Codec.STRING.comapFlatMap(string -> {
-        if (!string.startsWith("#")) {
-            return DataResult.error(() -> "Not a color code: " + string);
+    public static final Codec<ColorRGBA> CODEC = Codec.STRING.comapFlatMap(color -> {
+        if (!color.startsWith("#")) {
+            return DataResult.error(() -> "Not a color code: " + color);
         }
 
         try {
-            int i = (int)Long.parseLong(string.substring(1), 16);
+            int i = (int)Long.parseLong(color.substring(1), 16);
             return DataResult.success(new ColorRGBA(i));
         } catch (NumberFormatException numberFormatException) {
             return DataResult.error(() -> "Exception parsing color code: " + numberFormatException.getMessage());

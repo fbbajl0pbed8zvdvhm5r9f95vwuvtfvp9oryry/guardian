@@ -7,7 +7,7 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +53,7 @@ public class ItemColors {
             }
 
             if (i == 1) {
-                return FastColor.ARGB32.opaque(intList.getInt(0));
+                return ARGB.opaque(intList.getInt(0));
             }
 
             int j = 0;
@@ -62,15 +62,15 @@ public class ItemColors {
 
             for (int m = 0; m < i; m++) {
                 int n = intList.getInt(m);
-                j += FastColor.ARGB32.red(n);
-                k += FastColor.ARGB32.green(n);
-                l += FastColor.ARGB32.blue(n);
+                j += ARGB.red(n);
+                k += ARGB.green(n);
+                l += ARGB.blue(n);
             }
 
-            return FastColor.ARGB32.color(j / i, k / i, l / i);
+            return ARGB.color(j / i, k / i, l / i);
         }, Items.FIREWORK_STAR);
         itemColors.register(
-            (itemStack, i) -> i > 0 ? -1 : FastColor.ARGB32.opaque(itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getColor()),
+            (itemStack, i) -> i > 0 ? -1 : ARGB.opaque(itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).getColor()),
             Items.POTION,
             Items.SPLASH_POTION,
             Items.LINGERING_POTION,
@@ -78,7 +78,7 @@ public class ItemColors {
         );
 
         for (SpawnEggItem spawnEggItem : SpawnEggItem.eggs()) {
-            itemColors.register((itemStack, i) -> FastColor.ARGB32.opaque(spawnEggItem.getColor(i)), spawnEggItem);
+            itemColors.register((itemStack, i) -> ARGB.opaque(spawnEggItem.getColor(i)), spawnEggItem);
         }
 
         itemColors.register(
@@ -100,8 +100,7 @@ public class ItemColors {
         );
         itemColors.register((stack, tintIndex) -> FoliageColor.getMangroveColor(), Blocks.MANGROVE_LEAVES);
         itemColors.register(
-            (itemStack, i) -> i == 0 ? -1 : FastColor.ARGB32.opaque(itemStack.getOrDefault(DataComponents.MAP_COLOR, MapItemColor.DEFAULT).rgb()),
-            Items.FILLED_MAP
+            (itemStack, i) -> i == 0 ? -1 : ARGB.opaque(itemStack.getOrDefault(DataComponents.MAP_COLOR, MapItemColor.DEFAULT).rgb()), Items.FILLED_MAP
         );
         return itemColors;
     }

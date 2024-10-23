@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import com.google.common.collect.Lists;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -35,18 +34,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
@@ -92,7 +90,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
-public class Fox extends Animal implements VariantHolder<Fox.Type> {
+public class Fox extends Animal implements VariantHolder<Fox.Variant> {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.BYTE);
     private static final int FLAG_SITTING = 1;
@@ -128,6 +126,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         this.setPathfindingMalus(PathType.DANGER_OTHER, 0.0F);
         this.setPathfindingMalus(PathType.DAMAGE_OTHER, 0.0F);
         this.setCanPickUpLoot(true);
+        this.getNavigation().setRequiredPathLength(32.0F);
     }
 
     @Override
@@ -142,11 +141,11 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     @Override
     protected void registerGoals() {
         this.landTargetGoal = new NearestAttackableTargetGoal<>(
-            this, Animal.class, 10, false, false, livingEntity -> livingEntity instanceof Chicken || livingEntity instanceof Rabbit
+            this, Animal.class, 10, false, false, (entity, level) -> entity instanceof Chicken || entity instanceof Rabbit
         );
         this.turtleEggTargetGoal = new NearestAttackableTargetGoal<>(this, Turtle.class, 10, false, false, Turtle.BABY_ON_LAND_SELECTOR);
         this.fishTargetGoal = new NearestAttackableTargetGoal<>(
-            this, AbstractFish.class, 20, false, false, livingEntity -> livingEntity instanceof AbstractSchoolingFish
+            this, AbstractFish.class, 20, false, false, (entity, level) -> entity instanceof AbstractSchoolingFish
         );
         this.goalSelector.addGoal(0, new Fox.FoxFloatGoal());
         this.goalSelector.addGoal(0, new ClimbOnTopOfPowderSnowGoal(this, this.level()));
@@ -157,12 +156,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             .addGoal(
                 4,
                 new AvoidEntityGoal<>(
-                    this,
-                    Player.class,
-                    16.0F,
-                    1.6,
-                    1.4,
-                    livingEntity -> AVOID_PLAYERS.test(livingEntity) && !this.trusts(livingEntity.getUUID()) && !this.isDefending()
+                    this, Player.class, 16.0F, 1.6, 1.4, entity -> AVOID_PLAYERS.test(entity) && !this.trusts(entity.getUUID()) && !this.isDefending()
                 )
             );
         this.goalSelector
@@ -185,14 +179,9 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             .addGoal(
                 3,
                 new Fox.DefendTrustedTargetGoal(
-                    LivingEntity.class, false, false, livingEntity -> TRUSTED_TARGET_SELECTOR.test(livingEntity) && !this.trusts(livingEntity.getUUID())
+                    LivingEntity.class, false, false, (entity, level) -> TRUSTED_TARGET_SELECTOR.test(entity) && !this.trusts(entity.getUUID())
                 )
             );
-    }
-
-    @Override
-    public SoundEvent getEatingSound(ItemStack itemStack) {
-        return SoundEvents.FOX_EAT;
     }
 
     /**
@@ -212,7 +201,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
 
                     this.ticksSinceEaten = 0;
                 } else if (this.ticksSinceEaten > 560 && this.random.nextFloat() < 0.1F) {
-                    this.playSound(this.getEatingSound(itemStack), 1.0F, 1.0F);
+                    this.playEatingSound();
                     this.level().broadcastEntityEvent(this, (byte)45);
                 }
             }
@@ -301,17 +290,17 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
             .add(Attributes.MOVEMENT_SPEED, 0.3F)
             .add(Attributes.MAX_HEALTH, 10.0)
-            .add(Attributes.FOLLOW_RANGE, 32.0)
             .add(Attributes.ATTACK_DAMAGE, 2.0)
-            .add(Attributes.SAFE_FALL_DISTANCE, 5.0);
+            .add(Attributes.SAFE_FALL_DISTANCE, 5.0)
+            .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
     @Nullable
     public Fox getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Fox fox = EntityType.FOX.create(level);
+        Fox fox = EntityType.FOX.create(level, EntitySpawnReason.BREEDING);
         if (fox != null) {
             fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)otherParent).getVariant());
         }
@@ -319,28 +308,28 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         return fox;
     }
 
-    public static boolean checkFoxSpawnRules(EntityType<Fox> fox, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+    public static boolean checkFoxSpawnRules(EntityType<Fox> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random) {
         return level.getBlockState(pos.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         Holder<Biome> holder = level.getBiome(this.blockPosition());
-        Fox.Type type = Fox.Type.byBiome(holder);
+        Fox.Variant variant = Fox.Variant.byBiome(holder);
         boolean bl = false;
         if (spawnGroupData instanceof Fox.FoxGroupData foxGroupData) {
-            type = foxGroupData.type;
+            variant = foxGroupData.variant;
             if (foxGroupData.getGroupSize() >= 2) {
                 bl = true;
             }
         } else {
-            spawnGroupData = new Fox.FoxGroupData(type);
+            spawnGroupData = new Fox.FoxGroupData(variant);
         }
 
-        this.setVariant(type);
+        this.setVariant(variant);
         if (bl) {
             this.setAge(-24000);
         }
@@ -350,11 +339,11 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
     private void setTargetGoals() {
-        if (this.getVariant() == Fox.Type.RED) {
+        if (this.getVariant() == Fox.Variant.RED) {
             this.targetSelector.addGoal(4, this.landTargetGoal);
             this.targetSelector.addGoal(4, this.turtleEggTargetGoal);
             this.targetSelector.addGoal(6, this.fishTargetGoal);
@@ -366,12 +355,8 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     @Override
-    protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
-        if (this.isFood(stack)) {
-            this.playSound(this.getEatingSound(stack), 1.0F, 1.0F);
-        }
-
-        super.usePlayerItem(player, hand, stack);
+    protected void playEatingSound() {
+        this.playSound(SoundEvents.FOX_EAT, 1.0F, 1.0F);
     }
 
     @Override
@@ -379,19 +364,24 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
-    public Fox.Type getVariant() {
-        return Fox.Type.byId(this.entityData.get(DATA_TYPE_ID));
+    public Fox.Variant getVariant() {
+        return Fox.Variant.byId(this.entityData.get(DATA_TYPE_ID));
     }
 
-    public void setVariant(Fox.Type variant) {
+    public void setVariant(Fox.Variant variant) {
         this.entityData.set(DATA_TYPE_ID, variant.getId());
     }
 
     List<UUID> getTrustedUUIDs() {
-        List<UUID> list = Lists.newArrayList();
-        list.add(this.entityData.get(DATA_TRUSTED_ID_0).orElse(null));
-        list.add(this.entityData.get(DATA_TRUSTED_ID_1).orElse(null));
-        return list;
+        Optional<UUID> optional = this.entityData.get(DATA_TRUSTED_ID_0);
+        Optional<UUID> optional2 = this.entityData.get(DATA_TRUSTED_ID_1);
+        if (optional.isPresent() && optional2.isPresent()) {
+            return List.of(optional.get(), optional2.get());
+        } else if (optional.isPresent()) {
+            return List.of(optional.get());
+        } else {
+            return optional2.isPresent() ? List.of(optional2.get()) : List.of();
+        }
     }
 
     void addTrustedUUID(@Nullable UUID uuid) {
@@ -409,9 +399,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         ListTag listTag = new ListTag();
 
         for (UUID uUID : list) {
-            if (uUID != null) {
-                listTag.add(NbtUtils.createUUID(uUID));
-            }
+            listTag.add(NbtUtils.createUUID(uUID));
         }
 
         compound.put("Trusted", listTag);
@@ -433,7 +421,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         this.setSleeping(compound.getBoolean("Sleeping"));
-        this.setVariant(Fox.Type.byName(compound.getString("Type")));
+        this.setVariant(Fox.Variant.byName(compound.getString("Type")));
         this.setSitting(compound.getBoolean("Sitting"));
         this.setIsCrouching(compound.getBoolean("Crouching"));
         if (this.level() instanceof ServerLevel) {
@@ -490,9 +478,8 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     @Override
-    public boolean canTakeItem(ItemStack itemstack) {
-        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemstack);
-        return !this.getItemBySlot(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAINHAND && super.canTakeItem(itemstack);
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND && this.canPickUpLoot();
     }
 
     @Override
@@ -518,12 +505,9 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         this.level().addFreshEntity(itemEntity);
     }
 
-    /**
-     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
-     */
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
-        ItemStack itemStack = itemEntity.getItem();
+    protected void pickUpItem(ServerLevel level, ItemEntity entity) {
+        ItemStack itemStack = entity.getItem();
         if (this.canHoldItem(itemStack)) {
             int i = itemStack.getCount();
             if (i > 1) {
@@ -531,11 +515,11 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             }
 
             this.spitOutItem(this.getItemBySlot(EquipmentSlot.MAINHAND));
-            this.onItemPickup(itemEntity);
+            this.onItemPickup(entity);
             this.setItemSlot(EquipmentSlot.MAINHAND, itemStack.split(1));
             this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
-            this.take(itemEntity, itemStack.getCount());
-            itemEntity.discard();
+            this.take(entity, itemStack.getCount());
+            entity.discard();
             this.ticksSinceEaten = 0;
         }
     }
@@ -714,7 +698,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     protected void dropAllDeathLoot(ServerLevel level, DamageSource damageSource) {
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!itemStack.isEmpty()) {
-            this.spawnAtLocation(itemStack);
+            this.spawnAtLocation(level, itemStack);
             this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
 
@@ -754,9 +738,9 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         private int timestamp;
 
         public DefendTrustedTargetGoal(
-            final Class<LivingEntity> targetType, final boolean mustSee, final boolean mustReach, @Nullable final Predicate<LivingEntity> predicate
+            final Class<LivingEntity> targetType, final boolean mustSee, final boolean mustReach, @Nullable final TargetingConditions.Selector selector
         ) {
-            super(Fox.this, targetType, 10, mustSee, mustReach, predicate);
+            super(Fox.this, targetType, 10, mustSee, mustReach, selector);
         }
 
         /**
@@ -768,10 +752,10 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
                 return false;
             }
 
+            ServerLevel serverLevel = getServerLevel(Fox.this.level());
+
             for (UUID uUID : Fox.this.getTrustedUUIDs()) {
-                if (uUID != null
-                    && Fox.this.level() instanceof ServerLevel
-                    && ((ServerLevel)Fox.this.level()).getEntity(uUID) instanceof LivingEntity livingEntity) {
+                if (serverLevel.getEntity(uUID) instanceof LivingEntity livingEntity) {
                     this.trustedLastHurt = livingEntity;
                     this.trustedLastHurtBy = livingEntity.getLastHurtByMob();
                     int i = livingEntity.getLastHurtByMobTimestamp();
@@ -848,8 +832,9 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
     }
 
-    public class FoxAlertableEntitiesSelector implements Predicate<LivingEntity> {
-        public boolean test(LivingEntity entity) {
+    public class FoxAlertableEntitiesSelector implements TargetingConditions.Selector {
+        @Override
+        public boolean test(LivingEntity entity, ServerLevel level) {
             if (entity instanceof Fox) {
                 return false;
             } else if (entity instanceof Chicken || entity instanceof Rabbit || entity instanceof Monster) {
@@ -876,7 +861,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         protected boolean alertable() {
-            return !Fox.this.level()
+            return !getServerLevel(Fox.this.level())
                 .getNearbyEntities(LivingEntity.class, this.alertableTargeting, Fox.this, Fox.this.getBoundingBox().inflate(12.0, 6.0, 12.0))
                 .isEmpty();
         }
@@ -902,7 +887,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
          */
         @Override
         protected void breed() {
-            ServerLevel serverLevel = (ServerLevel)this.level;
+            ServerLevel serverLevel = this.level;
             Fox fox = (Fox)this.animal.getBreedOffspring(serverLevel, this.partner);
             if (fox != null) {
                 ServerPlayer serverPlayer = this.animal.getLoveCause();
@@ -931,7 +916,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
                 fox.moveTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
                 serverLevel.addFreshEntityWithPassengers(fox);
                 this.level.broadcastEntityEvent(this.animal, (byte)18);
-                if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
                     this.level
                         .addFreshEntity(
                             new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), this.animal.getRandom().nextInt(7) + 1)
@@ -987,7 +972,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         protected void onReachedTarget() {
-            if (Fox.this.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            if (getServerLevel(Fox.this.level()).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                 BlockState blockState = Fox.this.level().getBlockState(this.blockPos);
                 if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
                     this.pickSweetBerries(blockState);
@@ -1097,11 +1082,11 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
     }
 
     public static class FoxGroupData extends AgeableMob.AgeableMobGroupData {
-        public final Fox.Type type;
+        public final Fox.Variant variant;
 
-        public FoxGroupData(Fox.Type type) {
+        public FoxGroupData(Fox.Variant variant) {
             super(false);
-            this.type = type;
+            this.variant = variant;
         }
     }
 
@@ -1157,7 +1142,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         protected void checkAndPerformAttack(LivingEntity target) {
             if (this.canPerformAttack(target)) {
                 this.resetAttackCooldown();
-                this.mob.doHurtTarget(target);
+                this.mob.doHurtTarget(getServerLevel(this.mob), target);
                 Fox.this.playSound(SoundEvents.FOX_BITE, 1.0F, 1.0F);
             }
         }
@@ -1305,7 +1290,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             }
 
             if (livingEntity != null && Fox.this.distanceTo(livingEntity) <= 2.0F) {
-                Fox.this.doHurtTarget(livingEntity);
+                Fox.this.doHurtTarget(getServerLevel(Fox.this.level()), livingEntity);
             } else if (Fox.this.getXRot() > 0.0F
                 && Fox.this.onGround()
                 && (float)Fox.this.getDeltaMovement().y != 0.0F
@@ -1648,16 +1633,16 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
     }
 
-    public enum Type implements StringRepresentable {
+    public enum Variant implements StringRepresentable {
         RED(0, "red"),
         SNOW(1, "snow");
 
-        public static final StringRepresentable.EnumCodec<Fox.Type> CODEC = StringRepresentable.fromEnum(Fox.Type::values);
-        private static final IntFunction<Fox.Type> BY_ID = ByIdMap.continuous(Fox.Type::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StringRepresentable.EnumCodec<Fox.Variant> CODEC = StringRepresentable.fromEnum(Fox.Variant::values);
+        private static final IntFunction<Fox.Variant> BY_ID = ByIdMap.continuous(Fox.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         private final int id;
         private final String name;
 
-        Type(final int id, final String name) {
+        Variant(final int id, final String name) {
             this.id = id;
             this.name = name;
         }
@@ -1671,15 +1656,15 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             return this.id;
         }
 
-        public static Fox.Type byName(String name) {
+        public static Fox.Variant byName(String name) {
             return CODEC.byName(name, RED);
         }
 
-        public static Fox.Type byId(int index) {
-            return BY_ID.apply(index);
+        public static Fox.Variant byId(int id) {
+            return BY_ID.apply(id);
         }
 
-        public static Fox.Type byBiome(Holder<Biome> biome) {
+        public static Fox.Variant byBiome(Holder<Biome> biome) {
             return biome.is(BiomeTags.SPAWNS_SNOW_FOXES) ? SNOW : RED;
         }
     }

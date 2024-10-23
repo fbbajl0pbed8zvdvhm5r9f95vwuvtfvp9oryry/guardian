@@ -14,11 +14,12 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -115,13 +116,17 @@ public abstract class MultifaceBlock extends Block {
         }
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
         if (!hasAnyFace(state)) {
             return Blocks.AIR.defaultBlockState();
         } else {
@@ -233,7 +238,7 @@ public abstract class MultifaceBlock extends Block {
 
     public static boolean hasFace(BlockState state, Direction direction) {
         BooleanProperty booleanProperty = getFaceProperty(direction);
-        return state.hasProperty(booleanProperty) && state.getValue(booleanProperty);
+        return state.getValueOrElse(booleanProperty, false);
     }
 
     public static boolean canAttachTo(BlockGetter level, Direction direction, BlockPos pos, BlockState state) {
@@ -258,9 +263,7 @@ public abstract class MultifaceBlock extends Block {
         BlockState blockState = stateDefinition.any();
 
         for (BooleanProperty booleanProperty : PROPERTY_BY_DIRECTION.values()) {
-            if (blockState.hasProperty(booleanProperty)) {
-                blockState = blockState.setValue(booleanProperty, false);
-            }
+            blockState = blockState.trySetValue(booleanProperty, false);
         }
 
         return blockState;
@@ -279,11 +282,23 @@ public abstract class MultifaceBlock extends Block {
     }
 
     protected static boolean hasAnyFace(BlockState state) {
-        return Arrays.stream(DIRECTIONS).anyMatch(direction -> hasFace(state, direction));
+        for (Direction direction : DIRECTIONS) {
+            if (hasFace(state, direction)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean hasAnyVacantFace(BlockState state) {
-        return Arrays.stream(DIRECTIONS).anyMatch(direction -> !hasFace(state, direction));
+        for (Direction direction : DIRECTIONS) {
+            if (!hasFace(state, direction)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public abstract MultifaceSpreader getSpreader();

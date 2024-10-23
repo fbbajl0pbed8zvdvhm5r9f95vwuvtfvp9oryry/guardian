@@ -16,14 +16,17 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.LongJumpUtil;
 import net.minecraft.world.entity.ai.behavior.Swim;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +36,9 @@ public class LongJump extends Behavior<Breeze> {
     private static final int JUMP_COOLDOWN_TICKS = 10;
     private static final int JUMP_COOLDOWN_WHEN_HURT_TICKS = 2;
     private static final int INHALING_DURATION_TICKS = Math.round(10.0F);
-    private static final float MAX_JUMP_VELOCITY = 1.4F;
+    private static final float DEFAULT_FOLLOW_RANGE = 24.0F;
+    private static final float DEFAULT_MAX_JUMP_VELOCITY = 1.4F;
+    private static final float MAX_JUMP_VELOCITY_MULTIPLIER = 0.058333334F;
     private static final ObjectArrayList<Integer> ALLOWED_ANGLES = new ObjectArrayList<>(Lists.newArrayList(40, 55, 60, 75, 80));
 
     @VisibleForTesting
@@ -200,7 +205,7 @@ public class LongJump extends Behavior<Breeze> {
     }
 
     private static boolean outOfAggroRange(Breeze breeze, LivingEntity target) {
-        return !target.closerThan(breeze, 24.0);
+        return !target.closerThan(breeze, breeze.getAttributeValue(Attributes.FOLLOW_RANGE));
     }
 
     private static boolean tooCloseForJump(Breeze breeze, LivingEntity target) {
@@ -209,6 +214,9 @@ public class LongJump extends Behavior<Breeze> {
 
     private static boolean canJumpFromCurrentPosition(ServerLevel level, Breeze breeze) {
         BlockPos blockPos = breeze.blockPosition();
+        if (level.getBlockState(blockPos).is(Blocks.HONEY_BLOCK)) {
+            return false;
+        }
 
         for (int i = 1; i <= 4; i++) {
             BlockPos blockPos2 = blockPos.relative(Direction.UP, i);
@@ -222,8 +230,14 @@ public class LongJump extends Behavior<Breeze> {
 
     private static Optional<Vec3> calculateOptimalJumpVector(Breeze breeze, RandomSource random, Vec3 target) {
         for (int i : Util.shuffledCopy(ALLOWED_ANGLES, random)) {
-            Optional<Vec3> optional = LongJumpUtil.calculateJumpVectorForAngle(breeze, target, 1.4F, i, false);
+            float f = 0.058333334F * (float)breeze.getAttributeValue(Attributes.FOLLOW_RANGE);
+            Optional<Vec3> optional = LongJumpUtil.calculateJumpVectorForAngle(breeze, target, f, i, false);
             if (optional.isPresent()) {
+                if (breeze.hasEffect(MobEffects.JUMP)) {
+                    double d = optional.get().normalize().y * breeze.getJumpBoostPower();
+                    return optional.map(vec3 -> vec3.add(0.0, d, 0.0));
+                }
+
                 return optional;
             }
         }

@@ -35,10 +35,10 @@ public class MatrixUtil {
         );
     }
 
-    private static GivensParameters approxGivensQuat(float f, float g, float h) {
-        float i = 2.0F * (f - h);
-        float j = g;
-        return G * j * j < i * i ? GivensParameters.fromUnnormalized(j, i) : PI_4;
+    private static GivensParameters approxGivensQuat(float topCorner, float oppositeDiagonalAverage, float bottomCorner) {
+        float f = 2.0F * (topCorner - bottomCorner);
+        float g = oppositeDiagonalAverage;
+        return G * g * g < f * f ? GivensParameters.fromUnnormalized(g, f) : PI_4;
     }
 
     private static GivensParameters qrGivensQuat(float input1, float input2) {

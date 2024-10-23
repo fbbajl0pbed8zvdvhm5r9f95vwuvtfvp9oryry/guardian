@@ -3,96 +3,88 @@ package net.minecraft.world.item.crafting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
-    protected final Ingredient ingredient;
-    protected final ItemStack result;
-    private final RecipeType<?> type;
-    private final RecipeSerializer<?> serializer;
-    protected final String group;
+    private final Ingredient input;
+    private final ItemStack result;
+    private final String group;
+    @Nullable
+    private PlacementInfo placementInfo;
 
-    public SingleItemRecipe(RecipeType<?> type, RecipeSerializer<?> serializer, String group, Ingredient ingredient, ItemStack result) {
-        this.type = type;
-        this.serializer = serializer;
+    public SingleItemRecipe(String group, Ingredient input, ItemStack result) {
         this.group = group;
-        this.ingredient = ingredient;
+        this.input = input;
         this.result = result;
     }
 
     @Override
-    public RecipeType<?> getType() {
-        return this.type;
+    public abstract RecipeSerializer<? extends SingleItemRecipe> getSerializer();
+
+    @Override
+    public abstract RecipeType<? extends SingleItemRecipe> getType();
+
+    public boolean matches(SingleRecipeInput input, Level level) {
+        return this.input.test(input.item());
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return this.serializer;
-    }
-
-    /**
-     * Recipes with equal group are combined into one button in the recipe book
-     */
-    @Override
-    public String getGroup() {
+    public String group() {
         return this.group;
     }
 
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
+    public Ingredient input() {
+        return this.input;
+    }
+
+    protected ItemStack result() {
         return this.result;
     }
 
     @Override
-    public NonNullList<Ingredient> getIngredients() {
-        NonNullList<Ingredient> nonNullList = NonNullList.create();
-        nonNullList.add(this.ingredient);
-        return nonNullList;
-    }
+    public PlacementInfo placementInfo() {
+        if (this.placementInfo == null) {
+            this.placementInfo = PlacementInfo.create(this.input);
+        }
 
-    /**
-     * Used to determine if this recipe can fit in a grid of the given width/height
-     */
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return true;
+        return this.placementInfo;
     }
 
     public ItemStack assemble(SingleRecipeInput input, HolderLookup.Provider registries) {
         return this.result.copy();
     }
 
+    @FunctionalInterface
     public interface Factory<T extends SingleItemRecipe> {
         T create(String group, Ingredient ingredient, ItemStack result);
     }
 
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
-        final SingleItemRecipe.Factory<T> factory;
         private final MapCodec<T> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
 
         protected Serializer(SingleItemRecipe.Factory<T> factory) {
-            this.factory = factory;
             this.codec = RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                        Codec.STRING.optionalFieldOf("group", "").forGetter(singleItemRecipe -> singleItemRecipe.group),
-                        Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(singleItemRecipe -> singleItemRecipe.ingredient),
-                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(singleItemRecipe -> singleItemRecipe.result)
+                        Codec.STRING.optionalFieldOf("group", "").forGetter(SingleItemRecipe::group),
+                        Ingredient.CODEC.fieldOf("ingredient").forGetter(SingleItemRecipe::input),
+                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SingleItemRecipe::result)
                     )
                     .apply(instance, factory::create)
             );
             this.streamCodec = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8,
-                singleItemRecipe -> singleItemRecipe.group,
+                SingleItemRecipe::group,
                 Ingredient.CONTENTS_STREAM_CODEC,
-                singleItemRecipe -> singleItemRecipe.ingredient,
+                SingleItemRecipe::input,
                 ItemStack.STREAM_CODEC,
-                singleItemRecipe -> singleItemRecipe.result,
+                SingleItemRecipe::result,
                 factory::create
             );
         }

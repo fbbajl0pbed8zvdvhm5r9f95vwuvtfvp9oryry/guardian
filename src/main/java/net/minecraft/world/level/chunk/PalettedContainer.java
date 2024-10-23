@@ -80,6 +80,12 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         this.data = data;
     }
 
+    private PalettedContainer(PalettedContainer<T> other) {
+        this.registry = other.registry;
+        this.strategy = other.strategy;
+        this.data = other.data.copy(this);
+    }
+
     public PalettedContainer(IdMap<T> registry, T palette, PalettedContainer.Strategy strategy) {
         this.strategy = strategy;
         this.registry = registry;
@@ -272,8 +278,9 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         return this.data.palette.maybeHas(predicate);
     }
 
+    @Override
     public PalettedContainer<T> copy() {
-        return new PalettedContainer<>(this.registry, this.strategy, this.data.copy());
+        return new PalettedContainer<>(this);
     }
 
     @Override
@@ -328,8 +335,8 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             buffer.writeLongArray(this.storage.getRaw());
         }
 
-        public PalettedContainer.Data<T> copy() {
-            return new PalettedContainer.Data<>(this.configuration, this.storage.copy(), this.palette.copy());
+        public PalettedContainer.Data<T> copy(PaletteResize<T> resizeHandler) {
+            return new PalettedContainer.Data<>(this.configuration, this.storage.copy(), this.palette.copy(resizeHandler));
         }
     }
 

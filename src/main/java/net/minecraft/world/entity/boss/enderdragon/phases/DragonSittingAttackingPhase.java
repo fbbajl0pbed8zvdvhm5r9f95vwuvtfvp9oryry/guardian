@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 
@@ -31,12 +32,8 @@ public class DragonSittingAttackingPhase extends AbstractDragonSittingPhase {
             );
     }
 
-    /**
-     * Gives the phase a chance to update its status.
-     * Called by dragon's onLivingUpdate. Only used when !worldObj.isRemote.
-     */
     @Override
-    public void doServerTick() {
+    public void doServerTick(ServerLevel level) {
         if (this.attackingTicks++ >= 40) {
             this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_FLAMING);
         }

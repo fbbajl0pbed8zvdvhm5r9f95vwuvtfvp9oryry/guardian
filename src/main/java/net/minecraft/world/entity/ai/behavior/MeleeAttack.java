@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.behavior;
 
+import java.util.function.Predicate;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -10,7 +11,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ProjectileWeaponItem;
 
 public class MeleeAttack {
-    public static OneShot<Mob> create(int cooldownBetweenAttacks) {
+    public static <T extends Mob> OneShot<T> create(int attackCooldown) {
+        return create(mob -> true, attackCooldown);
+    }
+
+    public static <T extends Mob> OneShot<T> create(Predicate<T> canAttack, int attackCooldown) {
         return BehaviorBuilder.create(
             instance -> instance.group(
                     instance.registered(MemoryModuleType.LOOK_TARGET),
@@ -20,15 +25,16 @@ public class MeleeAttack {
                 )
                 .apply(
                     instance,
-                    (lookTarget, attackTarget, attackCoolingDown, nearestVisibleLivingEntities) -> (level, mob, gameTime) -> {
-                        LivingEntity livingEntity = instance.get(attackTarget);
-                        if (!isHoldingUsableProjectileWeapon(mob)
+                    (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, mob, l) -> {
+                        LivingEntity livingEntity = instance.get(memoryAccessor2);
+                        if (canAttack.test(mob)
+                            && !isHoldingUsableProjectileWeapon(mob)
                             && mob.isWithinMeleeAttackRange(livingEntity)
-                            && instance.<NearestVisibleLivingEntities>get(nearestVisibleLivingEntities).contains(livingEntity)) {
-                            lookTarget.set(new EntityTracker(livingEntity, true));
+                            && instance.<NearestVisibleLivingEntities>get(memoryAccessor4).contains(livingEntity)) {
+                            memoryAccessor.set(new EntityTracker(livingEntity, true));
                             mob.swing(InteractionHand.MAIN_HAND);
-                            mob.doHurtTarget(livingEntity);
-                            attackCoolingDown.setWithExpiry(true, cooldownBetweenAttacks);
+                            mob.doHurtTarget(serverLevel, livingEntity);
+                            memoryAccessor3.setWithExpiry(true, attackCooldown);
                             return true;
                         } else {
                             return false;
@@ -39,8 +45,8 @@ public class MeleeAttack {
     }
 
     private static boolean isHoldingUsableProjectileWeapon(Mob mob) {
-        return mob.isHolding(stack -> {
-            Item item = stack.getItem();
+        return mob.isHolding(itemStack -> {
+            Item item = itemStack.getItem();
             return item instanceof ProjectileWeaponItem && mob.canFireProjectileWeapon((ProjectileWeaponItem)item);
         });
     }

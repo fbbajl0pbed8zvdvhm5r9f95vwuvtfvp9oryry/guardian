@@ -109,7 +109,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        if (!targetPredicate.test(this.mob, potentialTarget)) {
+        if (!targetPredicate.test(getServerLevel(this.mob), this.mob, potentialTarget)) {
             return false;
         }
 

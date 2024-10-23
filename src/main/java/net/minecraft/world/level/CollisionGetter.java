@@ -6,10 +6,12 @@ import java.util.Optional;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -44,7 +46,11 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default boolean noCollision(@Nullable Entity entity, AABB collisionBox) {
-        for (VoxelShape voxelShape : this.getBlockCollisions(entity, collisionBox)) {
+        return this.noCollision(entity, collisionBox, false);
+    }
+
+    default boolean noCollision(@Nullable Entity entity, AABB collisionBox, boolean checkLiquid) {
+        for (VoxelShape voxelShape : checkLiquid ? this.getBlockAndLiquidCollisions(entity, collisionBox) : this.getBlockCollisions(entity, collisionBox)) {
             if (!voxelShape.isEmpty()) {
                 return false;
             }
@@ -84,10 +90,27 @@ public interface CollisionGetter extends BlockGetter {
         return () -> new BlockCollisions<>(this, entity, collisionBox, false, (mutableBlockPos, voxelShape) -> voxelShape);
     }
 
+    default Iterable<VoxelShape> getBlockAndLiquidCollisions(@Nullable Entity entity, AABB collisionBox) {
+        return () -> new BlockCollisions<>(this, CollisionContext.of(entity, true), collisionBox, false, (mutableBlockPos, voxelShape) -> voxelShape);
+    }
+
     @Nullable
     private VoxelShape borderCollision(Entity entity, AABB box) {
         WorldBorder worldBorder = this.getWorldBorder();
         return worldBorder.isInsideCloseToBorder(entity, box) ? worldBorder.getCollisionShape() : null;
+    }
+
+    default BlockHitResult clipIncludingBorder(ClipContext clipContext) {
+        BlockHitResult blockHitResult = this.clip(clipContext);
+        WorldBorder worldBorder = this.getWorldBorder();
+        if (worldBorder.isWithinBounds(clipContext.getFrom()) && !worldBorder.isWithinBounds(blockHitResult.getLocation())) {
+            Vec3 vec3 = blockHitResult.getLocation().subtract(clipContext.getFrom());
+            Direction direction = Direction.getApproximateNearest(vec3.x, vec3.y, vec3.z);
+            Vec3 vec32 = worldBorder.clampVec3ToBound(blockHitResult.getLocation());
+            return new BlockHitResult(vec32, direction, BlockPos.containing(vec32), false, true);
+        } else {
+            return blockHitResult;
+        }
     }
 
     default boolean collidesWithSuffocatingBlock(@Nullable Entity entity, AABB box) {
@@ -128,7 +151,7 @@ public interface CollisionGetter extends BlockGetter {
         VoxelShape voxelShape = StreamSupport.stream(this.getBlockCollisions(entity, aABB).spliterator(), false)
             .filter(voxelShapex -> this.getWorldBorder() == null || this.getWorldBorder().isWithinBounds(voxelShapex.bounds()))
             .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
-            .map(aABBx -> aABBx.inflate(x / 2.0, y / 2.0, z / 2.0))
+            .map(box -> box.inflate(x / 2.0, y / 2.0, z / 2.0))
             .map(Shapes::create)
             .reduce(Shapes.empty(), Shapes::or);
         VoxelShape voxelShape2 = Shapes.join(shape, voxelShape, BooleanOp.ONLY_FIRST);

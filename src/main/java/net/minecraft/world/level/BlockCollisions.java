@@ -36,7 +36,17 @@ public class BlockCollisions<T> extends AbstractIterator<T> {
         boolean onlySuffocatingBlocks,
         BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider
     ) {
-        this.context = entity == null ? CollisionContext.empty() : CollisionContext.of(entity);
+        this(collisionGetter, entity == null ? CollisionContext.empty() : CollisionContext.of(entity), box, onlySuffocatingBlocks, resultProvider);
+    }
+
+    public BlockCollisions(
+        CollisionGetter collisionGetter,
+        CollisionContext context,
+        AABB box,
+        boolean onlySuffocatingBlocks,
+        BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider
+    ) {
+        this.context = context;
         this.pos = new BlockPos.MutableBlockPos();
         this.entityShape = Shapes.create(box);
         this.collisionGetter = collisionGetter;
@@ -82,7 +92,7 @@ public class BlockCollisions<T> extends AbstractIterator<T> {
                     if ((!this.onlySuffocatingBlocks || blockState.isSuffocating(blockGetter, this.pos))
                         && (l != 1 || blockState.hasLargeCollisionShape())
                         && (l != 2 || blockState.is(Blocks.MOVING_PISTON))) {
-                        VoxelShape voxelShape = blockState.getCollisionShape(this.collisionGetter, this.pos, this.context);
+                        VoxelShape voxelShape = this.context.getCollisionShape(blockState, this.collisionGetter, this.pos);
                         if (voxelShape == Shapes.block()) {
                             if (this.box.intersects(i, j, k, i + 1.0, j + 1.0, k + 1.0)) {
                                 return this.resultProvider.apply(this.pos, voxelShape.move(i, j, k));

@@ -29,13 +29,21 @@ public class BlockElement {
     public final Map<Direction, BlockElementFace> faces;
     public final BlockElementRotation rotation;
     public final boolean shade;
+    public final int lightEmission;
 
-    public BlockElement(Vector3f from, Vector3f to, Map<Direction, BlockElementFace> faces, @Nullable BlockElementRotation rotation, boolean shade) {
+    public BlockElement(Vector3f from, Vector3f to, Map<Direction, BlockElementFace> faces) {
+        this(from, to, faces, null, true, 0);
+    }
+
+    public BlockElement(
+        Vector3f from, Vector3f to, Map<Direction, BlockElementFace> faces, @Nullable BlockElementRotation rotation, boolean shade, int lightEmission
+    ) {
         this.from = from;
         this.to = to;
         this.faces = faces;
         this.rotation = rotation;
         this.shade = shade;
+        this.lightEmission = lightEmission;
         this.fillUvs();
     }
 
@@ -67,6 +75,7 @@ public class BlockElement {
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<BlockElement> {
         private static final boolean DEFAULT_SHADE = true;
+        private static final int DEFAULT_LIGHT_EMISSION = 0;
 
         public BlockElement deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
             JsonObject jsonObject = json.getAsJsonObject();
@@ -79,7 +88,19 @@ public class BlockElement {
             }
 
             boolean bl = GsonHelper.getAsBoolean(jsonObject, "shade", true);
-            return new BlockElement(vector3f, vector3f2, map, blockElementRotation, bl);
+            int i = 0;
+            if (jsonObject.has("light_emission")) {
+                boolean bl2 = GsonHelper.isNumberValue(jsonObject, "light_emission");
+                if (bl2) {
+                    i = GsonHelper.getAsInt(jsonObject, "light_emission");
+                }
+
+                if (!bl2 || i < 0 || i > 15) {
+                    throw new JsonParseException("Expected light_emission to be an Integer between (inclusive) 0 and 15");
+                }
+            }
+
+            return new BlockElement(vector3f, vector3f2, map, blockElementRotation, bl, i);
         }
 
         @Nullable

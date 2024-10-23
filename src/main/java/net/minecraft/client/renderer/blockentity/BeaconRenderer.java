@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -113,7 +113,7 @@ public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
         renderPart(
             poseStack,
             bufferSource.getBuffer(RenderType.beaconBeam(beamLocation, true)),
-            FastColor.ARGB32.color(32, color),
+            ARGB.color(32, color),
             yOffset,
             i,
             j,

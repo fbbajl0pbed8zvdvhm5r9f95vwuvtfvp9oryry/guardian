@@ -1,7 +1,5 @@
 package net.minecraft.client.model;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterables;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,9 +10,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.util.Mth;
+import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.decoration.ArmorStand;
 
 @Environment(EnvType.CLIENT)
 public class ArmorStandModel extends ArmorStandArmorModel {
@@ -66,35 +63,22 @@ public class ArmorStandModel extends ArmorStandArmorModel {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void prepareMobModel(ArmorStand entity, float limbSwing, float limbSwingAmount, float partialTick) {
-        this.basePlate.xRot = 0.0F;
-        this.basePlate.yRot = (float) (Math.PI / 180.0) * -Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
-        this.basePlate.zRot = 0.0F;
-    }
-
-    /**
-     * Sets this entity's model rotation angles
-     */
     @Override
-    public void setupAnim(ArmorStand entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        this.leftArm.visible = entity.isShowArms();
-        this.rightArm.visible = entity.isShowArms();
-        this.basePlate.visible = !entity.isNoBasePlate();
-        this.rightBodyStick.xRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getX();
-        this.rightBodyStick.yRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getY();
-        this.rightBodyStick.zRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getZ();
-        this.leftBodyStick.xRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getX();
-        this.leftBodyStick.yRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getY();
-        this.leftBodyStick.zRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getZ();
-        this.shoulderStick.xRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getX();
-        this.shoulderStick.yRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getY();
-        this.shoulderStick.zRot = (float) (Math.PI / 180.0) * entity.getBodyPose().getZ();
-    }
-
-    @Override
-    protected Iterable<ModelPart> bodyParts() {
-        return Iterables.concat(super.bodyParts(), ImmutableList.of(this.rightBodyStick, this.leftBodyStick, this.shoulderStick, this.basePlate));
+    public void setupAnim(ArmorStandRenderState renderState) {
+        super.setupAnim(renderState);
+        this.basePlate.yRot = (float) (Math.PI / 180.0) * -renderState.yRot;
+        this.leftArm.visible = renderState.showArms;
+        this.rightArm.visible = renderState.showArms;
+        this.basePlate.visible = renderState.showBasePlate;
+        this.rightBodyStick.xRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getX();
+        this.rightBodyStick.yRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getY();
+        this.rightBodyStick.zRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getZ();
+        this.leftBodyStick.xRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getX();
+        this.leftBodyStick.yRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getY();
+        this.leftBodyStick.zRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getZ();
+        this.shoulderStick.xRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getX();
+        this.shoulderStick.yRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getY();
+        this.shoulderStick.zRot = (float) (Math.PI / 180.0) * renderState.bodyPose.getZ();
     }
 
     @Override

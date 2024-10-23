@@ -46,12 +46,9 @@ public class BlockItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         InteractionResult interactionResult = this.place(new BlockPlaceContext(context));
-        if (!interactionResult.consumesAction() && context.getItemInHand().has(DataComponents.FOOD)) {
-            InteractionResult interactionResult2 = super.use(context.getLevel(), context.getPlayer(), context.getHand()).getResult();
-            return interactionResult2 == InteractionResult.CONSUME ? InteractionResult.CONSUME_PARTIAL : interactionResult2;
-        } else {
-            return interactionResult;
-        }
+        return !interactionResult.consumesAction() && context.getItemInHand().has(DataComponents.CONSUMABLE)
+            ? super.use(context.getLevel(), context.getPlayer(), context.getHand())
+            : interactionResult;
     }
 
     public InteractionResult place(BlockPlaceContext context) {
@@ -98,7 +95,7 @@ public class BlockItem extends Item {
         );
         level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState2));
         itemStack.consume(1, player);
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     protected SoundEvent getPlaceSound(BlockState state) {
@@ -176,14 +173,6 @@ public class BlockItem extends Item {
         }
 
         return false;
-    }
-
-    /**
-     * Returns the unlocalized name of this item.
-     */
-    @Override
-    public String getDescriptionId() {
-        return this.getBlock().getDescriptionId();
     }
 
     @Override

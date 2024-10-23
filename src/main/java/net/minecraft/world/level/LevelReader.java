@@ -68,13 +68,12 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
 
     boolean isClientSide();
 
-    @Deprecated
     int getSeaLevel();
 
     DimensionType dimensionType();
 
     @Override
-    default int getMinBuildHeight() {
+    default int getMinY() {
         return this.dimensionType().minY();
     }
 
@@ -106,7 +105,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
 
         for (BlockPos var4 = blockPos.below(); var4.getY() > pos.getY(); var4 = var4.below()) {
             BlockState blockState = this.getBlockState(var4);
-            if (blockState.getLightBlock(this, var4) > 0 && !blockState.liquid()) {
+            if (blockState.getLightBlock() > 0 && !blockState.liquid()) {
                 return false;
             }
         }
@@ -198,7 +197,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
 
     @Deprecated
     default boolean hasChunksAt(int fromX, int fromY, int fromZ, int toX, int toY, int toZ) {
-        return toY >= this.getMinBuildHeight() && fromY < this.getMaxBuildHeight() ? this.hasChunksAt(fromX, fromZ, toX, toZ) : false;
+        return toY >= this.getMinY() && fromY <= this.getMaxY() ? this.hasChunksAt(fromX, fromZ, toX, toZ) : false;
     }
 
     @Deprecated
@@ -224,8 +223,8 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
     FeatureFlagSet enabledFeatures();
 
     default <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
-        Registry<T> registry = this.registryAccess().registryOrThrow(registryKey);
-        return registry.asLookup().filterFeatures(this.enabledFeatures());
+        Registry<T> registry = this.registryAccess().lookupOrThrow(registryKey);
+        return registry.filterFeatures(this.enabledFeatures());
     }
 }
 

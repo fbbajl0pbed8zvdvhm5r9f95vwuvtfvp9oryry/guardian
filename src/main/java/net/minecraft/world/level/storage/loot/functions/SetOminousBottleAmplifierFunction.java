@@ -6,9 +6,10 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.OminousBottleAmplifier;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
@@ -32,7 +33,7 @@ public class SetOminousBottleAmplifierFunction extends LootItemConditionalFuncti
      * Get the parameters used by this object.
      */
     @Override
-    public Set<LootContextParam<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getReferencedContextParams() {
         return this.amplifierGenerator.getReferencedContextParams();
     }
 
@@ -47,7 +48,7 @@ public class SetOminousBottleAmplifierFunction extends LootItemConditionalFuncti
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         int i = Mth.clamp(this.amplifierGenerator.getInt(context), 0, 4);
-        stack.set(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, i);
+        stack.set(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, new OminousBottleAmplifier(i));
         return stack;
     }
 

@@ -44,6 +44,8 @@ public class BookEditScreen extends Screen {
     private static final int TEXT_HEIGHT = 128;
     private static final int IMAGE_WIDTH = 192;
     private static final int IMAGE_HEIGHT = 192;
+    private static final int BACKGROUND_TEXTURE_WIDTH = 256;
+    private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
     private static final Component EDIT_TITLE_LABEL = Component.translatable("book.editTitle");
     private static final Component FINALIZE_WARNING_LABEL = Component.translatable("book.finalizeWarning");
     private static final FormattedCharSequence BLACK_CURSOR = FormattedCharSequence.forward("_", Style.EMPTY.withColor(ChatFormatting.BLACK));
@@ -92,16 +94,12 @@ public class BookEditScreen extends Screen {
     private Component pageMsg = CommonComponents.EMPTY;
     private final Component ownerText;
 
-    public BookEditScreen(Player owner, ItemStack book, InteractionHand hand) {
+    public BookEditScreen(Player owner, ItemStack book, InteractionHand hand, WritableBookContent content) {
         super(GameNarrator.NO_TITLE);
         this.owner = owner;
         this.book = book;
         this.hand = hand;
-        WritableBookContent writableBookContent = book.get(DataComponents.WRITABLE_BOOK_CONTENT);
-        if (writableBookContent != null) {
-            writableBookContent.getPages(Minecraft.getInstance().isTextFilteringEnabled()).forEach(this.pages::add);
-        }
-
+        content.getPages(Minecraft.getInstance().isTextFilteringEnabled()).forEach(this.pages::add);
         if (this.pages.isEmpty()) {
             this.pages.add("");
         }
@@ -475,7 +473,7 @@ public class BookEditScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.renderTransparentBackground(guiGraphics);
-        guiGraphics.blit(BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0, 0, 192, 192);
+        guiGraphics.blit(RenderType::guiTextured, BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
     }
 
     private void renderCursor(GuiGraphics guiGraphics, BookEditScreen.Pos2i cursorPos, boolean isEndOfText) {
@@ -608,14 +606,14 @@ public class BookEditScreen extends Screen {
         MutableInt mutableInt = new MutableInt();
         MutableBoolean mutableBoolean = new MutableBoolean();
         StringSplitter stringSplitter = this.font.getSplitter();
-        stringSplitter.splitLines(string, 114, Style.EMPTY, true, (style, ix, jx) -> {
-            int k = mutableInt.getAndIncrement();
-            String string2x = string.substring(ix, jx);
+        stringSplitter.splitLines(string, 114, Style.EMPTY, true, (style, pos, width) -> {
+            int ix = mutableInt.getAndIncrement();
+            String string2x = string.substring(pos, width);
             mutableBoolean.setValue(string2x.endsWith("\n"));
             String string3 = StringUtils.stripEnd(string2x, " \n");
-            int l = k * 9;
-            BookEditScreen.Pos2i pos2i = this.convertLocalToScreen(new BookEditScreen.Pos2i(0, l));
-            intList.add(ix);
+            int jx = ix * 9;
+            BookEditScreen.Pos2i pos2i = this.convertLocalToScreen(new BookEditScreen.Pos2i(0, jx));
+            intList.add(pos);
             list.add(new BookEditScreen.LineInfo(style, string3, pos2i.x, pos2i.y));
         });
         int[] is = intList.toIntArray();

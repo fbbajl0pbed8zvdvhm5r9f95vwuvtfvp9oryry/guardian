@@ -24,18 +24,21 @@ import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.RecipeBook;
+import net.minecraft.stats.ServerRecipeBook;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatType;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -45,9 +48,10 @@ public record PlayerPredicate(
     MinMaxBounds.Ints level,
     GameTypePredicate gameType,
     List<PlayerPredicate.StatMatcher<?>> stats,
-    Object2BooleanMap<ResourceLocation> recipes,
+    Object2BooleanMap<ResourceKey<Recipe<?>>> recipes,
     Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements,
-    Optional<EntityPredicate> lookingAt
+    Optional<EntityPredicate> lookingAt,
+    Optional<InputPredicate> input
 ) implements EntitySubPredicate {
     public static final int LOOKING_AT_RANGE = 100;
     public static final MapCodec<PlayerPredicate> CODEC = RecordCodecBuilder.mapCodec(
@@ -55,13 +59,14 @@ public record PlayerPredicate(
                 MinMaxBounds.Ints.CODEC.optionalFieldOf("level", MinMaxBounds.Ints.ANY).forGetter(PlayerPredicate::level),
                 GameTypePredicate.CODEC.optionalFieldOf("gamemode", GameTypePredicate.ANY).forGetter(PlayerPredicate::gameType),
                 PlayerPredicate.StatMatcher.CODEC.listOf().optionalFieldOf("stats", List.of()).forGetter(PlayerPredicate::stats),
-                ExtraCodecs.object2BooleanMap(ResourceLocation.CODEC)
+                ExtraCodecs.object2BooleanMap(ResourceKey.codec(Registries.RECIPE))
                     .optionalFieldOf("recipes", Object2BooleanMaps.emptyMap())
                     .forGetter(PlayerPredicate::recipes),
                 Codec.unboundedMap(ResourceLocation.CODEC, PlayerPredicate.AdvancementPredicate.CODEC)
                     .optionalFieldOf("advancements", Map.of())
                     .forGetter(PlayerPredicate::advancements),
-                EntityPredicate.CODEC.optionalFieldOf("looking_at").forGetter(PlayerPredicate::lookingAt)
+                EntityPredicate.CODEC.optionalFieldOf("looking_at").forGetter(PlayerPredicate::lookingAt),
+                InputPredicate.CODEC.optionalFieldOf("input").forGetter(PlayerPredicate::input)
             )
             .apply(instance, PlayerPredicate::new)
     );
@@ -87,10 +92,10 @@ public record PlayerPredicate(
                 }
             }
 
-            RecipeBook recipeBook = serverPlayer.getRecipeBook();
+            ServerRecipeBook serverRecipeBook = serverPlayer.getRecipeBook();
 
-            for (Entry<ResourceLocation> entry : this.recipes.object2BooleanEntrySet()) {
-                if (recipeBook.contains(entry.getKey()) != entry.getBooleanValue()) {
+            for (Entry<ResourceKey<Recipe<?>>> entry : this.recipes.object2BooleanEntrySet()) {
+                if (serverRecipeBook.contains(entry.getKey()) != entry.getBooleanValue()) {
                     return false;
                 }
             }
@@ -124,7 +129,7 @@ public record PlayerPredicate(
                 }
             }
 
-            return true;
+            return !this.input.isPresent() || this.input.get().matches(serverPlayer.getLastClientInput());
         }
     }
 
@@ -177,9 +182,10 @@ public record PlayerPredicate(
         private MinMaxBounds.Ints level = MinMaxBounds.Ints.ANY;
         private GameTypePredicate gameType = GameTypePredicate.ANY;
         private final ImmutableList.Builder<PlayerPredicate.StatMatcher<?>> stats = ImmutableList.builder();
-        private final Object2BooleanMap<ResourceLocation> recipes = new Object2BooleanOpenHashMap<>();
+        private final Object2BooleanMap<ResourceKey<Recipe<?>>> recipes = new Object2BooleanOpenHashMap<>();
         private final Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements = Maps.newHashMap();
         private Optional<EntityPredicate> lookingAt = Optional.empty();
+        private Optional<InputPredicate> input = Optional.empty();
 
         public static PlayerPredicate.Builder player() {
             return new PlayerPredicate.Builder();
@@ -195,7 +201,7 @@ public record PlayerPredicate(
             return this;
         }
 
-        public PlayerPredicate.Builder addRecipe(ResourceLocation recipe, boolean unlocked) {
+        public PlayerPredicate.Builder addRecipe(ResourceKey<Recipe<?>> recipe, boolean unlocked) {
             this.recipes.put(recipe, unlocked);
             return this;
         }
@@ -220,8 +226,13 @@ public record PlayerPredicate(
             return this;
         }
 
+        public PlayerPredicate.Builder hasInput(InputPredicate input) {
+            this.input = Optional.of(input);
+            return this;
+        }
+
         public PlayerPredicate build() {
-            return new PlayerPredicate(this.level, this.gameType, this.stats.build(), this.recipes, this.advancements, this.lookingAt);
+            return new PlayerPredicate(this.level, this.gameType, this.stats.build(), this.recipes, this.advancements, this.lookingAt, this.input);
         }
     }
 

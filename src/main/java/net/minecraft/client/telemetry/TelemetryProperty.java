@@ -144,7 +144,7 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
 
     @Environment(EnvType.CLIENT)
     public interface Exporter<T> {
-        void apply(TelemetryPropertyContainer container, String string, T object);
+        void apply(TelemetryPropertyContainer container, String exportKey, T value);
     }
 
     @Environment(EnvType.CLIENT)

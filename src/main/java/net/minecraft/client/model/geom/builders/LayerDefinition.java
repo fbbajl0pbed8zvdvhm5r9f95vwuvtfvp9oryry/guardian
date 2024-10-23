@@ -14,6 +14,10 @@ public class LayerDefinition {
         this.material = material;
     }
 
+    public LayerDefinition apply(MeshTransformer transformer) {
+        return new LayerDefinition(transformer.apply(this.mesh), this.material);
+    }
+
     public ModelPart bakeRoot() {
         return this.mesh.getRoot().bake(this.material.xTexSize, this.material.yTexSize);
     }

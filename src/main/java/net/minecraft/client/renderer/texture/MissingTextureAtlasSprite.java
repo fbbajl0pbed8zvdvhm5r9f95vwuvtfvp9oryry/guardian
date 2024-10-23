@@ -26,15 +26,14 @@ public final class MissingTextureAtlasSprite {
 
     private static NativeImage generateMissingImage(int width, int height) {
         NativeImage nativeImage = new NativeImage(width, height, false);
-        int i = -16777216;
-        int j = -524040;
+        int i = -524040;
 
-        for (int k = 0; k < height; k++) {
-            for (int l = 0; l < width; l++) {
-                if (k < height / 2 ^ l < width / 2) {
-                    nativeImage.setPixelRGBA(l, k, -524040);
+        for (int j = 0; j < height; j++) {
+            for (int k = 0; k < width; k++) {
+                if (j < height / 2 ^ k < width / 2) {
+                    nativeImage.setPixel(k, j, -524040);
                 } else {
-                    nativeImage.setPixelRGBA(l, k, -16777216);
+                    nativeImage.setPixel(k, j, -16777216);
                 }
             }
         }

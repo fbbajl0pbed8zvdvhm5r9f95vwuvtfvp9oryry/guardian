@@ -113,6 +113,15 @@ public class AttributeMap {
         });
     }
 
+    public void assignPermanentModifiers(AttributeMap map) {
+        map.attributes.values().forEach(attributeInstance -> {
+            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
+            if (attributeInstance2 != null) {
+                attributeInstance2.addPermanentModifiers(attributeInstance.getPermanentModifiers());
+            }
+        });
+    }
+
     public ListTag save() {
         ListTag listTag = new ListTag();
 
@@ -129,7 +138,7 @@ public class AttributeMap {
             String string = compoundTag.getString("id");
             ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
             if (resourceLocation != null) {
-                Util.ifElse(BuiltInRegistries.ATTRIBUTE.getHolder(resourceLocation), reference -> {
+                Util.ifElse(BuiltInRegistries.ATTRIBUTE.get(resourceLocation), reference -> {
                     AttributeInstance attributeInstance = this.getInstance(reference);
                     if (attributeInstance != null) {
                         attributeInstance.load(compoundTag);

@@ -32,6 +32,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -41,9 +43,9 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
@@ -83,6 +85,7 @@ public class Warden extends Monster implements VibrationSystem {
     private static final float KNOCKBACK_RESISTANCE = 1.0F;
     private static final float ATTACK_KNOCKBACK = 1.5F;
     private static final int ATTACK_DAMAGE = 30;
+    private static final int FOLLOW_RANGE = 24;
     private static final EntityDataAccessor<Integer> CLIENT_ANGER_LEVEL = SynchedEntityData.defineId(Warden.class, EntityDataSerializers.INT);
     private static final int DARKNESS_DISPLAY_LIMIT = 200;
     private static final int DARKNESS_DURATION = 260;
@@ -151,12 +154,9 @@ public class Warden extends Monster implements VibrationSystem {
         return 0.0F;
     }
 
-    /**
-     * Returns whether this Entity is invulnerable to the given DamageSource.
-     */
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return this.isDiggingOrEmerging() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? true : super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return this.isDiggingOrEmerging() && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? true : super.isInvulnerableTo(level, damageSource);
     }
 
     boolean isDiggingOrEmerging() {
@@ -184,7 +184,8 @@ public class Warden extends Monster implements VibrationSystem {
             .add(Attributes.MOVEMENT_SPEED, 0.3F)
             .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
             .add(Attributes.ATTACK_KNOCKBACK, 1.5)
-            .add(Attributes.ATTACK_DAMAGE, 30.0);
+            .add(Attributes.ATTACK_DAMAGE, 30.0)
+            .add(Attributes.FOLLOW_RANGE, 24.0);
     }
 
     @Override
@@ -222,11 +223,11 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        this.level().broadcastEntityEvent(this, (byte)4);
+    public boolean doHurtTarget(ServerLevel level, Entity source) {
+        level.broadcastEntityEvent(this, (byte)4);
         this.playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 10.0F, this.getVoicePitch());
         SonicBoom.setCooldown(this, 40);
-        return super.doHurtTarget(entity);
+        return super.doHurtTarget(level, source);
     }
 
     @Override
@@ -288,18 +289,18 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     @Override
-    protected void customServerAiStep() {
-        ServerLevel serverLevel = (ServerLevel)this.level();
-        serverLevel.getProfiler().push("wardenBrain");
-        this.getBrain().tick(serverLevel, this);
-        this.level().getProfiler().pop();
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("wardenBrain");
+        this.getBrain().tick(level, this);
+        profilerFiller.pop();
+        super.customServerAiStep(level);
         if ((this.tickCount + this.getId()) % 120 == 0) {
-            applyDarknessAround(serverLevel, this.position(), this, 20);
+            applyDarknessAround(level, this.position(), this, 20);
         }
 
         if (this.tickCount % 20 == 0) {
-            this.angerManagement.tick(serverLevel, this::canTargetEntity);
+            this.angerManagement.tick(level, this::canTargetEntity);
             this.syncClientAngerLevel();
         }
 
@@ -337,7 +338,7 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     private void clientDiggingParticles(AnimationState animationState) {
-        if ((float)animationState.getAccumulatedTime() < 4500.0F) {
+        if ((float)animationState.getTimeInMillis(this.tickCount) < 4500.0F) {
             RandomSource randomSource = this.getRandom();
             BlockState blockState = this.getBlockStateOn();
             if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
@@ -514,30 +515,27 @@ public class Warden extends Monster implements VibrationSystem {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.getBrain().setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN, Unit.INSTANCE, 1200L);
-        if (spawnType == MobSpawnType.TRIGGERED) {
+        if (spawnReason == EntitySpawnReason.TRIGGERED) {
             this.setPose(Pose.EMERGING);
             this.getBrain().setMemoryWithExpiry(MemoryModuleType.IS_EMERGING, Unit.INSTANCE, WardenAi.EMERGE_DURATION);
             this.playSound(SoundEvents.WARDEN_AGITATED, 5.0F, 1.0F);
         }
 
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        boolean bl = super.hurt(source, amount);
-        if (!this.level().isClientSide && !this.isNoAi() && !this.isDiggingOrEmerging()) {
-            Entity entity = source.getEntity();
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        boolean bl = super.hurtServer(level, damageSource, amount);
+        if (!this.isNoAi() && !this.isDiggingOrEmerging()) {
+            Entity entity = damageSource.getEntity();
             this.increaseAngerAt(entity, AngerLevel.ANGRY.getMinimumAnger() + 20, false);
             if (this.brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty()
                 && entity instanceof LivingEntity livingEntity
-                && (source.isDirect() || this.closerThan(livingEntity, 5.0))) {
+                && (damageSource.isDirect() || this.closerThan(livingEntity, 5.0))) {
                 this.setAttackTarget(livingEntity);
             }
         }

@@ -15,7 +15,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TripWireBlock extends Block {
     public static final MapCodec<TripWireBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("hook").forGetter(tripWireBlock -> tripWireBlock.hook), propertiesCodec())
+        instance -> instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("hook").forGetter(tripwire -> tripwire.hook), propertiesCodec())
             .apply(instance, TripWireBlock::new)
     );
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -80,16 +81,20 @@ public class TripWireBlock extends Block {
             .setValue(WEST, this.shouldConnectTo(blockGetter.getBlockState(blockPos.west()), Direction.WEST));
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return facing.getAxis().isHorizontal()
-            ? state.setValue(PROPERTY_BY_DIRECTION.get(facing), this.shouldConnectTo(facingState, facing))
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
+        return direction.getAxis().isHorizontal()
+            ? state.setValue(PROPERTY_BY_DIRECTION.get(direction), this.shouldConnectTo(neighborState, direction))
+            : super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
@@ -136,10 +141,15 @@ public class TripWireBlock extends Block {
     }
 
     @Override
+    protected VoxelShape getEntityInsideCollisionShape(BlockState state, Level level, BlockPos pos) {
+        return state.getShape(level, pos);
+    }
+
+    @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         if (!level.isClientSide) {
             if (!state.getValue(POWERED)) {
-                this.checkPressed(level, pos);
+                this.checkPressed(level, pos, List.of(entity));
             }
         }
     }
@@ -153,11 +163,16 @@ public class TripWireBlock extends Block {
 
     private void checkPressed(Level level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
+        List<? extends Entity> list = level.getEntities(null, blockState.getShape(level, pos).bounds().move(pos));
+        this.checkPressed(level, pos, list);
+    }
+
+    private void checkPressed(Level level, BlockPos pos, List<? extends Entity> entities) {
+        BlockState blockState = level.getBlockState(pos);
         boolean bl = blockState.getValue(POWERED);
         boolean bl2 = false;
-        List<? extends Entity> list = level.getEntities(null, blockState.getShape(level, pos).bounds().move(pos));
-        if (!list.isEmpty()) {
-            for (Entity entity : list) {
+        if (!entities.isEmpty()) {
+            for (Entity entity : entities) {
                 if (!entity.isIgnoringBlockTriggers()) {
                     bl2 = true;
                     break;

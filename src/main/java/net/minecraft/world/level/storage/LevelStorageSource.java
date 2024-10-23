@@ -39,6 +39,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.FileUtil;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -78,7 +79,7 @@ import org.slf4j.Logger;
 public class LevelStorageSource {
     static final Logger LOGGER = LogUtils.getLogger();
     static final DateTimeFormatter FORMATTER = FileNameDateFormatter.create();
-    private static final String TAG_DATA = "Data";
+    public static final String TAG_DATA = "Data";
     private static final PathMatcher NO_SYMLINKS_ALLOWED = path -> false;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
     private static final int UNCOMPRESSED_NBT_QUOTA = 104857600;
@@ -128,16 +129,16 @@ public class LevelStorageSource {
     }
 
     public static LevelDataAndDimensions getLevelDataAndDimensions(
-        Dynamic<?> dynamic, WorldDataConfiguration dataConfiguration, Registry<LevelStem> levelStemRegistry, RegistryAccess.Frozen registry
+        Dynamic<?> levelData, WorldDataConfiguration dataConfiguration, Registry<LevelStem> levelStemRegistry, HolderLookup.Provider registries
     ) {
-        Dynamic<?> dynamic2 = RegistryOps.injectRegistryContext(dynamic, registry);
-        Dynamic<?> dynamic3 = dynamic2.get("WorldGenSettings").orElseEmptyMap();
-        WorldGenSettings worldGenSettings = WorldGenSettings.CODEC.parse(dynamic3).getOrThrow();
-        LevelSettings levelSettings = LevelSettings.parse(dynamic2, dataConfiguration);
+        Dynamic<?> dynamic = RegistryOps.injectRegistryContext(levelData, registries);
+        Dynamic<?> dynamic2 = dynamic.get("WorldGenSettings").orElseEmptyMap();
+        WorldGenSettings worldGenSettings = WorldGenSettings.CODEC.parse(dynamic2).getOrThrow();
+        LevelSettings levelSettings = LevelSettings.parse(dynamic, dataConfiguration);
         WorldDimensions.Complete complete = worldGenSettings.dimensions().bake(levelStemRegistry);
-        Lifecycle lifecycle = complete.lifecycle().add(registry.allRegistriesLifecycle());
+        Lifecycle lifecycle = complete.lifecycle().add(registries.allRegistriesLifecycle());
         PrimaryLevelData primaryLevelData = PrimaryLevelData.parse(
-            dynamic2, levelSettings, complete.specialWorldProperty(), worldGenSettings.options(), lifecycle
+            dynamic, levelSettings, complete.specialWorldProperty(), worldGenSettings.options(), lifecycle
         );
         return new LevelDataAndDimensions(primaryLevelData, complete);
     }
@@ -179,7 +180,6 @@ public class LevelStorageSource {
                     return this.readLevelSummary(levelDirectory, bl);
                 } catch (OutOfMemoryError outOfMemoryError) {
                     MemoryReserve.release();
-                    System.gc();
                     String string = "Ran out of memory trying to read summary of world folder \"" + levelDirectory.directoryName() + "\"";
                     LOGGER.error(LogUtils.FATAL_MARKER, string);
                     OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
@@ -197,7 +197,7 @@ public class LevelStorageSource {
 
                     throw new ReportedException(crashReport);
                 }
-            }, Util.backgroundExecutor()));
+            }, Util.backgroundExecutor().forName("loadLevelSummaries")));
         }
 
         return Util.sequenceFailFastAndCancel(list).thenApply(listx -> listx.stream().filter(Objects::nonNull).sorted().toList());

@@ -34,7 +34,8 @@ public class FaceBakery {
         Direction facing,
         ModelState transform,
         @Nullable BlockElementRotation rotation,
-        boolean shade
+        boolean shade,
+        int lightEmission
     ) {
         BlockFaceUV blockFaceUV = face.uv();
         if (transform.isUvLocked()) {
@@ -50,14 +51,14 @@ public class FaceBakery {
         blockFaceUV.uvs[2] = Mth.lerp(f, blockFaceUV.uvs[2], g);
         blockFaceUV.uvs[1] = Mth.lerp(f, blockFaceUV.uvs[1], h);
         blockFaceUV.uvs[3] = Mth.lerp(f, blockFaceUV.uvs[3], h);
-        int[] is = this.makeVertices(blockFaceUV, sprite, facing, this.setupShape(posFrom, posTo), transform.getRotation(), rotation, shade);
+        int[] is = this.makeVertices(blockFaceUV, sprite, facing, this.setupShape(posFrom, posTo), transform.getRotation(), rotation);
         Direction direction = calculateFacing(is);
         System.arraycopy(fs, 0, blockFaceUV.uvs, 0, fs.length);
         if (rotation == null) {
             this.recalculateWinding(is, direction);
         }
 
-        return new BakedQuad(is, face.tintIndex(), direction, sprite, shade);
+        return new BakedQuad(is, face.tintIndex(), direction, sprite, shade, lightEmission);
     }
 
     public static BlockFaceUV recomputeUVs(BlockFaceUV uv, Direction facing, Transformation rotation) {
@@ -104,14 +105,13 @@ public class FaceBakery {
         TextureAtlasSprite sprite,
         Direction orientation,
         float[] posDiv16,
-        Transformation rotation,
-        @Nullable BlockElementRotation partRotation,
-        boolean shade
+        Transformation transformation,
+        @Nullable BlockElementRotation partRotation
     ) {
         int[] is = new int[32];
 
         for (int i = 0; i < 4; i++) {
-            this.bakeVertex(is, i, orientation, uvs, posDiv16, sprite, rotation, partRotation, shade);
+            this.bakeVertex(is, i, orientation, uvs, posDiv16, sprite, transformation, partRotation);
         }
 
         return is;
@@ -135,14 +135,13 @@ public class FaceBakery {
         BlockFaceUV blockFaceUV,
         float[] posDiv16,
         TextureAtlasSprite sprite,
-        Transformation rotation,
-        @Nullable BlockElementRotation partRotation,
-        boolean shade
+        Transformation transformation,
+        @Nullable BlockElementRotation partRotation
     ) {
         FaceInfo.VertexInfo vertexInfo = FaceInfo.fromFacing(facing).getVertexInfo(vertexIndex);
         Vector3f vector3f = new Vector3f(posDiv16[vertexInfo.xFace], posDiv16[vertexInfo.yFace], posDiv16[vertexInfo.zFace]);
         this.applyElementRotation(vector3f, partRotation);
-        this.applyModelRotation(vector3f, rotation);
+        this.applyModelRotation(vector3f, transformation);
         this.fillVertex(vertexData, vertexIndex, vector3f, sprite, blockFaceUV);
     }
 
@@ -221,7 +220,7 @@ public class FaceBakery {
         float f = 0.0F;
 
         for (Direction direction2 : Direction.values()) {
-            Vec3i vec3i = direction2.getNormal();
+            Vec3i vec3i = direction2.getUnitVec3i();
             Vector3f vector3f7 = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
             float g = vector3f6.dot(vector3f7);
             if (g >= 0.0F && g > f) {

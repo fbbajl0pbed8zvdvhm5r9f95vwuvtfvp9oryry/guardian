@@ -16,13 +16,13 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
@@ -59,7 +59,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
      * Get the parameters used by this object.
      */
     @Override
-    public Set<LootContextParam<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getReferencedContextParams() {
         return this.modifiers.stream().flatMap(modifier -> modifier.amount.getReferencedContextParams().stream()).collect(ImmutableSet.toImmutableSet());
     }
 
@@ -74,9 +74,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             stack.update(
                 DataComponents.ATTRIBUTE_MODIFIERS,
                 ItemAttributeModifiers.EMPTY,
-                itemAttributeModifiers -> itemAttributeModifiers.modifiers().isEmpty()
-                    ? this.updateModifiers(context, stack.getItem().getDefaultAttributeModifiers())
-                    : this.updateModifiers(context, itemAttributeModifiers)
+                itemAttributeModifiers -> this.updateModifiers(context, itemAttributeModifiers)
             );
         }
 

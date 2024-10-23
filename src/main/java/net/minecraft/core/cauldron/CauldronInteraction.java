@@ -11,9 +11,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.FluidState;
 
 public interface CauldronInteraction {
     Map<String, CauldronInteraction.InteractionMap> INTERACTIONS = new Object2ObjectArrayMap<>();
@@ -37,209 +39,159 @@ public interface CauldronInteraction {
     CauldronInteraction.InteractionMap WATER = newInteractionMap("water");
     CauldronInteraction.InteractionMap LAVA = newInteractionMap("lava");
     CauldronInteraction.InteractionMap POWDER_SNOW = newInteractionMap("powder_snow");
-    CauldronInteraction FILL_WATER = (state, level, pos, player, hand, stack) -> emptyBucket(
-        level, pos, player, hand, stack, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY
-    );
-    CauldronInteraction FILL_LAVA = (state, level, pos, player, hand, stack) -> emptyBucket(
-        level, pos, player, hand, stack, Blocks.LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA
-    );
-    CauldronInteraction FILL_POWDER_SNOW = (state, level, pos, player, hand, stack) -> emptyBucket(
-        level,
-        pos,
-        player,
-        hand,
-        stack,
-        Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
-        SoundEvents.BUCKET_EMPTY_POWDER_SNOW
-    );
-    CauldronInteraction SHULKER_BOX = (state, level, pos, player, hand, stack) -> {
-        Block block = Block.byItem(stack.getItem());
-        if (!(block instanceof ShulkerBoxBlock)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-
-        if (!level.isClientSide) {
-            ItemStack itemStack = stack.transmuteCopy(Blocks.SHULKER_BOX, 1);
-            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, itemStack, false));
-            player.awardStat(Stats.CLEAN_SHULKER_BOX);
-            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
-        }
-
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    };
-    CauldronInteraction BANNER = (state, level, pos, player, hand, stack) -> {
-        BannerPatternLayers bannerPatternLayers = stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-        if (bannerPatternLayers.layers().isEmpty()) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-
-        if (!level.isClientSide) {
-            ItemStack itemStack = stack.copyWithCount(1);
-            itemStack.set(DataComponents.BANNER_PATTERNS, bannerPatternLayers.removeLast());
-            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, itemStack, false));
-            player.awardStat(Stats.CLEAN_BANNER);
-            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
-        }
-
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    };
-    CauldronInteraction DYED_ITEM = (state, level, pos, player, hand, stack) -> {
-        if (!stack.is(ItemTags.DYEABLE)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-
-        if (!stack.has(DataComponents.DYED_COLOR)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-
-        if (!level.isClientSide) {
-            stack.remove(DataComponents.DYED_COLOR);
-            player.awardStat(Stats.CLEAN_ARMOR);
-            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
-        }
-
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    };
 
     static CauldronInteraction.InteractionMap newInteractionMap(String name) {
         Object2ObjectOpenHashMap<Item, CauldronInteraction> object2ObjectOpenHashMap = new Object2ObjectOpenHashMap<>();
-        object2ObjectOpenHashMap.defaultReturnValue((state, level, pos, player, hand, stack) -> ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
+        object2ObjectOpenHashMap.defaultReturnValue((blockState, level, blockPos, player, interactionHand, itemStack) -> InteractionResult.TRY_WITH_EMPTY_HAND);
         CauldronInteraction.InteractionMap interactionMap = new CauldronInteraction.InteractionMap(name, object2ObjectOpenHashMap);
         INTERACTIONS.put(name, interactionMap);
         return interactionMap;
     }
 
-    ItemInteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack);
+    InteractionResult interact(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack);
 
     static void bootStrap() {
         Map<Item, CauldronInteraction> map = EMPTY.map();
         addDefaultInteractions(map);
-        map.put(Items.POTION, (state, level, pos, player, hand, stack) -> {
-            PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
+        map.put(Items.POTION, (blockState, level, blockPos, player, interactionHand, itemStack) -> {
+            PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
             if (potionContents != null && potionContents.is(Potions.WATER)) {
                 if (!level.isClientSide) {
-                    Item item = stack.getItem();
-                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
+                    Item item = itemStack.getItem();
+                    player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
                     player.awardStat(Stats.USE_CAULDRON);
                     player.awardStat(Stats.ITEM_USED.get(item));
-                    level.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState());
-                    level.playSound((Player)null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+                    level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
+                    level.playSound((Player)null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
                 }
 
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             } else {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
         });
         Map<Item, CauldronInteraction> map2 = WATER.map();
         addDefaultInteractions(map2);
         map2.put(
             Items.BUCKET,
-            (state, level, pos, player, hand, stack) -> fillBucket(
-                state,
+            (blockState, level, blockPos, player, interactionHand, itemStack) -> fillBucket(
+                blockState,
                 level,
-                pos,
+                blockPos,
                 player,
-                hand,
-                stack,
+                interactionHand,
+                itemStack,
                 new ItemStack(Items.WATER_BUCKET),
-                blockState -> blockState.getValue(LayeredCauldronBlock.LEVEL) == 3,
+                blockStatex -> blockStatex.getValue(LayeredCauldronBlock.LEVEL) == 3,
                 SoundEvents.BUCKET_FILL
             )
         );
-        map2.put(Items.GLASS_BOTTLE, (state, level, pos, player, hand, stack) -> {
-            if (!level.isClientSide) {
-                Item item = stack.getItem();
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, PotionContents.createItemStack(Items.POTION, Potions.WATER)));
-                player.awardStat(Stats.USE_CAULDRON);
-                player.awardStat(Stats.ITEM_USED.get(item));
-                LayeredCauldronBlock.lowerFillLevel(state, level, pos);
-                level.playSound((Player)null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
-            }
-
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
-        });
-        map2.put(Items.POTION, (state, level, pos, player, hand, stack) -> {
-            if (state.getValue(LayeredCauldronBlock.LEVEL) == 3) {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            }
-
-            PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
-            if (potionContents != null && potionContents.is(Potions.WATER)) {
+        map2.put(
+            Items.GLASS_BOTTLE,
+            (blockState, level, blockPos, player, interactionHand, itemStack) -> {
                 if (!level.isClientSide) {
-                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
+                    Item item = itemStack.getItem();
+                    player.setItemInHand(
+                        interactionHand, ItemUtils.createFilledResult(itemStack, player, PotionContents.createItemStack(Items.POTION, Potions.WATER))
+                    );
                     player.awardStat(Stats.USE_CAULDRON);
-                    player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-                    level.setBlockAndUpdate(pos, state.cycle(LayeredCauldronBlock.LEVEL));
-                    level.playSound((Player)null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+                    player.awardStat(Stats.ITEM_USED.get(item));
+                    LayeredCauldronBlock.lowerFillLevel(blockState, level, blockPos);
+                    level.playSound((Player)null, blockPos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    level.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
                 }
 
-                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
+            }
+        );
+        map2.put(Items.POTION, (blockState, level, blockPos, player, interactionHand, itemStack) -> {
+            if (blockState.getValue(LayeredCauldronBlock.LEVEL) == 3) {
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
+            }
+
+            PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
+            if (potionContents != null && potionContents.is(Potions.WATER)) {
+                if (!level.isClientSide) {
+                    player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
+                    player.awardStat(Stats.USE_CAULDRON);
+                    player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                    level.setBlockAndUpdate(blockPos, blockState.cycle(LayeredCauldronBlock.LEVEL));
+                    level.playSound((Player)null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+                }
+
+                return InteractionResult.SUCCESS;
             } else {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
         });
-        map2.put(Items.LEATHER_BOOTS, DYED_ITEM);
-        map2.put(Items.LEATHER_LEGGINGS, DYED_ITEM);
-        map2.put(Items.LEATHER_CHESTPLATE, DYED_ITEM);
-        map2.put(Items.LEATHER_HELMET, DYED_ITEM);
-        map2.put(Items.LEATHER_HORSE_ARMOR, DYED_ITEM);
-        map2.put(Items.WOLF_ARMOR, DYED_ITEM);
-        map2.put(Items.WHITE_BANNER, BANNER);
-        map2.put(Items.GRAY_BANNER, BANNER);
-        map2.put(Items.BLACK_BANNER, BANNER);
-        map2.put(Items.BLUE_BANNER, BANNER);
-        map2.put(Items.BROWN_BANNER, BANNER);
-        map2.put(Items.CYAN_BANNER, BANNER);
-        map2.put(Items.GREEN_BANNER, BANNER);
-        map2.put(Items.LIGHT_BLUE_BANNER, BANNER);
-        map2.put(Items.LIGHT_GRAY_BANNER, BANNER);
-        map2.put(Items.LIME_BANNER, BANNER);
-        map2.put(Items.MAGENTA_BANNER, BANNER);
-        map2.put(Items.ORANGE_BANNER, BANNER);
-        map2.put(Items.PINK_BANNER, BANNER);
-        map2.put(Items.PURPLE_BANNER, BANNER);
-        map2.put(Items.RED_BANNER, BANNER);
-        map2.put(Items.YELLOW_BANNER, BANNER);
-        map2.put(Items.WHITE_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.GRAY_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.BLACK_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.BLUE_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.BROWN_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.CYAN_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.GREEN_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.LIGHT_BLUE_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.LIGHT_GRAY_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.LIME_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.MAGENTA_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.ORANGE_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.PINK_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.PURPLE_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.RED_SHULKER_BOX, SHULKER_BOX);
-        map2.put(Items.YELLOW_SHULKER_BOX, SHULKER_BOX);
+        map2.put(Items.LEATHER_BOOTS, CauldronInteraction::dyedItemIteration);
+        map2.put(Items.LEATHER_LEGGINGS, CauldronInteraction::dyedItemIteration);
+        map2.put(Items.LEATHER_CHESTPLATE, CauldronInteraction::dyedItemIteration);
+        map2.put(Items.LEATHER_HELMET, CauldronInteraction::dyedItemIteration);
+        map2.put(Items.LEATHER_HORSE_ARMOR, CauldronInteraction::dyedItemIteration);
+        map2.put(Items.WOLF_ARMOR, CauldronInteraction::dyedItemIteration);
+        map2.put(Items.WHITE_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.GRAY_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.BLACK_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.BLUE_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.BROWN_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.CYAN_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.GREEN_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.LIGHT_BLUE_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.LIGHT_GRAY_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.LIME_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.MAGENTA_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.ORANGE_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.PINK_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.PURPLE_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.RED_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.YELLOW_BANNER, CauldronInteraction::bannerInteraction);
+        map2.put(Items.WHITE_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.GRAY_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.BLACK_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.BLUE_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.BROWN_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.CYAN_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.GREEN_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.LIGHT_BLUE_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.LIGHT_GRAY_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.LIME_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.MAGENTA_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.ORANGE_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.PINK_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.PURPLE_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.RED_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
+        map2.put(Items.YELLOW_SHULKER_BOX, CauldronInteraction::shulkerBoxInteraction);
         Map<Item, CauldronInteraction> map3 = LAVA.map();
         map3.put(
             Items.BUCKET,
-            (state, level, pos, player, hand, stack) -> fillBucket(
-                state, level, pos, player, hand, stack, new ItemStack(Items.LAVA_BUCKET), blockState -> true, SoundEvents.BUCKET_FILL_LAVA
+            (blockState, level, blockPos, player, interactionHand, itemStack) -> fillBucket(
+                blockState,
+                level,
+                blockPos,
+                player,
+                interactionHand,
+                itemStack,
+                new ItemStack(Items.LAVA_BUCKET),
+                blockStatex -> true,
+                SoundEvents.BUCKET_FILL_LAVA
             )
         );
         addDefaultInteractions(map3);
         Map<Item, CauldronInteraction> map4 = POWDER_SNOW.map();
         map4.put(
             Items.BUCKET,
-            (state, level, pos, player, hand, stack) -> fillBucket(
-                state,
+            (blockState, level, blockPos, player, interactionHand, itemStack) -> fillBucket(
+                blockState,
                 level,
-                pos,
+                blockPos,
                 player,
-                hand,
-                stack,
+                interactionHand,
+                itemStack,
                 new ItemStack(Items.POWDER_SNOW_BUCKET),
-                blockState -> blockState.getValue(LayeredCauldronBlock.LEVEL) == 3,
+                blockStatex -> blockStatex.getValue(LayeredCauldronBlock.LEVEL) == 3,
                 SoundEvents.BUCKET_FILL_POWDER_SNOW
             )
         );
@@ -247,12 +199,12 @@ public interface CauldronInteraction {
     }
 
     static void addDefaultInteractions(Map<Item, CauldronInteraction> interactionsMap) {
-        interactionsMap.put(Items.LAVA_BUCKET, FILL_LAVA);
-        interactionsMap.put(Items.WATER_BUCKET, FILL_WATER);
-        interactionsMap.put(Items.POWDER_SNOW_BUCKET, FILL_POWDER_SNOW);
+        interactionsMap.put(Items.LAVA_BUCKET, CauldronInteraction::fillLavaInteraction);
+        interactionsMap.put(Items.WATER_BUCKET, CauldronInteraction::fillWaterInteraction);
+        interactionsMap.put(Items.POWDER_SNOW_BUCKET, CauldronInteraction::fillPowderSnowInteraction);
     }
 
-    static ItemInteractionResult fillBucket(
+    static InteractionResult fillBucket(
         BlockState state,
         Level level,
         BlockPos pos,
@@ -264,7 +216,7 @@ public interface CauldronInteraction {
         SoundEvent fillSound
     ) {
         if (!statePredicate.test(state)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
         if (!level.isClientSide) {
@@ -277,15 +229,15 @@ public interface CauldronInteraction {
             level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
         }
 
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
-    static ItemInteractionResult emptyBucket(
-        Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack filledStack, BlockState state, SoundEvent emptySound
+    static InteractionResult emptyBucket(
+        Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack filledStackl, BlockState state, SoundEvent emptySound
     ) {
         if (!level.isClientSide) {
-            Item item = filledStack.getItem();
-            player.setItemInHand(hand, ItemUtils.createFilledResult(filledStack, player, new ItemStack(Items.BUCKET)));
+            Item item = filledStackl.getItem();
+            player.setItemInHand(hand, ItemUtils.createFilledResult(filledStackl, player, new ItemStack(Items.BUCKET)));
             player.awardStat(Stats.FILL_CAULDRON);
             player.awardStat(Stats.ITEM_USED.get(item));
             level.setBlockAndUpdate(pos, state);
@@ -293,7 +245,95 @@ public interface CauldronInteraction {
             level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
         }
 
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult fillWaterInteraction(
+        BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack filledStack
+    ) {
+        return emptyBucket(
+            level, pos, player, hand, filledStack, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3), SoundEvents.BUCKET_EMPTY
+        );
+    }
+
+    private static InteractionResult fillLavaInteraction(
+        BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack filledStack
+    ) {
+        return isUnderWater(level, pos)
+            ? InteractionResult.CONSUME
+            : emptyBucket(level, pos, player, hand, filledStack, Blocks.LAVA_CAULDRON.defaultBlockState(), SoundEvents.BUCKET_EMPTY_LAVA);
+    }
+
+    private static InteractionResult fillPowderSnowInteraction(
+        BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack filledStack
+    ) {
+        return isUnderWater(level, pos)
+            ? InteractionResult.CONSUME
+            : emptyBucket(
+                level,
+                pos,
+                player,
+                hand,
+                filledStack,
+                Blocks.POWDER_SNOW_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
+                SoundEvents.BUCKET_EMPTY_POWDER_SNOW
+            );
+    }
+
+    private static InteractionResult shulkerBoxInteraction(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
+        Block block = Block.byItem(stack.getItem());
+        if (!(block instanceof ShulkerBoxBlock)) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        if (!level.isClientSide) {
+            ItemStack itemStack = stack.transmuteCopy(Blocks.SHULKER_BOX, 1);
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, itemStack, false));
+            player.awardStat(Stats.CLEAN_SHULKER_BOX);
+            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+        }
+
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult bannerInteraction(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
+        BannerPatternLayers bannerPatternLayers = stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+        if (bannerPatternLayers.layers().isEmpty()) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        if (!level.isClientSide) {
+            ItemStack itemStack = stack.copyWithCount(1);
+            itemStack.set(DataComponents.BANNER_PATTERNS, bannerPatternLayers.removeLast());
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, itemStack, false));
+            player.awardStat(Stats.CLEAN_BANNER);
+            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+        }
+
+        return InteractionResult.SUCCESS;
+    }
+
+    private static InteractionResult dyedItemIteration(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {
+        if (!stack.is(ItemTags.DYEABLE)) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        if (!stack.has(DataComponents.DYED_COLOR)) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+
+        if (!level.isClientSide) {
+            stack.remove(DataComponents.DYED_COLOR);
+            player.awardStat(Stats.CLEAN_ARMOR);
+            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+        }
+
+        return InteractionResult.SUCCESS;
+    }
+
+    private static boolean isUnderWater(Level level, BlockPos pos) {
+        FluidState fluidState = level.getFluidState(pos.above());
+        return fluidState.is(FluidTags.WATER);
     }
 
     record InteractionMap(String name, Map<Item, CauldronInteraction> map) {

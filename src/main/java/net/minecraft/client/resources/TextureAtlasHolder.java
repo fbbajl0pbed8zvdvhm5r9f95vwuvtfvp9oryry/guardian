@@ -13,7 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.Zone;
 
 @Environment(EnvType.CLIENT)
 public abstract class TextureAtlasHolder implements PreparableReloadListener, AutoCloseable {
@@ -46,26 +47,19 @@ public abstract class TextureAtlasHolder implements PreparableReloadListener, Au
 
     @Override
     public final CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier preparationBarrier,
-        ResourceManager resourceManager,
-        ProfilerFiller preparationsProfiler,
-        ProfilerFiller reloadProfiler,
-        Executor backgroundExecutor,
-        Executor gameExecutor
+        PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
     ) {
         return SpriteLoader.create(this.textureAtlas)
-            .loadAndStitch(resourceManager, this.atlasInfoLocation, 0, backgroundExecutor, this.metadataSections)
+            .loadAndStitch(manager, this.atlasInfoLocation, 0, backgroundExecutor, this.metadataSections)
             .thenCompose(SpriteLoader.Preparations::waitForUpload)
-            .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(preparations -> this.apply(preparations, reloadProfiler), gameExecutor);
+            .thenCompose(barrier::wait)
+            .thenAcceptAsync(this::apply, gameExecutor);
     }
 
-    private void apply(SpriteLoader.Preparations preparations, ProfilerFiller profiler) {
-        profiler.startTick();
-        profiler.push("upload");
-        this.textureAtlas.upload(preparations);
-        profiler.pop();
-        profiler.endTick();
+    private void apply(SpriteLoader.Preparations preperations) {
+        try (Zone zone = Profiler.get().zone("upload")) {
+            this.textureAtlas.upload(preperations);
+        }
     }
 
     @Override

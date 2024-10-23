@@ -28,12 +28,9 @@ public abstract class AbstractIllager extends Raider {
         return target instanceof AbstractVillager && target.isBaby() ? false : super.canAttack(target);
     }
 
-    /**
-     * Returns whether this Entity is on the same team as the given Entity.
-     */
     @Override
-    public boolean isAlliedTo(Entity entity) {
-        if (super.isAlliedTo(entity)) {
+    protected boolean considersEntityAsAlly(Entity entity) {
+        if (super.considersEntityAsAlly(entity)) {
             return true;
         } else {
             return !entity.getType().is(EntityTypeTags.ILLAGER_FRIENDS) ? false : this.getTeam() == null && entity.getTeam() == null;

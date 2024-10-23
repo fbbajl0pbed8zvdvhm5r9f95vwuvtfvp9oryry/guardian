@@ -2,6 +2,7 @@ package com.mojang.realmsclient.util;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -17,7 +18,7 @@ public class UploadTokenCache {
         TOKEN_CACHE.remove(worldId);
     }
 
-    public static void put(long worldId, String token) {
+    public static void put(long worldId, @Nullable String token) {
         TOKEN_CACHE.put(worldId, token);
     }
 }

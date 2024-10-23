@@ -17,6 +17,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -222,7 +223,9 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     public boolean tick(LivingEntity entity, Runnable onExpirationRunnable) {
         if (this.hasRemainingDuration()) {
             int i = this.isInfiniteDuration() ? entity.tickCount : this.duration;
-            if (this.effect.value().shouldApplyEffectTickThisTick(i, this.amplifier) && !this.effect.value().applyEffectTick(entity, this.amplifier)) {
+            if (entity.level() instanceof ServerLevel serverLevel
+                && this.effect.value().shouldApplyEffectTickThisTick(i, this.amplifier)
+                && !this.effect.value().applyEffectTick(serverLevel, entity, this.amplifier)) {
                 entity.removeEffect(this.effect);
             }
 
@@ -254,12 +257,12 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         this.effect.value().onEffectStarted(entity, this.amplifier);
     }
 
-    public void onMobRemoved(LivingEntity livingEntity, Entity.RemovalReason reason) {
-        this.effect.value().onMobRemoved(livingEntity, this.amplifier, reason);
+    public void onMobRemoved(ServerLevel level, LivingEntity entity, Entity.RemovalReason reason) {
+        this.effect.value().onMobRemoved(level, entity, this.amplifier, reason);
     }
 
-    public void onMobHurt(LivingEntity livingEntity, DamageSource damageSource, float amount) {
-        this.effect.value().onMobHurt(livingEntity, this.amplifier, damageSource, amount);
+    public void onMobHurt(ServerLevel level, LivingEntity entity, DamageSource damageSource, float amount) {
+        this.effect.value().onMobHurt(level, entity, this.amplifier, damageSource, amount);
     }
 
     public String getDescriptionId() {
@@ -421,7 +424,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             )
         );
         public static final StreamCodec<ByteBuf, MobEffectInstance.Details> STREAM_CODEC = StreamCodec.recursive(
-            streamCodec -> StreamCodec.composite(
+            codec -> StreamCodec.composite(
                 ByteBufCodecs.VAR_INT,
                 MobEffectInstance.Details::amplifier,
                 ByteBufCodecs.VAR_INT,
@@ -432,7 +435,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
                 MobEffectInstance.Details::showParticles,
                 ByteBufCodecs.BOOL,
                 MobEffectInstance.Details::showIcon,
-                streamCodec.apply(ByteBufCodecs::optional),
+                codec.apply(ByteBufCodecs::optional),
                 MobEffectInstance.Details::hiddenEffect,
                 MobEffectInstance.Details::new
             )

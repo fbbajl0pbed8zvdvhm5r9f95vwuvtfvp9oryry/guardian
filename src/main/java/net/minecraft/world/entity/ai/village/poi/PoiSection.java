@@ -30,34 +30,26 @@ public class PoiSection {
     private final Runnable setDirty;
     private boolean isValid;
 
-    public static Codec<PoiSection> codec(Runnable executable) {
-        return RecordCodecBuilder.<PoiSection>create(
-                instance -> instance.group(
-                        RecordCodecBuilder.point(executable),
-                        Codec.BOOL.lenientOptionalFieldOf("Valid", false).forGetter(getter -> getter.isValid),
-                        PoiRecord.codec(executable).listOf().fieldOf("Records").forGetter(getter -> ImmutableList.copyOf(getter.records.values()))
-                    )
-                    .apply(instance, PoiSection::new)
-            )
-            .orElseGet(Util.prefix("Failed to read POI section: ", LOGGER::error), () -> new PoiSection(executable, false, ImmutableList.of()));
-    }
-
     public PoiSection(Runnable setDirty) {
         this(setDirty, true, ImmutableList.of());
     }
 
-    private PoiSection(Runnable setDirty, boolean isValid, List<PoiRecord> records) {
+    PoiSection(Runnable setDirty, boolean isValid, List<PoiRecord> records) {
         this.setDirty = setDirty;
         this.isValid = isValid;
         records.forEach(this::add);
+    }
+
+    public PoiSection.Packed pack() {
+        return new PoiSection.Packed(this.isValid, this.records.values().stream().map(PoiRecord::pack).toList());
     }
 
     public Stream<PoiRecord> getRecords(Predicate<Holder<PoiType>> typePredicate, PoiManager.Occupancy status) {
         return this.byType
             .entrySet()
             .stream()
-            .filter(type -> typePredicate.test(type.getKey()))
-            .flatMap(type -> type.getValue().stream())
+            .filter(entry -> typePredicate.test(entry.getKey()))
+            .flatMap(entry -> entry.getValue().stream())
             .filter(status.getTest());
     }
 
@@ -147,6 +139,20 @@ public class PoiSection {
 
     boolean isValid() {
         return this.isValid;
+    }
+
+    public record Packed(boolean isValid, List<PoiRecord.Packed> records) {
+        public static final Codec<PoiSection.Packed> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Codec.BOOL.lenientOptionalFieldOf("Valid", false).forGetter(PoiSection.Packed::isValid),
+                    PoiRecord.Packed.CODEC.listOf().fieldOf("Records").forGetter(PoiSection.Packed::records)
+                )
+                .apply(instance, PoiSection.Packed::new)
+        );
+
+        public PoiSection unpack(Runnable setDirty) {
+            return new PoiSection(setDirty, this.isValid, this.records.stream().map(packed -> packed.unpack(setDirty)).toList());
+        }
     }
 }
 

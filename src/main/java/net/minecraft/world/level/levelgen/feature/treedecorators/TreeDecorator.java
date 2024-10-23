@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Comparator;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -61,6 +62,10 @@ public abstract class TreeDecorator {
 
         public boolean isAir(BlockPos pos) {
             return this.level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::isAir);
+        }
+
+        public boolean checkBlock(BlockPos pos, Predicate<BlockState> predicate) {
+            return this.level.isStateAtPosition(pos, predicate);
         }
 
         public LevelSimulatedReader level() {

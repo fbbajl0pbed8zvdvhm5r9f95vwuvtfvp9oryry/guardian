@@ -6,10 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.component.DataComponentPredicate;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -29,21 +29,21 @@ public record ItemPredicate(
             .apply(instance, ItemPredicate::new)
     );
 
-    public boolean test(ItemStack itemStack) {
-        if (this.items.isPresent() && !itemStack.is(this.items.get())) {
+    public boolean test(ItemStack stack) {
+        if (this.items.isPresent() && !stack.is(this.items.get())) {
             return false;
         }
 
-        if (!this.count.matches(itemStack.getCount())) {
+        if (!this.count.matches(stack.getCount())) {
             return false;
         }
 
-        if (!this.components.test(itemStack)) {
+        if (!this.components.test(stack)) {
             return false;
         }
 
         for (ItemSubPredicate itemSubPredicate : this.subPredicates.values()) {
-            if (!itemSubPredicate.matches(itemStack)) {
+            if (!itemSubPredicate.matches(stack)) {
                 return false;
             }
         }
@@ -64,13 +64,13 @@ public record ItemPredicate(
             return new ItemPredicate.Builder();
         }
 
-        public ItemPredicate.Builder of(ItemLike... items) {
+        public ItemPredicate.Builder of(HolderGetter<Item> itemRegistry, ItemLike... items) {
             this.items = Optional.of(HolderSet.direct(item -> item.asItem().builtInRegistryHolder(), items));
             return this;
         }
 
-        public ItemPredicate.Builder of(TagKey<Item> tag) {
-            this.items = Optional.of(BuiltInRegistries.ITEM.getOrCreateTag(tag));
+        public ItemPredicate.Builder of(HolderGetter<Item> itemRegistry, TagKey<Item> tag) {
+            this.items = Optional.of(itemRegistry.getOrThrow(tag));
             return this;
         }
 
@@ -79,8 +79,8 @@ public record ItemPredicate(
             return this;
         }
 
-        public <T extends ItemSubPredicate> ItemPredicate.Builder withSubPredicate(ItemSubPredicate.Type<T> type, T itemSubPredicate) {
-            this.subPredicates.put(type, itemSubPredicate);
+        public <T extends ItemSubPredicate> ItemPredicate.Builder withSubPredicate(ItemSubPredicate.Type<T> type, T subPredicate) {
+            this.subPredicates.put(type, subPredicate);
             return this;
         }
 

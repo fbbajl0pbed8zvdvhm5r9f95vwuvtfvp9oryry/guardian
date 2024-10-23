@@ -3,26 +3,28 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameRules;
 
 public class GameRuleCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
         final LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("gamerule").requires(source -> source.hasPermission(2));
-        GameRules.visitGameRuleTypes(
-            new GameRules.GameRuleTypeVisitor() {
-                @Override
-                public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                    literalArgumentBuilder.then(
-                        Commands.literal(key.getId())
-                            .executes(context -> GameRuleCommand.queryRule(context.getSource(), key))
-                            .then(type.createArgument("value").executes(context -> GameRuleCommand.setRule(context, key)))
-                    );
+        new GameRules(commandBuildContext.enabledFeatures())
+            .visitGameRuleTypes(
+                new GameRules.GameRuleTypeVisitor() {
+                    @Override
+                    public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
+                        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilderx = Commands.literal(key.getId());
+                        literalArgumentBuilder.then(
+                            literalArgumentBuilderx.executes(context -> GameRuleCommand.queryRule(context.getSource(), key))
+                                .then(type.createArgument("value").executes(context -> GameRuleCommand.setRule(context, key)))
+                        );
+                    }
                 }
-            }
-        );
+            );
         dispatcher.register(literalArgumentBuilder);
     }
 

@@ -96,17 +96,17 @@ public class StructureUtils {
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(pos);
         structureBlockEntity.setIgnoreEntities(false);
         structureBlockEntity.setStructureName(ResourceLocation.parse(structureName));
+        structureBlockEntity.setMetaData(structureName);
         structureBlockEntity.setStructureSize(size);
         structureBlockEntity.setMode(StructureMode.SAVE);
         structureBlockEntity.setShowBoundingBox(true);
     }
 
-    public static StructureBlockEntity prepareTestStructure(GameTestInfo gameTestInfo, BlockPos pos, Rotation rotation, ServerLevel level) {
+    public static BlockPos getStartCorner(GameTestInfo gameTestInfo, BlockPos pos, Rotation rotation, ServerLevel level) {
         Vec3i vec3i = level.getStructureManager()
             .get(ResourceLocation.parse(gameTestInfo.getStructureName()))
             .orElseThrow(() -> new IllegalStateException("Missing test structure: " + gameTestInfo.getStructureName()))
             .getSize();
-        BoundingBox boundingBox = getStructureBoundingBox(pos, vec3i, rotation);
         BlockPos blockPos;
         if (rotation == Rotation.NONE) {
             blockPos = pos;
@@ -122,6 +122,16 @@ public class StructureUtils {
             blockPos = pos.offset(0, 0, vec3i.getX() - 1);
         }
 
+        return blockPos;
+    }
+
+    public static StructureBlockEntity prepareTestStructure(GameTestInfo gameTestInfo, BlockPos pos, Rotation rotation, ServerLevel level) {
+        Vec3i vec3i = level.getStructureManager()
+            .get(ResourceLocation.parse(gameTestInfo.getStructureName()))
+            .orElseThrow(() -> new IllegalStateException("Missing test structure: " + gameTestInfo.getStructureName()))
+            .getSize();
+        BoundingBox boundingBox = getStructureBoundingBox(pos, vec3i, rotation);
+        BlockPos blockPos = getStartCorner(gameTestInfo, pos, rotation, level);
         forceLoadChunks(boundingBox, level);
         clearSpaceForStructure(boundingBox, level);
         return createStructureBlock(gameTestInfo, blockPos.below(), rotation, level);

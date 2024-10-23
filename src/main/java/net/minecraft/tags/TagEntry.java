@@ -68,7 +68,7 @@ public class TagEntry {
 
             collection.forEach(consumer);
         } else {
-            T object = lookup.element(this.id);
+            T object = lookup.element(this.id, this.required);
             if (object == null) {
                 return !this.required;
             }
@@ -112,10 +112,10 @@ public class TagEntry {
 
     public interface Lookup<T> {
         @Nullable
-        T element(ResourceLocation elementLocation);
+        T element(ResourceLocation id, boolean required);
 
         @Nullable
-        Collection<T> tag(ResourceLocation tagLocation);
+        Collection<T> tag(ResourceLocation id);
     }
 }
 

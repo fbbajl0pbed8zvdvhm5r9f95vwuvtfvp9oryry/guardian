@@ -2,6 +2,7 @@ package net.minecraft.world.entity.animal;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -24,11 +25,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -59,7 +62,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 
-public class Dolphin extends WaterAnimal {
+public class Dolphin extends AgeableWaterCreature {
     private static final EntityDataAccessor<BlockPos> TREASURE_POS = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> GOT_FISH = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> MOISTNESS_LEVEL = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.INT);
@@ -67,6 +70,7 @@ public class Dolphin extends WaterAnimal {
     public static final int TOTAL_AIR_SUPPLY = 4800;
     private static final int TOTAL_MOISTNESS_LEVEL = 2400;
     public static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.isInWater();
+    public static final float BABY_SCALE = 0.65F;
 
     public Dolphin(EntityType<? extends Dolphin> entityType, Level level) {
         super(entityType, level);
@@ -78,11 +82,22 @@ public class Dolphin extends WaterAnimal {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setAirSupply(this.getMaxAirSupply());
         this.setXRot(0.0F);
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        SpawnGroupData spawnGroupData2 = Objects.requireNonNullElseGet(spawnGroupData, () -> new AgeableMob.AgeableMobGroupData(0.1F));
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData2);
+    }
+
+    @Nullable
+    public Dolphin getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.DOLPHIN.create(level, EntitySpawnReason.BREEDING);
+    }
+
+    @Override
+    public float getAgeScale() {
+        return this.isBaby() ? 0.65F : 1.0F;
     }
 
     @Override
@@ -177,6 +192,11 @@ public class Dolphin extends WaterAnimal {
     }
 
     @Override
+    public boolean canAttack(LivingEntity target) {
+        return !this.isBaby() && super.canAttack(target);
+    }
+
+    @Override
     public int getMaxAirSupply() {
         return 4800;
     }
@@ -205,24 +225,20 @@ public class Dolphin extends WaterAnimal {
     }
 
     @Override
-    public boolean canTakeItem(ItemStack itemstack) {
-        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemstack);
-        return !this.getItemBySlot(equipmentSlot).isEmpty() ? false : equipmentSlot == EquipmentSlot.MAINHAND && super.canTakeItem(itemstack);
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND && this.canPickUpLoot();
     }
 
-    /**
-     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
-     */
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
+    protected void pickUpItem(ServerLevel level, ItemEntity entity) {
         if (this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
-            ItemStack itemStack = itemEntity.getItem();
+            ItemStack itemStack = entity.getItem();
             if (this.canHoldItem(itemStack)) {
-                this.onItemPickup(itemEntity);
+                this.onItemPickup(entity);
                 this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
                 this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
-                this.take(itemEntity, itemStack.getCount());
-                itemEntity.discard();
+                this.take(entity, itemStack.getCount());
+                entity.discard();
             }
         }
     }
@@ -299,9 +315,15 @@ public class Dolphin extends WaterAnimal {
                 this.playSound(SoundEvents.DOLPHIN_EAT, 1.0F, 1.0F);
             }
 
-            this.setGotFish(true);
-            itemStack.consume(1, player);
-            return InteractionResult.sidedSuccess(this.level().isClientSide);
+            if (this.isBaby()) {
+                itemStack.consume(1, player);
+                this.ageUp(getSpeedUpSecondsWhenFeeding(-this.age), true);
+            } else {
+                this.setGotFish(true);
+                itemStack.consume(1, player);
+            }
+
+            return InteractionResult.SUCCESS;
         } else {
             return super.mobInteract(player, hand);
         }
@@ -341,7 +363,7 @@ public class Dolphin extends WaterAnimal {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
+        if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -473,7 +495,7 @@ public class Dolphin extends WaterAnimal {
          */
         @Override
         public boolean canUse() {
-            this.player = this.dolphin.level().getNearestPlayer(Dolphin.SWIM_WITH_PLAYER_TARGETING, this.dolphin);
+            this.player = getServerLevel(this.dolphin).getNearestPlayer(Dolphin.SWIM_WITH_PLAYER_TARGETING, this.dolphin);
             return this.player == null ? false : this.player.isSwimming() && this.dolphin.getTarget() != this.player;
         }
 

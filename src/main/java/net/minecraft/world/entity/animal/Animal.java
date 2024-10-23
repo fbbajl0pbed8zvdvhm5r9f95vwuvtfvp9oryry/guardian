@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -16,11 +17,15 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -41,13 +46,17 @@ public abstract class Animal extends AgeableMob {
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
     }
 
+    public static AttributeSupplier.Builder createAnimalAttributes() {
+        return Mob.createMobAttributes().add(Attributes.TEMPT_RANGE, 10.0);
+    }
+
     @Override
-    protected void customServerAiStep() {
+    protected void customServerAiStep(ServerLevel level) {
         if (this.getAge() != 0) {
             this.inLove = 0;
         }
 
-        super.customServerAiStep();
+        super.customServerAiStep(level);
     }
 
     /**
@@ -71,13 +80,10 @@ public abstract class Animal extends AgeableMob {
         }
     }
 
-    /**
-     * Deals damage to the entity. This will take the armor of the entity into consideration before damaging the health bar.
-     */
     @Override
-    protected void actuallyHurt(DamageSource damageSource, float damageAmount) {
+    protected void actuallyHurt(ServerLevel level, DamageSource damageSource, float amount) {
         this.resetLove();
-        super.actuallyHurt(damageSource, damageAmount);
+        super.actuallyHurt(level, damageSource, amount);
     }
 
     @Override
@@ -105,9 +111,9 @@ public abstract class Animal extends AgeableMob {
     }
 
     public static boolean checkAnimalSpawnRules(
-        EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+        EntityType<? extends Animal> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
     ) {
-        boolean bl = MobSpawnType.ignoresLightRequirements(spawnType) || isBrightEnoughToSpawn(level, pos);
+        boolean bl = EntitySpawnReason.ignoresLightRequirements(spawnReason) || isBrightEnoughToSpawn(level, pos);
         return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && bl;
     }
 
@@ -129,8 +135,8 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    protected int getBaseExperienceReward() {
-        return 1 + this.level().random.nextInt(3);
+    protected int getBaseExperienceReward(ServerLevel level) {
+        return 1 + this.random.nextInt(3);
     }
 
     /**
@@ -146,13 +152,15 @@ public abstract class Animal extends AgeableMob {
             if (!this.level().isClientSide && i == 0 && this.canFallInLove()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.setInLove(player);
-                return InteractionResult.SUCCESS;
+                this.playEatingSound();
+                return InteractionResult.SUCCESS_SERVER;
             }
 
             if (this.isBaby()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.ageUp(getSpeedUpSecondsWhenFeeding(-i), true);
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
+                this.playEatingSound();
+                return InteractionResult.SUCCESS;
             }
 
             if (this.level().isClientSide) {
@@ -163,8 +171,17 @@ public abstract class Animal extends AgeableMob {
         return super.mobInteract(player, hand);
     }
 
+    protected void playEatingSound() {
+    }
+
     protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
+        int i = stack.getCount();
+        UseRemainder useRemainder = stack.get(DataComponents.USE_REMAINDER);
         stack.consume(1, player);
+        if (useRemainder != null) {
+            ItemStack itemStack = useRemainder.convertIntoRemainder(stack, i, player.hasInfiniteMaterials(), player::handleExtraItemsCreatedOnUse);
+            player.setItemInHand(hand, itemStack);
+        }
     }
 
     public boolean canFallInLove() {

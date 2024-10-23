@@ -30,6 +30,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -41,7 +43,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.ChestType;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -52,8 +53,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements SimpleWaterloggedBlock {
-    public static final MapCodec<ChestBlock> CODEC = simpleCodec(properties -> new ChestBlock(properties, () -> BlockEntityType.CHEST));
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final MapCodec<ChestBlock> CODEC = simpleCodec(properties -> new ChestBlock(() -> BlockEntityType.CHEST, properties));
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<ChestType> TYPE = BlockStateProperties.CHEST_TYPE;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final int EVENT_SET_OPEN_COUNT = 1;
@@ -118,7 +119,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return CODEC;
     }
 
-    protected ChestBlock(BlockBehaviour.Properties properties, Supplier<BlockEntityType<? extends ChestBlockEntity>> blockEntityType) {
+    protected ChestBlock(Supplier<BlockEntityType<? extends ChestBlockEntity>> blockEntityType, BlockBehaviour.Properties properties) {
         super(properties, blockEntityType);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TYPE, ChestType.SINGLE).setValue(WATERLOGGED, false));
     }
@@ -141,30 +142,34 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 
-    /**
-     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific face passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        if (facingState.is(this) && facing.getAxis().isHorizontal()) {
-            ChestType chestType = facingState.getValue(TYPE);
+        if (neighborState.is(this) && direction.getAxis().isHorizontal()) {
+            ChestType chestType = neighborState.getValue(TYPE);
             if (state.getValue(TYPE) == ChestType.SINGLE
                 && chestType != ChestType.SINGLE
-                && state.getValue(FACING) == facingState.getValue(FACING)
-                && getConnectedDirection(facingState) == facing.getOpposite()) {
+                && state.getValue(FACING) == neighborState.getValue(FACING)
+                && getConnectedDirection(neighborState) == direction.getOpposite()) {
                 return state.setValue(TYPE, chestType.getOpposite());
             }
-        } else if (getConnectedDirection(state) == facing) {
+        } else if (getConnectedDirection(state) == direction) {
             return state.setValue(TYPE, ChestType.SINGLE);
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
@@ -239,18 +244,16 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+        if (level instanceof ServerLevel serverLevel) {
+            MenuProvider menuProvider = this.getMenuProvider(state, level, pos);
+            if (menuProvider != null) {
+                player.openMenu(menuProvider);
+                player.awardStat(this.getOpenChestStat());
+                PiglinAi.angerNearbyPiglins(serverLevel, player, true);
+            }
         }
 
-        MenuProvider menuProvider = this.getMenuProvider(state, level, pos);
-        if (menuProvider != null) {
-            player.openMenu(menuProvider);
-            player.awardStat(this.getOpenChestStat());
-            PiglinAi.angerNearbyPiglins(player, true);
-        }
-
-        return InteractionResult.CONSUME;
+        return InteractionResult.SUCCESS;
     }
 
     protected Stat<ResourceLocation> getOpenChestStat() {

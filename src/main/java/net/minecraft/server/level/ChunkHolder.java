@@ -119,10 +119,11 @@ public class ChunkHolder extends GenerationChunkHolder {
     }
 
     public boolean isReadyForSaving() {
-        return this.getGenerationRefCount() == 0 && this.saveSync.isDone();
+        return this.saveSync.isDone();
     }
 
-    private void addSaveDependency(CompletableFuture<?> dependency) {
+    @Override
+    protected void addSaveDependency(CompletableFuture<?> dependency) {
         if (this.saveSync.isDone()) {
             this.saveSync = dependency;
         } else {
@@ -130,41 +131,57 @@ public class ChunkHolder extends GenerationChunkHolder {
         }
     }
 
-    public void blockChanged(BlockPos pos) {
+    public boolean blockChanged(BlockPos pos) {
         LevelChunk levelChunk = this.getTickingChunk();
-        if (levelChunk != null) {
-            int i = this.levelHeightAccessor.getSectionIndex(pos.getY());
-            if (this.changedBlocksPerSection[i] == null) {
-                this.hasChangedSections = true;
-                this.changedBlocksPerSection[i] = new ShortOpenHashSet();
-            }
+        if (levelChunk == null) {
+            return false;
+        }
 
-            this.changedBlocksPerSection[i].add(SectionPos.sectionRelativePos(pos));
+        boolean bl = this.hasChangedSections;
+        int i = this.levelHeightAccessor.getSectionIndex(pos.getY());
+        if (this.changedBlocksPerSection[i] == null) {
+            this.hasChangedSections = true;
+            this.changedBlocksPerSection[i] = new ShortOpenHashSet();
+        }
+
+        this.changedBlocksPerSection[i].add(SectionPos.sectionRelativePos(pos));
+        return !bl;
+    }
+
+    public boolean sectionLightChanged(LightLayer lightLayer, int y) {
+        ChunkAccess chunkAccess = this.getChunkIfPresent(ChunkStatus.INITIALIZE_LIGHT);
+        if (chunkAccess == null) {
+            return false;
+        }
+
+        chunkAccess.markUnsaved();
+        LevelChunk levelChunk = this.getTickingChunk();
+        if (levelChunk == null) {
+            return false;
+        }
+
+        int i = this.lightEngine.getMinLightSection();
+        int j = this.lightEngine.getMaxLightSection();
+        if (y >= i && y <= j) {
+            BitSet bitSet = lightLayer == LightLayer.SKY ? this.skyChangedLightSectionFilter : this.blockChangedLightSectionFilter;
+            int k = y - i;
+            if (!bitSet.get(k)) {
+                bitSet.set(k);
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
         }
     }
 
-    public void sectionLightChanged(LightLayer type, int sectionY) {
-        ChunkAccess chunkAccess = this.getChunkIfPresent(ChunkStatus.INITIALIZE_LIGHT);
-        if (chunkAccess != null) {
-            chunkAccess.setUnsaved(true);
-            LevelChunk levelChunk = this.getTickingChunk();
-            if (levelChunk != null) {
-                int i = this.lightEngine.getMinLightSection();
-                int j = this.lightEngine.getMaxLightSection();
-                if (sectionY >= i && sectionY <= j) {
-                    int k = sectionY - i;
-                    if (type == LightLayer.SKY) {
-                        this.skyChangedLightSectionFilter.set(k);
-                    } else {
-                        this.blockChangedLightSectionFilter.set(k);
-                    }
-                }
-            }
-        }
+    public boolean hasChangesToBroadcast() {
+        return this.hasChangedSections || !this.skyChangedLightSectionFilter.isEmpty() || !this.blockChangedLightSectionFilter.isEmpty();
     }
 
     public void broadcastChanges(LevelChunk chunk) {
-        if (this.hasChangedSections || !this.skyChangedLightSectionFilter.isEmpty() || !this.blockChangedLightSectionFilter.isEmpty()) {
+        if (this.hasChangesToBroadcast()) {
             Level level = chunk.getLevel();
             if (!this.skyChangedLightSectionFilter.isEmpty() || !this.blockChangedLightSectionFilter.isEmpty()) {
                 List<ServerPlayer> list = this.playerProvider.getPlayers(this.pos, true);

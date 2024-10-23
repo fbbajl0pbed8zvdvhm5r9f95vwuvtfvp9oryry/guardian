@@ -190,9 +190,9 @@ public class FriendlyByteBuf extends ByteBuf {
 
     public <K, V> void writeMap(Map<K, V> map, StreamEncoder<? super FriendlyByteBuf, K> keyWriter, StreamEncoder<? super FriendlyByteBuf, V> valueWriter) {
         this.writeVarInt(map.size());
-        map.forEach((object, object2) -> {
-            keyWriter.encode(this, (K)object);
-            valueWriter.encode(this, (V)object2);
+        map.forEach((key, value) -> {
+            keyWriter.encode(this, (K)key);
+            valueWriter.encode(this, (V)value);
         });
     }
 
@@ -442,6 +442,14 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
+    public static ChunkPos readChunkPos(ByteBuf buffer) {
+        return new ChunkPos(buffer.readLong());
+    }
+
+    public static void writeChunkPos(ByteBuf buffer, ChunkPos chunkPos) {
+        buffer.writeLong(chunkPos.toLong());
+    }
+
     /**
      * Reads a SectionPos encoded as a long from the buffer.
      * 
@@ -509,14 +517,22 @@ public class FriendlyByteBuf extends ByteBuf {
         buffer.writeFloat(quaternion.w);
     }
 
+    public static Vec3 readVec3(ByteBuf buffer) {
+        return new Vec3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+    }
+
     public Vec3 readVec3() {
-        return new Vec3(this.readDouble(), this.readDouble(), this.readDouble());
+        return readVec3(this);
+    }
+
+    public static void writeVec3(ByteBuf buffer, Vec3 vec3) {
+        buffer.writeDouble(vec3.x());
+        buffer.writeDouble(vec3.y());
+        buffer.writeDouble(vec3.z());
     }
 
     public void writeVec3(Vec3 vec3) {
-        this.writeDouble(vec3.x());
-        this.writeDouble(vec3.y());
-        this.writeDouble(vec3.z());
+        writeVec3(this, vec3);
     }
 
     /**
@@ -789,7 +805,8 @@ public class FriendlyByteBuf extends ByteBuf {
         float g = this.readFloat();
         float h = this.readFloat();
         boolean bl = this.readBoolean();
-        return new BlockHitResult(new Vec3((double)blockPos.getX() + f, (double)blockPos.getY() + g, (double)blockPos.getZ() + h), direction, blockPos, bl);
+        boolean bl2 = this.readBoolean();
+        return new BlockHitResult(new Vec3((double)blockPos.getX() + f, (double)blockPos.getY() + g, (double)blockPos.getZ() + h), direction, blockPos, bl, bl2);
     }
 
     /**
@@ -806,6 +823,7 @@ public class FriendlyByteBuf extends ByteBuf {
         this.writeFloat((float)(vec3.y - blockPos.getY()));
         this.writeFloat((float)(vec3.z - blockPos.getZ()));
         this.writeBoolean(result.isInside());
+        this.writeBoolean(result.isWorldBorderHit());
     }
 
     /**
@@ -839,6 +857,22 @@ public class FriendlyByteBuf extends ByteBuf {
 
         byte[] bs = bitSet.toByteArray();
         this.writeBytes(Arrays.copyOf(bs, Mth.positiveCeilDiv(size, 8)));
+    }
+
+    public static int readContainerId(ByteBuf buffer) {
+        return VarInt.read(buffer);
+    }
+
+    public int readContainerId() {
+        return readContainerId(this.source);
+    }
+
+    public static void writeContainerId(ByteBuf buffer, int containerId) {
+        VarInt.write(buffer, containerId);
+    }
+
+    public void writeContainerId(int containerId) {
+        writeContainerId(this.source, containerId);
     }
 
     @Override

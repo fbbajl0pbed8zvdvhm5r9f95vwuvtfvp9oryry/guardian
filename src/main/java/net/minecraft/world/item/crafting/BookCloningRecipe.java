@@ -10,42 +10,46 @@ import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
 
 public class BookCloningRecipe extends CustomRecipe {
-    public BookCloningRecipe(CraftingBookCategory category) {
-        super(category);
+    public BookCloningRecipe(CraftingBookCategory craftingBookCategory) {
+        super(craftingBookCategory);
     }
 
-    public boolean matches(CraftingInput input, Level level) {
-        int i = 0;
-        ItemStack itemStack = ItemStack.EMPTY;
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() < 2) {
+            return false;
+        }
 
-        for (int j = 0; j < input.size(); j++) {
-            ItemStack itemStack2 = input.getItem(j);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack2.is(Items.WRITTEN_BOOK)) {
-                    if (!itemStack.isEmpty()) {
+        boolean bl = false;
+        boolean bl2 = false;
+
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack = craftingInput.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.is(Items.WRITTEN_BOOK)) {
+                    if (bl2) {
                         return false;
                     }
 
-                    itemStack = itemStack2;
+                    bl2 = true;
                 } else {
-                    if (!itemStack2.is(Items.WRITABLE_BOOK)) {
+                    if (!itemStack.is(Items.WRITABLE_BOOK)) {
                         return false;
                     }
 
-                    i++;
+                    bl = true;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && i > 0;
+        return bl2 && bl;
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < input.size(); j++) {
-            ItemStack itemStack2 = input.getItem(j);
+        for (int j = 0; j < craftingInput.size(); j++) {
+            ItemStack itemStack2 = craftingInput.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (itemStack2.is(Items.WRITTEN_BOOK)) {
                     if (!itemStack.isEmpty()) {
@@ -78,13 +82,15 @@ public class BookCloningRecipe extends CustomRecipe {
         }
     }
 
+    @Override
     public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
         NonNullList<ItemStack> nonNullList = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
         for (int i = 0; i < nonNullList.size(); i++) {
             ItemStack itemStack = input.getItem(i);
-            if (itemStack.getItem().hasCraftingRemainingItem()) {
-                nonNullList.set(i, new ItemStack(itemStack.getItem().getCraftingRemainingItem()));
+            ItemStack itemStack2 = itemStack.getItem().getCraftingRemainder();
+            if (!itemStack2.isEmpty()) {
+                nonNullList.set(i, itemStack2);
             } else if (itemStack.getItem() instanceof WrittenBookItem) {
                 nonNullList.set(i, itemStack.copyWithCount(1));
                 break;
@@ -95,16 +101,8 @@ public class BookCloningRecipe extends CustomRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<BookCloningRecipe> getSerializer() {
         return RecipeSerializer.BOOK_CLONING;
-    }
-
-    /**
-     * Used to determine if this recipe can fit in a grid of the given width/height
-     */
-    @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width >= 3 && height >= 3;
     }
 }
 

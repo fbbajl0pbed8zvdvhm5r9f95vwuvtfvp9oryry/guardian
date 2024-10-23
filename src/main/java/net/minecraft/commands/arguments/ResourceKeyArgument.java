@@ -12,6 +12,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -23,6 +25,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -37,6 +42,12 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_TEMPLATE_POOL = new DynamicCommandExceptionType(
         templatePoolType -> Component.translatableEscape("commands.place.jigsaw.invalid", templatePoolType)
+    );
+    private static final DynamicCommandExceptionType ERROR_INVALID_RECIPE = new DynamicCommandExceptionType(
+        recipe -> Component.translatableEscape("recipe.notFound", recipe)
+    );
+    private static final DynamicCommandExceptionType ERROR_INVALID_ADVANCEMENT = new DynamicCommandExceptionType(
+        advancement -> Component.translatableEscape("advancement.advancementNotFound", advancement)
     );
     final ResourceKey<? extends Registry<T>> registryKey;
 
@@ -53,18 +64,18 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     ) throws CommandSyntaxException {
         ResourceKey<?> resourceKey = context.getArgument(argument, ResourceKey.class);
         Optional<ResourceKey<T>> optional = resourceKey.cast(registryKey);
-        return optional.orElseThrow(() -> exception.create(resourceKey));
+        return optional.orElseThrow(() -> exception.create(resourceKey.location()));
     }
 
     private static <T> Registry<T> getRegistry(CommandContext<CommandSourceStack> context, ResourceKey<? extends Registry<T>> registryKey) {
-        return context.getSource().getServer().registryAccess().registryOrThrow(registryKey);
+        return context.getSource().getServer().registryAccess().lookupOrThrow(registryKey);
     }
 
     private static <T> Holder.Reference<T> resolveKey(
         CommandContext<CommandSourceStack> context, String argument, ResourceKey<Registry<T>> registryKey, DynamicCommandExceptionType exception
     ) throws CommandSyntaxException {
         ResourceKey<T> resourceKey = getRegistryKey(context, argument, registryKey, exception);
-        return getRegistry(context, registryKey).getHolder(resourceKey).orElseThrow(() -> exception.create(resourceKey.location()));
+        return getRegistry(context, registryKey).get(resourceKey).orElseThrow(() -> exception.create(resourceKey.location()));
     }
 
     public static Holder.Reference<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
@@ -77,6 +88,22 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
 
     public static Holder.Reference<StructureTemplatePool> getStructureTemplatePool(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
         return resolveKey(context, argument, Registries.TEMPLATE_POOL, ERROR_INVALID_TEMPLATE_POOL);
+    }
+
+    public static RecipeHolder<?> getRecipe(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
+        RecipeManager recipeManager = context.getSource().getServer().getRecipeManager();
+        ResourceKey<Recipe<?>> resourceKey = getRegistryKey(context, argument, Registries.RECIPE, ERROR_INVALID_RECIPE);
+        return recipeManager.byKey(resourceKey).orElseThrow(() -> ERROR_INVALID_RECIPE.create(resourceKey.location()));
+    }
+
+    public static AdvancementHolder getAdvancement(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
+        ResourceKey<Advancement> resourceKey = getRegistryKey(context, argument, Registries.ADVANCEMENT, ERROR_INVALID_ADVANCEMENT);
+        AdvancementHolder advancementHolder = context.getSource().getServer().getAdvancements().get(resourceKey.location());
+        if (advancementHolder == null) {
+            throw ERROR_INVALID_ADVANCEMENT.create(resourceKey.location());
+        } else {
+            return advancementHolder;
+        }
     }
 
     public ResourceKey<T> parse(StringReader reader) throws CommandSyntaxException {

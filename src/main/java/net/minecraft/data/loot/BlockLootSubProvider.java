@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.MossyCarpetBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.PinkPetalsBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -46,7 +47,6 @@ import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -74,7 +74,6 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public abstract class BlockLootSubProvider implements LootTableSubProvider {
-    protected static final LootItemCondition.Builder HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS));
     protected final HolderLookup.Provider registries;
     protected final Set<Item> explosionResistant;
     protected final FeatureFlagSet enabledFeatures;
@@ -99,8 +98,12 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
         return this.hasSilkTouch().invert();
     }
 
+    protected LootItemCondition.Builder hasShears() {
+        return MatchTool.toolMatches(ItemPredicate.Builder.item().of(this.registries.lookupOrThrow(Registries.ITEM), Items.SHEARS));
+    }
+
     private LootItemCondition.Builder hasShearsOrSilkTouch() {
-        return HAS_SHEARS.or(this.hasSilkTouch());
+        return this.hasShears().or(this.hasSilkTouch());
     }
 
     private LootItemCondition.Builder doesNotHaveShearsOrSilkTouch() {
@@ -161,7 +164,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
      * Otherwise, drops loot specified by {@code builder}.
      */
     protected LootTable.Builder createShearsDispatchTable(Block block, LootPoolEntryContainer.Builder<?> builder) {
-        return createSelfDropDispatchTable(block, HAS_SHEARS, builder);
+        return createSelfDropDispatchTable(block, this.hasShears(), builder);
     }
 
     /**
@@ -339,6 +342,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                                         .include(DataComponents.ITEM_NAME)
                                         .include(DataComponents.HIDE_ADDITIONAL_TOOLTIP)
                                         .include(DataComponents.BANNER_PATTERNS)
+                                        .include(DataComponents.RARITY)
                                 )
                         )
                 )
@@ -435,10 +439,10 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                             LootItem.lootTableItem(item)
                                 .apply(
                                     StemBlock.AGE.getPossibleValues(),
-                                    integer -> SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, (integer + 1) / 15.0F))
+                                    age -> SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, (age + 1) / 15.0F))
                                         .when(
                                             LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, integer.intValue()))
+                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, age.intValue()))
                                         )
                                 )
                         )
@@ -458,8 +462,14 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
-    protected static LootTable.Builder createShearsOnlyDrop(ItemLike item) {
-        return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_SHEARS).add(LootItem.lootTableItem(item)));
+    protected LootTable.Builder createShearsOnlyDrop(ItemLike item) {
+        return LootTable.lootTable()
+            .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(this.hasShears()).add(LootItem.lootTableItem(item)));
+    }
+
+    protected LootTable.Builder createShearsOrSilkTouchOnlyDrop(ItemLike item) {
+        return LootTable.lootTable()
+            .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(this.hasShearsOrSilkTouch()).add(LootItem.lootTableItem(item)));
     }
 
     protected LootTable.Builder createMultifaceBlockDrops(Block block, LootItemCondition.Builder builder) {
@@ -482,6 +492,23 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                                         )
                                 )
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(-1.0F), true))
+                        )
+                    )
+            );
+    }
+
+    protected LootTable.Builder createMossyCarpetBlockDrops(Block block) {
+        return LootTable.lootTable()
+            .withPool(
+                LootPool.lootPool()
+                    .add(
+                        (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
+                            block,
+                            LootItem.lootTableItem(block)
+                                .when(
+                                    LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                        .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MossyCarpetBlock.BASE, true))
+                                )
                         )
                     )
             );
@@ -568,14 +595,17 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     protected LootTable.Builder createDoublePlantShearsDrop(Block sheared) {
         return LootTable.lootTable()
             .withPool(
-                LootPool.lootPool().when(HAS_SHEARS).add(LootItem.lootTableItem(sheared).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))
+                LootPool.lootPool()
+                    .when(this.hasShears())
+                    .add(LootItem.lootTableItem(sheared).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))))
             );
     }
 
     protected LootTable.Builder createDoublePlantWithSeedDrops(Block block, Block sheared) {
+        HolderLookup.RegistryLookup<Block> registryLookup = this.registries.lookupOrThrow(Registries.BLOCK);
         LootPoolEntryContainer.Builder<?> builder = LootItem.lootTableItem(sheared)
             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
-            .when(HAS_SHEARS)
+            .when(this.hasShears())
             .otherwise(
                 ((LootPoolSingletonContainer.Builder)this.applyExplosionCondition(block, LootItem.lootTableItem(Items.WHEAT_SEEDS)))
                     .when(LootItemRandomChanceCondition.randomChance(0.125F))
@@ -593,7 +623,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                             LocationPredicate.Builder.location()
                                 .setBlock(
                                     BlockPredicate.Builder.block()
-                                        .of(block)
+                                        .of(registryLookup, block)
                                         .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER))
                                 ),
                             new BlockPos(0, 1, 0)
@@ -612,7 +642,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                             LocationPredicate.Builder.location()
                                 .setBlock(
                                     BlockPredicate.Builder.block()
-                                        .of(block)
+                                        .of(registryLookup, block)
                                         .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER))
                                 ),
                             new BlockPos(0, -1, 0)
@@ -686,17 +716,23 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
 
         for (Block block : BuiltInRegistries.BLOCK) {
             if (block.isEnabled(this.enabledFeatures)) {
-                ResourceKey<LootTable> resourceKey = block.getLootTable();
-                if (resourceKey != BuiltInLootTables.EMPTY && set.add(resourceKey)) {
-                    LootTable.Builder builder = this.map.remove(resourceKey);
-                    if (builder == null) {
-                        throw new IllegalStateException(
-                            String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceKey.location(), BuiltInRegistries.BLOCK.getKey(block))
-                        );
-                    }
+                block.getLootTable()
+                    .ifPresent(
+                        lootTable -> {
+                            if (set.add((ResourceKey<LootTable>)lootTable)) {
+                                LootTable.Builder builder = this.map.remove(lootTable);
+                                if (builder == null) {
+                                    throw new IllegalStateException(
+                                        String.format(
+                                            Locale.ROOT, "Missing loottable '%s' for '%s'", lootTable.location(), BuiltInRegistries.BLOCK.getKey(block)
+                                        )
+                                    );
+                                }
 
-                    output.accept(resourceKey, builder);
-                }
+                                output.accept((ResourceKey<LootTable>)lootTable, builder);
+                            }
+                        }
+                    );
             }
         }
 
@@ -745,7 +781,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     }
 
     protected void add(Block block, LootTable.Builder builder) {
-        this.map.put(block.getLootTable(), builder);
+        this.map.put(block.getLootTable().orElseThrow(() -> new IllegalStateException("Block " + block + " does not have loot table")), builder);
     }
 }
 

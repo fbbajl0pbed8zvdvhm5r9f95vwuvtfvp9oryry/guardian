@@ -10,35 +10,25 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.client.renderer.entity.state.FrogRenderState;
 
 @Environment(EnvType.CLIENT)
-public class FrogModel<T extends Frog> extends HierarchicalModel<T> {
+public class FrogModel extends EntityModel<FrogRenderState> {
     private static final float MAX_WALK_ANIMATION_SPEED = 1.5F;
     private static final float MAX_SWIM_ANIMATION_SPEED = 1.0F;
     private static final float WALK_ANIMATION_SCALE_FACTOR = 2.5F;
-    private final ModelPart root;
-    private final ModelPart body;
-    private final ModelPart head;
-    private final ModelPart eyes;
-    private final ModelPart tongue;
-    private final ModelPart leftArm;
-    private final ModelPart rightArm;
-    private final ModelPart leftLeg;
-    private final ModelPart rightLeg;
-    private final ModelPart croakingBody;
+    private final ModelPart body = this.root.getChild("body");
+    private final ModelPart head = this.body.getChild("head");
+    private final ModelPart eyes = this.head.getChild("eyes");
+    private final ModelPart tongue = this.body.getChild("tongue");
+    private final ModelPart leftArm = this.body.getChild("left_arm");
+    private final ModelPart rightArm = this.body.getChild("right_arm");
+    private final ModelPart leftLeg = this.root.getChild("left_leg");
+    private final ModelPart rightLeg = this.root.getChild("right_leg");
+    private final ModelPart croakingBody = this.body.getChild("croaking_body");
 
     public FrogModel(ModelPart root) {
-        this.root = root.getChild("root");
-        this.body = this.root.getChild("body");
-        this.head = this.body.getChild("head");
-        this.eyes = this.head.getChild("eyes");
-        this.tongue = this.body.getChild("tongue");
-        this.leftArm = this.body.getChild("left_arm");
-        this.rightArm = this.body.getChild("right_arm");
-        this.leftLeg = this.root.getChild("left_leg");
-        this.rightLeg = this.root.getChild("right_leg");
-        this.croakingBody = this.body.getChild("croaking_body");
+        super(root.getChild("root"));
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -97,27 +87,19 @@ public class FrogModel<T extends Frog> extends HierarchicalModel<T> {
         return LayerDefinition.create(meshDefinition, 48, 48);
     }
 
-    /**
-     * Sets this entity's model rotation angles
-     */
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.root().getAllParts().forEach(ModelPart::resetPose);
-        this.animate(entity.jumpAnimationState, FrogAnimation.FROG_JUMP, ageInTicks);
-        this.animate(entity.croakAnimationState, FrogAnimation.FROG_CROAK, ageInTicks);
-        this.animate(entity.tongueAnimationState, FrogAnimation.FROG_TONGUE, ageInTicks);
-        if (entity.isInWaterOrBubble()) {
-            this.animateWalk(FrogAnimation.FROG_SWIM, limbSwing, limbSwingAmount, 1.0F, 2.5F);
+    public void setupAnim(FrogRenderState renderState) {
+        super.setupAnim(renderState);
+        this.animate(renderState.jumpAnimationState, FrogAnimation.FROG_JUMP, renderState.ageInTicks);
+        this.animate(renderState.croakAnimationState, FrogAnimation.FROG_CROAK, renderState.ageInTicks);
+        this.animate(renderState.tongueAnimationState, FrogAnimation.FROG_TONGUE, renderState.ageInTicks);
+        if (renderState.isSwimming) {
+            this.animateWalk(FrogAnimation.FROG_SWIM, renderState.walkAnimationPos, renderState.walkAnimationSpeed, 1.0F, 2.5F);
         } else {
-            this.animateWalk(FrogAnimation.FROG_WALK, limbSwing, limbSwingAmount, 1.5F, 2.5F);
+            this.animateWalk(FrogAnimation.FROG_WALK, renderState.walkAnimationPos, renderState.walkAnimationSpeed, 1.5F, 2.5F);
         }
 
-        this.animate(entity.swimIdleAnimationState, FrogAnimation.FROG_IDLE_WATER, ageInTicks);
-        this.croakingBody.visible = entity.croakAnimationState.isStarted();
-    }
-
-    @Override
-    public ModelPart root() {
-        return this.root;
+        this.animate(renderState.swimIdleAnimationState, FrogAnimation.FROG_IDLE_WATER, renderState.ageInTicks);
+        this.croakingBody.visible = renderState.croakAnimationState.isStarted();
     }
 }
 

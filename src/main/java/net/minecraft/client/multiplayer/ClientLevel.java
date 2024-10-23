@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,6 +25,7 @@ import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -44,12 +44,16 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -59,17 +63,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.component.FireworkExplosion;
-import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ColorResolver;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -100,13 +104,14 @@ public class ClientLevel extends Level {
     private final TransientEntitySectionManager<Entity> entityStorage = new TransientEntitySectionManager<>(Entity.class, new ClientLevel.EntityCallbacks());
     private final ClientPacketListener connection;
     private final LevelRenderer levelRenderer;
+    private final LevelEventHandler levelEventHandler;
     private final ClientLevel.ClientLevelData clientLevelData;
     private final DimensionSpecialEffects effects;
     private final TickRateManager tickRateManager;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
     private final Map<MapId, MapItemSavedData> mapData = Maps.newHashMap();
-    private static final long CLOUD_COLOR = 16777215L;
+    private static final int CLOUD_COLOR = -1;
     private int skyFlashTime;
     private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), map -> {
         map.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.GRASS_COLOR_RESOLVER)));
@@ -117,6 +122,8 @@ public class ClientLevel extends Level {
     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
     private int serverSimulationDistance;
     private final BlockStatePredictionHandler blockStatePredictionHandler = new BlockStatePredictionHandler();
+    private final int seaLevel;
+    private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handleBlockChangedAck(int sequence) {
@@ -161,23 +168,25 @@ public class ClientLevel extends Level {
 
     public ClientLevel(
         ClientPacketListener connection,
-        ClientLevel.ClientLevelData clientLevelData,
+        ClientLevel.ClientLevelData levelData,
         ResourceKey<Level> dimension,
-        Holder<DimensionType> dimensionType,
+        Holder<DimensionType> dimensionTypeRegistration,
         int viewDistance,
         int serverSimulationDistance,
-        Supplier<ProfilerFiller> profiler,
         LevelRenderer levelRenderer,
         boolean isDebug,
-        long biomeZoomSeed
+        long biomeZoomSeed,
+        int seaLevel
     ) {
-        super(clientLevelData, dimension, connection.registryAccess(), dimensionType, profiler, true, isDebug, biomeZoomSeed, 1000000);
+        super(levelData, dimension, connection.registryAccess(), dimensionTypeRegistration, true, isDebug, biomeZoomSeed, 1000000);
         this.connection = connection;
         this.chunkSource = new ClientChunkCache(this, viewDistance);
         this.tickRateManager = new TickRateManager();
-        this.clientLevelData = clientLevelData;
+        this.clientLevelData = levelData;
         this.levelRenderer = levelRenderer;
-        this.effects = DimensionSpecialEffects.forType(dimensionType.value());
+        this.seaLevel = seaLevel;
+        this.levelEventHandler = new LevelEventHandler(this.minecraft, this, levelRenderer);
+        this.effects = DimensionSpecialEffects.forType(dimensionTypeRegistration.value());
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8), 0.0F);
         this.serverSimulationDistance = serverSimulationDistance;
         this.updateSkyBrightness();
@@ -202,10 +211,6 @@ public class ClientLevel extends Level {
         }
     }
 
-    public boolean isLightUpdateQueueEmpty() {
-        return this.lightUpdateQueue.isEmpty();
-    }
-
     public DimensionSpecialEffects effects() {
         return this.effects;
     }
@@ -215,6 +220,7 @@ public class ClientLevel extends Level {
      */
     public void tick(BooleanSupplier hasTimeLeft) {
         this.getWorldBorder().tick();
+        this.updateSkyBrightness();
         if (this.tickRateManager().runsNormally()) {
             this.tickTime();
         }
@@ -223,34 +229,22 @@ public class ClientLevel extends Level {
             this.setSkyFlashTime(this.skyFlashTime - 1);
         }
 
-        this.getProfiler().push("blocks");
-        this.chunkSource.tick(hasTimeLeft, true);
-        this.getProfiler().pop();
+        try (Zone zone = Profiler.get().zone("blocks")) {
+            this.chunkSource.tick(hasTimeLeft, true);
+        }
     }
 
     private void tickTime() {
-        this.setGameTime(this.levelData.getGameTime() + 1L);
-        if (this.levelData.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
-            this.setDayTime(this.levelData.getDayTime() + 1L);
+        this.clientLevelData.setGameTime(this.clientLevelData.getGameTime() + 1L);
+        if (this.tickDayTime) {
+            this.clientLevelData.setDayTime(this.clientLevelData.getDayTime() + 1L);
         }
     }
 
-    public void setGameTime(long time) {
-        this.clientLevelData.setGameTime(time);
-    }
-
-    /**
-     * Sets the world time.
-     */
-    public void setDayTime(long time) {
-        if (time < 0L) {
-            time = -time;
-            this.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, null);
-        } else {
-            this.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(true, null);
-        }
-
-        this.clientLevelData.setDayTime(time);
+    public void setTimeFromServer(long gameTime, long dayTime, boolean tickDayTime) {
+        this.clientLevelData.setGameTime(gameTime);
+        this.clientLevelData.setDayTime(dayTime);
+        this.tickDayTime = tickDayTime;
     }
 
     public Iterable<Entity> entitiesForRendering() {
@@ -258,7 +252,7 @@ public class ClientLevel extends Level {
     }
 
     public void tickEntities() {
-        ProfilerFiller profilerFiller = this.getProfiler();
+        ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("entities");
         this.tickingEntities.forEach(entity -> {
             if (!entity.isRemoved() && !entity.isPassenger() && !this.tickRateManager.isEntityFrozen(entity)) {
@@ -269,6 +263,10 @@ public class ClientLevel extends Level {
         this.tickBlockEntities();
     }
 
+    public boolean isTickingEntity(Entity entity) {
+        return this.tickingEntities.contains(entity);
+    }
+
     @Override
     public boolean shouldTickDeath(Entity entity) {
         return entity.chunkPosition().getChessboardDistance(this.minecraft.player.chunkPosition()) <= this.serverSimulationDistance;
@@ -277,9 +275,9 @@ public class ClientLevel extends Level {
     public void tickNonPassenger(Entity entity) {
         entity.setOldPosAndRot();
         entity.tickCount++;
-        this.getProfiler().push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        Profiler.get().push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
         entity.tick();
-        this.getProfiler().pop();
+        Profiler.get().pop();
 
         for (Entity entity2 : entity.getPassengers()) {
             this.tickPassenger(entity, entity2);
@@ -310,6 +308,10 @@ public class ClientLevel extends Level {
         this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(chunkPos.x, chunkPos.z));
         this.entityStorage.startTicking(chunkPos);
         this.levelRenderer.onChunkLoaded(chunkPos);
+    }
+
+    public void onSectionBecomingNonEmpty(long sectionPos) {
+        this.levelRenderer.onSectionBecomingNonEmpty(sectionPos);
     }
 
     public void clearTintCaches() {
@@ -534,8 +536,8 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public RecipeManager getRecipeManager() {
-        return this.connection.getRecipeManager();
+    public RecipeAccess recipeAccess() {
+        return this.connection.recipes();
     }
 
     @Override
@@ -601,6 +603,10 @@ public class ClientLevel extends Level {
         this.levelRenderer.setSectionDirtyWithNeighbors(sectionX, sectionY, sectionZ);
     }
 
+    public void setSectionRangeDirty(int minY, int minX, int minZ, int maxY, int maxX, int maxZ) {
+        this.levelRenderer.setSectionRangeDirty(minY, minX, minZ, maxY, maxX, maxZ);
+    }
+
     @Override
     public void destroyBlockProgress(int breakerId, BlockPos pos, int progress) {
         this.levelRenderer.destroyBlockProgress(breakerId, pos, progress);
@@ -608,13 +614,13 @@ public class ClientLevel extends Level {
 
     @Override
     public void globalLevelEvent(int id, BlockPos pos, int data) {
-        this.levelRenderer.globalLevelEvent(id, pos, data);
+        this.levelEventHandler.globalLevelEvent(id, pos, data);
     }
 
     @Override
     public void levelEvent(@Nullable Player player, int type, BlockPos pos, int data) {
         try {
-            this.levelRenderer.levelEvent(type, pos, data);
+            this.levelEventHandler.levelEvent(type, pos, data);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Playing level event");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Level event being played");
@@ -655,7 +661,7 @@ public class ClientLevel extends Level {
 
     @Override
     public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
-        return this.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
+        return this.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
     }
 
     public float getSkyDarken(float partialTick) {
@@ -668,79 +674,61 @@ public class ClientLevel extends Level {
         return g * 0.8F + 0.2F;
     }
 
-    public Vec3 getSkyColor(Vec3 pos, float partialTick) {
+    public int getSkyColor(Vec3 cameraPosition, float partialTick) {
         float f = this.getTimeOfDay(partialTick);
-        Vec3 vec3 = pos.subtract(2.0, 2.0, 2.0).scale(0.25);
-        BiomeManager biomeManager = this.getBiomeManager();
-        Vec3 vec32 = CubicSampler.gaussianSampleVec3(vec3, (x, y, z) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(x, y, z).value().getSkyColor()));
+        Vec3 vec3 = cameraPosition.subtract(2.0, 2.0, 2.0).scale(0.25);
+        Vec3 vec32 = CubicSampler.gaussianSampleVec3(
+            vec3, (x, y, z) -> Vec3.fromRGB24(this.getBiomeManager().getNoiseBiomeAtQuart(x, y, z).value().getSkyColor())
+        );
         float g = Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = Mth.clamp(g, 0.0F, 1.0F);
-        float h = (float)vec32.x * g;
-        float i = (float)vec32.y * g;
-        float j = (float)vec32.z * g;
-        float k = this.getRainLevel(partialTick);
-        if (k > 0.0F) {
-            float l = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.6F;
-            float m = 1.0F - k * 0.75F;
-            h = h * m + l * (1.0F - m);
-            i = i * m + l * (1.0F - m);
-            j = j * m + l * (1.0F - m);
+        vec32 = vec32.scale(g);
+        int i = ARGB.color(vec32);
+        float h = this.getRainLevel(partialTick);
+        if (h > 0.0F) {
+            float j = 0.6F;
+            float k = h * 0.75F;
+            int l = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
+            i = ARGB.lerp(k, i, l);
         }
 
-        float n = this.getThunderLevel(partialTick);
-        if (n > 0.0F) {
-            float o = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.2F;
-            float p = 1.0F - n * 0.75F;
-            h = h * p + o * (1.0F - p);
-            i = i * p + o * (1.0F - p);
-            j = j * p + o * (1.0F - p);
+        float m = this.getThunderLevel(partialTick);
+        if (m > 0.0F) {
+            float n = 0.2F;
+            float o = m * 0.75F;
+            int p = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
+            i = ARGB.lerp(o, i, p);
         }
 
         int q = this.getSkyFlashTime();
         if (q > 0) {
-            float r = q - partialTick;
-            if (r > 1.0F) {
-                r = 1.0F;
-            }
-
+            float r = Math.min(q - partialTick, 1.0F);
             r *= 0.45F;
-            h = h * (1.0F - r) + 0.8F * r;
-            i = i * (1.0F - r) + 0.8F * r;
-            j = j * (1.0F - r) + 1.0F * r;
+            i = ARGB.lerp(r, i, ARGB.color(204, 204, 255));
         }
 
-        return new Vec3(h, i, j);
+        return i;
     }
 
-    public Vec3 getCloudColor(float partialTick) {
-        float f = this.getTimeOfDay(partialTick);
-        float g = Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        g = Mth.clamp(g, 0.0F, 1.0F);
-        float h = 1.0F;
-        float i = 1.0F;
-        float j = 1.0F;
-        float k = this.getRainLevel(partialTick);
+    public int getCloudColor(float partialTick) {
+        int i = -1;
+        float f = this.getRainLevel(partialTick);
+        if (f > 0.0F) {
+            int j = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
+            i = ARGB.lerp(f * 0.95F, i, j);
+        }
+
+        float g = this.getTimeOfDay(partialTick);
+        float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
+        h = Mth.clamp(h, 0.0F, 1.0F);
+        i = ARGB.multiply(i, ARGB.colorFromFloat(1.0F, h * 0.9F + 0.1F, h * 0.9F + 0.1F, h * 0.85F + 0.15F));
+        float k = this.getThunderLevel(partialTick);
         if (k > 0.0F) {
-            float l = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.6F;
-            float m = 1.0F - k * 0.95F;
-            h = h * m + l * (1.0F - m);
-            i = i * m + l * (1.0F - m);
-            j = j * m + l * (1.0F - m);
+            int l = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
+            i = ARGB.lerp(k * 0.95F, i, l);
         }
 
-        h *= g * 0.9F + 0.1F;
-        i *= g * 0.9F + 0.1F;
-        j *= g * 0.85F + 0.15F;
-        float n = this.getThunderLevel(partialTick);
-        if (n > 0.0F) {
-            float o = (h * 0.3F + i * 0.59F + j * 0.11F) * 0.2F;
-            float p = 1.0F - n * 0.95F;
-            h = h * p + o * (1.0F - p);
-            i = i * p + o * (1.0F - p);
-            j = j * p + o * (1.0F - p);
-        }
-
-        return new Vec3(h, i, j);
+        return i;
     }
 
     public float getStarBrightness(float partialTick) {
@@ -876,10 +864,36 @@ public class ClientLevel extends Level {
         return this.connection.potionBrewing();
     }
 
+    @Override
+    public FuelValues fuelValues() {
+        return this.connection.fuelValues();
+    }
+
+    @Override
+    public void explode(
+        @Nullable Entity source,
+        @Nullable DamageSource damageSource,
+        @Nullable ExplosionDamageCalculator damageCalculator,
+        double x,
+        double y,
+        double z,
+        float radius,
+        boolean fire,
+        Level.ExplosionInteraction explosionInteraction,
+        ParticleOptions smallExplosionParticles,
+        ParticleOptions largeExplosionParticles,
+        Holder<SoundEvent> explosionSound
+    ) {
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return this.seaLevel;
+    }
+
     @Environment(EnvType.CLIENT)
     public static class ClientLevelData implements WritableLevelData {
         private final boolean hardcore;
-        private final GameRules gameRules;
         private final boolean isFlat;
         private BlockPos spawnPos;
         private float spawnAngle;
@@ -893,7 +907,6 @@ public class ClientLevel extends Level {
             this.difficulty = difficulty;
             this.hardcore = hardcore;
             this.isFlat = isFlat;
-            this.gameRules = new GameRules();
         }
 
         @Override
@@ -965,14 +978,6 @@ public class ClientLevel extends Level {
             return this.hardcore;
         }
 
-        /**
-         * Gets the GameRules class Instance.
-         */
-        @Override
-        public GameRules getGameRules() {
-            return this.gameRules;
-        }
-
         @Override
         public Difficulty getDifficulty() {
             return this.difficulty;
@@ -997,7 +1002,7 @@ public class ClientLevel extends Level {
         }
 
         public double getHorizonHeight(LevelHeightAccessor level) {
-            return this.isFlat ? level.getMinBuildHeight() : 63.0;
+            return this.isFlat ? level.getMinY() : 63.0;
         }
 
         public float getClearColorScale() {

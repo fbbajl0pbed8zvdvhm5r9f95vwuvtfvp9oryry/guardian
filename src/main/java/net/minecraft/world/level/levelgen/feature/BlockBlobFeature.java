@@ -19,7 +19,7 @@ public class BlockBlobFeature extends Feature<BlockStateConfiguration> {
         RandomSource randomSource = context.random();
         BlockStateConfiguration blockStateConfiguration = context.config();
 
-        while (blockPos.getY() > worldGenLevel.getMinBuildHeight() + 3) {
+        while (blockPos.getY() > worldGenLevel.getMinY() + 3) {
             if (!worldGenLevel.isEmptyBlock(blockPos.below())) {
                 BlockState blockState = worldGenLevel.getBlockState(blockPos.below());
                 if (isDirt(blockState) || isStone(blockState)) {
@@ -30,7 +30,7 @@ public class BlockBlobFeature extends Feature<BlockStateConfiguration> {
             blockPos = blockPos.below();
         }
 
-        if (blockPos.getY() <= worldGenLevel.getMinBuildHeight() + 3) {
+        if (blockPos.getY() <= worldGenLevel.getMinY() + 3) {
             return false;
         }
 

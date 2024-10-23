@@ -32,7 +32,7 @@ public interface CubicSpline<C, I extends ToFloatFunction<C>> extends ToFloatFun
                     Codec.lazyInitialized(mutableObject::getValue).fieldOf("value").forGetter(Point::value),
                     Codec.FLOAT.fieldOf("derivative").forGetter(Point::derivative)
                 )
-                .apply(instance, (f, cubicSpline, g) -> new Point<>(f, cubicSpline, g))
+                .apply(instance, (location, value, derivative) -> new Point<>(location, value, derivative))
         );
         Codec<CubicSpline.Multipoint<C, I>> codec3 = RecordCodecBuilder.create(
             locations -> locations.group(

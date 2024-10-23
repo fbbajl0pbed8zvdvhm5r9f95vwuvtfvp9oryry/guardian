@@ -23,12 +23,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -45,7 +45,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PointedDripstoneBlock extends Block implements Fallable, SimpleWaterloggedBlock {
     public static final MapCodec<PointedDripstoneBlock> CODEC = simpleCodec(PointedDripstoneBlock::new);
-    public static final DirectionProperty TIP_DIRECTION = BlockStateProperties.VERTICAL_DIRECTION;
+    public static final EnumProperty<Direction> TIP_DIRECTION = BlockStateProperties.VERTICAL_DIRECTION;
     public static final EnumProperty<DripstoneThickness> THICKNESS = BlockStateProperties.DRIPSTONE_THICKNESS;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final int MAX_SEARCH_LENGTH_WHEN_CHECKING_DRIP_TYPE = 11;
@@ -97,15 +97,19 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return isValidPointedDripstonePlacement(level, pos, state.getValue(TIP_DIRECTION));
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         if (direction != Direction.UP && direction != Direction.DOWN) {
@@ -113,15 +117,15 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         }
 
         Direction direction2 = state.getValue(TIP_DIRECTION);
-        if (direction2 == Direction.DOWN && level.getBlockTicks().hasScheduledTick(pos, this)) {
+        if (direction2 == Direction.DOWN && scheduledTickAccess.getBlockTicks().hasScheduledTick(pos, this)) {
             return state;
         }
 
         if (direction == direction2.getOpposite() && !this.canSurvive(state, level, pos)) {
             if (direction2 == Direction.DOWN) {
-                level.scheduleTick(pos, this, 2);
+                scheduledTickAccess.scheduleTick(pos, this, 2);
             } else {
-                level.scheduleTick(pos, this, 1);
+                scheduledTickAccess.scheduleTick(pos, this, 1);
             }
 
             return state;
@@ -136,8 +140,9 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
         if (!level.isClientSide) {
             BlockPos blockPos = hit.getBlockPos();
-            if (projectile.mayInteract(level, blockPos)
-                && projectile.mayBreak(level)
+            if (level instanceof ServerLevel serverLevel
+                && projectile.mayInteract(serverLevel, blockPos)
+                && projectile.mayBreak(serverLevel)
                 && projectile instanceof ThrownTrident
                 && projectile.getDeltaMovement().length() > 0.6) {
                 level.destroyBlock(blockPos, true);
@@ -260,7 +265,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     @Override
-    protected VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+    protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
 
@@ -284,7 +289,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
             voxelShape = BASE_SHAPE;
         }
 
-        Vec3 vec3 = state.getOffset(level, pos);
+        Vec3 vec3 = state.getOffset(pos);
         return voxelShape.move(vec3.x, 0.0, vec3.z);
     }
 
@@ -412,7 +417,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     private static void spawnDripParticle(Level level, BlockPos pos, BlockState state, Fluid fluid) {
-        Vec3 vec3 = state.getOffset(level, pos);
+        Vec3 vec3 = state.getOffset(pos);
         double d = 0.0625;
         double e = pos.getX() + 0.5 + vec3.x;
         double f = pos.getY() + 1 - 0.6875F - 0.0625;
@@ -615,7 +620,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
             return true;
         }
 
-        if (state.isSolidRender(level, pos)) {
+        if (state.isSolidRender()) {
             return false;
         }
 

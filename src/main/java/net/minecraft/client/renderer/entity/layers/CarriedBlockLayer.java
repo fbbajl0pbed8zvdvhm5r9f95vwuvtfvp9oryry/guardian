@@ -8,32 +8,21 @@ import net.minecraft.client.model.EndermanModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.EndermanRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
-public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<EnderMan>> {
+public class CarriedBlockLayer extends RenderLayer<EndermanRenderState, EndermanModel<EndermanRenderState>> {
     private final BlockRenderDispatcher blockRenderer;
 
-    public CarriedBlockLayer(RenderLayerParent<EnderMan, EndermanModel<EnderMan>> renderer, BlockRenderDispatcher blockRenderer) {
+    public CarriedBlockLayer(RenderLayerParent<EndermanRenderState, EndermanModel<EndermanRenderState>> renderer, BlockRenderDispatcher blockRenderer) {
         super(renderer);
         this.blockRenderer = blockRenderer;
     }
 
-    public void render(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        EnderMan livingEntity,
-        float limbSwing,
-        float limbSwingAmount,
-        float partialTicks,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        BlockState blockState = livingEntity.getCarriedBlock();
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, EndermanRenderState renderState, float yRot, float xRot) {
+        BlockState blockState = renderState.carriedBlock;
         if (blockState != null) {
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.6875F, -0.75F);
@@ -43,7 +32,7 @@ public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<Ender
             float f = 0.5F;
             poseStack.scale(-0.5F, -0.5F, 0.5F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            this.blockRenderer.renderSingleBlock(blockState, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+            this.blockRenderer.renderSingleBlock(blockState, poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

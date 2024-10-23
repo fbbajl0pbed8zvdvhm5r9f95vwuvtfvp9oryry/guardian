@@ -11,6 +11,7 @@ import net.minecraft.world.level.chunk.LightChunkGetter;
 
 public class LevelLightEngine implements LightEventListener {
     public static final int LIGHT_SECTION_PADDING = 1;
+    public static final LevelLightEngine EMPTY = new LevelLightEngine();
     protected final LevelHeightAccessor levelHeightAccessor;
     @Nullable
     private final LightEngine<?, ?> blockEngine;
@@ -21,6 +22,12 @@ public class LevelLightEngine implements LightEventListener {
         this.levelHeightAccessor = lightChunkGetter.getLevel();
         this.blockEngine = blockLight ? new BlockLightEngine(lightChunkGetter) : null;
         this.skyEngine = skyLight ? new SkyLightEngine(lightChunkGetter) : null;
+    }
+
+    private LevelLightEngine() {
+        this.levelHeightAccessor = LevelHeightAccessor.create(0, 0);
+        this.blockEngine = null;
+        this.skyEngine = null;
     }
 
     @Override
@@ -144,10 +151,9 @@ public class LevelLightEngine implements LightEventListener {
         return Math.max(j, i);
     }
 
-    public boolean lightOnInSection(SectionPos sectionPos) {
-        long l = sectionPos.asLong();
+    public boolean lightOnInColumn(long columnPos) {
         return this.blockEngine == null
-            || this.blockEngine.storage.lightOnInSection(l) && (this.skyEngine == null || this.skyEngine.storage.lightOnInSection(l));
+            || this.blockEngine.storage.lightOnInColumn(columnPos) && (this.skyEngine == null || this.skyEngine.storage.lightOnInColumn(columnPos));
     }
 
     public int getLightSectionCount() {
@@ -155,7 +161,7 @@ public class LevelLightEngine implements LightEventListener {
     }
 
     public int getMinLightSection() {
-        return this.levelHeightAccessor.getMinSection() - 1;
+        return this.levelHeightAccessor.getMinSectionY() - 1;
     }
 
     public int getMaxLightSection() {

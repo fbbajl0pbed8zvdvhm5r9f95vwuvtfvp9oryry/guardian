@@ -11,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -109,6 +110,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     public void tick() {
         super.tick();
+        HitResult hitResult;
         if (this.isAttachedToEntity()) {
             if (this.attachedToEntity == null) {
                 this.entityData.get(DATA_ATTACHED_TO_TARGET).ifPresent(target -> {
@@ -142,6 +144,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
                 this.setPos(this.attachedToEntity.getX() + vec33.x, this.attachedToEntity.getY() + vec33.y, this.attachedToEntity.getZ() + vec33.z);
                 this.setDeltaMovement(this.attachedToEntity.getDeltaMovement());
             }
+
+            hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         } else {
             if (!this.isShotAtAngle()) {
                 double f = this.horizontalCollision ? 1.0 : 1.15;
@@ -149,12 +153,13 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
             }
 
             Vec3 vec35 = this.getDeltaMovement();
+            hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             this.move(MoverType.SELF, vec35);
+            this.applyEffectsFromBlocks();
             this.setDeltaMovement(vec35);
         }
 
-        HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        if (!this.noPhysics) {
+        if (!this.noPhysics && this.isAlive() && hitResult.getType() != HitResult.Type.MISS) {
             this.hitTargetOrDeflectSelf(hitResult);
             this.hasImpulse = true;
         }
@@ -178,15 +183,15 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
                 );
         }
 
-        if (!this.level().isClientSide && this.life > this.lifetime) {
-            this.explode();
+        if (this.life > this.lifetime && this.level() instanceof ServerLevel serverLevel) {
+            this.explode(serverLevel);
         }
     }
 
-    private void explode() {
-        this.level().broadcastEntityEvent(this, (byte)17);
+    private void explode(ServerLevel level) {
+        level.broadcastEntityEvent(this, (byte)17);
         this.gameEvent(GameEvent.EXPLODE, this.getOwner());
-        this.dealExplosionDamage();
+        this.dealExplosionDamage(level);
         this.discard();
     }
 
@@ -196,8 +201,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        if (!this.level().isClientSide) {
-            this.explode();
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.explode(serverLevel);
         }
     }
 
@@ -205,8 +210,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     protected void onHitBlock(BlockHitResult result) {
         BlockPos blockPos = new BlockPos(result.getBlockPos());
         this.level().getBlockState(blockPos).entityInside(this.level(), blockPos, this);
-        if (!this.level().isClientSide() && this.hasExplosion()) {
-            this.explode();
+        if (this.level() instanceof ServerLevel serverLevel && this.hasExplosion()) {
+            this.explode(serverLevel);
         }
 
         super.onHitBlock(result);
@@ -216,7 +221,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         return !this.getExplosions().isEmpty();
     }
 
-    private void dealExplosionDamage() {
+    private void dealExplosionDamage(ServerLevel level) {
         float f = 0.0F;
         List<FireworkExplosion> list = this.getExplosions();
         if (!list.isEmpty()) {
@@ -225,7 +230,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
         if (f > 0.0F) {
             if (this.attachedToEntity != null) {
-                this.attachedToEntity.hurt(this.damageSources().fireworks(this, this.getOwner()), 5.0F + list.size() * 2);
+                this.attachedToEntity.hurtServer(level, this.damageSources().fireworks(this, this.getOwner()), 5.0F + list.size() * 2);
             }
 
             double d = 5.0;
@@ -246,7 +251,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
                     if (bl) {
                         float g = f * (float)Math.sqrt((5.0 - this.distanceTo(livingEntity)) / 5.0);
-                        livingEntity.hurt(this.damageSources().fireworks(this, this.getOwner()), g);
+                        livingEntity.hurtServer(level, this.damageSources().fireworks(this, this.getOwner()), g);
                     }
                 }
             }

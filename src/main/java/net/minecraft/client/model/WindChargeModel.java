@@ -10,17 +10,17 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 @Environment(EnvType.CLIENT)
-public class WindChargeModel extends HierarchicalModel<AbstractWindCharge> {
+public class WindChargeModel extends EntityModel<EntityRenderState> {
     private static final int ROTATION_SPEED = 16;
     private final ModelPart bone;
     private final ModelPart windCharge;
     private final ModelPart wind;
 
     public WindChargeModel(ModelPart root) {
-        super(RenderType::entityTranslucent);
+        super(root, RenderType::entityTranslucent);
         this.bone = root.getChild("bone");
         this.wind = this.bone.getChild("wind");
         this.windCharge = this.bone.getChild("wind_charge");
@@ -47,17 +47,11 @@ public class WindChargeModel extends HierarchicalModel<AbstractWindCharge> {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    /**
-     * Sets this entity's model rotation angles
-     */
-    public void setupAnim(AbstractWindCharge entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.windCharge.yRot = -ageInTicks * 16.0F * (float) (Math.PI / 180.0);
-        this.wind.yRot = ageInTicks * 16.0F * (float) (Math.PI / 180.0);
-    }
-
     @Override
-    public ModelPart root() {
-        return this.bone;
+    public void setupAnim(EntityRenderState renderState) {
+        super.setupAnim(renderState);
+        this.windCharge.yRot = -renderState.ageInTicks * 16.0F * (float) (Math.PI / 180.0);
+        this.wind.yRot = renderState.ageInTicks * 16.0F * (float) (Math.PI / 180.0);
     }
 }
 

@@ -6,10 +6,12 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentPredicate;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.raid.Raid;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BannerPattern;
 
@@ -35,12 +37,16 @@ public record EntityEquipmentPredicate(
             .apply(instance, EntityEquipmentPredicate::new)
     );
 
-    public static EntityEquipmentPredicate captainPredicate(HolderGetter<BannerPattern> patternRegistry) {
+    public static EntityEquipmentPredicate captainPredicate(HolderGetter<Item> itemRegistry, HolderGetter<BannerPattern> patternRegistry) {
         return EntityEquipmentPredicate.Builder.equipment()
             .head(
                 ItemPredicate.Builder.item()
-                    .of(Items.WHITE_BANNER)
-                    .hasComponents(DataComponentPredicate.allOf(Raid.getLeaderBannerInstance(patternRegistry).getComponents()))
+                    .of(itemRegistry, Items.WHITE_BANNER)
+                    .hasComponents(
+                        DataComponentPredicate.someOf(
+                            Raid.getOminousBannerInstance(patternRegistry).getComponents(), DataComponents.BANNER_PATTERNS, DataComponents.ITEM_NAME
+                        )
+                    )
             )
             .build();
     }

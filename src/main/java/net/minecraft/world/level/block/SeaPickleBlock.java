@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -72,22 +72,26 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
         return this.mayPlaceOn(level.getBlockState(blockPos), level, blockPos);
     }
 
-    /**
-     * Update the provided state given the provided neighbor direction and neighbor state, returning a new state.
-     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
-     * Note that this method should ideally consider only the specific direction passed in.
-     */
     @Override
-    protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        if (!state.canSurvive(level, currentPos)) {
+    protected BlockState updateShape(
+        BlockState state,
+        LevelReader level,
+        ScheduledTickAccess scheduledTickAccess,
+        BlockPos pos,
+        Direction direction,
+        BlockPos neighborPos,
+        BlockState neighborState,
+        RandomSource random
+    ) {
+        if (!state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
@@ -124,7 +128,7 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return true;
+        return !isDead(state) && level.getBlockState(pos.below()).is(BlockTags.CORAL_BLOCKS);
     }
 
     @Override
@@ -134,42 +138,40 @@ public class SeaPickleBlock extends BushBlock implements BonemealableBlock, Simp
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
-        if (!isDead(state) && level.getBlockState(pos.below()).is(BlockTags.CORAL_BLOCKS)) {
-            int i = 5;
-            int j = 1;
-            int k = 2;
-            int l = 0;
-            int m = pos.getX() - 2;
-            int n = 0;
+        int i = 5;
+        int j = 1;
+        int k = 2;
+        int l = 0;
+        int m = pos.getX() - 2;
+        int n = 0;
 
-            for (int o = 0; o < 5; o++) {
-                for (int p = 0; p < j; p++) {
-                    int q = 2 + pos.getY() - 1;
+        for (int o = 0; o < 5; o++) {
+            for (int p = 0; p < j; p++) {
+                int q = 2 + pos.getY() - 1;
 
-                    for (int r = q - 2; r < q; r++) {
-                        BlockPos blockPos = new BlockPos(m + o, r, pos.getZ() - n + p);
-                        if (blockPos != pos && random.nextInt(6) == 0 && level.getBlockState(blockPos).is(Blocks.WATER)) {
-                            BlockState blockState = level.getBlockState(blockPos.below());
-                            if (blockState.is(BlockTags.CORAL_BLOCKS)) {
-                                level.setBlock(blockPos, Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, random.nextInt(4) + 1), 3);
-                            }
+                for (int r = q - 2; r < q; r++) {
+                    BlockPos blockPos = new BlockPos(m + o, r, pos.getZ() - n + p);
+                    if (blockPos != pos && random.nextInt(6) == 0 && level.getBlockState(blockPos).is(Blocks.WATER)) {
+                        BlockState blockState = level.getBlockState(blockPos.below());
+                        if (blockState.is(BlockTags.CORAL_BLOCKS)) {
+                            level.setBlock(blockPos, Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, random.nextInt(4) + 1), 3);
                         }
                     }
                 }
-
-                if (l < 2) {
-                    j += 2;
-                    n++;
-                } else {
-                    j -= 2;
-                    n--;
-                }
-
-                l++;
             }
 
-            level.setBlock(pos, state.setValue(PICKLES, 4), 2);
+            if (l < 2) {
+                j += 2;
+                n++;
+            } else {
+                j -= 2;
+                n--;
+            }
+
+            l++;
         }
+
+        level.setBlock(pos, state.setValue(PICKLES, 4), 2);
     }
 
     @Override

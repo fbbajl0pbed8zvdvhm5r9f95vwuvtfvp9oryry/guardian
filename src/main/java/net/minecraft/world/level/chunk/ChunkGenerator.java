@@ -112,20 +112,14 @@ public abstract class ChunkGenerator {
     }
 
     public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunk) {
-        return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("init_biomes", () -> {
+        return CompletableFuture.supplyAsync(() -> {
             chunk.fillBiomesFromNoise(this.biomeSource, randomState.sampler());
             return chunk;
-        }), Util.backgroundExecutor());
+        }, Util.backgroundExecutor().forName("init_biomes"));
     }
 
     public abstract void applyCarvers(
-        WorldGenRegion level,
-        long seed,
-        RandomState random,
-        BiomeManager biomeManager,
-        StructureManager structureManager,
-        ChunkAccess chunk,
-        GenerationStep.Carving step
+        WorldGenRegion level, long seed, RandomState random, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunk
     );
 
     @Nullable
@@ -319,9 +313,9 @@ public abstract class ChunkGenerator {
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
         ChunkPos chunkPos = chunk.getPos();
         if (!SharedConstants.debugVoidTerrain(chunkPos)) {
-            SectionPos sectionPos = SectionPos.of(chunkPos, level.getMinSection());
+            SectionPos sectionPos = SectionPos.of(chunkPos, level.getMinSectionY());
             BlockPos blockPos = sectionPos.origin();
-            Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+            Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
             Map<Integer, List<Structure>> map = registry.stream().collect(Collectors.groupingBy(structure -> structure.step().ordinal()));
             List<FeatureSorter.StepFeatureData> list = this.featuresPerStep.get();
             WorldgenRandom worldgenRandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
@@ -338,7 +332,7 @@ public abstract class ChunkGenerator {
             int i = list.size();
 
             try {
-                Registry<PlacedFeature> registry2 = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
+                Registry<PlacedFeature> registry2 = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
                 int j = Math.max(GenerationStep.Decoration.values().length, i);
 
                 for (int k = 0; k < j; k++) {
@@ -417,8 +411,8 @@ public abstract class ChunkGenerator {
         int i = chunkPos.getMinBlockX();
         int j = chunkPos.getMinBlockZ();
         LevelHeightAccessor levelHeightAccessor = chunk.getHeightAccessorForGeneration();
-        int k = levelHeightAccessor.getMinBuildHeight() + 1;
-        int l = levelHeightAccessor.getMaxBuildHeight() - 1;
+        int k = levelHeightAccessor.getMinY() + 1;
+        int l = levelHeightAccessor.getMaxY();
         return new BoundingBox(i, k, j, i + 15, l, j + 15);
     }
 
@@ -600,7 +594,7 @@ public abstract class ChunkGenerator {
                     } catch (Exception exception) {
                         CrashReport crashReport = CrashReport.forThrowable(exception, "Generating structure reference");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Structure");
-                        Optional<? extends Registry<Structure>> optional = level.registryAccess().registry(Registries.STRUCTURE);
+                        Optional<? extends Registry<Structure>> optional = level.registryAccess().lookup(Registries.STRUCTURE);
                         crashReportCategory.setDetail(
                             "Id", () -> optional.<String>map(registry -> registry.getKey(structureStart.getStructure()).toString()).orElse("UNKNOWN")
                         );

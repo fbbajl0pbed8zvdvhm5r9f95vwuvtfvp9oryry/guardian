@@ -91,7 +91,7 @@ public class ExtraCodecs {
             .apply(instance, AxisAngle4f::new)
     );
     public static final Codec<Quaternionf> QUATERNIONF = Codec.withAlternative(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new));
-    public static Codec<Matrix4f> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(values -> {
+    public static final Codec<Matrix4f> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(values -> {
         Matrix4f matrix4f = new Matrix4f();
 
         for (int i = 0; i < values.size(); i++) {
@@ -108,8 +108,11 @@ public class ExtraCodecs {
 
         return floatList;
     });
+    public static final Codec<Integer> RGB_COLOR_CODEC = Codec.withAlternative(
+        Codec.INT, VECTOR3F, color -> ARGB.colorFromFloat(1.0F, color.x(), color.y(), color.z())
+    );
     public static final Codec<Integer> ARGB_COLOR_CODEC = Codec.withAlternative(
-        Codec.INT, VECTOR4F, color -> FastColor.ARGB32.colorFromFloat(color.w(), color.x(), color.y(), color.z())
+        Codec.INT, VECTOR4F, color -> ARGB.colorFromFloat(color.w(), color.x(), color.y(), color.z())
     );
     public static final Codec<Integer> UNSIGNED_BYTE = Codec.BYTE
         .flatComapMap(
@@ -118,6 +121,9 @@ public class ExtraCodecs {
         );
     public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, value -> "Value must be non-negative: " + value);
     public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, value -> "Value must be positive: " + value);
+    public static final Codec<Float> NON_NEGATIVE_FLOAT = floatRangeMinInclusiveWithMessage(
+        0.0F, Float.MAX_VALUE, value -> "Value must be non-negative: " + value
+    );
     public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, value -> "Value must be positive: " + value);
     public static final Codec<Pattern> PATTERN = Codec.STRING.comapFlatMap(pattern -> {
         try {
@@ -127,34 +133,35 @@ public class ExtraCodecs {
         }
     }, Pattern::pattern);
     public static final Codec<Instant> INSTANT_ISO8601 = temporalCodec(DateTimeFormatter.ISO_INSTANT).xmap(Instant::from, Function.identity());
-    public static final Codec<byte[]> BASE64_STRING = Codec.STRING.comapFlatMap(string -> {
+    public static final Codec<byte[]> BASE64_STRING = Codec.STRING.comapFlatMap(data -> {
         try {
-            return DataResult.success(Base64.getDecoder().decode(string));
+            return DataResult.success(Base64.getDecoder().decode(data));
         } catch (IllegalArgumentException illegalArgumentException) {
             return DataResult.error(() -> "Malformed base64 string");
         }
-    }, value -> Base64.getEncoder().encodeToString(value));
+    }, bs -> Base64.getEncoder().encodeToString(bs));
     public static final Codec<String> ESCAPED_STRING = Codec.STRING
         .comapFlatMap(value -> DataResult.success(StringEscapeUtils.unescapeJava(value)), StringEscapeUtils::escapeJava);
     public static final Codec<ExtraCodecs.TagOrElementLocation> TAG_OR_ELEMENT_ID = Codec.STRING
         .comapFlatMap(
             value -> value.startsWith("#")
                 ? ResourceLocation.read(value.substring(1)).map(location -> new ExtraCodecs.TagOrElementLocation(location, true))
-                : ResourceLocation.read(value).map(location -> new ExtraCodecs.TagOrElementLocation(location, false)),
+                : ResourceLocation.read(value).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, false)),
             ExtraCodecs.TagOrElementLocation::decoratedId
         );
-    public static final Function<Optional<Long>, OptionalLong> toOptionalLong = value -> value.map(OptionalLong::of).orElseGet(OptionalLong::empty);
-    public static final Function<OptionalLong, Optional<Long>> fromOptionalLong = value -> value.isPresent()
-        ? Optional.of(value.getAsLong())
+    public static final Function<Optional<Long>, OptionalLong> toOptionalLong = optional -> optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
+    public static final Function<OptionalLong, Optional<Long>> fromOptionalLong = optionalLong -> optionalLong.isPresent()
+        ? Optional.of(optionalLong.getAsLong())
         : Optional.empty();
-    public static final Codec<BitSet> BIT_SET = Codec.LONG_STREAM.xmap(longs -> BitSet.valueOf(longs.toArray()), bitSet -> Arrays.stream(bitSet.toLongArray()));
+    public static final Codec<BitSet> BIT_SET = Codec.LONG_STREAM
+        .xmap(longStream -> BitSet.valueOf(longStream.toArray()), bitSet -> Arrays.stream(bitSet.toLongArray()));
     private static final Codec<Property> PROPERTY = RecordCodecBuilder.create(
         instance -> instance.group(
                 Codec.STRING.fieldOf("name").forGetter(Property::name),
                 Codec.STRING.fieldOf("value").forGetter(Property::value),
                 Codec.STRING.lenientOptionalFieldOf("signature").forGetter(property -> Optional.ofNullable(property.signature()))
             )
-            .apply(instance, (name, value, signature) -> new Property(name, value, signature.orElse(null)))
+            .apply(instance, (string, string2, optional) -> new Property(string, string2, optional.orElse(null)))
     );
     public static final Codec<PropertyMap> PROPERTY_MAP = Codec.either(Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()), PROPERTY.listOf())
         .xmap(either -> {
@@ -187,22 +194,22 @@ public class ExtraCodecs {
                 GAME_PROFILE_WITHOUT_PROPERTIES.forGetter(Function.identity()),
                 PROPERTY_MAP.lenientOptionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)
             )
-            .apply(instance, (gameProfile, properties) -> {
-                properties.forEach((string, property) -> gameProfile.getProperties().put(string, property));
+            .apply(instance, (gameProfile, propertyMap) -> {
+                propertyMap.forEach((string, property) -> gameProfile.getProperties().put(string, property));
                 return gameProfile;
             })
     );
     public static final Codec<String> NON_EMPTY_STRING = Codec.STRING
         .validate(value -> value.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(value));
-    public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(value -> {
-        int[] is = value.codePoints().toArray();
-        return is.length != 1 ? DataResult.error(() -> "Expected one codepoint, got: " + value) : DataResult.success(is[0]);
+    public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(string -> {
+        int[] is = string.codePoints().toArray();
+        return is.length != 1 ? DataResult.error(() -> "Expected one codepoint, got: " + string) : DataResult.success(is[0]);
     }, Character::toString);
-    public static Codec<String> RESOURCE_PATH_CODEC = Codec.STRING
+    public static final Codec<String> RESOURCE_PATH_CODEC = Codec.STRING
         .validate(
-            value -> !ResourceLocation.isValidPath(value)
-                ? DataResult.error(() -> "Invalid string to use as a resource path element: " + value)
-                : DataResult.success(value)
+            string -> !ResourceLocation.isValidPath(string)
+                ? DataResult.error(() -> "Invalid string to use as a resource path element: " + string)
+                : DataResult.success(string)
         );
 
     public static <T> Codec<T> converter(DynamicOps<T> ops) {
@@ -309,21 +316,21 @@ public class ExtraCodecs {
         };
     }
 
-    public static <E> Codec<E> overrideLifecycle(Codec<E> codec, final Function<E, Lifecycle> function, final Function<E, Lifecycle> function2) {
+    public static <E> Codec<E> overrideLifecycle(Codec<E> codec, final Function<E, Lifecycle> applyLifecycle, final Function<E, Lifecycle> coApplyLifecycle) {
         return codec.mapResult(new ResultFunction<E>() {
             @Override
             public <T> DataResult<Pair<E, T>> apply(DynamicOps<T> dynamicOps, T object, DataResult<Pair<E, T>> dataResult) {
-                return dataResult.result().map(pair -> dataResult.setLifecycle(function.apply(pair.getFirst()))).orElse(dataResult);
+                return dataResult.result().map(pair -> dataResult.setLifecycle(applyLifecycle.apply(pair.getFirst()))).orElse(dataResult);
             }
 
             @Override
             public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, E object, DataResult<T> dataResult) {
-                return dataResult.setLifecycle(function2.apply(object));
+                return dataResult.setLifecycle(coApplyLifecycle.apply(object));
             }
 
             @Override
             public String toString() {
-                return "WithLifecycle[" + function + " " + function2 + "]";
+                return "WithLifecycle[" + applyLifecycle + " " + coApplyLifecycle + "]";
             }
         });
     }
@@ -339,29 +346,48 @@ public class ExtraCodecs {
     private static Codec<Integer> intRangeWithMessage(int min, int max, Function<Integer, String> errorMessage) {
         return Codec.INT
             .validate(
-                value -> value.compareTo(min) >= 0 && value.compareTo(max) <= 0 ? DataResult.success(value) : DataResult.error(() -> errorMessage.apply(value))
+                integer -> integer.compareTo(min) >= 0 && integer.compareTo(max) <= 0
+                    ? DataResult.success(integer)
+                    : DataResult.error(() -> errorMessage.apply(integer))
             );
     }
 
     public static Codec<Integer> intRange(int min, int max) {
-        return intRangeWithMessage(min, max, value -> "Value must be within range [" + min + ";" + max + "]: " + value);
+        return intRangeWithMessage(min, max, integer -> "Value must be within range [" + min + ";" + max + "]: " + integer);
+    }
+
+    private static Codec<Float> floatRangeMinInclusiveWithMessage(float min, float max, Function<Float, String> errorMessage) {
+        return Codec.FLOAT
+            .validate(
+                float_ -> float_.compareTo(min) >= 0 && float_.compareTo(max) <= 0
+                    ? DataResult.success(float_)
+                    : DataResult.error(() -> errorMessage.apply(float_))
+            );
     }
 
     private static Codec<Float> floatRangeMinExclusiveWithMessage(float min, float max, Function<Float, String> errorMessage) {
         return Codec.FLOAT
             .validate(
-                value -> value.compareTo(min) > 0 && value.compareTo(max) <= 0 ? DataResult.success(value) : DataResult.error(() -> errorMessage.apply(value))
+                float_ -> float_.compareTo(min) > 0 && float_.compareTo(max) <= 0
+                    ? DataResult.success(float_)
+                    : DataResult.error(() -> errorMessage.apply(float_))
             );
     }
 
     public static <T> Codec<List<T>> nonEmptyList(Codec<List<T>> codec) {
-        return codec.validate(value -> value.isEmpty() ? DataResult.error(() -> "List must have contents") : DataResult.success(value));
+        return codec.validate(list -> list.isEmpty() ? DataResult.error(() -> "List must have contents") : DataResult.success(list));
     }
 
     public static <T> Codec<HolderSet<T>> nonEmptyHolderSet(Codec<HolderSet<T>> codec) {
         return codec.validate(
-            value -> value.unwrap().right().filter(List::isEmpty).isPresent() ? DataResult.error(() -> "List must have contents") : DataResult.success(value)
+            holderSet -> holderSet.unwrap().right().filter(List::isEmpty).isPresent()
+                ? DataResult.error(() -> "List must have contents")
+                : DataResult.success(holderSet)
         );
+    }
+
+    public static <M extends Map<?, ?>> Codec<M> nonEmptyMap(Codec<M> mapCodec) {
+        return mapCodec.validate(map -> map.isEmpty() ? DataResult.error(() -> "Map must have contents") : DataResult.success(map));
     }
 
     public static <E> MapCodec<E> retrieveContext(final Function<DynamicOps<?>, DataResult<E>> retriever) {
@@ -391,8 +417,8 @@ public class ExtraCodecs {
     }
 
     public static <E, L extends Collection<E>, T> Function<L, DataResult<L>> ensureHomogenous(Function<E, T> typeGetter) {
-        return value -> {
-            Iterator<E> iterator = value.iterator();
+        return collection -> {
+            Iterator<E> iterator = collection.iterator();
             if (iterator.hasNext()) {
                 T object = typeGetter.apply(iterator.next());
 
@@ -405,7 +431,7 @@ public class ExtraCodecs {
                 }
             }
 
-            return DataResult.success(value, Lifecycle.stable());
+            return DataResult.success(collection, Lifecycle.stable());
         };
     }
 
@@ -423,9 +449,9 @@ public class ExtraCodecs {
     }
 
     public static Codec<TemporalAccessor> temporalCodec(DateTimeFormatter dateTimeFormatter) {
-        return Codec.STRING.comapFlatMap(value -> {
+        return Codec.STRING.comapFlatMap(string -> {
             try {
-                return DataResult.success(dateTimeFormatter.parse(value));
+                return DataResult.success(dateTimeFormatter.parse(string));
             } catch (Exception exception) {
                 return DataResult.error(exception::getMessage);
             }
@@ -438,9 +464,9 @@ public class ExtraCodecs {
 
     public static <K, V> Codec<Map<K, V>> sizeLimitedMap(Codec<Map<K, V>> mapCodec, int maxSize) {
         return mapCodec.validate(
-            value -> value.size() > maxSize
-                ? DataResult.error(() -> "Map is too long: " + value.size() + ", expected range [0-" + maxSize + "]")
-                : DataResult.success(value)
+            map -> map.size() > maxSize
+                ? DataResult.error(() -> "Map is too long: " + map.size() + ", expected range [0-" + maxSize + "]")
+                : DataResult.success(map)
         );
     }
 
@@ -450,8 +476,8 @@ public class ExtraCodecs {
 
     @Deprecated
     public static <K, V> MapCodec<V> dispatchOptionalValue(
-        final String string,
-        final String string2,
+        final String key1,
+        final String key2,
         final Codec<K> codec,
         final Function<? super V, ? extends K> keyGetter,
         final Function<? super K, ? extends Codec<? extends V>> codecGetter
@@ -459,14 +485,14 @@ public class ExtraCodecs {
         return new MapCodec<V>() {
             @Override
             public <T> Stream<T> keys(DynamicOps<T> ops) {
-                return Stream.of(ops.createString(string), ops.createString(string2));
+                return Stream.of(ops.createString(key1), ops.createString(key2));
             }
 
             @Override
             public <T> DataResult<V> decode(DynamicOps<T> ops, MapLike<T> input) {
-                T object = input.get(string);
-                return object == null ? DataResult.error(() -> "Missing \"" + string + "\" in: " + input) : codec.decode(ops, object).flatMap(pair -> {
-                    T objectx = Objects.requireNonNullElseGet(input.get(string2), ops::emptyMap);
+                T object = input.get(key1);
+                return object == null ? DataResult.error(() -> "Missing \"" + key1 + "\" in: " + input) : codec.decode(ops, object).flatMap(pair -> {
+                    T objectx = Objects.requireNonNullElseGet(input.get(key2), ops::emptyMap);
                     return codecGetter.apply(pair.getFirst()).decode(ops, objectx).map(Pair::getFirst);
                 });
             }
@@ -474,10 +500,10 @@ public class ExtraCodecs {
             @Override
             public <T> RecordBuilder<T> encode(V input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
                 K object = (K)keyGetter.apply(input);
-                prefix.add(string, codec.encodeStart(ops, object));
+                prefix.add(key1, codec.encodeStart(ops, object));
                 DataResult<T> dataResult = this.encode(codecGetter.apply(object), input, ops);
                 if (dataResult.result().isEmpty() || !Objects.equals(dataResult.result().get(), ops.emptyMap())) {
-                    prefix.add(string2, dataResult);
+                    prefix.add(key2, dataResult);
                 }
 
                 return prefix;

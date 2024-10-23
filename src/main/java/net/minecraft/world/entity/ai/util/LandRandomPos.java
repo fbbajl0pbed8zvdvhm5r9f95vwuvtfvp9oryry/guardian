@@ -56,7 +56,7 @@ public class LandRandomPos {
 
     @Nullable
     public static BlockPos movePosUpOutOfSolid(PathfinderMob mob, BlockPos pos) {
-        pos = RandomPos.moveUpOutOfSolid(pos, mob.level().getMaxBuildHeight(), posx -> GoalUtils.isSolid(mob, posx));
+        pos = RandomPos.moveUpOutOfSolid(pos, mob.level().getMaxY(), posx -> GoalUtils.isSolid(mob, posx));
         return !GoalUtils.isWater(mob, pos) && !GoalUtils.hasMalus(mob, pos) ? pos : null;
     }
 

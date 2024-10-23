@@ -86,11 +86,6 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     }
 
     @Override
-    public Stream<ResourceLocation> getRecipeNames() {
-        return this.connection.getRecipeManager().getRecipeIds();
-    }
-
-    @Override
     public boolean hasPermission(int level) {
         LocalPlayer localPlayer = this.minecraft.player;
         return localPlayer != null ? localPlayer.hasPermissions(level) : level == 0;
@@ -103,7 +98,7 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
         SuggestionsBuilder builder,
         CommandContext<?> context
     ) {
-        return this.registryAccess().registry(resourceKey).map(registry -> {
+        return this.registryAccess().lookup(resourceKey).map(registry -> {
             this.suggestRegistryElements((Registry<?>)registry, registryKey, builder);
             return builder.buildFuture();
         }).orElseGet(() -> this.customSuggestion(context));

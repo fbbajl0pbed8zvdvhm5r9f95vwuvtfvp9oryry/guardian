@@ -3,6 +3,7 @@ package net.minecraft.world.entity.projectile;
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import java.util.UUID;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -15,14 +16,19 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -54,12 +60,17 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     public Entity getOwner() {
         if (this.cachedOwner != null && !this.cachedOwner.isRemoved()) {
             return this.cachedOwner;
-        } else if (this.ownerUUID != null && this.level() instanceof ServerLevel serverLevel) {
-            this.cachedOwner = serverLevel.getEntity(this.ownerUUID);
+        } else if (this.ownerUUID != null) {
+            this.cachedOwner = this.findOwner(this.ownerUUID);
             return this.cachedOwner;
         } else {
             return null;
         }
+    }
+
+    @Nullable
+    protected Entity findOwner(UUID entityUuid) {
+        return this.level() instanceof ServerLevel serverLevel ? serverLevel.getEntity(entityUuid) : null;
     }
 
     public Entity getEffectSource() {
@@ -89,12 +100,18 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         if (compound.hasUUID("Owner")) {
-            this.ownerUUID = compound.getUUID("Owner");
-            this.cachedOwner = null;
+            this.setOwnerThroughUUID(compound.getUUID("Owner"));
         }
 
         this.leftOwner = compound.getBoolean("LeftOwner");
         this.hasBeenShot = compound.getBoolean("HasBeenShot");
+    }
+
+    protected void setOwnerThroughUUID(UUID uuid) {
+        if (this.ownerUUID != uuid) {
+            this.ownerUUID = uuid;
+            this.cachedOwner = this.findOwner(uuid);
+        }
     }
 
     /**
@@ -104,6 +121,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
         if (entity instanceof Projectile projectile) {
+            this.ownerUUID = projectile.ownerUUID;
             this.cachedOwner = projectile.cachedOwner;
         }
     }
@@ -128,17 +146,14 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     private boolean checkLeftOwner() {
         Entity entity = this.getOwner();
         if (entity != null) {
-            for (Entity entity2 : this.level()
-                .getEntities(
-                    this, this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0), entityx -> !entityx.isSpectator() && entityx.isPickable()
-                )) {
-                if (entity2.getRootVehicle() == entity.getRootVehicle()) {
-                    return false;
-                }
-            }
+            AABB aABB = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0);
+            return entity.getRootVehicle()
+                .getSelfAndPassengers()
+                .filter(EntitySelector.CAN_BE_PICKED)
+                .noneMatch(entityx -> aABB.intersects(entityx.getBoundingBox()));
+        } else {
+            return true;
         }
-
-        return true;
     }
 
     public Vec3 getMovementToShoot(double x, double y, double z, float velocity, float inaccuracy) {
@@ -175,6 +190,58 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, shooter.onGround() ? 0.0 : vec3.y, vec3.z));
     }
 
+    public static <T extends Projectile> T spawnProjectileFromRotation(
+        Projectile.ProjectileFactory<T> factory, ServerLevel level, ItemStack spawnedFrom, LivingEntity owner, float z, float velocity, float innaccuracy
+    ) {
+        return spawnProjectile(
+            factory.create(level, owner, spawnedFrom),
+            level,
+            spawnedFrom,
+            projectlie -> projectlie.shootFromRotation(owner, owner.getXRot(), owner.getYRot(), z, velocity, innaccuracy)
+        );
+    }
+
+    public static <T extends Projectile> T spawnProjectileUsingShoot(
+        Projectile.ProjectileFactory<T> factory,
+        ServerLevel level,
+        ItemStack spawnedFrom,
+        LivingEntity owner,
+        double x,
+        double y,
+        double z,
+        float velocity,
+        float inaccuracy
+    ) {
+        return spawnProjectile(factory.create(level, owner, spawnedFrom), level, spawnedFrom, projectile -> projectile.shoot(x, y, z, velocity, inaccuracy));
+    }
+
+    public static <T extends Projectile> T spawnProjectileUsingShoot(
+        T projectile, ServerLevel level, ItemStack spawnedFrom, double x, double y, double z, float velocity, float inaccuracy
+    ) {
+        return spawnProjectile(projectile, level, spawnedFrom, projectile2 -> projectile.shoot(x, y, z, velocity, inaccuracy));
+    }
+
+    public static <T extends Projectile> T spawnProjectile(T projectile, ServerLevel level, ItemStack spawnedFrom) {
+        return spawnProjectile(projectile, level, spawnedFrom, projectilex -> {});
+    }
+
+    public static <T extends Projectile> T spawnProjectile(T projectile, ServerLevel level, ItemStack stack, Consumer<T> adapter) {
+        adapter.accept(projectile);
+        level.addFreshEntity(projectile);
+        projectile.applyOnProjectileSpawned(level, stack);
+        return projectile;
+    }
+
+    public void applyOnProjectileSpawned(ServerLevel level, ItemStack spawnedFrom) {
+        EnchantmentHelper.onProjectileSpawned(level, spawnedFrom, this, item -> {});
+        if (this instanceof AbstractArrow abstractArrow) {
+            ItemStack itemStack = abstractArrow.getWeaponItem();
+            if (itemStack != null && !itemStack.isEmpty() && !spawnedFrom.getItem().equals(itemStack.getItem())) {
+                EnchantmentHelper.onProjectileSpawned(level, itemStack, this, abstractArrow::onItemBreak);
+            }
+        }
+    }
+
     protected ProjectileDeflection hitTargetOrDeflectSelf(HitResult hitResult) {
         if (hitResult.getType() == HitResult.Type.ENTITY) {
             EntityHitResult entityHitResult = (EntityHitResult)hitResult;
@@ -187,15 +254,25 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
                 return projectileDeflection;
             }
+        } else if (this.shouldBounceOnWorldBorder() && hitResult instanceof BlockHitResult blockHitResult && blockHitResult.isWorldBorderHit()) {
+            ProjectileDeflection projectileDeflection2 = ProjectileDeflection.REVERSE;
+            if (this.deflect(projectileDeflection2, null, this.getOwner(), false)) {
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
+                return projectileDeflection2;
+            }
         }
 
         this.onHit(hitResult);
         return ProjectileDeflection.NONE;
     }
 
+    protected boolean shouldBounceOnWorldBorder() {
+        return false;
+    }
+
     public boolean deflect(ProjectileDeflection deflection, @Nullable Entity entity, @Nullable Entity owner, boolean deflectedByPlayer) {
+        deflection.deflect(this, entity, this.random);
         if (!this.level().isClientSide) {
-            deflection.deflect(this, entity, this.random);
             this.setOwner(owner);
             this.onDeflection(entity, deflectedByPlayer);
         }
@@ -204,6 +281,9 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     protected void onDeflection(@Nullable Entity entity, boolean deflectedByPlayer) {
+    }
+
+    protected void onItemBreak(Item item) {
     }
 
     /**
@@ -299,12 +379,12 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    public boolean mayInteract(Level level, BlockPos pos) {
+    public boolean mayInteract(ServerLevel level, BlockPos pos) {
         Entity entity = this.getOwner();
         return entity instanceof Player ? entity.mayInteract(level, pos) : entity == null || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
-    public boolean mayBreak(Level level) {
+    public boolean mayBreak(ServerLevel level) {
         return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().getBoolean(GameRules.RULE_PROJECTILESCANBREAKBLOCKS);
     }
 
@@ -325,6 +405,28 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         double d = this.getDeltaMovement().x;
         double e = this.getDeltaMovement().z;
         return DoubleDoubleImmutablePair.of(d, e);
+    }
+
+    /**
+     * Return the amount of cooldown before this entity can use a portal again.
+     */
+    @Override
+    public int getDimensionChangingDelay() {
+        return 2;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        if (!this.isInvulnerableToBase(damageSource)) {
+            this.markHurt();
+        }
+
+        return false;
+    }
+
+    @FunctionalInterface
+    public interface ProjectileFactory<T extends Projectile> {
+        T create(ServerLevel level, LivingEntity owner, ItemStack spawnedFrom);
     }
 }
 

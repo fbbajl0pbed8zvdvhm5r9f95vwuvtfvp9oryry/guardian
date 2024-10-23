@@ -15,7 +15,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.WorldlyContainerHolder;
@@ -75,6 +74,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.OAK_LEAVES);
         add(0.3F, Items.SPRUCE_LEAVES);
         add(0.3F, Items.DARK_OAK_LEAVES);
+        add(0.3F, Items.PALE_OAK_LEAVES);
         add(0.3F, Items.ACACIA_LEAVES);
         add(0.3F, Items.CHERRY_LEAVES);
         add(0.3F, Items.BIRCH_LEAVES);
@@ -87,6 +87,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.ACACIA_SAPLING);
         add(0.3F, Items.CHERRY_SAPLING);
         add(0.3F, Items.DARK_OAK_SAPLING);
+        add(0.3F, Items.PALE_OAK_SAPLING);
         add(0.3F, Items.MANGROVE_PROPAGULE);
         add(0.3F, Items.BEETROOT_SEEDS);
         add(0.3F, Items.DRIED_KELP);
@@ -99,6 +100,8 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.GLOW_BERRIES);
         add(0.3F, Items.WHEAT_SEEDS);
         add(0.3F, Items.MOSS_CARPET);
+        add(0.3F, Items.PALE_MOSS_CARPET);
+        add(0.3F, Items.PALE_HANGING_MOSS);
         add(0.3F, Items.PINK_PETALS);
         add(0.3F, Items.SMALL_DRIPLEAF);
         add(0.3F, Items.HANGING_ROOTS);
@@ -158,6 +161,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.65F, Items.SPORE_BLOSSOM);
         add(0.65F, Items.AZALEA);
         add(0.65F, Items.MOSS_BLOCK);
+        add(0.65F, Items.PALE_MOSS_BLOCK);
         add(0.65F, Items.BIG_DRIPLEAF);
         add(0.85F, Items.HAY_BLOCK);
         add(0.85F, Items.BROWN_MUSHROOM_BLOCK);
@@ -230,7 +234,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(
+    protected InteractionResult useItemOn(
         ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
     ) {
         int i = state.getValue(LEVEL);
@@ -242,7 +246,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
                 stack.consume(1, player);
             }
 
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
         }
@@ -253,7 +257,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         int i = state.getValue(LEVEL);
         if (i == 8) {
             extractProduce(player, state, level, pos);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
         }

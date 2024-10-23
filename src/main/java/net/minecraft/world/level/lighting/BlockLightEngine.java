@@ -55,7 +55,7 @@ public final class BlockLightEngine extends LightEngine<BlockLightSectionStorage
                     if (j > i) {
                         this.mutablePos.set(l);
                         BlockState blockState2 = this.getState(this.mutablePos);
-                        int k = lightLevel - this.getOpacity(blockState2, this.mutablePos);
+                        int k = lightLevel - this.getOpacity(blockState2);
                         if (k > i) {
                             if (blockState == null) {
                                 blockState = LightEngine.QueueEntry.isFromEmptyShape(queueEntry)
@@ -63,7 +63,7 @@ public final class BlockLightEngine extends LightEngine<BlockLightSectionStorage
                                     : this.getState(this.mutablePos.set(packedPos));
                             }
 
-                            if (!this.shapeOccludes(packedPos, blockState, l, blockState2, direction)) {
+                            if (!this.shapeOccludes(blockState, blockState2, direction)) {
                                 this.storage.setStoredLevel(l, k);
                                 if (k > 1) {
                                     this.enqueueIncrease(

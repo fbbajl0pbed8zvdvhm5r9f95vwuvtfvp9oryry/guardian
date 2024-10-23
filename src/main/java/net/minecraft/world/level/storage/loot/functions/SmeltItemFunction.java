@@ -41,11 +41,12 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
             return stack;
         }
 
+        SingleRecipeInput singleRecipeInput = new SingleRecipeInput(stack);
         Optional<RecipeHolder<SmeltingRecipe>> optional = context.getLevel()
-            .getRecipeManager()
-            .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), context.getLevel());
+            .recipeAccess()
+            .getRecipeFor(RecipeType.SMELTING, singleRecipeInput, context.getLevel());
         if (optional.isPresent()) {
-            ItemStack itemStack = optional.get().value().getResultItem(context.getLevel().registryAccess());
+            ItemStack itemStack = optional.get().value().assemble(singleRecipeInput, context.getLevel().registryAccess());
             if (!itemStack.isEmpty()) {
                 return itemStack.copyWithCount(stack.getCount());
             }

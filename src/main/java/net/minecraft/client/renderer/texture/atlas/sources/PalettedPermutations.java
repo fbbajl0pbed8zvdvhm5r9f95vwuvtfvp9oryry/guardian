@@ -30,7 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceMetadata;
-import net.minecraft.util.FastColor;
+import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -83,35 +83,35 @@ public class PalettedPermutations implements SpriteSource {
         }
     }
 
-    private static IntUnaryOperator createPaletteMapping(int[] is, int[] js) {
-        if (js.length != is.length) {
-            LOGGER.warn("Palette mapping has different sizes: {} and {}", is.length, js.length);
+    private static IntUnaryOperator createPaletteMapping(int[] keys, int[] values) {
+        if (values.length != keys.length) {
+            LOGGER.warn("Palette mapping has different sizes: {} and {}", keys.length, values.length);
             throw new IllegalArgumentException();
         }
 
-        Int2IntMap int2IntMap = new Int2IntOpenHashMap(js.length);
+        Int2IntMap int2IntMap = new Int2IntOpenHashMap(values.length);
 
-        for (int i = 0; i < is.length; i++) {
-            int j = is[i];
-            if (FastColor.ABGR32.alpha(j) != 0) {
-                int2IntMap.put(FastColor.ABGR32.transparent(j), js[i]);
+        for (int i = 0; i < keys.length; i++) {
+            int j = keys[i];
+            if (ARGB.alpha(j) != 0) {
+                int2IntMap.put(ARGB.transparent(j), values[i]);
             }
         }
 
         return color -> {
-            int ix = FastColor.ABGR32.alpha(color);
+            int ix = ARGB.alpha(color);
             if (ix == 0) {
                 return color;
             }
 
-            int jx = FastColor.ABGR32.transparent(color);
-            int k = int2IntMap.getOrDefault(jx, FastColor.ABGR32.opaque(jx));
-            int l = FastColor.ABGR32.alpha(k);
-            return FastColor.ABGR32.color(ix * l / 255, k);
+            int jx = ARGB.transparent(color);
+            int k = int2IntMap.getOrDefault(jx, ARGB.opaque(jx));
+            int l = ARGB.alpha(k);
+            return ARGB.color(ix * l / 255, k);
         };
     }
 
-    public static int[] loadPaletteEntryFromImage(ResourceManager resourceMananger, ResourceLocation palette) {
+    private static int[] loadPaletteEntryFromImage(ResourceManager resourceMananger, ResourceLocation palette) {
         Optional<Resource> optional = resourceMananger.getResource(TEXTURE_ID_CONVERTER.idToFile(palette));
         if (optional.isEmpty()) {
             LOGGER.error("Failed to load palette image {}", palette);
@@ -122,7 +122,7 @@ public class PalettedPermutations implements SpriteSource {
             InputStream inputStream = optional.get().open();
             NativeImage nativeImage = NativeImage.read(inputStream);
         ) {
-            return nativeImage.getPixelsRGBA();
+            return nativeImage.getPixels();
         } catch (Exception exception) {
             LOGGER.error("Couldn't load texture {}", palette, exception);
             throw new IllegalArgumentException();

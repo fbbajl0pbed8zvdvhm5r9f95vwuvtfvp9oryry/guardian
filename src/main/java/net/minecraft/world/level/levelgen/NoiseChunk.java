@@ -1,10 +1,9 @@
 package net.minecraft.world.level.levelgen;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.collect.ImmutableList.Builder;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,17 +148,17 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             );
         }
 
-        Builder<NoiseChunk.BlockStateFiller> builder = ImmutableList.builder();
+        List<NoiseChunk.BlockStateFiller> list = new ArrayList<>();
         DensityFunction densityFunction = DensityFunctions.cacheAllInCell(
                 DensityFunctions.add(noiseRouter2.finalDensity(), DensityFunctions.BeardifierMarker.INSTANCE)
             )
             .mapAll(this::wrap);
-        builder.add(context -> this.aquifer.computeSubstance(context, densityFunction.compute(context)));
+        list.add(context -> this.aquifer.computeSubstance(context, densityFunction.compute(context)));
         if (noiseGeneratorSettings.oreVeinsEnabled()) {
-            builder.add(OreVeinifier.create(noiseRouter2.veinToggle(), noiseRouter2.veinRidged(), noiseRouter2.veinGap(), random.oreRandom()));
+            list.add(OreVeinifier.create(noiseRouter2.veinToggle(), noiseRouter2.veinRidged(), noiseRouter2.veinGap(), random.oreRandom()));
         }
 
-        this.blockStateRule = new MaterialRuleList(builder.build());
+        this.blockStateRule = new MaterialRuleList(list.toArray(new NoiseChunk.BlockStateFiller[0]));
         this.initialDensityNoJaggedness = noiseRouter2.initialDensityWithoutJaggedness();
     }
 
@@ -285,7 +284,10 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     }
 
     public void selectCellYZ(int y, int z) {
-        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.selectCellYZ(y, z));
+        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
+            noiseInterpolator.selectCellYZ(y, z);
+        }
+
         this.fillingCell = true;
         this.cellStartBlockY = (y + this.cellNoiseMinY) * this.cellHeight;
         this.cellStartBlockZ = (this.firstCellZ + z) * this.cellWidth;
@@ -301,18 +303,27 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
 
     public void updateForY(int cellEndBlockY, double y) {
         this.inCellY = cellEndBlockY - this.cellStartBlockY;
-        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForY(y));
+
+        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
+            noiseInterpolator.updateForY(y);
+        }
     }
 
     public void updateForX(int cellEndBlockX, double x) {
         this.inCellX = cellEndBlockX - this.cellStartBlockX;
-        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForX(x));
+
+        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
+            noiseInterpolator.updateForX(x);
+        }
     }
 
     public void updateForZ(int cellEndBlockZ, double z) {
         this.inCellZ = cellEndBlockZ - this.cellStartBlockZ;
         this.interpolationCounter++;
-        this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForZ(z));
+
+        for (NoiseChunk.NoiseInterpolator noiseInterpolator : this.interpolators) {
+            noiseInterpolator.updateForZ(z);
+        }
     }
 
     public void stopInterpolation() {

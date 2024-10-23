@@ -1,10 +1,8 @@
 package net.minecraft.world.item.crafting;
 
-import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.DyeItem;
@@ -15,49 +13,51 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.level.Level;
 
 public class FireworkStarRecipe extends CustomRecipe {
-    private static final Ingredient SHAPE_INGREDIENT = Ingredient.of(
+    private static final Map<Item, FireworkExplosion.Shape> SHAPE_BY_ITEM = Map.of(
         Items.FIRE_CHARGE,
+        FireworkExplosion.Shape.LARGE_BALL,
         Items.FEATHER,
+        FireworkExplosion.Shape.BURST,
         Items.GOLD_NUGGET,
+        FireworkExplosion.Shape.STAR,
         Items.SKELETON_SKULL,
+        FireworkExplosion.Shape.CREEPER,
         Items.WITHER_SKELETON_SKULL,
+        FireworkExplosion.Shape.CREEPER,
         Items.CREEPER_HEAD,
+        FireworkExplosion.Shape.CREEPER,
         Items.PLAYER_HEAD,
+        FireworkExplosion.Shape.CREEPER,
         Items.DRAGON_HEAD,
+        FireworkExplosion.Shape.CREEPER,
         Items.ZOMBIE_HEAD,
-        Items.PIGLIN_HEAD
+        FireworkExplosion.Shape.CREEPER,
+        Items.PIGLIN_HEAD,
+        FireworkExplosion.Shape.CREEPER
     );
     private static final Ingredient TRAIL_INGREDIENT = Ingredient.of(Items.DIAMOND);
     private static final Ingredient TWINKLE_INGREDIENT = Ingredient.of(Items.GLOWSTONE_DUST);
-    private static final Map<Item, FireworkExplosion.Shape> SHAPE_BY_ITEM = Util.make(Maps.newHashMap(), shapeMap -> {
-        shapeMap.put(Items.FIRE_CHARGE, FireworkExplosion.Shape.LARGE_BALL);
-        shapeMap.put(Items.FEATHER, FireworkExplosion.Shape.BURST);
-        shapeMap.put(Items.GOLD_NUGGET, FireworkExplosion.Shape.STAR);
-        shapeMap.put(Items.SKELETON_SKULL, FireworkExplosion.Shape.CREEPER);
-        shapeMap.put(Items.WITHER_SKELETON_SKULL, FireworkExplosion.Shape.CREEPER);
-        shapeMap.put(Items.CREEPER_HEAD, FireworkExplosion.Shape.CREEPER);
-        shapeMap.put(Items.PLAYER_HEAD, FireworkExplosion.Shape.CREEPER);
-        shapeMap.put(Items.DRAGON_HEAD, FireworkExplosion.Shape.CREEPER);
-        shapeMap.put(Items.ZOMBIE_HEAD, FireworkExplosion.Shape.CREEPER);
-        shapeMap.put(Items.PIGLIN_HEAD, FireworkExplosion.Shape.CREEPER);
-    });
     private static final Ingredient GUNPOWDER_INGREDIENT = Ingredient.of(Items.GUNPOWDER);
 
-    public FireworkStarRecipe(CraftingBookCategory category) {
-        super(category);
+    public FireworkStarRecipe(CraftingBookCategory craftingBookCategory) {
+        super(craftingBookCategory);
     }
 
-    public boolean matches(CraftingInput input, Level level) {
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() < 2) {
+            return false;
+        }
+
         boolean bl = false;
         boolean bl2 = false;
         boolean bl3 = false;
         boolean bl4 = false;
         boolean bl5 = false;
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack itemStack = input.getItem(i);
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack = craftingInput.getItem(i);
             if (!itemStack.isEmpty()) {
-                if (SHAPE_INGREDIENT.test(itemStack)) {
+                if (SHAPE_BY_ITEM.containsKey(itemStack.getItem())) {
                     if (bl3) {
                         return false;
                     }
@@ -94,23 +94,24 @@ public class FireworkStarRecipe extends CustomRecipe {
         return bl && bl2;
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
         FireworkExplosion.Shape shape = FireworkExplosion.Shape.SMALL_BALL;
         boolean bl = false;
         boolean bl2 = false;
         IntList intList = new IntArrayList();
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack itemStack = input.getItem(i);
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack = craftingInput.getItem(i);
             if (!itemStack.isEmpty()) {
-                if (SHAPE_INGREDIENT.test(itemStack)) {
-                    shape = SHAPE_BY_ITEM.get(itemStack.getItem());
+                FireworkExplosion.Shape shape2 = SHAPE_BY_ITEM.get(itemStack.getItem());
+                if (shape2 != null) {
+                    shape = shape2;
                 } else if (TWINKLE_INGREDIENT.test(itemStack)) {
                     bl = true;
                 } else if (TRAIL_INGREDIENT.test(itemStack)) {
                     bl2 = true;
-                } else if (itemStack.getItem() instanceof DyeItem) {
-                    intList.add(((DyeItem)itemStack.getItem()).getDyeColor().getFireworkColor());
+                } else if (itemStack.getItem() instanceof DyeItem dyeItem) {
+                    intList.add(dyeItem.getDyeColor().getFireworkColor());
                 }
             }
         }
@@ -120,21 +121,8 @@ public class FireworkStarRecipe extends CustomRecipe {
         return itemStack2;
     }
 
-    /**
-     * Used to determine if this recipe can fit in a grid of the given width/height
-     */
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries) {
-        return new ItemStack(Items.FIREWORK_STAR);
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<FireworkStarRecipe> getSerializer() {
         return RecipeSerializer.FIREWORK_STAR;
     }
 }

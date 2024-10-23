@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -81,12 +80,6 @@ public class HangingSignRenderer extends SignRenderer {
     }
 
     @Override
-    void renderSignModel(PoseStack poseStack, int packedLight, int packedOverlay, Model model, VertexConsumer vertexConsumer) {
-        HangingSignRenderer.HangingSignModel hangingSignModel = (HangingSignRenderer.HangingSignModel)model;
-        hangingSignModel.root.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-    }
-
-    @Override
     Material getSignMaterial(WoodType woodType) {
         return Sheets.getHangingSignMaterial(woodType);
     }
@@ -128,14 +121,12 @@ public class HangingSignRenderer extends SignRenderer {
 
     @Environment(EnvType.CLIENT)
     public static final class HangingSignModel extends Model {
-        public final ModelPart root;
         public final ModelPart plank;
         public final ModelPart vChains;
         public final ModelPart normalChains;
 
         public HangingSignModel(ModelPart root) {
-            super(RenderType::entityCutoutNoCull);
-            this.root = root;
+            super(root, RenderType::entityCutoutNoCull);
             this.plank = root.getChild("plank");
             this.normalChains = root.getChild("normalChains");
             this.vChains = root.getChild("vChains");
@@ -151,11 +142,6 @@ public class HangingSignRenderer extends SignRenderer {
                 this.normalChains.visible = !bl2;
                 this.vChains.visible = bl2;
             }
-        }
-
-        @Override
-        public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-            this.root.render(poseStack, buffer, packedLight, packedOverlay, color);
         }
     }
 }

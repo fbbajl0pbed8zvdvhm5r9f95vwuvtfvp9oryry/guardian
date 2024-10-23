@@ -68,7 +68,6 @@ public class FishingHook extends Projectile {
 
     private FishingHook(EntityType<? extends FishingHook> entityType, Level level, int luck, int lureSpeed) {
         super(entityType, level);
-        this.noCulling = true;
         this.luck = Math.max(0, luck);
         this.lureSpeed = Math.max(0, lureSpeed);
     }
@@ -77,7 +76,7 @@ public class FishingHook extends Projectile {
         this(entityType, level, 0, 0);
     }
 
-    public FishingHook(Player player, Level level, int luck, int lureSpeed) {
+    public FishingHook(Player player, Level level, int luck, int lureSpeed, ItemStack spawnedFrom) {
         this(EntityType.FISHING_BOBBER, level, luck, lureSpeed);
         this.setOwner(player);
         float f = player.getXRot();
@@ -106,6 +105,11 @@ public class FishingHook extends Projectile {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_HOOKED_ENTITY, 0);
         builder.define(DATA_BITING, false);
+    }
+
+    @Override
+    protected boolean shouldBounceOnWorldBorder() {
+        return true;
     }
 
     @Override
@@ -231,6 +235,7 @@ public class FishingHook extends Projectile {
             }
 
             this.move(MoverType.SELF, this.getDeltaMovement());
+            this.applyEffectsFromBlocks();
             this.updateRotation();
             if (this.currentState == FishingHook.FishHookState.FLYING && (this.onGround() || this.horizontalCollision)) {
                 this.setDeltaMovement(Vec3.ZERO);
@@ -566,7 +571,7 @@ public class FishingHook extends Projectile {
         if (this.getPlayerOwner() == null) {
             int i = packet.getData();
             LOGGER.error("Failed to recreate fishing hook on client. {} (id: {}) is not a valid owner.", this.level().getEntity(i), i);
-            this.kill();
+            this.discard();
         }
     }
 

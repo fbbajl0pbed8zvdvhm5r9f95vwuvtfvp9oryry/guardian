@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +37,8 @@ import net.minecraft.world.level.block.state.properties.PistonType;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -106,7 +109,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean movedByPiston) {
         if (!level.isClientSide) {
             this.checkIfExtend(level, pos, state);
         }
@@ -259,7 +262,7 @@ public class PistonBaseBlock extends DirectionalBlock {
      * Checks if the piston can push the given BlockState.
      */
     public static boolean isPushable(BlockState state, Level level, BlockPos pos, Direction movementDirection, boolean allowDestroy, Direction pistonFacing) {
-        if (pos.getY() < level.getMinBuildHeight() || pos.getY() > level.getMaxBuildHeight() - 1 || !level.getWorldBorder().isWithinBounds(pos)) {
+        if (pos.getY() < level.getMinY() || pos.getY() > level.getMaxY() || !level.getWorldBorder().isWithinBounds(pos)) {
             return false;
         }
 
@@ -271,11 +274,11 @@ public class PistonBaseBlock extends DirectionalBlock {
             return false;
         }
 
-        if (movementDirection == Direction.DOWN && pos.getY() == level.getMinBuildHeight()) {
+        if (movementDirection == Direction.DOWN && pos.getY() == level.getMinY()) {
             return false;
         }
 
-        if (movementDirection == Direction.UP && pos.getY() == level.getMaxBuildHeight() - 1) {
+        if (movementDirection == Direction.UP && pos.getY() == level.getMaxY()) {
             return false;
         }
 
@@ -376,21 +379,22 @@ public class PistonBaseBlock extends DirectionalBlock {
             blockState7.updateIndirectNeighbourShapes(level, blockPos6, 2);
         }
 
+        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, pistonStructureResolver.getPushDirection(), null);
         i = 0;
 
         for (int l = list3.size() - 1; l >= 0; l--) {
             BlockState blockState9 = blockStates[i++];
             BlockPos blockPos7 = list3.get(l);
             blockState9.updateIndirectNeighbourShapes(level, blockPos7, 2);
-            level.updateNeighborsAt(blockPos7, blockState9.getBlock());
+            level.updateNeighborsAt(blockPos7, blockState9.getBlock(), orientation);
         }
 
         for (int m = list.size() - 1; m >= 0; m--) {
-            level.updateNeighborsAt(list.get(m), blockStates[i++].getBlock());
+            level.updateNeighborsAt(list.get(m), blockStates[i++].getBlock(), orientation);
         }
 
         if (extending) {
-            level.updateNeighborsAt(blockPos, Blocks.PISTON_HEAD);
+            level.updateNeighborsAt(blockPos, Blocks.PISTON_HEAD, orientation);
         }
 
         return true;

@@ -4,7 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class Fireball extends AbstractHurtingProjectile implements ItemSupplier {
+    private static final float MIN_CAMERA_DISTANCE_SQUARED = 12.25F;
     private static final EntityDataAccessor<ItemStack> DATA_ITEM_STACK = SynchedEntityData.defineId(Fireball.class, EntityDataSerializers.ITEM_STACK);
 
     public Fireball(EntityType<? extends Fireball> entityType, Level level) {
@@ -34,6 +34,10 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
         } else {
             this.getEntityData().set(DATA_ITEM_STACK, stack.copyWithCount(1));
         }
+    }
+
+    @Override
+    protected void playEntityOnFireExtinguishedSound() {
     }
 
     @Override
@@ -75,11 +79,11 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     }
 
     /**
-     * Called when the entity is attacked.
+     * Checks if the entity is in range to render.
      */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return false;
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return this.tickCount < 2 && distance < 12.25 ? false : super.shouldRenderAtSqrDistance(distance);
     }
 }
 

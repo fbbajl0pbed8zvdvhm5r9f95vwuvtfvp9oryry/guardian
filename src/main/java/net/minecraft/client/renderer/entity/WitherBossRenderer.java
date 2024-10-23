@@ -6,17 +6,19 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.WitherBossModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.WitherArmorLayer;
+import net.minecraft.client.renderer.entity.state.WitherRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 
 @Environment(EnvType.CLIENT)
-public class WitherBossRenderer extends MobRenderer<WitherBoss, WitherBossModel<WitherBoss>> {
+public class WitherBossRenderer extends MobRenderer<WitherBoss, WitherRenderState, WitherBossModel> {
     private static final ResourceLocation WITHER_INVULNERABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither_invulnerable.png");
     private static final ResourceLocation WITHER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither.png");
 
     public WitherBossRenderer(EntityRendererProvider.Context context) {
-        super(context, new WitherBossModel<>(context.bakeLayer(ModelLayers.WITHER)), 1.0F);
+        super(context, new WitherBossModel(context.bakeLayer(ModelLayers.WITHER)), 1.0F);
         this.addLayer(new WitherArmorLayer(this, context.getModelSet()));
     }
 
@@ -24,22 +26,31 @@ public class WitherBossRenderer extends MobRenderer<WitherBoss, WitherBossModel<
         return 15;
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(WitherBoss entity) {
-        int i = entity.getInvulnerableTicks();
+    public ResourceLocation getTextureLocation(WitherRenderState renderState) {
+        int i = Mth.floor(renderState.invulnerableTicks);
         return i > 0 && (i > 80 || i / 5 % 2 != 1) ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 
-    protected void scale(WitherBoss livingEntity, PoseStack poseStack, float partialTickTime) {
+    public WitherRenderState createRenderState() {
+        return new WitherRenderState();
+    }
+
+    protected void scale(WitherRenderState renderState, PoseStack poseStack) {
         float f = 2.0F;
-        int i = livingEntity.getInvulnerableTicks();
-        if (i > 0) {
-            f -= (i - partialTickTime) / 220.0F * 0.5F;
+        if (renderState.invulnerableTicks > 0.0F) {
+            f -= renderState.invulnerableTicks / 220.0F * 0.5F;
         }
 
         poseStack.scale(f, f, f);
+    }
+
+    public void extractRenderState(WitherBoss entity, WitherRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        int i = entity.getInvulnerableTicks();
+        reusedState.invulnerableTicks = i > 0 ? i - partialTick : 0.0F;
+        System.arraycopy(entity.getHeadXRots(), 0, reusedState.xHeadRots, 0, reusedState.xHeadRots.length);
+        System.arraycopy(entity.getHeadYRots(), 0, reusedState.yHeadRots, 0, reusedState.yHeadRots.length);
+        reusedState.isPowered = entity.isPowered();
     }
 }
 

@@ -100,13 +100,13 @@ public class LocateCommand {
     ) {
         return structure.unwrap()
             .map(
-                structureKey -> structureRegistry.getHolder((ResourceKey<Structure>)structureKey).map(structureHolder -> HolderSet.direct(structureHolder)),
-                structureRegistry::getTag
+                structureKey -> structureRegistry.get((ResourceKey<Structure>)structureKey).map(structureHolder -> HolderSet.direct(structureHolder)),
+                structureRegistry::get
             );
     }
 
     private static int locateStructure(CommandSourceStack source, ResourceOrTagKeyArgument.Result<Structure> structure) throws CommandSyntaxException {
-        Registry<Structure> registry = source.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Registry<Structure> registry = source.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
         HolderSet<Structure> holderSet = (HolderSet<Structure>)getHolders(structure, registry)
             .orElseThrow(() -> ERROR_STRUCTURE_INVALID.create(structure.asPrintable()));
         BlockPos blockPos = BlockPos.containing(source.getPosition());

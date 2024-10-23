@@ -8,14 +8,14 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public class DoubleBlockCombiner {
     public static <S extends BlockEntity> DoubleBlockCombiner.NeighborCombineResult<S> combineWithNeigbour(
         BlockEntityType<S> blockEntityType,
         Function<BlockState, DoubleBlockCombiner.BlockType> doubleBlockTypeGetter,
         Function<BlockState, Direction> directionGetter,
-        DirectionProperty directionProperty,
+        Property<Direction> directionProperty,
         BlockState state,
         LevelAccessor level,
         BlockPos pos,

@@ -47,7 +47,7 @@ public class JukeboxSongPlayer {
     public void play(LevelAccessor level, Holder<JukeboxSong> song) {
         this.song = song;
         this.ticksSinceSongStarted = 0L;
-        int i = level.registryAccess().registryOrThrow(Registries.JUKEBOX_SONG).getId(this.song.value());
+        int i = level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).getId(this.song.value());
         level.levelEvent(null, 1010, this.blockPos, i);
         this.onSongChanged.notifyChange();
     }

@@ -11,8 +11,8 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.CompiledShaderProgram;
+import net.minecraft.client.renderer.CoreShaders;
 
 @Environment(EnvType.CLIENT)
 public abstract class RenderTarget {
@@ -38,22 +38,14 @@ public abstract class RenderTarget {
         this.depthBufferId = -1;
     }
 
-    public void resize(int width, int height, boolean clearError) {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this._resize(width, height, clearError));
-        } else {
-            this._resize(width, height, clearError);
-        }
-    }
-
-    private void _resize(int width, int height, boolean clearError) {
+    public void resize(int width, int height) {
         RenderSystem.assertOnRenderThreadOrInit();
         GlStateManager._enableDepthTest();
         if (this.frameBufferId >= 0) {
             this.destroyBuffers();
         }
 
-        this.createBuffers(width, height, clearError);
+        this.createBuffers(width, height);
         GlStateManager._glBindFramebuffer(36160, 0);
     }
 
@@ -86,7 +78,7 @@ public abstract class RenderTarget {
         GlStateManager._glBindFramebuffer(36160, 0);
     }
 
-    public void createBuffers(int width, int height, boolean clearError) {
+    public void createBuffers(int width, int height) {
         RenderSystem.assertOnRenderThreadOrInit();
         int i = RenderSystem.maxSupportedTextureSize();
         if (width > 0 && width <= i && height > 0 && height <= i) {
@@ -119,7 +111,7 @@ public abstract class RenderTarget {
             }
 
             this.checkStatus();
-            this.clear(clearError);
+            this.clear();
             this.unbindRead();
         } else {
             throw new IllegalArgumentException("Window " + width + "x" + height + " size out of bounds (max. size: " + i + ")");
@@ -174,14 +166,6 @@ public abstract class RenderTarget {
     }
 
     public void bindWrite(boolean setViewport) {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this._bindWrite(setViewport));
-        } else {
-            this._bindWrite(setViewport);
-        }
-    }
-
-    private void _bindWrite(boolean setViewport) {
         RenderSystem.assertOnRenderThreadOrInit();
         GlStateManager._glBindFramebuffer(36160, this.frameBufferId);
         if (setViewport) {
@@ -190,11 +174,8 @@ public abstract class RenderTarget {
     }
 
     public void unbindWrite() {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> GlStateManager._glBindFramebuffer(36160, 0));
-        } else {
-            GlStateManager._glBindFramebuffer(36160, 0);
-        }
+        RenderSystem.assertOnRenderThreadOrInit();
+        GlStateManager._glBindFramebuffer(36160, 0);
     }
 
     public void setClearColor(float red, float green, float blue, float alpha) {
@@ -205,39 +186,30 @@ public abstract class RenderTarget {
     }
 
     public void blitToScreen(int width, int height) {
-        this.blitToScreen(width, height, true);
+        GlStateManager._glBindFramebuffer(36008, this.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, this.width, this.height, 0, 0, width, height, 16384, 9728);
+        GlStateManager._glBindFramebuffer(36008, 0);
     }
 
-    public void blitToScreen(int width, int height, boolean disableBlend) {
-        this._blitToScreen(width, height, disableBlend);
-    }
-
-    private void _blitToScreen(int width, int height, boolean disableBlend) {
+    public void blitAndBlendToScreen(int width, int height) {
         RenderSystem.assertOnRenderThread();
         GlStateManager._colorMask(true, true, true, false);
         GlStateManager._disableDepthTest();
         GlStateManager._depthMask(false);
         GlStateManager._viewport(0, 0, width, height);
-        if (disableBlend) {
-            GlStateManager._disableBlend();
-        }
-
-        Minecraft minecraft = Minecraft.getInstance();
-        ShaderInstance shaderInstance = Objects.requireNonNull(minecraft.gameRenderer.blitShader, "Blit shader not loaded");
-        shaderInstance.setSampler("DiffuseSampler", this.colorTextureId);
-        shaderInstance.apply();
+        CompiledShaderProgram compiledShaderProgram = Objects.requireNonNull(RenderSystem.setShader(CoreShaders.BLIT_SCREEN), "Blit shader not loaded");
+        compiledShaderProgram.bindSampler("InSampler", this.colorTextureId);
         BufferBuilder bufferBuilder = RenderSystem.renderThreadTesselator().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLIT_SCREEN);
         bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
         bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
         bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
         bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
-        BufferUploader.draw(bufferBuilder.buildOrThrow());
-        shaderInstance.clear();
+        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
     }
 
-    public void clear(boolean clearError) {
+    public void clear() {
         RenderSystem.assertOnRenderThreadOrInit();
         this.bindWrite(true);
         GlStateManager._clearColor(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
@@ -247,7 +219,7 @@ public abstract class RenderTarget {
             i |= 256;
         }
 
-        GlStateManager._clear(i, clearError);
+        GlStateManager._clear(i);
         this.unbindWrite();
     }
 

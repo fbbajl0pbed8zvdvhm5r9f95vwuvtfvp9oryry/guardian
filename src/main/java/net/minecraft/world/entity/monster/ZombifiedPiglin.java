@@ -16,10 +16,10 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -94,7 +94,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    protected void customServerAiStep() {
+    protected void customServerAiStep(ServerLevel level) {
         AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (this.isAngry()) {
             if (!this.isBaby() && !attributeInstance.hasModifier(SPEED_MODIFIER_ATTACKING_ID)) {
@@ -106,7 +106,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
             attributeInstance.removeModifier(SPEED_MODIFIER_ATTACKING_ID);
         }
 
-        this.updatePersistentAnger((ServerLevel)this.level(), true);
+        this.updatePersistentAnger(level, true);
         if (this.getTarget() != null) {
             this.maybeAlertOthers();
         }
@@ -115,7 +115,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
             this.lastHurtByPlayerTime = this.tickCount;
         }
 
-        super.customServerAiStep();
+        super.customServerAiStep(level);
     }
 
     private void maybePlayFirstAngerSound() {
@@ -178,7 +178,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     public static boolean checkZombifiedPiglinSpawnRules(
-        EntityType<ZombifiedPiglin> zombifiedPiglin, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+        EntityType<ZombifiedPiglin> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
     ) {
         return level.getDifficulty() != Difficulty.PEACEFUL && !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
@@ -250,12 +250,12 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    public boolean isPreventingPlayerRest(Player player) {
-        return this.isAngryAt(player);
+    public boolean isPreventingPlayerRest(ServerLevel level, Player player) {
+        return this.isAngryAt(player, level);
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack stack) {
+    public boolean wantsToPickUp(ServerLevel level, ItemStack stack) {
         return this.canHoldItem(stack);
     }
 }

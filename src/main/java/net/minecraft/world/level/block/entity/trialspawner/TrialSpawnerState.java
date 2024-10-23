@@ -68,7 +68,7 @@ public enum TrialSpawnerState implements StringRepresentable {
             case INACTIVE -> trialSpawnerData.getOrCreateDisplayEntity(spawner, level, WAITING_FOR_PLAYERS) == null ? this : WAITING_FOR_PLAYERS;
             case WAITING_FOR_PLAYERS -> {
                 if (!spawner.canSpawnInLevel(level)) {
-                    trialSpawnerData.reset();
+                    trialSpawnerData.resetStatistics();
                     yield this;
                 } else if (!trialSpawnerData.hasMobToSpawn(spawner, level.random)) {
                     yield INACTIVE;
@@ -79,7 +79,7 @@ public enum TrialSpawnerState implements StringRepresentable {
             }
             case ACTIVE -> {
                 if (!spawner.canSpawnInLevel(level)) {
-                    trialSpawnerData.reset();
+                    trialSpawnerData.resetStatistics();
                     yield WAITING_FOR_PLAYERS;
                 } else if (!trialSpawnerData.hasMobToSpawn(spawner, level.random)) {
                     yield INACTIVE;

@@ -1,7 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import java.util.Arrays;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -18,6 +16,7 @@ import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class JigsawBlockEntity extends BlockEntity {
     public static final String TARGET = "target";
@@ -114,12 +113,7 @@ public class JigsawBlockEntity extends BlockEntity {
         this.target = ResourceLocation.parse(tag.getString("target"));
         this.pool = ResourceKey.create(Registries.TEMPLATE_POOL, ResourceLocation.parse(tag.getString("pool")));
         this.finalState = tag.getString("final_state");
-        this.joint = JigsawBlockEntity.JointType.byName(tag.getString("joint"))
-            .orElseGet(
-                () -> JigsawBlock.getFrontFacing(this.getBlockState()).getAxis().isHorizontal()
-                    ? JigsawBlockEntity.JointType.ALIGNED
-                    : JigsawBlockEntity.JointType.ROLLABLE
-            );
+        this.joint = StructureTemplate.getJointType(tag, this.getBlockState());
         this.placementPriority = tag.getInt("placement_priority");
         this.selectionPriority = tag.getInt("selection_priority");
     }
@@ -135,8 +129,8 @@ public class JigsawBlockEntity extends BlockEntity {
 
     public void generate(ServerLevel level, int maxDepth, boolean keepJigsaws) {
         BlockPos blockPos = this.getBlockPos().relative(this.getBlockState().getValue(JigsawBlock.ORIENTATION).front());
-        Registry<StructureTemplatePool> registry = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
-        Holder<StructureTemplatePool> holder = registry.getHolderOrThrow(this.pool);
+        Registry<StructureTemplatePool> registry = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        Holder<StructureTemplatePool> holder = registry.getOrThrow(this.pool);
         JigsawPlacement.generateJigsaw(level, holder, this.target, maxDepth, blockPos, keepJigsaws);
     }
 
@@ -144,6 +138,7 @@ public class JigsawBlockEntity extends BlockEntity {
         ROLLABLE("rollable"),
         ALIGNED("aligned");
 
+        public static final StringRepresentable.EnumCodec<JigsawBlockEntity.JointType> CODEC = StringRepresentable.fromEnum(JigsawBlockEntity.JointType::values);
         private final String name;
 
         JointType(final String name) {
@@ -153,10 +148,6 @@ public class JigsawBlockEntity extends BlockEntity {
         @Override
         public String getSerializedName() {
             return this.name;
-        }
-
-        public static Optional<JigsawBlockEntity.JointType> byName(String name) {
-            return Arrays.stream(values()).filter(jointType -> jointType.getSerializedName().equals(name)).findFirst();
         }
 
         public Component getTranslatedName() {

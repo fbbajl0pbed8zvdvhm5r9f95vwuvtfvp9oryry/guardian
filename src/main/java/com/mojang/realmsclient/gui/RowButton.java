@@ -4,8 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.realms.RealmsObjectSelectionList;
 
 @Environment(EnvType.CLIENT)
 public abstract class RowButton {
@@ -41,9 +41,9 @@ public abstract class RowButton {
     public abstract void onClick(int index);
 
     public static void drawButtonsInRow(
-        GuiGraphics guiGraphics, List<RowButton> buttons, RealmsObjectSelectionList<?> pendingInvitations, int x, int y, int mouseX, int mouseY
+        GuiGraphics guiGraphics, List<RowButton> rowButtons, AbstractSelectionList<?> pendingInvitations, int x, int y, int mouseX, int mouseY
     ) {
-        for (RowButton rowButton : buttons) {
+        for (RowButton rowButton : rowButtons) {
             if (pendingInvitations.getRowWidth() > rowButton.getRight()) {
                 rowButton.drawForRowAt(guiGraphics, x, y, mouseX, mouseY);
             }
@@ -51,17 +51,17 @@ public abstract class RowButton {
     }
 
     public static void rowButtonMouseClicked(
-        RealmsObjectSelectionList<?> list, ObjectSelectionList.Entry<?> entry, List<RowButton> buttons, int button, double mouseX, double mouseY
+        AbstractSelectionList<?> pendingInvitations, ObjectSelectionList.Entry<?> entry, List<RowButton> rowButtons, int button, double mouseX, double mouseY
     ) {
-        int i = list.children().indexOf(entry);
+        int i = pendingInvitations.children().indexOf(entry);
         if (i > -1) {
-            list.selectItem(i);
-            int j = list.getRowLeft();
-            int k = list.getRowTop(i);
+            pendingInvitations.setSelectedIndex(i);
+            int j = pendingInvitations.getRowLeft();
+            int k = pendingInvitations.getRowTop(i);
             int l = (int)(mouseX - j);
             int m = (int)(mouseY - k);
 
-            for (RowButton rowButton : buttons) {
+            for (RowButton rowButton : rowButtons) {
                 if (l >= rowButton.xOffset && l <= rowButton.getRight() && m >= rowButton.yOffset && m <= rowButton.getBottom()) {
                     rowButton.onClick(i);
                 }

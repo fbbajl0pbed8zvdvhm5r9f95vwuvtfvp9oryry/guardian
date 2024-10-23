@@ -22,19 +22,17 @@ public class SuggestionProviders {
     public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER = register(
         DEFAULT_NAME, (context, builder) -> context.getSource().customSuggestion(context)
     );
-    public static final SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(
-        ResourceLocation.withDefaultNamespace("all_recipes"),
-        (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder)
-    );
     public static final SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS = register(
         ResourceLocation.withDefaultNamespace("available_sounds"),
         (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getAvailableSounds(), builder)
     );
     public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
         ResourceLocation.withDefaultNamespace("summonable_entities"),
-        (context, builder) -> SharedSuggestionProvider.suggestResource(
-            BuiltInRegistries.ENTITY_TYPE.stream().filter(entityType -> entityType.isEnabled(context.getSource().enabledFeatures()) && entityType.canSummon()),
-            builder,
+        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
+            BuiltInRegistries.ENTITY_TYPE
+                .stream()
+                .filter(entityType -> entityType.isEnabled(commandContext.getSource().enabledFeatures()) && entityType.canSummon()),
+            suggestionsBuilder,
             EntityType::getKey,
             entityType -> Component.translatable(Util.makeDescriptionId("entity", EntityType.getKey(entityType)))
         )

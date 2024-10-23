@@ -21,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.profiling.Zone;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -96,17 +97,15 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         List<Pattern> list = Lists.newArrayList();
         List<Pattern> list2 = Lists.newArrayList();
         List<Pattern> list3 = Lists.newArrayList();
-        profiler.startTick();
         JsonObject jsonObject = parseJson(resourceManager, profiler);
         if (jsonObject != null) {
-            profiler.push("compile_regex");
-            compilePatterns(jsonObject.getAsJsonArray("renderer"), list);
-            compilePatterns(jsonObject.getAsJsonArray("version"), list2);
-            compilePatterns(jsonObject.getAsJsonArray("vendor"), list3);
-            profiler.pop();
+            try (Zone zone = profiler.zone("compile_regex")) {
+                compilePatterns(jsonObject.getAsJsonArray("renderer"), list);
+                compilePatterns(jsonObject.getAsJsonArray("version"), list2);
+                compilePatterns(jsonObject.getAsJsonArray("vendor"), list3);
+            }
         }
 
-        profiler.endTick();
         return new GpuWarnlistManager.Preparations(list, list2, list3);
     }
 
@@ -120,17 +119,15 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
 
     @Nullable
     private static JsonObject parseJson(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        profilerFiller.push("parse_json");
-        JsonObject jsonObject = null;
-
-        try (Reader reader = resourceManager.openAsReader(GPU_WARNLIST_LOCATION)) {
-            jsonObject = JsonParser.parseReader(reader).getAsJsonObject();
+        try (
+            Zone zone = profilerFiller.zone("parse_json");
+            Reader reader = resourceManager.openAsReader(GPU_WARNLIST_LOCATION);
+        ) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
         } catch (IOException | JsonSyntaxException exception) {
             LOGGER.warn("Failed to load GPU warnlist");
+            return null;
         }
-
-        profilerFiller.pop();
-        return jsonObject;
     }
 
     @Environment(EnvType.CLIENT)

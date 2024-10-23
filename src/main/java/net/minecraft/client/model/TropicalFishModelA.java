@@ -9,16 +9,15 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class TropicalFishModelA<T extends Entity> extends ColorableHierarchicalModel<T> {
-    private final ModelPart root;
+public class TropicalFishModelA extends EntityModel<TropicalFishRenderState> {
     private final ModelPart tail;
 
     public TropicalFishModelA(ModelPart root) {
-        this.root = root;
+        super(root);
         this.tail = root.getChild("tail");
     }
 
@@ -50,22 +49,10 @@ public class TropicalFishModelA<T extends Entity> extends ColorableHierarchicalM
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    @Override
-    public ModelPart root() {
-        return this.root;
-    }
-
-    /**
-     * Sets this entity's model rotation angles
-     */
-    @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float f = 1.0F;
-        if (!entity.isInWater()) {
-            f = 1.5F;
-        }
-
-        this.tail.yRot = -f * 0.45F * Mth.sin(0.6F * ageInTicks);
+    public void setupAnim(TropicalFishRenderState renderState) {
+        super.setupAnim(renderState);
+        float f = renderState.isInWater ? 1.0F : 1.5F;
+        this.tail.yRot = -f * 0.45F * Mth.sin(0.6F * renderState.ageInTicks);
     }
 }
 

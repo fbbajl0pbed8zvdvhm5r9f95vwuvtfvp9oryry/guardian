@@ -102,11 +102,11 @@ public class EditGameRulesScreen extends Screen {
     public class BooleanRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final CycleButton<Boolean> checkbox;
 
-        public BooleanRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String string, final GameRules.BooleanValue value) {
+        public BooleanRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String description, final GameRules.BooleanValue value) {
             super(tooltip, label);
             this.checkbox = CycleButton.onOffBuilder(value.get())
                 .displayOnlyValue()
-                .withCustomNarration(cycleButton -> cycleButton.createDefaultNarrationMessage().append("\n").append(string))
+                .withCustomNarration(cycleButton -> cycleButton.createDefaultNarrationMessage().append("\n").append(description))
                 .create(10, 5, 44, 20, label, (cycleButton, boolean_) -> value.set(boolean_, null));
             this.children.add(this.checkbox);
         }
@@ -165,7 +165,7 @@ public class EditGameRulesScreen extends Screen {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface EntryFactory<T extends GameRules.Value<T>> {
-        EditGameRulesScreen.RuleEntry create(Component label, List<FormattedCharSequence> tooltip, String string, T value);
+        EditGameRulesScreen.RuleEntry create(Component label, List<FormattedCharSequence> tooltip, String description, T value);
     }
 
     @Environment(EnvType.CLIENT)
@@ -205,12 +205,12 @@ public class EditGameRulesScreen extends Screen {
     public class IntegerRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final EditBox input;
 
-        public IntegerRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String string, final GameRules.IntegerValue value) {
+        public IntegerRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String description, final GameRules.IntegerValue value) {
             super(tooltip, label);
-            this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 44, 20, label.copy().append("\n").append(string).append("\n"));
+            this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 44, 20, label.copy().append("\n").append(description).append("\n"));
             this.input.setValue(Integer.toString(value.get()));
-            this.input.setResponder(stringx -> {
-                if (value.tryDeserialize(stringx)) {
+            this.input.setResponder(string -> {
+                if (value.tryDeserialize(string)) {
                     this.input.setTextColor(14737632);
                     EditGameRulesScreen.this.clearInvalid(this);
                 } else {
@@ -255,7 +255,7 @@ public class EditGameRulesScreen extends Screen {
                 24
             );
             final Map<GameRules.Category, Map<GameRules.Key<?>, EditGameRulesScreen.RuleEntry>> map = Maps.newHashMap();
-            GameRules.visitGameRuleTypes(
+            gameRules.visitGameRuleTypes(
                 new GameRules.GameRuleTypeVisitor() {
                     @Override
                     public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {

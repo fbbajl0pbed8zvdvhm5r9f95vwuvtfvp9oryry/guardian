@@ -24,6 +24,14 @@ public class LevelChunkSection {
     private final PalettedContainer<BlockState> states;
     private PalettedContainerRO<Holder<Biome>> biomes;
 
+    private LevelChunkSection(LevelChunkSection section) {
+        this.nonEmptyBlockCount = section.nonEmptyBlockCount;
+        this.tickingBlockCount = section.tickingBlockCount;
+        this.tickingFluidCount = section.tickingFluidCount;
+        this.states = section.states.copy();
+        this.biomes = section.biomes.copy();
+    }
+
     public LevelChunkSection(PalettedContainer<BlockState> states, PalettedContainerRO<Holder<Biome>> biomes) {
         this.states = states;
         this.biomes = biomes;
@@ -32,9 +40,7 @@ public class LevelChunkSection {
 
     public LevelChunkSection(Registry<Biome> biomeRegistry) {
         this.states = new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
-        this.biomes = new PalettedContainer<>(
-            biomeRegistry.asHolderIdMap(), biomeRegistry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES
-        );
+        this.biomes = new PalettedContainer<>(biomeRegistry.asHolderIdMap(), biomeRegistry.getOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
     }
 
     public BlockState getBlockState(int x, int y, int z) {
@@ -204,6 +210,10 @@ public class LevelChunkSection {
         }
 
         this.biomes = palettedContainer;
+    }
+
+    public LevelChunkSection copy() {
+        return new LevelChunkSection(this);
     }
 }
 

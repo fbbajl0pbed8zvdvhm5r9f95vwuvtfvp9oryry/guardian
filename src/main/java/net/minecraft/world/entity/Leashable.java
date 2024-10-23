@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 
 public interface Leashable {
     String LEASH_TAG = "leash";
@@ -69,9 +70,9 @@ public interface Leashable {
             }
 
             if (either != null) {
-                tag.put("leash", either.map(uUID -> {
+                tag.put("leash", either.map(uuid -> {
                     CompoundTag compoundTag = new CompoundTag();
-                    compoundTag.putUUID("UUID", uUID);
+                    compoundTag.putUUID("UUID", uuid);
                     return compoundTag;
                 }, NbtUtils::writeBlockPos));
             }
@@ -94,7 +95,7 @@ public interface Leashable {
             }
 
             if (entity.tickCount > 100) {
-                entity.spawnAtLocation(Items.LEAD);
+                entity.spawnAtLocation(serverLevel, Items.LEAD);
                 entity.setLeashData(null);
             }
         }
@@ -108,17 +109,19 @@ public interface Leashable {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData != null && leashData.leashHolder != null) {
             entity.setLeashData(null);
-            if (!entity.level().isClientSide && dropItem) {
-                entity.spawnAtLocation(Items.LEAD);
-            }
+            if (entity.level() instanceof ServerLevel serverLevel) {
+                if (dropItem) {
+                    entity.spawnAtLocation(serverLevel, Items.LEAD);
+                }
 
-            if (broadcastPacket && entity.level() instanceof ServerLevel serverLevel) {
-                serverLevel.getChunkSource().broadcast(entity, new ClientboundSetEntityLinkPacket(entity, null));
+                if (broadcastPacket) {
+                    serverLevel.getChunkSource().broadcast(entity, new ClientboundSetEntityLinkPacket(entity, null));
+                }
             }
         }
     }
 
-    static <E extends Entity & Leashable> void tickLeash(E entity) {
+    static <E extends Entity & Leashable> void tickLeash(ServerLevel level, E entity) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData != null && leashData.delayedLeashInfo != null) {
             restoreLeashFromSave(entity, leashData);
@@ -126,7 +129,7 @@ public interface Leashable {
 
         if (leashData != null && leashData.leashHolder != null) {
             if (!entity.isAlive() || !leashData.leashHolder.isAlive()) {
-                dropLeash(entity, true, true);
+                dropLeash(entity, true, level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS));
             }
 
             Entity entity2 = entity.getLeashHolder();

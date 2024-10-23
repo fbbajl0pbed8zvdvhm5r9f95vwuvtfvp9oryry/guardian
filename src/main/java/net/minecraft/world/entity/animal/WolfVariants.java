@@ -45,11 +45,11 @@ public class WolfVariants {
     }
 
     public static Holder<WolfVariant> getSpawnVariant(RegistryAccess registryAccess, Holder<Biome> biome) {
-        Registry<WolfVariant> registry = registryAccess.registryOrThrow(Registries.WOLF_VARIANT);
-        return registry.holders()
+        Registry<WolfVariant> registry = registryAccess.lookupOrThrow(Registries.WOLF_VARIANT);
+        return registry.listElements()
             .filter(reference -> reference.value().biomes().contains(biome))
             .findFirst()
-            .or(() -> registry.getHolder(DEFAULT))
+            .or(() -> registry.get(DEFAULT))
             .or(registry::getAny)
             .orElseThrow();
     }

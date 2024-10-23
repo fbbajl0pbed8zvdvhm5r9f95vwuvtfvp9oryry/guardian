@@ -5,8 +5,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.minecraft.util.Mth;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 
 /**
  * Generates a random number which is uniformly distributed between a minimum and a maximum.
@@ -43,7 +43,7 @@ public record UniformGenerator(NumberProvider min, NumberProvider max) implement
      * Get the parameters used by this object.
      */
     @Override
-    public Set<LootContextParam<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> getReferencedContextParams() {
         return Sets.union(this.min.getReferencedContextParams(), this.max.getReferencedContextParams());
     }
 }

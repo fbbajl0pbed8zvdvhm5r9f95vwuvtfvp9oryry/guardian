@@ -37,7 +37,6 @@ import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -58,6 +57,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.RenderShape;
@@ -73,11 +73,7 @@ public class ParticleEngine implements PreparableReloadListener {
     private static final ResourceLocation PARTICLES_ATLAS_INFO = ResourceLocation.withDefaultNamespace("particles");
     private static final int MAX_PARTICLES_PER_LAYER = 16384;
     private static final List<ParticleRenderType> RENDER_ORDER = ImmutableList.of(
-        ParticleRenderType.TERRAIN_SHEET,
-        ParticleRenderType.PARTICLE_SHEET_OPAQUE,
-        ParticleRenderType.PARTICLE_SHEET_LIT,
-        ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT,
-        ParticleRenderType.CUSTOM
+        ParticleRenderType.TERRAIN_SHEET, ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT, ParticleRenderType.CUSTOM
     );
     protected ClientLevel level;
     private final Map<ParticleRenderType, Queue<Particle>> particles = Maps.newIdentityHashMap();
@@ -194,6 +190,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaHangParticle);
         this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaFallParticle);
         this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
+        this.register(ParticleTypes.TRAIL, TrailParticle.Provider::new);
         this.register(ParticleTypes.GLOW_SQUID_INK, SquidInkParticle.GlowInkProvider::new);
         this.register(ParticleTypes.GLOW, GlowParticle.GlowSquidProvider::new);
         this.register(ParticleTypes.WAX_ON, GlowParticle.WaxOnProvider::new);
@@ -210,6 +207,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.RAID_OMEN, SpellParticle.Provider::new);
         this.register(ParticleTypes.TRIAL_OMEN, SpellParticle.Provider::new);
         this.register(ParticleTypes.OMINOUS_SPAWNING, FlyStraightTowardsParticle.OminousSpawnProvider::new);
+        this.register(ParticleTypes.BLOCK_CRUMBLE, new TerrainParticle.CrumblingProvider());
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleFactory) {
@@ -235,19 +233,14 @@ public class ParticleEngine implements PreparableReloadListener {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier stage,
-        ResourceManager resourceManager,
-        ProfilerFiller preparationsProfiler,
-        ProfilerFiller reloadProfiler,
-        Executor backgroundExecutor,
-        Executor gameExecutor
+        PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
     ) {
         @Environment(EnvType.CLIENT)
         record ParticleDefinition(ResourceLocation id, Optional<List<ResourceLocation>> sprites) {
         }
 
         CompletableFuture<List<ParticleDefinition>> completableFuture = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
-                () -> PARTICLE_LISTER.listMatchingResources(resourceManager), backgroundExecutor
+                () -> PARTICLE_LISTER.listMatchingResources(manager), backgroundExecutor
             )
             .thenCompose(
                 resources -> {
@@ -267,15 +260,15 @@ public class ParticleEngine implements PreparableReloadListener {
                 }
             );
         CompletableFuture<SpriteLoader.Preparations> completableFuture2 = SpriteLoader.create(this.textureAtlas)
-            .loadAndStitch(resourceManager, PARTICLES_ATLAS_INFO, 0, backgroundExecutor)
+            .loadAndStitch(manager, PARTICLES_ATLAS_INFO, 0, backgroundExecutor)
             .thenCompose(SpriteLoader.Preparations::waitForUpload);
-        return CompletableFuture.allOf(completableFuture2, completableFuture).thenCompose(stage::wait).thenAcceptAsync(void_ -> {
+        return CompletableFuture.allOf(completableFuture2, completableFuture).thenCompose(barrier::wait).thenAcceptAsync(void_ -> {
             this.clearParticles();
-            reloadProfiler.startTick();
-            reloadProfiler.push("upload");
+            ProfilerFiller profilerFiller = Profiler.get();
+            profilerFiller.push("upload");
             SpriteLoader.Preparations preparations = completableFuture2.join();
             this.textureAtlas.upload(preparations);
-            reloadProfiler.popPush("bindSpriteSets");
+            profilerFiller.popPush("bindSpriteSets");
             Set<ResourceLocation> set = new HashSet<>();
             TextureAtlasSprite textureAtlasSprite = preparations.missing();
             completableFuture.join().forEach(altas -> {
@@ -304,8 +297,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 LOGGER.warn("Missing particle sprites: {}", set.stream().sorted().map(ResourceLocation::toString).collect(Collectors.joining(",")));
             }
 
-            reloadProfiler.pop();
-            reloadProfiler.endTick();
+            profilerFiller.pop();
         }, gameExecutor);
     }
 
@@ -366,9 +358,9 @@ public class ParticleEngine implements PreparableReloadListener {
 
     public void tick() {
         this.particles.forEach((particleType, queue) -> {
-            this.level.getProfiler().push(particleType.toString());
+            Profiler.get().push(particleType.toString());
             this.tickParticleList(queue);
-            this.level.getProfiler().pop();
+            Profiler.get().pop();
         });
         if (!this.trackingEmitters.isEmpty()) {
             List<TrackingEmitter> list = Lists.newArrayList();
@@ -429,7 +421,6 @@ public class ParticleEngine implements PreparableReloadListener {
         for (ParticleRenderType particleRenderType : RENDER_ORDER) {
             Queue<Particle> queue = this.particles.get(particleRenderType);
             if (queue != null && !queue.isEmpty()) {
-                RenderSystem.setShader(GameRenderer::getParticleShader);
                 Tesselator tesselator = Tesselator.getInstance();
                 BufferBuilder bufferBuilder = particleRenderType.begin(tesselator, this.textureManager);
                 if (bufferBuilder != null) {

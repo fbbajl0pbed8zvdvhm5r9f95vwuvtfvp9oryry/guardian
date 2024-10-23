@@ -15,13 +15,15 @@ public class BakedQuad {
     protected final Direction direction;
     protected final TextureAtlasSprite sprite;
     private final boolean shade;
+    private final int lightEmission;
 
-    public BakedQuad(int[] vertices, int tintIndex, Direction direction, TextureAtlasSprite sprite, boolean shade) {
-        this.vertices = vertices;
+    public BakedQuad(int[] verticies, int tintIndex, Direction direction, TextureAtlasSprite sprite, boolean shade, int lightEmission) {
+        this.vertices = verticies;
         this.tintIndex = tintIndex;
         this.direction = direction;
         this.sprite = sprite;
         this.shade = shade;
+        this.lightEmission = lightEmission;
     }
 
     public TextureAtlasSprite getSprite() {
@@ -46,6 +48,10 @@ public class BakedQuad {
 
     public boolean isShade() {
         return this.shade;
+    }
+
+    public int getLightEmission() {
+        return this.lightEmission;
     }
 }
 

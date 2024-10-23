@@ -19,12 +19,14 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
         super(entityType, level);
     }
 
-    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, double x, double y, double z, Level level) {
+    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, double x, double y, double z, Level level, ItemStack item) {
         super(entityType, x, y, z, level);
+        this.setItem(item);
     }
 
-    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, LivingEntity shooter, Level level) {
-        super(entityType, shooter, level);
+    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, LivingEntity owner, Level level, ItemStack item) {
+        this(entityType, owner.getX(), owner.getEyeY() - 0.1F, owner.getZ(), level, item);
+        this.setOwner(owner);
     }
 
     public void setItem(ItemStack stack) {

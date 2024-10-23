@@ -12,6 +12,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
@@ -95,7 +97,7 @@ public class Breeze extends Monster {
                     this.shoot.startIfStopped(this.tickCount);
                     break;
                 case INHALING:
-                    this.longJump.startIfStopped(this.tickCount);
+                    this.inhale.startIfStopped(this.tickCount);
                     break;
                 case SLIDING:
                     this.slide.startIfStopped(this.tickCount);
@@ -128,12 +130,17 @@ public class Breeze extends Monster {
                 this.emitGroundParticles(20);
                 break;
             case LONG_JUMPING:
+                this.longJump.startIfStopped(this.tickCount);
                 this.emitJumpTrailParticles();
         }
 
         if (pose != Pose.SLIDING && this.slide.isStarted()) {
             this.slideBack.start(this.tickCount);
             this.slide.stop();
+        }
+
+        if (pose == Pose.STANDING) {
+            this.idle.startIfStopped(this.tickCount);
         }
 
         this.soundTick = this.soundTick == 0 ? this.random.nextIntBetweenInclusive(1, 80) : this.soundTick - 1;
@@ -233,13 +240,14 @@ public class Breeze extends Monster {
     }
 
     @Override
-    protected void customServerAiStep() {
-        this.level().getProfiler().push("breezeBrain");
-        this.getBrain().tick((ServerLevel)this.level(), this);
-        this.level().getProfiler().popPush("breezeActivityUpdate");
+    protected void customServerAiStep(ServerLevel level) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("breezeBrain");
+        this.getBrain().tick(level, this);
+        profilerFiller.popPush("breezeActivityUpdate");
         BreezeAi.updateActivity(this);
-        this.level().getProfiler().pop();
-        super.customServerAiStep();
+        profilerFiller.pop();
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -264,16 +272,13 @@ public class Breeze extends Monster {
         return 25;
     }
 
-    public double getSnoutYPosition() {
-        return this.getEyeY() - 0.4;
+    public double getFiringYPosition() {
+        return this.getY() + this.getBbHeight() / 2.0F + 0.3F;
     }
 
-    /**
-     * Returns whether this Entity is invulnerable to the given DamageSource.
-     */
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.getEntity() instanceof Breeze || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
+        return damageSource.getEntity() instanceof Breeze || super.isInvulnerableTo(level, damageSource);
     }
 
     @Override

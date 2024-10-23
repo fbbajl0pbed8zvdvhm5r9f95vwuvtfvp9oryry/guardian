@@ -10,10 +10,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -62,7 +62,7 @@ public class WitherSkeleton extends AbstractSkeleton {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
         if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
             creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(Items.WITHER_SKELETON_SKULL);
+            this.spawnAtLocation(level, Items.WITHER_SKELETON_SKULL);
         }
     }
 
@@ -78,22 +78,22 @@ public class WitherSkeleton extends AbstractSkeleton {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData
+        ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
-        SpawnGroupData spawnGroupData2 = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+        SpawnGroupData spawnGroupData2 = super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
         this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(4.0);
         this.reassessWeaponGoal();
         return spawnGroupData2;
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        if (!super.doHurtTarget(entity)) {
+    public boolean doHurtTarget(ServerLevel level, Entity source) {
+        if (!super.doHurtTarget(level, source)) {
             return false;
         }
 
-        if (entity instanceof LivingEntity) {
-            ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 200), this);
+        if (source instanceof LivingEntity) {
+            ((LivingEntity)source).addEffect(new MobEffectInstance(MobEffects.WITHER, 200), this);
         }
 
         return true;

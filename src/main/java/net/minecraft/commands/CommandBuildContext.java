@@ -11,15 +11,22 @@ public interface CommandBuildContext extends HolderLookup.Provider {
     static CommandBuildContext simple(final HolderLookup.Provider provider, final FeatureFlagSet enabledFeatures) {
         return new CommandBuildContext() {
             @Override
-            public Stream<ResourceKey<? extends Registry<?>>> listRegistries() {
-                return provider.listRegistries();
+            public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
+                return provider.listRegistryKeys();
             }
 
             @Override
             public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
                 return provider.lookup(registryKey).map(registryLookup -> registryLookup.filterFeatures(enabledFeatures));
             }
+
+            @Override
+            public FeatureFlagSet enabledFeatures() {
+                return enabledFeatures;
+            }
         };
     }
+
+    FeatureFlagSet enabledFeatures();
 }
 

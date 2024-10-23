@@ -56,7 +56,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     public static <E extends Mob> boolean defaultAcceptableLandingSpot(E mob, BlockPos pos) {
         Level level = mob.level();
         BlockPos blockPos = pos.below();
-        return level.getBlockState(blockPos).isSolidRender(level, blockPos) && mob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(mob, pos)) == 0.0F;
+        return level.getBlockState(blockPos).isSolidRender() && mob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(mob, pos)) == 0.0F;
     }
 
     public LongJumpToRandomPos(

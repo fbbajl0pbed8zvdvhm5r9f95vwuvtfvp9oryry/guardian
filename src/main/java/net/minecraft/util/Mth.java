@@ -233,6 +233,14 @@ public class Mth {
         return number % multiple == 0;
     }
 
+    public static byte packDegrees(float degrees) {
+        return (byte)floor(degrees * 256.0F / 360.0F);
+    }
+
+    public static float unpackDegrees(byte degrees) {
+        return degrees * 360 / 256.0F;
+    }
+
     /**
      * Adjust the angle so that its value is in the range [-180;180)
      */
@@ -247,6 +255,19 @@ public class Mth {
         }
 
         return i;
+    }
+
+    public static float wrapDegrees(long angle) {
+        float f = (float)(angle % 360L);
+        if (f >= 180.0F) {
+            f -= 360.0F;
+        }
+
+        if (f < -180.0F) {
+            f += 360.0F;
+        }
+
+        return f;
     }
 
     /**
@@ -366,13 +387,6 @@ public class Mth {
      */
     public static int log2(int value) {
         return ceillog2(value) - (isPowerOfTwo(value) ? 0 : 1);
-    }
-
-    /**
-     * Makes an integer color from the given red, green, and blue float values
-     */
-    public static int color(float r, float g, float b) {
-        return FastColor.ARGB32.color(0, floor(r * 255.0F), floor(g * 255.0F), floor(b * 255.0F));
     }
 
     public static float frac(float number) {
@@ -583,7 +597,7 @@ public class Mth {
                 throw new RuntimeException("Something went wrong when converting from HSV to RGB. Input was " + hue + ", " + saturation + ", " + value);
         }
 
-        return FastColor.ARGB32.color(alpha, clamp((int)(k * 255.0F), 0, 255), clamp((int)(l * 255.0F), 0, 255), clamp((int)(m * 255.0F), 0, 255));
+        return ARGB.color(alpha, clamp((int)(k * 255.0F), 0, 255), clamp((int)(l * 255.0F), 0, 255), clamp((int)(m * 255.0F), 0, 255));
     }
 
     public static int murmurHash3Mixer(int input) {
@@ -629,6 +643,10 @@ public class Mth {
      */
     public static float lerp(float delta, float start, float end) {
         return start + delta * (end - start);
+    }
+
+    public static Vec3 lerp(double delta, Vec3 start, Vec3 end) {
+        return new Vec3(lerp(delta, start.x, end.x), lerp(delta, start.y, end.y), lerp(delta, start.z, end.z));
     }
 
     /**
@@ -699,6 +717,20 @@ public class Mth {
 
     public static double rotLerp(double delta, double start, double end) {
         return start + delta * wrapDegrees(end - start);
+    }
+
+    public static float rotLerpRad(float delta, float start, float end) {
+        float f = end - start;
+
+        while (f < (float) -Math.PI) {
+            f += (float) (Math.PI * 2);
+        }
+
+        while (f >= (float) Math.PI) {
+            f -= (float) (Math.PI * 2);
+        }
+
+        return start + delta * f;
     }
 
     public static float triangleWave(float input, float period) {
@@ -780,6 +812,10 @@ public class Mth {
         return Math.sqrt(lengthSquared(xDistance, yDistance));
     }
 
+    public static float length(float xDistance, float yDistance) {
+        return (float)Math.sqrt(lengthSquared(xDistance, yDistance));
+    }
+
     public static double lengthSquared(double xDistance, double yDistance, double zDistance) {
         return xDistance * xDistance + yDistance * yDistance + zDistance * zDistance;
     }
@@ -835,6 +871,10 @@ public class Mth {
 
     public static int mulAndTruncate(Fraction fraction, int factor) {
         return fraction.getNumerator() * factor / fraction.getDenominator();
+    }
+
+    public static float easeInOutSine(float value) {
+        return -(cos((float) Math.PI * value) - 1.0F) / 2.0F;
     }
 
     static {

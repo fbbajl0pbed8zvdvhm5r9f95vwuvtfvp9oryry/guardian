@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 
@@ -19,10 +20,10 @@ public class NearestVisibleLivingEntities {
         this.lineOfSightTest = entity -> false;
     }
 
-    public NearestVisibleLivingEntities(LivingEntity livingEntity, List<LivingEntity> nearbyLivingEntities) {
-        this.nearbyEntities = nearbyLivingEntities;
-        Object2BooleanOpenHashMap<LivingEntity> object2BooleanOpenHashMap = new Object2BooleanOpenHashMap<>(nearbyLivingEntities.size());
-        Predicate<LivingEntity> predicate = target -> Sensor.isEntityTargetable(livingEntity, target);
+    public NearestVisibleLivingEntities(ServerLevel level, LivingEntity entity, List<LivingEntity> nearbyEntities) {
+        this.nearbyEntities = nearbyEntities;
+        Object2BooleanOpenHashMap<LivingEntity> object2BooleanOpenHashMap = new Object2BooleanOpenHashMap<>(nearbyEntities.size());
+        Predicate<LivingEntity> predicate = target -> Sensor.isEntityTargetable(level, entity, target);
         this.lineOfSightTest = target -> object2BooleanOpenHashMap.computeIfAbsent(target, predicate);
     }
 

@@ -38,8 +38,8 @@ public class HoeItem extends DiggerItem {
         )
     );
 
-    public HoeItem(Tier tier, Item.Properties properties) {
-        super(tier, BlockTags.MINEABLE_WITH_HOE, properties);
+    public HoeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Properties properties) {
+        super(material, BlockTags.MINEABLE_WITH_HOE, attackDamage, attackSpeed, properties);
     }
 
     /**
@@ -66,7 +66,7 @@ public class HoeItem extends DiggerItem {
                 }
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
         }

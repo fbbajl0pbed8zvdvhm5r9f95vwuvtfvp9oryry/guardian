@@ -14,7 +14,7 @@ public class StandingAndWallBlockItem extends BlockItem {
     protected final Block wallBlock;
     private final Direction attachmentDirection;
 
-    public StandingAndWallBlockItem(Block block, Block wallBlock, Item.Properties properties, Direction attachmentDirection) {
+    public StandingAndWallBlockItem(Block block, Block wallBlock, Direction attachmentDirection, Item.Properties properties) {
         super(block, properties);
         this.wallBlock = wallBlock;
         this.attachmentDirection = attachmentDirection;

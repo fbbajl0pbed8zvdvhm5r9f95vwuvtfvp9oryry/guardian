@@ -497,6 +497,7 @@ public class Climate {
     }
 
     static class SpawnFinder {
+        private static final long MAX_RADIUS = 2048L;
         Climate.SpawnFinder.Result result;
 
         SpawnFinder(List<Climate.ParameterPoint> points, Climate.Sampler sampler) {
@@ -527,20 +528,19 @@ public class Climate {
         }
 
         private static Climate.SpawnFinder.Result getSpawnPositionAndFitness(List<Climate.ParameterPoint> points, Climate.Sampler sampler, int x, int z) {
-            double d = Mth.square(2500.0);
-            int i = 2;
-            long l = (long)(Mth.square(10000.0F) * Math.pow((Mth.square((long)x) + Mth.square((long)z)) / d, 2.0));
             Climate.TargetPoint targetPoint = sampler.sample(QuartPos.fromBlock(x), 0, QuartPos.fromBlock(z));
             Climate.TargetPoint targetPoint2 = new Climate.TargetPoint(
                 targetPoint.temperature(), targetPoint.humidity(), targetPoint.continentalness(), targetPoint.erosion(), 0L, targetPoint.weirdness()
             );
-            long m = Long.MAX_VALUE;
+            long l = Long.MAX_VALUE;
 
             for (Climate.ParameterPoint parameterPoint : points) {
-                m = Math.min(m, parameterPoint.fitness(targetPoint2));
+                l = Math.min(l, parameterPoint.fitness(targetPoint2));
             }
 
-            return new Climate.SpawnFinder.Result(new BlockPos(x, 0, z), l + m);
+            long m = Mth.square((long)x) + Mth.square((long)z);
+            long n = l * Mth.square(2048L) + m;
+            return new Climate.SpawnFinder.Result(new BlockPos(x, 0, z), n);
         }
 
         record Result(BlockPos location, long fitness) {

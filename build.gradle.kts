@@ -32,18 +32,28 @@ val os_name = System.getProperty("os.name").lowercase().let {
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
+    implementation("com.fasterxml.jackson.core:jackson-annotations:2.13.4")
+    implementation("com.fasterxml.jackson.core:jackson-core:2.13.4")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.13.4.2")
     implementation("com.github.oshi:oshi-core:6.4.10")
+    implementation("com.github.stephenc.jcip:jcip-annotations:1.0-1")
     implementation("com.google.code.gson:gson:2.10.1")
     implementation("com.google.guava:failureaccess:1.0.1")
     implementation("com.google.guava:guava:32.1.2-jre")
     implementation("com.ibm.icu:icu4j:73.2")
-    implementation("com.mojang:authlib:6.0.54")
+    implementation("com.microsoft.azure:msal4j:1.15.0")
+    implementation("com.mojang:authlib:6.0.55")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.3.10")
     implementation("com.mojang:datafixerupper:8.0.16")
-    implementation("com.mojang:logging:1.2.7")
+    implementation("com.mojang:jtracy:1.0.29")
+    implementation("com.mojang:logging:1.4.9")
     implementation("com.mojang:patchy:2.2.10")
     implementation("com.mojang:text2speech:1.17.9")
+    implementation("com.nimbusds:content-type:2.3")
+    implementation("com.nimbusds:lang-tag:1.7")
+    implementation("com.nimbusds:nimbus-jose-jwt:9.37.3")
+    implementation("com.nimbusds:oauth2-oidc-sdk:11.9.1")
     implementation("commons-codec:commons-codec:1.16.0")
     implementation("commons-io:commons-io:2.15.1")
     implementation("commons-logging:commons-logging:1.2")
@@ -58,6 +68,8 @@ dependencies {
     implementation("it.unimi.dsi:fastutil:8.5.12")
     implementation("net.java.dev.jna:jna-platform:5.14.0")
     implementation("net.java.dev.jna:jna:5.14.0")
+    implementation("net.minidev:accessors-smart:2.5.0")
+    implementation("net.minidev:json-smart:2.5.0")
     implementation("net.sf.jopt-simple:jopt-simple:5.0.4")
     implementation("org.apache.commons:commons-compress:1.26.0")
     implementation("org.apache.commons:commons-lang3:3.14.0")
@@ -77,10 +89,12 @@ dependencies {
     implementation("org.lwjgl:lwjgl-tinyfd:3.3.3")
     implementation("org.lwjgl:lwjgl:3.3.3")
     implementation("org.lz4:lz4-java:1.8.0")
+    implementation("org.ow2.asm:asm:9.3")
     implementation("org.slf4j:slf4j-api:2.0.9")
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
+        implementation("com.mojang:jtracy:1.0.29:natives-macos")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
         implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos")
@@ -100,6 +114,7 @@ dependencies {
     }
 
     if (os_name == "linux") {
+        implementation("com.mojang:jtracy:1.0.29:natives-linux")
         implementation("io.netty:netty-transport-native-epoll:4.1.97.Final:linux-aarch_64")
         implementation("io.netty:netty-transport-native-epoll:4.1.97.Final:linux-x86_64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-linux")
@@ -113,6 +128,7 @@ dependencies {
     }
 
     if (os_name == "windows") {
+        implementation("com.mojang:jtracy:1.0.29:natives-windows")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows-x86")

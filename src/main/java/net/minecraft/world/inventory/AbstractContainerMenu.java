@@ -22,10 +22,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -41,6 +43,8 @@ public abstract class AbstractContainerMenu {
     public static final int QUICKCRAFT_HEADER_CONTINUE = 1;
     public static final int QUICKCRAFT_HEADER_END = 2;
     public static final int CARRIED_SLOT_SIZE = Integer.MAX_VALUE;
+    public static final int SLOTS_PER_ROW = 9;
+    public static final int SLOT_SIZE = 18;
     private final NonNullList<ItemStack> lastSlots = NonNullList.create();
     public final NonNullList<Slot> slots = NonNullList.create();
     private final List<DataSlot> dataSlots = Lists.newArrayList();
@@ -63,6 +67,27 @@ public abstract class AbstractContainerMenu {
     protected AbstractContainerMenu(@Nullable MenuType<?> menuType, int containerId) {
         this.menuType = menuType;
         this.containerId = containerId;
+    }
+
+    protected void addInventoryHotbarSlots(Container container, int x, int y) {
+        for (int i = 0; i < 9; i++) {
+            this.addSlot(new Slot(container, i, x + i * 18, y));
+        }
+    }
+
+    protected void addInventoryExtendedSlots(Container container, int x, int y) {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(container, j + (i + 1) * 9, x + j * 18, y + i * 18));
+            }
+        }
+    }
+
+    protected void addStandardInventorySlots(Container container, int x, int y) {
+        this.addInventoryExtendedSlots(container, x, y);
+        int i = 4;
+        int j = 58;
+        this.addInventoryHotbarSlots(container, x, y + 58);
     }
 
     protected static boolean stillValid(ContainerLevelAccess access, Player player, Block targetBlock) {
@@ -295,6 +320,13 @@ public abstract class AbstractContainerMenu {
      */
     public abstract ItemStack quickMoveStack(Player player, int index);
 
+    public void setSelectedBundleItemIndex(int slotIndex, int bundleItemIndex) {
+        if (slotIndex >= 0 && slotIndex < this.slots.size()) {
+            ItemStack itemStack = this.slots.get(slotIndex).getItem();
+            BundleItem.toggleSelectedItem(itemStack, bundleItemIndex);
+        }
+    }
+
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
         try {
             this.doClick(slotId, button, clickType, player);
@@ -494,8 +526,24 @@ public abstract class AbstractContainerMenu {
         } else if (clickType == ClickType.THROW && this.getCarried().isEmpty() && slotId >= 0) {
             Slot slot7 = this.slots.get(slotId);
             int t = button == 0 ? 1 : slot7.getItem().getCount();
+            if (!player.canDropItems()) {
+                return;
+            }
+
             ItemStack itemStack10 = slot7.safeTake(t, Integer.MAX_VALUE, player);
             player.drop(itemStack10, true);
+            player.handleCreativeModeItemDrop(itemStack10);
+            if (button == 1) {
+                while (!itemStack10.isEmpty() && ItemStack.isSameItem(slot7.getItem(), itemStack10)) {
+                    if (!player.canDropItems()) {
+                        return;
+                    }
+
+                    itemStack10 = slot7.safeTake(t, Integer.MAX_VALUE, player);
+                    player.drop(itemStack10, true);
+                    player.handleCreativeModeItemDrop(itemStack10);
+                }
+            }
         } else if (clickType == ClickType.PICKUP_ALL && slotId >= 0) {
             Slot slot8 = this.slots.get(slotId);
             ItemStack itemStack11 = this.getCarried();
@@ -559,29 +607,25 @@ public abstract class AbstractContainerMenu {
         if (player instanceof ServerPlayer) {
             ItemStack itemStack = this.getCarried();
             if (!itemStack.isEmpty()) {
-                if (player.isAlive() && !((ServerPlayer)player).hasDisconnected()) {
-                    player.getInventory().placeItemBackInInventory(itemStack);
-                } else {
-                    player.drop(itemStack, false);
-                }
-
+                dropOrPlaceInInventory(player, itemStack);
                 this.setCarried(ItemStack.EMPTY);
             }
         }
     }
 
+    private static void dropOrPlaceInInventory(Player player, ItemStack stack) {
+        boolean bl = player.isRemoved() && player.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION;
+        boolean bl2 = player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected();
+        if (bl || bl2) {
+            player.drop(stack, false);
+        } else if (player instanceof ServerPlayer) {
+            player.getInventory().placeItemBackInInventory(stack);
+        }
+    }
+
     protected void clearContainer(Player player, Container container) {
-        if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer)player).hasDisconnected()) {
-            for (int i = 0; i < container.getContainerSize(); i++) {
-                player.drop(container.removeItemNoUpdate(i), false);
-            }
-        } else {
-            for (int j = 0; j < container.getContainerSize(); j++) {
-                Inventory inventory = player.getInventory();
-                if (inventory.player instanceof ServerPlayer) {
-                    inventory.placeItemBackInInventory(container.removeItemNoUpdate(j));
-                }
-            }
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            dropOrPlaceInInventory(player, container.removeItemNoUpdate(i));
         }
     }
 

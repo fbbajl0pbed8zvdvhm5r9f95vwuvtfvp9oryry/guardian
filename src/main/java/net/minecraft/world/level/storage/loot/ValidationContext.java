@@ -1,35 +1,37 @@
 package net.minecraft.world.level.storage.loot;
 
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.util.context.ContextKeySet;
 
 /**
  * Context for validating loot tables. Loot tables are validated recursively by checking that all functions, conditions, etc. (implementing {@link LootContextUser}) are valid according to their LootTable's {@link LootContextParamSet}.
  */
 public class ValidationContext {
     private final ProblemReporter reporter;
-    private final LootContextParamSet params;
+    private final ContextKeySet contextKeySet;
     private final Optional<HolderGetter.Provider> resolver;
     private final Set<ResourceKey<?>> visitedElements;
 
-    public ValidationContext(ProblemReporter reporter, LootContextParamSet params, HolderGetter.Provider resolver) {
-        this(reporter, params, Optional.of(resolver), Set.of());
+    public ValidationContext(ProblemReporter reporter, ContextKeySet contextKeySet, HolderGetter.Provider resolver) {
+        this(reporter, contextKeySet, Optional.of(resolver), Set.of());
     }
 
-    public ValidationContext(ProblemReporter reporter, LootContextParamSet params) {
-        this(reporter, params, Optional.empty(), Set.of());
+    public ValidationContext(ProblemReporter reporter, ContextKeySet contextKeySet) {
+        this(reporter, contextKeySet, Optional.empty(), Set.of());
     }
 
     private ValidationContext(
-        ProblemReporter reporter, LootContextParamSet params, Optional<HolderGetter.Provider> resolver, Set<ResourceKey<?>> visitedElements
+        ProblemReporter reporter, ContextKeySet contextKeySet, Optional<HolderGetter.Provider> resolver, Set<ResourceKey<?>> visitedElements
     ) {
         this.reporter = reporter;
-        this.params = params;
+        this.contextKeySet = contextKeySet;
         this.resolver = resolver;
         this.visitedElements = visitedElements;
     }
@@ -38,12 +40,12 @@ public class ValidationContext {
      * Create a new ValidationContext with {@code childName} being added to the context.
      */
     public ValidationContext forChild(String childName) {
-        return new ValidationContext(this.reporter.forChild(childName), this.params, this.resolver, this.visitedElements);
+        return new ValidationContext(this.reporter.forChild(childName), this.contextKeySet, this.resolver, this.visitedElements);
     }
 
     public ValidationContext enterElement(String name, ResourceKey<?> key) {
         Set<ResourceKey<?>> set = ImmutableSet.<ResourceKey<?>>builder().addAll(this.visitedElements).add(key).build();
-        return new ValidationContext(this.reporter.forChild(name), this.params, this.resolver, set);
+        return new ValidationContext(this.reporter.forChild(name), this.contextKeySet, this.resolver, set);
     }
 
     public boolean hasVisitedElement(ResourceKey<?> key) {
@@ -57,11 +59,12 @@ public class ValidationContext {
         this.reporter.report(problem);
     }
 
-    /**
-     * Validate the given LootContextUser.
-     */
-    public void validateUser(LootContextUser lootContextUser) {
-        this.params.validateUser(this, lootContextUser);
+    public void validateContextUsage(LootContextUser user) {
+        Set<ContextKey<?>> set = user.getReferencedContextParams();
+        Set<ContextKey<?>> set2 = Sets.difference(set, this.contextKeySet.allowed());
+        if (!set2.isEmpty()) {
+            this.reporter.report("Parameters " + set2 + " are not provided in this context");
+        }
     }
 
     public HolderGetter.Provider resolver() {
@@ -72,11 +75,8 @@ public class ValidationContext {
         return this.resolver.isPresent();
     }
 
-    /**
-     * Create a new ValidationContext with the given LootContextParamSet.
-     */
-    public ValidationContext setParams(LootContextParamSet params) {
-        return new ValidationContext(this.reporter, params, this.resolver, this.visitedElements);
+    public ValidationContext setContextKeySet(ContextKeySet contextKeySet) {
+        return new ValidationContext(this.reporter, contextKeySet, this.resolver, this.visitedElements);
     }
 
     public ProblemReporter reporter() {

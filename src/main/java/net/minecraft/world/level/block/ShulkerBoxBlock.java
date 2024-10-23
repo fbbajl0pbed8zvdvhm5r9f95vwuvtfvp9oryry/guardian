@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -61,13 +62,13 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     private static final VoxelShape EAST_OPEN_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape NORTH_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
     private static final VoxelShape SOUTH_OPEN_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private static final Map<Direction, VoxelShape> OPEN_SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
-        enumMap.put(Direction.NORTH, NORTH_OPEN_AABB);
-        enumMap.put(Direction.EAST, EAST_OPEN_AABB);
-        enumMap.put(Direction.SOUTH, SOUTH_OPEN_AABB);
-        enumMap.put(Direction.WEST, WES_OPEN_AABB);
-        enumMap.put(Direction.UP, UP_OPEN_AABB);
-        enumMap.put(Direction.DOWN, DOWN_OPEN_AABB);
+    private static final Map<Direction, VoxelShape> OPEN_SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), map -> {
+        map.put(Direction.NORTH, NORTH_OPEN_AABB);
+        map.put(Direction.EAST, EAST_OPEN_AABB);
+        map.put(Direction.SOUTH, SOUTH_OPEN_AABB);
+        map.put(Direction.WEST, WES_OPEN_AABB);
+        map.put(Direction.UP, UP_OPEN_AABB);
+        map.put(Direction.DOWN, DOWN_OPEN_AABB);
     });
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final ResourceLocation CONTENTS = ResourceLocation.withDefaultNamespace("contents");
@@ -106,25 +107,15 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+        if (level instanceof ServerLevel serverLevel
+            && level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity
+            && canOpen(state, level, pos, shulkerBoxBlockEntity)) {
+            player.openMenu(shulkerBoxBlockEntity);
+            player.awardStat(Stats.OPEN_SHULKER_BOX);
+            PiglinAi.angerNearbyPiglins(serverLevel, player, true);
         }
 
-        if (player.isSpectator()) {
-            return InteractionResult.CONSUME;
-        }
-
-        if (level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-            if (canOpen(state, level, pos, shulkerBoxBlockEntity)) {
-                player.openMenu(shulkerBoxBlockEntity);
-                player.awardStat(Stats.OPEN_SHULKER_BOX);
-                PiglinAi.angerNearbyPiglins(player, true);
-            }
-
-            return InteractionResult.CONSUME;
-        } else {
-            return InteractionResult.PASS;
-        }
+        return InteractionResult.SUCCESS;
     }
 
     private static boolean canOpen(BlockState state, Level level, BlockPos pos, ShulkerBoxBlockEntity blockEntity) {
@@ -226,7 +217,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return false;
     }
 

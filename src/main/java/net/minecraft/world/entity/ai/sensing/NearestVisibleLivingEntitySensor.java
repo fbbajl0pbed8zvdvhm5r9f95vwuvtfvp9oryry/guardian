@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
 public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEntity> {
-    protected abstract boolean isMatchingEntity(LivingEntity attacker, LivingEntity target);
+    protected abstract boolean isMatchingEntity(ServerLevel level, LivingEntity entity, LivingEntity target);
 
     protected abstract MemoryModuleType<LivingEntity> getMemory();
 
@@ -20,11 +20,12 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
 
     @Override
     protected void doTick(ServerLevel level, LivingEntity entity) {
-        entity.getBrain().setMemory(this.getMemory(), this.getNearestEntity(entity));
+        entity.getBrain().setMemory(this.getMemory(), this.getNearestEntity(level, entity));
     }
 
-    private Optional<LivingEntity> getNearestEntity(LivingEntity entity) {
-        return this.getVisibleEntities(entity).flatMap(visible -> visible.findClosest(otherEntity -> this.isMatchingEntity(entity, otherEntity)));
+    private Optional<LivingEntity> getNearestEntity(ServerLevel level, LivingEntity enttiy) {
+        return this.getVisibleEntities(enttiy)
+            .flatMap(nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(target -> this.isMatchingEntity(level, enttiy, target)));
     }
 
     protected Optional<NearestVisibleLivingEntities> getVisibleEntities(LivingEntity entity) {

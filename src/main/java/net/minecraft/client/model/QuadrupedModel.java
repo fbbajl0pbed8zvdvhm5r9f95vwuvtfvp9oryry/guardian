@@ -1,6 +1,5 @@
 package net.minecraft.client.model;
 
-import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -9,11 +8,11 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class QuadrupedModel<T extends Entity> extends AgeableListModel<T> {
+public class QuadrupedModel<T extends LivingEntityRenderState> extends EntityModel<T> {
     protected final ModelPart head;
     protected final ModelPart body;
     protected final ModelPart rightHindLeg;
@@ -21,10 +20,8 @@ public class QuadrupedModel<T extends Entity> extends AgeableListModel<T> {
     protected final ModelPart rightFrontLeg;
     protected final ModelPart leftFrontLeg;
 
-    protected QuadrupedModel(
-        ModelPart root, boolean scaleHead, float babyYHeadOffset, float babyZHeadOffset, float babyHeadScale, float babyBodyScale, int bodyYOffset
-    ) {
-        super(scaleHead, babyYHeadOffset, babyZHeadOffset, babyHeadScale, babyBodyScale, bodyYOffset);
+    protected QuadrupedModel(ModelPart root) {
+        super(root);
         this.head = root.getChild("head");
         this.body = root.getChild("body");
         this.rightHindLeg = root.getChild("right_hind_leg");
@@ -54,27 +51,16 @@ public class QuadrupedModel<T extends Entity> extends AgeableListModel<T> {
         return meshDefinition;
     }
 
-    @Override
-    protected Iterable<ModelPart> headParts() {
-        return ImmutableList.of(this.head);
-    }
-
-    @Override
-    protected Iterable<ModelPart> bodyParts() {
-        return ImmutableList.of(this.body, this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg);
-    }
-
-    /**
-     * Sets this entity's model rotation angles
-     */
-    @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.xRot = headPitch * (float) (Math.PI / 180.0);
-        this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
-        this.rightHindLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
-        this.leftHindLeg.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-        this.rightFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount;
-        this.leftFrontLeg.xRot = Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount;
+    public void setupAnim(T renderState) {
+        super.setupAnim(renderState);
+        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
+        float f = renderState.walkAnimationPos;
+        float g = renderState.walkAnimationSpeed;
+        this.rightHindLeg.xRot = Mth.cos(f * 0.6662F) * 1.4F * g;
+        this.leftHindLeg.xRot = Mth.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+        this.rightFrontLeg.xRot = Mth.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+        this.leftFrontLeg.xRot = Mth.cos(f * 0.6662F) * 1.4F * g;
     }
 }
 

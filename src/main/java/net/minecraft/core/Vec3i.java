@@ -247,6 +247,13 @@ public class Vec3i implements Comparable<Vec3i> {
         return (int)(f + g + h);
     }
 
+    public int distChessboard(Vec3i vector) {
+        int i = Math.abs(this.getX() - vector.getX());
+        int j = Math.abs(this.getY() - vector.getY());
+        int k = Math.abs(this.getZ() - vector.getZ());
+        return Math.max(Math.max(i, j), k);
+    }
+
     public int get(Direction.Axis axis) {
         return axis.choose(this.x, this.y, this.z);
     }

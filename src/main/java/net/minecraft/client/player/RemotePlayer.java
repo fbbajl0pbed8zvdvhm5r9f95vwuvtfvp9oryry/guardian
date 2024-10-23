@@ -3,10 +3,10 @@ package net.minecraft.client.player;
 import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -34,11 +34,8 @@ public class RemotePlayer extends AbstractClientPlayer {
         return distance < d * d;
     }
 
-    /**
-     * Called when the entity is attacked.
-     */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtClient(DamageSource damageSource) {
         return true;
     }
 
@@ -87,9 +84,10 @@ public class RemotePlayer extends AbstractClientPlayer {
         }
 
         this.bob = this.bob + (g - this.bob) * 0.4F;
-        this.level().getProfiler().push("push");
-        this.pushEntities();
-        this.level().getProfiler().pop();
+
+        try (Zone zone = Profiler.get().zone("push")) {
+            this.pushEntities();
+        }
     }
 
     /**
@@ -103,12 +101,6 @@ public class RemotePlayer extends AbstractClientPlayer {
 
     @Override
     protected void updatePlayerPose() {
-    }
-
-    @Override
-    public void sendSystemMessage(Component component) {
-        Minecraft minecraft = Minecraft.getInstance();
-        minecraft.gui.getChat().addMessage(component);
     }
 
     @Override

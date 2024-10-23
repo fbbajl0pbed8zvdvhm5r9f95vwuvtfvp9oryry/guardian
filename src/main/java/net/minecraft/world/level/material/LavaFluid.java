@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -45,7 +46,7 @@ public abstract class LavaFluid extends FlowingFluid {
     @Override
     public void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
         BlockPos blockPos = pos.above();
-        if (level.getBlockState(blockPos).isAir() && !level.getBlockState(blockPos).isSolidRender(level, blockPos)) {
+        if (level.getBlockState(blockPos).isAir() && !level.getBlockState(blockPos).isSolidRender()) {
             if (random.nextInt(100) == 0) {
                 double d = pos.getX() + random.nextDouble();
                 double e = pos.getY() + 1.0;
@@ -72,7 +73,7 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public void randomTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
+    public void randomTick(ServerLevel level, BlockPos pos, FluidState state, RandomSource random) {
         if (level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
             int i = random.nextInt(3);
             if (i > 0) {
@@ -120,9 +121,7 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     private boolean isFlammable(LevelReader level, BlockPos pos) {
-        return pos.getY() >= level.getMinBuildHeight() && pos.getY() < level.getMaxBuildHeight() && !level.hasChunkAt(pos)
-            ? false
-            : level.getBlockState(pos).ignitedByLava();
+        return level.isInsideBuildHeight(pos.getY()) && !level.hasChunkAt(pos) ? false : level.getBlockState(pos).ignitedByLava();
     }
 
     @Nullable
@@ -186,7 +185,7 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    protected boolean canConvertToSource(Level level) {
+    protected boolean canConvertToSource(ServerLevel level) {
         return level.getGameRules().getBoolean(GameRules.RULE_LAVA_SOURCE_CONVERSION);
     }
 

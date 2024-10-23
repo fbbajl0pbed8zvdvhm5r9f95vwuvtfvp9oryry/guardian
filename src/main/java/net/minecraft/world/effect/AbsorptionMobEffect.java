@@ -1,5 +1,6 @@
 package net.minecraft.world.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 
 class AbsorptionMobEffect extends MobEffect {
@@ -8,8 +9,8 @@ class AbsorptionMobEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity livingEntity, int amplifier) {
-        return livingEntity.getAbsorptionAmount() > 0.0F || livingEntity.level().isClientSide;
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        return entity.getAbsorptionAmount() > 0.0F;
     }
 
     @Override
@@ -18,9 +19,9 @@ class AbsorptionMobEffect extends MobEffect {
     }
 
     @Override
-    public void onEffectStarted(LivingEntity livingEntity, int amplifier) {
-        super.onEffectStarted(livingEntity, amplifier);
-        livingEntity.setAbsorptionAmount(Math.max(livingEntity.getAbsorptionAmount(), 4 * (1 + amplifier)));
+    public void onEffectStarted(LivingEntity entity, int amplifier) {
+        super.onEffectStarted(entity, amplifier);
+        entity.setAbsorptionAmount(Math.max(entity.getAbsorptionAmount(), 4 * (1 + amplifier)));
     }
 }
 

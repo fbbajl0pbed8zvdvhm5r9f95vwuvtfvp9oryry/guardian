@@ -1,18 +1,22 @@
 package net.minecraft.world.level.storage;
 
-import com.google.common.collect.Maps;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.io.DataInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PushbackInputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -23,21 +27,22 @@ import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.slf4j.Logger;
 
-public class DimensionDataStorage {
+public class DimensionDataStorage implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Map<String, SavedData> cache = Maps.newHashMap();
+    private final Map<String, Optional<SavedData>> cache = new HashMap<>();
     private final DataFixer fixerUpper;
     private final HolderLookup.Provider registries;
-    private final File dataFolder;
+    private final Path dataFolder;
+    private CompletableFuture<?> pendingWriteFuture = CompletableFuture.completedFuture(null);
 
-    public DimensionDataStorage(File dataFolder, DataFixer fixerUpper, HolderLookup.Provider registries) {
+    public DimensionDataStorage(Path dataFolder, DataFixer fixerUpper, HolderLookup.Provider registries) {
         this.fixerUpper = fixerUpper;
         this.dataFolder = dataFolder;
         this.registries = registries;
     }
 
-    private File getDataFile(String name) {
-        return new File(this.dataFolder, name + ".dat");
+    private Path getDataFile(String filename) {
+        return this.dataFolder.resolve(filename + ".dat");
     }
 
     public <T extends SavedData> T computeIfAbsent(SavedData.Factory<T> factory, String name) {
@@ -53,20 +58,20 @@ public class DimensionDataStorage {
 
     @Nullable
     public <T extends SavedData> T get(SavedData.Factory<T> factory, String name) {
-        SavedData savedData = this.cache.get(name);
-        if (savedData == null && !this.cache.containsKey(name)) {
-            savedData = this.readSavedData(factory.deserializer(), factory.type(), name);
-            this.cache.put(name, savedData);
+        Optional<SavedData> optional = this.cache.get(name);
+        if (optional == null) {
+            optional = Optional.ofNullable(this.readSavedData(factory.deserializer(), factory.type(), name));
+            this.cache.put(name, optional);
         }
 
-        return (T)savedData;
+        return (T)optional.orElse(null);
     }
 
     @Nullable
     private <T extends SavedData> T readSavedData(BiFunction<CompoundTag, HolderLookup.Provider, T> reader, DataFixTypes dataFixType, String filename) {
         try {
-            File file = this.getDataFile(filename);
-            if (file.exists()) {
+            Path path = this.getDataFile(filename);
+            if (Files.exists(path)) {
                 CompoundTag compoundTag = this.readTagFromDisk(filename, dataFixType, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
                 return reader.apply(compoundTag.getCompound("data"), this.registries);
             }
@@ -78,14 +83,13 @@ public class DimensionDataStorage {
     }
 
     public void set(String name, SavedData savedData) {
-        this.cache.put(name, savedData);
+        this.cache.put(name, Optional.of(savedData));
+        savedData.setDirty();
     }
 
     public CompoundTag readTagFromDisk(String filename, DataFixTypes dataFixType, int version) throws IOException {
-        File file = this.getDataFile(filename);
-
         try (
-            InputStream inputStream = new FileInputStream(file);
+            InputStream inputStream = Files.newInputStream(this.getDataFile(filename));
             PushbackInputStream pushbackInputStream = new PushbackInputStream(new FastBufferedInputStream(inputStream), 2);
         ) {
             CompoundTag compoundTag;
@@ -120,12 +124,48 @@ public class DimensionDataStorage {
         return bl;
     }
 
-    public void save() {
-        this.cache.forEach((name, savedData) -> {
-            if (savedData != null) {
-                savedData.save(this.getDataFile(name), this.registries);
+    public CompletableFuture<?> scheduleSave() {
+        Map<Path, CompoundTag> map = this.collectDirtyTagsToSave();
+        if (map.isEmpty()) {
+            return CompletableFuture.completedFuture(null);
+        }
+
+        this.pendingWriteFuture = this.pendingWriteFuture
+            .thenCompose(
+                object -> CompletableFuture.allOf(
+                    map.entrySet().stream().map(entry -> tryWriteAsync(entry.getKey(), entry.getValue())).toArray(CompletableFuture[]::new)
+                )
+            );
+        return this.pendingWriteFuture;
+    }
+
+    private Map<Path, CompoundTag> collectDirtyTagsToSave() {
+        Map<Path, CompoundTag> map = new Object2ObjectArrayMap<>();
+        this.cache
+            .forEach(
+                (string, optional) -> optional.filter(SavedData::isDirty)
+                    .ifPresent(savedData -> map.put(this.getDataFile(string), savedData.save(this.registries)))
+            );
+        return map;
+    }
+
+    private static CompletableFuture<Void> tryWriteAsync(Path path, CompoundTag tag) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                NbtIo.writeCompressed(tag, path);
+            } catch (IOException iOException) {
+                LOGGER.error("Could not save data to {}", path.getFileName(), iOException);
             }
-        });
+        }, Util.ioPool());
+    }
+
+    public void saveAndJoin() {
+        this.scheduleSave().join();
+    }
+
+    @Override
+    public void close() {
+        this.saveAndJoin();
     }
 }
 

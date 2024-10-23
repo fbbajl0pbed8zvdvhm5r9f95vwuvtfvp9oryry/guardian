@@ -17,17 +17,18 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
-public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> loot, List<ResourceLocation> recipes, Optional<CacheableFunction> function) {
+public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> loot, List<ResourceKey<Recipe<?>>> recipes, Optional<CacheableFunction> function) {
     public static final Codec<AdvancementRewards> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Codec.INT.optionalFieldOf("experience", 0).forGetter(AdvancementRewards::experience),
                 ResourceKey.codec(Registries.LOOT_TABLE).listOf().optionalFieldOf("loot", List.of()).forGetter(AdvancementRewards::loot),
-                ResourceLocation.CODEC.listOf().optionalFieldOf("recipes", List.of()).forGetter(AdvancementRewards::recipes),
+                ResourceKey.codec(Registries.RECIPE).listOf().optionalFieldOf("recipes", List.of()).forGetter(AdvancementRewards::recipes),
                 CacheableFunction.CODEC.optionalFieldOf("function").forGetter(AdvancementRewards::function)
             )
             .apply(instance, AdvancementRewards::new)
@@ -77,17 +78,17 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
 
         MinecraftServer minecraftServer = player.server;
         this.function
-            .flatMap(cacheableFunction -> cacheableFunction.get(minecraftServer.getFunctions()))
+            .flatMap(function -> function.get(minecraftServer.getFunctions()))
             .ifPresent(
-                commandFunction -> minecraftServer.getFunctions()
-                    .execute((CommandFunction<CommandSourceStack>)commandFunction, player.createCommandSourceStack().withSuppressedOutput().withPermission(2))
+                function -> minecraftServer.getFunctions()
+                    .execute((CommandFunction<CommandSourceStack>)function, player.createCommandSourceStack().withSuppressedOutput().withPermission(2))
             );
     }
 
     public static class Builder {
         private int experience;
         private final ImmutableList.Builder<ResourceKey<LootTable>> loot = ImmutableList.builder();
-        private final ImmutableList.Builder<ResourceLocation> recipes = ImmutableList.builder();
+        private final ImmutableList.Builder<ResourceKey<Recipe<?>>> recipes = ImmutableList.builder();
         private Optional<ResourceLocation> function = Optional.empty();
 
         /**
@@ -114,18 +115,12 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
             return this;
         }
 
-        /**
-         * Creates a new builder with the given recipe as a reward.
-         */
-        public static AdvancementRewards.Builder recipe(ResourceLocation recipeId) {
-            return new AdvancementRewards.Builder().addRecipe(recipeId);
+        public static AdvancementRewards.Builder recipe(ResourceKey<Recipe<?>> recipe) {
+            return new AdvancementRewards.Builder().addRecipe(recipe);
         }
 
-        /**
-         * Adds the given recipe to the rewards.
-         */
-        public AdvancementRewards.Builder addRecipe(ResourceLocation recipeId) {
-            this.recipes.add(recipeId);
+        public AdvancementRewards.Builder addRecipe(ResourceKey<Recipe<?>> recipe) {
+            this.recipes.add(recipe);
             return this;
         }
 

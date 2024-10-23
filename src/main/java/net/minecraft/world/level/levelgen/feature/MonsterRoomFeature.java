@@ -81,7 +81,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                         BlockPos blockPos3 = blockPos.offset(v, w, x);
                         BlockState blockState = worldGenLevel.getBlockState(blockPos3);
                         if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
-                            if (blockPos3.getY() >= worldGenLevel.getMinBuildHeight() && !worldGenLevel.getBlockState(blockPos3.below()).isSolid()) {
+                            if (blockPos3.getY() >= worldGenLevel.getMinY() && !worldGenLevel.getBlockState(blockPos3.below()).isSolid()) {
                                 worldGenLevel.setBlock(blockPos3, AIR, 2);
                             } else if (blockState.isSolid() && !blockState.is(Blocks.CHEST)) {
                                 if (w == -1 && randomSource.nextInt(4) != 0) {

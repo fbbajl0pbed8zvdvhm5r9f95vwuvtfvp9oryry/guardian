@@ -1,49 +1,54 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class MapCloningRecipe extends CustomRecipe {
-    public MapCloningRecipe(CraftingBookCategory category) {
-        super(category);
+    public MapCloningRecipe(CraftingBookCategory craftingBookCategory) {
+        super(craftingBookCategory);
     }
 
-    public boolean matches(CraftingInput input, Level level) {
-        int i = 0;
-        ItemStack itemStack = ItemStack.EMPTY;
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() < 2) {
+            return false;
+        }
 
-        for (int j = 0; j < input.size(); j++) {
-            ItemStack itemStack2 = input.getItem(j);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack2.is(Items.FILLED_MAP)) {
-                    if (!itemStack.isEmpty()) {
+        boolean bl = false;
+        boolean bl2 = false;
+
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack = craftingInput.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.has(DataComponents.MAP_ID)) {
+                    if (bl2) {
                         return false;
                     }
 
-                    itemStack = itemStack2;
+                    bl2 = true;
                 } else {
-                    if (!itemStack2.is(Items.MAP)) {
+                    if (!itemStack.is(Items.MAP)) {
                         return false;
                     }
 
-                    i++;
+                    bl = true;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && i > 0;
+        return bl2 && bl;
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
         int i = 0;
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int j = 0; j < input.size(); j++) {
-            ItemStack itemStack2 = input.getItem(j);
+        for (int j = 0; j < craftingInput.size(); j++) {
+            ItemStack itemStack2 = craftingInput.getItem(j);
             if (!itemStack2.isEmpty()) {
-                if (itemStack2.is(Items.FILLED_MAP)) {
+                if (itemStack2.has(DataComponents.MAP_ID)) {
                     if (!itemStack.isEmpty()) {
                         return ItemStack.EMPTY;
                     }
@@ -62,16 +67,8 @@ public class MapCloningRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && i >= 1 ? itemStack.copyWithCount(i + 1) : ItemStack.EMPTY;
     }
 
-    /**
-     * Used to determine if this recipe can fit in a grid of the given width/height
-     */
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width >= 3 && height >= 3;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<MapCloningRecipe> getSerializer() {
         return RecipeSerializer.MAP_CLONING;
     }
 }

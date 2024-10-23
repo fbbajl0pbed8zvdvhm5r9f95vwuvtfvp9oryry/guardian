@@ -130,7 +130,7 @@ public class EvokerFangs extends Entity implements TraceableEntity {
                 }
 
                 DamageSource damageSource = this.damageSources().indirectMagic(this, livingEntity);
-                if (target.hurt(damageSource, 6.0F) && this.level() instanceof ServerLevel serverLevel) {
+                if (this.level() instanceof ServerLevel serverLevel && target.hurtServer(serverLevel, damageSource, 6.0F)) {
                     EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSource);
                 }
             }
@@ -168,6 +168,11 @@ public class EvokerFangs extends Entity implements TraceableEntity {
 
         int i = this.lifeTicks - 2;
         return i <= 0 ? 1.0F : 1.0F - (i - partialTicks) / 20.0F;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+        return false;
     }
 }
 

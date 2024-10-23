@@ -9,51 +9,55 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 public class ShieldDecorationRecipe extends CustomRecipe {
-    public ShieldDecorationRecipe(CraftingBookCategory category) {
-        super(category);
+    public ShieldDecorationRecipe(CraftingBookCategory craftingBookCategory) {
+        super(craftingBookCategory);
     }
 
-    public boolean matches(CraftingInput input, Level level) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        ItemStack itemStack2 = ItemStack.EMPTY;
+    public boolean matches(CraftingInput craftingInput, Level level) {
+        if (craftingInput.ingredientCount() != 2) {
+            return false;
+        }
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack itemStack3 = input.getItem(i);
-            if (!itemStack3.isEmpty()) {
-                if (itemStack3.getItem() instanceof BannerItem) {
-                    if (!itemStack2.isEmpty()) {
+        boolean bl = false;
+        boolean bl2 = false;
+
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack = craftingInput.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.getItem() instanceof BannerItem) {
+                    if (bl2) {
                         return false;
                     }
 
-                    itemStack2 = itemStack3;
+                    bl2 = true;
                 } else {
-                    if (!itemStack3.is(Items.SHIELD)) {
+                    if (!itemStack.is(Items.SHIELD)) {
                         return false;
                     }
 
-                    if (!itemStack.isEmpty()) {
+                    if (bl) {
                         return false;
                     }
 
-                    BannerPatternLayers bannerPatternLayers = itemStack3.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+                    BannerPatternLayers bannerPatternLayers = itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
                     if (!bannerPatternLayers.layers().isEmpty()) {
                         return false;
                     }
 
-                    itemStack = itemStack3;
+                    bl = true;
                 }
             }
         }
 
-        return !itemStack.isEmpty() && !itemStack2.isEmpty();
+        return bl && bl2;
     }
 
-    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack itemStack3 = input.getItem(i);
+        for (int i = 0; i < craftingInput.size(); i++) {
+            ItemStack itemStack3 = craftingInput.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     itemStack = itemStack3;
@@ -72,16 +76,8 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         return itemStack2;
     }
 
-    /**
-     * Used to determine if this recipe can fit in a grid of the given width/height
-     */
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
-    }
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<ShieldDecorationRecipe> getSerializer() {
         return RecipeSerializer.SHIELD_DECORATION;
     }
 }

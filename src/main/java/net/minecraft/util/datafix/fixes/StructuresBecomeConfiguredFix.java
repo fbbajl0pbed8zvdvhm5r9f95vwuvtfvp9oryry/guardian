@@ -131,8 +131,8 @@ public class StructuresBecomeConfiguredFix extends DataFix {
     private Dynamic<?> fix(Dynamic<?> data) {
         return data.update(
             "structures",
-            dynamic2 -> dynamic2.update("starts", dynamic2x -> this.updateStarts(dynamic2x, data))
-                .update("References", dynamic2x -> this.updateReferences(dynamic2x, data))
+            structures -> structures.update("starts", starts -> this.updateStarts(starts, data))
+                .update("References", references -> this.updateReferences(references, data))
         );
     }
 
@@ -176,8 +176,8 @@ public class StructuresBecomeConfiguredFix extends DataFix {
     }
 
     @Nullable
-    private Dynamic<?> findUpdatedStructureType(Dynamic<?> dynamic, Dynamic<?> data) {
-        String string = dynamic.asString("UNKNOWN").toLowerCase(Locale.ROOT);
+    private Dynamic<?> findUpdatedStructureType(Dynamic<?> structureName, Dynamic<?> data) {
+        String string = structureName.asString("UNKNOWN").toLowerCase(Locale.ROOT);
         StructuresBecomeConfiguredFix.Conversion conversion = CONVERSION_MAP.get(string);
         if (conversion == null) {
             return null;

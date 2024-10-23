@@ -8,41 +8,34 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.entity.state.SaddleableRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Saddleable;
 
 @Environment(EnvType.CLIENT)
-public class SaddleLayer<T extends Entity & Saddleable, M extends EntityModel<T>> extends RenderLayer<T, M> {
+public class SaddleLayer<S extends LivingEntityRenderState & SaddleableRenderState, M extends EntityModel<? super S>> extends RenderLayer<S, M> {
     private final ResourceLocation textureLocation;
-    private final M model;
+    private final M adultModel;
+    private final M babyModel;
 
-    public SaddleLayer(RenderLayerParent<T, M> renderer, M model, ResourceLocation textureLocation) {
+    public SaddleLayer(RenderLayerParent<S, M> renderer, M adultModel, M babyModel, ResourceLocation textureLocation) {
         super(renderer);
-        this.model = model;
+        this.adultModel = adultModel;
+        this.babyModel = babyModel;
         this.textureLocation = textureLocation;
     }
 
-    @Override
-    public void render(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        T livingEntity,
-        float limbSwing,
-        float limbSwingAmount,
-        float partialTicks,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        if (livingEntity.isSaddled()) {
-            this.getParentModel().copyPropertiesTo(this.model);
-            this.model.prepareMobModel(livingEntity, limbSwing, limbSwingAmount, partialTicks);
-            this.model.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(this.textureLocation));
-            this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
+    public SaddleLayer(RenderLayerParent<S, M> renderer, M model, ResourceLocation textureLocation) {
+        this(renderer, model, model, textureLocation);
+    }
+
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, S renderState, float yRot, float xRot) {
+        if (renderState.isSaddled()) {
+            M entityModel = renderState.isBaby ? this.babyModel : this.adultModel;
+            entityModel.setupAnim(renderState);
+            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(this.textureLocation));
+            entityModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
         }
     }
 }

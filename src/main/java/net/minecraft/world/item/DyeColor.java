@@ -8,8 +8,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.FastColor;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.material.MapColor;
 import org.jetbrains.annotations.Contract;
@@ -50,7 +50,7 @@ public enum DyeColor implements StringRepresentable {
         this.name = name;
         this.mapColor = mapColor;
         this.textColor = textColor;
-        this.textureDiffuseColor = FastColor.ARGB32.opaque(textureDefuseColor);
+        this.textureDiffuseColor = ARGB.opaque(textureDefuseColor);
         this.fireworkColor = fireworkColor;
     }
 

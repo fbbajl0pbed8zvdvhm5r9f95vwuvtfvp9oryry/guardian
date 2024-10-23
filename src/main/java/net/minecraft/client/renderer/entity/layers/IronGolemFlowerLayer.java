@@ -9,32 +9,21 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
-public class IronGolemFlowerLayer extends RenderLayer<IronGolem, IronGolemModel<IronGolem>> {
+public class IronGolemFlowerLayer extends RenderLayer<IronGolemRenderState, IronGolemModel> {
     private final BlockRenderDispatcher blockRenderer;
 
-    public IronGolemFlowerLayer(RenderLayerParent<IronGolem, IronGolemModel<IronGolem>> renderer, BlockRenderDispatcher blockRenderer) {
+    public IronGolemFlowerLayer(RenderLayerParent<IronGolemRenderState, IronGolemModel> renderer, BlockRenderDispatcher blockRenderer) {
         super(renderer);
         this.blockRenderer = blockRenderer;
     }
 
-    public void render(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        IronGolem livingEntity,
-        float limbSwing,
-        float limbSwingAmount,
-        float partialTicks,
-        float ageInTicks,
-        float netHeadYaw,
-        float headPitch
-    ) {
-        if (livingEntity.getOfferFlowerTick() != 0) {
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, IronGolemRenderState renderState, float yRot, float xRot) {
+        if (renderState.offerFlowerTick != 0) {
             poseStack.pushPose();
             ModelPart modelPart = this.getParentModel().getFlowerHoldingArm();
             modelPart.translateAndRotate(poseStack);
@@ -44,7 +33,7 @@ public class IronGolemFlowerLayer extends RenderLayer<IronGolem, IronGolemModel<
             poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
             poseStack.translate(-0.5F, -0.5F, -0.5F);
-            this.blockRenderer.renderSingleBlock(Blocks.POPPY.defaultBlockState(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+            this.blockRenderer.renderSingleBlock(Blocks.POPPY.defaultBlockState(), poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

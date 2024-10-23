@@ -1,17 +1,19 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.BossEvent;
 
 @Environment(EnvType.CLIENT)
@@ -57,7 +59,8 @@ public class BossHealthOverlay {
 
     public void render(GuiGraphics guiGraphics) {
         if (!this.events.isEmpty()) {
-            this.minecraft.getProfiler().push("bossHealth");
+            ProfilerFiller profilerFiller = Profiler.get();
+            profilerFiller.push("bossHealth");
             int i = guiGraphics.guiWidth();
             int j = 12;
 
@@ -76,7 +79,7 @@ public class BossHealthOverlay {
                 }
             }
 
-            this.minecraft.getProfiler().pop();
+            profilerFiller.pop();
         }
     }
 
@@ -97,13 +100,10 @@ public class BossHealthOverlay {
         ResourceLocation[] barProgressSprites,
         ResourceLocation[] overlayProgressSprites
     ) {
-        RenderSystem.enableBlend();
-        guiGraphics.blitSprite(barProgressSprites[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, progress, 5);
+        guiGraphics.blitSprite(RenderType::guiTextured, barProgressSprites[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, progress, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-            guiGraphics.blitSprite(overlayProgressSprites[bossEvent.getOverlay().ordinal() - 1], 182, 5, 0, 0, x, y, progress, 5);
+            guiGraphics.blitSprite(RenderType::guiTextured, overlayProgressSprites[bossEvent.getOverlay().ordinal() - 1], 182, 5, 0, 0, x, y, progress, 5);
         }
-
-        RenderSystem.disableBlend();
     }
 
     public void update(ClientboundBossEventPacket packet) {

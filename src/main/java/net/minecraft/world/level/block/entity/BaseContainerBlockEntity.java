@@ -34,7 +34,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.lockKey = LockCode.fromTag(tag);
+        this.lockKey = LockCode.fromTag(tag, registries);
         if (tag.contains("CustomName", 8)) {
             this.name = parseCustomNameSafe(tag.getString("CustomName"), registries);
         }
@@ -43,7 +43,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        this.lockKey.addToTag(tag);
+        this.lockKey.addToTag(tag, registries);
         if (this.name != null) {
             tag.putString("CustomName", Component.Serializer.toJson(this.name, registries));
         }
@@ -178,7 +178,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
         tag.remove("CustomName");
-        tag.remove("Lock");
+        tag.remove("lock");
         tag.remove("Items");
     }
 }

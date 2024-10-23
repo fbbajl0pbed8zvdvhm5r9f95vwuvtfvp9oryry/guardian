@@ -1,15 +1,13 @@
 package net.minecraft.world.level.block.state;
 
-import com.google.common.collect.ArrayTable;
-import com.google.common.collect.HashBasedTable;
-import com.google.common.collect.Table;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Function;
@@ -36,7 +34,7 @@ public abstract class StateHolder<O, S> {
     };
     protected final O owner;
     private final Reference2ObjectArrayMap<Property<?>, Comparable<?>> values;
-    private Table<Property<?>, Comparable<?>, S> neighbours;
+    private Map<Property<?>, S[]> neighbours;
     protected final MapCodec<S> propertiesCodec;
 
     protected StateHolder(O owner, Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, MapCodec<S> propertiesCodec) {
@@ -49,20 +47,9 @@ public abstract class StateHolder<O, S> {
         return this.setValue(property, findNextInCollection(property.getPossibleValues(), this.getValue(property)));
     }
 
-    protected static <T> T findNextInCollection(Collection<T> collection, T value) {
-        Iterator<T> iterator = collection.iterator();
-
-        while (iterator.hasNext()) {
-            if (iterator.next().equals(value)) {
-                if (iterator.hasNext()) {
-                    return iterator.next();
-                }
-
-                return collection.iterator().next();
-            }
-        }
-
-        return iterator.next();
+    protected static <T> T findNextInCollection(List<T> possibleValues, T currentValue) {
+        int i = possibleValues.indexOf(currentValue) + 1;
+        return i == possibleValues.size() ? possibleValues.getFirst() : possibleValues.get(i);
     }
 
     @Override
@@ -102,37 +89,43 @@ public abstract class StateHolder<O, S> {
     }
 
     public <T extends Comparable<T>> Optional<T> getOptionalValue(Property<T> property) {
+        return Optional.ofNullable(this.getNullableValue(property));
+    }
+
+    public <T extends Comparable<T>> T getValueOrElse(Property<T> property, T defaultValue) {
+        return Objects.requireNonNullElse(this.getNullableValue(property), defaultValue);
+    }
+
+    @Nullable
+    public <T extends Comparable<T>> T getNullableValue(Property<T> property) {
         Comparable<?> comparable = this.values.get(property);
-        return comparable == null ? Optional.empty() : Optional.of(property.getValueClass().cast(comparable));
+        return comparable == null ? null : property.getValueClass().cast(comparable);
     }
 
     public <T extends Comparable<T>, V extends T> S setValue(Property<T> property, V value) {
         Comparable<?> comparable = this.values.get(property);
         if (comparable == null) {
             throw new IllegalArgumentException("Cannot set property " + property + " as it does not exist in " + this.owner);
-        } else if (comparable.equals(value)) {
-            return (S)this;
         } else {
-            S object = this.neighbours.get(property, value);
-            if (object == null) {
-                throw new IllegalArgumentException("Cannot set property " + property + " to " + value + " on " + this.owner + ", it is not an allowed value");
-            } else {
-                return object;
-            }
+            return this.setValueInternal(property, value, comparable);
         }
     }
 
     public <T extends Comparable<T>, V extends T> S trySetValue(Property<T> property, V value) {
         Comparable<?> comparable = this.values.get(property);
-        if (comparable != null && !comparable.equals(value)) {
-            S object = this.neighbours.get(property, value);
-            if (object == null) {
+        return (S)(comparable == null ? this : this.setValueInternal(property, value, comparable));
+    }
+
+    private <T extends Comparable<T>, V extends T> S setValueInternal(Property<T> property, V value, Comparable<?> comparable) {
+        if (comparable.equals(value)) {
+            return (S)this;
+        } else {
+            int i = property.getInternalIndex((T)value);
+            if (i < 0) {
                 throw new IllegalArgumentException("Cannot set property " + property + " to " + value + " on " + this.owner + ", it is not an allowed value");
             } else {
-                return object;
+                return (S)this.neighbours.get(property)[i];
             }
-        } else {
-            return (S)this;
         }
     }
 
@@ -141,19 +134,17 @@ public abstract class StateHolder<O, S> {
             throw new IllegalStateException();
         }
 
-        Table<Property<?>, Comparable<?>, S> table = HashBasedTable.create();
+        Map<Property<?>, S[]> map = new Reference2ObjectArrayMap<>(this.values.size());
 
         for (Entry<Property<?>, Comparable<?>> entry : this.values.entrySet()) {
             Property<?> property = entry.getKey();
-
-            for (Comparable<?> comparable : property.getPossibleValues()) {
-                if (!comparable.equals(entry.getValue())) {
-                    table.put(property, comparable, possibleStateMap.get(this.makeNeighbourValues(property, comparable)));
-                }
-            }
+            map.put(
+                property,
+                property.getPossibleValues().stream().map(comparable -> possibleStateMap.get(this.makeNeighbourValues(property, comparable))).toArray()
+            );
         }
 
-        this.neighbours = table.isEmpty() ? table : ArrayTable.create(table);
+        this.neighbours = map;
     }
 
     private Map<Property<?>, Comparable<?>> makeNeighbourValues(Property<?> property, Comparable<?> value) {
@@ -169,12 +160,12 @@ public abstract class StateHolder<O, S> {
     protected static <O, S extends StateHolder<O, S>> Codec<S> codec(Codec<O> propertyMap, Function<O, S> holderFunction) {
         return propertyMap.dispatch(
             "Name",
-            type -> type.owner,
+            stateHolder -> stateHolder.owner,
             object -> {
                 S stateHolder = holderFunction.apply((O)object);
                 return stateHolder.getValues().isEmpty()
                     ? MapCodec.unit(stateHolder)
-                    : stateHolder.propertiesCodec.codec().lenientOptionalFieldOf("Properties").xmap(result -> result.orElse(stateHolder), Optional::of);
+                    : stateHolder.propertiesCodec.codec().lenientOptionalFieldOf("Properties").xmap(optional -> optional.orElse(stateHolder), Optional::of);
             }
         );
     }

@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import java.util.ArrayList;
 import java.util.List;
@@ -100,6 +101,10 @@ public class TickingTracker extends ChunkTracker {
         } else {
             this.chunks.put(chunkPos, (byte)level);
         }
+    }
+
+    public LongSet getTickingChunks() {
+        return this.chunks.keySet();
     }
 
     public void runAllUpdates() {

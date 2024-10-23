@@ -452,7 +452,7 @@ public class UnihexProvider implements GlyphProvider {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface ReaderOutput {
-        void accept(int i, UnihexProvider.LineData lineData);
+        void accept(int codepoint, UnihexProvider.LineData lineData);
     }
 
     @Environment(EnvType.CLIENT)

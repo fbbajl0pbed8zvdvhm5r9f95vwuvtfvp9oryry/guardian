@@ -5,9 +5,9 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
@@ -36,7 +36,6 @@ public class PiglinBruteAi {
     private static final double ACTIVITY_SOUND_LIKELIHOOD_PER_TICK = 0.0125;
     private static final int MAX_LOOK_DIST = 8;
     private static final int INTERACTION_RANGE = 8;
-    private static final double TARGETING_RANGE = 12.0;
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.6F;
     private static final int HOME_CLOSE_ENOUGH_DISTANCE = 2;
     private static final int HOME_TOO_FAR_DISTANCE = 100;
@@ -83,7 +82,7 @@ public class PiglinBruteAi {
             Activity.FIGHT,
             10,
             ImmutableList.of(
-                StopAttackingIfTargetInvalid.<Mob>create(target -> !isNearestValidAttackTarget(piglinBrute, target)),
+                StopAttackingIfTargetInvalid.create((level, entity) -> !isNearestValidAttackTarget(level, piglinBrute, entity)),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.0F),
                 MeleeAttack.create(20)
             ),
@@ -128,27 +127,23 @@ public class PiglinBruteAi {
         piglinBrute.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
     }
 
-    private static boolean isNearestValidAttackTarget(AbstractPiglin piglinBrute, LivingEntity target) {
-        return findNearestValidAttackTarget(piglinBrute).filter(entity -> entity == target).isPresent();
+    private static boolean isNearestValidAttackTarget(ServerLevel level, AbstractPiglin piglin, LivingEntity entity) {
+        return findNearestValidAttackTarget(level, piglin).filter(entityx -> entityx == entity).isPresent();
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(AbstractPiglin piglinBrute) {
-        Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(piglinBrute, MemoryModuleType.ANGRY_AT);
-        if (optional.isPresent() && Sensor.isEntityAttackableIgnoringLineOfSight(piglinBrute, optional.get())) {
+    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel level, AbstractPiglin piglin) {
+        Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(piglin, MemoryModuleType.ANGRY_AT);
+        if (optional.isPresent() && Sensor.isEntityAttackableIgnoringLineOfSight(level, piglin, optional.get())) {
             return optional;
         }
 
-        Optional<? extends LivingEntity> optional2 = getTargetIfWithinRange(piglinBrute, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
-        return optional2.isPresent() ? optional2 : piglinBrute.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS);
+        Optional<? extends LivingEntity> optional2 = piglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
+        return optional2.isPresent() ? optional2 : piglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS);
     }
 
-    private static Optional<? extends LivingEntity> getTargetIfWithinRange(AbstractPiglin piglinBrute, MemoryModuleType<? extends LivingEntity> memoryType) {
-        return piglinBrute.getBrain().getMemory(memoryType).filter(entity -> entity.closerThan(piglinBrute, 12.0));
-    }
-
-    protected static void wasHurtBy(PiglinBrute piglinBrute, LivingEntity target) {
-        if (!(target instanceof AbstractPiglin)) {
-            PiglinAi.maybeRetaliate(piglinBrute, target);
+    protected static void wasHurtBy(ServerLevel level, PiglinBrute piglinBrute, LivingEntity entity) {
+        if (!(entity instanceof AbstractPiglin)) {
+            PiglinAi.maybeRetaliate(level, piglinBrute, entity);
         }
     }
 

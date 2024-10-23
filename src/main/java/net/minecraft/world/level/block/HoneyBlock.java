@@ -10,8 +10,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -38,7 +38,7 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     private static boolean doesEntityDoHoneyBlockSlideEffects(Entity entity) {
-        return entity instanceof LivingEntity || entity instanceof AbstractMinecart || entity instanceof PrimedTnt || entity instanceof Boat;
+        return entity instanceof LivingEntity || entity instanceof AbstractMinecart || entity instanceof PrimedTnt || entity instanceof AbstractBoat;
     }
 
     @Override
@@ -69,6 +69,14 @@ public class HoneyBlock extends HalfTransparentBlock {
         super.entityInside(state, level, pos, entity);
     }
 
+    private static double getOldDeltaY(double deltaY) {
+        return deltaY / 0.98F + 0.08;
+    }
+
+    private static double getNewDeltaY(double deltaY) {
+        return (deltaY - 0.08) * 0.98F;
+    }
+
     private boolean isSlidingDown(BlockPos pos, Entity entity) {
         if (entity.onGround()) {
             return false;
@@ -78,7 +86,7 @@ public class HoneyBlock extends HalfTransparentBlock {
             return false;
         }
 
-        if (entity.getDeltaMovement().y >= -0.08) {
+        if (getOldDeltaY(entity.getDeltaMovement().y) >= -0.08) {
             return false;
         }
 
@@ -96,11 +104,11 @@ public class HoneyBlock extends HalfTransparentBlock {
 
     private void doSlideMovement(Entity entity) {
         Vec3 vec3 = entity.getDeltaMovement();
-        if (vec3.y < -0.13) {
-            double d = -0.05 / vec3.y;
-            entity.setDeltaMovement(new Vec3(vec3.x * d, -0.05, vec3.z * d));
+        if (getOldDeltaY(entity.getDeltaMovement().y) < -0.13) {
+            double d = -0.05 / getOldDeltaY(entity.getDeltaMovement().y);
+            entity.setDeltaMovement(new Vec3(vec3.x * d, getNewDeltaY(-0.05), vec3.z * d));
         } else {
-            entity.setDeltaMovement(new Vec3(vec3.x, -0.05, vec3.z));
+            entity.setDeltaMovement(new Vec3(vec3.x, getNewDeltaY(-0.05), vec3.z));
         }
 
         entity.resetFallDistance();

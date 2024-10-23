@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.redstone.ExperimentalRedstoneUtils;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -112,11 +114,11 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
         }
 
         this.press(state, level, pos, player);
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+    protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
         if (explosion.canTriggerBlocks() && !state.getValue(POWERED)) {
             this.press(state, level, pos, null);
         }
@@ -216,8 +218,12 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     private void updateNeighbours(BlockState state, Level level, BlockPos pos) {
-        level.updateNeighborsAt(pos, this);
-        level.updateNeighborsAt(pos.relative(getConnectedDirection(state).getOpposite()), this);
+        Direction direction = getConnectedDirection(state).getOpposite();
+        Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(
+            level, direction, direction.getAxis().isHorizontal() ? Direction.UP : state.getValue(FACING)
+        );
+        level.updateNeighborsAt(pos, this, orientation);
+        level.updateNeighborsAt(pos.relative(direction), this, orientation);
     }
 
     @Override

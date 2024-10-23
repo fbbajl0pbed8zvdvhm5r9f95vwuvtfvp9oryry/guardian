@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.culling;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
@@ -70,17 +71,57 @@ public class Frustum {
     }
 
     public boolean isVisible(AABB aabb) {
-        return this.cubeInFrustum(aabb.minX, aabb.minY, aabb.minZ, aabb.maxX, aabb.maxY, aabb.maxZ);
+        int i = this.cubeInFrustum(aabb.minX, aabb.minY, aabb.minZ, aabb.maxX, aabb.maxY, aabb.maxZ);
+        return i == -2 || i == -1;
     }
 
-    private boolean cubeInFrustum(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+    public int cubeInFrustum(BoundingBox boundingBox) {
+        return this.cubeInFrustum(
+            boundingBox.minX(), boundingBox.minY(), boundingBox.minZ(), boundingBox.maxX() + 1, boundingBox.maxY() + 1, boundingBox.maxZ() + 1
+        );
+    }
+
+    private int cubeInFrustum(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
         float f = (float)(minX - this.camX);
         float g = (float)(minY - this.camY);
         float h = (float)(minZ - this.camZ);
         float i = (float)(maxX - this.camX);
         float j = (float)(maxY - this.camY);
         float k = (float)(maxZ - this.camZ);
-        return this.intersection.testAab(f, g, h, i, j, k);
+        return this.intersection.intersectAab(f, g, h, i, j, k);
+    }
+
+    public Vector4f[] getFrustumPoints() {
+        Vector4f[] vector4fs = new Vector4f[]{
+            new Vector4f(-1.0F, -1.0F, -1.0F, 1.0F),
+            new Vector4f(1.0F, -1.0F, -1.0F, 1.0F),
+            new Vector4f(1.0F, 1.0F, -1.0F, 1.0F),
+            new Vector4f(-1.0F, 1.0F, -1.0F, 1.0F),
+            new Vector4f(-1.0F, -1.0F, 1.0F, 1.0F),
+            new Vector4f(1.0F, -1.0F, 1.0F, 1.0F),
+            new Vector4f(1.0F, 1.0F, 1.0F, 1.0F),
+            new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F)
+        };
+        Matrix4f matrix4f = this.matrix.invert(new Matrix4f());
+
+        for (int i = 0; i < 8; i++) {
+            matrix4f.transform(vector4fs[i]);
+            vector4fs[i].div(vector4fs[i].w());
+        }
+
+        return vector4fs;
+    }
+
+    public double getCamX() {
+        return this.camX;
+    }
+
+    public double getCamY() {
+        return this.camY;
+    }
+
+    public double getCamZ() {
+        return this.camZ;
     }
 }
 

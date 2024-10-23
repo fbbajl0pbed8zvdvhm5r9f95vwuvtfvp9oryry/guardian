@@ -18,6 +18,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.ARGB;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 
@@ -125,7 +126,7 @@ public class HttpTexture extends SimpleTexture {
                             httpURLConnection.disconnect();
                         }
                     }
-                }, Util.backgroundExecutor());
+                }, Util.backgroundExecutor().forName("downloadTexture"));
             }
         }
     }
@@ -190,8 +191,8 @@ public class HttpTexture extends SimpleTexture {
     private static void doNotchTransparencyHack(NativeImage image, int x, int y, int width, int height) {
         for (int i = x; i < width; i++) {
             for (int j = y; j < height; j++) {
-                int k = image.getPixelRGBA(i, j);
-                if ((k >> 24 & 0xFF) < 128) {
+                int k = image.getPixel(i, j);
+                if (ARGB.alpha(k) < 128) {
                     return;
                 }
             }
@@ -199,7 +200,7 @@ public class HttpTexture extends SimpleTexture {
 
         for (int l = x; l < width; l++) {
             for (int m = y; m < height; m++) {
-                image.setPixelRGBA(l, m, image.getPixelRGBA(l, m) & 16777215);
+                image.setPixel(l, m, image.getPixel(l, m) & 16777215);
             }
         }
     }
@@ -207,7 +208,7 @@ public class HttpTexture extends SimpleTexture {
     private static void setNoAlpha(NativeImage image, int x, int y, int width, int height) {
         for (int i = x; i < width; i++) {
             for (int j = y; j < height; j++) {
-                image.setPixelRGBA(i, j, image.getPixelRGBA(i, j) | 0xFF000000);
+                image.setPixel(i, j, ARGB.opaque(image.getPixel(i, j)));
             }
         }
     }

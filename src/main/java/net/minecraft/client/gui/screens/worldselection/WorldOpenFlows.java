@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -32,10 +33,10 @@ import net.minecraft.client.gui.screens.RecoverWorldDataScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
@@ -77,7 +78,11 @@ public class WorldOpenFlows {
     }
 
     public void createFreshLevel(
-        String levelName, LevelSettings levelSettings, WorldOptions worldOptions, Function<RegistryAccess, WorldDimensions> dimensionGetter, Screen lastScreen
+        String levelName,
+        LevelSettings levelSettings,
+        WorldOptions worldOptions,
+        Function<HolderLookup.Provider, WorldDimensions> dimensionGetter,
+        Screen lastScreen
     ) {
         this.minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
         LevelStorageSource.LevelStorageAccess levelStorageAccess = this.createWorldAccess(levelName);
@@ -91,7 +96,7 @@ public class WorldOpenFlows {
                     packConfig,
                     dataLoadContext -> {
                         WorldDimensions.Complete complete = dimensionGetter.apply(dataLoadContext.datapackWorldgen())
-                            .bake(dataLoadContext.datapackDimensions().registryOrThrow(Registries.LEVEL_STEM));
+                            .bake(dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM));
                         return new WorldLoader.DataLoadOutput<>(
                             new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), complete.lifecycle()),
                             complete.dimensionsRegistryAccess()
@@ -142,7 +147,7 @@ public class WorldOpenFlows {
         return this.loadWorldDataBlocking(
             packConfig,
             dataLoadContext -> {
-                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().registryOrThrow(Registries.LEVEL_STEM);
+                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
                 LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
                     dynamic, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
                 );
@@ -179,6 +184,9 @@ public class WorldOpenFlows {
             },
             (closeableResourceManager, reloadableServerResources, layeredRegistryAccess, data) -> {
                 closeableResourceManager.close();
+                InitialWorldCreationOptions initialWorldCreationOptions = new InitialWorldCreationOptions(
+                    WorldCreationUiState.SelectedGameMode.SURVIVAL, Set.of(), null
+                );
                 return Pair.of(
                     data.levelSettings,
                     new WorldCreationContext(
@@ -186,7 +194,8 @@ public class WorldOpenFlows {
                         new WorldDimensions(data.existingDimensions),
                         layeredRegistryAccess,
                         reloadableServerResources,
-                        data.levelSettings.getDataConfiguration()
+                        data.levelSettings.getDataConfiguration(),
+                        initialWorldCreationOptions
                     )
                 );
             }
@@ -279,7 +288,6 @@ public class WorldOpenFlows {
             return;
         } catch (OutOfMemoryError outOfMemoryError) {
             MemoryReserve.release();
-            System.gc();
             String string = "Ran out of memory trying to read level data of world folder \"" + levelStorage.getLevelId() + "\"";
             LOGGER.error(LogUtils.FATAL_MARKER, string);
             OutOfMemoryError outOfMemoryError2 = new OutOfMemoryError("Ran out of memory reading level data");
@@ -341,7 +349,7 @@ public class WorldOpenFlows {
         try {
             worldStem = this.loadWorldStem(levelData, safeMode, packRepository);
 
-            for (LevelStem levelStem : worldStem.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM)) {
+            for (LevelStem levelStem : worldStem.registries().compositeAccess().lookupOrThrow(Registries.LEVEL_STEM)) {
                 levelStem.generator().validate();
             }
         } catch (Exception exception) {

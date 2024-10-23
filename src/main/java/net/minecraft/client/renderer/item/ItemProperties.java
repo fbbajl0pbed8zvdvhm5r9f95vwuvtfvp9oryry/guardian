@@ -17,17 +17,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.armortrim.ArmorTrim;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.component.ChargedProjectiles;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.LodestoneTracker;
+import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.LightBlock;
 
 @Environment(EnvType.CLIENT)
@@ -52,6 +52,12 @@ public class ItemProperties {
 
     private static void register(Item item, ResourceLocation name, ClampedItemPropertyFunction property) {
         PROPERTIES.computeIfAbsent(item, k -> Maps.newHashMap()).put(name, property);
+    }
+
+    private static int honeyLevelProperty(ItemStack stack) {
+        BlockItemStateProperties blockItemStateProperties = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        Integer integer = blockItemStateProperties.get(BeehiveBlock.HONEY_LEVEL);
+        return integer != null && integer == 5 ? 1 : 0;
     }
 
     @Nullable
@@ -82,13 +88,14 @@ public class ItemProperties {
         );
         registerGeneric(
             ResourceLocation.withDefaultNamespace("cooldown"),
-            (stack, level, entity, seed) -> entity instanceof Player ? ((Player)entity).getCooldowns().getCooldownPercent(stack.getItem(), 0.0F) : 0.0F
+            (stack, level, entity, seed) -> entity instanceof Player ? ((Player)entity).getCooldowns().getCooldownPercent(stack, 0.0F) : 0.0F
         );
         ClampedItemPropertyFunction clampedItemPropertyFunction = (stack, level, entity, seed) -> {
             ArmorTrim armorTrim = stack.get(DataComponents.TRIM);
             return armorTrim != null ? armorTrim.material().value().itemModelIndex() : Float.NEGATIVE_INFINITY;
         };
         registerGeneric(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, clampedItemPropertyFunction);
+        registerGeneric(ResourceLocation.withDefaultNamespace("broken"), (stack, level, entity, seed) -> stack.nextDamageWillBreak() ? 1.0F : 0.0F);
         registerCustomModelData((stack, level, entity, seed) -> stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.DEFAULT).value());
         register(Items.BOW, ResourceLocation.withDefaultNamespace("pull"), (stack, level, entity, seed) -> {
             if (entity == null) {
@@ -107,7 +114,15 @@ public class ItemProperties {
             ResourceLocation.withDefaultNamespace("pulling"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
-        register(Items.BUNDLE, ResourceLocation.withDefaultNamespace("filled"), (stack, level, entity, seed) -> BundleItem.getFullnessDisplay(stack));
+
+        for (BundleItem bundleItem : BundleItem.getAllBundleItemColors()) {
+            register(
+                bundleItem.asItem(),
+                ResourceLocation.withDefaultNamespace("filled"),
+                (itemStack, clientLevel, livingEntity, i) -> BundleItem.getFullnessDisplay(itemStack)
+            );
+        }
+
         register(Items.CLOCK, ResourceLocation.withDefaultNamespace("time"), new ClampedItemPropertyFunction() {
             private double rotation;
             private double rota;
@@ -159,7 +174,9 @@ public class ItemProperties {
         register(
             Items.RECOVERY_COMPASS,
             ResourceLocation.withDefaultNamespace("angle"),
-            new CompassItemPropertyFunction((level, stack, entity) -> entity instanceof Player player ? player.getLastDeathLocation().orElse(null) : null)
+            new CompassItemPropertyFunction(
+                (clientLevel, itemStack, entity) -> entity instanceof Player player ? player.getLastDeathLocation().orElse(null) : null
+            )
         );
         register(
             Items.CROSSBOW,
@@ -186,7 +203,6 @@ public class ItemProperties {
             ChargedProjectiles chargedProjectiles = stack.get(DataComponents.CHARGED_PROJECTILES);
             return chargedProjectiles != null && chargedProjectiles.contains(Items.FIREWORK_ROCKET) ? 1.0F : 0.0F;
         });
-        register(Items.ELYTRA, ResourceLocation.withDefaultNamespace("broken"), (stack, level, entity, seed) -> ElytraItem.isFlyEnabled(stack) ? 0.0F : 1.0F);
         register(Items.FISHING_ROD, ResourceLocation.withDefaultNamespace("cast"), (stack, level, entity, seed) -> {
             if (entity == null) {
                 return 0.0F;
@@ -220,6 +236,8 @@ public class ItemProperties {
             ResourceLocation.withDefaultNamespace("tooting"),
             (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
         );
+        register(Items.BEE_NEST, ResourceLocation.withDefaultNamespace("honey_level"), (stack, level, entity, seed) -> honeyLevelProperty(stack));
+        register(Items.BEEHIVE, ResourceLocation.withDefaultNamespace("honey_level"), (stack, level, entity, seed) -> honeyLevelProperty(stack));
     }
 }
 

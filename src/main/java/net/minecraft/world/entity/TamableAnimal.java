@@ -11,6 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.tags.TagKey;
@@ -211,11 +212,8 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return super.getTeam();
     }
 
-    /**
-     * Returns whether this Entity is on the same team as the given Entity.
-     */
     @Override
-    public boolean isAlliedTo(Entity entity) {
+    protected boolean considersEntityAsAlly(Entity entity) {
         if (this.isTame()) {
             LivingEntity livingEntity = this.getOwner();
             if (entity == livingEntity) {
@@ -223,11 +221,11 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             }
 
             if (livingEntity != null) {
-                return livingEntity.isAlliedTo(entity);
+                return livingEntity.considersEntityAsAlly(entity);
             }
         }
 
-        return super.isAlliedTo(entity);
+        return super.considersEntityAsAlly(entity);
     }
 
     /**
@@ -235,8 +233,10 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
      */
     @Override
     public void die(DamageSource cause) {
-        if (!this.level().isClientSide && this.level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES) && this.getOwner() instanceof ServerPlayer) {
-            this.getOwner().sendSystemMessage(this.getCombatTracker().getDeathMessage());
+        if (this.level() instanceof ServerLevel serverLevel
+            && serverLevel.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES)
+            && this.getOwner() instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(this.getCombatTracker().getDeathMessage());
         }
 
         super.die(cause);

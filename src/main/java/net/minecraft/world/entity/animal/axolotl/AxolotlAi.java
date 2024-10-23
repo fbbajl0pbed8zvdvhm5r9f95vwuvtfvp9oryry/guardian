@@ -7,12 +7,12 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalMakeLove;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
@@ -73,10 +73,10 @@ public class AxolotlAi {
             Activity.FIGHT,
             0,
             ImmutableList.of(
-                StopAttackingIfTargetInvalid.<Mob>create(Axolotl::onStopAttacking),
+                StopAttackingIfTargetInvalid.create(Axolotl::onStopAttacking),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(AxolotlAi::getSpeedModifierChasing),
                 MeleeAttack.create(20),
-                EraseMemoryIf.<Mob>create(BehaviorUtils::isBreeding, MemoryModuleType.ATTACK_TARGET)
+                EraseMemoryIf.create(BehaviorUtils::isBreeding, MemoryModuleType.ATTACK_TARGET)
             ),
             MemoryModuleType.ATTACK_TARGET
         );
@@ -166,12 +166,12 @@ public class AxolotlAi {
         return entity.isInWaterOrBubble() ? 0.5F : 0.15F;
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(Axolotl axolotl) {
+    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(ServerLevel level, Axolotl axolotl) {
         return BehaviorUtils.isBreeding(axolotl) ? Optional.empty() : axolotl.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE);
     }
 
     public static Predicate<ItemStack> getTemptations() {
-        return itemStack -> itemStack.is(ItemTags.AXOLOTL_FOOD);
+        return stack -> stack.is(ItemTags.AXOLOTL_FOOD);
     }
 }
 

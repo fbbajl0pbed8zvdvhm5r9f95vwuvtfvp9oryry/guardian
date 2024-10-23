@@ -85,7 +85,6 @@ public class LegacyStructureDataHandler {
             StructureFeatureIndexSavedData structureFeatureIndexSavedData = this.indexMap.get(string);
             if (structureFeatureIndexSavedData != null && structureFeatureIndexSavedData.hasUnhandledIndex(packedChunkPos)) {
                 structureFeatureIndexSavedData.removeIndex(packedChunkPos);
-                structureFeatureIndexSavedData.setDirty();
             }
         }
     }
@@ -201,9 +200,7 @@ public class LegacyStructureDataHandler {
 
                 String string6 = string + "_index";
                 StructureFeatureIndexSavedData structureFeatureIndexSavedData = storage.computeIfAbsent(StructureFeatureIndexSavedData.factory(), string6);
-                if (!structureFeatureIndexSavedData.getAll().isEmpty()) {
-                    this.indexMap.put(string, structureFeatureIndexSavedData);
-                } else {
+                if (structureFeatureIndexSavedData.getAll().isEmpty()) {
                     StructureFeatureIndexSavedData structureFeatureIndexSavedData2 = new StructureFeatureIndexSavedData();
                     this.indexMap.put(string, structureFeatureIndexSavedData2);
 
@@ -211,8 +208,8 @@ public class LegacyStructureDataHandler {
                         CompoundTag compoundTag3 = compoundTag.getCompound(string7);
                         structureFeatureIndexSavedData2.addIndex(ChunkPos.asLong(compoundTag3.getInt("ChunkX"), compoundTag3.getInt("ChunkZ")));
                     }
-
-                    structureFeatureIndexSavedData2.setDirty();
+                } else {
+                    this.indexMap.put(string, structureFeatureIndexSavedData);
                 }
             }
         }

@@ -1,11 +1,14 @@
 package net.minecraft.world.inventory;
 
 import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 
 public class ResultSlot extends Slot {
     private final CraftingContainer craftSlots;
@@ -70,6 +73,25 @@ public class ResultSlot extends Slot {
         this.removeCount = 0;
     }
 
+    private static NonNullList<ItemStack> copyAllInputItems(CraftingInput input) {
+        NonNullList<ItemStack> nonNullList = NonNullList.withSize(input.size(), ItemStack.EMPTY);
+
+        for (int i = 0; i < nonNullList.size(); i++) {
+            nonNullList.set(i, input.getItem(i));
+        }
+
+        return nonNullList;
+    }
+
+    private NonNullList<ItemStack> getRemainingItems(CraftingInput input, Level level) {
+        return level instanceof ServerLevel serverLevel
+            ? serverLevel.recipeAccess()
+                .getRecipeFor(RecipeType.CRAFTING, input, serverLevel)
+                .map(recipe -> recipe.value().getRemainingItems(input))
+                .orElseGet(() -> copyAllInputItems(input))
+            : CraftingRecipe.defaultCraftingReminder(input);
+    }
+
     @Override
     public void onTake(Player player, ItemStack stack) {
         this.checkTakeAchievements(stack);
@@ -77,7 +99,7 @@ public class ResultSlot extends Slot {
         CraftingInput craftingInput = positioned.input();
         int i = positioned.left();
         int j = positioned.top();
-        NonNullList<ItemStack> nonNullList = player.level().getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, craftingInput, player.level());
+        NonNullList<ItemStack> nonNullList = this.getRemainingItems(craftingInput, player.level());
 
         for (int k = 0; k < craftingInput.height(); k++) {
             for (int l = 0; l < craftingInput.width(); l++) {

@@ -57,7 +57,7 @@ public class HangingEntityItem extends Item {
             hangingEntity = new ItemFrame(level, blockPos2, direction);
         } else {
             if (this.type != EntityType.GLOW_ITEM_FRAME) {
-                return InteractionResult.sidedSuccess(level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
 
             hangingEntity = new GlowItemFrame(level, blockPos2, direction);
@@ -76,7 +76,7 @@ public class HangingEntityItem extends Item {
             }
 
             itemStack.shrink(1);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.CONSUME;
         }
@@ -93,25 +93,11 @@ public class HangingEntityItem extends Item {
         if (provider != null && this.type == EntityType.PAINTING) {
             CustomData customData = stack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
             if (!customData.isEmpty()) {
-                customData.read(provider.createSerializationContext(NbtOps.INSTANCE), Painting.VARIANT_MAP_CODEC)
-                    .result()
-                    .ifPresentOrElse(
-                        holder -> {
-                            holder.unwrapKey()
-                                .ifPresent(
-                                    resourceKey -> {
-                                        tooltipComponents.add(
-                                            Component.translatable(resourceKey.location().toLanguageKey("painting", "title")).withStyle(ChatFormatting.YELLOW)
-                                        );
-                                        tooltipComponents.add(
-                                            Component.translatable(resourceKey.location().toLanguageKey("painting", "author")).withStyle(ChatFormatting.GRAY)
-                                        );
-                                    }
-                                );
-                            tooltipComponents.add(Component.translatable("painting.dimensions", holder.value().width(), holder.value().height()));
-                        },
-                        () -> tooltipComponents.add(TOOLTIP_RANDOM_VARIANT)
-                    );
+                customData.read(provider.createSerializationContext(NbtOps.INSTANCE), Painting.VARIANT_MAP_CODEC).result().ifPresentOrElse(holder -> {
+                    holder.value().title().ifPresent(tooltipComponents::add);
+                    holder.value().author().ifPresent(tooltipComponents::add);
+                    tooltipComponents.add(Component.translatable("painting.dimensions", holder.value().width(), holder.value().height()));
+                }, () -> tooltipComponents.add(TOOLTIP_RANDOM_VARIANT));
             } else if (tooltipFlag.isCreative()) {
                 tooltipComponents.add(TOOLTIP_RANDOM_VARIANT);
             }

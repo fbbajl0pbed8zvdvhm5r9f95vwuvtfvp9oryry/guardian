@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -22,35 +22,39 @@ public class BowItem extends ProjectileWeaponItem {
         super(properties);
     }
 
-    /**
-     * Called when the player stops using an Item (stops holding the right mouse button).
-     */
     @Override
-    public void releaseUsing(ItemStack stack, Level level, LivingEntity entityLiving, int timeLeft) {
-        if (entityLiving instanceof Player player) {
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        } else {
             ItemStack itemStack = player.getProjectile(stack);
-            if (!itemStack.isEmpty()) {
-                int i = this.getUseDuration(stack, entityLiving) - timeLeft;
-                float f = getPowerForTime(i);
-                if (!(f < 0.1)) {
-                    List<ItemStack> list = draw(stack, itemStack, player);
-                    if (level instanceof ServerLevel serverLevel && !list.isEmpty()) {
-                        this.shoot(serverLevel, player, player.getUsedItemHand(), stack, list, f * 3.0F, 1.0F, f == 1.0F, null);
-                    }
-
-                    level.playSound(
-                        null,
-                        player.getX(),
-                        player.getY(),
-                        player.getZ(),
-                        SoundEvents.ARROW_SHOOT,
-                        SoundSource.PLAYERS,
-                        1.0F,
-                        1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + f * 0.5F
-                    );
-                    player.awardStat(Stats.ITEM_USED.get(this));
-                }
+            if (itemStack.isEmpty()) {
+                return false;
             }
+
+            int i = this.getUseDuration(stack, entity) - timeLeft;
+            float f = getPowerForTime(i);
+            if (f < 0.1) {
+                return false;
+            }
+
+            List<ItemStack> list = draw(stack, itemStack, player);
+            if (level instanceof ServerLevel serverLevel && !list.isEmpty()) {
+                this.shoot(serverLevel, player, player.getUsedItemHand(), stack, list, f * 3.0F, 1.0F, f == 1.0F, null);
+            }
+
+            level.playSound(
+                null,
+                player.getX(),
+                player.getY(),
+                player.getZ(),
+                SoundEvents.ARROW_SHOOT,
+                SoundSource.PLAYERS,
+                1.0F,
+                1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + f * 0.5F
+            );
+            player.awardStat(Stats.ITEM_USED.get(this));
+            return true;
         }
     }
 
@@ -79,27 +83,21 @@ public class BowItem extends ProjectileWeaponItem {
         return 72000;
     }
 
-    /**
-     * Returns the action that specifies what animation to play when the item is being used.
-     */
     @Override
-    public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.BOW;
     }
 
-    /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link #onItemUse}.
-     */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         boolean bl = !player.getProjectile(itemStack).isEmpty();
         if (!player.hasInfiniteMaterials() && !bl) {
-            return InteractionResultHolder.fail(itemStack);
+            return InteractionResult.FAIL;
         }
 
         player.startUsingItem(hand);
-        return InteractionResultHolder.consume(itemStack);
+        return InteractionResult.CONSUME;
     }
 
     /**

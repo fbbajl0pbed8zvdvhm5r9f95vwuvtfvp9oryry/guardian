@@ -31,7 +31,7 @@ public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
                     boolean bl6 = bl3 || bl4;
                     if (i >= treeHeight || bl5 != bl6) {
                         mutablePos.setWithOffset(pos, l, i, m);
-                        if (!level.getBlockState(mutablePos).isSolidRender(level, mutablePos)) {
+                        if (!level.getBlockState(mutablePos).isSolidRender()) {
                             BlockState blockState = config.capProvider.getState(random, pos);
                             if (blockState.hasProperty(HugeMushroomBlock.WEST)
                                 && blockState.hasProperty(HugeMushroomBlock.EAST)
@@ -54,15 +54,15 @@ public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
     }
 
     @Override
-    protected int getTreeRadiusForHeight(int i, int height, int foliageRadius, int y) {
-        int j = 0;
+    protected int getTreeRadiusForHeight(int unused, int height, int foliageRadius, int y) {
+        int i = 0;
         if (y < height && y >= height - 3) {
-            j = foliageRadius;
+            i = foliageRadius;
         } else if (y == height) {
-            j = foliageRadius;
+            i = foliageRadius;
         }
 
-        return j;
+        return i;
     }
 }
 
