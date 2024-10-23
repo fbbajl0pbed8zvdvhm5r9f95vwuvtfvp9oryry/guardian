@@ -151,11 +151,11 @@ public class GetServerDetailsTask extends LongRunningTask {
 
     private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress realmsServerAddress, UUID uUID) {
         try {
-            if (realmsServerAddress.resourcePackUrl != null) {
+            if (realmsServerAddress.resourcePackUrl == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackUrl was null"));
             }
 
-            if (realmsServerAddress.resourcePackHash != null) {
+            if (realmsServerAddress.resourcePackHash == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackHash was null"));
             }
 

@@ -153,7 +153,7 @@ public class Salmon extends AbstractSchoolingFish implements VariantHolder<Salmo
         }
 
         static Salmon.Variant byName(String string) {
-            return CODEC.byName(string, SMALL);
+            return CODEC.byName(string, MEDIUM);
         }
     }
 }
