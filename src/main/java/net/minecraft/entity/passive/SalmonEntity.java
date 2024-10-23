@@ -149,7 +149,7 @@ public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<S
         }
 
         static SalmonEntity.Variant byId(String id) {
-            return CODEC.byId(id, SMALL);
+            return CODEC.byId(id, MEDIUM);
         }
     }
 }

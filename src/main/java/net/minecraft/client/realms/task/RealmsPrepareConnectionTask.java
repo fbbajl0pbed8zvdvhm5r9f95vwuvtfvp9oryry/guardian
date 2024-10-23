@@ -141,11 +141,11 @@ public class RealmsPrepareConnectionTask extends LongRunningTask {
 
     private CompletableFuture<?> downloadResourcePack(RealmsServerAddress address, UUID id) {
         try {
-            if (address.resourcePackUrl != null) {
+            if (address.resourcePackUrl == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackUrl was null"));
             }
 
-            if (address.resourcePackHash != null) {
+            if (address.resourcePackHash == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackHash was null"));
             }
 
