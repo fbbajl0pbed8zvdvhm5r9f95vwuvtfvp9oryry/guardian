@@ -212,7 +212,7 @@ public class EnderMan extends Monster implements NeutralMob {
     }
 
     boolean isBeingStaredBy(Player player) {
-        return this.isLookingAtMe(player, 0.025, true, false, LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM, this::getEyeY);
+        return !LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player) ? false : this.isLookingAtMe(player, 0.025, true, false, this.getEyeY());
     }
 
     @Override

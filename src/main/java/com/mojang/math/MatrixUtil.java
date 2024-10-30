@@ -151,6 +151,10 @@ public class MatrixUtil {
         return Triple.of(quaternionf2, vector3f, quaternionf.conjugate());
     }
 
+    public static boolean isIdentity(Matrix4f matrix4f) {
+        return (matrix4f.properties() & 4) != 0;
+    }
+
     public static boolean isPureTranslation(Matrix4f matrix4f) {
         return (matrix4f.properties() & 8) != 0;
     }

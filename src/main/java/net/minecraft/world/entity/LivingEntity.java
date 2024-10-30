@@ -24,7 +24,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nonnull;
@@ -1599,22 +1598,16 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return !this.isRemoved() && this.getHealth() > 0.0F;
     }
 
-    public boolean isLookingAtMe(
-        LivingEntity livingEntity, double d, boolean bl, boolean bl2, Predicate<LivingEntity> predicate, DoubleSupplier... doubleSuppliers
-    ) {
-        if (!predicate.test(livingEntity)) {
-            return false;
-        }
-
+    public boolean isLookingAtMe(LivingEntity livingEntity, double d, boolean bl, boolean bl2, double... ds) {
         Vec3 vec3 = livingEntity.getViewVector(1.0F).normalize();
 
-        for (DoubleSupplier doubleSupplier : doubleSuppliers) {
-            Vec3 vec32 = new Vec3(this.getX() - livingEntity.getX(), doubleSupplier.getAsDouble() - livingEntity.getEyeY(), this.getZ() - livingEntity.getZ());
-            double e = vec32.length();
+        for (double e : ds) {
+            Vec3 vec32 = new Vec3(this.getX() - livingEntity.getX(), e - livingEntity.getEyeY(), this.getZ() - livingEntity.getZ());
+            double f = vec32.length();
             vec32 = vec32.normalize();
-            double f = vec3.dot(vec32);
-            if (f > 1.0 - d / (bl ? e : 1.0)) {
-                return livingEntity.hasLineOfSight(this, bl2 ? ClipContext.Block.VISUAL : ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, doubleSupplier);
+            double g = vec3.dot(vec32);
+            if (g > 1.0 - d / (bl ? f : 1.0)) {
+                return livingEntity.hasLineOfSight(this, bl2 ? ClipContext.Block.VISUAL : ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e);
             }
         }
 
@@ -3007,16 +3000,16 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     public boolean hasLineOfSight(Entity entity) {
-        return this.hasLineOfSight(entity, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity::getEyeY);
+        return this.hasLineOfSight(entity, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity.getEyeY());
     }
 
-    public boolean hasLineOfSight(Entity entity, ClipContext.Block block, ClipContext.Fluid fluid, DoubleSupplier doubleSupplier) {
+    public boolean hasLineOfSight(Entity entity, ClipContext.Block block, ClipContext.Fluid fluid, double d) {
         if (entity.level() != this.level()) {
             return false;
         }
 
         Vec3 vec3 = new Vec3(this.getX(), this.getEyeY(), this.getZ());
-        Vec3 vec32 = new Vec3(entity.getX(), doubleSupplier.getAsDouble(), entity.getZ());
+        Vec3 vec32 = new Vec3(entity.getX(), d, entity.getZ());
         return vec32.distanceTo(vec3) > 128.0 ? false : this.level().clip(new ClipContext(vec3, vec32, block, fluid, this)).getType() == HitResult.Type.MISS;
     }
 

@@ -14,10 +14,8 @@ public class DonkeyRenderer<T extends AbstractChestedHorse> extends AbstractHors
     public static final ResourceLocation MULE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/horse/mule.png");
     private final ResourceLocation texture;
 
-    public DonkeyRenderer(
-        EntityRendererProvider.Context context, float f, ModelLayerLocation modelLayerLocation, ModelLayerLocation modelLayerLocation2, boolean bl
-    ) {
-        super(context, new DonkeyModel(context.bakeLayer(modelLayerLocation)), new DonkeyModel(context.bakeLayer(modelLayerLocation2)), f);
+    public DonkeyRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation, ModelLayerLocation modelLayerLocation2, boolean bl) {
+        super(context, new DonkeyModel(context.bakeLayer(modelLayerLocation)), new DonkeyModel(context.bakeLayer(modelLayerLocation2)));
         this.texture = bl ? MULE_TEXTURE : DONKEY_TEXTURE;
     }
 

@@ -16,6 +16,7 @@ import net.minecraft.util.profiling.jfr.stats.FileIOStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
 import net.minecraft.util.profiling.jfr.stats.IoSummary;
 import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
+import net.minecraft.util.profiling.jfr.stats.StructureGenStat;
 import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
 import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 import net.minecraft.util.profiling.jfr.stats.TimedStatSummary;
@@ -36,7 +37,8 @@ public record JfrStatsResult(
     IoSummary<ChunkIdentification> readChunks,
     FileIOStat.Summary fileWrites,
     FileIOStat.Summary fileReads,
-    List<ChunkGenStat> chunkGenStats
+    List<ChunkGenStat> chunkGenStats,
+    List<StructureGenStat> structureGenStats
 ) {
     public List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> chunkGenSummary() {
         Map<ChunkStatus, List<ChunkGenStat>> map = this.chunkGenStats.stream().collect(Collectors.groupingBy(ChunkGenStat::status));

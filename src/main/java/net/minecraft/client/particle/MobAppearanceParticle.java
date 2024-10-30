@@ -37,20 +37,23 @@ public class MobAppearanceParticle extends Particle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
+    public void renderCustom(PoseStack poseStack, MultiBufferSource multiBufferSource, Camera camera, float f) {
         float g = (this.age + f) / this.lifetime;
         float h = 0.05F + 0.5F * Mth.sin(g * (float) Math.PI);
         int i = ARGB.colorFromFloat(h, 1.0F, 1.0F, 1.0F);
-        PoseStack poseStack = new PoseStack();
+        poseStack.pushPose();
         poseStack.mulPose(camera.rotation());
         poseStack.mulPose(Axis.XP.rotationDegrees(60.0F - 150.0F * g));
         float j = 0.42553192F;
         poseStack.scale(0.42553192F, -0.42553192F, -0.42553192F);
         poseStack.translate(0.0F, -0.56F, 3.5F);
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer vertexConsumer2 = bufferSource.getBuffer(this.renderType);
-        this.model.renderToBuffer(poseStack, vertexConsumer2, 15728880, OverlayTexture.NO_OVERLAY, i);
-        bufferSource.endBatch();
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.renderType);
+        this.model.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, i);
+        poseStack.popPose();
+    }
+
+    @Override
+    public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
     }
 
     @Environment(EnvType.CLIENT)

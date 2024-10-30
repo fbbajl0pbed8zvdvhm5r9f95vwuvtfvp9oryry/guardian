@@ -104,7 +104,7 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return setLightOnStack(super.getCloneItemStack(levelReader, blockPos, blockState), blockState.getValue(LEVEL));
     }
 

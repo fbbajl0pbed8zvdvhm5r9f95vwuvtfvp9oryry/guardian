@@ -109,52 +109,70 @@ public class JigsawPlacement {
         BoundingBox boundingBox = poolElementStructurePiece.getBoundingBox();
         int k = (boundingBox.maxX() + boundingBox.minX()) / 2;
         int l = (boundingBox.maxZ() + boundingBox.minZ()) / 2;
-        int m;
-        if (optional2.isPresent()) {
-            m = blockPos.getY() + chunkGenerator.getFirstFreeHeight(k, l, optional2.get(), levelHeightAccessor, generationContext.randomState());
+        int m = optional2.isEmpty()
+            ? blockPos4.getY()
+            : blockPos.getY() + chunkGenerator.getFirstFreeHeight(k, l, optional2.get(), levelHeightAccessor, generationContext.randomState());
+        int n = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
+        poolElementStructurePiece.move(0, m - n, 0);
+        if (isStartTooCloseToWorldHeightLimits(levelHeightAccessor, dimensionPadding, poolElementStructurePiece.getBoundingBox())) {
+            LOGGER.debug(
+                "Center piece {} with bounding box {} does not fit dimension padding {}",
+                structurePoolElement,
+                poolElementStructurePiece.getBoundingBox(),
+                dimensionPadding
+            );
+            return Optional.empty();
         } else {
-            m = blockPos4.getY();
+            int o = m + vec3i.getY();
+            return Optional.of(
+                new Structure.GenerationStub(
+                    new BlockPos(k, o, l),
+                    structurePiecesBuilder -> {
+                        List<PoolElementStructurePiece> list = Lists.newArrayList();
+                        list.add(poolElementStructurePiece);
+                        if (i > 0) {
+                            AABB aABB = new AABB(
+                                k - j,
+                                Math.max(o - j, levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
+                                l - j,
+                                k + j + 1,
+                                Math.min(o + j + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
+                                l + j + 1
+                            );
+                            VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);
+                            addPieces(
+                                generationContext.randomState(),
+                                i,
+                                bl,
+                                chunkGenerator,
+                                structureTemplateManager,
+                                levelHeightAccessor,
+                                worldgenRandom,
+                                registry,
+                                poolElementStructurePiece,
+                                list,
+                                voxelShape,
+                                poolAliasLookup,
+                                liquidSettings
+                            );
+                            list.forEach(structurePiecesBuilder::addPiece);
+                        }
+                    }
+                )
+            );
+        }
+    }
+
+    private static boolean isStartTooCloseToWorldHeightLimits(
+        LevelHeightAccessor levelHeightAccessor, DimensionPadding dimensionPadding, BoundingBox boundingBox
+    ) {
+        if (dimensionPadding == DimensionPadding.ZERO) {
+            return false;
         }
 
-        int o = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
-        poolElementStructurePiece.move(0, m - o, 0);
-        int p = m + vec3i.getY();
-        return Optional.of(
-            new Structure.GenerationStub(
-                new BlockPos(k, p, l),
-                structurePiecesBuilder -> {
-                    List<PoolElementStructurePiece> list = Lists.newArrayList();
-                    list.add(poolElementStructurePiece);
-                    if (i > 0) {
-                        AABB aABB = new AABB(
-                            k - j,
-                            Math.max(p - j, levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
-                            l - j,
-                            k + j + 1,
-                            Math.min(p + j + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
-                            l + j + 1
-                        );
-                        VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);
-                        addPieces(
-                            generationContext.randomState(),
-                            i,
-                            bl,
-                            chunkGenerator,
-                            structureTemplateManager,
-                            levelHeightAccessor,
-                            worldgenRandom,
-                            registry,
-                            poolElementStructurePiece,
-                            list,
-                            voxelShape,
-                            poolAliasLookup,
-                            liquidSettings
-                        );
-                        list.forEach(structurePiecesBuilder::addPiece);
-                    }
-                }
-            )
-        );
+        int i = levelHeightAccessor.getMinY() + dimensionPadding.bottom();
+        int j = levelHeightAccessor.getMaxY() - dimensionPadding.top();
+        return boundingBox.minY() < i || boundingBox.maxY() > j;
     }
 
     private static Optional<BlockPos> getRandomNamedJigsaw(

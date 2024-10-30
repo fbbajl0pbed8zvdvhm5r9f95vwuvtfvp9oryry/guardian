@@ -10,24 +10,24 @@ import net.minecraft.world.level.ChunkPos;
 
 public class SharedConstants {
     @Deprecated
-    public static final boolean SNAPSHOT = false;
+    public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4082;
+    public static final int WORLD_VERSION = 4174;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
-    public static final String VERSION_STRING = "1.21.3";
+    public static final String VERSION_STRING = "24w44a";
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 768;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 769;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 219;
-    public static final int SNBT_NAG_VERSION = 4053;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 220;
+    public static final int SNBT_NAG_VERSION = 4173;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
-    public static final boolean CRASH_EAGERLY = false;
+    public static final boolean CRASH_EAGERLY = true;
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 42;
+    public static final int RESOURCE_PACK_FORMAT = 43;
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 57;
+    public static final int DATA_PACK_FORMAT = 58;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -160,7 +160,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 768;
+        return 1073742044;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

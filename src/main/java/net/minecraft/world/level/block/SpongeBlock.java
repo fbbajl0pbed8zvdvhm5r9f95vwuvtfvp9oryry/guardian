@@ -62,15 +62,15 @@ public class SpongeBlock extends Block {
                 },
                 blockPos2 -> {
                     if (blockPos2.equals(blockPos)) {
-                        return true;
+                        return BlockPos.TraversalNodeStatus.ACCEPT;
                     } else {
                         BlockState blockState = level.getBlockState(blockPos2);
                         FluidState fluidState = level.getFluidState(blockPos2);
                         if (!fluidState.is(FluidTags.WATER)) {
-                            return false;
+                            return BlockPos.TraversalNodeStatus.SKIP;
                         } else if (blockState.getBlock() instanceof BucketPickup bucketPickup
                             && !bucketPickup.pickupBlock(null, level, blockPos2, blockState).isEmpty()) {
-                            return true;
+                            return BlockPos.TraversalNodeStatus.ACCEPT;
                         } else {
                             if (blockState.getBlock() instanceof LiquidBlock) {
                                 level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 3);
@@ -79,7 +79,7 @@ public class SpongeBlock extends Block {
                                     && !blockState.is(Blocks.KELP_PLANT)
                                     && !blockState.is(Blocks.SEAGRASS)
                                     && !blockState.is(Blocks.TALL_SEAGRASS)) {
-                                    return false;
+                                    return BlockPos.TraversalNodeStatus.SKIP;
                                 }
 
                                 BlockEntity blockEntity = blockState.hasBlockEntity() ? level.getBlockEntity(blockPos2) : null;
@@ -87,7 +87,7 @@ public class SpongeBlock extends Block {
                                 level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 3);
                             }
 
-                            return true;
+                            return BlockPos.TraversalNodeStatus.ACCEPT;
                         }
                     }
                 }

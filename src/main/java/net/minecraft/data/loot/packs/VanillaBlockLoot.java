@@ -116,7 +116,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_PLANKS);
         this.dropSelf(Blocks.ACACIA_PLANKS);
         this.dropSelf(Blocks.DARK_OAK_PLANKS);
-        this.add(Blocks.PALE_OAK_PLANKS, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_PLANKS);
         this.dropSelf(Blocks.MANGROVE_PLANKS);
         this.dropSelf(Blocks.CHERRY_PLANKS);
         this.dropSelf(Blocks.BAMBOO_PLANKS);
@@ -128,7 +128,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_SAPLING);
         this.dropSelf(Blocks.ACACIA_SAPLING);
         this.dropSelf(Blocks.DARK_OAK_SAPLING);
-        this.add(Blocks.PALE_OAK_SAPLING, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_SAPLING);
         this.dropSelf(Blocks.CHERRY_SAPLING);
         this.dropSelf(Blocks.SAND);
         this.add(Blocks.SUSPICIOUS_SAND, noDrop());
@@ -140,7 +140,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_LOG);
         this.dropSelf(Blocks.ACACIA_LOG);
         this.dropSelf(Blocks.DARK_OAK_LOG);
-        this.add(Blocks.PALE_OAK_LOG, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_LOG);
         this.dropSelf(Blocks.CHERRY_LOG);
         this.dropSelf(Blocks.BAMBOO_BLOCK);
         this.dropSelf(Blocks.STRIPPED_OAK_LOG);
@@ -149,7 +149,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.STRIPPED_JUNGLE_LOG);
         this.dropSelf(Blocks.STRIPPED_ACACIA_LOG);
         this.dropSelf(Blocks.STRIPPED_DARK_OAK_LOG);
-        this.add(Blocks.STRIPPED_PALE_OAK_LOG, noDrop());
+        this.dropSelf(Blocks.STRIPPED_PALE_OAK_LOG);
         this.dropSelf(Blocks.STRIPPED_MANGROVE_LOG);
         this.dropSelf(Blocks.STRIPPED_CHERRY_LOG);
         this.dropSelf(Blocks.STRIPPED_BAMBOO_BLOCK);
@@ -161,7 +161,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_WOOD);
         this.dropSelf(Blocks.ACACIA_WOOD);
         this.dropSelf(Blocks.DARK_OAK_WOOD);
-        this.add(Blocks.PALE_OAK_WOOD, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_WOOD);
         this.dropSelf(Blocks.MANGROVE_WOOD);
         this.dropSelf(Blocks.CHERRY_WOOD);
         this.dropSelf(Blocks.STRIPPED_OAK_WOOD);
@@ -170,7 +170,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.STRIPPED_JUNGLE_WOOD);
         this.dropSelf(Blocks.STRIPPED_ACACIA_WOOD);
         this.dropSelf(Blocks.STRIPPED_DARK_OAK_WOOD);
-        this.add(Blocks.STRIPPED_PALE_OAK_WOOD, noDrop());
+        this.dropSelf(Blocks.STRIPPED_PALE_OAK_WOOD);
         this.dropSelf(Blocks.STRIPPED_MANGROVE_WOOD);
         this.dropSelf(Blocks.STRIPPED_CHERRY_WOOD);
         this.dropSelf(Blocks.STRIPPED_CRIMSON_HYPHAE);
@@ -178,6 +178,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.SPONGE);
         this.dropSelf(Blocks.WET_SPONGE);
         this.dropSelf(Blocks.LAPIS_BLOCK);
+        this.dropSelf(Blocks.RESIN_BLOCK);
         this.dropSelf(Blocks.SANDSTONE);
         this.dropSelf(Blocks.CHISELED_SANDSTONE);
         this.dropSelf(Blocks.CUT_SANDSTONE);
@@ -203,6 +204,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.RED_WOOL);
         this.dropSelf(Blocks.BLACK_WOOL);
         this.dropSelf(Blocks.DANDELION);
+        this.dropSelf(Blocks.OPEN_EYEBLOSSOM);
+        this.dropSelf(Blocks.CLOSED_EYEBLOSSOM);
         this.dropSelf(Blocks.POPPY);
         this.dropSelf(Blocks.TORCHFLOWER);
         this.dropSelf(Blocks.BLUE_ORCHID);
@@ -238,7 +241,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.ACACIA_SIGN);
         this.dropSelf(Blocks.JUNGLE_SIGN);
         this.dropSelf(Blocks.DARK_OAK_SIGN);
-        this.add(Blocks.PALE_OAK_SIGN, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_SIGN);
         this.dropSelf(Blocks.MANGROVE_SIGN);
         this.dropSelf(Blocks.CHERRY_SIGN);
         this.dropSelf(Blocks.BAMBOO_SIGN);
@@ -249,7 +252,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.CHERRY_HANGING_SIGN);
         this.dropSelf(Blocks.JUNGLE_HANGING_SIGN);
         this.dropSelf(Blocks.DARK_OAK_HANGING_SIGN);
-        this.add(Blocks.PALE_OAK_HANGING_SIGN, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_HANGING_SIGN);
         this.dropSelf(Blocks.MANGROVE_HANGING_SIGN);
         this.dropSelf(Blocks.CRIMSON_HANGING_SIGN);
         this.dropSelf(Blocks.WARPED_HANGING_SIGN);
@@ -265,7 +268,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_PRESSURE_PLATE);
         this.dropSelf(Blocks.ACACIA_PRESSURE_PLATE);
         this.dropSelf(Blocks.DARK_OAK_PRESSURE_PLATE);
-        this.add(Blocks.PALE_OAK_PRESSURE_PLATE, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_PRESSURE_PLATE);
         this.dropSelf(Blocks.MANGROVE_PRESSURE_PLATE);
         this.dropSelf(Blocks.CHERRY_PRESSURE_PLATE);
         this.dropSelf(Blocks.BAMBOO_PRESSURE_PLATE);
@@ -294,7 +297,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_TRAPDOOR);
         this.dropSelf(Blocks.ACACIA_TRAPDOOR);
         this.dropSelf(Blocks.DARK_OAK_TRAPDOOR);
-        this.add(Blocks.PALE_OAK_TRAPDOOR, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_TRAPDOOR);
         this.dropSelf(Blocks.MANGROVE_TRAPDOOR);
         this.dropSelf(Blocks.CHERRY_TRAPDOOR);
         this.dropSelf(Blocks.BAMBOO_TRAPDOOR);
@@ -317,6 +320,11 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.BRICK_STAIRS);
         this.dropSelf(Blocks.STONE_BRICK_STAIRS);
         this.dropSelf(Blocks.LILY_PAD);
+        this.dropSelf(Blocks.RESIN_BRICKS);
+        this.dropSelf(Blocks.RESIN_BRICK_WALL);
+        this.dropSelf(Blocks.RESIN_BRICK_SLAB);
+        this.dropSelf(Blocks.RESIN_BRICK_STAIRS);
+        this.dropSelf(Blocks.CHISELED_RESIN_BRICKS);
         this.dropSelf(Blocks.NETHER_BRICKS);
         this.dropSelf(Blocks.NETHER_BRICK_FENCE);
         this.dropSelf(Blocks.NETHER_BRICK_STAIRS);
@@ -338,7 +346,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_BUTTON);
         this.dropSelf(Blocks.ACACIA_BUTTON);
         this.dropSelf(Blocks.DARK_OAK_BUTTON);
-        this.add(Blocks.PALE_OAK_BUTTON, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_BUTTON);
         this.dropSelf(Blocks.MANGROVE_BUTTON);
         this.dropSelf(Blocks.CHERRY_BUTTON);
         this.dropSelf(Blocks.BAMBOO_BUTTON);
@@ -379,7 +387,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.BLACK_TERRACOTTA);
         this.dropSelf(Blocks.ACACIA_STAIRS);
         this.dropSelf(Blocks.DARK_OAK_STAIRS);
-        this.add(Blocks.PALE_OAK_STAIRS, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_STAIRS);
         this.dropSelf(Blocks.CHERRY_STAIRS);
         this.dropSelf(Blocks.SLIME_BLOCK);
         this.dropSelf(Blocks.IRON_TRAPDOOR);
@@ -421,14 +429,14 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.JUNGLE_FENCE_GATE);
         this.dropSelf(Blocks.ACACIA_FENCE_GATE);
         this.dropSelf(Blocks.DARK_OAK_FENCE_GATE);
-        this.add(Blocks.PALE_OAK_FENCE_GATE, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_FENCE_GATE);
         this.dropSelf(Blocks.CHERRY_FENCE_GATE);
         this.dropSelf(Blocks.SPRUCE_FENCE);
         this.dropSelf(Blocks.BIRCH_FENCE);
         this.dropSelf(Blocks.JUNGLE_FENCE);
         this.dropSelf(Blocks.ACACIA_FENCE);
         this.dropSelf(Blocks.DARK_OAK_FENCE);
-        this.add(Blocks.PALE_OAK_FENCE, noDrop());
+        this.dropSelf(Blocks.PALE_OAK_FENCE);
         this.dropSelf(Blocks.CHERRY_FENCE);
         this.dropSelf(Blocks.END_ROD);
         this.dropSelf(Blocks.PURPUR_BLOCK);
@@ -625,9 +633,9 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.PINK_PETALS, this.createPetalsDrops(Blocks.PINK_PETALS));
         this.dropSelf(Blocks.BIG_DRIPLEAF);
         this.dropSelf(Blocks.MOSS_BLOCK);
-        this.add(Blocks.PALE_MOSS_CARPET, noDrop());
-        this.add(Blocks.PALE_HANGING_MOSS, noDrop());
-        this.add(Blocks.PALE_MOSS_BLOCK, noDrop());
+        this.add(Blocks.PALE_MOSS_CARPET, block -> this.createMossyCarpetBlockDrops(block));
+        this.add(Blocks.PALE_HANGING_MOSS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
+        this.dropSelf(Blocks.PALE_MOSS_BLOCK);
         this.dropSelf(Blocks.ROOTED_DIRT);
         this.dropSelf(Blocks.COBBLED_DEEPSLATE);
         this.dropSelf(Blocks.COBBLED_DEEPSLATE_STAIRS);
@@ -725,12 +733,14 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropPottedContents(Blocks.POTTED_JUNGLE_SAPLING);
         this.dropPottedContents(Blocks.POTTED_ACACIA_SAPLING);
         this.dropPottedContents(Blocks.POTTED_DARK_OAK_SAPLING);
-        this.add(Blocks.POTTED_PALE_OAK_SAPLING, noDrop());
+        this.dropPottedContents(Blocks.POTTED_PALE_OAK_SAPLING);
         this.dropPottedContents(Blocks.POTTED_MANGROVE_PROPAGULE);
         this.dropPottedContents(Blocks.POTTED_CHERRY_SAPLING);
         this.dropPottedContents(Blocks.POTTED_FERN);
         this.dropPottedContents(Blocks.POTTED_DANDELION);
         this.dropPottedContents(Blocks.POTTED_POPPY);
+        this.dropPottedContents(Blocks.POTTED_OPEN_EYEBLOSSOM);
+        this.dropPottedContents(Blocks.POTTED_CLOSED_EYEBLOSSOM);
         this.dropPottedContents(Blocks.POTTED_BLUE_ORCHID);
         this.dropPottedContents(Blocks.POTTED_ALLIUM);
         this.dropPottedContents(Blocks.POTTED_AZURE_BLUET);
@@ -761,7 +771,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.JUNGLE_SLAB, block -> this.createSlabItemTable(block));
         this.add(Blocks.ACACIA_SLAB, block -> this.createSlabItemTable(block));
         this.add(Blocks.DARK_OAK_SLAB, block -> this.createSlabItemTable(block));
-        this.add(Blocks.PALE_OAK_SLAB, noDrop());
+        this.add(Blocks.PALE_OAK_SLAB, block -> this.createSlabItemTable(block));
         this.add(Blocks.MANGROVE_SLAB, block -> this.createSlabItemTable(block));
         this.add(Blocks.CHERRY_SLAB, block -> this.createSlabItemTable(block));
         this.add(Blocks.BAMBOO_SLAB, block -> this.createSlabItemTable(block));
@@ -818,7 +828,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.JUNGLE_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.ACACIA_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.DARK_OAK_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.PALE_OAK_DOOR, noDrop());
+        this.add(Blocks.PALE_OAK_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.MANGROVE_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.CHERRY_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.BAMBOO_DOOR, block -> this.createDoorTable(block));
@@ -1030,7 +1040,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.JUNGLE_LEAVES, block -> this.createLeavesDrops(block, Blocks.JUNGLE_SAPLING, JUNGLE_LEAVES_SAPLING_CHANGES));
         this.add(Blocks.ACACIA_LEAVES, block -> this.createLeavesDrops(block, Blocks.ACACIA_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.DARK_OAK_LEAVES, block -> this.createOakLeavesDrops(block, Blocks.DARK_OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
-        this.add(Blocks.PALE_OAK_LEAVES, noDrop());
+        this.add(Blocks.PALE_OAK_LEAVES, block -> this.createLeavesDrops(block, Blocks.PALE_OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.CHERRY_LEAVES, block -> this.createLeavesDrops(block, Blocks.CHERRY_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.AZALEA_LEAVES, block -> this.createLeavesDrops(block, Blocks.AZALEA, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.FLOWERING_AZALEA_LEAVES, block -> this.createLeavesDrops(block, Blocks.FLOWERING_AZALEA, NORMAL_LEAVES_SAPLING_CHANCES));
@@ -1193,6 +1203,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.SEAGRASS, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.VINE, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.GLOW_LICHEN, block -> this.createMultifaceBlockDrops(block, this.hasShears()));
+        this.add(Blocks.RESIN_CLUMP, block -> this.createMultifaceBlockDrops(block));
         this.add(Blocks.HANGING_ROOTS, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.SMALL_DRIPLEAF, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.MANGROVE_LEAVES, block -> this.createMangroveLeavesDrops(block));
@@ -1255,6 +1266,19 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
                         .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
                         .apply(LimitCount.limitCount(IntRange.range(1, 5)))
+                )
+            )
+        );
+        this.add(
+            Blocks.CREAKING_HEART,
+            block -> this.createSilkTouchDispatchTable(
+                block,
+                (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
+                    block,
+                    LootItem.lootTableItem(Items.RESIN_CLUMP)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+                        .apply(ApplyBonusCount.addUniformBonusCount(registryLookup.getOrThrow(Enchantments.FORTUNE)))
+                        .apply(LimitCount.limitCount(IntRange.upperBound(9)))
                 )
             )
         );
@@ -1422,7 +1446,6 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropWhenSilkTouch(Blocks.PACKED_ICE);
         this.dropWhenSilkTouch(Blocks.BLUE_ICE);
         this.dropWhenSilkTouch(Blocks.TURTLE_EGG);
-        this.add(Blocks.CREAKING_HEART, noDrop());
         this.dropWhenSilkTouch(Blocks.MUSHROOM_STEM);
         this.dropWhenSilkTouch(Blocks.DEAD_TUBE_CORAL);
         this.dropWhenSilkTouch(Blocks.DEAD_BRAIN_CORAL);

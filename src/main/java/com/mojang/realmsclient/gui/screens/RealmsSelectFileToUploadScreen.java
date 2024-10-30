@@ -163,9 +163,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 string = this.name;
             }
 
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, string, j + 2, k + 1, 16777215, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, j + 2, k + 12, -8355712, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, j + 2, k + 12 + 10, -8355712, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, string, j + 2, k + 1, -1);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, j + 2, k + 12, -8355712);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, j + 2, k + 12 + 10, -8355712);
         }
 
         @Override

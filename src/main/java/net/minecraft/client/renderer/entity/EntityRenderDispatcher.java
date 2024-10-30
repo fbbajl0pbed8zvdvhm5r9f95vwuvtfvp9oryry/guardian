@@ -182,7 +182,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 float l = entityRenderer.getShadowRadius(entityRenderState);
                 if (l > 0.0F) {
                     double m = entityRenderState.distanceToCameraSq;
-                    float n = (float)((1.0 - m / 256.0) * entityRenderer.shadowStrength);
+                    float n = (float)((1.0 - m / 256.0) * entityRenderer.getShadowStrength(entityRenderState));
                     if (n > 0.0F) {
                         renderShadow(poseStack, multiBufferSource, entityRenderState, n, g, this.level, Math.min(l, 32.0F));
                     }

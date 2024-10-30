@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,9 +11,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.ZombieVillagerRenderState;
+import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
-public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends HumanoidModel<S> implements VillagerHeadModel {
+public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends HumanoidModel<S> implements VillagerLikeModel {
     private final ModelPart hatRim = this.hat.getChild("hat_rim");
 
     public ZombieVillagerModel(ModelPart modelPart) {
@@ -93,6 +95,11 @@ public class ZombieVillagerModel<S extends ZombieVillagerRenderState> extends Hu
         this.head.visible = bl;
         this.hat.visible = bl;
         this.hatRim.visible = bl;
+    }
+
+    @Override
+    public void translateToArms(PoseStack poseStack) {
+        this.translateToHand(HumanoidArm.RIGHT, poseStack);
     }
 }
 

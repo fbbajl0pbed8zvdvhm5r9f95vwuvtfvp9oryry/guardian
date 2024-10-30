@@ -381,10 +381,6 @@ public class Block extends BlockBehaviour implements ItemLike {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
-    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(this);
-    }
-
     public float getFriction() {
         return this.friction;
     }

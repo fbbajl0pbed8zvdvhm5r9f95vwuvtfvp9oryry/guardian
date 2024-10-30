@@ -481,6 +481,30 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
+    protected LootTable.Builder createMultifaceBlockDrops(Block block) {
+        return LootTable.lootTable()
+            .withPool(
+                LootPool.lootPool()
+                    .add(
+                        (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
+                            block,
+                            LootItem.lootTableItem(block)
+                                .apply(
+                                    Direction.values(),
+                                    direction -> SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                        .when(
+                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                                .setProperties(
+                                                    StatePropertiesPredicate.Builder.properties().hasProperty(MultifaceBlock.getFaceProperty(direction), true)
+                                                )
+                                        )
+                                )
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(-1.0F), true))
+                        )
+                    )
+            );
+    }
+
     protected LootTable.Builder createMossyCarpetBlockDrops(Block block) {
         return LootTable.lootTable()
             .withPool(

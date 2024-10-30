@@ -19,10 +19,14 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.profiling.jfr.JvmProfiler;
+import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -77,6 +81,8 @@ public abstract class Structure {
     }
 
     public StructureStart generate(
+        Holder<Structure> holder,
+        ResourceKey<Level> resourceKey,
         RegistryAccess registryAccess,
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
@@ -88,6 +94,7 @@ public abstract class Structure {
         LevelHeightAccessor levelHeightAccessor,
         Predicate<Holder<Biome>> predicate
     ) {
+        ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onStructureGenerate(chunkPos, resourceKey, holder);
         Structure.GenerationContext generationContext = new Structure.GenerationContext(
             registryAccess, chunkGenerator, biomeSource, randomState, structureTemplateManager, l, chunkPos, levelHeightAccessor, predicate
         );
@@ -96,8 +103,16 @@ public abstract class Structure {
             StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();
             StructureStart structureStart = new StructureStart(this, chunkPos, i, structurePiecesBuilder.build());
             if (structureStart.isValid()) {
+                if (profiledDuration != null) {
+                    profiledDuration.finish(true);
+                }
+
                 return structureStart;
             }
+        }
+
+        if (profiledDuration != null) {
+            profiledDuration.finish(false);
         }
 
         return StructureStart.INVALID_START;

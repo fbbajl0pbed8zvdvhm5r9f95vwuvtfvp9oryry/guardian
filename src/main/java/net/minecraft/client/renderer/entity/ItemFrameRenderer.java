@@ -138,10 +138,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
     }
 
     protected boolean shouldShowName(T itemFrame, double d) {
-        return Minecraft.renderNames()
-            && !itemFrame.getItem().isEmpty()
-            && itemFrame.getItem().has(DataComponents.CUSTOM_NAME)
-            && this.entityRenderDispatcher.crosshairPickEntity == itemFrame;
+        return Minecraft.renderNames() && this.entityRenderDispatcher.crosshairPickEntity == itemFrame && itemFrame.getItem().getCustomName() != null;
     }
 
     protected Component getNameTag(T itemFrame) {

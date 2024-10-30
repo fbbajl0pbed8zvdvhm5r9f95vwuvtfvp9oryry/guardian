@@ -696,7 +696,7 @@ public class RealmsMainScreen extends RealmsScreen {
         guiGraphics.pose().translate(this.width / 2 - 25, 20.0F, 0.0F);
         guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(-20.0F));
         guiGraphics.pose().scale(1.5F, 1.5F, 1.5F);
-        guiGraphics.drawString(this.font, string, 0, 0, i, false);
+        guiGraphics.drawString(this.font, string, 0, 0, i);
         guiGraphics.pose().popPose();
     }
 
@@ -879,10 +879,10 @@ public class RealmsMainScreen extends RealmsScreen {
             int l = this.firstLineY(i);
             int m = this.thirdLineY(l);
             if (!RealmsMainScreen.isSelfOwnedServer(realmsServer)) {
-                guiGraphics.drawString(RealmsMainScreen.this.font, realmsServer.owner, k, this.thirdLineY(l), -8355712, false);
+                guiGraphics.drawString(RealmsMainScreen.this.font, realmsServer.owner, k, this.thirdLineY(l), -8355712);
             } else if (realmsServer.expired) {
                 Component component = realmsServer.expiredTrial ? RealmsMainScreen.TRIAL_EXPIRED_TEXT : RealmsMainScreen.SUBSCRIPTION_EXPIRED_TEXT;
-                guiGraphics.drawString(RealmsMainScreen.this.font, component, k, m, -2142128, false);
+                guiGraphics.drawString(RealmsMainScreen.this.font, component, k, m, -2142128);
             }
         }
 
@@ -891,9 +891,9 @@ public class RealmsMainScreen extends RealmsScreen {
                 int m = k - i;
                 if (RealmsMainScreen.this.font.width(string) > m) {
                     String string2 = RealmsMainScreen.this.font.plainSubstrByWidth(string, m - RealmsMainScreen.this.font.width("... "));
-                    guiGraphics.drawString(RealmsMainScreen.this.font, string2 + "...", i, j, l, false);
+                    guiGraphics.drawString(RealmsMainScreen.this.font, string2 + "...", i, j, l);
                 } else {
-                    guiGraphics.drawString(RealmsMainScreen.this.font, string, i, j, l, false);
+                    guiGraphics.drawString(RealmsMainScreen.this.font, string, i, j, l);
                 }
             }
         }
@@ -913,7 +913,7 @@ public class RealmsMainScreen extends RealmsScreen {
             if (GameType.isValidId(l)) {
                 Component component = RealmsMainScreen.getGameModeComponent(l, bl);
                 m = this.gameModeTextX(i, j, component);
-                guiGraphics.drawString(RealmsMainScreen.this.font, component, m, this.secondLineY(k), -8355712, false);
+                guiGraphics.drawString(RealmsMainScreen.this.font, component, m, this.secondLineY(k), -8355712);
             }
 
             if (bl) {
@@ -1107,7 +1107,7 @@ public class RealmsMainScreen extends RealmsScreen {
             int r = this.versionTextX(k, l, component);
             this.renderClampedString(guiGraphics, this.server.getName(), p, q, r, -8355712);
             if (component != CommonComponents.EMPTY) {
-                guiGraphics.drawString(RealmsMainScreen.this.font, component, r, q, -8355712, false);
+                guiGraphics.drawString(RealmsMainScreen.this.font, component, r, q, -8355712);
             }
 
             int s = k;
@@ -1245,7 +1245,7 @@ public class RealmsMainScreen extends RealmsScreen {
             int n = this.versionTextX(j, k, component);
             this.renderClampedString(guiGraphics, this.serverData.getName(), l, m, n, -1);
             if (component != CommonComponents.EMPTY && !this.serverData.isMinigameActive()) {
-                guiGraphics.drawString(RealmsMainScreen.this.font, component, n, m, -8355712, false);
+                guiGraphics.drawString(RealmsMainScreen.this.font, component, n, m, -8355712);
             }
         }
 
@@ -1257,9 +1257,7 @@ public class RealmsMainScreen extends RealmsScreen {
             boolean bl = this.serverData.isMinigameActive();
             if (bl && string != null) {
                 Component component = Component.literal(string).withStyle(ChatFormatting.GRAY);
-                guiGraphics.drawString(
-                    RealmsMainScreen.this.font, Component.translatable("mco.selectServer.minigameName", component).withColor(-171), l, n, -1, false
-                );
+                guiGraphics.drawString(RealmsMainScreen.this.font, Component.translatable("mco.selectServer.minigameName", component).withColor(-171), l, n, -1);
             } else {
                 int o = this.renderGameMode(this.serverData, guiGraphics, j, k, m);
                 this.renderClampedString(guiGraphics, this.serverData.getDescription(), l, this.secondLineY(m), o, -8355712);

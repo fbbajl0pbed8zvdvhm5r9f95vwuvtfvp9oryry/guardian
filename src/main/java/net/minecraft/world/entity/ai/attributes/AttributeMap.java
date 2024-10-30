@@ -126,6 +126,19 @@ public class AttributeMap {
         });
     }
 
+    public boolean resetBaseValue(Holder<Attribute> holder) {
+        if (!this.supplier.hasAttribute(holder)) {
+            return false;
+        }
+
+        AttributeInstance attributeInstance = this.attributes.get(holder);
+        if (attributeInstance != null) {
+            attributeInstance.setBaseValue(this.supplier.getBaseValue(holder));
+        }
+
+        return true;
+    }
+
     public ListTag save() {
         ListTag listTag = new ListTag();
 

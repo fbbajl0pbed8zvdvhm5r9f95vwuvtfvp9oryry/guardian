@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster.creaking;
 
 import com.mojang.serialization.Dynamic;
 import java.util.List;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -38,19 +37,20 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public class Creaking extends Monster {
     private static final EntityDataAccessor<Boolean> CAN_MOVE = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IS_ACTIVE = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.BOOLEAN);
-    private static final int ATTACK_ANIMATION_DURATION = 20;
+    private static final int ATTACK_ANIMATION_DURATION = 15;
     private static final int MAX_HEALTH = 1;
-    private static final float ATTACK_DAMAGE = 2.0F;
+    private static final float ATTACK_DAMAGE = 3.0F;
     private static final float FOLLOW_RANGE = 32.0F;
     private static final float ACTIVATION_RANGE_SQ = 144.0F;
     public static final int ATTACK_INTERVAL = 40;
-    private static final float MOVEMENT_SPEED_WHEN_FIGHTING = 0.3F;
-    public static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.2F;
+    private static final float MOVEMENT_SPEED_WHEN_FIGHTING = 0.4F;
+    public static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.3F;
     public static final int CREAKING_ORANGE = 16545810;
     public static final int CREAKING_GRAY = 6250335;
     private int attackAnimationRemainingTicks;
     public final AnimationState attackAnimationState = new AnimationState();
     public final AnimationState invulnerabilityAnimationState = new AnimationState();
+    public final AnimationState deathAnimationState = new AnimationState();
 
     public Creaking(EntityType<? extends Creaking> entityType, Level level) {
         super(entityType, level);
@@ -87,10 +87,10 @@ public class Creaking extends Monster {
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
             .add(Attributes.MAX_HEALTH, 1.0)
-            .add(Attributes.MOVEMENT_SPEED, 0.3F)
-            .add(Attributes.ATTACK_DAMAGE, 2.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.4F)
+            .add(Attributes.ATTACK_DAMAGE, 3.0)
             .add(Attributes.FOLLOW_RANGE, 32.0)
-            .add(Attributes.STEP_HEIGHT, 1.0);
+            .add(Attributes.STEP_HEIGHT, 1.0625);
     }
 
     public boolean canMove() {
@@ -103,7 +103,7 @@ public class Creaking extends Monster {
             return false;
         }
 
-        this.attackAnimationRemainingTicks = 20;
+        this.attackAnimationRemainingTicks = 15;
         this.level().broadcastEntityEvent(this, (byte)4);
         return super.doHurtTarget(serverLevel, entity);
     }
@@ -160,6 +160,12 @@ public class Creaking extends Monster {
         }
     }
 
+    @Override
+    protected void updateWalkAnimation(float f) {
+        float g = Math.min(f * 25.0F, 3.0F);
+        this.walkAnimation.update(g, 0.4F, 1.0F);
+    }
+
     private void setupAnimationStates() {
         this.attackAnimationState.animateWhen(this.attackAnimationRemainingTicks > 0, this.tickCount);
     }
@@ -167,7 +173,7 @@ public class Creaking extends Monster {
     @Override
     public void handleEntityEvent(byte b) {
         if (b == 4) {
-            this.attackAnimationRemainingTicks = 20;
+            this.attackAnimationRemainingTicks = 15;
             this.playAttackSound();
         } else {
             super.handleEntityEvent(b);
@@ -220,36 +226,55 @@ public class Creaking extends Monster {
 
     public boolean checkCanMove() {
         List<Player> list = this.brain.getMemory(MemoryModuleType.NEAREST_PLAYERS).orElse(List.of());
+        boolean bl = this.isActive();
         if (list.isEmpty()) {
-            if (this.isActive()) {
-                this.gameEvent(GameEvent.ENTITY_ACTION);
-                this.makeSound(SoundEvents.CREAKING_DEACTIVATE);
-                this.setIsActive(false);
+            if (bl) {
+                this.deactivate();
             }
 
             return true;
         } else {
-            Predicate<LivingEntity> predicate = this.isActive() ? LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM : livingEntity -> true;
+            boolean bl2 = false;
 
             for (Player player : list) {
-                if (!player.isCreative()
-                    && this.isLookingAtMe(player, 0.5, false, true, predicate, this::getEyeY, this::getY, () -> (this.getEyeY() + this.getY()) / 2.0)) {
-                    if (this.isActive()) {
-                        return false;
-                    }
+                if (this.canAttack(player) && !this.isAlliedTo(player)) {
+                    bl2 = true;
+                    if ((!bl || LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player))
+                        && this.isLookingAtMe(
+                            player, 0.5, false, true, this.getEyeY(), this.getY() + 0.5 * this.getScale(), (this.getEyeY() + this.getY()) / 2.0
+                        )) {
+                        if (bl) {
+                            return false;
+                        }
 
-                    if (player.distanceToSqr(this) < 144.0) {
-                        this.gameEvent(GameEvent.ENTITY_ACTION);
-                        this.makeSound(SoundEvents.CREAKING_ACTIVATE);
-                        this.setIsActive(true);
-                        this.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, player);
-                        return false;
+                        if (player.distanceToSqr(this) < 144.0) {
+                            this.activate(player);
+                            return false;
+                        }
                     }
                 }
             }
 
+            if (!bl2 && bl) {
+                this.deactivate();
+            }
+
             return true;
         }
+    }
+
+    public void activate(Player player) {
+        this.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, player);
+        this.gameEvent(GameEvent.ENTITY_ACTION);
+        this.makeSound(SoundEvents.CREAKING_ACTIVATE);
+        this.setIsActive(true);
+    }
+
+    public void deactivate() {
+        this.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+        this.gameEvent(GameEvent.ENTITY_ACTION);
+        this.makeSound(SoundEvents.CREAKING_DEACTIVATE);
+        this.setIsActive(false);
     }
 
     public void setIsActive(boolean bl) {

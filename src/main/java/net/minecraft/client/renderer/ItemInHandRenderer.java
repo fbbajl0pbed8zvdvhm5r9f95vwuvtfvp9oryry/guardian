@@ -28,6 +28,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.joml.Matrix4f;
@@ -485,6 +486,12 @@ public class ItemInHandRenderer {
                             break;
                         case BLOCK:
                             this.applyItemArmTransform(poseStack, humanoidArm, i);
+                            if (!(itemStack.getItem() instanceof ShieldItem)) {
+                                poseStack.translate(t * -0.14142136F, 0.08F, 0.14142136F);
+                                poseStack.mulPose(Axis.XP.rotationDegrees(-102.25F));
+                                poseStack.mulPose(Axis.YP.rotationDegrees(t * 13.365F));
+                                poseStack.mulPose(Axis.ZP.rotationDegrees(t * 78.05F));
+                            }
                             break;
                         case BOW:
                             this.applyItemArmTransform(poseStack, humanoidArm, i);

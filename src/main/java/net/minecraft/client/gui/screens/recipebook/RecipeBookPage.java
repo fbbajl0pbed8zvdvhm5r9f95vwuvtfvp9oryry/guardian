@@ -109,7 +109,7 @@ public class RecipeBookPage {
         if (this.totalPages > 1) {
             Component component = Component.translatable("gui.recipebook.page", this.currentPage + 1, this.totalPages);
             int m = this.minecraft.font.width(component);
-            guiGraphics.drawString(this.minecraft.font, component, i - m / 2 + 73, j + 141, -1, false);
+            guiGraphics.drawString(this.minecraft.font, component, i - m / 2 + 73, j + 141, -1);
         }
 
         this.hoveredButton = null;

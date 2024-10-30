@@ -6,9 +6,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
@@ -105,6 +107,16 @@ public class AttributeCommand {
                                                         )
                                                 )
                                         )
+                                        .then(
+                                            Commands.literal("reset")
+                                                .executes(
+                                                    commandContext -> resetAttributeBase(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getEntity(commandContext, "target"),
+                                                        ResourceArgument.getAttribute(commandContext, "attribute")
+                                                    )
+                                                )
+                                        )
                                 )
                                 .then(
                                     Commands.literal("modifier")
@@ -160,6 +172,15 @@ public class AttributeCommand {
                                             Commands.literal("remove")
                                                 .then(
                                                     Commands.argument("id", ResourceLocationArgument.id())
+                                                        .suggests(
+                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
+                                                                getAttributeModifiers(
+                                                                    EntityArgument.getEntity(commandContext, "target"),
+                                                                    ResourceArgument.getAttribute(commandContext, "attribute")
+                                                                ),
+                                                                suggestionsBuilder
+                                                            )
+                                                        )
                                                         .executes(
                                                             commandContext -> removeModifier(
                                                                 commandContext.getSource(),
@@ -176,6 +197,15 @@ public class AttributeCommand {
                                                     Commands.literal("get")
                                                         .then(
                                                             Commands.argument("id", ResourceLocationArgument.id())
+                                                                .suggests(
+                                                                    (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
+                                                                        getAttributeModifiers(
+                                                                            EntityArgument.getEntity(commandContext, "target"),
+                                                                            ResourceArgument.getAttribute(commandContext, "attribute")
+                                                                        ),
+                                                                        suggestionsBuilder
+                                                                    )
+                                                                )
                                                                 .executes(
                                                                     commandContext -> getAttributeModifier(
                                                                         commandContext.getSource(),
@@ -273,10 +303,28 @@ public class AttributeCommand {
         return (int)(e * d);
     }
 
+    private static Stream<ResourceLocation> getAttributeModifiers(Entity entity, Holder<Attribute> holder) throws CommandSyntaxException {
+        AttributeInstance attributeInstance = getAttributeInstance(entity, holder);
+        return attributeInstance.getModifiers().stream().map(AttributeModifier::id);
+    }
+
     private static int setAttributeBase(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder, double d) throws CommandSyntaxException {
         getAttributeInstance(entity, holder).setBaseValue(d);
         commandSourceStack.sendSuccess(
             () -> Component.translatable("commands.attribute.base_value.set.success", getAttributeDescription(holder), entity.getName(), d), false
+        );
+        return 1;
+    }
+
+    private static int resetAttributeBase(CommandSourceStack commandSourceStack, Entity entity, Holder<Attribute> holder) throws CommandSyntaxException {
+        LivingEntity livingEntity = getLivingEntity(entity);
+        if (!livingEntity.getAttributes().resetBaseValue(holder)) {
+            throw ERROR_NO_SUCH_ATTRIBUTE.create(entity.getName(), getAttributeDescription(holder));
+        }
+
+        double d = livingEntity.getAttributeBaseValue(holder);
+        commandSourceStack.sendSuccess(
+            () -> Component.translatable("commands.attribute.base_value.reset.success", getAttributeDescription(holder), entity.getName(), d), false
         );
         return 1;
     }

@@ -9,6 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.random.SimpleWeightedRandomList;
 
 public class BiomeSpecialEffects {
     public static final Codec<BiomeSpecialEffects> CODEC = RecordCodecBuilder.create(
@@ -28,7 +29,10 @@ public class BiomeSpecialEffects {
                 AmbientAdditionsSettings.CODEC
                     .optionalFieldOf("additions_sound")
                     .forGetter(biomeSpecialEffects -> biomeSpecialEffects.ambientAdditionsSettings),
-                Music.CODEC.optionalFieldOf("music").forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusic)
+                SimpleWeightedRandomList.wrappedCodecAllowingEmpty(Music.CODEC)
+                    .optionalFieldOf("music")
+                    .forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusic),
+                Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusicVolume)
             )
             .apply(instance, BiomeSpecialEffects::new)
     );
@@ -43,7 +47,8 @@ public class BiomeSpecialEffects {
     private final Optional<Holder<SoundEvent>> ambientLoopSoundEvent;
     private final Optional<AmbientMoodSettings> ambientMoodSettings;
     private final Optional<AmbientAdditionsSettings> ambientAdditionsSettings;
-    private final Optional<Music> backgroundMusic;
+    private final Optional<SimpleWeightedRandomList<Music>> backgroundMusic;
+    private final float backgroundMusicVolume;
 
     BiomeSpecialEffects(
         int i,
@@ -57,7 +62,8 @@ public class BiomeSpecialEffects {
         Optional<Holder<SoundEvent>> optional4,
         Optional<AmbientMoodSettings> optional5,
         Optional<AmbientAdditionsSettings> optional6,
-        Optional<Music> optional7
+        Optional<SimpleWeightedRandomList<Music>> optional7,
+        float f
     ) {
         this.fogColor = i;
         this.waterColor = j;
@@ -71,6 +77,7 @@ public class BiomeSpecialEffects {
         this.ambientMoodSettings = optional5;
         this.ambientAdditionsSettings = optional6;
         this.backgroundMusic = optional7;
+        this.backgroundMusicVolume = f;
     }
 
     public int getFogColor() {
@@ -117,8 +124,12 @@ public class BiomeSpecialEffects {
         return this.ambientAdditionsSettings;
     }
 
-    public Optional<Music> getBackgroundMusic() {
+    public Optional<SimpleWeightedRandomList<Music>> getBackgroundMusic() {
         return this.backgroundMusic;
+    }
+
+    public float getBackgroundMusicVolume() {
+        return this.backgroundMusicVolume;
     }
 
     public static class Builder {
@@ -133,7 +144,8 @@ public class BiomeSpecialEffects {
         private Optional<Holder<SoundEvent>> ambientLoopSoundEvent = Optional.empty();
         private Optional<AmbientMoodSettings> ambientMoodSettings = Optional.empty();
         private Optional<AmbientAdditionsSettings> ambientAdditionsSettings = Optional.empty();
-        private Optional<Music> backgroundMusic = Optional.empty();
+        private Optional<SimpleWeightedRandomList<Music>> backgroundMusic = Optional.empty();
+        private float backgroundMusicVolume = 1.0F;
 
         public BiomeSpecialEffects.Builder fogColor(int i) {
             this.fogColor = OptionalInt.of(i);
@@ -191,7 +203,26 @@ public class BiomeSpecialEffects {
         }
 
         public BiomeSpecialEffects.Builder backgroundMusic(@Nullable Music music) {
-            this.backgroundMusic = Optional.ofNullable(music);
+            if (music == null) {
+                this.backgroundMusic = Optional.empty();
+                return this;
+            } else {
+                this.backgroundMusic = Optional.of(SimpleWeightedRandomList.single(music));
+                return this;
+            }
+        }
+
+        public BiomeSpecialEffects.Builder silenceAllBackgroundMusic() {
+            return this.backgroundMusic(SimpleWeightedRandomList.empty()).backgroundMusicVolume(0.0F);
+        }
+
+        public BiomeSpecialEffects.Builder backgroundMusic(SimpleWeightedRandomList<Music> simpleWeightedRandomList) {
+            this.backgroundMusic = Optional.of(simpleWeightedRandomList);
+            return this;
+        }
+
+        public BiomeSpecialEffects.Builder backgroundMusicVolume(float f) {
+            this.backgroundMusicVolume = f;
             return this;
         }
 
@@ -208,7 +239,8 @@ public class BiomeSpecialEffects {
                 this.ambientLoopSoundEvent,
                 this.ambientMoodSettings,
                 this.ambientAdditionsSettings,
-                this.backgroundMusic
+                this.backgroundMusic,
+                this.backgroundMusicVolume
             );
         }
     }

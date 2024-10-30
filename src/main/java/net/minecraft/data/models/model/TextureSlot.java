@@ -19,6 +19,7 @@ public final class TextureSlot {
     public static final TextureSlot UP = create("up");
     public static final TextureSlot DOWN = create("down");
     public static final TextureSlot CROSS = create("cross");
+    public static final TextureSlot CROSS_EMISSIVE = create("cross_emissive");
     public static final TextureSlot PLANT = create("plant");
     public static final TextureSlot WALL = create("wall", ALL);
     public static final TextureSlot RAIL = create("rail");

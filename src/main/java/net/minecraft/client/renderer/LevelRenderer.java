@@ -15,7 +15,6 @@ import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -84,7 +83,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -420,7 +418,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         boolean bl,
         Camera camera,
         GameRenderer gameRenderer,
-        LightTexture lightTexture,
         Matrix4f matrix4f,
         Matrix4f matrix4f2
     ) {
@@ -499,7 +496,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             postChain2.addToFrame(frameGraphBuilder, i, j, this.targets);
         }
 
-        this.addParticlesPass(frameGraphBuilder, camera, lightTexture, f, fogParameters);
+        this.addParticlesPass(frameGraphBuilder, camera, f, fogParameters);
         CloudStatus cloudStatus = this.minecraft.options.getCloudsType();
         if (cloudStatus != CloudStatus.OFF) {
             float k = this.level.effects().getCloudHeight();
@@ -510,7 +507,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
         }
 
-        this.addWeatherPass(frameGraphBuilder, lightTexture, camera.getPosition(), f, fogParameters);
+        this.addWeatherPass(frameGraphBuilder, camera.getPosition(), f, fogParameters);
         if (postChain != null) {
             postChain.addToFrame(frameGraphBuilder, i, j, this.targets);
         }
@@ -669,7 +666,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         });
     }
 
-    private void addParticlesPass(FrameGraphBuilder frameGraphBuilder, Camera camera, LightTexture lightTexture, float f, FogParameters fogParameters) {
+    private void addParticlesPass(FrameGraphBuilder frameGraphBuilder, Camera camera, float f, FogParameters fogParameters) {
         FramePass framePass = frameGraphBuilder.addPass("particles");
         if (this.targets.particles != null) {
             this.targets.particles = framePass.readsAndWrites(this.targets.particles);
@@ -688,9 +685,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 resourceHandle2.get().copyDepthFrom(resourceHandle.get());
             }
 
-            RenderStateShard.PARTICLES_TARGET.setupRenderState();
-            this.minecraft.particleEngine.render(lightTexture, camera, f);
-            RenderStateShard.PARTICLES_TARGET.clearRenderState();
+            this.minecraft.particleEngine.render(camera, f, this.renderBuffers.bufferSource());
         });
     }
 
@@ -715,7 +710,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         });
     }
 
-    private void addWeatherPass(FrameGraphBuilder frameGraphBuilder, LightTexture lightTexture, Vec3 vec3, float f, FogParameters fogParameters) {
+    private void addWeatherPass(FrameGraphBuilder frameGraphBuilder, Vec3 vec3, float f, FogParameters fogParameters) {
         int i = this.minecraft.options.getEffectiveRenderDistance() * 16;
         float g = this.minecraft.gameRenderer.getDepthFar();
         FramePass framePass = frameGraphBuilder.addPass("weather");
@@ -727,10 +722,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         framePass.executes(() -> {
             RenderSystem.setShaderFog(fogParameters);
-            RenderStateShard.WEATHER_TARGET.setupRenderState();
-            this.weatherEffectRenderer.render(this.minecraft.level, lightTexture, this.ticks, f, vec3);
+            MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
+            this.weatherEffectRenderer.render(this.minecraft.level, bufferSource, this.ticks, f, vec3);
             this.worldBorderRenderer.render(this.level.getWorldBorder(), vec3, i, g);
-            RenderStateShard.WEATHER_TARGET.clearRenderState();
+            bufferSource.endBatch();
         });
     }
 
@@ -1056,12 +1051,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.targets.main = framePass.readsAndWrites(this.targets.main);
                 framePass.executes(() -> {
                     RenderSystem.setShaderFog(fogParameters);
-                    RenderStateShard.MAIN_TARGET.setupRenderState();
-                    PoseStack poseStack = new PoseStack();
                     if (skyType == DimensionSpecialEffects.SkyType.END) {
-                        this.skyRenderer.renderEndSky(poseStack);
+                        this.skyRenderer.renderEndSky();
                     } else {
-                        Tesselator tesselator = Tesselator.getInstance();
+                        PoseStack poseStack = new PoseStack();
                         float g = this.level.getSunAngle(f);
                         float h = this.level.getTimeOfDay(f);
                         float i = 1.0F - this.level.getRainLevel(f);
@@ -1069,15 +1062,17 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         int k = dimensionSpecialEffects.getSunriseOrSunsetColor(h);
                         int l = this.level.getMoonPhase();
                         int m = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), f);
-                        float n = ARGB.from8BitChannel(ARGB.red(m));
-                        float o = ARGB.from8BitChannel(ARGB.green(m));
-                        float p = ARGB.from8BitChannel(ARGB.blue(m));
+                        float n = ARGB.redFloat(m);
+                        float o = ARGB.greenFloat(m);
+                        float p = ARGB.blueFloat(m);
                         this.skyRenderer.renderSkyDisc(n, o, p);
+                        MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
                         if (dimensionSpecialEffects.isSunriseOrSunset(h)) {
-                            this.skyRenderer.renderSunriseAndSunset(poseStack, tesselator, g, k);
+                            this.skyRenderer.renderSunriseAndSunset(poseStack, bufferSource, g, k);
                         }
 
-                        this.skyRenderer.renderSunMoonAndStars(poseStack, tesselator, h, l, i, j, fogParameters);
+                        this.skyRenderer.renderSunMoonAndStars(poseStack, bufferSource, h, l, i, j, fogParameters);
+                        bufferSource.endBatch();
                         if (this.shouldRenderDarkDisc(f)) {
                             this.skyRenderer.renderDarkDisc(poseStack);
                         }
@@ -1100,14 +1095,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private void compileSections(Camera camera) {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("populate_sections_to_compile");
-        LevelLightEngine levelLightEngine = this.level.getLightEngine();
         RenderRegionCache renderRegionCache = new RenderRegionCache();
         BlockPos blockPos = camera.getBlockPosition();
         List<SectionRenderDispatcher.RenderSection> list = Lists.newArrayList();
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
-            long l = renderSection.getSectionNode();
-            if (renderSection.isDirty() && renderSection.hasAllNeighbors() && isLightOnInSectionAndNeighbors(levelLightEngine, l)) {
+            if (renderSection.isDirty() && renderSection.hasAllNeighbors()) {
                 boolean bl = false;
                 if (this.minecraft.options.prioritizeChunkUpdates().get() == PrioritizeChunkUpdates.NEARBY) {
                     BlockPos blockPos2 = renderSection.getOrigin().offset(8, 8, 8);
@@ -1138,21 +1131,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         profilerFiller.pop();
         this.scheduleTranslucentSectionResort(camera.getPosition());
-    }
-
-    private static boolean isLightOnInSectionAndNeighbors(LevelLightEngine levelLightEngine, long l) {
-        int i = SectionPos.z(l);
-        int j = SectionPos.x(l);
-
-        for (int k = i - 1; k <= i + 1; k++) {
-            for (int m = j - 1; m <= j + 1; m++) {
-                if (!levelLightEngine.lightOnInColumn(SectionPos.getZeroNode(m, k))) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
     }
 
     private void renderHitOutline(
@@ -1313,8 +1291,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         return this.sectionRenderDispatcher.isQueueEmpty();
     }
 
-    public void onChunkLoaded(ChunkPos chunkPos) {
-        this.sectionOcclusionGraph.onChunkLoaded(chunkPos);
+    public void onChunkReadyToRender(ChunkPos chunkPos) {
+        this.sectionOcclusionGraph.onChunkReadyToRender(chunkPos);
     }
 
     public void needsUpdate() {

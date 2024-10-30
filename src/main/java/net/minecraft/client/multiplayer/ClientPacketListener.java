@@ -650,8 +650,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleSetHeldSlot(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSetHeldSlotPacket, this, this.minecraft);
-        if (Inventory.isHotbarSlot(clientboundSetHeldSlotPacket.getSlot())) {
-            this.minecraft.player.getInventory().selected = clientboundSetHeldSlotPacket.getSlot();
+        if (Inventory.isHotbarSlot(clientboundSetHeldSlotPacket.slot())) {
+            this.minecraft.player.getInventory().selected = clientboundSetHeldSlotPacket.slot();
         }
     }
 
@@ -794,6 +794,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             LevelChunk levelChunk = this.level.getChunkSource().getChunk(i, j, false);
             if (levelChunk != null) {
                 this.enableChunkLight(levelChunk, i, j);
+                this.minecraft.levelRenderer.onChunkReadyToRender(levelChunk.getPos());
             }
         });
     }
@@ -946,9 +947,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     );
             }
 
-            this.minecraft
-                .particleEngine
-                .add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.minecraft.renderBuffers(), this.level, entity, livingEntity));
+            this.minecraft.particleEngine.add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.level, entity, livingEntity));
             if (entity instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getItem();
                 if (!itemStack.isEmpty()) {
@@ -1837,7 +1836,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleTitlesClear(ClientboundClearTitlesPacket clientboundClearTitlesPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundClearTitlesPacket, this, this.minecraft);
-        this.minecraft.gui.clear();
+        this.minecraft.gui.clearTitles();
         if (clientboundClearTitlesPacket.shouldResetTimes()) {
             this.minecraft.gui.resetTitleTimes();
         }
@@ -1964,6 +1963,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 break;
             case UPDATE_DISPLAY_NAME:
                 playerInfo.setTabListDisplayName(entry.displayName());
+                break;
+            case UPDATE_HAT:
+                playerInfo.setShowHat(entry.showHat());
                 break;
             case UPDATE_LIST_ORDER:
                 playerInfo.setTabListOrder(entry.listOrder());
@@ -2302,6 +2304,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     .addParticle(
                         clientboundLevelParticlesPacket.getParticle(),
                         clientboundLevelParticlesPacket.isOverrideLimiter(),
+                        clientboundLevelParticlesPacket.alwaysShow(),
                         clientboundLevelParticlesPacket.getX(),
                         clientboundLevelParticlesPacket.getY(),
                         clientboundLevelParticlesPacket.getZ(),
@@ -2326,6 +2329,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                         .addParticle(
                             clientboundLevelParticlesPacket.getParticle(),
                             clientboundLevelParticlesPacket.isOverrideLimiter(),
+                            clientboundLevelParticlesPacket.alwaysShow(),
                             clientboundLevelParticlesPacket.getX() + g,
                             clientboundLevelParticlesPacket.getY() + h,
                             clientboundLevelParticlesPacket.getZ() + j,

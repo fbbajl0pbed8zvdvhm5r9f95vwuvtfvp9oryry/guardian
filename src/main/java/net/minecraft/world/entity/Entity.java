@@ -750,9 +750,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             }
 
             this.movementThisTick.add(new Entity.Movement(vec3, vec32));
-            this.checkInsideBlocks(this.movementThisTick, this.blocksInside);
-            boolean bl = Iterables.any(this.blocksInside, blockStatex -> blockStatex.is(BlockTags.FIRE) || blockStatex.is(Blocks.LAVA));
+            List<Entity.Movement> list = List.copyOf(this.movementThisTick);
             this.movementThisTick.clear();
+            this.checkInsideBlocks(list, this.blocksInside);
+            boolean bl = Iterables.any(this.blocksInside, blockState -> blockState.is(BlockTags.FIRE) || blockState.is(Blocks.LAVA));
             this.blocksInside.clear();
             if (!bl && this.isAlive()) {
                 if (this.remainingFireTicks <= 0) {

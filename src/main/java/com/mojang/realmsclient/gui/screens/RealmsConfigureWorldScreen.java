@@ -232,9 +232,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             if (this.isMinigame()) {
                 String string2 = this.serverData.getMinigameName();
                 if (string2 != null) {
-                    guiGraphics.drawString(
-                        this.font, Component.translatable("mco.configure.world.minigame", string2), this.leftX + 80 + 20 + 10, row(13), -1, false
-                    );
+                    guiGraphics.drawString(this.font, Component.translatable("mco.configure.world.minigame", string2), this.leftX + 80 + 20 + 10, row(13), -1);
                 }
             }
         }

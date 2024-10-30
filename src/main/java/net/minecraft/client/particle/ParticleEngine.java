@@ -5,11 +5,8 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -22,6 +19,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
@@ -37,7 +35,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -72,8 +70,8 @@ public class ParticleEngine implements PreparableReloadListener {
     private static final FileToIdConverter PARTICLE_LISTER = FileToIdConverter.json("particles");
     private static final ResourceLocation PARTICLES_ATLAS_INFO = ResourceLocation.withDefaultNamespace("particles");
     private static final int MAX_PARTICLES_PER_LAYER = 16384;
-    private static final List<ParticleRenderType> RENDER_ORDER = ImmutableList.of(
-        ParticleRenderType.TERRAIN_SHEET, ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT, ParticleRenderType.CUSTOM
+    private static final List<ParticleRenderType> RENDER_ORDER = List.of(
+        ParticleRenderType.TERRAIN_SHEET, ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
     );
     protected ClientLevel level;
     private final Map<ParticleRenderType, Queue<Particle>> particles = Maps.newIdentityHashMap();
@@ -184,10 +182,8 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.SMALL_FLAME, FlameParticle.SmallFlameProvider::new);
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, DripParticle::createDripstoneWaterHangParticle);
         this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, DripParticle::createDripstoneWaterFallParticle);
-        this.register(
-            ParticleTypes.CHERRY_LEAVES,
-            spriteSet -> (simpleParticleType, clientLevel, d, e, f, g, h, i) -> new CherryParticle(clientLevel, d, e, f, spriteSet)
-        );
+        this.register(ParticleTypes.CHERRY_LEAVES, FallingLeavesParticle.CherryProvider::new);
+        this.register(ParticleTypes.PALE_OAK_LEAVES, FallingLeavesParticle.PaleOakProvider::new);
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaHangParticle);
         this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaFallParticle);
         this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
@@ -414,39 +410,54 @@ public class ParticleEngine implements PreparableReloadListener {
         }
     }
 
-    public void render(LightTexture lightTexture, Camera camera, float f) {
-        lightTexture.turnOnLightLayer();
-        RenderSystem.enableDepthTest();
-
+    public void render(Camera camera, float f, MultiBufferSource.BufferSource bufferSource) {
         for (ParticleRenderType particleRenderType : RENDER_ORDER) {
             Queue<Particle> queue = this.particles.get(particleRenderType);
             if (queue != null && !queue.isEmpty()) {
-                Tesselator tesselator = Tesselator.getInstance();
-                BufferBuilder bufferBuilder = particleRenderType.begin(tesselator, this.textureManager);
-                if (bufferBuilder != null) {
-                    for (Particle particle : queue) {
-                        try {
-                            particle.render(bufferBuilder, camera, f);
-                        } catch (Throwable throwable) {
-                            CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Particle");
-                            CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
-                            crashReportCategory.setDetail("Particle", particle::toString);
-                            crashReportCategory.setDetail("Particle Type", particleRenderType::toString);
-                            throw new ReportedException(crashReport);
-                        }
-                    }
-
-                    MeshData meshData = bufferBuilder.build();
-                    if (meshData != null) {
-                        BufferUploader.drawWithShader(meshData);
-                    }
-                }
+                renderParticleType(camera, f, bufferSource, particleRenderType, queue);
             }
         }
 
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
-        lightTexture.turnOffLightLayer();
+        Queue<Particle> queue2 = this.particles.get(ParticleRenderType.CUSTOM);
+        if (queue2 != null && !queue2.isEmpty()) {
+            renderCustomParticles(camera, f, bufferSource, queue2);
+        }
+
+        bufferSource.endBatch();
+    }
+
+    private static void renderParticleType(
+        Camera camera, float f, MultiBufferSource.BufferSource bufferSource, ParticleRenderType particleRenderType, Queue<Particle> queue
+    ) {
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(Objects.requireNonNull(particleRenderType.renderType()));
+
+        for (Particle particle : queue) {
+            try {
+                particle.render(vertexConsumer, camera, f);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Particle");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
+                crashReportCategory.setDetail("Particle", particle::toString);
+                crashReportCategory.setDetail("Particle Type", particleRenderType::toString);
+                throw new ReportedException(crashReport);
+            }
+        }
+    }
+
+    private static void renderCustomParticles(Camera camera, float f, MultiBufferSource.BufferSource bufferSource, Queue<Particle> queue) {
+        PoseStack poseStack = new PoseStack();
+
+        for (Particle particle : queue) {
+            try {
+                particle.renderCustom(poseStack, bufferSource, camera, f);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Particle");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
+                crashReportCategory.setDetail("Particle", particle::toString);
+                crashReportCategory.setDetail("Particle Type", "Custom");
+                throw new ReportedException(crashReport);
+            }
+        }
     }
 
     public void setLevel(@Nullable ClientLevel clientLevel) {

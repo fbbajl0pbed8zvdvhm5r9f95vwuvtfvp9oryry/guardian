@@ -173,7 +173,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         return this.warningLevel < 4
             ? false
             : SpawnUtil.trySpawnMob(
-                    EntityType.WARDEN, EntitySpawnReason.TRIGGERED, serverLevel, this.getBlockPos(), 20, 5, 6, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER
+                    EntityType.WARDEN, EntitySpawnReason.TRIGGERED, serverLevel, this.getBlockPos(), 20, 5, 6, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER, false
                 )
                 .isPresent();
     }

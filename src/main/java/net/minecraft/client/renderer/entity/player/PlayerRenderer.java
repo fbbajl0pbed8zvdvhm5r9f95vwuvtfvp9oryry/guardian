@@ -204,7 +204,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         double e = vec3.horizontalDistanceSqr();
         if (d > 0.0 && e > 0.0) {
             playerRenderState.shouldApplyFlyingYRot = true;
-            double g = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
+            double g = Math.min(1.0, (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e));
             double h = vec32.x * vec3.z - vec32.z * vec3.x;
             playerRenderState.flyingYRot = (float)(Math.signum(h) * Math.acos(g));
         } else {

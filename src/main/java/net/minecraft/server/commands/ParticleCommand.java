@@ -152,7 +152,7 @@ public class ParticleCommand {
         int j = 0;
 
         for (ServerPlayer serverPlayer : collection) {
-            if (commandSourceStack.getLevel().sendParticles(serverPlayer, particleOptions, bl, vec3.x, vec3.y, vec3.z, i, vec32.x, vec32.y, vec32.z, f)) {
+            if (commandSourceStack.getLevel().sendParticles(serverPlayer, particleOptions, bl, false, vec3.x, vec3.y, vec3.z, i, vec32.x, vec32.y, vec32.z, f)) {
                 j++;
             }
         }

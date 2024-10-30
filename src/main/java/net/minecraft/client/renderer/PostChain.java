@@ -8,7 +8,6 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,30 +58,27 @@ public class PostChain {
     }
 
     private static PostPass createPass(TextureManager textureManager, ShaderManager shaderManager, PostChainConfig.Pass pass) throws ShaderManager.CompilationException {
-        ResourceLocation resourceLocation = pass.program();
-        CompiledShaderProgram compiledShaderProgram = shaderManager.getProgramForLoading(
-            new ShaderProgram(resourceLocation, DefaultVertexFormat.POSITION, ShaderDefines.EMPTY)
-        );
+        CompiledShaderProgram compiledShaderProgram = shaderManager.getProgramForLoading(pass.program());
 
         for (PostChainConfig.Uniform uniform : pass.uniforms()) {
             String string = uniform.name();
             if (compiledShaderProgram.getUniform(string) == null) {
-                throw new ShaderManager.CompilationException("Uniform '" + string + "' does not exist for " + resourceLocation);
+                throw new ShaderManager.CompilationException("Uniform '" + string + "' does not exist for " + pass.programId());
             }
         }
 
-        String string2 = resourceLocation.toString();
+        String string2 = pass.programId().toString();
         PostPass postPass = new PostPass(string2, compiledShaderProgram, pass.outputTarget(), pass.uniforms());
 
         for (PostChainConfig.Input input : pass.inputs()) {
             switch (input) {
-                case PostChainConfig.TextureInput(String string3, ResourceLocation resourceLocation2, int i, int j, boolean bl):
-                    AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation2.withPath(stringx -> "textures/effect/" + stringx + ".png"));
+                case PostChainConfig.TextureInput(String string3, ResourceLocation resourceLocation, int i, int j, boolean bl):
+                    AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation.withPath(stringx -> "textures/effect/" + stringx + ".png"));
                     abstractTexture.setFilter(bl, false);
                     postPass.addInput(new PostPass.TextureInput(string3, abstractTexture, i, j));
                     break;
-                case PostChainConfig.TargetInput(String string4, ResourceLocation resourceLocation3, boolean bl2, boolean bl3):
-                    postPass.addInput(new PostPass.TargetInput(string4, resourceLocation3, bl2, bl3));
+                case PostChainConfig.TargetInput(String string4, ResourceLocation resourceLocation2, boolean bl2, boolean bl3):
+                    postPass.addInput(new PostPass.TargetInput(string4, resourceLocation2, bl2, bl3));
                     break;
                 default:
                     throw new MatchException(null, null);

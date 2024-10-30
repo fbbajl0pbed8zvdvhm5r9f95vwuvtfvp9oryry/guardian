@@ -74,7 +74,9 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
 
     void handleSetCommandMinecart(ServerboundSetCommandMinecartPacket serverboundSetCommandMinecartPacket);
 
-    void handlePickItem(ServerboundPickItemPacket serverboundPickItemPacket);
+    void handlePickItemFromBlock(ServerboundPickItemFromBlockPacket serverboundPickItemFromBlockPacket);
+
+    void handlePickItemFromEntity(ServerboundPickItemFromEntityPacket serverboundPickItemFromEntityPacket);
 
     void handleRenameItem(ServerboundRenameItemPacket serverboundRenameItemPacket);
 

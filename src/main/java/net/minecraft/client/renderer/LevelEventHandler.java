@@ -568,7 +568,9 @@ public class LevelEventHandler {
                 break;
             case 3000:
                 this.level
-                    .addParticle(ParticleTypes.EXPLOSION_EMITTER, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                    .addParticle(
+                        ParticleTypes.EXPLOSION_EMITTER, true, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0
+                    );
                 this.level
                     .playLocalSound(
                         blockPos,
@@ -665,7 +667,6 @@ public class LevelEventHandler {
                     this.level
                         .addParticle(
                             new ShriekParticleOption(sb * 5),
-                            false,
                             blockPos.getX() + 0.5,
                             blockPos.getY() + SculkShriekerBlock.TOP_Y,
                             blockPos.getZ() + 0.5,

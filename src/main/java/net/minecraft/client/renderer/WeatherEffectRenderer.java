@@ -1,11 +1,6 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -60,7 +55,7 @@ public class WeatherEffectRenderer {
         }
     }
 
-    public void render(Level level, LightTexture lightTexture, int i, float f, Vec3 vec3) {
+    public void render(Level level, MultiBufferSource multiBufferSource, int i, float f, Vec3 vec3) {
         float g = level.getRainLevel(f);
         if (!(g <= 0.0F)) {
             int j = Minecraft.useFancyGraphics() ? 10 : 5;
@@ -68,7 +63,7 @@ public class WeatherEffectRenderer {
             List<WeatherEffectRenderer.ColumnInstance> list2 = new ArrayList<>();
             this.collectColumnInstances(level, i, f, vec3, j, list, list2);
             if (!list.isEmpty() || !list2.isEmpty()) {
-                this.render(lightTexture, vec3, j, g, list, list2);
+                this.render(multiBufferSource, vec3, j, g, list, list2);
             }
         }
     }
@@ -106,29 +101,22 @@ public class WeatherEffectRenderer {
     }
 
     private void render(
-        LightTexture lightTexture, Vec3 vec3, int i, float f, List<WeatherEffectRenderer.ColumnInstance> list, List<WeatherEffectRenderer.ColumnInstance> list2
+        MultiBufferSource multiBufferSource,
+        Vec3 vec3,
+        int i,
+        float f,
+        List<WeatherEffectRenderer.ColumnInstance> list,
+        List<WeatherEffectRenderer.ColumnInstance> list2
     ) {
-        lightTexture.turnOnLightLayer();
-        Tesselator tesselator = Tesselator.getInstance();
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(Minecraft.useShaderTransparency());
-        RenderSystem.setShader(CoreShaders.PARTICLE);
         if (!list.isEmpty()) {
-            RenderSystem.setShaderTexture(0, RAIN_LOCATION);
-            this.renderInstances(tesselator, list, vec3, 1.0F, i, f);
+            RenderType renderType = RenderType.weather(RAIN_LOCATION, Minecraft.useShaderTransparency());
+            this.renderInstances(multiBufferSource.getBuffer(renderType), list, vec3, 1.0F, i, f);
         }
 
         if (!list2.isEmpty()) {
-            RenderSystem.setShaderTexture(0, SNOW_LOCATION);
-            this.renderInstances(tesselator, list2, vec3, 0.8F, i, f);
+            RenderType renderType2 = RenderType.weather(SNOW_LOCATION, Minecraft.useShaderTransparency());
+            this.renderInstances(multiBufferSource.getBuffer(renderType2), list2, vec3, 0.8F, i, f);
         }
-
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-        RenderSystem.disableBlend();
-        lightTexture.turnOffLightLayer();
     }
 
     private WeatherEffectRenderer.ColumnInstance createRainColumnInstance(RandomSource randomSource, int i, int j, int k, int l, int m, int n, float f) {
@@ -149,9 +137,7 @@ public class WeatherEffectRenderer {
         return new WeatherEffectRenderer.ColumnInstance(j, m, k, l, h, p + o, q);
     }
 
-    private void renderInstances(Tesselator tesselator, List<WeatherEffectRenderer.ColumnInstance> list, Vec3 vec3, float f, int i, float g) {
-        BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-
+    private void renderInstances(VertexConsumer vertexConsumer, List<WeatherEffectRenderer.ColumnInstance> list, Vec3 vec3, float f, int i, float g) {
         for (WeatherEffectRenderer.ColumnInstance columnInstance : list) {
             float h = (float)(columnInstance.x + 0.5 - vec3.x);
             float j = (float)(columnInstance.z + 0.5 - vec3.z);
@@ -171,13 +157,11 @@ public class WeatherEffectRenderer {
             float x = columnInstance.uOffset + 1.0F;
             float y = columnInstance.bottomY * 0.25F + columnInstance.vOffset;
             float z = columnInstance.topY * 0.25F + columnInstance.vOffset;
-            bufferBuilder.addVertex(q, s, u).setUv(w, y).setColor(m).setLight(columnInstance.lightCoords);
-            bufferBuilder.addVertex(r, s, v).setUv(x, y).setColor(m).setLight(columnInstance.lightCoords);
-            bufferBuilder.addVertex(r, t, v).setUv(x, z).setColor(m).setLight(columnInstance.lightCoords);
-            bufferBuilder.addVertex(q, t, u).setUv(w, z).setColor(m).setLight(columnInstance.lightCoords);
+            vertexConsumer.addVertex(q, s, u).setUv(w, y).setColor(m).setLight(columnInstance.lightCoords);
+            vertexConsumer.addVertex(r, s, v).setUv(x, y).setColor(m).setLight(columnInstance.lightCoords);
+            vertexConsumer.addVertex(r, t, v).setUv(x, z).setColor(m).setLight(columnInstance.lightCoords);
+            vertexConsumer.addVertex(q, t, u).setUv(w, z).setColor(m).setLight(columnInstance.lightCoords);
         }
-
-        BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
     }
 
     public void tickRainParticles(ClientLevel clientLevel, Camera camera, int i, ParticleStatus particleStatus) {

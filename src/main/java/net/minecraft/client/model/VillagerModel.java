@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -7,17 +8,20 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class VillagerModel extends EntityModel<VillagerRenderState> implements HeadedModel, VillagerHeadModel {
+public class VillagerModel extends EntityModel<VillagerRenderState> implements HeadedModel, VillagerLikeModel {
+    public static final MeshTransformer BABY_TRANSFORMER = MeshTransformer.scaling(0.5F);
     private final ModelPart head;
     private final ModelPart hat;
     private final ModelPart hatRim;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
+    private final ModelPart arms;
 
     public VillagerModel(ModelPart modelPart) {
         super(modelPart);
@@ -26,6 +30,7 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
         this.hatRim = this.hat.getChild("hat_rim");
         this.rightLeg = modelPart.getChild("right_leg");
         this.leftLeg = modelPart.getChild("left_leg");
+        this.arms = modelPart.getChild("arms");
     }
 
     public static MeshDefinition createBodyModel() {
@@ -99,6 +104,12 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
         this.head.visible = bl;
         this.hat.visible = bl;
         this.hatRim.visible = bl;
+    }
+
+    @Override
+    public void translateToArms(PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
+        this.arms.translateAndRotate(poseStack);
     }
 }
 

@@ -62,11 +62,6 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    public boolean onlyOpCanSetNbt() {
-        return true;
-    }
-
-    @Override
     public void setEntityId(EntityType<?> entityType, RandomSource randomSource) {
         this.trialSpawner.getData().setEntityId(this.trialSpawner, randomSource, entityType);
         this.setChanged();

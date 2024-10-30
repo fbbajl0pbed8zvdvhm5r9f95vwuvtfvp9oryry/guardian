@@ -14,7 +14,9 @@ import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -165,8 +167,15 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     protected void apply(ShaderManager.Configs configs, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(configs);
         Map<ShaderProgram, ShaderManager.CompilationException> map = new HashMap<>();
+        List<ShaderProgram> list = new ArrayList<>(CoreShaders.getProgramsToPreload());
 
-        for (ShaderProgram shaderProgram : CoreShaders.getProgramsToPreload()) {
+        for (PostChainConfig postChainConfig : configs.postChains.values()) {
+            for (PostChainConfig.Pass pass : postChainConfig.passes()) {
+                list.add(pass.program());
+            }
+        }
+
+        for (ShaderProgram shaderProgram : list) {
             try {
                 compilationCache.programs.put(shaderProgram, Optional.of(compilationCache.compileProgram(shaderProgram)));
             } catch (ShaderManager.CompilationException compilationException) {
@@ -189,6 +198,13 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     @Override
     public String getName() {
         return "Shader Loader";
+    }
+
+    private void tryTriggerRecovery(Exception exception) {
+        if (!this.compilationCache.triggeredRecovery) {
+            this.recoveryHandler.accept(exception);
+            this.compilationCache.triggeredRecovery = true;
+        }
     }
 
     public void preloadForStartup(ResourceProvider resourceProvider, ShaderProgram... shaderPrograms) throws IOException, ShaderManager.CompilationException {
@@ -230,7 +246,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         } catch (ShaderManager.CompilationException compilationException) {
             LOGGER.error("Failed to load shader program: {}", shaderProgram, compilationException);
             this.compilationCache.programs.put(shaderProgram, Optional.empty());
-            this.recoveryHandler.accept(compilationException);
+            this.tryTriggerRecovery(compilationException);
             return null;
         }
     }
@@ -259,7 +275,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         } catch (ShaderManager.CompilationException compilationException) {
             LOGGER.error("Failed to load post chain: {}", resourceLocation, compilationException);
             this.compilationCache.postChains.put(resourceLocation, Optional.empty());
-            this.recoveryHandler.accept(compilationException);
+            this.tryTriggerRecovery(compilationException);
             return null;
         }
     }
@@ -275,6 +291,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         final Map<ShaderProgram, Optional<CompiledShaderProgram>> programs = new HashMap<>();
         final Map<ShaderManager.ShaderCompilationKey, CompiledShader> shaders = new HashMap<>();
         final Map<ResourceLocation, Optional<PostChain>> postChains = new HashMap<>();
+        boolean triggeredRecovery;
 
         CompilationCache(final ShaderManager.Configs configs) {
             this.configs = configs;

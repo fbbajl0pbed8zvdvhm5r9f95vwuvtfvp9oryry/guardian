@@ -8,11 +8,14 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.DonkeyRenderState;
 
 @Environment(EnvType.CLIENT)
 public class DonkeyModel extends AbstractEquineModel<DonkeyRenderState> {
+    public static final float DONKEY_SCALE = 0.87F;
+    public static final float MULE_SCALE = 0.92F;
     private final ModelPart leftChest = this.body.getChild("left_chest");
     private final ModelPart rightChest = this.body.getChild("right_chest");
 
@@ -20,16 +23,16 @@ public class DonkeyModel extends AbstractEquineModel<DonkeyRenderState> {
         super(modelPart);
     }
 
-    public static LayerDefinition createBodyLayer() {
+    public static LayerDefinition createBodyLayer(float f) {
         MeshDefinition meshDefinition = AbstractEquineModel.createBodyMesh(CubeDeformation.NONE);
         modifyMesh(meshDefinition.getRoot());
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(meshDefinition, 64, 64).apply(MeshTransformer.scaling(f));
     }
 
-    public static LayerDefinition createBabyLayer() {
+    public static LayerDefinition createBabyLayer(float f) {
         MeshDefinition meshDefinition = AbstractEquineModel.createFullScaleBabyMesh(CubeDeformation.NONE);
         modifyMesh(meshDefinition.getRoot());
-        return LayerDefinition.create(AbstractEquineModel.BABY_TRANSFORMER.apply(meshDefinition), 64, 64);
+        return LayerDefinition.create(AbstractEquineModel.BABY_TRANSFORMER.apply(meshDefinition), 64, 64).apply(MeshTransformer.scaling(f));
     }
 
     private static void modifyMesh(PartDefinition partDefinition) {

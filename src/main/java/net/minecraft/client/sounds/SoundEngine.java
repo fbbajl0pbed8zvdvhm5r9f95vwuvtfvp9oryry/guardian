@@ -159,6 +159,15 @@ public class SoundEngine {
         }
     }
 
+    public void setVolume(SoundInstance soundInstance, float f) {
+        if (this.loaded) {
+            ChannelAccess.ChannelHandle channelHandle = this.instanceToChannel.get(soundInstance);
+            if (channelHandle != null) {
+                channelHandle.execute(channel -> channel.setVolume(f * this.calculateVolume(soundInstance)));
+            }
+        }
+    }
+
     public void stopAll() {
         if (this.loaded) {
             this.executor.flush();

@@ -346,7 +346,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.forceDifficulty();
         this.prepareLevels(chunkProgressListener);
         if (profiledDuration != null) {
-            profiledDuration.finish();
+            profiledDuration.finish(true);
         }
 
         if (bl) {

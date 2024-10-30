@@ -19,6 +19,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.level.GameType;
 
 public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacketListener> {
@@ -46,6 +47,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LISTED,
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LATENCY,
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,
+            ClientboundPlayerInfoUpdatePacket.Action.UPDATE_HAT,
             ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LIST_ORDER
         );
         return new ClientboundPlayerInfoUpdatePacket(enumSet, collection);
@@ -138,6 +140,10 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         UPDATE_LIST_ORDER(
             (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.listOrder = registryFriendlyByteBuf.readVarInt(),
             (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeVarInt(entry.listOrder)
+        ),
+        UPDATE_HAT(
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.showHat = registryFriendlyByteBuf.readBoolean(),
+            (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeBoolean(entry.showHat)
         );
 
         final ClientboundPlayerInfoUpdatePacket.Action.Reader reader;
@@ -164,6 +170,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         int latency,
         GameType gameMode,
         @Nullable Component displayName,
+        boolean showHat,
         int listOrder,
         @Nullable RemoteChatSession.Data chatSession
     ) {
@@ -175,6 +182,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
                 serverPlayer.connection.latency(),
                 serverPlayer.gameMode.getGameModeForPlayer(),
                 serverPlayer.getTabListDisplayName(),
+                serverPlayer.isModelPartShown(PlayerModelPart.HAT),
                 serverPlayer.getTabListOrder(),
                 Optionull.map(serverPlayer.getChatSession(), RemoteChatSession::asData)
             );
@@ -190,6 +198,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         GameType gameMode = GameType.DEFAULT_MODE;
         @Nullable
         Component displayName;
+        boolean showHat;
         int listOrder;
         @Nullable
         RemoteChatSession.Data chatSession;
@@ -200,7 +209,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
 
         ClientboundPlayerInfoUpdatePacket.Entry build() {
             return new ClientboundPlayerInfoUpdatePacket.Entry(
-                this.profileId, this.profile, this.listed, this.latency, this.gameMode, this.displayName, this.listOrder, this.chatSession
+                this.profileId, this.profile, this.listed, this.latency, this.gameMode, this.displayName, this.showHat, this.listOrder, this.chatSession
             );
         }
     }

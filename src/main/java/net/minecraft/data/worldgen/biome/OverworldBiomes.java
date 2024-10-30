@@ -555,12 +555,17 @@ public class OverworldBiomes {
         );
         if (!bl) {
             BiomeDefaultFeatures.addForestFlowers(builder2);
+        } else {
+            builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PALE_MOSS_PATCH);
+            builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PALE_GARDEN_FLOWERS);
         }
 
         BiomeDefaultFeatures.addDefaultOres(builder2);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         if (!bl) {
             BiomeDefaultFeatures.addDefaultFlowers(builder2);
+        } else {
+            builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.FLOWER_PALE_GARDEN);
         }
 
         BiomeDefaultFeatures.addForestGrass(builder2);
@@ -569,7 +574,6 @@ public class OverworldBiomes {
         }
 
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2);
-        Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FOREST);
         return new Biome.BiomeBuilder()
             .hasPrecipitation(true)
             .temperature(0.7F)
@@ -584,7 +588,7 @@ public class OverworldBiomes {
                         .grassColorOverride(7832178)
                         .foliageColorOverride(8883574)
                         .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
-                        .backgroundMusic(music)
+                        .silenceAllBackgroundMusic()
                         .build()
                     : new BiomeSpecialEffects.Builder()
                         .waterColor(4159204)
@@ -593,7 +597,7 @@ public class OverworldBiomes {
                         .skyColor(calculateSkyColor(0.7F))
                         .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.DARK_FOREST)
                         .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
-                        .backgroundMusic(music)
+                        .backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FOREST))
                         .build()
             )
             .mobSpawnSettings(builder.build())

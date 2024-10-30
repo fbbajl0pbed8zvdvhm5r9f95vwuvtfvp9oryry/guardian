@@ -207,7 +207,7 @@ public class ServerExplosion implements Explosion {
                         g *= s;
                         h *= s;
                         Vec3 vec3 = new Vec3(e, g, h);
-                        entity.setDeltaMovement(entity.getDeltaMovement().add(vec3));
+                        entity.push(vec3);
                         if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
                             this.hitPlayers.put(player, vec3);
                         }
@@ -292,6 +292,10 @@ public class ServerExplosion implements Explosion {
     @Override
     public Entity getDirectSourceEntity() {
         return this.source;
+    }
+
+    public DamageSource getDamageSource() {
+        return this.damageSource;
     }
 
     @Override

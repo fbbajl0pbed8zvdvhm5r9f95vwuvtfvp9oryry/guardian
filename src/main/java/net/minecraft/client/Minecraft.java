@@ -51,6 +51,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
@@ -160,6 +161,7 @@ import net.minecraft.client.resources.model.EquipmentModelSet;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.sounds.MusicInfo;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.telemetry.ClientTelemetryManager;
@@ -169,9 +171,7 @@ import net.minecraft.client.tutorial.Tutorial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -221,6 +221,7 @@ import net.minecraft.util.profiling.metrics.profiling.ActiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.InactiveMetricsRecorder;
 import net.minecraft.util.profiling.metrics.profiling.MetricsRecorder;
 import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
+import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -228,15 +229,12 @@ import net.minecraft.world.TickRateManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.ChatVisiblity;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -789,7 +787,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.options.resourcePacks.clear();
         this.options.incompatibleResourcePacks.clear();
         this.options.save();
-        this.reloadResourcePacks(true, gameLoadCookie).thenRun(() -> this.addResourcePackLoadFailToast(component));
+        this.reloadResourcePacks(true, gameLoadCookie).thenRunAsync(() -> this.addResourcePackLoadFailToast(component), this);
     }
 
     private void abortResourcePackRecovery() {
@@ -1754,7 +1752,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 if (!this.options.joinedFirstServer && this.isMultiplayerServer()) {
                     Component component = Component.translatable("tutorial.socialInteractions.title");
                     Component component2 = Component.translatable("tutorial.socialInteractions.description", Tutorial.key("socialInteractions"));
-                    this.socialInteractionsToast = new TutorialToast(TutorialToast.Icons.SOCIAL_INTERACTIONS, component, component2, true, 8000);
+                    this.socialInteractionsToast = new TutorialToast(this.font, TutorialToast.Icons.SOCIAL_INTERACTIONS, component, component2, true, 8000);
                     this.toastManager.addToast(this.socialInteractionsToast);
                     this.options.joinedFirstServer = true;
                     this.options.save();
@@ -2201,73 +2199,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private void pickBlock() {
         if (this.hitResult != null && this.hitResult.getType() != HitResult.Type.MISS) {
-            boolean bl = this.player.getAbilities().instabuild;
-            BlockEntity blockEntity = null;
-            HitResult.Type type = this.hitResult.getType();
-            ItemStack itemStack;
-            if (type == HitResult.Type.BLOCK) {
-                BlockPos blockPos = ((BlockHitResult)this.hitResult).getBlockPos();
-                BlockState blockState = this.level.getBlockState(blockPos);
-                if (blockState.isAir()) {
-                    return;
-                }
-
-                Block block = blockState.getBlock();
-                itemStack = block.getCloneItemStack(this.level, blockPos, blockState);
-                if (itemStack.isEmpty()) {
-                    return;
-                }
-
-                if (bl && Screen.hasControlDown() && blockState.hasBlockEntity()) {
-                    blockEntity = this.level.getBlockEntity(blockPos);
-                }
-            } else {
-                if (type != HitResult.Type.ENTITY || !bl) {
-                    return;
-                }
-
-                Entity entity = ((EntityHitResult)this.hitResult).getEntity();
-                itemStack = entity.getPickResult();
-                if (itemStack == null) {
-                    return;
-                }
-            }
-
-            if (itemStack.isEmpty()) {
-                String string = "";
-                if (type == HitResult.Type.BLOCK) {
-                    string = BuiltInRegistries.BLOCK.getKey(this.level.getBlockState(((BlockHitResult)this.hitResult).getBlockPos()).getBlock()).toString();
-                } else if (type == HitResult.Type.ENTITY) {
-                    string = BuiltInRegistries.ENTITY_TYPE.getKey(((EntityHitResult)this.hitResult).getEntity().getType()).toString();
-                }
-
-                LOGGER.warn("Picking on: [{}] {} gave null item", type, string);
-            } else {
-                Inventory inventory = this.player.getInventory();
-                if (blockEntity != null) {
-                    this.addCustomNbtData(itemStack, blockEntity, this.level.registryAccess());
-                }
-
-                int i = inventory.findSlotMatchingItem(itemStack);
-                if (bl) {
-                    inventory.setPickedItem(itemStack);
-                    this.gameMode.handleCreativeModeItemAdd(this.player.getItemInHand(InteractionHand.MAIN_HAND), 36 + inventory.selected);
-                } else if (i != -1) {
-                    if (Inventory.isHotbarSlot(i)) {
-                        inventory.selected = i;
-                    } else {
-                        this.gameMode.handlePickItem(i);
-                    }
-                }
+            boolean bl = Screen.hasControlDown();
+            switch (this.hitResult) {
+                case BlockHitResult blockHitResult:
+                    this.gameMode.handlePickItemFromBlock(blockHitResult.getBlockPos(), bl);
+                    break;
+                case EntityHitResult entityHitResult:
+                    this.gameMode.handlePickItemFromEntity(entityHitResult.getEntity(), bl);
+                    break;
+                default:
             }
         }
-    }
-
-    private void addCustomNbtData(ItemStack itemStack, BlockEntity blockEntity, RegistryAccess registryAccess) {
-        CompoundTag compoundTag = blockEntity.saveCustomAndMetadata(registryAccess);
-        blockEntity.removeComponentsFromTag(compoundTag);
-        BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), compoundTag);
-        itemStack.applyComponents(blockEntity.collectComponents());
     }
 
     public CrashReport fillReport(CrashReport crashReport) {
@@ -2457,27 +2399,37 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.soundManager;
     }
 
-    public Music getSituationalMusic() {
+    public MusicInfo getSituationalMusic() {
         Music music = Optionull.map(this.screen, Screen::getBackgroundMusic);
         if (music != null) {
-            return music;
+            return new MusicInfo(music);
         }
 
         if (this.player != null) {
-            if (this.player.level().dimension() == Level.END) {
-                return this.gui.getBossOverlay().shouldPlayMusic() ? Musics.END_BOSS : Musics.END;
-            } else {
-                Holder<Biome> holder = this.player.level().getBiome(this.player.blockPosition());
-                if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER) && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
-                    return this.player.level().dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly
-                        ? Musics.CREATIVE
-                        : holder.value().getBackgroundMusic().orElse(Musics.GAME);
+            Level level = this.player.level();
+            if (level.dimension() == Level.END) {
+                return this.gui.getBossOverlay().shouldPlayMusic() ? new MusicInfo(Musics.END_BOSS) : new MusicInfo(Musics.END);
+            }
+
+            Holder<Biome> holder = level.getBiome(this.player.blockPosition());
+            float f = holder.value().getBackgroundMusicVolume();
+            if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER) && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
+                if (level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly) {
+                    return new MusicInfo(Musics.CREATIVE, f);
                 } else {
-                    return Musics.UNDER_WATER;
+                    Optional<SimpleWeightedRandomList<Music>> optional = holder.value().getBackgroundMusic();
+                    if (optional.isPresent()) {
+                        Optional<Music> optional2 = optional.get().getRandomValue(level.random);
+                        return new MusicInfo(optional2.orElse(null), f);
+                    } else {
+                        return new MusicInfo(Musics.GAME, f);
+                    }
                 }
+            } else {
+                return new MusicInfo(Musics.UNDER_WATER, f);
             }
         } else {
-            return Musics.MENU;
+            return new MusicInfo(Musics.MENU);
         }
     }
 

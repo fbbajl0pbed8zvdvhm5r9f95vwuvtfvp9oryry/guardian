@@ -59,7 +59,7 @@ public interface SculkBehaviour {
     default boolean attemptSpreadVein(
         LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, @Nullable Collection<Direction> collection, boolean bl
     ) {
-        return ((MultifaceBlock)Blocks.SCULK_VEIN).getSpreader().spreadAll(blockState, levelAccessor, blockPos, bl) > 0L;
+        return ((MultifaceSpreadeableBlock)Blocks.SCULK_VEIN).getSpreader().spreadAll(blockState, levelAccessor, blockPos, bl) > 0L;
     }
 
     default boolean canChangeBlockStateOnSpread() {

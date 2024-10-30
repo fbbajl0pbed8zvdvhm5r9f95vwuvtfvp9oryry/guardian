@@ -882,7 +882,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                         10,
                         8,
                         6,
-                        SpawnUtil.Strategy.LEGACY_IRON_GOLEM
+                        SpawnUtil.Strategy.LEGACY_IRON_GOLEM,
+                        false
                     )
                     .isEmpty()) {
                     list.forEach(GolemSensor::golemDetected);

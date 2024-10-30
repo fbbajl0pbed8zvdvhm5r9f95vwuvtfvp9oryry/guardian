@@ -44,6 +44,7 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
             .add(Biomes.BIRCH_FOREST)
             .add(Biomes.OLD_GROWTH_BIRCH_FOREST)
             .add(Biomes.DARK_FOREST)
+            .add(Biomes.PALE_GARDEN)
             .add(Biomes.GROVE);
         this.tag(BiomeTags.IS_SAVANNA).add(Biomes.SAVANNA).add(Biomes.SAVANNA_PLATEAU).add(Biomes.WINDSWEPT_SAVANNA);
         TagsProvider.TagAppender<Biome> tagAppender = this.tag(BiomeTags.IS_NETHER);
@@ -148,6 +149,7 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
             .add(Biomes.FLOWER_FOREST)
             .add(Biomes.BIRCH_FOREST)
             .add(Biomes.DARK_FOREST)
+            .add(Biomes.PALE_GARDEN)
             .add(Biomes.OLD_GROWTH_BIRCH_FOREST)
             .add(Biomes.OLD_GROWTH_PINE_TAIGA)
             .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)

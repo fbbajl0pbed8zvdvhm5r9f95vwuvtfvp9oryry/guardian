@@ -100,6 +100,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
     private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
     private static final double MINOR_COLLISION_ANGLE_THRESHOLD_RADIAN = 0.13962634F;
+    public static final float USING_ITEM_SPEED_FACTOR = 0.2F;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
@@ -396,7 +397,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return this.permissionLevel;
     }
 
@@ -667,13 +668,18 @@ public class LocalPlayer extends AbstractClientPlayer {
             && !this.isPassenger()
             && this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING)
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
-        float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
-        this.input.tick(this.isMovingSlowly(), f);
+        this.input.tick();
         this.minecraft.getTutorial().onInput(this.input);
         if (this.isUsingItem() && !this.isPassenger()) {
+            this.setSprinting(false);
             this.input.leftImpulse *= 0.2F;
             this.input.forwardImpulse *= 0.2F;
             this.sprintTriggerTime = 0;
+        } else if (this.isMovingSlowly()) {
+            this.setSprinting(false);
+            float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
+            this.input.leftImpulse *= f;
+            this.input.forwardImpulse *= f;
         }
 
         boolean bl4 = false;
@@ -1044,7 +1050,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             && !this.isUsingItem()
             && !this.hasEffect(MobEffects.BLINDNESS)
             && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
-            && !this.isFallFlying();
+            && !this.isFallFlying()
+            && !this.isMovingSlowly();
     }
 
     private boolean vehicleCanSprint(Entity entity) {

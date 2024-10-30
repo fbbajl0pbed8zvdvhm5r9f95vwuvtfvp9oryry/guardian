@@ -11,12 +11,15 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 
 public class Style {
-    public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null);
+    public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
     public static final ResourceLocation DEFAULT_FONT = ResourceLocation.withDefaultNamespace("default");
     @Nullable
     final TextColor color;
+    @Nullable
+    final Integer shadowColor;
     @Nullable
     final Boolean bold;
     @Nullable
@@ -38,15 +41,16 @@ public class Style {
 
     private static Style create(
         Optional<TextColor> optional,
-        Optional<Boolean> optional2,
+        Optional<Integer> optional2,
         Optional<Boolean> optional3,
         Optional<Boolean> optional4,
         Optional<Boolean> optional5,
         Optional<Boolean> optional6,
-        Optional<ClickEvent> optional7,
-        Optional<HoverEvent> optional8,
-        Optional<String> optional9,
-        Optional<ResourceLocation> optional10
+        Optional<Boolean> optional7,
+        Optional<ClickEvent> optional8,
+        Optional<HoverEvent> optional9,
+        Optional<String> optional10,
+        Optional<ResourceLocation> optional11
     ) {
         Style style = new Style(
             optional.orElse(null),
@@ -58,13 +62,15 @@ public class Style {
             optional7.orElse(null),
             optional8.orElse(null),
             optional9.orElse(null),
-            optional10.orElse(null)
+            optional10.orElse(null),
+            optional11.orElse(null)
         );
         return style.equals(EMPTY) ? EMPTY : style;
     }
 
     private Style(
         @Nullable TextColor textColor,
+        @Nullable Integer integer,
         @Nullable Boolean boolean_,
         @Nullable Boolean boolean_2,
         @Nullable Boolean boolean_3,
@@ -76,6 +82,7 @@ public class Style {
         @Nullable ResourceLocation resourceLocation
     ) {
         this.color = textColor;
+        this.shadowColor = integer;
         this.bold = boolean_;
         this.italic = boolean_2;
         this.underlined = boolean_3;
@@ -90,6 +97,11 @@ public class Style {
     @Nullable
     public TextColor getColor() {
         return this.color;
+    }
+
+    @Nullable
+    public Integer getShadowColor() {
+        return this.shadowColor;
     }
 
     public boolean isBold() {
@@ -145,6 +157,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     textColor,
+                    this.shadowColor,
                     this.bold,
                     this.italic,
                     this.underlined,
@@ -168,12 +181,33 @@ public class Style {
         return this.withColor(TextColor.fromRgb(i));
     }
 
+    public Style withShadowColor(int i) {
+        return checkEmptyAfterChange(
+            new Style(
+                this.color,
+                i,
+                this.bold,
+                this.italic,
+                this.underlined,
+                this.strikethrough,
+                this.obfuscated,
+                this.clickEvent,
+                this.hoverEvent,
+                this.insertion,
+                this.font
+            ),
+            this.shadowColor,
+            i
+        );
+    }
+
     public Style withBold(@Nullable Boolean boolean_) {
         return Objects.equals(this.bold, boolean_)
             ? this
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     boolean_,
                     this.italic,
                     this.underlined,
@@ -195,6 +229,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     this.bold,
                     boolean_,
                     this.underlined,
@@ -216,6 +251,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     this.bold,
                     this.italic,
                     boolean_,
@@ -236,7 +272,17 @@ public class Style {
             ? this
             : checkEmptyAfterChange(
                 new Style(
-                    this.color, this.bold, this.italic, this.underlined, boolean_, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+                    this.color,
+                    this.shadowColor,
+                    this.bold,
+                    this.italic,
+                    this.underlined,
+                    boolean_,
+                    this.obfuscated,
+                    this.clickEvent,
+                    this.hoverEvent,
+                    this.insertion,
+                    this.font
                 ),
                 this.strikethrough,
                 boolean_
@@ -249,6 +295,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     this.bold,
                     this.italic,
                     this.underlined,
@@ -270,6 +317,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     this.bold,
                     this.italic,
                     this.underlined,
@@ -291,6 +339,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     this.bold,
                     this.italic,
                     this.underlined,
@@ -312,6 +361,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     this.bold,
                     this.italic,
                     this.underlined,
@@ -333,6 +383,7 @@ public class Style {
             : checkEmptyAfterChange(
                 new Style(
                     this.color,
+                    this.shadowColor,
                     this.bold,
                     this.italic,
                     this.underlined,
@@ -377,7 +428,9 @@ public class Style {
                 textColor = TextColor.fromLegacyFormat(chatFormatting);
         }
 
-        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+        return new Style(
+            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
     }
 
     public Style applyLegacyFormat(ChatFormatting chatFormatting) {
@@ -414,7 +467,9 @@ public class Style {
                 textColor = TextColor.fromLegacyFormat(chatFormatting);
         }
 
-        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+        return new Style(
+            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
     }
 
     public Style applyFormats(ChatFormatting... chatFormattings) {
@@ -449,7 +504,9 @@ public class Style {
             }
         }
 
-        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+        return new Style(
+            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
     }
 
     public Style applyTo(Style style) {
@@ -460,6 +517,7 @@ public class Style {
                 ? this
                 : new Style(
                     this.color != null ? this.color : style.color,
+                    this.shadowColor != null ? this.shadowColor : style.shadowColor,
                     this.bold != null ? this.bold : style.bold,
                     this.italic != null ? this.italic : style.italic,
                     this.underlined != null ? this.underlined : style.underlined,
@@ -511,6 +569,7 @@ public class Style {
 
         Collector collector = new Collector();
         collector.addValueString("color", this.color);
+        collector.addValueString("shadowColor", this.shadowColor);
         collector.addFlagString("bold", this.bold);
         collector.addFlagString("italic", this.italic);
         collector.addFlagString("underlined", this.underlined);
@@ -533,6 +592,7 @@ public class Style {
                 ? false
                 : this.bold == style.bold
                     && Objects.equals(this.getColor(), style.getColor())
+                    && Objects.equals(this.getShadowColor(), style.getShadowColor())
                     && this.italic == style.italic
                     && this.obfuscated == style.obfuscated
                     && this.strikethrough == style.strikethrough
@@ -547,7 +607,16 @@ public class Style {
     @Override
     public int hashCode() {
         return Objects.hash(
-            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion
+            this.color,
+            this.shadowColor,
+            this.bold,
+            this.italic,
+            this.underlined,
+            this.strikethrough,
+            this.obfuscated,
+            this.clickEvent,
+            this.hoverEvent,
+            this.insertion
         );
     }
 
@@ -555,6 +624,7 @@ public class Style {
         public static final MapCodec<Style> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     TextColor.CODEC.optionalFieldOf("color").forGetter(style -> Optional.ofNullable(style.color)),
+                    ExtraCodecs.ARGB_COLOR_CODEC.optionalFieldOf("shadow_color").forGetter(style -> Optional.ofNullable(style.shadowColor)),
                     Codec.BOOL.optionalFieldOf("bold").forGetter(style -> Optional.ofNullable(style.bold)),
                     Codec.BOOL.optionalFieldOf("italic").forGetter(style -> Optional.ofNullable(style.italic)),
                     Codec.BOOL.optionalFieldOf("underlined").forGetter(style -> Optional.ofNullable(style.underlined)),

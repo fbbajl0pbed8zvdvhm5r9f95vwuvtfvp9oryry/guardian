@@ -323,6 +323,11 @@ public class CreativeModeTabs {
                     output.accept(Items.MUD_BRICK_STAIRS);
                     output.accept(Items.MUD_BRICK_SLAB);
                     output.accept(Items.MUD_BRICK_WALL);
+                    output.accept(Items.RESIN_BRICKS);
+                    output.accept(Items.RESIN_BRICK_STAIRS);
+                    output.accept(Items.RESIN_BRICK_SLAB);
+                    output.accept(Items.RESIN_BRICK_WALL);
+                    output.accept(Items.CHISELED_RESIN_BRICKS);
                     output.accept(Items.SANDSTONE);
                     output.accept(Items.SANDSTONE_STAIRS);
                     output.accept(Items.SANDSTONE_SLAB);
@@ -835,6 +840,8 @@ public class CreativeModeTabs {
                     output.accept(Items.FERN);
                     output.accept(Items.DEAD_BUSH);
                     output.accept(Items.DANDELION);
+                    output.accept(Items.OPEN_EYEBLOSSOM);
+                    output.accept(Items.CLOSED_EYEBLOSSOM);
                     output.accept(Items.POPPY);
                     output.accept(Items.BLUE_ORCHID);
                     output.accept(Items.ALLIUM);
@@ -931,6 +938,7 @@ public class CreativeModeTabs {
                     output.accept(Items.HONEYCOMB_BLOCK);
                     output.accept(Items.SLIME_BLOCK);
                     output.accept(Items.HONEY_BLOCK);
+                    output.accept(Items.RESIN_BLOCK);
                     output.accept(Items.OCHRE_FROGLIGHT);
                     output.accept(Items.VERDANT_FROGLIGHT);
                     output.accept(Items.PEARLESCENT_FROGLIGHT);
@@ -1578,6 +1586,7 @@ public class CreativeModeTabs {
                     output.accept(Items.ANCIENT_DEBRIS);
                     output.accept(Items.QUARTZ);
                     output.accept(Items.AMETHYST_SHARD);
+                    output.accept(Items.RESIN_CLUMP);
                     output.accept(Items.IRON_NUGGET);
                     output.accept(Items.GOLD_NUGGET);
                     output.accept(Items.IRON_INGOT);
@@ -1637,6 +1646,7 @@ public class CreativeModeTabs {
                     output.accept(Items.BOWL);
                     output.accept(Items.BRICK);
                     output.accept(Items.NETHER_BRICK);
+                    output.accept(Items.RESIN_BRICK);
                     output.accept(Items.PAPER);
                     output.accept(Items.BOOK);
                     output.accept(Items.FIREWORK_STAR);

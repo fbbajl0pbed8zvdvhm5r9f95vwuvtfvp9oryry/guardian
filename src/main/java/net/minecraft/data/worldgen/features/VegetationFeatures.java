@@ -70,10 +70,13 @@ public class VegetationFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> FLOWER_PLAIN = FeatureUtils.createKey("flower_plain");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FLOWER_MEADOW = FeatureUtils.createKey("flower_meadow");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FLOWER_CHERRY = FeatureUtils.createKey("flower_cherry");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> FLOWER_PALE_GARDEN = FeatureUtils.createKey("flower_pale_garden");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FOREST_FLOWERS = FeatureUtils.createKey("forest_flowers");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PALE_FOREST_FLOWERS = FeatureUtils.createKey("pale_forest_flowers");
     public static final ResourceKey<ConfiguredFeature<?, ?>> DARK_FOREST_VEGETATION = FeatureUtils.createKey("dark_forest_vegetation");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PALE_GARDEN_VEGETATION = FeatureUtils.createKey("pale_garden_vegetation");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PALE_MOSS_VEGETATION = FeatureUtils.createKey("pale_moss_vegetation");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> PALE_MOSS_PATCH = FeatureUtils.createKey("pale_moss_patch");
     public static final ResourceKey<ConfiguredFeature<?, ?>> PALE_MOSS_PATCH_BONEMEAL = FeatureUtils.createKey("pale_moss_patch_bonemeal");
     public static final ResourceKey<ConfiguredFeature<?, ?>> TREES_FLOWER_FOREST = FeatureUtils.createKey("trees_flower_forest");
     public static final ResourceKey<ConfiguredFeature<?, ?>> MEADOW_TREES = FeatureUtils.createKey("meadow_trees");
@@ -433,6 +436,17 @@ public class VegetationFeatures {
         );
         FeatureUtils.register(
             bootstrapContext,
+            FLOWER_PALE_GARDEN,
+            Feature.FLOWER,
+            new RandomPatchConfiguration(
+                1,
+                0,
+                0,
+                PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.CLOSED_EYEBLOSSOM), true))
+            )
+        );
+        FeatureUtils.register(
+            bootstrapContext,
             FOREST_FLOWERS,
             Feature.SIMPLE_RANDOM_SELECTOR,
             new SimpleRandomFeatureConfiguration(
@@ -460,6 +474,12 @@ public class VegetationFeatures {
         );
         FeatureUtils.register(
             bootstrapContext,
+            PALE_FOREST_FLOWERS,
+            Feature.RANDOM_PATCH,
+            FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.CLOSED_EYEBLOSSOM), true))
+        );
+        FeatureUtils.register(
+            bootstrapContext,
             DARK_FOREST_VEGETATION,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
@@ -477,7 +497,7 @@ public class VegetationFeatures {
             bootstrapContext,
             PALE_GARDEN_VEGETATION,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder8, 0.2F), new WeightedPlacedFeature(holder7, 0.8F)), holder7)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder8, 0.1F), new WeightedPlacedFeature(holder7, 0.9F)), holder7)
         );
         FeatureUtils.register(
             bootstrapContext,
@@ -487,9 +507,26 @@ public class VegetationFeatures {
                 new WeightedStateProvider(
                     SimpleWeightedRandomList.<BlockState>builder()
                         .add(Blocks.PALE_MOSS_CARPET.defaultBlockState(), 25)
-                        .add(Blocks.SHORT_GRASS.defaultBlockState(), 50)
+                        .add(Blocks.SHORT_GRASS.defaultBlockState(), 25)
                         .add(Blocks.TALL_GRASS.defaultBlockState(), 10)
                 )
+            )
+        );
+        FeatureUtils.register(
+            bootstrapContext,
+            PALE_MOSS_PATCH,
+            Feature.VEGETATION_PATCH,
+            new VegetationPatchConfiguration(
+                BlockTags.MOSS_REPLACEABLE,
+                BlockStateProvider.simple(Blocks.PALE_MOSS_BLOCK),
+                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(PALE_MOSS_VEGETATION)),
+                CaveSurface.FLOOR,
+                ConstantInt.of(1),
+                0.0F,
+                5,
+                0.3F,
+                UniformInt.of(2, 4),
+                0.75F
             )
         );
         FeatureUtils.register(
