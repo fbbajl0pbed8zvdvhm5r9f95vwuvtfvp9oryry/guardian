@@ -27,7 +27,7 @@ public class WorldBorderWarningBlocksChangedS2CPacket implements Packet<ClientPl
     }
 
     @Override
-    public PacketType<WorldBorderWarningBlocksChangedS2CPacket> getPacketId() {
+    public PacketType<WorldBorderWarningBlocksChangedS2CPacket> getPacketType() {
         return PlayPackets.SET_BORDER_WARNING_DISTANCE;
     }
 

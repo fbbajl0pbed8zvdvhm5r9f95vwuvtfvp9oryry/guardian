@@ -42,7 +42,7 @@ public class PlayerActionC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<PlayerActionC2SPacket> getPacketId() {
+    public PacketType<PlayerActionC2SPacket> getPacketType() {
         return PlayPackets.PLAYER_ACTION;
     }
 

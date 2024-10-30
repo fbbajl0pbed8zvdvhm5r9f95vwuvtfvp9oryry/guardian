@@ -1030,6 +1030,24 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_SPAWNER_HIT,
         SoundEvents.BLOCK_SPAWNER_FALL
     );
+    public static final BlockSoundGroup RESIN = new BlockSoundGroup(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_RESIN_BREAK,
+        SoundEvents.BLOCK_RESIN_STEP,
+        SoundEvents.BLOCK_RESIN_PLACE,
+        SoundEvents.BLOCK_RESIN_HIT,
+        SoundEvents.BLOCK_RESIN_FALL
+    );
+    public static final BlockSoundGroup RESIN_BRICKS = new BlockSoundGroup(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_RESIN_BRICKS_BREAK,
+        SoundEvents.BLOCK_RESIN_BRICKS_STEP,
+        SoundEvents.BLOCK_RESIN_BRICKS_PLACE,
+        SoundEvents.BLOCK_RESIN_BRICKS_HIT,
+        SoundEvents.BLOCK_RESIN_BRICKS_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;

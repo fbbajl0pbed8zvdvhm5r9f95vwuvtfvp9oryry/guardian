@@ -31,7 +31,7 @@ public record ArmorTrim(RegistryEntry<ArmorTrimMaterial> material, RegistryEntry
         ArmorTrim::material,
         ArmorTrimPattern.ENTRY_PACKET_CODEC,
         ArmorTrim::pattern,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         trim -> trim.showInTooltip,
         ArmorTrim::new
     );

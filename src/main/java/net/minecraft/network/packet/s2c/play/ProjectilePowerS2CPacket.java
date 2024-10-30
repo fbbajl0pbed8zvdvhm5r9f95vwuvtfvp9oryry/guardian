@@ -30,7 +30,7 @@ public class ProjectilePowerS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<ProjectilePowerS2CPacket> getPacketId() {
+    public PacketType<ProjectilePowerS2CPacket> getPacketType() {
         return PlayPackets.PROJECTILE_POWER;
     }
 

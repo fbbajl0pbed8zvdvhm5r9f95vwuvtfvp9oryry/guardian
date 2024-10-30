@@ -11,7 +11,7 @@ public class Input {
     public float movementSideways;
     public float movementForward;
 
-    public void tick(boolean slowDown, float slowDownFactor) {
+    public void tick() {
     }
 
     public Vec2f getMovementInput() {

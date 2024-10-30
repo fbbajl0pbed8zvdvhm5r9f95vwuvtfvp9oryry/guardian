@@ -19,7 +19,7 @@ public record PlayerListHeaderS2CPacket(Text header, Text footer) implements Pac
     );
 
     @Override
-    public PacketType<PlayerListHeaderS2CPacket> getPacketId() {
+    public PacketType<PlayerListHeaderS2CPacket> getPacketType() {
         return PlayPackets.TAB_LIST;
     }
 

@@ -18,9 +18,11 @@ import net.minecraft.network.message.MessageSignatureData;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Nullables;
 import net.minecraft.util.collection.ArrayListDeque;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
@@ -76,7 +78,7 @@ public class ChatHud {
                 context.getMatrices().translate(4.0F, 0.0F, 0.0F);
                 int m = MathHelper.floor((l - 40) / f);
                 int n = this.getMessageIndex(this.toChatLineX(mouseX), this.toChatLineY(mouseY));
-                double d = this.client.options.getChatOpacity().getValue() * 0.9F + 0.1F;
+                double d = this.client.options.getChatOpacity().getValue() * 0.9 + 0.1;
                 double e = this.client.options.getTextBackgroundOpacity().getValue();
                 double g = this.client.options.getChatLineSpacing().getValue();
                 int o = this.getLineHeight();
@@ -111,7 +113,7 @@ public class ChatHud {
 
                                 context.getMatrices().push();
                                 context.getMatrices().translate(0.0F, 0.0F, 50.0F);
-                                context.drawTextWithShadow(this.client.textRenderer, visible.content(), 0, y, 16777215 + (u << 24));
+                                context.drawTextWithShadow(this.client.textRenderer, visible.content(), 0, y, ColorHelper.withAlpha(u, Colors.WHITE));
                                 context.getMatrices().pop();
                             }
                         }

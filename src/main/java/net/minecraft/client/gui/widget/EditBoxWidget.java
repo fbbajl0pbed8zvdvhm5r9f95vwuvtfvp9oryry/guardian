@@ -130,7 +130,7 @@ public class EditBoxWidget extends ScrollableWidget {
     protected void renderContents(DrawContext context, int mouseX, int mouseY, float delta) {
         String string = this.editBox.getText();
         if (string.isEmpty() && !this.isFocused()) {
-            context.drawTextWrapped(
+            context.drawWrappedTextWithShadow(
                 this.textRenderer,
                 this.placeholder,
                 this.getX() + this.getPadding(),

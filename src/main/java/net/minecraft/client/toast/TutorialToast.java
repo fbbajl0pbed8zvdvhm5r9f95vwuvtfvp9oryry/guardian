@@ -1,11 +1,14 @@
 package net.minecraft.client.toast;
 
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -17,28 +20,35 @@ public class TutorialToast implements Toast {
     public static final int PROGRESS_BAR_WIDTH = 154;
     public static final int PROGRESS_BAR_HEIGHT = 1;
     public static final int PROGRESS_BAR_X = 3;
-    public static final int PROGRESS_BAR_Y = 28;
+    public static final int field_55091 = 4;
+    private static final int field_55092 = 7;
+    private static final int field_55093 = 3;
+    private static final int field_55094 = 11;
+    private static final int field_55095 = 30;
+    private static final int field_55096 = 126;
     private final TutorialToast.Type type;
-    private final Text title;
-    @Nullable
-    private final Text description;
+    private final List<OrderedText> text;
     private Toast.Visibility visibility = Toast.Visibility.SHOW;
-    private long field_52791;
-    private float field_52792;
+    private long lastTime;
+    private float lastProgress;
     private float progress;
     private final boolean hasProgressBar;
-    private final int field_52793;
+    private final int displayDuration;
 
-    public TutorialToast(TutorialToast.Type type, Text title, @Nullable Text description, boolean hasProgressBar, int i) {
+    public TutorialToast(TextRenderer textRenderer, TutorialToast.Type type, Text title, @Nullable Text description, boolean hasProgressBar, int i) {
         this.type = type;
-        this.title = title;
-        this.description = description;
+        this.text = new ArrayList<>(2);
+        this.text.addAll(textRenderer.wrapLines(title.copy().withColor(Colors.PURPLE), 126));
+        if (description != null) {
+            this.text.addAll(textRenderer.wrapLines(description, 126));
+        }
+
         this.hasProgressBar = hasProgressBar;
-        this.field_52793 = i;
+        this.displayDuration = i;
     }
 
-    public TutorialToast(TutorialToast.Type type, Text text, @Nullable Text text2, boolean bl) {
-        this(type, text, text2, bl, 0);
+    public TutorialToast(TextRenderer textRenderer, TutorialToast.Type type, Text title, @Nullable Text description, boolean hasProgressBar) {
+        this(textRenderer, type, title, description, hasProgressBar, 0);
     }
 
     @Override
@@ -48,40 +58,51 @@ public class TutorialToast implements Toast {
 
     @Override
     public void update(ToastManager manager, long time) {
-        if (this.field_52793 > 0) {
-            this.progress = Math.min((float)time / this.field_52793, 1.0F);
-            this.field_52792 = this.progress;
-            this.field_52791 = time;
-            if (time > this.field_52793) {
+        if (this.displayDuration > 0) {
+            this.progress = Math.min((float)time / this.displayDuration, 1.0F);
+            this.lastProgress = this.progress;
+            this.lastTime = time;
+            if (time > this.displayDuration) {
                 this.hide();
             }
         } else if (this.hasProgressBar) {
-            this.field_52792 = MathHelper.clampedLerp(this.field_52792, this.progress, (float)(time - this.field_52791) / 100.0F);
-            this.field_52791 = time;
+            this.lastProgress = MathHelper.clampedLerp(this.lastProgress, this.progress, (float)(time - this.lastTime) / 100.0F);
+            this.lastTime = time;
         }
     }
 
     @Override
+    public int getHeight() {
+        return 7 + this.getTextHeight() + 3;
+    }
+
+    private int getTextHeight() {
+        return Math.max(this.text.size(), 2) * 11;
+    }
+
+    @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
-        context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
+        int i = this.getHeight();
+        context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, this.getWidth(), i);
         this.type.drawIcon(context, 6, 6);
-        if (this.description == null) {
-            context.drawText(textRenderer, this.title, 30, 12, Colors.PURPLE, false);
-        } else {
-            context.drawText(textRenderer, this.title, 30, 7, Colors.PURPLE, false);
-            context.drawText(textRenderer, this.description, 30, 18, Colors.BLACK, false);
+        int j = this.text.size() * 11;
+        int k = 7 + (this.getTextHeight() - j) / 2;
+
+        for (int l = 0; l < this.text.size(); l++) {
+            context.drawText(textRenderer, this.text.get(l), 30, k + l * 11, -16777216, false);
         }
 
         if (this.hasProgressBar) {
-            context.fill(3, 28, 157, 29, -1);
-            int i;
-            if (this.progress >= this.field_52792) {
-                i = -16755456;
+            int m = i - 4;
+            context.fill(3, m, 157, m + 1, -1);
+            int n;
+            if (this.progress >= this.lastProgress) {
+                n = -16755456;
             } else {
-                i = -11206656;
+                n = -11206656;
             }
 
-            context.fill(3, 28, (int)(3.0F + 154.0F * this.field_52792), 29, i);
+            context.fill(3, m, (int)(3.0F + 154.0F * this.lastProgress), m + 1, n);
         }
     }
 
@@ -109,8 +130,8 @@ public class TutorialToast implements Toast {
             this.texture = texture;
         }
 
-        public void drawIcon(DrawContext drawContext, int x, int y) {
-            drawContext.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, x, y, 20, 20);
+        public void drawIcon(DrawContext context, int x, int y) {
+            context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, x, y, 20, 20);
         }
     }
 }

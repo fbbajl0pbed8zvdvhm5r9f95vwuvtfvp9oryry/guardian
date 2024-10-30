@@ -31,7 +31,7 @@ public class PlayerSpawnPositionS2CPacket implements Packet<ClientPlayPacketList
     }
 
     @Override
-    public PacketType<PlayerSpawnPositionS2CPacket> getPacketId() {
+    public PacketType<PlayerSpawnPositionS2CPacket> getPacketType() {
         return PlayPackets.SET_DEFAULT_SPAWN_POSITION;
     }
 

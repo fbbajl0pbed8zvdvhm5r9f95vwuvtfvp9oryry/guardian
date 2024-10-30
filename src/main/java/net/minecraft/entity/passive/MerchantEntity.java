@@ -253,5 +253,10 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
     public boolean isClient() {
         return this.getWorld().isClient;
     }
+
+    @Override
+    public boolean canInteract(PlayerEntity player) {
+        return this.getCustomer() == player && this.isAlive() && player.canInteractWithEntity(this, 4.0);
+    }
 }
 

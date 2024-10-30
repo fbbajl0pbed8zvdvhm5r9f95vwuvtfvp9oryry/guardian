@@ -42,7 +42,6 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.command.argument.SignedArgumentList;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.entity.Entity;
@@ -55,6 +54,7 @@ import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
@@ -108,7 +108,8 @@ import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
 import net.minecraft.network.packet.c2s.play.MessageAcknowledgmentC2SPacket;
-import net.minecraft.network.packet.c2s.play.PickFromInventoryC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromBlockC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
@@ -633,13 +634,65 @@ public class ServerPlayNetworkHandler
     }
 
     @Override
-    public void onPickFromInventory(PickFromInventoryC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        this.player.getInventory().swapSlotWithHotbar(packet.getSlot());
-        int i = this.player.getInventory().selectedSlot;
-        this.player.networkHandler.sendPacket(this.player.getInventory().createSlotSetPacket(i));
-        this.player.networkHandler.sendPacket(this.player.getInventory().createSlotSetPacket(packet.getSlot()));
-        this.player.networkHandler.sendPacket(new UpdateSelectedSlotS2CPacket(i));
+    public void onPickItemFromBlock(PickItemFromBlockC2SPacket packet) {
+        ServerWorld serverWorld = this.player.getServerWorld();
+        NetworkThreadUtils.forceMainThread(packet, this, serverWorld);
+        BlockPos blockPos = packet.pos();
+        if (this.player.canInteractWithBlockAt(blockPos, 1.0)) {
+            if (serverWorld.isPosLoaded(blockPos)) {
+                BlockState blockState = serverWorld.getBlockState(blockPos);
+                ItemStack itemStack = blockState.getPickStack(serverWorld, blockPos);
+                if (!itemStack.isEmpty()) {
+                    if (this.player.isInCreativeMode() && packet.includeData()) {
+                        copyBlockDataToStack(blockState, serverWorld, blockPos, itemStack);
+                    }
+
+                    this.onPickItem(itemStack);
+                }
+            }
+        }
+    }
+
+    private static void copyBlockDataToStack(BlockState state, ServerWorld world, BlockPos pos, ItemStack stack) {
+        BlockEntity blockEntity = state.hasBlockEntity() ? world.getBlockEntity(pos) : null;
+        if (blockEntity != null) {
+            NbtCompound nbtCompound = blockEntity.createComponentlessNbt(world.getRegistryManager());
+            blockEntity.removeFromCopiedStackNbt(nbtCompound);
+            BlockItem.setBlockEntityData(stack, blockEntity.getType(), nbtCompound);
+            stack.applyComponentsFrom(blockEntity.createComponentMap());
+        }
+    }
+
+    @Override
+    public void onPickItemFromEntity(PickItemFromEntityC2SPacket packet) {
+        ServerWorld serverWorld = this.player.getServerWorld();
+        NetworkThreadUtils.forceMainThread(packet, this, serverWorld);
+        Entity entity = serverWorld.getEntityById(packet.id());
+        if (entity != null && this.player.canInteractWithEntity(entity, 3.0)) {
+            ItemStack itemStack = entity.getPickBlockStack();
+            if (itemStack != null && !itemStack.isEmpty()) {
+                this.onPickItem(itemStack);
+            }
+        }
+    }
+
+    private void onPickItem(ItemStack stack) {
+        if (stack.isItemEnabled(this.player.getWorld().getEnabledFeatures())) {
+            PlayerInventory playerInventory = this.player.getInventory();
+            int i = playerInventory.getSlotWithStack(stack);
+            if (i != -1) {
+                if (PlayerInventory.isValidHotbarIndex(i)) {
+                    playerInventory.selectedSlot = i;
+                } else {
+                    playerInventory.swapSlotWithHotbar(i);
+                }
+            } else if (this.player.isInCreativeMode()) {
+                playerInventory.swapStackWithHotbar(stack);
+            }
+
+            this.player.networkHandler.sendPacket(new UpdateSelectedSlotS2CPacket(playerInventory.selectedSlot));
+            this.player.playerScreenHandler.sendContentUpdates();
+        }
     }
 
     @Override
@@ -1739,27 +1792,15 @@ public class ServerPlayNetworkHandler
         if (this.player.interactionManager.isCreative()) {
             boolean bl = packet.slot() < 0;
             ItemStack itemStack = packet.stack();
-            ItemStack itemStack2 = itemStack.copy();
             if (!itemStack.isItemEnabled(this.player.getWorld().getEnabledFeatures())) {
                 return;
-            }
-
-            NbtComponent nbtComponent = itemStack.getOrDefault(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.DEFAULT);
-            if (nbtComponent.contains("x") && nbtComponent.contains("y") && nbtComponent.contains("z")) {
-                BlockPos blockPos = BlockEntity.posFromNbt(nbtComponent.getNbt());
-                if (this.player.getWorld().isPosLoaded(blockPos)) {
-                    BlockEntity blockEntity = this.player.getWorld().getBlockEntity(blockPos);
-                    if (blockEntity != null) {
-                        blockEntity.setStackNbt(itemStack, this.player.getWorld().getRegistryManager());
-                    }
-                }
             }
 
             boolean bl2 = packet.slot() >= 1 && packet.slot() <= 45;
             boolean bl3 = itemStack.isEmpty() || itemStack.getCount() <= itemStack.getMaxCount();
             if (bl2 && bl3) {
                 this.player.playerScreenHandler.getSlot(packet.slot()).setStack(itemStack);
-                this.player.playerScreenHandler.setPreviousTrackedSlot(packet.slot(), itemStack2);
+                this.player.playerScreenHandler.setPreviousTrackedSlot(packet.slot(), itemStack);
                 this.player.playerScreenHandler.sendContentUpdates();
             } else if (bl && bl3) {
                 if (this.creativeItemDropCooldown.canUse()) {
@@ -1800,7 +1841,11 @@ public class ServerPlayNetworkHandler
     @Override
     public void onClientOptions(ClientOptionsC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
+        boolean bl = this.player.isPartVisible(PlayerModelPart.HAT);
         this.player.setClientOptions(packet.options());
+        if (this.player.isPartVisible(PlayerModelPart.HAT) != bl) {
+            this.server.getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_HAT, this.player));
+        }
     }
 
     @Override

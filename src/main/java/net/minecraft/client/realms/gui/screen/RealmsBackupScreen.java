@@ -79,13 +79,12 @@ public class RealmsBackupScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         if (this.noBackups && this.selectionList != null) {
-            context.drawText(
+            context.drawTextWithShadow(
                 this.textRenderer,
                 NO_BACKUPS_TEXT,
                 this.width / 2 - this.textRenderer.getWidth(NO_BACKUPS_TEXT) / 2,
                 this.selectionList.getY() + this.selectionList.getHeight() / 2 - 9 / 2,
-                Colors.WHITE,
-                false
+                Colors.WHITE
             );
         }
     }
@@ -289,15 +288,14 @@ public class RealmsBackupScreen extends RealmsScreen {
             int j = i - 9 - 2;
             int k = i + 2;
             int l = this.mBackup.isUploadedVersion() ? -8388737 : Colors.WHITE;
-            context.drawText(
+            context.drawTextWithShadow(
                 RealmsBackupScreen.this.textRenderer,
                 Text.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentation(this.mBackup.lastModifiedDate)),
                 x,
                 j,
-                l,
-                false
+                l
             );
-            context.drawText(RealmsBackupScreen.this.textRenderer, this.getMediumDatePresentation(this.mBackup.lastModifiedDate), x, k, 5000268, false);
+            context.drawTextWithShadow(RealmsBackupScreen.this.textRenderer, this.getMediumDatePresentation(this.mBackup.lastModifiedDate), x, k, 5000268);
             int m = 0;
             int n = y + entryHeight / 2 - 10;
             if (this.restoreButton != null) {

@@ -20,7 +20,7 @@ public record ProfilelessChatMessageS2CPacket(Text message, MessageType.Paramete
     );
 
     @Override
-    public PacketType<ProfilelessChatMessageS2CPacket> getPacketId() {
+    public PacketType<ProfilelessChatMessageS2CPacket> getPacketType() {
         return PlayPackets.DISGUISED_CHAT;
     }
 

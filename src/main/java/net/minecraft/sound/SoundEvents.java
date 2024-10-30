@@ -392,6 +392,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_CREAKING_UNFREEZE = register("entity.creaking.unfreeze");
     public static final SoundEvent ENTITY_CREAKING_SPAWN = register("entity.creaking.spawn");
     public static final SoundEvent ENTITY_CREAKING_SWAY = register("entity.creaking.sway");
+    public static final SoundEvent ENTITY_CREAKING_TWITCH = register("entity.creaking.twitch");
     public static final SoundEvent BLOCK_CREAKING_HEART_BREAK = register("block.creaking_heart.break");
     public static final SoundEvent BLOCK_CREAKING_HEART_FALL = register("block.creaking_heart.fall");
     public static final SoundEvent BLOCK_CREAKING_HEART_HIT = register("block.creaking_heart.hit");
@@ -530,6 +531,11 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_EVOKER_PREPARE_WOLOLO = register("entity.evoker.prepare_wololo");
     public static final SoundEvent ENTITY_EXPERIENCE_BOTTLE_THROW = register("entity.experience_bottle.throw");
     public static final SoundEvent ENTITY_EXPERIENCE_ORB_PICKUP = register("entity.experience_orb.pickup");
+    public static final SoundEvent BLOCK_EYEBLOSSOM_OPEN_LONG = register("block.eyeblossom.open_long");
+    public static final SoundEvent BLOCK_EYEBLOSSOM_OPEN = register("block.eyeblossom.open");
+    public static final SoundEvent BLOCK_EYEBLOSSOM_CLOSE_LONG = register("block.eyeblossom.close_long");
+    public static final SoundEvent BLOCK_EYEBLOSSOM_CLOSE = register("block.eyeblossom.close");
+    public static final SoundEvent BLOCK_EYEBLOSSOM_IDLE = register("block.eyeblossom.idle");
     public static final SoundEvent BLOCK_FENCE_GATE_CLOSE = register("block.fence_gate.close");
     public static final SoundEvent BLOCK_FENCE_GATE_OPEN = register("block.fence_gate.open");
     public static final SoundEvent ITEM_FIRECHARGE_USE = register("item.firecharge.use");
@@ -1326,6 +1332,16 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_SPAWNER_HIT = register("block.spawner.hit");
     public static final SoundEvent BLOCK_SPAWNER_PLACE = register("block.spawner.place");
     public static final SoundEvent BLOCK_SPAWNER_STEP = register("block.spawner.step");
+    public static final SoundEvent BLOCK_RESIN_BREAK = register("block.resin.break");
+    public static final SoundEvent BLOCK_RESIN_FALL = register("block.resin.fall");
+    public static final SoundEvent BLOCK_RESIN_HIT = register("block.resin.hit");
+    public static final SoundEvent BLOCK_RESIN_PLACE = register("block.resin.place");
+    public static final SoundEvent BLOCK_RESIN_STEP = register("block.resin.step");
+    public static final SoundEvent BLOCK_RESIN_BRICKS_BREAK = register("block.resin_bricks.break");
+    public static final SoundEvent BLOCK_RESIN_BRICKS_FALL = register("block.resin_bricks.fall");
+    public static final SoundEvent BLOCK_RESIN_BRICKS_HIT = register("block.resin_bricks.hit");
+    public static final SoundEvent BLOCK_RESIN_BRICKS_PLACE = register("block.resin_bricks.place");
+    public static final SoundEvent BLOCK_RESIN_BRICKS_STEP = register("block.resin_bricks.step");
     public static final SoundEvent BLOCK_SPORE_BLOSSOM_BREAK = register("block.spore_blossom.break");
     public static final SoundEvent BLOCK_SPORE_BLOSSOM_FALL = register("block.spore_blossom.fall");
     public static final SoundEvent BLOCK_SPORE_BLOSSOM_HIT = register("block.spore_blossom.hit");

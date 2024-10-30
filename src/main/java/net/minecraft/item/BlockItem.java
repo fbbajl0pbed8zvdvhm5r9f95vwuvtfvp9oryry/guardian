@@ -18,14 +18,19 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.resource.featuretoggle.FeatureSet;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
@@ -35,6 +40,9 @@ import net.minecraft.world.event.GameEvent;
  * block in the world.
  */
 public class BlockItem extends Item {
+    private static final Text OP_BLOCK_WARNING_LINE_1 = Text.translatable("item.op_block_warning.line1").formatted(Formatting.RED, Formatting.BOLD);
+    private static final Text OP_BLOCK_WARNING_LINE_2 = Text.translatable("item.op_block_warning.line2").formatted(Formatting.RED);
+    private static final Text OP_BLOCK_WARNING_LINE_3 = Text.translatable("item.op_block_warning.line3").formatted(Formatting.RED);
     @Deprecated
     private final Block block;
 
@@ -160,16 +168,25 @@ public class BlockItem extends Item {
     }
 
     public static boolean writeNbtToBlockEntity(World world, @Nullable PlayerEntity player, BlockPos pos, ItemStack stack) {
-        MinecraftServer minecraftServer = world.getServer();
-        if (minecraftServer == null) {
+        if (world.isClient) {
             return false;
         }
 
         NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.DEFAULT);
         if (!nbtComponent.isEmpty()) {
+            BlockEntityType<?> blockEntityType = getBlockEntityId(world.getRegistryManager(), nbtComponent);
+            if (blockEntityType == null) {
+                return false;
+            }
+
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity != null) {
-                if (world.isClient || !blockEntity.copyItemDataRequiresOperator() || player != null && player.isCreativeLevelTwoOp()) {
+                BlockEntityType<?> blockEntityType2 = blockEntity.getType();
+                if (blockEntityType2 != blockEntityType) {
+                    return false;
+                }
+
+                if (!blockEntityType2.canPotentiallyExecuteCommands() || player != null && player.isCreativeLevelTwoOp()) {
                     return nbtComponent.applyToBlockEntity(blockEntity, world.getRegistryManager());
                 }
 
@@ -180,10 +197,30 @@ public class BlockItem extends Item {
         return false;
     }
 
+    @Nullable
+    private static BlockEntityType<?> getBlockEntityId(RegistryWrapper.WrapperLookup registries, NbtComponent nbt) {
+        Identifier identifier = nbt.getId();
+        return identifier == null
+            ? null
+            : registries.getOptional(RegistryKeys.BLOCK_ENTITY_TYPE)
+                .flatMap(registry -> registry.getOptional(RegistryKey.of(RegistryKeys.BLOCK_ENTITY_TYPE, identifier)))
+                .map(RegistryEntry::value)
+                .orElse(null);
+    }
+
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
         super.appendTooltip(stack, context, tooltip, type);
         this.getBlock().appendTooltip(stack, context, tooltip, type);
+        NbtComponent nbtComponent = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
+        if (nbtComponent != null && context.getPlayerPermissionLevel() >= 2) {
+            BlockEntityType<?> blockEntityType = getBlockEntityId(context.getRegistryLookup(), nbtComponent);
+            if (blockEntityType != null && blockEntityType.canPotentiallyExecuteCommands()) {
+                tooltip.add(OP_BLOCK_WARNING_LINE_1);
+                tooltip.add(OP_BLOCK_WARNING_LINE_2);
+                tooltip.add(OP_BLOCK_WARNING_LINE_3);
+            }
+        }
     }
 
     public Block getBlock() {

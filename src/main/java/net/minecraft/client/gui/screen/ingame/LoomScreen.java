@@ -32,9 +32,9 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends HandledScreen<LoomScreenHandler> {
-    private static final Identifier BANNER_SLOT_TEXTURE = Identifier.ofVanilla("container/loom/banner_slot");
-    private static final Identifier DYE_SLOT_TEXTURE = Identifier.ofVanilla("container/loom/dye_slot");
-    private static final Identifier PATTERN_SLOT_TEXTURE = Identifier.ofVanilla("container/loom/pattern_slot");
+    private static final Identifier BANNER_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/banner");
+    private static final Identifier DYE_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/dye");
+    private static final Identifier PATTERN_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/banner_pattern");
     private static final Identifier SCROLLER_TEXTURE = Identifier.ofVanilla("container/loom/scroller");
     private static final Identifier SCROLLER_DISABLED_TEXTURE = Identifier.ofVanilla("container/loom/scroller_disabled");
     private static final Identifier PATTERN_SELECTED_TEXTURE = Identifier.ofVanilla("container/loom/pattern_selected");
@@ -71,7 +71,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     @Override
     protected void init() {
         super.init();
-        this.bannerField = this.client.getEntityModelLoader().getModelPart(EntityModelLayers.BANNER).getChild("flag");
+        this.bannerField = this.client.getEntityModelLoader().getModelPart(EntityModelLayers.STANDING_BANNER).getChild("flag");
     }
 
     @Override

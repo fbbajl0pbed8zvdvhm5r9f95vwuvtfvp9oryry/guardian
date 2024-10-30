@@ -31,7 +31,7 @@ public class QueryBlockNbtC2SPacket implements Packet<ServerPlayPacketListener> 
     }
 
     @Override
-    public PacketType<QueryBlockNbtC2SPacket> getPacketId() {
+    public PacketType<QueryBlockNbtC2SPacket> getPacketType() {
         return PlayPackets.BLOCK_ENTITY_TAG_QUERY;
     }
 

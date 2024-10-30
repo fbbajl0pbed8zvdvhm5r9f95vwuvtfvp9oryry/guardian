@@ -140,8 +140,8 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected int getXpToDrop(ServerWorld world) {
-        return this.hasJockey() ? 10 : super.getXpToDrop(world);
+    protected int getExperienceToDrop(ServerWorld world) {
+        return this.hasJockey() ? 10 : super.getExperienceToDrop(world);
     }
 
     @Override

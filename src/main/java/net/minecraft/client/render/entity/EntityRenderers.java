@@ -115,9 +115,7 @@ public class EntityRenderers {
         register(EntityType.CREAKING_TRANSIENT, CreakingEntityRenderer::new);
         register(EntityType.CREEPER, CreeperEntityRenderer::new);
         register(EntityType.DOLPHIN, DolphinEntityRenderer::new);
-        register(
-            EntityType.DONKEY, context -> new AbstractDonkeyEntityRenderer<>(context, 0.87F, EntityModelLayers.DONKEY, EntityModelLayers.DONKEY_BABY, false)
-        );
+        register(EntityType.DONKEY, context -> new AbstractDonkeyEntityRenderer<>(context, EntityModelLayers.DONKEY, EntityModelLayers.DONKEY_BABY, false));
         register(EntityType.DRAGON_FIREBALL, DragonFireballEntityRenderer::new);
         register(EntityType.DROWNED, DrownedEntityRenderer::new);
         register(EntityType.EGG, FlyingItemEntityRenderer::new);
@@ -171,7 +169,7 @@ public class EntityRenderers {
         register(EntityType.MARKER, EmptyEntityRenderer::new);
         register(EntityType.MINECART, context -> new MinecartEntityRenderer(context, EntityModelLayers.MINECART));
         register(EntityType.MOOSHROOM, MooshroomEntityRenderer::new);
-        register(EntityType.MULE, context -> new AbstractDonkeyEntityRenderer<>(context, 0.92F, EntityModelLayers.MULE, EntityModelLayers.MULE_BABY, true));
+        register(EntityType.MULE, context -> new AbstractDonkeyEntityRenderer<>(context, EntityModelLayers.MULE, EntityModelLayers.MULE_BABY, true));
         register(EntityType.OCELOT, OcelotEntityRenderer::new);
         register(EntityType.PAINTING, PaintingEntityRenderer::new);
         register(EntityType.PANDA, PandaEntityRenderer::new);

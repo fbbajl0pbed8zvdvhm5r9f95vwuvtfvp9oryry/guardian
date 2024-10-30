@@ -175,7 +175,7 @@ public class BundleTooltipComponent implements TooltipComponent {
     }
 
     private static void drawEmptyDescription(int x, int y, TextRenderer textRenderer, DrawContext drawContext) {
-        drawContext.drawTextWrapped(textRenderer, BUNDLE_EMPTY_DESCRIPTION, x, y, 96, 11184810);
+        drawContext.drawWrappedTextWithShadow(textRenderer, BUNDLE_EMPTY_DESCRIPTION, x, y, 96, 11184810);
     }
 
     private static int getDescriptionHeight(TextRenderer textRenderer) {

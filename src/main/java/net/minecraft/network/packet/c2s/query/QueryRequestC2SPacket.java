@@ -15,7 +15,7 @@ public class QueryRequestC2SPacket implements Packet<ServerQueryPacketListener> 
     }
 
     @Override
-    public PacketType<QueryRequestC2SPacket> getPacketId() {
+    public PacketType<QueryRequestC2SPacket> getPacketType() {
         return StatusPackets.STATUS_REQUEST;
     }
 

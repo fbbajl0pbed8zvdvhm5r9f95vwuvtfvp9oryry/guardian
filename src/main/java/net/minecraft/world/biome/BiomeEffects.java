@@ -11,6 +11,7 @@ import net.minecraft.sound.BiomeMoodSound;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.collection.DataPool;
 
 public class BiomeEffects {
     public static final Codec<BiomeEffects> CODEC = RecordCodecBuilder.create(
@@ -28,7 +29,8 @@ public class BiomeEffects {
                 SoundEvent.ENTRY_CODEC.optionalFieldOf("ambient_sound").forGetter(effects -> effects.loopSound),
                 BiomeMoodSound.CODEC.optionalFieldOf("mood_sound").forGetter(effects -> effects.moodSound),
                 BiomeAdditionsSound.CODEC.optionalFieldOf("additions_sound").forGetter(effects -> effects.additionsSound),
-                MusicSound.CODEC.optionalFieldOf("music").forGetter(effects -> effects.music)
+                DataPool.createEmptyAllowedCodec(MusicSound.CODEC).optionalFieldOf("music").forGetter(effects -> effects.music),
+                Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(biomeEffects -> biomeEffects.musicVolume)
             )
             .apply(instance, BiomeEffects::new)
     );
@@ -43,7 +45,8 @@ public class BiomeEffects {
     private final Optional<RegistryEntry<SoundEvent>> loopSound;
     private final Optional<BiomeMoodSound> moodSound;
     private final Optional<BiomeAdditionsSound> additionsSound;
-    private final Optional<MusicSound> music;
+    private final Optional<DataPool<MusicSound>> music;
+    private final float musicVolume;
 
     BiomeEffects(
         int fogColor,
@@ -57,7 +60,8 @@ public class BiomeEffects {
         Optional<RegistryEntry<SoundEvent>> loopSound,
         Optional<BiomeMoodSound> moodSound,
         Optional<BiomeAdditionsSound> additionsSound,
-        Optional<MusicSound> music
+        Optional<DataPool<MusicSound>> music,
+        float musicVolume
     ) {
         this.fogColor = fogColor;
         this.waterColor = waterColor;
@@ -71,6 +75,7 @@ public class BiomeEffects {
         this.moodSound = moodSound;
         this.additionsSound = additionsSound;
         this.music = music;
+        this.musicVolume = musicVolume;
     }
 
     public int getFogColor() {
@@ -139,8 +144,12 @@ public class BiomeEffects {
         return this.additionsSound;
     }
 
-    public Optional<MusicSound> getMusic() {
+    public Optional<DataPool<MusicSound>> getMusic() {
         return this.music;
+    }
+
+    public float getMusicVolume() {
+        return this.musicVolume;
     }
 
     public static class Builder {
@@ -155,7 +164,8 @@ public class BiomeEffects {
         private Optional<RegistryEntry<SoundEvent>> loopSound = Optional.empty();
         private Optional<BiomeMoodSound> moodSound = Optional.empty();
         private Optional<BiomeAdditionsSound> additionsSound = Optional.empty();
-        private Optional<MusicSound> musicSound = Optional.empty();
+        private Optional<DataPool<MusicSound>> music = Optional.empty();
+        private float musicVolume = 1.0F;
 
         public BiomeEffects.Builder fogColor(int fogColor) {
             this.fogColor = OptionalInt.of(fogColor);
@@ -213,7 +223,26 @@ public class BiomeEffects {
         }
 
         public BiomeEffects.Builder music(@Nullable MusicSound music) {
-            this.musicSound = Optional.ofNullable(music);
+            if (music == null) {
+                this.music = Optional.empty();
+                return this;
+            } else {
+                this.music = Optional.of(DataPool.of(music));
+                return this;
+            }
+        }
+
+        public BiomeEffects.Builder noMusic() {
+            return this.music(DataPool.empty()).musicVolume(0.0F);
+        }
+
+        public BiomeEffects.Builder music(DataPool<MusicSound> music) {
+            this.music = Optional.of(music);
+            return this;
+        }
+
+        public BiomeEffects.Builder musicVolume(float musicVolume) {
+            this.musicVolume = musicVolume;
             return this;
         }
 
@@ -230,7 +259,8 @@ public class BiomeEffects {
                 this.loopSound,
                 this.moodSound,
                 this.additionsSound,
-                this.musicSound
+                this.music,
+                this.musicVolume
             );
         }
     }

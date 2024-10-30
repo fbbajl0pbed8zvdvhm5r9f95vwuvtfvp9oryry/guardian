@@ -12,7 +12,9 @@ import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -163,8 +165,15 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     protected void apply(ShaderLoader.Definitions definitions, ResourceManager resourceManager, Profiler profiler) {
         ShaderLoader.Cache cache = new ShaderLoader.Cache(definitions);
         Map<ShaderProgramKey, ShaderLoader.LoadException> map = new HashMap<>();
+        List<ShaderProgramKey> list = new ArrayList<>(ShaderProgramKeys.getAll());
 
-        for (ShaderProgramKey shaderProgramKey : ShaderProgramKeys.getAll()) {
+        for (PostEffectPipeline postEffectPipeline : definitions.postChains.values()) {
+            for (PostEffectPipeline.Pass pass : postEffectPipeline.passes()) {
+                list.add(pass.getShaderProgramKey());
+            }
+        }
+
+        for (ShaderProgramKey shaderProgramKey : list) {
             try {
                 cache.shaderPrograms.put(shaderProgramKey, Optional.of(cache.loadProgram(shaderProgramKey)));
             } catch (ShaderLoader.LoadException loadException) {
@@ -187,6 +196,13 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     @Override
     public String getName() {
         return "Shader Loader";
+    }
+
+    private void handleError(Exception exception) {
+        if (!this.cache.errorHandled) {
+            this.onError.accept(exception);
+            this.cache.errorHandled = true;
+        }
     }
 
     public void preload(ResourceFactory factory, ShaderProgramKey... keys) throws IOException, ShaderLoader.LoadException {
@@ -226,7 +242,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         } catch (ShaderLoader.LoadException loadException) {
             LOGGER.error("Failed to load shader program: {}", key, loadException);
             this.cache.shaderPrograms.put(key, Optional.empty());
-            this.onError.accept(loadException);
+            this.handleError(loadException);
             return null;
         }
     }
@@ -253,7 +269,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         } catch (ShaderLoader.LoadException loadException) {
             LOGGER.error("Failed to load post chain: {}", id, loadException);
             this.cache.postEffectProcessors.put(id, Optional.empty());
-            this.onError.accept(loadException);
+            this.handleError(loadException);
             return null;
         }
     }
@@ -269,6 +285,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         final Map<ShaderProgramKey, Optional<ShaderProgram>> shaderPrograms = new HashMap<>();
         final Map<ShaderLoader.ShaderKey, CompiledShader> compiledShaders = new HashMap<>();
         final Map<Identifier, Optional<PostEffectProcessor>> postEffectProcessors = new HashMap<>();
+        boolean errorHandled;
 
         Cache(final ShaderLoader.Definitions definitions) {
             this.definitions = definitions;

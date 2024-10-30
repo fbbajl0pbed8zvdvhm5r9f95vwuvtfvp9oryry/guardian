@@ -30,7 +30,7 @@ public class RequestCommandCompletionsC2SPacket implements Packet<ServerPlayPack
     }
 
     @Override
-    public PacketType<RequestCommandCompletionsC2SPacket> getPacketId() {
+    public PacketType<RequestCommandCompletionsC2SPacket> getPacketType() {
         return PlayPackets.COMMAND_SUGGESTION;
     }
 

@@ -39,7 +39,7 @@ public class CommonPingS2CPacket implements Packet<ClientCommonPacketListener> {
     }
 
     @Override
-    public PacketType<CommonPingS2CPacket> getPacketId() {
+    public PacketType<CommonPingS2CPacket> getPacketType() {
         return CommonPackets.PING;
     }
 

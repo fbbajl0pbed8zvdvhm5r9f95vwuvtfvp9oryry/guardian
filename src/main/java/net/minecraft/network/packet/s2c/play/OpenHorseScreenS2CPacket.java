@@ -34,7 +34,7 @@ public class OpenHorseScreenS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<OpenHorseScreenS2CPacket> getPacketId() {
+    public PacketType<OpenHorseScreenS2CPacket> getPacketType() {
         return PlayPackets.HORSE_SCREEN_OPEN;
     }
 

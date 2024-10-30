@@ -19,6 +19,7 @@ public final class TextureKey {
     public static final TextureKey UP = of("up");
     public static final TextureKey DOWN = of("down");
     public static final TextureKey CROSS = of("cross");
+    public static final TextureKey CROSS_EMISSIVE = of("cross_emissive");
     public static final TextureKey PLANT = of("plant");
     public static final TextureKey WALL = of("wall", ALL);
     public static final TextureKey RAIL = of("rail");

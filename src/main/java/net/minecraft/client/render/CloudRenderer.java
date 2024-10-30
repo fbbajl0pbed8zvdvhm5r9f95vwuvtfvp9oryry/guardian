@@ -154,12 +154,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
             }
 
             if (!this.renderClouds) {
-                RenderSystem.setShaderColor(
-                    ColorHelper.floatFromChannel(ColorHelper.getRed(color)),
-                    ColorHelper.floatFromChannel(ColorHelper.getGreen(color)),
-                    ColorHelper.floatFromChannel(ColorHelper.getBlue(color)),
-                    1.0F
-                );
+                RenderSystem.setShaderColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F);
                 if (cloudRenderMode == CloudRenderMode.FANCY) {
                     this.renderClouds(RenderLayer.getFancyClouds(), positionMatrix, projectionMatrix, l, f, m);
                 }

@@ -1828,12 +1828,12 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected int getXpToDrop(ServerWorld world) {
+    protected int getExperienceToDrop(ServerWorld world) {
         return !world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY) && !this.isSpectator() ? Math.min(this.experienceLevel * 7, 100) : 0;
     }
 
     @Override
-    protected boolean shouldAlwaysDropXp() {
+    protected boolean shouldAlwaysDropExperience() {
         return true;
     }
 
@@ -2114,7 +2114,7 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.abilities.creativeMode && this.getPermissionLevel() >= 2;
     }
 
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return 0;
     }
 
@@ -2310,6 +2310,11 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public boolean isControlledByPlayer() {
         return true;
+    }
+
+    @Override
+    public boolean isClimbing() {
+        return this.abilities.flying ? false : super.isClimbing();
     }
 
     /**

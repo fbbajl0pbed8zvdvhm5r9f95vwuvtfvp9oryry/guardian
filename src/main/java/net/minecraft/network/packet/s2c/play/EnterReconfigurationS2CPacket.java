@@ -15,7 +15,7 @@ public class EnterReconfigurationS2CPacket implements Packet<ClientPlayPacketLis
     }
 
     @Override
-    public PacketType<EnterReconfigurationS2CPacket> getPacketId() {
+    public PacketType<EnterReconfigurationS2CPacket> getPacketType() {
         return PlayPackets.START_CONFIGURATION;
     }
 

@@ -888,7 +888,15 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             List<VillagerEntity> list2 = list.stream().filter(villager -> villager.canSummonGolem(time)).limit(5L).toList();
             if (list2.size() >= requiredCount) {
                 if (!LargeEntitySpawnHelper.trySpawnAt(
-                        EntityType.IRON_GOLEM, SpawnReason.MOB_SUMMONED, world, this.getBlockPos(), 10, 8, 6, LargeEntitySpawnHelper.Requirements.IRON_GOLEM
+                        EntityType.IRON_GOLEM,
+                        SpawnReason.MOB_SUMMONED,
+                        world,
+                        this.getBlockPos(),
+                        10,
+                        8,
+                        6,
+                        LargeEntitySpawnHelper.Requirements.IRON_GOLEM,
+                        false
                     )
                     .isEmpty()) {
                     list.forEach(GolemLastSeenSensor::rememberIronGolem);

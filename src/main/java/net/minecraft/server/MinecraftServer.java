@@ -373,7 +373,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.updateDifficulty();
         this.prepareStartRegion(worldGenerationProgressListener);
         if (finishable != null) {
-            finishable.finish();
+            finishable.finish(true);
         }
 
         if (bl) {

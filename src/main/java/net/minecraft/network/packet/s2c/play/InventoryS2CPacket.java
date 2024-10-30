@@ -51,7 +51,7 @@ public class InventoryS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<InventoryS2CPacket> getPacketId() {
+    public PacketType<InventoryS2CPacket> getPacketType() {
         return PlayPackets.CONTAINER_SET_CONTENT;
     }
 

@@ -29,7 +29,7 @@ public class TntEntity extends Entity implements Ownable {
     private static final int DEFAULT_FUSE = 80;
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
     private static final String BLOCK_STATE_NBT_KEY = "block_state";
-    private static final String FUSE_NBT_KEY = "fuse";
+    public static final String FUSE_NBT_KEY = "fuse";
     private static final String EXPLOSION_POWER_NBT_KEY = "explosion_power";
     private static final ExplosionBehavior TELEPORTED_EXPLOSION_BEHAVIOR = new ExplosionBehavior() {
         @Override

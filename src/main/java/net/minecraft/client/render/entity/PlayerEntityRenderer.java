@@ -203,7 +203,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         double e = vec3d.horizontalLengthSquared();
         if (d > 0.0 && e > 0.0) {
             state.applyFlyingRotation = true;
-            double f = (vec3d2.x * vec3d.x + vec3d2.z * vec3d.z) / Math.sqrt(d * e);
+            double f = Math.min(1.0, (vec3d2.x * vec3d.x + vec3d2.z * vec3d.z) / Math.sqrt(d * e));
             double g = vec3d2.x * vec3d.z - vec3d2.z * vec3d.x;
             state.flyingRotation = (float)(Math.signum(g) * Math.acos(f));
         } else {

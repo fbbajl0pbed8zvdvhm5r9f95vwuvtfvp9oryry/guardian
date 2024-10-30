@@ -23,7 +23,7 @@ public record ChatSuggestionsS2CPacket(ChatSuggestionsS2CPacket.Action action, L
     }
 
     @Override
-    public PacketType<ChatSuggestionsS2CPacket> getPacketId() {
+    public PacketType<ChatSuggestionsS2CPacket> getPacketType() {
         return PlayPackets.CUSTOM_CHAT_COMPLETIONS;
     }
 

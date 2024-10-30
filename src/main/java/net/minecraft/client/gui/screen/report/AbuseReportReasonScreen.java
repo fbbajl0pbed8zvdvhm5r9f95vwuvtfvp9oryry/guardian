@@ -97,7 +97,7 @@ public class AbuseReportReasonScreen extends Screen {
             int m = j - i;
             int n = l - k;
             int o = this.textRenderer.getWrappedLinesHeight(reasonEntry.reason.getDescription(), m);
-            context.drawTextWrapped(this.textRenderer, reasonEntry.reason.getDescription(), i, k + (n - o) / 2, m, Colors.WHITE);
+            context.drawWrappedTextWithShadow(this.textRenderer, reasonEntry.reason.getDescription(), i, k + (n - o) / 2, m, -1);
         }
     }
 

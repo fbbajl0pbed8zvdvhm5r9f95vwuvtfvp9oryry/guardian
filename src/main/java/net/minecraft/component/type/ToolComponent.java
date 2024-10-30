@@ -67,7 +67,7 @@ public record ToolComponent(List<ToolComponent.Rule> rules, float defaultMiningS
             ToolComponent.Rule::blocks,
             PacketCodecs.FLOAT.collect(PacketCodecs::optional),
             ToolComponent.Rule::speed,
-            PacketCodecs.BOOL.collect(PacketCodecs::optional),
+            PacketCodecs.BOOLEAN.collect(PacketCodecs::optional),
             ToolComponent.Rule::correctForDrops,
             ToolComponent.Rule::new
         );

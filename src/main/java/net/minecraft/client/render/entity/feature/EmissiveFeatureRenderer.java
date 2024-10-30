@@ -19,20 +19,20 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class EmissiveFeatureRenderer<S extends LivingEntityRenderState, M extends EntityModel<S>> extends FeatureRenderer<S, M> {
     private final Identifier texture;
-    private final EmissiveFeatureRenderer.AnimationAngleAdjuster<S> animationAngleAdjuster;
+    private final EmissiveFeatureRenderer.AnimationAlphaAdjuster<S> animationAlphaAdjuster;
     private final EmissiveFeatureRenderer.ModelPartVisibility<S, M> modelPartVisibility;
     private final Function<Identifier, RenderLayer> renderLayerFunction;
 
     public EmissiveFeatureRenderer(
         FeatureRendererContext<S, M> context,
         Identifier texture,
-        EmissiveFeatureRenderer.AnimationAngleAdjuster<S> animationAngleAdjuster,
+        EmissiveFeatureRenderer.AnimationAlphaAdjuster<S> animationAlphaAdjuster,
         EmissiveFeatureRenderer.ModelPartVisibility<S, M> modelPartVisibility,
         Function<Identifier, RenderLayer> renderLayerFunction
     ) {
         super(context);
         this.texture = texture;
-        this.animationAngleAdjuster = animationAngleAdjuster;
+        this.animationAlphaAdjuster = animationAlphaAdjuster;
         this.modelPartVisibility = modelPartVisibility;
         this.renderLayerFunction = renderLayerFunction;
     }
@@ -41,7 +41,7 @@ public class EmissiveFeatureRenderer<S extends LivingEntityRenderState, M extend
         if (!livingEntityRenderState.invisible) {
             if (this.updateModelPartVisibility(livingEntityRenderState)) {
                 VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.renderLayerFunction.apply(this.texture));
-                float h = this.animationAngleAdjuster.apply(livingEntityRenderState, livingEntityRenderState.age);
+                float h = this.animationAlphaAdjuster.apply(livingEntityRenderState, livingEntityRenderState.age);
                 int j = ColorHelper.getArgb(MathHelper.floor(h * 255.0F), 255, 255, 255);
                 this.getContextModel().render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(livingEntityRenderState, 0.0F), j);
                 this.unhideAllModelParts();
@@ -65,7 +65,7 @@ public class EmissiveFeatureRenderer<S extends LivingEntityRenderState, M extend
     }
 
     @Environment(EnvType.CLIENT)
-    public interface AnimationAngleAdjuster<S extends LivingEntityRenderState> {
+    public interface AnimationAlphaAdjuster<S extends LivingEntityRenderState> {
         float apply(S state, float tickDelta);
     }
 

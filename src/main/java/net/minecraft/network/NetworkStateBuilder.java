@@ -37,7 +37,7 @@ public class NetworkStateBuilder<T extends PacketListener, B extends ByteBuf> {
         net.minecraft.network.packet.PacketType<P> id, Function<Iterable<Packet<? super T>>, P> bundler, D splitter
     ) {
         PacketCodec<ByteBuf, D> packetCodec = PacketCodec.unit(splitter);
-        net.minecraft.network.packet.PacketType<D> packetType = (net.minecraft.network.packet.PacketType<D>)splitter.getPacketId();
+        net.minecraft.network.packet.PacketType<D> packetType = (net.minecraft.network.packet.PacketType<D>)splitter.getPacketType();
         this.packetTypes.add(new NetworkStateBuilder.PacketType<>(packetType, packetCodec));
         this.bundleHandler = PacketBundleHandler.create(id, bundler, splitter);
         return this;

@@ -31,7 +31,7 @@ public class EntityStatusS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<EntityStatusS2CPacket> getPacketId() {
+    public PacketType<EntityStatusS2CPacket> getPacketType() {
         return PlayPackets.ENTITY_EVENT;
     }
 

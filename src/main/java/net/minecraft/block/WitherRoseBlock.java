@@ -64,8 +64,13 @@ public class WitherRoseBlock extends FlowerBlock {
             && world.getDifficulty() != Difficulty.PEACEFUL
             && entity instanceof LivingEntity livingEntity
             && !livingEntity.isInvulnerableTo(serverWorld, world.getDamageSources().wither())) {
-            livingEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 40));
+            livingEntity.addStatusEffect(this.getContactEffect());
         }
+    }
+
+    @Override
+    public StatusEffectInstance getContactEffect() {
+        return new StatusEffectInstance(StatusEffects.WITHER, 40);
     }
 }
 

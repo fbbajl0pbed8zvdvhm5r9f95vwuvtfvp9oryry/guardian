@@ -3,7 +3,9 @@ package net.minecraft.entity.effect;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
-class PoisonStatusEffect extends StatusEffect {
+public class PoisonStatusEffect extends StatusEffect {
+    public static final int FLOWER_CONTACT_EFFECT_DURATION = 25;
+
     protected PoisonStatusEffect(StatusEffectCategory statusEffectCategory, int i) {
         super(statusEffectCategory, i);
     }

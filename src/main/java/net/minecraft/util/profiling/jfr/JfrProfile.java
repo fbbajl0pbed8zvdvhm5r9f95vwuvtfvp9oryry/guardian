@@ -17,6 +17,7 @@ import net.minecraft.util.profiling.jfr.sample.LongRunningSampleStatistics;
 import net.minecraft.util.profiling.jfr.sample.NetworkIoStatistics;
 import net.minecraft.util.profiling.jfr.sample.PacketSample;
 import net.minecraft.util.profiling.jfr.sample.ServerTickTimeSample;
+import net.minecraft.util.profiling.jfr.sample.StructureGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ThreadAllocationStatisticsSample;
 import net.minecraft.world.chunk.ChunkStatus;
 
@@ -35,7 +36,8 @@ public record JfrProfile(
     NetworkIoStatistics<ChunkRegionSample> readChunks,
     FileIoSample.Statistics fileWriteStatistics,
     FileIoSample.Statistics fileReadStatistics,
-    List<ChunkGenerationSample> chunkGenerationSamples
+    List<ChunkGenerationSample> chunkGenerationSamples,
+    List<StructureGenerationSample> structureGenerationSamples
 ) {
     public List<Pair<ChunkStatus, LongRunningSampleStatistics<ChunkGenerationSample>>> getChunkGenerationSampleStatistics() {
         Map<ChunkStatus, List<ChunkGenerationSample>> map = this.chunkGenerationSamples

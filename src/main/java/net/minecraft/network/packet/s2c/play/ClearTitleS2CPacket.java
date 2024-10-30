@@ -24,7 +24,7 @@ public class ClearTitleS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<ClearTitleS2CPacket> getPacketId() {
+    public PacketType<ClearTitleS2CPacket> getPacketType() {
         return PlayPackets.CLEAR_TITLES;
     }
 

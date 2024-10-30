@@ -39,7 +39,7 @@ public class LoginHelloS2CPacket implements Packet<ClientLoginPacketListener> {
     }
 
     @Override
-    public PacketType<LoginHelloS2CPacket> getPacketId() {
+    public PacketType<LoginHelloS2CPacket> getPacketType() {
         return LoginPackets.HELLO_S2C;
     }
 

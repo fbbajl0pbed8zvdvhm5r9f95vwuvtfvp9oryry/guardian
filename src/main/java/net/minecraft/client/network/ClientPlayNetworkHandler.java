@@ -649,8 +649,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onUpdateSelectedSlot(UpdateSelectedSlotS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        if (PlayerInventory.isValidHotbarIndex(packet.getSlot())) {
-            this.client.player.getInventory().selectedSlot = packet.getSlot();
+        if (PlayerInventory.isValidHotbarIndex(packet.slot())) {
+            this.client.player.getInventory().selectedSlot = packet.slot();
         }
     }
 
@@ -791,6 +791,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             WorldChunk worldChunk = this.world.getChunkManager().getWorldChunk(i, j, false);
             if (worldChunk != null) {
                 this.scheduleRenderChunk(worldChunk, i, j);
+                this.client.worldRenderer.scheduleNeighborUpdates(worldChunk.getPos());
             }
         });
     }
@@ -935,9 +936,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     );
             }
 
-            this.client
-                .particleManager
-                .addParticle(new ItemPickupParticle(this.client.getEntityRenderDispatcher(), this.client.getBufferBuilders(), this.world, entity, livingEntity));
+            this.client.particleManager.addParticle(new ItemPickupParticle(this.client.getEntityRenderDispatcher(), this.world, entity, livingEntity));
             if (entity instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getStack();
                 if (!itemStack.isEmpty()) {
@@ -1932,6 +1931,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             case UPDATE_DISPLAY_NAME:
                 currentEntry.setDisplayName(receivedEntry.displayName());
                 break;
+            case UPDATE_HAT:
+                currentEntry.setShowHat(receivedEntry.showHat());
+                break;
             case UPDATE_LIST_ORDER:
                 currentEntry.setListOrder(receivedEntry.listOrder());
         }
@@ -2261,7 +2263,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             double f = packet.getSpeed() * packet.getOffsetZ();
 
             try {
-                this.world.addParticle(packet.getParameters(), packet.isLongDistance(), packet.getX(), packet.getY(), packet.getZ(), d, e, f);
+                this.world
+                    .addParticle(packet.getParameters(), packet.shouldForceSpawn(), packet.isImportant(), packet.getX(), packet.getY(), packet.getZ(), d, e, f);
             } catch (Throwable throwable) {
                 LOGGER.warn("Could not spawn particle effect {}", packet.getParameters());
             }
@@ -2275,7 +2278,18 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 double m = this.random.nextGaussian() * packet.getSpeed();
 
                 try {
-                    this.world.addParticle(packet.getParameters(), packet.isLongDistance(), packet.getX() + g, packet.getY() + h, packet.getZ() + j, k, l, m);
+                    this.world
+                        .addParticle(
+                            packet.getParameters(),
+                            packet.shouldForceSpawn(),
+                            packet.isImportant(),
+                            packet.getX() + g,
+                            packet.getY() + h,
+                            packet.getZ() + j,
+                            k,
+                            l,
+                            m
+                        );
                 } catch (Throwable throwable2) {
                     LOGGER.warn("Could not spawn particle effect {}", packet.getParameters());
                     return;

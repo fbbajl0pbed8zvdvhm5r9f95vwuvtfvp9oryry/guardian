@@ -66,7 +66,7 @@ public class PlayerAbilitiesS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<PlayerAbilitiesS2CPacket> getPacketId() {
+    public PacketType<PlayerAbilitiesS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_ABILITIES_S2C;
     }
 

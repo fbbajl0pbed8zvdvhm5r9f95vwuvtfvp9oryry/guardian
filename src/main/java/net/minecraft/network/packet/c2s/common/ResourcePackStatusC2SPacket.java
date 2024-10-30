@@ -23,7 +23,7 @@ public record ResourcePackStatusC2SPacket(UUID id, ResourcePackStatusC2SPacket.S
     }
 
     @Override
-    public PacketType<ResourcePackStatusC2SPacket> getPacketId() {
+    public PacketType<ResourcePackStatusC2SPacket> getPacketType() {
         return CommonPackets.RESOURCE_PACK;
     }
 

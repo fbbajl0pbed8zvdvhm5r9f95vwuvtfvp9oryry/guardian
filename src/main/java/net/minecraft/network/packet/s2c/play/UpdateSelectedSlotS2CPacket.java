@@ -1,41 +1,25 @@
 package net.minecraft.network.packet.s2c.play;
 
-import net.minecraft.network.PacketByteBuf;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 
-public class UpdateSelectedSlotS2CPacket implements Packet<ClientPlayPacketListener> {
-    public static final PacketCodec<PacketByteBuf, UpdateSelectedSlotS2CPacket> CODEC = Packet.createCodec(
-        UpdateSelectedSlotS2CPacket::write, UpdateSelectedSlotS2CPacket::new
+public record UpdateSelectedSlotS2CPacket(int slot) implements Packet<ClientPlayPacketListener> {
+    public static final PacketCodec<ByteBuf, UpdateSelectedSlotS2CPacket> CODEC = PacketCodec.tuple(
+        PacketCodecs.VAR_INT, UpdateSelectedSlotS2CPacket::slot, UpdateSelectedSlotS2CPacket::new
     );
-    private final int slot;
-
-    public UpdateSelectedSlotS2CPacket(int slot) {
-        this.slot = slot;
-    }
-
-    private UpdateSelectedSlotS2CPacket(PacketByteBuf buf) {
-        this.slot = buf.readByte();
-    }
-
-    private void write(PacketByteBuf buf) {
-        buf.writeByte(this.slot);
-    }
 
     @Override
-    public PacketType<UpdateSelectedSlotS2CPacket> getPacketId() {
+    public PacketType<UpdateSelectedSlotS2CPacket> getPacketType() {
         return PlayPackets.SET_CARRIED_ITEM_S2C;
     }
 
     public void apply(ClientPlayPacketListener clientPlayPacketListener) {
         clientPlayPacketListener.onUpdateSelectedSlot(this);
-    }
-
-    public int getSlot() {
-        return this.slot;
     }
 }
 

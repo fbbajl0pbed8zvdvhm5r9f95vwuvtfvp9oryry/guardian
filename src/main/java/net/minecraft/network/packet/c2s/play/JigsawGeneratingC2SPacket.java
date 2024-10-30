@@ -35,7 +35,7 @@ public class JigsawGeneratingC2SPacket implements Packet<ServerPlayPacketListene
     }
 
     @Override
-    public PacketType<JigsawGeneratingC2SPacket> getPacketId() {
+    public PacketType<JigsawGeneratingC2SPacket> getPacketType() {
         return PlayPackets.JIGSAW_GENERATE;
     }
 

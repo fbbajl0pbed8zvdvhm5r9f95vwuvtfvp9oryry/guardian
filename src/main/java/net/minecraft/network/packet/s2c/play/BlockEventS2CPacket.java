@@ -40,7 +40,7 @@ public class BlockEventS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<BlockEventS2CPacket> getPacketId() {
+    public PacketType<BlockEventS2CPacket> getPacketType() {
         return PlayPackets.BLOCK_EVENT;
     }
 

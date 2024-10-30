@@ -29,7 +29,7 @@ public class EndCombatS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<EndCombatS2CPacket> getPacketId() {
+    public PacketType<EndCombatS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_COMBAT_END;
     }
 

@@ -36,13 +36,16 @@ public class PufferfishEntityRenderer extends MobEntityRenderer<PufferfishEntity
         return new PufferfishEntityRenderState();
     }
 
+    protected float getShadowRadius(PufferfishEntityRenderState pufferfishEntityRenderState) {
+        return 0.1F + 0.1F * pufferfishEntityRenderState.puffState;
+    }
+
     public void render(PufferfishEntityRenderState pufferfishEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
         this.model = switch (pufferfishEntityRenderState.puffState) {
             case 0 -> this.smallModel;
             case 1 -> this.mediumModel;
             default -> this.largeModel;
         };
-        this.shadowRadius = 0.1F + 0.1F * pufferfishEntityRenderState.puffState;
         super.render(pufferfishEntityRenderState, matrixStack, vertexConsumerProvider, i);
     }
 

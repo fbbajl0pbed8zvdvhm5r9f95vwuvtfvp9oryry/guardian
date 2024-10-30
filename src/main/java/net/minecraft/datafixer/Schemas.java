@@ -90,7 +90,6 @@ import net.minecraft.datafixer.fix.EntityHorseSplitFix;
 import net.minecraft.datafixer.fix.EntityIdFix;
 import net.minecraft.datafixer.fix.EntityItemFrameDirectionFix;
 import net.minecraft.datafixer.fix.EntityMinecartIdentifiersFix;
-import net.minecraft.datafixer.fix.EntityPaintingFieldsRenameFix;
 import net.minecraft.datafixer.fix.EntityPaintingMotiveFix;
 import net.minecraft.datafixer.fix.EntityProjectileOwnerFix;
 import net.minecraft.datafixer.fix.EntityPufferfishRenameFix;
@@ -192,6 +191,7 @@ import net.minecraft.datafixer.fix.RenameBlockEntityFix;
 import net.minecraft.datafixer.fix.RenameChunkStatusFix;
 import net.minecraft.datafixer.fix.RenameEnchantmentFix;
 import net.minecraft.datafixer.fix.RenameEntityAttributesFix;
+import net.minecraft.datafixer.fix.RenameEntityNbtKeyFix;
 import net.minecraft.datafixer.fix.RenameScoreboardDisplaySlotFix;
 import net.minecraft.datafixer.fix.RenameVariantsFix;
 import net.minecraft.datafixer.fix.StatsCounterFix;
@@ -212,11 +212,11 @@ import net.minecraft.datafixer.fix.TrialSpawnerConfigTagFix;
 import net.minecraft.datafixer.fix.UntaggedSpawnerFix;
 import net.minecraft.datafixer.fix.UpdateSignTextFormatFix;
 import net.minecraft.datafixer.fix.VillagerCanPickUpLootFix;
+import net.minecraft.datafixer.fix.VillagerExperienceRebuildFix;
 import net.minecraft.datafixer.fix.VillagerFollowRangeFix;
 import net.minecraft.datafixer.fix.VillagerGossipFix;
 import net.minecraft.datafixer.fix.VillagerProfessionFix;
 import net.minecraft.datafixer.fix.VillagerTradeFix;
-import net.minecraft.datafixer.fix.VillagerXpRebuildFix;
 import net.minecraft.datafixer.fix.WallPropertyFix;
 import net.minecraft.datafixer.fix.WeaponsmithChestLootTableFix;
 import net.minecraft.datafixer.fix.WolfHealthFix;
@@ -729,7 +729,7 @@ public class Schemas {
         Schema schema91 = builder.addSchema(1953, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new OminousBannerBlockEntityRenameFix(schema91, false));
         Schema schema92 = builder.addSchema(1955, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new VillagerXpRebuildFix(schema92, false));
+        builder.addFixer(new VillagerExperienceRebuildFix(schema92, false));
         builder.addFixer(new ZombieVillagerXpRebuildFix(schema92, false));
         Schema schema93 = builder.addSchema(1961, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new ChunkLightRemoveFix(schema93, false));
@@ -1137,7 +1137,9 @@ public class Schemas {
             )
         );
         Schema schema164 = builder.addSchema(3090, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new EntityPaintingFieldsRenameFix(schema164));
+        builder.addFixer(
+            new RenameEntityNbtKeyFix(schema164, "EntityPaintingFieldsRenameFix", "minecraft:painting", Map.of("Motive", "variant", "Facing", "facing"))
+        );
         Schema schema165 = builder.addSchema(3093, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new GoatMissingStateFix(schema165));
         Schema schema166 = builder.addSchema(3094, EMPTY_IDENTIFIER_NORMALIZE);
@@ -1387,6 +1389,8 @@ public class Schemas {
         builder.addFixer(new ChoiceTypesFix(schema236, "Added Creaking Heart", TypeReferences.BLOCK_ENTITY));
         Schema schema237 = builder.addSchema(4081, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new EntitySalmonSizeFix(schema237));
+        Schema schema238 = builder.addSchema(4173, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new RenameEntityNbtKeyFix(schema238, "Rename TNT Minecart fuse", "minecraft:tnt_minecart", Map.of("TNTFuse", "fuse")));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

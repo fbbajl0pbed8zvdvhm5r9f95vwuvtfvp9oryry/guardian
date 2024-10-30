@@ -1127,6 +1127,10 @@ public abstract class AbstractBlock implements ToggleableFeature {
         return this.soundGroup;
     }
 
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+        return new ItemStack(this.asItem());
+    }
+
     /**
      * {@return the block's corresponding item}
      * 
@@ -1650,6 +1654,10 @@ public abstract class AbstractBlock implements ToggleableFeature {
 
         public boolean isFullCube(BlockView world, BlockPos pos) {
             return this.shapeCache != null ? this.shapeCache.isFullCube : this.getBlock().isShapeFullCube(this.asBlockState(), world, pos);
+        }
+
+        public ItemStack getPickStack(WorldView world, BlockPos pos) {
+            return this.getBlock().getPickStack(world, pos, this.asBlockState());
         }
 
         protected abstract BlockState asBlockState();

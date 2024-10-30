@@ -152,6 +152,15 @@ public class SoundSystem {
         }
     }
 
+    public void setVolume(SoundInstance sound, float volume) {
+        if (this.started) {
+            Channel.SourceManager sourceManager = this.sources.get(sound);
+            if (sourceManager != null) {
+                sourceManager.run(source -> source.setVolume(volume * this.getAdjustedVolume(sound)));
+            }
+        }
+    }
+
     public void stopAll() {
         if (this.started) {
             this.taskQueue.restart();

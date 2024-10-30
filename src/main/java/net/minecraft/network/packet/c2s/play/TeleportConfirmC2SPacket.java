@@ -26,7 +26,7 @@ public class TeleportConfirmC2SPacket implements Packet<ServerPlayPacketListener
     }
 
     @Override
-    public PacketType<TeleportConfirmC2SPacket> getPacketId() {
+    public PacketType<TeleportConfirmC2SPacket> getPacketType() {
         return PlayPackets.ACCEPT_TELEPORTATION;
     }
 

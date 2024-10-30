@@ -36,7 +36,7 @@ public class LightUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<LightUpdateS2CPacket> getPacketId() {
+    public PacketType<LightUpdateS2CPacket> getPacketType() {
         return PlayPackets.LIGHT_UPDATE;
     }
 

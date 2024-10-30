@@ -38,7 +38,7 @@ public record ExplosionS2CPacket(Vec3d center, Optional<Vec3d> playerKnockback, 
     );
 
     @Override
-    public PacketType<ExplosionS2CPacket> getPacketId() {
+    public PacketType<ExplosionS2CPacket> getPacketType() {
         return PlayPackets.EXPLODE;
     }
 

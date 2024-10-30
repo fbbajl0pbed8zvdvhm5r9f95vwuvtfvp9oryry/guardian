@@ -21,7 +21,7 @@ public record ServerMetadataS2CPacket(Text description, Optional<byte[]> favicon
     );
 
     @Override
-    public PacketType<ServerMetadataS2CPacket> getPacketId() {
+    public PacketType<ServerMetadataS2CPacket> getPacketType() {
         return PlayPackets.SERVER_DATA;
     }
 

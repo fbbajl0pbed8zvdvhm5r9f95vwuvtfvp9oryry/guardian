@@ -24,7 +24,7 @@ public class RenameItemC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<RenameItemC2SPacket> getPacketId() {
+    public PacketType<RenameItemC2SPacket> getPacketType() {
         return PlayPackets.RENAME_ITEM;
     }
 

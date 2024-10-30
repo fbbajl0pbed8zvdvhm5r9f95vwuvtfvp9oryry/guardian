@@ -6,8 +6,9 @@ import net.minecraft.entity.AnimationState;
 
 @Environment(EnvType.CLIENT)
 public class CreakingEntityRenderState extends LivingEntityRenderState {
-    public AnimationState invulnerableAnimationState = new AnimationState();
-    public AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState invulnerableAnimationState = new AnimationState();
+    public final AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState crumblingAnimationState = new AnimationState();
     public boolean active;
     public boolean unrooted;
 }

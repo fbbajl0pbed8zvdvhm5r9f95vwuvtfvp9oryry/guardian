@@ -21,7 +21,7 @@ public record DebugSampleS2CPacket(long[] sample, DebugSampleType debugSampleTyp
     }
 
     @Override
-    public PacketType<DebugSampleS2CPacket> getPacketId() {
+    public PacketType<DebugSampleS2CPacket> getPacketType() {
         return PlayPackets.DEBUG_SAMPLE;
     }
 

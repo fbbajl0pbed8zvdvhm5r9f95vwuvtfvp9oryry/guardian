@@ -45,7 +45,7 @@ public record EntityTrackerUpdateS2CPacket(int id, List<DataTracker.SerializedEn
     }
 
     @Override
-    public PacketType<EntityTrackerUpdateS2CPacket> getPacketId() {
+    public PacketType<EntityTrackerUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_ENTITY_DATA;
     }
 

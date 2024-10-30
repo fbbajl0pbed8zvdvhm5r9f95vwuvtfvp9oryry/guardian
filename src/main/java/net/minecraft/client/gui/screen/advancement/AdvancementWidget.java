@@ -10,6 +10,7 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextHandler;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.OrderedText;
@@ -36,12 +37,14 @@ public class AdvancementWidget {
     private static final int field_32294 = 5;
     private static final int TITLE_OFFSET_X = 32;
     private static final int TITLE_OFFSET_Y = 9;
+    private static final int field_55103 = 8;
     private static final int TITLE_MAX_WIDTH = 163;
+    private static final int field_55104 = 80;
     private static final int[] SPLIT_OFFSET_CANDIDATES = new int[]{0, 10, -10, 25, -25};
     private final AdvancementTab tab;
     private final PlacedAdvancement advancement;
     private final AdvancementDisplay display;
-    private final OrderedText title;
+    private final List<OrderedText> title;
     private final int width;
     private final List<OrderedText> description;
     private final MinecraftClient client;
@@ -58,21 +61,22 @@ public class AdvancementWidget {
         this.advancement = advancement;
         this.display = display;
         this.client = client;
-        this.title = Language.getInstance().reorder(client.textRenderer.trimToWidth(display.getTitle(), 163));
+        this.title = client.textRenderer.wrapLines(display.getTitle(), 163);
         this.x = MathHelper.floor(display.getX() * 28.0F);
         this.y = MathHelper.floor(display.getY() * 27.0F);
-        int i = this.getProgressWidth();
-        int j = 29 + client.textRenderer.getWidth(this.title) + i;
+        int i = Math.max(this.title.stream().mapToInt(client.textRenderer::getWidth).max().orElse(0), 80);
+        int j = this.getProgressWidth();
+        int k = 29 + i + j;
         this.description = Language.getInstance()
             .reorder(
-                this.wrapDescription(Texts.setStyleIfAbsent(display.getDescription().copy(), Style.EMPTY.withColor(display.getFrame().getTitleFormat())), j)
+                this.wrapDescription(Texts.setStyleIfAbsent(display.getDescription().copy(), Style.EMPTY.withColor(display.getFrame().getTitleFormat())), k)
             );
 
         for (OrderedText orderedText : this.description) {
-            j = Math.max(j, client.textRenderer.getWidth(orderedText));
+            k = Math.max(k, client.textRenderer.getWidth(orderedText));
         }
 
-        this.width = j + 3 + 5;
+        this.width = k + 3 + 5;
     }
 
     private int getProgressWidth() {
@@ -183,27 +187,33 @@ public class AdvancementWidget {
     }
 
     public void drawTooltip(DrawContext context, int originX, int originY, float alpha, int x, int y) {
+        TextRenderer textRenderer = this.client.textRenderer;
+        int i = 9 * this.title.size() + 9 + 8;
+        int j = originY + this.y + (26 - i) / 2;
+        int k = j + i;
+        int l = this.description.size() * 9;
+        int m = 6 + l;
         boolean bl = x + originX + this.x + this.width + 26 >= this.tab.getScreen().width;
         Text text = this.progress == null ? null : this.progress.getProgressBarFraction();
-        int i = text == null ? 0 : this.client.textRenderer.getWidth(text);
-        boolean bl2 = 113 - originY - this.y - 26 <= 6 + this.description.size() * 9;
+        int n = text == null ? 0 : textRenderer.getWidth(text);
+        boolean bl2 = k + m >= 113;
         float f = this.progress == null ? 0.0F : this.progress.getProgressBarPercentage();
-        int j = MathHelper.floor(f * this.width);
+        int o = MathHelper.floor(f * this.width);
         AdvancementObtainedStatus advancementObtainedStatus;
         AdvancementObtainedStatus advancementObtainedStatus2;
         AdvancementObtainedStatus advancementObtainedStatus3;
         if (f >= 1.0F) {
-            j = this.width / 2;
+            o = this.width / 2;
             advancementObtainedStatus = AdvancementObtainedStatus.OBTAINED;
             advancementObtainedStatus2 = AdvancementObtainedStatus.OBTAINED;
             advancementObtainedStatus3 = AdvancementObtainedStatus.OBTAINED;
-        } else if (j < 2) {
-            j = this.width / 2;
+        } else if (o < 2) {
+            o = this.width / 2;
             advancementObtainedStatus = AdvancementObtainedStatus.UNOBTAINED;
             advancementObtainedStatus2 = AdvancementObtainedStatus.UNOBTAINED;
             advancementObtainedStatus3 = AdvancementObtainedStatus.UNOBTAINED;
-        } else if (j > this.width - 2) {
-            j = this.width / 2;
+        } else if (o > this.width - 2) {
+            o = this.width / 2;
             advancementObtainedStatus = AdvancementObtainedStatus.OBTAINED;
             advancementObtainedStatus2 = AdvancementObtainedStatus.OBTAINED;
             advancementObtainedStatus3 = AdvancementObtainedStatus.UNOBTAINED;
@@ -213,52 +223,61 @@ public class AdvancementWidget {
             advancementObtainedStatus3 = AdvancementObtainedStatus.UNOBTAINED;
         }
 
-        int k = this.width - j;
-        int l = originY + this.y;
-        int m;
+        int p = this.width - o;
+        int q;
         if (bl) {
-            m = originX + this.x - this.width + 26 + 6;
+            q = originX + this.x - this.width + 26 + 6;
         } else {
-            m = originX + this.x;
+            q = originX + this.x;
         }
 
-        int o = 32 + this.description.size() * 9;
+        int s = i + m;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, TITLE_BOX_TEXTURE, m, l + 26 - o, this.width, o);
+                context.drawGuiTexture(RenderLayer::getGuiTextured, TITLE_BOX_TEXTURE, q, k - s, this.width, s);
             } else {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, TITLE_BOX_TEXTURE, m, l, this.width, o);
+                context.drawGuiTexture(RenderLayer::getGuiTextured, TITLE_BOX_TEXTURE, q, j, this.width, s);
             }
         }
 
-        context.drawGuiTexture(RenderLayer::getGuiTextured, advancementObtainedStatus.getBoxTexture(), 200, 26, 0, 0, m, l, j, 26);
-        context.drawGuiTexture(RenderLayer::getGuiTextured, advancementObtainedStatus2.getBoxTexture(), 200, 26, 200 - k, 0, m + j, l, k, 26);
+        if (advancementObtainedStatus != advancementObtainedStatus2) {
+            context.drawGuiTexture(RenderLayer::getGuiTextured, advancementObtainedStatus.getBoxTexture(), 200, i, 0, 0, q, j, o, i);
+            context.drawGuiTexture(RenderLayer::getGuiTextured, advancementObtainedStatus2.getBoxTexture(), 200, i, 200 - p, 0, q + o, j, p, i);
+        } else {
+            context.drawGuiTexture(RenderLayer::getGuiTextured, advancementObtainedStatus.getBoxTexture(), q, j, this.width, i);
+        }
+
         context.drawGuiTexture(
             RenderLayer::getGuiTextured, advancementObtainedStatus3.getFrameTexture(this.display.getFrame()), originX + this.x + 3, originY + this.y, 26, 26
         );
+        int t = q + 5;
         if (bl) {
-            context.drawTextWithShadow(this.client.textRenderer, this.title, m + 5, originY + this.y + 9, -1);
+            this.drawText(context, this.title, t, j + 9, -1);
             if (text != null) {
-                context.drawTextWithShadow(this.client.textRenderer, text, originX + this.x - i, originY + this.y + 9, Colors.WHITE);
+                context.drawTextWithShadow(textRenderer, text, originX + this.x - n, j + 9, Colors.WHITE);
             }
         } else {
-            context.drawTextWithShadow(this.client.textRenderer, this.title, originX + this.x + 32, originY + this.y + 9, -1);
+            this.drawText(context, this.title, originX + this.x + 32, j + 9, -1);
             if (text != null) {
-                context.drawTextWithShadow(this.client.textRenderer, text, originX + this.x + this.width - i - 5, originY + this.y + 9, Colors.WHITE);
+                context.drawTextWithShadow(textRenderer, text, originX + this.x + this.width - n - 5, j + 9, Colors.WHITE);
             }
         }
 
         if (bl2) {
-            for (int p = 0; p < this.description.size(); p++) {
-                context.drawText(this.client.textRenderer, this.description.get(p), m + 5, l + 26 - o + 7 + p * 9, -5592406, false);
-            }
+            this.drawText(context, this.description, t, j - l + 1, -16711936);
         } else {
-            for (int q = 0; q < this.description.size(); q++) {
-                context.drawText(this.client.textRenderer, this.description.get(q), m + 5, originY + this.y + 9 + 17 + q * 9, -5592406, false);
-            }
+            this.drawText(context, this.description, t, k, -16711936);
         }
 
         context.drawItemWithoutEntity(this.display.getIcon(), originX + this.x + 8, originY + this.y + 5);
+    }
+
+    private void drawText(DrawContext context, List<OrderedText> text, int x, int y, int color) {
+        TextRenderer textRenderer = this.client.textRenderer;
+
+        for (int i = 0; i < text.size(); i++) {
+            context.drawTextWithShadow(textRenderer, text.get(i), x, y + i * 9, color);
+        }
     }
 
     public boolean shouldRender(int originX, int originY, int mouseX, int mouseY) {

@@ -69,6 +69,7 @@ public class TreeConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> OAK = ConfiguredFeatures.of("oak");
     public static final RegistryKey<ConfiguredFeature<?, ?>> DARK_OAK = ConfiguredFeatures.of("dark_oak");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_OAK = ConfiguredFeatures.of("pale_oak");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_OAK_BONEMEAL = ConfiguredFeatures.of("pale_oak_bonemeal");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_OAK_CREAKING = ConfiguredFeatures.of("pale_oak_creaking");
     public static final RegistryKey<ConfiguredFeature<?, ?>> BIRCH = ConfiguredFeatures.of("birch");
     public static final RegistryKey<ConfiguredFeature<?, ?>> ACACIA = ConfiguredFeatures.of("acacia");
@@ -330,6 +331,20 @@ public class TreeConfiguredFeatures {
                     new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
                 )
                 .decorators(ImmutableList.of(new PaleMossTreeDecorator(0.15F, 0.4F, 0.8F)))
+                .ignoreVines()
+                .build()
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            PALE_OAK_BONEMEAL,
+            Feature.TREE,
+            new TreeFeatureConfig.Builder(
+                    BlockStateProvider.of(Blocks.PALE_OAK_LOG),
+                    new DarkOakTrunkPlacer(6, 2, 1),
+                    BlockStateProvider.of(Blocks.PALE_OAK_LEAVES),
+                    new DarkOakFoliagePlacer(ConstantIntProvider.create(0), ConstantIntProvider.create(0)),
+                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
+                )
                 .ignoreVines()
                 .build()
         );

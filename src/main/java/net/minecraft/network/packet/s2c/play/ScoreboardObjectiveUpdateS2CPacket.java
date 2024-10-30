@@ -61,7 +61,7 @@ public class ScoreboardObjectiveUpdateS2CPacket implements Packet<ClientPlayPack
     }
 
     @Override
-    public PacketType<ScoreboardObjectiveUpdateS2CPacket> getPacketId() {
+    public PacketType<ScoreboardObjectiveUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_OBJECTIVE;
     }
 

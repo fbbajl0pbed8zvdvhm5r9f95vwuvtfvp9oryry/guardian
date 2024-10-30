@@ -33,7 +33,7 @@ public record FoodComponent(int nutrition, float saturation, boolean canAlwaysEa
         FoodComponent::nutrition,
         PacketCodecs.FLOAT,
         FoodComponent::saturation,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         FoodComponent::canAlwaysEat,
         FoodComponent::new
     );

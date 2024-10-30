@@ -181,12 +181,12 @@ public class ExperienceCommand {
     }
 
     enum Component {
-        POINTS("points", PlayerEntity::addExperience, (player, xp) -> {
-            if (xp >= player.getNextLevelExperience()) {
+        POINTS("points", PlayerEntity::addExperience, (player, experience) -> {
+            if (experience >= player.getNextLevelExperience()) {
                 return false;
             }
 
-            player.setExperiencePoints(xp);
+            player.setExperiencePoints(experience);
             return true;
         }, player -> MathHelper.floor(player.experienceProgress * player.getNextLevelExperience())),
         LEVELS("levels", ServerPlayerEntity::addExperienceLevels, (player, level) -> {

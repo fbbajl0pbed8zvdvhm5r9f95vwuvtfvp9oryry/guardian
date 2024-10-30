@@ -882,7 +882,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         EnderDragonPart[] enderDragonParts = this.getBodyParts();
 
         for (int i = 0; i < enderDragonParts.length; i++) {
-            enderDragonParts[i].setId(i + packet.getEntityId());
+            enderDragonParts[i].setId(i + packet.getEntityId() + 1);
         }
     }
 

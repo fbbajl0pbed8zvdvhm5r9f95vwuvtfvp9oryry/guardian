@@ -51,7 +51,7 @@ public class GameStateChangeS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<GameStateChangeS2CPacket> getPacketId() {
+    public PacketType<GameStateChangeS2CPacket> getPacketType() {
         return PlayPackets.GAME_EVENT;
     }
 

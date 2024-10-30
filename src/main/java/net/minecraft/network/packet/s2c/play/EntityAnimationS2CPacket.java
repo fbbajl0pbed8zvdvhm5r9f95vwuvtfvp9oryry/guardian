@@ -36,7 +36,7 @@ public class EntityAnimationS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<EntityAnimationS2CPacket> getPacketId() {
+    public PacketType<EntityAnimationS2CPacket> getPacketType() {
         return PlayPackets.ANIMATE;
     }
 

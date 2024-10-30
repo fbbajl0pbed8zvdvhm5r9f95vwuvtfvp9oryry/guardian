@@ -12,6 +12,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
 public class EnderPearlItem extends Item {
+    public static float POWER = 1.5F;
+
     public EnderPearlItem(Item.Settings settings) {
         super(settings);
     }
@@ -30,7 +32,7 @@ public class EnderPearlItem extends Item {
             0.4F / (world.getRandom().nextFloat() * 0.4F + 0.8F)
         );
         if (world instanceof ServerWorld serverWorld) {
-            ProjectileEntity.spawnWithVelocity(EnderPearlEntity::new, serverWorld, itemStack, user, 0.0F, 1.5F, 1.0F);
+            ProjectileEntity.spawnWithVelocity(EnderPearlEntity::new, serverWorld, itemStack, user, 0.0F, POWER, 1.0F);
         }
 
         user.incrementStat(Stats.USED.getOrCreateStat(this));

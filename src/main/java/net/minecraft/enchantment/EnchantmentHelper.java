@@ -328,9 +328,9 @@ public class EnchantmentHelper {
         forEachEnchantment(stack, (enchantment, level) -> enchantment.value().onHitBlock(world, level, enchantmentEffectContext, enchantedEntity, pos, state));
     }
 
-    public static int getRepairWithXp(ServerWorld world, ItemStack stack, int baseRepairWithXp) {
-        MutableFloat mutableFloat = new MutableFloat(baseRepairWithXp);
-        forEachEnchantment(stack, (enchantment, level) -> enchantment.value().modifyRepairWithXp(world, level, stack, mutableFloat));
+    public static int getRepairWithExperience(ServerWorld world, ItemStack stack, int baseRepairWithExperience) {
+        MutableFloat mutableFloat = new MutableFloat(baseRepairWithExperience);
+        forEachEnchantment(stack, (enchantment, level) -> enchantment.value().modifyRepairWithExperience(world, level, stack, mutableFloat));
         return Math.max(0, mutableFloat.intValue());
     }
 

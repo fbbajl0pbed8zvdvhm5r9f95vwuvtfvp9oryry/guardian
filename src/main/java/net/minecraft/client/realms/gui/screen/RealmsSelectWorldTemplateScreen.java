@@ -388,12 +388,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
             int k = x + 45 + 20;
             int l = y + 5;
-            context.drawText(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, Colors.WHITE, false);
-            context.drawText(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, x + entryWidth - j - 5, l, 7105644, false);
-            context.drawText(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, Colors.LIGHT_GRAY, false);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, Colors.WHITE);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, x + entryWidth - j - 5, l, 7105644);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, Colors.LIGHT_GRAY);
             if (!this.mTemplate.recommendedPlayers.isBlank()) {
-                context.drawText(
-                    RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.recommendedPlayers, k, y + entryHeight - 9 / 2 - 5, 5000268, false
+                context.drawTextWithShadow(
+                    RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.recommendedPlayers, k, y + entryHeight - 9 / 2 - 5, 5000268
                 );
             }
         }

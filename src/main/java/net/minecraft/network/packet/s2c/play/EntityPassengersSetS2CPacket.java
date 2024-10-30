@@ -37,7 +37,7 @@ public class EntityPassengersSetS2CPacket implements Packet<ClientPlayPacketList
     }
 
     @Override
-    public PacketType<EntityPassengersSetS2CPacket> getPacketId() {
+    public PacketType<EntityPassengersSetS2CPacket> getPacketType() {
         return PlayPackets.SET_PASSENGERS;
     }
 

@@ -22,7 +22,8 @@ import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
 import net.minecraft.network.packet.c2s.play.MessageAcknowledgmentC2SPacket;
-import net.minecraft.network.packet.c2s.play.PickFromInventoryC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromBlockC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
@@ -125,7 +126,9 @@ public interface ServerPlayPacketListener extends ServerCommonPacketListener, Se
 
     void onUpdateCommandBlockMinecart(UpdateCommandBlockMinecartC2SPacket packet);
 
-    void onPickFromInventory(PickFromInventoryC2SPacket packet);
+    void onPickItemFromBlock(PickItemFromBlockC2SPacket packet);
+
+    void onPickItemFromEntity(PickItemFromEntityC2SPacket packet);
 
     void onRenameItem(RenameItemC2SPacket packet);
 

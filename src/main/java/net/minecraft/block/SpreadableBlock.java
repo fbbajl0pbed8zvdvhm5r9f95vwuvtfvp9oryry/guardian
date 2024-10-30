@@ -48,7 +48,7 @@ public abstract class SpreadableBlock extends SnowyBlock {
                 for (int i = 0; i < 4; i++) {
                     BlockPos blockPos = pos.add(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
                     if (world.getBlockState(blockPos).isOf(Blocks.DIRT) && canSpread(blockState, world, blockPos)) {
-                        world.setBlockState(blockPos, blockState.with(SNOWY, world.getBlockState(blockPos.up()).isOf(Blocks.SNOW)));
+                        world.setBlockState(blockPos, blockState.with(SNOWY, isSnow(world.getBlockState(blockPos.up()))));
                     }
                 }
             }

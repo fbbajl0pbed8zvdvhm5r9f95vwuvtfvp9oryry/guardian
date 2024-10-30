@@ -15,13 +15,13 @@ public record CraftRequestC2SPacket(int syncId, NetworkRecipeId recipeId, boolea
         CraftRequestC2SPacket::syncId,
         NetworkRecipeId.PACKET_CODEC,
         CraftRequestC2SPacket::recipeId,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         CraftRequestC2SPacket::craftAll,
         CraftRequestC2SPacket::new
     );
 
     @Override
-    public PacketType<CraftRequestC2SPacket> getPacketId() {
+    public PacketType<CraftRequestC2SPacket> getPacketType() {
         return PlayPackets.PLACE_RECIPE;
     }
 

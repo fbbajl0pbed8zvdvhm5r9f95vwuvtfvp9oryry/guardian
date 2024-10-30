@@ -83,13 +83,12 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         public void render(
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
-            context.drawText(
+            context.drawTextWithShadow(
                 ControlsListWidget.this.client.textRenderer,
                 this.text,
                 ControlsListWidget.this.width / 2 - this.textWidth / 2,
                 y + entryHeight - 9 - 1,
-                Colors.WHITE,
-                false
+                Colors.WHITE
             );
         }
 

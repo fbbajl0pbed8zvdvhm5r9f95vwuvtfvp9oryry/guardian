@@ -109,7 +109,7 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
                 }
 
                 for (int k = 0; k < 16; k++) {
-                    this.getWorld().addParticle(ParticleTypes.CLOUD, this.getParticleX(0.5), this.getRandomBodyY(), this.offsetZ(0.5), 0.0, 0.0, 0.0);
+                    this.getWorld().addParticle(ParticleTypes.CLOUD, this.getParticleX(0.5), this.getRandomBodyY(), this.getBodyZ(0.5), 0.0, 0.0, 0.0);
                 }
 
                 this.getWorld()

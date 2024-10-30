@@ -2,6 +2,7 @@ package net.minecraft.screen;
 
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -9,8 +10,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.slot.ArmorSlot;
 import net.minecraft.screen.slot.Slot;
+import net.minecraft.util.Identifier;
 
 public class HorseScreenHandler extends ScreenHandler {
+    static final Identifier EMPTY_SADDLE_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/saddle");
+    private static final Identifier EMPTY_LLAMA_ARMOR_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/llama_armor");
+    private static final Identifier EMPTY_HORSE_ARMOR_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/horse_armor");
     private final Inventory inventory;
     private final Inventory horseArmorInventory;
     private final AbstractHorseEntity entity;
@@ -33,8 +38,14 @@ public class HorseScreenHandler extends ScreenHandler {
             public boolean isEnabled() {
                 return entity.canBeSaddled();
             }
+
+            @Override
+            public Identifier getBackgroundSprite() {
+                return HorseScreenHandler.EMPTY_SADDLE_SLOT_TEXTURE;
+            }
         });
-        this.addSlot(new ArmorSlot(this.horseArmorInventory, entity, EquipmentSlot.BODY, 0, 8, 36, null) {
+        Identifier identifier = entity instanceof LlamaEntity ? EMPTY_LLAMA_ARMOR_SLOT_TEXTURE : EMPTY_HORSE_ARMOR_SLOT_TEXTURE;
+        this.addSlot(new ArmorSlot(this.horseArmorInventory, entity, EquipmentSlot.BODY, 0, 8, 36, identifier) {
             @Override
             public boolean canInsert(ItemStack stack) {
                 return entity.canEquip(stack, EquipmentSlot.BODY);

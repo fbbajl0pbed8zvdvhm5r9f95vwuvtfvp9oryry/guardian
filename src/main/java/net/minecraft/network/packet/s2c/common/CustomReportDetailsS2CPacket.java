@@ -22,7 +22,7 @@ public record CustomReportDetailsS2CPacket(Map<String, String> details) implemen
     );
 
     @Override
-    public PacketType<CustomReportDetailsS2CPacket> getPacketId() {
+    public PacketType<CustomReportDetailsS2CPacket> getPacketType() {
         return CommonPackets.CUSTOM_REPORT_DETAILS;
     }
 

@@ -99,12 +99,12 @@ public class ChatSelectionScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, Colors.WHITE);
         AbuseReportLimits abuseReportLimits = this.reporter.getSender().getLimits();
         int i = this.report.getSelectedMessages().size();
         int j = abuseReportLimits.maxReportedMessageCount();
         Text text = Text.translatable("gui.chatSelection.selected", i, j);
-        context.drawCenteredTextWithShadow(this.textRenderer, text, this.width / 2, 16 + 9 * 3 / 2, Colors.WHITE);
+        context.drawCenteredTextWithShadow(this.textRenderer, text, this.width / 2, 26, Colors.WHITE);
         this.contextMessage.drawCenterWithShadow(context, this.width / 2, this.selectionList.getContextMessageY());
     }
 

@@ -29,7 +29,7 @@ public class DifficultyS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<DifficultyS2CPacket> getPacketId() {
+    public PacketType<DifficultyS2CPacket> getPacketType() {
         return PlayPackets.CHANGE_DIFFICULTY_S2C;
     }
 

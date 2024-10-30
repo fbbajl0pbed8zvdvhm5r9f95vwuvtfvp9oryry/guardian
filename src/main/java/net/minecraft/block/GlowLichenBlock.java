@@ -20,7 +20,7 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class GlowLichenBlock extends MultifaceGrowthBlock implements Fertilizable, Waterloggable {
     public static final MapCodec<GlowLichenBlock> CODEC = createCodec(GlowLichenBlock::new);
     private static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    private final LichenGrower grower = new LichenGrower(this);
+    private final MultifaceGrower grower = new MultifaceGrower(this);
 
     @Override
     public MapCodec<GlowLichenBlock> getCodec() {
@@ -42,7 +42,7 @@ public class GlowLichenBlock extends MultifaceGrowthBlock implements Fertilizabl
      * @param luminance luminance supplied when the lichen has at least one visible side
      */
     public static ToIntFunction<BlockState> getLuminanceSupplier(int luminance) {
-        return state -> MultifaceGrowthBlock.hasAnyDirection(state) ? luminance : 0;
+        return state -> MultifaceBlock.hasAnyDirection(state) ? luminance : 0;
     }
 
     @Override
@@ -100,7 +100,7 @@ public class GlowLichenBlock extends MultifaceGrowthBlock implements Fertilizabl
     }
 
     @Override
-    public LichenGrower getGrower() {
+    public MultifaceGrower getGrower() {
         return this.grower;
     }
 }

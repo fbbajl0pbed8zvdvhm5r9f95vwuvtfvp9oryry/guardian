@@ -19,7 +19,7 @@ public record CraftFailedResponseS2CPacket(int syncId, RecipeDisplay recipeDispl
     );
 
     @Override
-    public PacketType<CraftFailedResponseS2CPacket> getPacketId() {
+    public PacketType<CraftFailedResponseS2CPacket> getPacketType() {
         return PlayPackets.PLACE_GHOST_RECIPE;
     }
 

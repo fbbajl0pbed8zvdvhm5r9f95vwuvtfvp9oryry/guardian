@@ -1,11 +1,9 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
@@ -15,7 +13,7 @@ import net.minecraft.world.border.WorldBorder;
 
 @Environment(EnvType.CLIENT)
 public class WorldBorderRendering {
-    private static final Identifier FORCEFIELD = Identifier.ofVanilla("textures/misc/forcefield.png");
+    public static final Identifier FORCEFIELD = Identifier.ofVanilla("textures/misc/forcefield.png");
 
     public void render(WorldBorder border, Vec3d vec3d, double d, double e) {
         double f = border.getBoundWest();
@@ -29,22 +27,13 @@ public class WorldBorderRendering {
             double k = vec3d.x;
             double l = vec3d.z;
             float m = (float)e;
-            RenderSystem.enableBlend();
-            RenderSystem.enableDepthTest();
-            RenderSystem.blendFuncSeparate(
-                GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE, GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ZERO
-            );
-            RenderSystem.setShaderTexture(0, FORCEFIELD);
-            RenderSystem.depthMask(MinecraftClient.isFabulousGraphicsOrBetter());
+            RenderLayer renderLayer = RenderLayer.getWorldBorder(MinecraftClient.isFabulousGraphicsOrBetter());
+            renderLayer.startDrawing();
             int n = border.getStage().getColor();
             float o = ColorHelper.getRed(n) / 255.0F;
             float p = ColorHelper.getGreen(n) / 255.0F;
             float q = ColorHelper.getBlue(n) / 255.0F;
             RenderSystem.setShaderColor(o, p, q, (float)j);
-            RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX);
-            RenderSystem.polygonOffset(-3.0F, -3.0F);
-            RenderSystem.enablePolygonOffset();
-            RenderSystem.disableCull();
             float r = (float)(Util.getMeasuringTimeMs() % 3000L) / 3000.0F;
             float s = (float)(-MathHelper.fractionalPart(vec3d.y * 0.5));
             float t = s + m;
@@ -116,13 +105,8 @@ public class WorldBorderRendering {
                 BufferRenderer.drawWithGlobalProgram(builtBuffer);
             }
 
-            RenderSystem.enableCull();
-            RenderSystem.polygonOffset(0.0F, 0.0F);
-            RenderSystem.disablePolygonOffset();
-            RenderSystem.disableBlend();
-            RenderSystem.defaultBlendFunc();
+            renderLayer.endDrawing();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.depthMask(true);
         }
     }
 }

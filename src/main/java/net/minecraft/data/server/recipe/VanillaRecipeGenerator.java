@@ -70,6 +70,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerPlanksRecipe(Blocks.BIRCH_PLANKS, ItemTags.BIRCH_LOGS, 4);
         this.offerPlanksRecipe(Blocks.CRIMSON_PLANKS, ItemTags.CRIMSON_STEMS, 4);
         this.offerPlanksRecipe2(Blocks.DARK_OAK_PLANKS, ItemTags.DARK_OAK_LOGS, 4);
+        this.offerPlanksRecipe2(Blocks.PALE_OAK_PLANKS, ItemTags.PALE_OAK_LOGS, 4);
         this.offerPlanksRecipe(Blocks.JUNGLE_PLANKS, ItemTags.JUNGLE_LOGS, 4);
         this.offerPlanksRecipe(Blocks.OAK_PLANKS, ItemTags.OAK_LOGS, 4);
         this.offerPlanksRecipe(Blocks.SPRUCE_PLANKS, ItemTags.SPRUCE_LOGS, 4);
@@ -78,6 +79,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerBarkBlockRecipe(Blocks.ACACIA_WOOD, Blocks.ACACIA_LOG);
         this.offerBarkBlockRecipe(Blocks.BIRCH_WOOD, Blocks.BIRCH_LOG);
         this.offerBarkBlockRecipe(Blocks.DARK_OAK_WOOD, Blocks.DARK_OAK_LOG);
+        this.offerBarkBlockRecipe(Blocks.PALE_OAK_WOOD, Blocks.PALE_OAK_LOG);
         this.offerBarkBlockRecipe(Blocks.JUNGLE_WOOD, Blocks.JUNGLE_LOG);
         this.offerBarkBlockRecipe(Blocks.OAK_WOOD, Blocks.OAK_LOG);
         this.offerBarkBlockRecipe(Blocks.SPRUCE_WOOD, Blocks.SPRUCE_LOG);
@@ -87,6 +89,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerBarkBlockRecipe(Blocks.STRIPPED_ACACIA_WOOD, Blocks.STRIPPED_ACACIA_LOG);
         this.offerBarkBlockRecipe(Blocks.STRIPPED_BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG);
         this.offerBarkBlockRecipe(Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG);
+        this.offerBarkBlockRecipe(Blocks.STRIPPED_PALE_OAK_WOOD, Blocks.STRIPPED_PALE_OAK_LOG);
         this.offerBarkBlockRecipe(Blocks.STRIPPED_JUNGLE_WOOD, Blocks.STRIPPED_JUNGLE_LOG);
         this.offerBarkBlockRecipe(Blocks.STRIPPED_OAK_WOOD, Blocks.STRIPPED_OAK_LOG);
         this.offerBarkBlockRecipe(Blocks.STRIPPED_SPRUCE_WOOD, Blocks.STRIPPED_SPRUCE_LOG);
@@ -96,6 +99,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerBoatRecipe(Items.ACACIA_BOAT, Blocks.ACACIA_PLANKS);
         this.offerBoatRecipe(Items.BIRCH_BOAT, Blocks.BIRCH_PLANKS);
         this.offerBoatRecipe(Items.DARK_OAK_BOAT, Blocks.DARK_OAK_PLANKS);
+        this.offerBoatRecipe(Items.PALE_OAK_BOAT, Blocks.PALE_OAK_PLANKS);
         this.offerBoatRecipe(Items.JUNGLE_BOAT, Blocks.JUNGLE_PLANKS);
         this.offerBoatRecipe(Items.OAK_BOAT, Blocks.OAK_PLANKS);
         this.offerBoatRecipe(Items.SPRUCE_BOAT, Blocks.SPRUCE_PLANKS);
@@ -224,6 +228,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerBedRecipe(Items.YELLOW_BED, Blocks.YELLOW_WOOL);
         this.offerBannerRecipe(Items.YELLOW_BANNER, Blocks.YELLOW_WOOL);
         this.offerCarpetRecipe(Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK);
+        this.offerCarpetRecipe(Blocks.PALE_MOSS_CARPET, Blocks.PALE_MOSS_BLOCK);
         this.offerStainedGlassDyeingRecipe(Blocks.BLACK_STAINED_GLASS, Items.BLACK_DYE);
         this.offerStainedGlassPaneRecipe(Blocks.BLACK_STAINED_GLASS_PANE, Blocks.BLACK_STAINED_GLASS);
         this.offerStainedGlassPaneDyeingRecipe(Blocks.BLACK_STAINED_GLASS_PANE, Items.BLACK_DYE);
@@ -571,6 +576,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerChestBoatRecipe(Items.ACACIA_CHEST_BOAT, Items.ACACIA_BOAT);
         this.offerChestBoatRecipe(Items.BIRCH_CHEST_BOAT, Items.BIRCH_BOAT);
         this.offerChestBoatRecipe(Items.DARK_OAK_CHEST_BOAT, Items.DARK_OAK_BOAT);
+        this.offerChestBoatRecipe(Items.PALE_OAK_CHEST_BOAT, Items.PALE_OAK_BOAT);
         this.offerChestBoatRecipe(Items.JUNGLE_CHEST_BOAT, Items.JUNGLE_BOAT);
         this.offerChestBoatRecipe(Items.OAK_CHEST_BOAT, Items.OAK_BOAT);
         this.offerChestBoatRecipe(Items.SPRUCE_CHEST_BOAT, Items.SPRUCE_BOAT);
@@ -1350,6 +1356,16 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             }
         });
         this.offer2x2CompactingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.NETHER_BRICKS, Items.NETHER_BRICK);
+        this.offer2x2CompactingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.RESIN_BRICKS, Items.RESIN_BRICK);
+        this.offerReversibleCompactingRecipes(RecipeCategory.MISC, Items.RESIN_CLUMP, RecipeCategory.BUILDING_BLOCKS, Items.RESIN_BLOCK);
+        this.createShaped(RecipeCategory.MISC, Blocks.CREAKING_HEART)
+            .input('R', Items.RESIN_BLOCK)
+            .input('L', Blocks.PALE_OAK_LOG)
+            .pattern(" L ")
+            .pattern(" R ")
+            .pattern(" L ")
+            .criterion("has_resin_block", this.conditionsFromItem(Items.RESIN_BLOCK))
+            .offerTo(this.exporter);
         this.offerCompactingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.NETHER_WART_BLOCK, Items.NETHER_WART);
         this.createShaped(RecipeCategory.REDSTONE, Blocks.NOTE_BLOCK)
             .input('#', ItemTags.PLANKS)
@@ -1528,6 +1544,8 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerSingleOutputShapelessRecipe(Items.RED_DYE, Items.BEETROOT, "red_dye");
         this.offerSingleOutputShapelessRecipe(Items.RED_DYE, Blocks.POPPY, "red_dye");
         this.offerShapelessRecipe(Items.RED_DYE, Blocks.ROSE_BUSH, "red_dye", 2);
+        this.offerSingleOutputShapelessRecipe(Items.ORANGE_DYE, Blocks.OPEN_EYEBLOSSOM, "orange_dye");
+        this.offerSingleOutputShapelessRecipe(Items.GRAY_DYE, Blocks.CLOSED_EYEBLOSSOM, "gray_dye");
         this.createShapeless(RecipeCategory.MISC, Items.RED_DYE)
             .input(Blocks.RED_TULIP)
             .group("red_dye")
@@ -2177,6 +2195,9 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItem(Blocks.NETHERRACK), RecipeCategory.MISC, Items.NETHER_BRICK, 0.1F, 200)
             .criterion("has_netherrack", this.conditionsFromItem(Blocks.NETHERRACK))
             .offerTo(this.exporter);
+        CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItem(Items.RESIN_CLUMP), RecipeCategory.MISC, Items.RESIN_BRICK, 0.1F, 200)
+            .criterion("has_resin_clump", this.conditionsFromItem(Blocks.RESIN_CLUMP))
+            .offerTo(this.exporter);
         CookingRecipeJsonBuilder.createSmelting(Ingredient.ofItem(Blocks.NETHER_QUARTZ_ORE), RecipeCategory.MISC, Items.QUARTZ, 0.2F, 200)
             .criterion("has_nether_quartz_ore", this.conditionsFromItem(Blocks.NETHER_QUARTZ_ORE))
             .offerTo(this.exporter);
@@ -2431,6 +2452,10 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_BRICKS);
         this.offerStonecuttingRecipe(RecipeCategory.DECORATIONS, Blocks.NETHER_BRICK_WALL, Blocks.NETHER_BRICKS);
         this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_NETHER_BRICKS, Blocks.NETHER_BRICKS);
+        this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.RESIN_BRICK_SLAB, Blocks.RESIN_BRICKS, 2);
+        this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.RESIN_BRICK_STAIRS, Blocks.RESIN_BRICKS);
+        this.offerStonecuttingRecipe(RecipeCategory.DECORATIONS, Blocks.RESIN_BRICK_WALL, Blocks.RESIN_BRICKS);
+        this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_RESIN_BRICKS, Blocks.RESIN_BRICKS);
         this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.RED_NETHER_BRICK_SLAB, Blocks.RED_NETHER_BRICKS, 2);
         this.offerStonecuttingRecipe(RecipeCategory.BUILDING_BLOCKS, Blocks.RED_NETHER_BRICK_STAIRS, Blocks.RED_NETHER_BRICKS);
         this.offerStonecuttingRecipe(RecipeCategory.DECORATIONS, Blocks.RED_NETHER_BRICK_WALL, Blocks.RED_NETHER_BRICKS);
@@ -2660,6 +2685,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerHangingSignRecipe(Items.ACACIA_HANGING_SIGN, Blocks.STRIPPED_ACACIA_LOG);
         this.offerHangingSignRecipe(Items.CHERRY_HANGING_SIGN, Blocks.STRIPPED_CHERRY_LOG);
         this.offerHangingSignRecipe(Items.DARK_OAK_HANGING_SIGN, Blocks.STRIPPED_DARK_OAK_LOG);
+        this.offerHangingSignRecipe(Items.PALE_OAK_HANGING_SIGN, Blocks.STRIPPED_PALE_OAK_LOG);
         this.offerHangingSignRecipe(Items.MANGROVE_HANGING_SIGN, Blocks.STRIPPED_MANGROVE_LOG);
         this.offerHangingSignRecipe(Items.BAMBOO_HANGING_SIGN, Items.STRIPPED_BAMBOO_BLOCK);
         this.offerHangingSignRecipe(Items.CRIMSON_HANGING_SIGN, Blocks.STRIPPED_CRIMSON_STEM);

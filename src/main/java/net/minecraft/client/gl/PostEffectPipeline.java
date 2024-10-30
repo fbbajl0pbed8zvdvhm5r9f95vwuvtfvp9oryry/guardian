@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
 
@@ -54,7 +55,7 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
     }
 
     @Environment(EnvType.CLIENT)
-    public record Pass(Identifier program, List<PostEffectPipeline.Input> inputs, Identifier outputTarget, List<PostEffectPipeline.Uniform> uniforms) {
+    public record Pass(Identifier programId, List<PostEffectPipeline.Input> inputs, Identifier outputTarget, List<PostEffectPipeline.Uniform> uniforms) {
         private static final Codec<List<PostEffectPipeline.Input>> INPUTS_CODEC = PostEffectPipeline.Input.CODEC.listOf().validate(inputs -> {
             Set<String> set = new ObjectArraySet<>(inputs.size());
 
@@ -68,13 +69,17 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
         });
         public static final Codec<PostEffectPipeline.Pass> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    Identifier.CODEC.fieldOf("program").forGetter(PostEffectPipeline.Pass::program),
+                    Identifier.CODEC.fieldOf("program").forGetter(PostEffectPipeline.Pass::programId),
                     INPUTS_CODEC.optionalFieldOf("inputs", List.of()).forGetter(PostEffectPipeline.Pass::inputs),
                     Identifier.CODEC.fieldOf("output").forGetter(PostEffectPipeline.Pass::outputTarget),
                     PostEffectPipeline.Uniform.CODEC.listOf().optionalFieldOf("uniforms", List.of()).forGetter(PostEffectPipeline.Pass::uniforms)
                 )
                 .apply(instance, PostEffectPipeline.Pass::new)
         );
+
+        public ShaderProgramKey getShaderProgramKey() {
+            return new ShaderProgramKey(this.programId, VertexFormats.POSITION, Defines.EMPTY);
+        }
     }
 
     @Environment(EnvType.CLIENT)

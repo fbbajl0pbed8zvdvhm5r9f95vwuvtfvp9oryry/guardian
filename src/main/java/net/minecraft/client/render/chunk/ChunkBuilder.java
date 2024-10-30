@@ -47,6 +47,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.util.thread.NameableExecutor;
 import net.minecraft.util.thread.SimpleConsecutiveExecutor;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 
 @Environment(EnvType.CLIENT)
@@ -239,7 +240,8 @@ public class ChunkBuilder {
         }
 
         private boolean isChunkNonEmpty(long sectionPos) {
-            return ChunkBuilder.this.world.getChunk(ChunkSectionPos.unpackX(sectionPos), ChunkSectionPos.unpackZ(sectionPos), ChunkStatus.FULL, false) != null;
+            Chunk chunk = ChunkBuilder.this.world.getChunk(ChunkSectionPos.unpackX(sectionPos), ChunkSectionPos.unpackZ(sectionPos), ChunkStatus.FULL, false);
+            return chunk != null && ChunkBuilder.this.world.getLightingProvider().isLightingEnabled(ChunkSectionPos.withZeroY(sectionPos));
         }
 
         public boolean shouldBuild() {
@@ -249,7 +251,11 @@ public class ChunkBuilder {
                 : this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.WEST))
                     && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.NORTH))
                     && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.EAST))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.SOUTH));
+                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.SOUTH))
+                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, -1, 0, -1))
+                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, -1, 0, 1))
+                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, 1, 0, -1))
+                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, 1, 0, 1));
         }
 
         public Box getBoundingBox() {

@@ -25,7 +25,7 @@ public record DamageTiltS2CPacket(int id, float yaw) implements Packet<ClientPla
     }
 
     @Override
-    public PacketType<DamageTiltS2CPacket> getPacketId() {
+    public PacketType<DamageTiltS2CPacket> getPacketType() {
         return PlayPackets.HURT_ANIMATION;
     }
 

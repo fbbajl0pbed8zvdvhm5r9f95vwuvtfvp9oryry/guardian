@@ -24,7 +24,7 @@ public record ResourcePackRemoveS2CPacket(Optional<UUID> id) implements Packet<C
     }
 
     @Override
-    public PacketType<ResourcePackRemoveS2CPacket> getPacketId() {
+    public PacketType<ResourcePackRemoveS2CPacket> getPacketType() {
         return CommonPackets.RESOURCE_PACK_POP;
     }
 

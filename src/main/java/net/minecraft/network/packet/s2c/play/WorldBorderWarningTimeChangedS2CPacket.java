@@ -27,7 +27,7 @@ public class WorldBorderWarningTimeChangedS2CPacket implements Packet<ClientPlay
     }
 
     @Override
-    public PacketType<WorldBorderWarningTimeChangedS2CPacket> getPacketId() {
+    public PacketType<WorldBorderWarningTimeChangedS2CPacket> getPacketType() {
         return PlayPackets.SET_BORDER_WARNING_DELAY;
     }
 

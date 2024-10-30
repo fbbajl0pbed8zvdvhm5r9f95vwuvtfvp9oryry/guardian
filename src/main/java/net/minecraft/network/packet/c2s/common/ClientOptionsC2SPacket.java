@@ -21,7 +21,7 @@ public record ClientOptionsC2SPacket(SyncedClientOptions options) implements Pac
     }
 
     @Override
-    public PacketType<ClientOptionsC2SPacket> getPacketId() {
+    public PacketType<ClientOptionsC2SPacket> getPacketType() {
         return CommonPackets.CLIENT_INFORMATION;
     }
 

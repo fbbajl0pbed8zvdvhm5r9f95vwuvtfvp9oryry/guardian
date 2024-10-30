@@ -25,7 +25,7 @@ public record StoreCookieS2CPacket(Identifier key, byte[] payload) implements Pa
     }
 
     @Override
-    public PacketType<StoreCookieS2CPacket> getPacketId() {
+    public PacketType<StoreCookieS2CPacket> getPacketType() {
         return CommonPackets.STORE_COOKIE;
     }
 

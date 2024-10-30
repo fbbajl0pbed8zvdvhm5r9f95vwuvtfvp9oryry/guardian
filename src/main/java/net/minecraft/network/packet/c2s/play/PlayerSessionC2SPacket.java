@@ -22,7 +22,7 @@ public record PlayerSessionC2SPacket(PublicPlayerSession.Serialized chatSession)
     }
 
     @Override
-    public PacketType<PlayerSessionC2SPacket> getPacketId() {
+    public PacketType<PlayerSessionC2SPacket> getPacketType() {
         return PlayPackets.CHAT_SESSION_UPDATE;
     }
 

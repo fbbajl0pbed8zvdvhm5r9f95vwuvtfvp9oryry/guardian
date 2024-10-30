@@ -20,7 +20,7 @@ public interface PacketBundleHandler {
         return new PacketBundleHandler() {
             @Override
             public void forEachPacket(Packet<?> packet, Consumer<Packet<?>> consumer) {
-                if (packet.getPacketId() == id) {
+                if (packet.getPacketType() == id) {
                     P bundlePacket = (P)packet;
                     consumer.accept(splitter);
                     bundlePacket.getPackets().forEach(consumer);

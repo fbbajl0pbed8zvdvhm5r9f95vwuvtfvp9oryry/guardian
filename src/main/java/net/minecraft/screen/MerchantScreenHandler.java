@@ -64,7 +64,7 @@ public class MerchantScreenHandler extends ScreenHandler {
 
     @Override
     public boolean canUse(PlayerEntity player) {
-        return this.merchant.getCustomer() == player;
+        return this.merchant.canInteract(player);
     }
 
     public int getExperience() {

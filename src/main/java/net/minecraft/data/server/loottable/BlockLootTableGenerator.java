@@ -17,7 +17,7 @@ import net.minecraft.block.CaveVines;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.FlowerbedBlock;
-import net.minecraft.block.MultifaceGrowthBlock;
+import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.PaleMossCarpetBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StemBlock;
@@ -479,7 +479,29 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                                     direction -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F), true)
                                         .conditionally(
                                             BlockStatePropertyLootCondition.builder(drop)
-                                                .properties(StatePredicate.Builder.create().exactMatch(MultifaceGrowthBlock.getProperty(direction), true))
+                                                .properties(StatePredicate.Builder.create().exactMatch(MultifaceBlock.getProperty(direction), true))
+                                        )
+                                )
+                                .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(-1.0F), true))
+                        )
+                    )
+            );
+    }
+
+    protected LootTable.Builder multifaceGrowthDrops(Block drop) {
+        return LootTable.builder()
+            .pool(
+                LootPool.builder()
+                    .with(
+                        (LootPoolEntry.Builder<?>)this.applyExplosionDecay(
+                            drop,
+                            ItemEntry.builder(drop)
+                                .apply(
+                                    Direction.values(),
+                                    direction -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F), true)
+                                        .conditionally(
+                                            BlockStatePropertyLootCondition.builder(drop)
+                                                .properties(StatePredicate.Builder.create().exactMatch(MultifaceBlock.getProperty(direction), true))
                                         )
                                 )
                                 .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(-1.0F), true))

@@ -116,7 +116,7 @@ public class DataComponentTypes {
     );
     public static final ComponentType<Unit> CREATIVE_SLOT_LOCK = register("creative_slot_lock", builder -> builder.packetCodec(PacketCodec.unit(Unit.INSTANCE)));
     public static final ComponentType<Boolean> ENCHANTMENT_GLINT_OVERRIDE = register(
-        "enchantment_glint_override", builder -> builder.codec(Codec.BOOL).packetCodec(PacketCodecs.BOOL)
+        "enchantment_glint_override", builder -> builder.codec(Codec.BOOL).packetCodec(PacketCodecs.BOOLEAN)
     );
     public static final ComponentType<Unit> INTANGIBLE_PROJECTILE = register("intangible_projectile", builder -> builder.codec(Unit.CODEC));
     public static final ComponentType<FoodComponent> FOOD = register(

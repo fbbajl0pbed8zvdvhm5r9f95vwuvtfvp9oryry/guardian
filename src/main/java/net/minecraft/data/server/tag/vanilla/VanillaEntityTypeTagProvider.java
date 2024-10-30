@@ -182,6 +182,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.ACACIA_BOAT,
                 EntityType.CHERRY_BOAT,
                 EntityType.DARK_OAK_BOAT,
+                EntityType.PALE_OAK_BOAT,
                 EntityType.MANGROVE_BOAT,
                 EntityType.BAMBOO_RAFT
             );

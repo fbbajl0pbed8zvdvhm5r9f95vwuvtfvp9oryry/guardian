@@ -102,8 +102,8 @@ public class WardenEntity extends HostileEntity implements Vibrations {
     private static final float field_38160 = 4.5F;
     private static final float field_38161 = 0.7F;
     private static final int field_39305 = 30;
-    private int tendrilPitch;
-    private int lastTendrilPitch;
+    private int tendrilAlpha;
+    private int lastTendrilAlpha;
     private int heartbeatCooldown;
     private int lastHeartbeatCooldown;
     public AnimationState roaringAnimationState = new AnimationState();
@@ -270,9 +270,9 @@ public class WardenEntity extends HostileEntity implements Vibrations {
                 }
             }
 
-            this.lastTendrilPitch = this.tendrilPitch;
-            if (this.tendrilPitch > 0) {
-                this.tendrilPitch--;
+            this.lastTendrilAlpha = this.tendrilAlpha;
+            if (this.tendrilAlpha > 0) {
+                this.tendrilAlpha--;
             }
 
             this.lastHeartbeatCooldown = this.heartbeatCooldown;
@@ -315,7 +315,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
             this.roaringAnimationState.stop();
             this.attackingAnimationState.start(this.age);
         } else if (status == EntityStatuses.EARS_TWITCH) {
-            this.tendrilPitch = 10;
+            this.tendrilAlpha = 10;
         } else if (status == EntityStatuses.SONIC_BOOM) {
             this.chargingSonicBoomAnimationState.start(this.age);
         } else {
@@ -328,11 +328,11 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         return 40 - MathHelper.floor(MathHelper.clamp(f, 0.0F, 1.0F) * 30.0F);
     }
 
-    public float getTendrilPitch(float tickDelta) {
-        return MathHelper.lerp(tickDelta, (float)this.lastTendrilPitch, (float)this.tendrilPitch) / 10.0F;
+    public float getTendrilAlpha(float tickDelta) {
+        return MathHelper.lerp(tickDelta, (float)this.lastTendrilAlpha, (float)this.tendrilAlpha) / 10.0F;
     }
 
-    public float getHeartPitch(float tickDelta) {
+    public float getHeartAlpha(float tickDelta) {
         return MathHelper.lerp(tickDelta, (float)this.lastHeartbeatCooldown, (float)this.heartbeatCooldown) / 10.0F;
     }
 

@@ -73,11 +73,6 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Spawner {
     }
 
     @Override
-    public boolean copyItemDataRequiresOperator() {
-        return true;
-    }
-
-    @Override
     public void setEntityType(EntityType<?> type, Random random) {
         this.logic.setEntityId(type, this.world, random, this.pos);
         this.markDirty();

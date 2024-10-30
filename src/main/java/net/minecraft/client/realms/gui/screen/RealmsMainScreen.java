@@ -689,7 +689,7 @@ public class RealmsMainScreen extends RealmsScreen {
         context.getMatrices().translate(this.width / 2 - 25, 20.0F, 0.0F);
         context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-20.0F));
         context.getMatrices().scale(1.5F, 1.5F, 1.5F);
-        context.drawText(this.textRenderer, text, 0, 0, color, false);
+        context.drawTextWithShadow(this.textRenderer, text, 0, 0, color);
         context.getMatrices().pop();
     }
 
@@ -768,10 +768,10 @@ public class RealmsMainScreen extends RealmsScreen {
             int j = this.getNameY(y);
             int k = this.getStatusY(j);
             if (!RealmsMainScreen.isSelfOwnedServer(server)) {
-                context.drawText(RealmsMainScreen.this.textRenderer, server.owner, i, this.getStatusY(j), Colors.GRAY, false);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, server.owner, i, this.getStatusY(j), Colors.GRAY);
             } else if (server.expired) {
                 Text text = server.expiredTrial ? RealmsMainScreen.EXPIRED_TRIAL_TEXT : RealmsMainScreen.EXPIRED_LIST_TEXT;
-                context.drawText(RealmsMainScreen.this.textRenderer, text, i, k, Colors.LIGHT_RED, false);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, i, k, Colors.LIGHT_RED);
             }
         }
 
@@ -780,9 +780,9 @@ public class RealmsMainScreen extends RealmsScreen {
                 int i = right - left;
                 if (RealmsMainScreen.this.textRenderer.getWidth(string) > i) {
                     String string2 = RealmsMainScreen.this.textRenderer.trimToWidth(string, i - RealmsMainScreen.this.textRenderer.getWidth("... "));
-                    context.drawText(RealmsMainScreen.this.textRenderer, string2 + "...", left, y, color, false);
+                    context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, string2 + "...", left, y, color);
                 } else {
-                    context.drawText(RealmsMainScreen.this.textRenderer, string, left, y, color, false);
+                    context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, string, left, y, color);
                 }
             }
         }
@@ -802,7 +802,7 @@ public class RealmsMainScreen extends RealmsScreen {
             if (GameMode.isValid(i)) {
                 Text text = RealmsMainScreen.getGameModeText(i, bl);
                 j = this.getGameModeRight(x, entryWidth, text);
-                context.drawText(RealmsMainScreen.this.textRenderer, text, j, this.getDescriptionY(y), Colors.GRAY, false);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, j, this.getDescriptionY(y), Colors.GRAY);
             }
 
             if (bl) {
@@ -906,7 +906,7 @@ public class RealmsMainScreen extends RealmsScreen {
             int k = this.getVersionRight(x, entryWidth, text);
             this.drawTrimmedText(context, this.server.getName(), i, j, k, -8355712);
             if (text != ScreenTexts.EMPTY) {
-                context.drawText(RealmsMainScreen.this.textRenderer, text, k, j, Colors.GRAY, false);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, k, j, Colors.GRAY);
             }
 
             int l = x;
@@ -1041,7 +1041,7 @@ public class RealmsMainScreen extends RealmsScreen {
             int k = this.getVersionRight(x, width, text);
             this.drawTrimmedText(context, this.server.getName(), i, j, k, -1);
             if (text != ScreenTexts.EMPTY && !this.server.isMinigame()) {
-                context.drawText(RealmsMainScreen.this.textRenderer, text, k, j, Colors.GRAY, false);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, k, j, Colors.GRAY);
             }
         }
 
@@ -1053,13 +1053,12 @@ public class RealmsMainScreen extends RealmsScreen {
             boolean bl = this.server.isMinigame();
             if (bl && string != null) {
                 Text text = Text.literal(string).formatted(Formatting.GRAY);
-                context.drawText(
+                context.drawTextWithShadow(
                     RealmsMainScreen.this.textRenderer,
                     Text.translatable("mco.selectServer.minigameName", text).withColor(Colors.LIGHT_YELLOW),
                     i,
                     k,
-                    Colors.WHITE,
-                    false
+                    Colors.WHITE
                 );
             } else {
                 int l = this.drawGameMode(this.server, context, x, entryWidth, j);

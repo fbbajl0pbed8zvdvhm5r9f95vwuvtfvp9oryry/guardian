@@ -396,7 +396,7 @@ public class BookEditScreen extends Screen {
             context.drawText(this.textRenderer, orderedText, i + 36 + (114 - l) / 2, 50, 0, false);
             int m = this.textRenderer.getWidth(this.signedByText);
             context.drawText(this.textRenderer, this.signedByText, i + 36 + (114 - m) / 2, 60, 0, false);
-            context.drawTextWrapped(this.textRenderer, FINALIZE_WARNING_TEXT, i + 36, 82, 114, 0);
+            context.drawWrappedText(this.textRenderer, FINALIZE_WARNING_TEXT, i + 36, 82, 114, 0, false);
         } else {
             int n = this.textRenderer.getWidth(this.pageIndicatorText);
             context.drawText(this.textRenderer, this.pageIndicatorText, i - n + 192 - 44, 18, 0, false);

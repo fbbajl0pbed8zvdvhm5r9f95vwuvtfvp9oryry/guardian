@@ -227,7 +227,7 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
     }
 
     @Override
-    protected float getBaseMovementSpeedMultiplier() {
+    protected float getBaseWaterMovementSpeedMultiplier() {
         return 0.98F;
     }
 

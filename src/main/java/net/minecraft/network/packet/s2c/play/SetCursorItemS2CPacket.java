@@ -14,7 +14,7 @@ public record SetCursorItemS2CPacket(ItemStack contents) implements Packet<Clien
     );
 
     @Override
-    public PacketType<SetCursorItemS2CPacket> getPacketId() {
+    public PacketType<SetCursorItemS2CPacket> getPacketType() {
         return PlayPackets.SET_CURSOR_ITEM;
     }
 

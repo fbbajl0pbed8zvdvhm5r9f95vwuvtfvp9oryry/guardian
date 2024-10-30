@@ -44,7 +44,7 @@ public class SweetBerryBushBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
         return new ItemStack(Items.SWEET_BERRIES);
     }
 

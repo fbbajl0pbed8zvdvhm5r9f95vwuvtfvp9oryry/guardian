@@ -245,6 +245,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<CrafterBlockEntity> CRAFTER = create("crafter", CrafterBlockEntity::new, Blocks.CRAFTER);
     public static final BlockEntityType<TrialSpawnerBlockEntity> TRIAL_SPAWNER = create("trial_spawner", TrialSpawnerBlockEntity::new, Blocks.TRIAL_SPAWNER);
     public static final BlockEntityType<VaultBlockEntity> VAULT = create("vault", VaultBlockEntity::new, Blocks.VAULT);
+    private static final Set<BlockEntityType<?>> POTENTIALLY_EXECUTES_COMMANDS = Set.of(COMMAND_BLOCK, LECTERN, SIGN, HANGING_SIGN, MOB_SPAWNER, TRIAL_SPAWNER);
     private final BlockEntityType.BlockEntityFactory<? extends T> factory;
     private final Set<Block> blocks;
     private final RegistryEntry.Reference<BlockEntityType<?>> registryEntry = Registries.BLOCK_ENTITY_TYPE.createEntry(this);
@@ -259,15 +260,13 @@ public class BlockEntityType<T extends BlockEntity> {
         return Registries.BLOCK_ENTITY_TYPE.getId(type);
     }
 
-    private static <T extends BlockEntity> BlockEntityType<T> create(
-        String id, BlockEntityType.BlockEntityFactory<? extends T> blockEntityFactory, Block... blocks
-    ) {
+    private static <T extends BlockEntity> BlockEntityType<T> create(String id, BlockEntityType.BlockEntityFactory<? extends T> factory, Block... blocks) {
         if (blocks.length == 0) {
             LOGGER.warn("Block entity type {} requires at least one valid block to be defined!", id);
         }
 
         Util.getChoiceType(TypeReferences.BLOCK_ENTITY, id);
-        return Registry.register(Registries.BLOCK_ENTITY_TYPE, id, new BlockEntityType<>(blockEntityFactory, Set.of(blocks)));
+        return Registry.register(Registries.BLOCK_ENTITY_TYPE, id, new BlockEntityType<>(factory, Set.of(blocks)));
     }
 
     private BlockEntityType(BlockEntityType.BlockEntityFactory<? extends T> factory, Set<Block> blocks) {
@@ -310,6 +309,10 @@ public class BlockEntityType<T extends BlockEntity> {
     public T get(BlockView world, BlockPos pos) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         return (T)(blockEntity != null && blockEntity.getType() == this ? blockEntity : null);
+    }
+
+    public boolean canPotentiallyExecuteCommands() {
+        return POTENTIALLY_EXECUTES_COMMANDS.contains(this);
     }
 
     /**

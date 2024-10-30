@@ -12,7 +12,7 @@ public class BundleS2CPacket extends BundlePacket<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<BundleS2CPacket> getPacketId() {
+    public PacketType<BundleS2CPacket> getPacketType() {
         return PlayPackets.BUNDLE;
     }
 

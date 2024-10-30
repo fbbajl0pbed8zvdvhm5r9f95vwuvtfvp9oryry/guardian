@@ -60,15 +60,15 @@ public class SpongeBlock extends Block {
                 },
                 currentPos -> {
                     if (currentPos.equals(pos)) {
-                        return true;
+                        return BlockPos.IterationState.ACCEPT;
                     } else {
                         BlockState blockState = world.getBlockState(currentPos);
                         FluidState fluidState = world.getFluidState(currentPos);
                         if (!fluidState.isIn(FluidTags.WATER)) {
-                            return false;
+                            return BlockPos.IterationState.SKIP;
                         } else if (blockState.getBlock() instanceof FluidDrainable fluidDrainable
                             && !fluidDrainable.tryDrainFluid(null, world, currentPos, blockState).isEmpty()) {
-                            return true;
+                            return BlockPos.IterationState.ACCEPT;
                         } else {
                             if (blockState.getBlock() instanceof FluidBlock) {
                                 world.setBlockState(currentPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
@@ -77,7 +77,7 @@ public class SpongeBlock extends Block {
                                     && !blockState.isOf(Blocks.KELP_PLANT)
                                     && !blockState.isOf(Blocks.SEAGRASS)
                                     && !blockState.isOf(Blocks.TALL_SEAGRASS)) {
-                                    return false;
+                                    return BlockPos.IterationState.SKIP;
                                 }
 
                                 BlockEntity blockEntity = blockState.hasBlockEntity() ? world.getBlockEntity(currentPos) : null;
@@ -85,7 +85,7 @@ public class SpongeBlock extends Block {
                                 world.setBlockState(currentPos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
                             }
 
-                            return true;
+                            return BlockPos.IterationState.ACCEPT;
                         }
                     }
                 }

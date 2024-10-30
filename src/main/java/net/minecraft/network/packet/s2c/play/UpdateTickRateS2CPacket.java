@@ -27,7 +27,7 @@ public record UpdateTickRateS2CPacket(float tickRate, boolean isFrozen) implemen
     }
 
     @Override
-    public PacketType<UpdateTickRateS2CPacket> getPacketId() {
+    public PacketType<UpdateTickRateS2CPacket> getPacketType() {
         return PlayPackets.TICKING_STATE;
     }
 

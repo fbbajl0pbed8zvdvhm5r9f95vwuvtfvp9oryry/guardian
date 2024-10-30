@@ -29,7 +29,7 @@ public class SelectAdvancementTabS2CPacket implements Packet<ClientPlayPacketLis
     }
 
     @Override
-    public PacketType<SelectAdvancementTabS2CPacket> getPacketId() {
+    public PacketType<SelectAdvancementTabS2CPacket> getPacketType() {
         return PlayPackets.SELECT_ADVANCEMENTS_TAB;
     }
 

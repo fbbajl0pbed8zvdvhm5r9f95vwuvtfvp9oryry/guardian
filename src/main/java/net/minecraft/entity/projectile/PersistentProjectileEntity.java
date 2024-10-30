@@ -52,7 +52,9 @@ import net.minecraft.world.World;
 
 public abstract class PersistentProjectileEntity extends ProjectileEntity {
     private static final double field_30657 = 2.0;
-    public static final int field_54968 = 7;
+    private static final int field_54968 = 7;
+    private static final float field_55017 = 0.6F;
+    private static final float DEFAULT_DRAG = 0.99F;
     private static final TrackedData<Byte> PROJECTILE_FLAGS = DataTracker.registerData(PersistentProjectileEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Byte> PIERCE_LEVEL = DataTracker.registerData(PersistentProjectileEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Boolean> IN_GROUND = DataTracker.registerData(PersistentProjectileEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -146,7 +148,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
     @Override
     public void setVelocityClient(double x, double y, double z) {
-        this.setVelocity(x, y, z);
+        super.setVelocityClient(x, y, z);
         this.life = 0;
         if (this.isInGround() && MathHelper.squaredMagnitude(x, y, z) > 0.0) {
             this.setInGround(false);
@@ -206,6 +208,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             this.inGroundTime = 0;
             Vec3d vec3d3 = this.getPos();
             if (this.isTouchingWater()) {
+                this.applyDrag(this.getDragInWater());
                 this.spawnBubbleParticles(vec3d3);
             }
 
@@ -245,7 +248,10 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                 this.tickBlockCollision();
             }
 
-            this.applyDrag();
+            if (!this.isTouchingWater()) {
+                this.applyDrag(0.99F);
+            }
+
             if (bl && !this.isInGround()) {
                 this.applyGravity();
             }
@@ -282,14 +288,9 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         }
     }
 
-    private void applyDrag() {
+    private void applyDrag(float drag) {
         Vec3d vec3d = this.getVelocity();
-        float f = 0.99F;
-        if (this.isTouchingWater()) {
-            f = this.getDragInWater();
-        }
-
-        this.setVelocity(vec3d.multiply(f));
+        this.setVelocity(vec3d.multiply(drag));
     }
 
     private void spawnBubbleParticles(Vec3d pos) {
@@ -354,6 +355,20 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     @Override
     protected void onBroken(Item item) {
         this.weapon = null;
+    }
+
+    @Override
+    public void onBubbleColumnCollision(boolean drag) {
+        if (!this.isInGround()) {
+            super.onBubbleColumnCollision(drag);
+        }
+    }
+
+    @Override
+    public void addVelocity(double deltaX, double deltaY, double deltaZ) {
+        if (!this.isInGround()) {
+            super.addVelocity(deltaX, deltaY, deltaZ);
+        }
     }
 
     @Override

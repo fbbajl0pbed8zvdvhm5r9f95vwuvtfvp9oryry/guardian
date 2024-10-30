@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -18,6 +17,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
@@ -29,16 +29,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteLoader;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleEffect;
@@ -72,11 +70,8 @@ public class ParticleManager implements ResourceReloader {
     private static final ResourceFinder FINDER = ResourceFinder.json("particles");
     private static final Identifier PARTICLES_PATH = Identifier.ofVanilla("particles");
     private static final int MAX_PARTICLE_COUNT = 16384;
-    private static final List<ParticleTextureSheet> PARTICLE_TEXTURE_SHEETS = ImmutableList.of(
-        ParticleTextureSheet.TERRAIN_SHEET,
-        ParticleTextureSheet.PARTICLE_SHEET_OPAQUE,
-        ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT,
-        ParticleTextureSheet.CUSTOM
+    private static final List<ParticleTextureSheet> PARTICLE_TEXTURE_SHEETS = List.of(
+        ParticleTextureSheet.TERRAIN_SHEET, ParticleTextureSheet.PARTICLE_SHEET_OPAQUE, ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT
     );
     protected ClientWorld world;
     private final Map<ParticleTextureSheet, Queue<Particle>> particles = Maps.newIdentityHashMap();
@@ -187,10 +182,8 @@ public class ParticleManager implements ResourceReloader {
         this.registerFactory(ParticleTypes.SMALL_FLAME, FlameParticle.SmallFactory::new);
         this.registerBlockLeakFactory(ParticleTypes.DRIPPING_DRIPSTONE_WATER, BlockLeakParticle::createDrippingDripstoneWater);
         this.registerBlockLeakFactory(ParticleTypes.FALLING_DRIPSTONE_WATER, BlockLeakParticle::createFallingDripstoneWater);
-        this.registerFactory(
-            ParticleTypes.CHERRY_LEAVES,
-            spriteProvider -> (parameters, world, x, y, z, velocityX, velocityY, velocityZ) -> new CherryLeavesParticle(world, x, y, z, spriteProvider)
-        );
+        this.registerFactory(ParticleTypes.CHERRY_LEAVES, LeavesParticle.CherryLeavesFactory::new);
+        this.registerFactory(ParticleTypes.PALE_OAK_LEAVES, LeavesParticle.PaleOakLeavesFactory::new);
         this.registerBlockLeakFactory(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, BlockLeakParticle::createDrippingDripstoneLava);
         this.registerBlockLeakFactory(ParticleTypes.FALLING_DRIPSTONE_LAVA, BlockLeakParticle::createFallingDripstoneLava);
         this.registerFactory(ParticleTypes.VIBRATION, VibrationParticle.Factory::new);
@@ -412,39 +405,54 @@ public class ParticleManager implements ResourceReloader {
         }
     }
 
-    public void renderParticles(LightmapTextureManager lightmapTextureManager, Camera camera, float tickDelta) {
-        lightmapTextureManager.enable();
-        RenderSystem.enableDepthTest();
-
+    public void renderParticles(Camera camera, float tickDelta, VertexConsumerProvider.Immediate vertexConsumers) {
         for (ParticleTextureSheet particleTextureSheet : PARTICLE_TEXTURE_SHEETS) {
             Queue<Particle> queue = this.particles.get(particleTextureSheet);
             if (queue != null && !queue.isEmpty()) {
-                Tessellator tessellator = Tessellator.getInstance();
-                BufferBuilder bufferBuilder = particleTextureSheet.begin(tessellator, this.textureManager);
-                if (bufferBuilder != null) {
-                    for (Particle particle : queue) {
-                        try {
-                            particle.buildGeometry(bufferBuilder, camera, tickDelta);
-                        } catch (Throwable throwable) {
-                            CrashReport crashReport = CrashReport.create(throwable, "Rendering Particle");
-                            CrashReportSection crashReportSection = crashReport.addElement("Particle being rendered");
-                            crashReportSection.add("Particle", particle::toString);
-                            crashReportSection.add("Particle Type", particleTextureSheet::toString);
-                            throw new CrashException(crashReport);
-                        }
-                    }
-
-                    BuiltBuffer builtBuffer = bufferBuilder.endNullable();
-                    if (builtBuffer != null) {
-                        BufferRenderer.drawWithGlobalProgram(builtBuffer);
-                    }
-                }
+                renderParticles(camera, tickDelta, vertexConsumers, particleTextureSheet, queue);
             }
         }
 
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
-        lightmapTextureManager.disable();
+        Queue<Particle> queue2 = this.particles.get(ParticleTextureSheet.CUSTOM);
+        if (queue2 != null && !queue2.isEmpty()) {
+            renderCustomParticles(camera, tickDelta, vertexConsumers, queue2);
+        }
+
+        vertexConsumers.draw();
+    }
+
+    private static void renderParticles(
+        Camera camera, float tickDelta, VertexConsumerProvider.Immediate vertexConsumers, ParticleTextureSheet sheet, Queue<Particle> particles
+    ) {
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(Objects.requireNonNull(sheet.renderType()));
+
+        for (Particle particle : particles) {
+            try {
+                particle.render(vertexConsumer, camera, tickDelta);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Rendering Particle");
+                CrashReportSection crashReportSection = crashReport.addElement("Particle being rendered");
+                crashReportSection.add("Particle", particle::toString);
+                crashReportSection.add("Particle Type", sheet::toString);
+                throw new CrashException(crashReport);
+            }
+        }
+    }
+
+    private static void renderCustomParticles(Camera camera, float tickDelta, VertexConsumerProvider.Immediate vertexConsumers, Queue<Particle> particles) {
+        MatrixStack matrixStack = new MatrixStack();
+
+        for (Particle particle : particles) {
+            try {
+                particle.renderCustom(matrixStack, vertexConsumers, camera, tickDelta);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Rendering Particle");
+                CrashReportSection crashReportSection = crashReport.addElement("Particle being rendered");
+                crashReportSection.add("Particle", particle::toString);
+                crashReportSection.add("Particle Type", "Custom");
+                throw new CrashException(crashReport);
+            }
+        }
     }
 
     public void setWorld(@Nullable ClientWorld world) {

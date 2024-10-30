@@ -14,7 +14,7 @@ public record PlayerRotationS2CPaket(float yRot, float xRot) implements Packet<C
     );
 
     @Override
-    public PacketType<PlayerRotationS2CPaket> getPacketId() {
+    public PacketType<PlayerRotationS2CPaket> getPacketType() {
         return PlayPackets.PLAYER_ROTATION;
     }
 

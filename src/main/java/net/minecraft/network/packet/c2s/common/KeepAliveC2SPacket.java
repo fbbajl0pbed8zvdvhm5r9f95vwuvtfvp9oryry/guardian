@@ -24,7 +24,7 @@ public class KeepAliveC2SPacket implements Packet<ServerCommonPacketListener> {
     }
 
     @Override
-    public PacketType<KeepAliveC2SPacket> getPacketId() {
+    public PacketType<KeepAliveC2SPacket> getPacketType() {
         return CommonPackets.KEEP_ALIVE_C2S;
     }
 

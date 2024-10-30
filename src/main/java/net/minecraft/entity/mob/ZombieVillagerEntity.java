@@ -69,7 +69,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     private NbtElement gossipData;
     @Nullable
     private TradeOfferList offerData;
-    private int xp;
+    private int experience;
 
     public ZombieVillagerEntity(EntityType<? extends ZombieVillagerEntity> entityType, World world) {
         super(entityType, world);
@@ -105,7 +105,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
             nbt.putUuid("ConversionPlayer", this.converter);
         }
 
-        nbt.putInt("Xp", this.xp);
+        nbt.putInt("Xp", this.experience);
     }
 
     @Override
@@ -132,7 +132,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         }
 
         if (nbt.contains("Xp", NbtElement.INT_TYPE)) {
-            this.xp = nbt.getInt("Xp");
+            this.experience = nbt.getInt("Xp");
         }
     }
 
@@ -175,7 +175,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
 
     @Override
     public boolean canImmediatelyDespawn(double distanceSquared) {
-        return !this.isConverting() && this.xp == 0;
+        return !this.isConverting() && this.experience == 0;
     }
 
     public boolean isConverting() {
@@ -233,7 +233,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
                     villager.setOffers(this.offerData.copy());
                 }
 
-                villager.setExperience(this.xp);
+                villager.setExperience(this.experience);
                 villager.initialize(world, world.getLocalDifficulty(villager.getBlockPos()), SpawnReason.CONVERSION, null);
                 villager.reinitializeBrain(world);
                 if (this.converter != null) {
@@ -344,12 +344,12 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         return this.dataTracker.get(VILLAGER_DATA);
     }
 
-    public int getXp() {
-        return this.xp;
+    public int getExperience() {
+        return this.experience;
     }
 
-    public void setXp(int xp) {
-        this.xp = xp;
+    public void setExperience(int experience) {
+        this.experience = experience;
     }
 }
 

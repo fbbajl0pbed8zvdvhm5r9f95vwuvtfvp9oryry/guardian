@@ -620,10 +620,6 @@ public class RenderSystem {
         );
     }
 
-    public static void overlayBlendFunc() {
-        blendFuncSeparate(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE, GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ZERO);
-    }
-
     @Nullable
     public static ShaderProgram setShader(ShaderProgramKey shaderProgramKey) {
         assertOnRenderThread();

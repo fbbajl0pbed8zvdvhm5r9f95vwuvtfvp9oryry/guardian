@@ -17,6 +17,7 @@ public abstract class BiomeKeys {
     public static final RegistryKey<Biome> FLOWER_FOREST = keyOf("flower_forest");
     public static final RegistryKey<Biome> BIRCH_FOREST = keyOf("birch_forest");
     public static final RegistryKey<Biome> DARK_FOREST = keyOf("dark_forest");
+    public static final RegistryKey<Biome> PALE_GARDEN = keyOf("pale_garden");
     public static final RegistryKey<Biome> OLD_GROWTH_BIRCH_FOREST = keyOf("old_growth_birch_forest");
     public static final RegistryKey<Biome> OLD_GROWTH_PINE_TAIGA = keyOf("old_growth_pine_taiga");
     public static final RegistryKey<Biome> OLD_GROWTH_SPRUCE_TAIGA = keyOf("old_growth_spruce_taiga");

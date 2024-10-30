@@ -39,6 +39,7 @@ public class VanillaItemTagProvider extends ItemTagProvider {
         this.copy(BlockTags.BAMBOO_BLOCKS, ItemTags.BAMBOO_BLOCKS);
         this.copy(BlockTags.OAK_LOGS, ItemTags.OAK_LOGS);
         this.copy(BlockTags.DARK_OAK_LOGS, ItemTags.DARK_OAK_LOGS);
+        this.copy(BlockTags.PALE_OAK_LOGS, ItemTags.PALE_OAK_LOGS);
         this.copy(BlockTags.BIRCH_LOGS, ItemTags.BIRCH_LOGS);
         this.copy(BlockTags.ACACIA_LOGS, ItemTags.ACACIA_LOGS);
         this.copy(BlockTags.SPRUCE_LOGS, ItemTags.SPRUCE_LOGS);
@@ -107,6 +108,7 @@ public class VanillaItemTagProvider extends ItemTagProvider {
                 Items.JUNGLE_BOAT,
                 Items.ACACIA_BOAT,
                 Items.DARK_OAK_BOAT,
+                Items.PALE_OAK_BOAT,
                 Items.MANGROVE_BOAT,
                 Items.BAMBOO_RAFT,
                 Items.CHERRY_BOAT
@@ -140,6 +142,7 @@ public class VanillaItemTagProvider extends ItemTagProvider {
                 Items.JUNGLE_CHEST_BOAT,
                 Items.ACACIA_CHEST_BOAT,
                 Items.DARK_OAK_CHEST_BOAT,
+                Items.PALE_OAK_CHEST_BOAT,
                 Items.MANGROVE_CHEST_BOAT,
                 Items.BAMBOO_CHEST_RAFT,
                 Items.CHERRY_CHEST_BOAT
@@ -372,7 +375,8 @@ public class VanillaItemTagProvider extends ItemTagProvider {
             .add(Items.NETHERITE_INGOT)
             .add(Items.REDSTONE)
             .add(Items.QUARTZ)
-            .add(Items.AMETHYST_SHARD);
+            .add(Items.AMETHYST_SHARD)
+            .add(Items.RESIN_CLUMP);
         this.getOrCreateTagBuilder(ItemTags.TRIM_TEMPLATES)
             .add(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE)
             .add(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE)

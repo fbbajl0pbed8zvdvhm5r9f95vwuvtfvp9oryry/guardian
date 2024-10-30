@@ -114,7 +114,9 @@ public class ClientChunkManager extends ChunkManager {
             worldChunk.loadFromPacket(buf, nbt, consumer);
             this.chunks.set(i, worldChunk);
         } else {
+            this.chunks.unloadChunkSections(worldChunk);
             worldChunk.loadFromPacket(buf, nbt, consumer);
+            this.chunks.loadChunkSections(worldChunk);
         }
 
         this.world.resetChunkColor(chunkPos);
@@ -234,7 +236,7 @@ public class ClientChunkManager extends ChunkManager {
             }
         }
 
-        private void unloadChunkSections(WorldChunk chunk) {
+        void unloadChunkSections(WorldChunk chunk) {
             ChunkSection[] chunkSections = chunk.getSectionArray();
 
             for (int i = 0; i < chunkSections.length; i++) {
@@ -243,7 +245,7 @@ public class ClientChunkManager extends ChunkManager {
             }
         }
 
-        private void loadChunkSections(WorldChunk chunk) {
+        void loadChunkSections(WorldChunk chunk) {
             ChunkSection[] chunkSections = chunk.getSectionArray();
 
             for (int i = 0; i < chunkSections.length; i++) {

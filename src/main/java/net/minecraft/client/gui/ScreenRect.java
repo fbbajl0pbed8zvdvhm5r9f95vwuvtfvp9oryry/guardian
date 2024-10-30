@@ -5,6 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.NavigationAxis;
 import net.minecraft.client.gui.navigation.NavigationDirection;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixUtil;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * A rectangle on the screen.
@@ -135,6 +139,18 @@ public record ScreenRect(ScreenPos position, int width, int height) {
 
     public boolean contains(int x, int y) {
         return x >= this.getLeft() && x < this.getRight() && y >= this.getTop() && y < this.getBottom();
+    }
+
+    public ScreenRect transform(Matrix4f positionMatrix) {
+        if (MatrixUtil.isIdentity(positionMatrix)) {
+            return this;
+        }
+
+        Vector3f vector3f = positionMatrix.transformPosition(this.getLeft(), this.getTop(), 0.0F, new Vector3f());
+        Vector3f vector3f2 = positionMatrix.transformPosition(this.getRight(), this.getBottom(), 0.0F, new Vector3f());
+        return new ScreenRect(
+            MathHelper.floor(vector3f.x), MathHelper.floor(vector3f.y), MathHelper.floor(vector3f2.x - vector3f.x), MathHelper.floor(vector3f2.y - vector3f.y)
+        );
     }
 }
 

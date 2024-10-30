@@ -25,7 +25,6 @@ import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /**
  * Manages the rendering of text.
@@ -38,7 +37,8 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class TextRenderer {
     private static final float Z_INDEX = 0.01F;
-    private static final Vector3f FORWARD_SHIFT = new Vector3f(0.0F, 0.0F, 0.03F);
+    public static final float FORWARD_SHIFT = 0.03F;
+    public static final int field_55090 = 0;
     public static final int ARABIC_SHAPING_LETTERS_SHAPE = 8;
     /**
      * The font height of the text that is rendered by the text renderer.
@@ -203,13 +203,7 @@ public class TextRenderer {
         boolean mirror
     ) {
         color = tweakTransparency(color);
-        Matrix4f matrix4f = new Matrix4f(matrix);
-        if (shadow) {
-            this.drawLayer(text, x, y, color, true, matrix, vertexConsumers, layerType, backgroundColor, light, mirror);
-            matrix4f.translate(FORWARD_SHIFT);
-        }
-
-        x = this.drawLayer(text, x, y, color, false, matrix4f, vertexConsumers, layerType, backgroundColor, light, mirror);
+        x = this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, mirror);
         return (int)x + (shadow ? 1 : 0);
     }
 
@@ -227,13 +221,7 @@ public class TextRenderer {
         boolean swapZIndex
     ) {
         color = tweakTransparency(color);
-        Matrix4f matrix4f = new Matrix4f(matrix);
-        if (shadow) {
-            this.drawLayer(text, x, y, color, true, matrix, vertexConsumerProvider, layerType, backgroundColor, light, swapZIndex);
-            matrix4f.translate(FORWARD_SHIFT);
-        }
-
-        x = this.drawLayer(text, x, y, color, false, matrix4f, vertexConsumerProvider, layerType, backgroundColor, light, swapZIndex);
+        x = this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumerProvider, layerType, backgroundColor, light, swapZIndex);
         return (int)x + (shadow ? 1 : 0);
     }
 
@@ -371,7 +359,6 @@ public class TextRenderer {
     class Drawer implements CharacterVisitor {
         final VertexConsumerProvider vertexConsumers;
         private final boolean shadow;
-        private final float brightnessMultiplier;
         private final int color;
         private final int backgroundColor;
         private final Matrix4f matrix;
@@ -421,8 +408,7 @@ public class TextRenderer {
             this.x = x;
             this.y = y;
             this.shadow = shadow;
-            this.brightnessMultiplier = shadow ? 0.25F : 1.0F;
-            this.color = ColorHelper.scaleRgb(color, this.brightnessMultiplier);
+            this.color = color;
             this.backgroundColor = backgroundColor;
             this.matrix = matrix;
             this.layerType = layerType;
@@ -437,24 +423,22 @@ public class TextRenderer {
             BakedGlyph bakedGlyph = style.isObfuscated() && codePoint != 32 ? fontStorage.getObfuscatedBakedGlyph(glyph) : fontStorage.getBaked(codePoint);
             boolean bl = style.isBold();
             TextColor textColor = style.getColor();
-            int i = textColor != null
-                ? ColorHelper.withAlpha(ColorHelper.getAlpha(this.color), ColorHelper.scaleRgb(textColor.getRgb(), this.brightnessMultiplier))
-                : this.color;
+            int i = this.getRenderColor(textColor);
+            int j = this.getShadowColor(style, i);
             float f = glyph.getAdvance(bl);
             float g = index == 0 ? this.x - 1.0F : this.x;
+            float h = glyph.getShadowOffset();
             if (!(bakedGlyph instanceof EmptyBakedGlyph)) {
-                float h = bl ? glyph.getBoldOffset() : 0.0F;
-                float j = this.shadow ? glyph.getShadowOffset() : 0.0F;
-                this.glyphs.add(new BakedGlyph.DrawnGlyph(this.x + j, this.y + j, i, bakedGlyph, style, h));
+                float k = bl ? glyph.getBoldOffset() : 0.0F;
+                this.glyphs.add(new BakedGlyph.DrawnGlyph(this.x, this.y, i, j, bakedGlyph, style, k, h));
             }
 
-            float k = this.shadow ? 1.0F : 0.0F;
             if (style.isStrikethrough()) {
-                this.addRectangle(new BakedGlyph.Rectangle(g + k, this.y + k + 4.5F, this.x + k + f, this.y + k + 4.5F - 1.0F, this.getForegroundZIndex(), i));
+                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 4.5F, this.x + f, this.y + 4.5F - 1.0F, this.getForegroundZIndex(), i, j, h));
             }
 
             if (style.isUnderlined()) {
-                this.addRectangle(new BakedGlyph.Rectangle(g + k, this.y + k + 9.0F, this.x + k + f, this.y + k + 9.0F - 1.0F, this.getForegroundZIndex(), i));
+                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 9.0F, this.x + f, this.y + 9.0F - 1.0F, this.getForegroundZIndex(), i, j, h));
             }
 
             this.x += f;
@@ -486,6 +470,27 @@ public class TextRenderer {
             }
 
             return this.x;
+        }
+
+        private int getRenderColor(@Nullable TextColor override) {
+            if (override != null) {
+                int i = ColorHelper.getAlpha(this.color);
+                int j = override.getRgb();
+                return ColorHelper.withAlpha(i, j);
+            } else {
+                return this.color;
+            }
+        }
+
+        private int getShadowColor(Style style, int textColor) {
+            Integer integer = style.getShadowColor();
+            if (integer != null) {
+                float f = ColorHelper.getAlphaFloat(textColor);
+                float g = ColorHelper.getAlphaFloat(integer);
+                return f != 1.0F ? ColorHelper.withAlpha(ColorHelper.channelFromFloat(f * g), integer) : integer;
+            } else {
+                return this.shadow ? ColorHelper.scaleRgb(textColor, 0.25F) : 0;
+            }
         }
 
         void drawGlyphs() {

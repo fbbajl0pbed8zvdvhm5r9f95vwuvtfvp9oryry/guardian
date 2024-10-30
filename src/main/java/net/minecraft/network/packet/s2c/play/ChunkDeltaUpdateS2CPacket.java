@@ -68,7 +68,7 @@ public class ChunkDeltaUpdateS2CPacket implements Packet<ClientPlayPacketListene
     }
 
     @Override
-    public PacketType<ChunkDeltaUpdateS2CPacket> getPacketId() {
+    public PacketType<ChunkDeltaUpdateS2CPacket> getPacketType() {
         return PlayPackets.SECTION_BLOCKS_UPDATE;
     }
 

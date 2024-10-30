@@ -23,6 +23,7 @@ import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
+import net.minecraft.util.collection.DataPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
@@ -243,8 +244,12 @@ public final class Biome {
         return this.effects.getAdditionsSound();
     }
 
-    public Optional<MusicSound> getMusic() {
+    public Optional<DataPool<MusicSound>> getMusic() {
         return this.effects.getMusic();
+    }
+
+    public float getMusicVolume() {
+        return this.effects.getMusicVolume();
     }
 
     public static class Builder {

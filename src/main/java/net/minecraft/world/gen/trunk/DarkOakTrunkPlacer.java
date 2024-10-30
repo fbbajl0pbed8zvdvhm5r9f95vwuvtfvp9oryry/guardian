@@ -76,7 +76,7 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
                         this.getAndSetState(world, replacer, random, new BlockPos(k + s, p - v - 1, m + t), config);
                     }
 
-                    list.add(new FoliagePlacer.TreeNode(new BlockPos(n + s, p, o + t), 0, false));
+                    list.add(new FoliagePlacer.TreeNode(new BlockPos(k + s, p, m + t), 0, false));
                 }
             }
         }

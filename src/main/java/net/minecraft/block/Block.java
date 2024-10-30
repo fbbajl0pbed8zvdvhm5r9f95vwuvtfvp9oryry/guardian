@@ -558,17 +558,6 @@ public class Block extends AbstractBlock implements ItemConvertible {
         entity.setVelocity(entity.getVelocity().multiply(1.0, 0.0, 1.0));
     }
 
-    /**
-     * {@return the new item stack when using pick block functionality}
-     * 
-     * <p>Pick block is available via middle-clicking by default. Blocks without the
-     * corresponding {@link net.minecraft.item.BlockItem}, such as crops, should
-     * override this method to return the correct item stack.
-     */
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-        return new ItemStack(this);
-    }
-
     public float getSlipperiness() {
         return this.slipperiness;
     }

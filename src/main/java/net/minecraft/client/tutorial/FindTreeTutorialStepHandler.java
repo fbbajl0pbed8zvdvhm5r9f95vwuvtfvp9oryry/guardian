@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.toast.TutorialToast;
 import net.minecraft.client.world.ClientWorld;
@@ -38,8 +39,9 @@ public class FindTreeTutorialStepHandler implements TutorialStepHandler {
         if (!this.manager.isInSurvival()) {
             this.manager.setStep(TutorialStep.NONE);
         } else {
+            MinecraftClient minecraftClient = this.manager.getClient();
             if (this.ticks == 1) {
-                ClientPlayerEntity clientPlayerEntity = this.manager.getClient().player;
+                ClientPlayerEntity clientPlayerEntity = minecraftClient.player;
                 if (clientPlayerEntity != null && (hasItem(clientPlayerEntity) || hasBrokenTreeBlocks(clientPlayerEntity))) {
                     this.manager.setStep(TutorialStep.CRAFT_PLANKS);
                     return;
@@ -47,8 +49,8 @@ public class FindTreeTutorialStepHandler implements TutorialStepHandler {
             }
 
             if (this.ticks >= 6000 && this.toast == null) {
-                this.toast = new TutorialToast(TutorialToast.Type.TREE, TITLE, DESCRIPTION, false);
-                this.manager.getClient().getToastManager().add(this.toast);
+                this.toast = new TutorialToast(minecraftClient.textRenderer, TutorialToast.Type.TREE, TITLE, DESCRIPTION, false);
+                minecraftClient.getToastManager().add(this.toast);
             }
         }
     }

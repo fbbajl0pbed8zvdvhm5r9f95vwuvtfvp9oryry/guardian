@@ -32,7 +32,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     private static final int TEXTURE_WIDTH = 512;
     private static final int TEXTURE_HEIGHT = 256;
     private static final int field_32356 = 99;
-    private static final int XP_BAR_X_OFFSET = 136;
+    private static final int EXPERIENCE_BAR_X_OFFSET = 136;
     private static final int TRADE_LIST_AREA_Y_OFFSET = 16;
     private static final int FIRST_BUY_ITEM_X_OFFSET = 5;
     private static final int SECOND_BUY_ITEM_X_OFFSET = 35;

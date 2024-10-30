@@ -95,19 +95,11 @@ public class MultiNoiseBiomeSourceParameterList {
             Identifier.ofVanilla("overworld"), new MultiNoiseBiomeSourceParameterList.Preset.BiomeSourceFunction() {
                 @Override
                 public <T> MultiNoiseUtil.Entries<T> apply(Function<RegistryKey<Biome>, T> biomeEntryGetter) {
-                    return MultiNoiseBiomeSourceParameterList.Preset.getOverworldEntries(biomeEntryGetter, VanillaBiomeParameters.EnabledFeatures.NONE);
+                    return MultiNoiseBiomeSourceParameterList.Preset.getOverworldEntries(biomeEntryGetter);
                 }
             }
         );
-        public static final MultiNoiseBiomeSourceParameterList.Preset OVERWORLD_WINTER_DROP = new MultiNoiseBiomeSourceParameterList.Preset(
-            Identifier.ofVanilla("overworld_winter_drop"), new MultiNoiseBiomeSourceParameterList.Preset.BiomeSourceFunction() {
-                @Override
-                public <T> MultiNoiseUtil.Entries<T> apply(Function<RegistryKey<Biome>, T> biomeEntryGetter) {
-                    return MultiNoiseBiomeSourceParameterList.Preset.getOverworldEntries(biomeEntryGetter, VanillaBiomeParameters.EnabledFeatures.WINTER_DROP);
-                }
-            }
-        );
-        static final Map<Identifier, MultiNoiseBiomeSourceParameterList.Preset> BY_IDENTIFIER = Stream.of(NETHER, OVERWORLD, OVERWORLD_WINTER_DROP)
+        static final Map<Identifier, MultiNoiseBiomeSourceParameterList.Preset> BY_IDENTIFIER = Stream.of(NETHER, OVERWORLD)
             .collect(Collectors.toMap(MultiNoiseBiomeSourceParameterList.Preset::id, preset -> (MultiNoiseBiomeSourceParameterList.Preset)preset));
         public static final Codec<MultiNoiseBiomeSourceParameterList.Preset> CODEC = Identifier.CODEC
             .flatXmap(
@@ -115,11 +107,9 @@ public class MultiNoiseBiomeSourceParameterList {
                 preset -> DataResult.success(preset.id)
             );
 
-        static <T> MultiNoiseUtil.Entries<T> getOverworldEntries(
-            Function<RegistryKey<Biome>, T> biomeEntryGetter, VanillaBiomeParameters.EnabledFeatures enabledFeatures
-        ) {
+        static <T> MultiNoiseUtil.Entries<T> getOverworldEntries(Function<RegistryKey<Biome>, T> biomeEntryGetter) {
             Builder<Pair<MultiNoiseUtil.NoiseHypercube, T>> builder = ImmutableList.builder();
-            new VanillaBiomeParameters(enabledFeatures).writeOverworldBiomeParameters(pair -> builder.add(pair.mapSecond(biomeEntryGetter)));
+            new VanillaBiomeParameters().writeOverworldBiomeParameters(pair -> builder.add(pair.mapSecond(biomeEntryGetter)));
             return new MultiNoiseUtil.Entries<>(builder.build());
         }
 

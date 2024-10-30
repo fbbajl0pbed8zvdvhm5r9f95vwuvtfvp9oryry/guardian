@@ -47,7 +47,7 @@ public class CreakingHeartTreeDecorator extends TreeDecorator {
                 }).findFirst();
                 if (!optional.isEmpty()) {
                     generator.replace(
-                        optional.get(), Blocks.CREAKING_HEART.getDefaultState().with(CreakingHeartBlock.CREAKING, CreakingHeartBlock.Creaking.DORMANT)
+                        optional.get(), Blocks.CREAKING_HEART.getDefaultState().with(CreakingHeartBlock.ACTIVE, true).with(CreakingHeartBlock.NATURAL, true)
                     );
                 }
             }

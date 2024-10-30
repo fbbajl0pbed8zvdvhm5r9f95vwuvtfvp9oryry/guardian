@@ -31,7 +31,7 @@ public class ShriekParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
         if (this.delay <= 0) {
             this.alpha = 1.0F - MathHelper.clamp((this.age + tickDelta) / this.maxAge, 0.0F, 1.0F);
             Quaternionf quaternionf = new Quaternionf();

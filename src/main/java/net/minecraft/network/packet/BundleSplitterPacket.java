@@ -9,6 +9,6 @@ public abstract class BundleSplitterPacket<T extends PacketListener> implements 
     }
 
     @Override
-    public abstract PacketType<? extends BundleSplitterPacket<T>> getPacketId();
+    public abstract PacketType<? extends BundleSplitterPacket<T>> getPacketType();
 }
 

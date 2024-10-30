@@ -34,7 +34,7 @@ public class BoatPaddleStateC2SPacket implements Packet<ServerPlayPacketListener
     }
 
     @Override
-    public PacketType<BoatPaddleStateC2SPacket> getPacketId() {
+    public PacketType<BoatPaddleStateC2SPacket> getPacketType() {
         return PlayPackets.PADDLE_BOAT;
     }
 

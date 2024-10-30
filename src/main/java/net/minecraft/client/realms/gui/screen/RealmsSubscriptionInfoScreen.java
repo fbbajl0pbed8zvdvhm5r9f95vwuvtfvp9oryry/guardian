@@ -150,15 +150,15 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         super.render(context, mouseX, mouseY, delta);
         int i = this.width / 2 - 100;
         context.drawCenteredTextWithShadow(this.textRenderer, SUBSCRIPTION_TITLE, this.width / 2, 17, Colors.WHITE);
-        context.drawText(this.textRenderer, SUBSCRIPTION_START_LABEL_TEXT, i, row(0), Colors.LIGHT_GRAY, false);
-        context.drawText(this.textRenderer, this.startDate, i, row(1), Colors.WHITE, false);
+        context.drawTextWithShadow(this.textRenderer, SUBSCRIPTION_START_LABEL_TEXT, i, row(0), Colors.LIGHT_GRAY);
+        context.drawTextWithShadow(this.textRenderer, this.startDate, i, row(1), Colors.WHITE);
         if (this.type == Subscription.SubscriptionType.NORMAL) {
-            context.drawText(this.textRenderer, TIME_LEFT_LABEL_TEXT, i, row(3), Colors.LIGHT_GRAY, false);
+            context.drawTextWithShadow(this.textRenderer, TIME_LEFT_LABEL_TEXT, i, row(3), Colors.LIGHT_GRAY);
         } else if (this.type == Subscription.SubscriptionType.RECURRING) {
-            context.drawText(this.textRenderer, DAYS_LEFT_LABEL_TEXT, i, row(3), Colors.LIGHT_GRAY, false);
+            context.drawTextWithShadow(this.textRenderer, DAYS_LEFT_LABEL_TEXT, i, row(3), Colors.LIGHT_GRAY);
         }
 
-        context.drawText(this.textRenderer, this.daysLeft, i, row(4), Colors.WHITE, false);
+        context.drawTextWithShadow(this.textRenderer, this.daysLeft, i, row(4), Colors.WHITE);
     }
 
     private Text daysLeftPresentation(int daysLeft) {

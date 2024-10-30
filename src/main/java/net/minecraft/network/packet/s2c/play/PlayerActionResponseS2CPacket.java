@@ -21,7 +21,7 @@ public record PlayerActionResponseS2CPacket(int sequence) implements Packet<Clie
     }
 
     @Override
-    public PacketType<PlayerActionResponseS2CPacket> getPacketId() {
+    public PacketType<PlayerActionResponseS2CPacket> getPacketType() {
         return PlayPackets.BLOCK_CHANGED_ACK;
     }
 

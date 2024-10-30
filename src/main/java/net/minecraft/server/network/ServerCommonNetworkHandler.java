@@ -70,7 +70,7 @@ public abstract class ServerCommonNetworkHandler implements ServerCommonPacketLi
     @Override
     public void onPacketException(Packet packet, Exception exception) throws CrashException {
         ServerCommonPacketListener.super.onPacketException(packet, exception);
-        this.server.onPacketException(exception, packet.getPacketId());
+        this.server.onPacketException(exception, packet.getPacketType());
     }
 
     @Override

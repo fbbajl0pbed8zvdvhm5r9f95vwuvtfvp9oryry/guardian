@@ -3,6 +3,7 @@ package net.minecraft.client.tutorial;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.Input;
 import net.minecraft.client.toast.TutorialToast;
 import net.minecraft.text.Text;
@@ -89,15 +90,16 @@ public class MovementTutorialStepHandler implements TutorialStepHandler {
         }
 
         if (this.ticks >= 100) {
+            MinecraftClient minecraftClient = this.manager.getClient();
             if (this.moveAroundCompletionTicks == -1 && this.moveToast == null) {
-                this.moveToast = new TutorialToast(TutorialToast.Type.MOVEMENT_KEYS, MOVE_TITLE, MOVE_DESCRIPTION, true);
-                this.manager.getClient().getToastManager().add(this.moveToast);
+                this.moveToast = new TutorialToast(minecraftClient.textRenderer, TutorialToast.Type.MOVEMENT_KEYS, MOVE_TITLE, MOVE_DESCRIPTION, true);
+                minecraftClient.getToastManager().add(this.moveToast);
             } else if (this.moveAroundCompletionTicks != -1
                 && this.ticks - this.moveAroundCompletionTicks >= 20
                 && this.lookAroundCompletionTicks == -1
                 && this.lookAroundToast == null) {
-                this.lookAroundToast = new TutorialToast(TutorialToast.Type.MOUSE, LOOK_TITLE, LOOK_DESCRIPTION, true);
-                this.manager.getClient().getToastManager().add(this.lookAroundToast);
+                this.lookAroundToast = new TutorialToast(minecraftClient.textRenderer, TutorialToast.Type.MOUSE, LOOK_TITLE, LOOK_DESCRIPTION, true);
+                minecraftClient.getToastManager().add(this.lookAroundToast);
             }
         }
     }

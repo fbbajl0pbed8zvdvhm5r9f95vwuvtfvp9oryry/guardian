@@ -25,7 +25,7 @@ public record PlayerRespawnS2CPacket(CommonPlayerSpawnInfo commonPlayerSpawnInfo
     }
 
     @Override
-    public PacketType<PlayerRespawnS2CPacket> getPacketId() {
+    public PacketType<PlayerRespawnS2CPacket> getPacketType() {
         return PlayPackets.RESPAWN;
     }
 

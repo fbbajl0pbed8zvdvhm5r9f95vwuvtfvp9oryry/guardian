@@ -14,7 +14,7 @@ public record ButtonClickC2SPacket(int syncId, int buttonId) implements Packet<S
     );
 
     @Override
-    public PacketType<ButtonClickC2SPacket> getPacketId() {
+    public PacketType<ButtonClickC2SPacket> getPacketType() {
         return PlayPackets.CONTAINER_BUTTON_CLICK;
     }
 

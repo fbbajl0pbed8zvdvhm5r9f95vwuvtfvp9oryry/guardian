@@ -30,7 +30,7 @@ public class QueryEntityNbtC2SPacket implements Packet<ServerPlayPacketListener>
     }
 
     @Override
-    public PacketType<QueryEntityNbtC2SPacket> getPacketId() {
+    public PacketType<QueryEntityNbtC2SPacket> getPacketType() {
         return PlayPackets.ENTITY_TAG_QUERY;
     }
 

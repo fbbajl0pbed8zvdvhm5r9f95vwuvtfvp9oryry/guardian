@@ -35,7 +35,7 @@ public class RecipeCategoryOptionsC2SPacket implements Packet<ServerPlayPacketLi
     }
 
     @Override
-    public PacketType<RecipeCategoryOptionsC2SPacket> getPacketId() {
+    public PacketType<RecipeCategoryOptionsC2SPacket> getPacketType() {
         return PlayPackets.RECIPE_BOOK_CHANGE_SETTINGS;
     }
 

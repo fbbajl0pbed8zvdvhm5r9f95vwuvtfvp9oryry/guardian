@@ -48,7 +48,7 @@ public class AdvancementTabC2SPacket implements Packet<ServerPlayPacketListener>
     }
 
     @Override
-    public PacketType<AdvancementTabC2SPacket> getPacketId() {
+    public PacketType<AdvancementTabC2SPacket> getPacketType() {
         return PlayPackets.SEEN_ADVANCEMENTS;
     }
 

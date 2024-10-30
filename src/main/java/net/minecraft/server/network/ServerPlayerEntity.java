@@ -1622,8 +1622,6 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public boolean teleport(ServerWorld world, double destX, double destY, double destZ, Set<PositionFlag> flags, float yaw, float pitch, boolean resetCamera) {
-        ChunkPos chunkPos = new ChunkPos(BlockPos.ofFloored(destX, destY, destZ));
-        world.getChunkManager().addTicket(ChunkTicketType.POST_TELEPORT, chunkPos, 1, this.getId());
         if (this.isSleeping()) {
             this.wakeUp(true, true);
         }
@@ -1815,7 +1813,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return this.server.getPermissionLevel(this.getGameProfile());
     }
 

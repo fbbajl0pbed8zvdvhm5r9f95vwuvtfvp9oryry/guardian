@@ -23,7 +23,7 @@ public record CreativeInventoryActionC2SPacket(short slot, ItemStack stack) impl
     }
 
     @Override
-    public PacketType<CreativeInventoryActionC2SPacket> getPacketId() {
+    public PacketType<CreativeInventoryActionC2SPacket> getPacketType() {
         return PlayPackets.SET_CREATIVE_MODE_SLOT;
     }
 

@@ -56,7 +56,7 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
     }
 
     @Override
-    public abstract PacketType<? extends PlayerMoveC2SPacket> getPacketId();
+    public abstract PacketType<? extends PlayerMoveC2SPacket> getPacketType();
 
     public void apply(ServerPlayPacketListener serverPlayPacketListener) {
         serverPlayPacketListener.onPlayerMove(this);
@@ -129,7 +129,7 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
         }
 
         @Override
-        public PacketType<PlayerMoveC2SPacket.Full> getPacketId() {
+        public PacketType<PlayerMoveC2SPacket.Full> getPacketType() {
             return PlayPackets.MOVE_PLAYER_POS_ROT;
         }
     }
@@ -159,7 +159,7 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
         }
 
         @Override
-        public PacketType<PlayerMoveC2SPacket.LookAndOnGround> getPacketId() {
+        public PacketType<PlayerMoveC2SPacket.LookAndOnGround> getPacketType() {
             return PlayPackets.MOVE_PLAYER_ROT;
         }
     }
@@ -185,7 +185,7 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
         }
 
         @Override
-        public PacketType<PlayerMoveC2SPacket.OnGroundOnly> getPacketId() {
+        public PacketType<PlayerMoveC2SPacket.OnGroundOnly> getPacketType() {
             return PlayPackets.MOVE_PLAYER_STATUS_ONLY;
         }
     }
@@ -217,7 +217,7 @@ public abstract class PlayerMoveC2SPacket implements Packet<ServerPlayPacketList
         }
 
         @Override
-        public PacketType<PlayerMoveC2SPacket.PositionAndOnGround> getPacketId() {
+        public PacketType<PlayerMoveC2SPacket.PositionAndOnGround> getPacketType() {
             return PlayPackets.MOVE_PLAYER_POS;
         }
     }

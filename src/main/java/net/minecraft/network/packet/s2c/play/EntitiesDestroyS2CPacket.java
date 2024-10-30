@@ -32,7 +32,7 @@ public class EntitiesDestroyS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<EntitiesDestroyS2CPacket> getPacketId() {
+    public PacketType<EntitiesDestroyS2CPacket> getPacketType() {
         return PlayPackets.REMOVE_ENTITIES;
     }
 

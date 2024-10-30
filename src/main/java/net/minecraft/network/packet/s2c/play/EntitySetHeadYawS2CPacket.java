@@ -33,7 +33,7 @@ public class EntitySetHeadYawS2CPacket implements Packet<ClientPlayPacketListene
     }
 
     @Override
-    public PacketType<EntitySetHeadYawS2CPacket> getPacketId() {
+    public PacketType<EntitySetHeadYawS2CPacket> getPacketType() {
         return PlayPackets.ROTATE_HEAD;
     }
 

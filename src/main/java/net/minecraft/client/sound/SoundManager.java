@@ -198,6 +198,10 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         this.soundSystem.stop(sound);
     }
 
+    public void setVolume(SoundInstance sound, float volume) {
+        this.soundSystem.setVolume(sound, volume);
+    }
+
     public boolean isPlaying(SoundInstance sound) {
         return this.soundSystem.isPlaying(sound);
     }

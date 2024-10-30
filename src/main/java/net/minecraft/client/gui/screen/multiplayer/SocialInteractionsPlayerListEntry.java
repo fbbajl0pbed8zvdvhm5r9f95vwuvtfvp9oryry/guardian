@@ -168,11 +168,11 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         } else {
             context.fill(x, y, x + entryWidth, y + entryHeight, DARK_GRAY_COLOR);
             l = y + (entryHeight - (9 + 9)) / 2;
-            context.drawText(this.client.textRenderer, text, k, l + 12, LIGHT_GRAY_COLOR, false);
+            context.drawTextWithShadow(this.client.textRenderer, text, k, l + 12, LIGHT_GRAY_COLOR);
         }
 
         PlayerSkinDrawer.draw(context, this.skinSupplier.get(), i, j, 24);
-        context.drawText(this.client.textRenderer, this.name, k, l, WHITE_COLOR, false);
+        context.drawTextWithShadow(this.client.textRenderer, this.name, k, l, WHITE_COLOR);
         if (this.offline) {
             context.fill(i, j, i + 24, j + 24, BLACK_COLOR);
         }

@@ -38,7 +38,7 @@ public class ScoreboardDisplayS2CPacket implements Packet<ClientPlayPacketListen
     }
 
     @Override
-    public PacketType<ScoreboardDisplayS2CPacket> getPacketId() {
+    public PacketType<ScoreboardDisplayS2CPacket> getPacketType() {
         return PlayPackets.SET_DISPLAY_OBJECTIVE;
     }
 

@@ -11,34 +11,34 @@ public interface Monster {
     /**
      * @apiNote This is used for mobs that do not drop experience.
      */
-    int ZERO_XP = 0;
+    int ZERO_EXPERIENCE = 0;
     /**
      * @apiNote This is used for monsters such as
      * {@linkplain EndermiteEntity endermites} and
      * {@linkplain VexEntity vexes}.
      */
-    int SMALL_MONSTER_XP = 3;
+    int SMALL_MONSTER_EXPERIENCE = 3;
     /**
      * @apiNote This is used for most of the monsters, such as
      * {@linkplain ZombieEntity zombies} and
      * {@linkplain SkeletonEntity skeletons}.
      */
-    int NORMAL_MONSTER_XP = 5;
+    int NORMAL_MONSTER_EXPERIENCE = 5;
     /**
      * @apiNote This is used for monsters such as
      * {@linkplain BlazeEntity blazes} and
      * {@linkplain GuardianEntity guardians}.
      */
-    int STRONG_MONSTER_XP = 10;
+    int STRONG_MONSTER_EXPERIENCE = 10;
     /**
      * @apiNote This is used for {@linkplain PiglinBruteEntity piglin brutes}
      * and {@linkplain RavagerEntity ravagers}.
      */
-    int STRONGER_MONSTER_XP = 20;
+    int STRONGER_MONSTER_EXPERIENCE = 20;
     /**
      * @apiNote This is used for
      * {@linkplain net.minecraft.entity.boss.WitherEntity withers}.
      */
-    int WITHER_XP = 50;
+    int WITHER_EXPERIENCE = 50;
 }
 

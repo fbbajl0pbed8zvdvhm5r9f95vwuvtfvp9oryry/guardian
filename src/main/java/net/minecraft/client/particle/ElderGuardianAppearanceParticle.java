@@ -37,20 +37,23 @@ public class ElderGuardianAppearanceParticle extends Particle {
     }
 
     @Override
-    public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickDelta) {
         float f = (this.age + tickDelta) / this.maxAge;
         float g = 0.05F + 0.5F * MathHelper.sin(f * (float) Math.PI);
         int i = ColorHelper.fromFloats(g, 1.0F, 1.0F, 1.0F);
-        MatrixStack matrixStack = new MatrixStack();
-        matrixStack.multiply(camera.getRotation());
-        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(60.0F - 150.0F * f));
+        matrices.push();
+        matrices.multiply(camera.getRotation());
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(60.0F - 150.0F * f));
         float h = 0.42553192F;
-        matrixStack.scale(0.42553192F, -0.42553192F, -0.42553192F);
-        matrixStack.translate(0.0F, -0.56F, 3.5F);
-        VertexConsumerProvider.Immediate immediate = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
-        VertexConsumer vertexConsumer2 = immediate.getBuffer(this.layer);
-        this.model.render(matrixStack, vertexConsumer2, 15728880, OverlayTexture.DEFAULT_UV, i);
-        immediate.draw();
+        matrices.scale(0.42553192F, -0.42553192F, -0.42553192F);
+        matrices.translate(0.0F, -0.56F, 3.5F);
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.layer);
+        this.model.render(matrices, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV, i);
+        matrices.pop();
+    }
+
+    @Override
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
     }
 
     @Environment(EnvType.CLIENT)

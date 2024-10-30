@@ -98,44 +98,16 @@ public class SystemToast implements Toast {
 
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
-        int i = this.getWidth();
-        if (i == 160 && this.lines.size() <= 1) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, i, this.getHeight());
-        } else {
-            int j = this.getHeight();
-            int k = 28;
-            int l = Math.min(4, j - 28);
-            this.drawPart(context, i, 0, 0, 28);
-
-            for (int m = 28; m < j - l; m += 10) {
-                this.drawPart(context, i, 16, m, Math.min(16, j - m - l));
-            }
-
-            this.drawPart(context, i, 32 - l, j - l, l);
-        }
-
+        context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
         if (this.lines.isEmpty()) {
             context.drawText(textRenderer, this.title, 18, 12, Colors.YELLOW, false);
         } else {
             context.drawText(textRenderer, this.title, 18, 7, Colors.YELLOW, false);
 
-            for (int n = 0; n < this.lines.size(); n++) {
-                context.drawText(textRenderer, this.lines.get(n), 18, 18 + n * 12, -1, false);
+            for (int i = 0; i < this.lines.size(); i++) {
+                context.drawText(textRenderer, this.lines.get(i), 18, 18 + i * 12, -1, false);
             }
         }
-    }
-
-    private void drawPart(DrawContext context, int i, int j, int k, int l) {
-        int m = j == 0 ? 20 : 5;
-        int n = Math.min(60, i - m);
-        Identifier identifier = TEXTURE;
-        context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, 160, 32, 0, j, 0, k, m, l);
-
-        for (int o = m; o < i - n; o += 64) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, 160, 32, 32, j, o, k, Math.min(64, i - o - n), l);
-        }
-
-        context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, 160, 32, 160 - n, j, i - n, k, n, l);
     }
 
     public void setContent(Text title, @Nullable Text description) {

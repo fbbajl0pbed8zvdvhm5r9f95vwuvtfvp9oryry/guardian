@@ -46,7 +46,7 @@ public record CommandSuggestionsS2CPacket(int id, int start, int length, List<Co
     }
 
     @Override
-    public PacketType<CommandSuggestionsS2CPacket> getPacketId() {
+    public PacketType<CommandSuggestionsS2CPacket> getPacketType() {
         return PlayPackets.COMMAND_SUGGESTIONS;
     }
 

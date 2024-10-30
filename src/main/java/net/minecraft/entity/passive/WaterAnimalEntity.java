@@ -29,7 +29,7 @@ public abstract class WaterAnimalEntity extends PassiveEntity {
     }
 
     @Override
-    public int getXpToDrop(ServerWorld world) {
+    public int getExperienceToDrop(ServerWorld world) {
         return 1 + this.random.nextInt(3);
     }
 

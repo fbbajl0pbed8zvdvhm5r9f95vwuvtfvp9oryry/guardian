@@ -10,6 +10,8 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.state.ZombieVillagerRenderState;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Arm;
 
 @Environment(EnvType.CLIENT)
 public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> extends BipedEntityModel<S> implements ModelWithHat {
@@ -105,6 +107,11 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
         this.head.visible = visible;
         this.hat.visible = visible;
         this.hatRim.visible = visible;
+    }
+
+    @Override
+    public void rotateArms(MatrixStack stack) {
+        this.setArmAngle(Arm.RIGHT, stack);
     }
 }
 

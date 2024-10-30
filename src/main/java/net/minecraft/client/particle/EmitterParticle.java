@@ -37,10 +37,10 @@ public class EmitterParticle extends NoRenderParticle {
             double e = this.random.nextFloat() * 2.0F - 1.0F;
             double f = this.random.nextFloat() * 2.0F - 1.0F;
             if (!(d * d + e * e + f * f > 1.0)) {
-                double g = this.entity.offsetX(d / 4.0);
+                double g = this.entity.getBodyX(d / 4.0);
                 double h = this.entity.getBodyY(0.5 + e / 4.0);
-                double j = this.entity.offsetZ(f / 4.0);
-                this.world.addParticle(this.parameters, false, g, h, j, d, e + 0.2, f);
+                double j = this.entity.getBodyZ(f / 4.0);
+                this.world.addParticle(this.parameters, g, h, j, d, e + 0.2, f);
             }
         }
 

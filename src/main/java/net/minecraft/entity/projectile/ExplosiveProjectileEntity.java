@@ -8,12 +8,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
@@ -170,33 +166,6 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     @Override
     public float getBrightnessAtEyes() {
         return 1.0F;
-    }
-
-    @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
-        Entity entity = this.getOwner();
-        int i = entity == null ? 0 : entity.getId();
-        Vec3d vec3d = entityTrackerEntry.getPos();
-        return new EntitySpawnS2CPacket(
-            this.getId(),
-            this.getUuid(),
-            vec3d.getX(),
-            vec3d.getY(),
-            vec3d.getZ(),
-            entityTrackerEntry.getPitch(),
-            entityTrackerEntry.getYaw(),
-            this.getType(),
-            i,
-            entityTrackerEntry.getVelocity(),
-            0.0
-        );
-    }
-
-    @Override
-    public void onSpawnPacket(EntitySpawnS2CPacket packet) {
-        super.onSpawnPacket(packet);
-        Vec3d vec3d = new Vec3d(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
-        this.setVelocity(vec3d);
     }
 
     private void setVelocityWithAcceleration(Vec3d velocity, double accelerationPower) {

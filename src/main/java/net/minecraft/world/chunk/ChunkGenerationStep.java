@@ -35,7 +35,7 @@ public record ChunkGenerationStep(
         }
 
         if (finishCallback != null) {
-            finishCallback.finish();
+            finishCallback.finish(true);
         }
 
         return chunk;

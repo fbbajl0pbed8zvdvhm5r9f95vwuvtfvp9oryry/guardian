@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -558,8 +559,11 @@ public class BlockPos extends Vec3i {
     /**
      * Iterates from {@code pos} recursively, like in a fill tool in a raster image editor.
      * {@code callback} is called once (and only once) for each position it finds. When this
-     * returns {@code true} and the depth/iteration limit is not reached yet, {@code nextQueuer}
-     * queues the next (usually neighboring) positions to iterate, with the depth incremented by one.
+     * returns {@link BlockPos.IterationState#STOP}, the iteration is immediately aborted.
+     * If this returns {@link BlockPos.IterationState#ACCEPT}, and the depth/iteration limit
+     * is not reached yet, the iteration count is incremented and {@code nextQueuer}
+     * queues the next (usually neighboring) positions to iterate, with the depth
+     * incremented by one. {@link BlockPos.IterationState#SKIP} simply skips the position.
      * 
      * @return the total number of iterations
      * 
@@ -569,7 +573,11 @@ public class BlockPos extends Vec3i {
      * @param nextQueuer a function that enqueues the next positions
      */
     public static int iterateRecursively(
-        BlockPos pos, int maxDepth, int maxIterations, BiConsumer<BlockPos, Consumer<BlockPos>> nextQueuer, Predicate<BlockPos> callback
+        BlockPos pos,
+        int maxDepth,
+        int maxIterations,
+        BiConsumer<BlockPos, Consumer<BlockPos>> nextQueuer,
+        Function<BlockPos, BlockPos.IterationState> callback
     ) {
         Queue<Pair<BlockPos, Integer>> queue = new ArrayDeque<>();
         LongSet longSet = new LongOpenHashSet();
@@ -581,18 +589,31 @@ public class BlockPos extends Vec3i {
             BlockPos blockPos = pair.getLeft();
             int j = pair.getRight();
             long l = blockPos.asLong();
-            if (longSet.add(l) && callback.test(blockPos)) {
-                if (++i >= maxIterations) {
-                    return i;
-                }
+            if (longSet.add(l)) {
+                BlockPos.IterationState iterationState = callback.apply(blockPos);
+                if (iterationState != BlockPos.IterationState.SKIP) {
+                    if (iterationState == BlockPos.IterationState.STOP) {
+                        break;
+                    }
 
-                if (j < maxDepth) {
-                    nextQueuer.accept(blockPos, queuedPos -> queue.add(Pair.of(queuedPos, j + 1)));
+                    if (++i >= maxIterations) {
+                        return i;
+                    }
+
+                    if (j < maxDepth) {
+                        nextQueuer.accept(blockPos, queuedPos -> queue.add(Pair.of(queuedPos, j + 1)));
+                    }
                 }
             }
         }
 
         return i;
+    }
+
+    public enum IterationState {
+        ACCEPT,
+        SKIP,
+        STOP;
     }
 
     public static class Mutable extends BlockPos {

@@ -42,7 +42,7 @@ public class BlockPredicatesChecker {
     public static final PacketCodec<RegistryByteBuf, BlockPredicatesChecker> PACKET_CODEC = PacketCodec.tuple(
         BlockPredicate.PACKET_CODEC.collect(PacketCodecs.toList()),
         blockPredicatesChecker -> blockPredicatesChecker.predicates,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         BlockPredicatesChecker::showInTooltip,
         BlockPredicatesChecker::new
     );

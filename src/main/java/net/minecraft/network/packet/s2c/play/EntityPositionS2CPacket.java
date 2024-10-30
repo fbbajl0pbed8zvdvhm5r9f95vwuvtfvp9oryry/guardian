@@ -19,7 +19,7 @@ public record EntityPositionS2CPacket(int entityId, PlayerPosition change, Set<P
         EntityPositionS2CPacket::change,
         PositionFlag.PACKET_CODEC,
         EntityPositionS2CPacket::relatives,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         EntityPositionS2CPacket::onGround,
         EntityPositionS2CPacket::new
     );
@@ -29,7 +29,7 @@ public record EntityPositionS2CPacket(int entityId, PlayerPosition change, Set<P
     }
 
     @Override
-    public PacketType<EntityPositionS2CPacket> getPacketId() {
+    public PacketType<EntityPositionS2CPacket> getPacketType() {
         return PlayPackets.TELEPORT_ENTITY;
     }
 

@@ -46,7 +46,7 @@ public record LoginQueryResponseC2SPacket(int queryId, @Nullable LoginQueryRespo
     }
 
     @Override
-    public PacketType<LoginQueryResponseC2SPacket> getPacketId() {
+    public PacketType<LoginQueryResponseC2SPacket> getPacketType() {
         return LoginPackets.CUSTOM_QUERY_ANSWER;
     }
 

@@ -14,6 +14,7 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryCodecs;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -24,16 +25,19 @@ import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.function.Finishable;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.util.profiling.jfr.FlightProfiler;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureSpawns;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -81,6 +85,8 @@ public abstract class Structure {
     }
 
     public StructureStart createStructureStart(
+        RegistryEntry<Structure> structure,
+        RegistryKey<World> dimension,
         DynamicRegistryManager dynamicRegistryManager,
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
@@ -92,6 +98,7 @@ public abstract class Structure {
         HeightLimitView world,
         Predicate<RegistryEntry<Biome>> validBiomes
     ) {
+        Finishable finishable = FlightProfiler.INSTANCE.startStructureGenerationProfiling(chunkPos, dimension, structure);
         Structure.Context context = new Structure.Context(
             dynamicRegistryManager, chunkGenerator, biomeSource, noiseConfig, structureTemplateManager, seed, chunkPos, world, validBiomes
         );
@@ -100,8 +107,16 @@ public abstract class Structure {
             StructurePiecesCollector structurePiecesCollector = optional.get().generate();
             StructureStart structureStart = new StructureStart(this, chunkPos, references, structurePiecesCollector.toList());
             if (structureStart.hasChildren()) {
+                if (finishable != null) {
+                    finishable.finish(true);
+                }
+
                 return structureStart;
             }
+        }
+
+        if (finishable != null) {
+            finishable.finish(false);
         }
 
         return StructureStart.DEFAULT;

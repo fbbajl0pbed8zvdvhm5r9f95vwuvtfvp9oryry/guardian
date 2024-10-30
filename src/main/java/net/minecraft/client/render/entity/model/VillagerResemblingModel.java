@@ -9,6 +9,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.render.entity.state.VillagerEntityRenderState;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -52,11 +53,13 @@ import net.minecraft.util.math.MathHelper;
  */
 @Environment(EnvType.CLIENT)
 public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderState> implements ModelWithHead, ModelWithHat {
+    public static final ModelTransformer BABY_TRANSFORMER = ModelTransformer.scaling(0.5F);
     private final ModelPart head;
     private final ModelPart hat;
     private final ModelPart hatRim;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
+    private final ModelPart arms;
 
     public VillagerResemblingModel(ModelPart modelPart) {
         super(modelPart);
@@ -65,6 +68,7 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
         this.hatRim = this.hat.getChild(EntityModelPartNames.HAT_RIM);
         this.rightLeg = modelPart.getChild(EntityModelPartNames.RIGHT_LEG);
         this.leftLeg = modelPart.getChild(EntityModelPartNames.LEFT_LEG);
+        this.arms = modelPart.getChild(EntityModelPartNames.ARMS);
     }
 
     public static ModelData getModelData() {
@@ -154,6 +158,12 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
         this.head.visible = visible;
         this.hat.visible = visible;
         this.hatRim.visible = visible;
+    }
+
+    @Override
+    public void rotateArms(MatrixStack stack) {
+        this.root.rotate(stack);
+        this.arms.rotate(stack);
     }
 }
 

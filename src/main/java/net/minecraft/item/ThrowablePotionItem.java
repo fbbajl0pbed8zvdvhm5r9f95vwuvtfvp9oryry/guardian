@@ -12,6 +12,8 @@ import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 
 public class ThrowablePotionItem extends PotionItem implements ProjectileItem {
+    public static float POWER = 0.5F;
+
     public ThrowablePotionItem(Item.Settings settings) {
         super(settings);
     }
@@ -20,7 +22,7 @@ public class ThrowablePotionItem extends PotionItem implements ProjectileItem {
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
         if (world instanceof ServerWorld serverWorld) {
-            ProjectileEntity.spawnWithVelocity(PotionEntity::new, serverWorld, itemStack, user, -20.0F, 0.5F, 1.0F);
+            ProjectileEntity.spawnWithVelocity(PotionEntity::new, serverWorld, itemStack, user, -20.0F, POWER, 1.0F);
         }
 
         user.incrementStat(Stats.USED.getOrCreateStat(this));

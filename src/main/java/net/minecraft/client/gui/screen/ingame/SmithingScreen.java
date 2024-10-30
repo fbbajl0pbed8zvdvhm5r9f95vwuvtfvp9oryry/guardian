@@ -24,9 +24,9 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
     private static final Identifier ERROR_TEXTURE = Identifier.ofVanilla("container/smithing/error");
-    private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM_TEXTURE = Identifier.ofVanilla("item/empty_slot_smithing_template_armor_trim");
+    private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM_TEXTURE = Identifier.ofVanilla("container/slot/smithing_template_armor_trim");
     private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE_TEXTURE = Identifier.ofVanilla(
-        "item/empty_slot_smithing_template_netherite_upgrade"
+        "container/slot/smithing_template_netherite_upgrade"
     );
     private static final Text MISSING_TEMPLATE_TOOLTIP = Text.translatable("container.upgrade.missing_template_tooltip");
     private static final Text ERROR_TOOLTIP = Text.translatable("container.upgrade.error_tooltip");

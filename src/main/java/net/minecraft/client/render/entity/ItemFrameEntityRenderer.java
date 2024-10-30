@@ -147,9 +147,8 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
 
     protected boolean hasLabel(T itemFrameEntity, double d) {
         return MinecraftClient.isHudEnabled()
-            && !itemFrameEntity.getHeldItemStack().isEmpty()
-            && itemFrameEntity.getHeldItemStack().contains(DataComponentTypes.CUSTOM_NAME)
-            && this.dispatcher.targetedEntity == itemFrameEntity;
+            && this.dispatcher.targetedEntity == itemFrameEntity
+            && itemFrameEntity.getHeldItemStack().getCustomName() != null;
     }
 
     protected Text getDisplayName(T itemFrameEntity) {

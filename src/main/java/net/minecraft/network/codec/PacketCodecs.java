@@ -55,7 +55,7 @@ public interface PacketCodecs {
      * @see io.netty.buffer.ByteBuf#readBoolean
      * @see io.netty.buffer.ByteBuf#writeBoolean
      */
-    PacketCodec<ByteBuf, Boolean> BOOL = new PacketCodec<ByteBuf, Boolean>() {
+    PacketCodec<ByteBuf, Boolean> BOOLEAN = new PacketCodec<ByteBuf, Boolean>() {
         public Boolean decode(ByteBuf byteBuf) {
             return byteBuf.readBoolean();
         }

@@ -21,7 +21,7 @@ public record MessageAcknowledgmentC2SPacket(int offset) implements Packet<Serve
     }
 
     @Override
-    public PacketType<MessageAcknowledgmentC2SPacket> getPacketId() {
+    public PacketType<MessageAcknowledgmentC2SPacket> getPacketType() {
         return PlayPackets.CHAT_ACK;
     }
 

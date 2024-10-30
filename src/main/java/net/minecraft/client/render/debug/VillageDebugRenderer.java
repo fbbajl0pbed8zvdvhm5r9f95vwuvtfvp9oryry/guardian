@@ -192,7 +192,7 @@ public class VillageDebugRenderer implements DebugRenderer.Renderer {
         drawString(matrices, vertexConsumers, brain.pos(), i, brain.name(), -1, 0.03F);
         i++;
         if (bl) {
-            drawString(matrices, vertexConsumers, brain.pos(), i, brain.profession() + " " + brain.xp() + " xp", -1, 0.02F);
+            drawString(matrices, vertexConsumers, brain.pos(), i, brain.profession() + " " + brain.experience() + " xp", -1, 0.02F);
             i++;
         }
 

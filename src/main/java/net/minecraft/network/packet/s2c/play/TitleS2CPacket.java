@@ -15,7 +15,7 @@ public record TitleS2CPacket(Text text) implements Packet<ClientPlayPacketListen
     );
 
     @Override
-    public PacketType<TitleS2CPacket> getPacketId() {
+    public PacketType<TitleS2CPacket> getPacketType() {
         return PlayPackets.SET_TITLE_TEXT;
     }
 

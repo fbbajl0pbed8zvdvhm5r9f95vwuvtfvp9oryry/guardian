@@ -151,7 +151,23 @@ public class ColorHelper {
         return MathHelper.floor(value * 255.0F);
     }
 
-    public static float floatFromChannel(int channel) {
+    public static float getAlphaFloat(int argb) {
+        return floatFromChannel(getAlpha(argb));
+    }
+
+    public static float getRedFloat(int argb) {
+        return floatFromChannel(getRed(argb));
+    }
+
+    public static float getGreenFloat(int argb) {
+        return floatFromChannel(getGreen(argb));
+    }
+
+    public static float getBlueFloat(int argb) {
+        return floatFromChannel(getBlue(argb));
+    }
+
+    private static float floatFromChannel(int channel) {
         return channel / 255.0F;
     }
 

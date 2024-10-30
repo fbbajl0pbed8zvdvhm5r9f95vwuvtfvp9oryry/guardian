@@ -63,6 +63,7 @@ public class TimeCommand {
             serverWorld.setTimeOfDay(time);
         }
 
+        source.getServer().sendTimeUpdatePackets();
         source.sendFeedback(() -> Text.translatable("commands.time.set", time), true);
         return getDayTime(source.getWorld());
     }
@@ -72,6 +73,7 @@ public class TimeCommand {
             serverWorld.setTimeOfDay(serverWorld.getTimeOfDay() + time);
         }
 
+        source.getServer().sendTimeUpdatePackets();
         int i = getDayTime(source.getWorld());
         source.sendFeedback(() -> Text.translatable("commands.time.set", i), true);
         return i;

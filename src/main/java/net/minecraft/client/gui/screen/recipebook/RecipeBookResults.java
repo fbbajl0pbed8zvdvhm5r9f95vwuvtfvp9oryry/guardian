@@ -110,7 +110,7 @@ public class RecipeBookResults {
         if (this.pageCount > 1) {
             Text text = Text.translatable("gui.recipebook.page", this.currentPage + 1, this.pageCount);
             int i = this.client.textRenderer.getWidth(text);
-            context.drawText(this.client.textRenderer, text, x - i / 2 + 73, y + 141, Colors.WHITE, false);
+            context.drawTextWithShadow(this.client.textRenderer, text, x - i / 2 + 73, y + 141, Colors.WHITE);
         }
 
         this.hoveredResultButton = null;

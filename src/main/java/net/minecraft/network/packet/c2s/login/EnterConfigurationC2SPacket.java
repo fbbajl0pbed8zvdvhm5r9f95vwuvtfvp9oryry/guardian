@@ -15,7 +15,7 @@ public class EnterConfigurationC2SPacket implements Packet<ServerLoginPacketList
     }
 
     @Override
-    public PacketType<EnterConfigurationC2SPacket> getPacketId() {
+    public PacketType<EnterConfigurationC2SPacket> getPacketType() {
         return LoginPackets.LOGIN_ACKNOWLEDGED;
     }
 

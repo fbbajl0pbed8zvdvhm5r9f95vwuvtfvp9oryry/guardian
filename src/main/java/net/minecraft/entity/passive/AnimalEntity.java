@@ -124,7 +124,7 @@ public abstract class AnimalEntity extends PassiveEntity {
     }
 
     @Override
-    protected int getXpToDrop(ServerWorld world) {
+    protected int getExperienceToDrop(ServerWorld world) {
         return 1 + this.random.nextInt(3);
     }
 

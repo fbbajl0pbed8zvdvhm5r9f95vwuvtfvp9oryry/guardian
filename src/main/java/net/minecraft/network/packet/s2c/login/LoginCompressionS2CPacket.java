@@ -26,7 +26,7 @@ public class LoginCompressionS2CPacket implements Packet<ClientLoginPacketListen
     }
 
     @Override
-    public PacketType<LoginCompressionS2CPacket> getPacketId() {
+    public PacketType<LoginCompressionS2CPacket> getPacketType() {
         return LoginPackets.LOGIN_COMPRESSION;
     }
 

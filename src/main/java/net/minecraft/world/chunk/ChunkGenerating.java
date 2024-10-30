@@ -34,7 +34,8 @@ public class ChunkGenerating {
                     serverWorld.getChunkManager().getStructurePlacementCalculator(),
                     serverWorld.getStructureAccessor(),
                     chunk,
-                    context.structureManager()
+                    context.structureManager(),
+                    serverWorld.getRegistryKey()
                 );
         }
 

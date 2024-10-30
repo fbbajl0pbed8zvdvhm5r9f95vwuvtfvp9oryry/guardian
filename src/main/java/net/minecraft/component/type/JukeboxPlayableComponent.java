@@ -42,7 +42,7 @@ public record JukeboxPlayableComponent(RegistryPair<JukeboxSong> song, boolean s
     public static final PacketCodec<RegistryByteBuf, JukeboxPlayableComponent> PACKET_CODEC = PacketCodec.tuple(
         RegistryPair.createPacketCodec(RegistryKeys.JUKEBOX_SONG, JukeboxSong.ENTRY_PACKET_CODEC),
         JukeboxPlayableComponent::song,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         JukeboxPlayableComponent::showInTooltip,
         JukeboxPlayableComponent::new
     );

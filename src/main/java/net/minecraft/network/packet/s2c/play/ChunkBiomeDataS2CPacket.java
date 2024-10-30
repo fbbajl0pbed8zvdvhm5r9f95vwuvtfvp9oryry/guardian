@@ -32,7 +32,7 @@ public record ChunkBiomeDataS2CPacket(List<ChunkBiomeDataS2CPacket.Serialized> c
     }
 
     @Override
-    public PacketType<ChunkBiomeDataS2CPacket> getPacketId() {
+    public PacketType<ChunkBiomeDataS2CPacket> getPacketType() {
         return PlayPackets.CHUNKS_BIOMES;
     }
 

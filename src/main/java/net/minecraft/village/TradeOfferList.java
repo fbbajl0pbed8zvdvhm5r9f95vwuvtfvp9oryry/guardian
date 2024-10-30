@@ -3,6 +3,7 @@ package net.minecraft.village;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.item.ItemStack;
@@ -11,7 +12,11 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 
 public class TradeOfferList extends ArrayList<TradeOffer> {
-    public static final Codec<TradeOfferList> CODEC = TradeOffer.CODEC.listOf().fieldOf("Recipes").xmap(TradeOfferList::new, Function.identity()).codec();
+    public static final Codec<TradeOfferList> CODEC = TradeOffer.CODEC
+        .listOf()
+        .optionalFieldOf("Recipes", List.of())
+        .xmap(TradeOfferList::new, Function.identity())
+        .codec();
     public static final PacketCodec<RegistryByteBuf, TradeOfferList> PACKET_CODEC = TradeOffer.PACKET_CODEC
         .collect(PacketCodecs.toCollection(TradeOfferList::new));
 

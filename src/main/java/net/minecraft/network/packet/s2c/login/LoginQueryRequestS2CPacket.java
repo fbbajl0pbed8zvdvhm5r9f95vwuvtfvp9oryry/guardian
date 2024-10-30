@@ -39,7 +39,7 @@ public record LoginQueryRequestS2CPacket(int queryId, LoginQueryRequestPayload p
     }
 
     @Override
-    public PacketType<LoginQueryRequestS2CPacket> getPacketId() {
+    public PacketType<LoginQueryRequestS2CPacket> getPacketType() {
         return LoginPackets.CUSTOM_QUERY;
     }
 

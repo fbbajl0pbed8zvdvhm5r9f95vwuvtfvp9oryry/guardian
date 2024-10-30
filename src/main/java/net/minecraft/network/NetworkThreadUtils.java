@@ -53,7 +53,7 @@ public class NetworkThreadUtils {
     public static <T extends PacketListener> void fillCrashReport(CrashReport report, T listener, @Nullable Packet<T> packet) {
         if (packet != null) {
             CrashReportSection crashReportSection = report.addElement("Incoming Packet");
-            crashReportSection.add("Type", () -> packet.getPacketId().toString());
+            crashReportSection.add("Type", () -> packet.getPacketType().toString());
             crashReportSection.add("Is Terminal", () -> Boolean.toString(packet.transitionsNetworkState()));
             crashReportSection.add("Is Skippable", () -> Boolean.toString(packet.isWritingErrorSkippable()));
         }

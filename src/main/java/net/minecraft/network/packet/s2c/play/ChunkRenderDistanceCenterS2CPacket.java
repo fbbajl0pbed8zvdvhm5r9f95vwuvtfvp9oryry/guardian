@@ -30,7 +30,7 @@ public class ChunkRenderDistanceCenterS2CPacket implements Packet<ClientPlayPack
     }
 
     @Override
-    public PacketType<ChunkRenderDistanceCenterS2CPacket> getPacketId() {
+    public PacketType<ChunkRenderDistanceCenterS2CPacket> getPacketType() {
         return PlayPackets.SET_CHUNK_CACHE_CENTER;
     }
 

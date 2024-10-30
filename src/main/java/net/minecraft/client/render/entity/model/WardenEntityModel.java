@@ -171,7 +171,7 @@ public class WardenEntityModel extends EntityModel<WardenEntityRenderState> {
     }
 
     private void setTendrilPitches(WardenEntityRenderState state, float animationProgress) {
-        float f = state.tendrilPitch * (float)(Math.cos(animationProgress * 2.25) * Math.PI * 0.1F);
+        float f = state.tendrilAlpha * (float)(Math.cos(animationProgress * 2.25) * Math.PI * 0.1F);
         this.leftTendril.pitch = f;
         this.rightTendril.pitch = -f;
     }

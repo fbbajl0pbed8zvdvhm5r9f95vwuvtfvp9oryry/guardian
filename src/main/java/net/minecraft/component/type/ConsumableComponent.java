@@ -51,7 +51,7 @@ public record ConsumableComponent(
         ConsumableComponent::useAction,
         SoundEvent.ENTRY_PACKET_CODEC,
         ConsumableComponent::sound,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         ConsumableComponent::hasConsumeParticles,
         ConsumeEffect.PACKET_CODEC.collect(PacketCodecs.toList()),
         ConsumableComponent::onConsumeEffects,

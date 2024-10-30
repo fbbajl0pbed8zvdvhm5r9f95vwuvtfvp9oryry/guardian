@@ -16,8 +16,11 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
 
 public class BrewingStandScreenHandler extends ScreenHandler {
+    static final Identifier EMPTY_BREWING_FUEL_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/brewing_fuel");
+    static final Identifier EMPTY_POTION_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/potion");
     private static final int field_30763 = 0;
     private static final int field_30764 = 2;
     private static final int INGREDIENT_SLOT_ID = 3;
@@ -133,6 +136,11 @@ public class BrewingStandScreenHandler extends ScreenHandler {
         public static boolean matches(ItemStack stack) {
             return stack.isIn(ItemTags.BREWING_FUEL);
         }
+
+        @Override
+        public Identifier getBackgroundSprite() {
+            return BrewingStandScreenHandler.EMPTY_BREWING_FUEL_SLOT_TEXTURE;
+        }
     }
 
     static class IngredientSlot extends Slot {
@@ -176,6 +184,11 @@ public class BrewingStandScreenHandler extends ScreenHandler {
 
         public static boolean matches(ItemStack stack) {
             return stack.isOf(Items.POTION) || stack.isOf(Items.SPLASH_POTION) || stack.isOf(Items.LINGERING_POTION) || stack.isOf(Items.GLASS_BOTTLE);
+        }
+
+        @Override
+        public Identifier getBackgroundSprite() {
+            return BrewingStandScreenHandler.EMPTY_POTION_SLOT_TEXTURE;
         }
     }
 }

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen.ingame;
 
 import com.google.common.collect.Sets;
-import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -15,7 +14,6 @@ import net.minecraft.client.gui.tooltip.BundleTooltipSubmenuHandler;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.gui.tooltip.TooltipSubmenuHandler;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerInventory;
@@ -264,10 +262,9 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         context.getMatrices().push();
         context.getMatrices().translate(0.0F, 0.0F, 100.0F);
         if (itemStack.isEmpty() && slot.isEnabled()) {
-            Pair<Identifier, Identifier> pair = slot.getBackgroundSprite();
-            if (pair != null) {
-                Sprite sprite = this.client.getSpriteAtlas(pair.getFirst()).apply(pair.getSecond());
-                context.drawSpriteStretched(RenderLayer::getGuiTextured, sprite, i, j, 16, 16);
+            Identifier identifier = slot.getBackgroundSprite();
+            if (identifier != null) {
+                context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, i, j, 16, 16);
                 bl2 = true;
             }
         }

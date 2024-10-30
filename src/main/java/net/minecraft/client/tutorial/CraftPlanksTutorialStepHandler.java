@@ -3,6 +3,7 @@ package net.minecraft.client.tutorial;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.toast.TutorialToast;
 import net.minecraft.item.Item;
@@ -34,8 +35,9 @@ public class CraftPlanksTutorialStepHandler implements TutorialStepHandler {
         if (!this.manager.isInSurvival()) {
             this.manager.setStep(TutorialStep.NONE);
         } else {
+            MinecraftClient minecraftClient = this.manager.getClient();
             if (this.ticks == 1) {
-                ClientPlayerEntity clientPlayerEntity = this.manager.getClient().player;
+                ClientPlayerEntity clientPlayerEntity = minecraftClient.player;
                 if (clientPlayerEntity != null) {
                     if (clientPlayerEntity.getInventory().contains(ItemTags.PLANKS)) {
                         this.manager.setStep(TutorialStep.NONE);
@@ -50,8 +52,8 @@ public class CraftPlanksTutorialStepHandler implements TutorialStepHandler {
             }
 
             if (this.ticks >= 1200 && this.toast == null) {
-                this.toast = new TutorialToast(TutorialToast.Type.WOODEN_PLANKS, TITLE, DESCRIPTION, false);
-                this.manager.getClient().getToastManager().add(this.toast);
+                this.toast = new TutorialToast(minecraftClient.textRenderer, TutorialToast.Type.WOODEN_PLANKS, TITLE, DESCRIPTION, false);
+                minecraftClient.getToastManager().add(this.toast);
             }
         }
     }

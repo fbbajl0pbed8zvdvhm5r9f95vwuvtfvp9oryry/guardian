@@ -87,8 +87,8 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
             if (event.matches(GameEvent.ENTITY_DIE) && emitter.sourceEntity() instanceof LivingEntity livingEntity) {
                 if (!livingEntity.isExperienceDroppingDisabled()) {
                     DamageSource damageSource = livingEntity.getRecentDamageSource();
-                    int i = livingEntity.getXpToDrop(world, Nullables.map(damageSource, DamageSource::getAttacker));
-                    if (livingEntity.shouldDropXp() && i > 0) {
+                    int i = livingEntity.getExperienceToDrop(world, Nullables.map(damageSource, DamageSource::getAttacker));
+                    if (livingEntity.shouldDropExperience() && i > 0) {
                         this.spreadManager.spread(BlockPos.ofFloored(emitterPos.offset(Direction.UP, 0.5)), i);
                         this.triggerCriteria(world, livingEntity);
                     }

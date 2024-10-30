@@ -20,7 +20,7 @@ public record DeathMessageS2CPacket(int playerId, Text message) implements Packe
     );
 
     @Override
-    public PacketType<DeathMessageS2CPacket> getPacketId() {
+    public PacketType<DeathMessageS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_COMBAT_KILL;
     }
 

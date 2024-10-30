@@ -23,7 +23,8 @@ public class LargeEntitySpawnHelper {
         int tries,
         int horizontalRange,
         int verticalRange,
-        LargeEntitySpawnHelper.Requirements requirements
+        LargeEntitySpawnHelper.Requirements requirements,
+        boolean requireEmptySpace
     ) {
         BlockPos.Mutable mutable = pos.mutableCopy();
 
@@ -31,7 +32,9 @@ public class LargeEntitySpawnHelper {
             int j = MathHelper.nextBetween(world.random, -horizontalRange, horizontalRange);
             int k = MathHelper.nextBetween(world.random, -horizontalRange, horizontalRange);
             mutable.set(pos, j, verticalRange, k);
-            if (world.getWorldBorder().contains(mutable) && findSpawnPos(world, verticalRange, mutable, requirements)) {
+            if (world.getWorldBorder().contains(mutable)
+                && findSpawnPos(world, verticalRange, mutable, requirements)
+                && (!requireEmptySpace || world.isSpaceEmpty(entityType.getSpawnBox(mutable.getX() + 0.5, mutable.getY(), mutable.getZ() + 0.5)))) {
                 T mobEntity = (T)entityType.create(world, null, mutable, reason, false, false);
                 if (mobEntity != null) {
                     if (mobEntity.canSpawn(world, reason) && mobEntity.canSpawn(world)) {

@@ -240,7 +240,7 @@ public class TadpoleEntity extends FishEntity {
     }
 
     @Override
-    public boolean shouldDropXp() {
+    public boolean shouldDropExperience() {
         return false;
     }
 }

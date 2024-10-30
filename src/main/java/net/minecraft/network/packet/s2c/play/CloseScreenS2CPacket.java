@@ -24,7 +24,7 @@ public class CloseScreenS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<CloseScreenS2CPacket> getPacketId() {
+    public PacketType<CloseScreenS2CPacket> getPacketType() {
         return PlayPackets.CONTAINER_CLOSE_S2C;
     }
 

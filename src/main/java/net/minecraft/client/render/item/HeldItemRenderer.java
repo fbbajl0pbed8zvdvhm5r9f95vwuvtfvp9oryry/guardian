@@ -26,6 +26,7 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.item.ShieldItem;
 import net.minecraft.item.map.MapState;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Colors;
@@ -484,6 +485,12 @@ public class HeldItemRenderer {
                             break;
                         case BLOCK:
                             this.applyEquipOffset(matrices, arm, equipProgress);
+                            if (!(item.getItem() instanceof ShieldItem)) {
+                                matrices.translate(o * -0.14142136F, 0.08F, 0.14142136F);
+                                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-102.25F));
+                                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(o * 13.365F));
+                                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(o * 78.05F));
+                            }
                             break;
                         case BOW:
                             this.applyEquipOffset(matrices, arm, equipProgress);

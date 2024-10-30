@@ -33,7 +33,7 @@ public class OpenScreenS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<OpenScreenS2CPacket> getPacketId() {
+    public PacketType<OpenScreenS2CPacket> getPacketType() {
         return PlayPackets.OPEN_SCREEN;
     }
 

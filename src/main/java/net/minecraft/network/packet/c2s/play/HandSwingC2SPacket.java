@@ -25,7 +25,7 @@ public class HandSwingC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<HandSwingC2SPacket> getPacketId() {
+    public PacketType<HandSwingC2SPacket> getPacketType() {
         return PlayPackets.SWING;
     }
 

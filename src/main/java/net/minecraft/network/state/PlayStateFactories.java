@@ -37,7 +37,8 @@ import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
 import net.minecraft.network.packet.c2s.play.MessageAcknowledgmentC2SPacket;
-import net.minecraft.network.packet.c2s.play.PickFromInventoryC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromBlockC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
@@ -235,7 +236,8 @@ public class PlayStateFactories {
             .add(PlayPackets.MOVE_PLAYER_STATUS_ONLY, PlayerMoveC2SPacket.OnGroundOnly.CODEC)
             .add(PlayPackets.MOVE_VEHICLE_C2S, VehicleMoveC2SPacket.CODEC)
             .add(PlayPackets.PADDLE_BOAT, BoatPaddleStateC2SPacket.CODEC)
-            .add(PlayPackets.PICK_ITEM, PickFromInventoryC2SPacket.CODEC)
+            .add(PlayPackets.PICK_ITEM_FROM_BLOCK, PickItemFromBlockC2SPacket.CODEC)
+            .add(PlayPackets.PICK_ITEM_FROM_ENTITY, PickItemFromEntityC2SPacket.CODEC)
             .add(PingPackets.PING_REQUEST, QueryPingC2SPacket.CODEC)
             .add(PlayPackets.PLACE_RECIPE, CraftRequestC2SPacket.CODEC)
             .add(PlayPackets.PLAYER_ABILITIES_C2S, UpdatePlayerAbilitiesC2SPacket.CODEC)

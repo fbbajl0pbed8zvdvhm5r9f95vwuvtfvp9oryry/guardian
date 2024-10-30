@@ -69,7 +69,7 @@ public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketLis
     }
 
     @Override
-    public PacketType<PlayerInteractEntityC2SPacket> getPacketId() {
+    public PacketType<PlayerInteractEntityC2SPacket> getPacketType() {
         return PlayPackets.INTERACT;
     }
 

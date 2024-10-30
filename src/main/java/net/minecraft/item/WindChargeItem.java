@@ -17,6 +17,8 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public class WindChargeItem extends Item implements ProjectileItem {
+    public static float POWER = 1.5F;
+
     public WindChargeItem(Item.Settings settings) {
         super(settings);
     }
@@ -31,7 +33,7 @@ public class WindChargeItem extends Item implements ProjectileItem {
                 itemStack,
                 user,
                 0.0F,
-                1.5F,
+                POWER,
                 1.0F
             );
         }

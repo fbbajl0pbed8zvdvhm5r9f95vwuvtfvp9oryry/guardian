@@ -85,9 +85,9 @@ public class BackgroundRenderer {
             float ab = 0.25F + 0.75F * clampedViewDistance / 32.0F;
             ab = 1.0F - (float)Math.pow(ab, 0.25);
             int bb = world.getSkyColor(camera.getPos(), tickDelta);
-            float cb = ColorHelper.floatFromChannel(ColorHelper.getRed(bb));
-            float db = ColorHelper.floatFromChannel(ColorHelper.getGreen(bb));
-            float eb = ColorHelper.floatFromChannel(ColorHelper.getBlue(bb));
+            float cb = ColorHelper.getRedFloat(bb);
+            float db = ColorHelper.getGreenFloat(bb);
+            float eb = ColorHelper.getBlueFloat(bb);
             float fb = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(tickDelta) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeAccess biomeAccess = world.getBiomeAccess();
             Vec3d vec3d = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
@@ -108,10 +108,10 @@ public class BackgroundRenderer {
 
                 if (kb > 0.0F && world.getDimensionEffects().isSunRisingOrSetting(world.getSkyAngle(tickDelta))) {
                     int lb = world.getDimensionEffects().getSkyColor(world.getSkyAngle(tickDelta));
-                    kb *= ColorHelper.floatFromChannel(ColorHelper.getAlpha(lb));
-                    r = r * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getRed(lb)) * kb;
-                    s = s * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getGreen(lb)) * kb;
-                    t = t * (1.0F - kb) + ColorHelper.floatFromChannel(ColorHelper.getBlue(lb)) * kb;
+                    kb *= ColorHelper.getAlphaFloat(lb);
+                    r = r * (1.0F - kb) + ColorHelper.getRedFloat(lb) * kb;
+                    s = s * (1.0F - kb) + ColorHelper.getGreenFloat(lb) * kb;
+                    t = t * (1.0F - kb) + ColorHelper.getBlueFloat(lb) * kb;
                 }
             }
 

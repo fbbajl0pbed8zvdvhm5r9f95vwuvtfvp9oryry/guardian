@@ -23,7 +23,7 @@ public record SlotChangedStateC2SPacket(int slotId, int screenHandlerId, boolean
     }
 
     @Override
-    public PacketType<SlotChangedStateC2SPacket> getPacketId() {
+    public PacketType<SlotChangedStateC2SPacket> getPacketType() {
         return PlayPackets.CONTAINER_SLOT_STATE_CHANGED;
     }
 

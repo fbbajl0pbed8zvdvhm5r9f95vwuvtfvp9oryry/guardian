@@ -272,11 +272,11 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         ) {
             int i = (this.client.currentScreen.width - this.client.textRenderer.getWidth(LOADING_LIST_TEXT)) / 2;
             int j = y + (entryHeight - 9) / 2;
-            context.drawText(this.client.textRenderer, LOADING_LIST_TEXT, i, j, 16777215, false);
+            context.drawTextWithShadow(this.client.textRenderer, LOADING_LIST_TEXT, i, j, Colors.WHITE);
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             int k = (this.client.currentScreen.width - this.client.textRenderer.getWidth(string)) / 2;
             int l = j + 9;
-            context.drawText(this.client.textRenderer, string, k, l, Colors.GRAY, false);
+            context.drawTextWithShadow(this.client.textRenderer, string, k, l, Colors.GRAY);
         }
 
         @Override
@@ -365,9 +365,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             }
 
             Text text = this.level.getDetails();
-            context.drawText(this.client.textRenderer, string, x + 32 + 3, y + 1, 16777215, false);
-            context.drawText(this.client.textRenderer, string2, x + 32 + 3, y + 9 + 3, Colors.GRAY, false);
-            context.drawText(this.client.textRenderer, text, x + 32 + 3, y + 9 + 9 + 3, Colors.GRAY, false);
+            context.drawTextWithShadow(this.client.textRenderer, string, x + 32 + 3, y + 1, Colors.WHITE);
+            context.drawTextWithShadow(this.client.textRenderer, string2, x + 32 + 3, y + 9 + 3, Colors.GRAY);
+            context.drawTextWithShadow(this.client.textRenderer, text, x + 32 + 3, y + 9 + 9 + 3, Colors.GRAY);
             context.drawTexture(RenderLayer::getGuiTextured, this.icon.getTextureId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             if (this.client.options.getTouchscreen().getValue() || hovered) {
                 context.fill(x, y, x + 32, y + 32, -1601138544);

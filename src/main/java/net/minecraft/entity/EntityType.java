@@ -367,13 +367,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .maxTrackingRange(10)
     );
     public static final EntityType<CreakingEntity> CREAKING = register(
-        "creaking",
-        EntityType.Builder.create(CreakingEntity::new, SpawnGroup.MONSTER)
-            .makeFireImmune()
-            .dimensions(0.9F, 2.7F)
-            .eyeHeight(2.3F)
-            .maxTrackingRange(8)
-            .requires(FeatureFlags.WINTER_DROP)
+        "creaking", EntityType.Builder.create(CreakingEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 2.7F).eyeHeight(2.3F).maxTrackingRange(8)
     );
     public static final EntityType<TransientCreakingEntity> CREAKING_TRANSIENT = register(
         "creaking_transient",
@@ -384,7 +378,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(0.9F, 2.7F)
             .eyeHeight(2.3F)
             .maxTrackingRange(8)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final EntityType<CreeperEntity> CREEPER = register(
         "creeper", EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8)
@@ -830,7 +823,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(1.375F, 0.5625F)
             .eyeHeight(0.5625F)
             .maxTrackingRange(10)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final EntityType<ChestBoatEntity> PALE_OAK_CHEST_BOAT = register(
         "pale_oak_chest_boat",
@@ -839,7 +831,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(1.375F, 0.5625F)
             .eyeHeight(0.5625F)
             .maxTrackingRange(10)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final EntityType<PandaEntity> PANDA = register(
         "panda", EntityType.Builder.create(PandaEntity::new, SpawnGroup.CREATURE).dimensions(1.3F, 1.25F).maxTrackingRange(10)

@@ -14,8 +14,8 @@ public class AbstractDonkeyEntityRenderer<T extends AbstractDonkeyEntity> extend
     public static final Identifier MULE_TEXTURE = Identifier.ofVanilla("textures/entity/horse/mule.png");
     private final Identifier texture;
 
-    public AbstractDonkeyEntityRenderer(EntityRendererFactory.Context context, float scale, EntityModelLayer layer, EntityModelLayer babyLayer, boolean mule) {
-        super(context, new DonkeyEntityModel(context.getPart(layer)), new DonkeyEntityModel(context.getPart(babyLayer)), scale);
+    public AbstractDonkeyEntityRenderer(EntityRendererFactory.Context context, EntityModelLayer layer, EntityModelLayer babyLayer, boolean mule) {
+        super(context, new DonkeyEntityModel(context.getPart(layer)), new DonkeyEntityModel(context.getPart(babyLayer)));
         this.texture = mule ? MULE_TEXTURE : DONKEY_TEXTURE;
     }
 

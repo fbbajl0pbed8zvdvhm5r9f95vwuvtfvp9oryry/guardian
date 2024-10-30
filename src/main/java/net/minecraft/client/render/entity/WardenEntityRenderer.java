@@ -46,12 +46,12 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
         );
         this.addFeature(
             new EmissiveFeatureRenderer<>(
-                this, TEXTURE, (state, tickDelta) -> state.tendrilPitch, WardenEntityModel::getTendrils, RenderLayer::getEntityTranslucentEmissive
+                this, TEXTURE, (state, tickDelta) -> state.tendrilAlpha, WardenEntityModel::getTendrils, RenderLayer::getEntityTranslucentEmissive
             )
         );
         this.addFeature(
             new EmissiveFeatureRenderer<>(
-                this, HEART_TEXTURE, (state, tickDelta) -> state.heartPitch, WardenEntityModel::getBody, RenderLayer::getEntityTranslucentEmissive
+                this, HEART_TEXTURE, (state, tickDelta) -> state.heartAlpha, WardenEntityModel::getBody, RenderLayer::getEntityTranslucentEmissive
             )
         );
     }
@@ -66,8 +66,8 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
 
     public void updateRenderState(WardenEntity wardenEntity, WardenEntityRenderState wardenEntityRenderState, float f) {
         super.updateRenderState(wardenEntity, wardenEntityRenderState, f);
-        wardenEntityRenderState.tendrilPitch = wardenEntity.getTendrilPitch(f);
-        wardenEntityRenderState.heartPitch = wardenEntity.getHeartPitch(f);
+        wardenEntityRenderState.tendrilAlpha = wardenEntity.getTendrilAlpha(f);
+        wardenEntityRenderState.heartAlpha = wardenEntity.getHeartAlpha(f);
         wardenEntityRenderState.roaringAnimationState.copyFrom(wardenEntity.roaringAnimationState);
         wardenEntityRenderState.sniffingAnimationState.copyFrom(wardenEntity.sniffingAnimationState);
         wardenEntityRenderState.emergingAnimationState.copyFrom(wardenEntity.emergingAnimationState);

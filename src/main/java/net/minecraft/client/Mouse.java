@@ -199,7 +199,7 @@ public class Mouse {
     private void onFilesDropped(long window, List<Path> paths, int invalidFilesCount) {
         this.client.getInactivityFpsLimiter().onInput();
         if (this.client.currentScreen != null) {
-            this.client.currentScreen.filesDragged(paths);
+            this.client.currentScreen.onFilesDropped(paths);
         }
 
         if (invalidFilesCount > 0) {

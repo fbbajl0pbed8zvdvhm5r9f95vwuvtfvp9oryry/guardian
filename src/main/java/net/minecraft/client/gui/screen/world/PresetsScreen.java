@@ -34,6 +34,7 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.structure.StructureSet;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
@@ -322,7 +323,7 @@ public class PresetsScreen extends Screen {
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
             ) {
                 this.renderIcon(context, x, y, this.preset.displayItem().value());
-                context.drawText(PresetsScreen.this.textRenderer, this.text, x + 18 + 5, y + 6, 16777215, false);
+                context.drawTextWithShadow(PresetsScreen.this.textRenderer, this.text, x + 18 + 5, y + 6, Colors.WHITE);
             }
 
             @Override

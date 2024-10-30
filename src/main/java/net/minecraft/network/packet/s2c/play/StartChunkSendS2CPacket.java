@@ -15,7 +15,7 @@ public class StartChunkSendS2CPacket implements Packet<ClientPlayPacketListener>
     }
 
     @Override
-    public PacketType<StartChunkSendS2CPacket> getPacketId() {
+    public PacketType<StartChunkSendS2CPacket> getPacketType() {
         return PlayPackets.CHUNK_BATCH_START;
     }
 

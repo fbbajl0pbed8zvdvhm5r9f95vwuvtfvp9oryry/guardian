@@ -37,7 +37,7 @@ public abstract class EntityS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public abstract PacketType<? extends EntityS2CPacket> getPacketId();
+    public abstract PacketType<? extends EntityS2CPacket> getPacketType();
 
     public void apply(ClientPlayPacketListener clientPlayPacketListener) {
         clientPlayPacketListener.onEntity(this);
@@ -112,7 +112,7 @@ public abstract class EntityS2CPacket implements Packet<ClientPlayPacketListener
         }
 
         @Override
-        public PacketType<EntityS2CPacket.MoveRelative> getPacketId() {
+        public PacketType<EntityS2CPacket.MoveRelative> getPacketType() {
             return PlayPackets.MOVE_ENTITY_POS;
         }
     }
@@ -142,7 +142,7 @@ public abstract class EntityS2CPacket implements Packet<ClientPlayPacketListener
         }
 
         @Override
-        public PacketType<EntityS2CPacket.Rotate> getPacketId() {
+        public PacketType<EntityS2CPacket.Rotate> getPacketType() {
             return PlayPackets.MOVE_ENTITY_ROT;
         }
     }
@@ -178,7 +178,7 @@ public abstract class EntityS2CPacket implements Packet<ClientPlayPacketListener
         }
 
         @Override
-        public PacketType<EntityS2CPacket.RotateAndMoveRelative> getPacketId() {
+        public PacketType<EntityS2CPacket.RotateAndMoveRelative> getPacketType() {
             return PlayPackets.MOVE_ENTITY_POS_ROT;
         }
     }

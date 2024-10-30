@@ -22,7 +22,7 @@ public record BundleItemSelectedC2SPacket(int slotId, int selectedItemIndex) imp
     }
 
     @Override
-    public PacketType<BundleItemSelectedC2SPacket> getPacketId() {
+    public PacketType<BundleItemSelectedC2SPacket> getPacketType() {
         return PlayPackets.BUNDLE_ITEM_SELECTED;
     }
 

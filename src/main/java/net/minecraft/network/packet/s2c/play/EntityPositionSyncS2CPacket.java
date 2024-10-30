@@ -16,7 +16,7 @@ public record EntityPositionSyncS2CPacket(int id, PlayerPosition values, boolean
         EntityPositionSyncS2CPacket::id,
         PlayerPosition.PACKET_CODEC,
         EntityPositionSyncS2CPacket::values,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         EntityPositionSyncS2CPacket::onGround,
         EntityPositionSyncS2CPacket::new
     );
@@ -28,7 +28,7 @@ public record EntityPositionSyncS2CPacket(int id, PlayerPosition values, boolean
     }
 
     @Override
-    public PacketType<EntityPositionSyncS2CPacket> getPacketId() {
+    public PacketType<EntityPositionSyncS2CPacket> getPacketType() {
         return PlayPackets.ENTITY_POSITION_SYNC;
     }
 

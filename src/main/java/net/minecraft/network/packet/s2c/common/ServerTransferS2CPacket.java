@@ -22,7 +22,7 @@ public record ServerTransferS2CPacket(String host, int port) implements Packet<C
     }
 
     @Override
-    public PacketType<ServerTransferS2CPacket> getPacketId() {
+    public PacketType<ServerTransferS2CPacket> getPacketType() {
         return CommonPackets.TRANSFER;
     }
 

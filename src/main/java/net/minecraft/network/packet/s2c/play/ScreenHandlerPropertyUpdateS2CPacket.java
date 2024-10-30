@@ -34,7 +34,7 @@ public class ScreenHandlerPropertyUpdateS2CPacket implements Packet<ClientPlayPa
     }
 
     @Override
-    public PacketType<ScreenHandlerPropertyUpdateS2CPacket> getPacketId() {
+    public PacketType<ScreenHandlerPropertyUpdateS2CPacket> getPacketType() {
         return PlayPackets.CONTAINER_SET_DATA;
     }
 

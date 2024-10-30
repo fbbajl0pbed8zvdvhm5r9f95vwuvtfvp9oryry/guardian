@@ -23,7 +23,7 @@ public record RemoveEntityStatusEffectS2CPacket(int entityId, RegistryEntry<Stat
     );
 
     @Override
-    public PacketType<RemoveEntityStatusEffectS2CPacket> getPacketId() {
+    public PacketType<RemoveEntityStatusEffectS2CPacket> getPacketType() {
         return PlayPackets.REMOVE_MOB_EFFECT;
     }
 

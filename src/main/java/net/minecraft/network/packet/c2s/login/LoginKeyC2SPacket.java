@@ -43,7 +43,7 @@ public class LoginKeyC2SPacket implements Packet<ServerLoginPacketListener> {
     }
 
     @Override
-    public PacketType<LoginKeyC2SPacket> getPacketId() {
+    public PacketType<LoginKeyC2SPacket> getPacketType() {
         return LoginPackets.KEY;
     }
 

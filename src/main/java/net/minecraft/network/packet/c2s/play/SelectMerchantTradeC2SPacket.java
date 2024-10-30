@@ -26,7 +26,7 @@ public class SelectMerchantTradeC2SPacket implements Packet<ServerPlayPacketList
     }
 
     @Override
-    public PacketType<SelectMerchantTradeC2SPacket> getPacketId() {
+    public PacketType<SelectMerchantTradeC2SPacket> getPacketType() {
         return PlayPackets.SELECT_TRADE;
     }
 

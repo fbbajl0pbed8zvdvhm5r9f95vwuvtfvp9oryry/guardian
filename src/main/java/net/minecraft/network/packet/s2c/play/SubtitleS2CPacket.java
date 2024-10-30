@@ -15,7 +15,7 @@ public record SubtitleS2CPacket(Text text) implements Packet<ClientPlayPacketLis
     );
 
     @Override
-    public PacketType<SubtitleS2CPacket> getPacketId() {
+    public PacketType<SubtitleS2CPacket> getPacketType() {
         return PlayPackets.SET_SUBTITLE_TEXT;
     }
 

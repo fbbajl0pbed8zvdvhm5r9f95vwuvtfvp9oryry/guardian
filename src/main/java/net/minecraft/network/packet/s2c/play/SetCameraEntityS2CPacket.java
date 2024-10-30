@@ -29,7 +29,7 @@ public class SetCameraEntityS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<SetCameraEntityS2CPacket> getPacketId() {
+    public PacketType<SetCameraEntityS2CPacket> getPacketType() {
         return PlayPackets.SET_CAMERA;
     }
 

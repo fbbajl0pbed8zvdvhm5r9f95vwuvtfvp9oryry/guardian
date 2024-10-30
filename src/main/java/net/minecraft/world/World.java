@@ -3,6 +3,7 @@ package net.minecraft.world;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
@@ -510,14 +511,16 @@ public abstract class World implements WorldAccess, AutoCloseable {
     public void addParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
-    public void addParticle(ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+    public void addParticle(
+        ParticleEffect parameters, boolean force, boolean canSpawnOnMinimal, double x, double y, double z, double velocityX, double velocityY, double velocityZ
+    ) {
     }
 
     public void addImportantParticle(ParticleEffect parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
     }
 
     public void addImportantParticle(
-        ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ
+        ParticleEffect parameters, boolean force, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
     }
 
@@ -811,15 +814,17 @@ public abstract class World implements WorldAccess, AutoCloseable {
             if (entity != except && predicate.test(entity)) {
                 list.add(entity);
             }
-
-            if (entity instanceof EnderDragonEntity) {
-                for (EnderDragonPart enderDragonPart : ((EnderDragonEntity)entity).getBodyParts()) {
-                    if (entity != except && predicate.test(enderDragonPart)) {
-                        list.add(enderDragonPart);
-                    }
-                }
-            }
         });
+
+        for (EnderDragonPart enderDragonPart : this.getEnderDragonParts()) {
+            if (enderDragonPart != except
+                && enderDragonPart.owner != except
+                && predicate.test(enderDragonPart)
+                && box.intersects(enderDragonPart.getBoundingBox())) {
+                list.add(enderDragonPart);
+            }
+        }
+
         return list;
     }
 
@@ -878,6 +883,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
      */
     @Nullable
     public abstract Entity getEntityById(int id);
+
+    public abstract Collection<EnderDragonPart> getEnderDragonParts();
 
     public void markDirty(BlockPos pos) {
         if (this.isChunkLoaded(pos)) {

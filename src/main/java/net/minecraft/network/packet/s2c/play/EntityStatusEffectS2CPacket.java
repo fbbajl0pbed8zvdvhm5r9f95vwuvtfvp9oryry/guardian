@@ -66,7 +66,7 @@ public class EntityStatusEffectS2CPacket implements Packet<ClientPlayPacketListe
     }
 
     @Override
-    public PacketType<EntityStatusEffectS2CPacket> getPacketId() {
+    public PacketType<EntityStatusEffectS2CPacket> getPacketType() {
         return PlayPackets.UPDATE_MOB_EFFECT;
     }
 

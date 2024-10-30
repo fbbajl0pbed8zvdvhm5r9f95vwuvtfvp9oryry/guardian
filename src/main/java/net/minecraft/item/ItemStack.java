@@ -1060,6 +1060,15 @@ public final class ItemStack implements ComponentHolder {
      * {@return the custom name of the stack if it exists, or the item's name}
      */
     public Text getName() {
+        Text text = this.getCustomName();
+        return text != null ? text : this.getItemName();
+    }
+
+    /**
+     * {@return the custom name or book title of the stack if it exists, or {@code null}}
+     */
+    @Nullable
+    public Text getCustomName() {
         Text text = this.get(DataComponentTypes.CUSTOM_NAME);
         if (text != null) {
             return text;
@@ -1073,7 +1082,7 @@ public final class ItemStack implements ComponentHolder {
             }
         }
 
-        return this.getItemName();
+        return null;
     }
 
     public Text getItemName() {

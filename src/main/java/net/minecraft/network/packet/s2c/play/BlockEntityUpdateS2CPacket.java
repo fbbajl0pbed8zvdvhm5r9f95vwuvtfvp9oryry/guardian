@@ -45,7 +45,7 @@ public class BlockEntityUpdateS2CPacket implements Packet<ClientPlayPacketListen
     }
 
     @Override
-    public PacketType<BlockEntityUpdateS2CPacket> getPacketId() {
+    public PacketType<BlockEntityUpdateS2CPacket> getPacketType() {
         return PlayPackets.BLOCK_ENTITY_DATA;
     }
 

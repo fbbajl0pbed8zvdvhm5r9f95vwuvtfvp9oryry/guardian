@@ -14,13 +14,13 @@ public record WorldTimeUpdateS2CPacket(long time, long timeOfDay, boolean tickDa
         WorldTimeUpdateS2CPacket::time,
         PacketCodecs.LONG,
         WorldTimeUpdateS2CPacket::timeOfDay,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         WorldTimeUpdateS2CPacket::tickDayTime,
         WorldTimeUpdateS2CPacket::new
     );
 
     @Override
-    public PacketType<WorldTimeUpdateS2CPacket> getPacketId() {
+    public PacketType<WorldTimeUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_TIME;
     }
 

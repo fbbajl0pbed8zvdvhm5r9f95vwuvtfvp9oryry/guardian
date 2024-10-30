@@ -87,11 +87,6 @@ public class CommandBlockBlockEntity extends BlockEntity {
         this.setAuto(nbt.getBoolean("auto"));
     }
 
-    @Override
-    public boolean copyItemDataRequiresOperator() {
-        return true;
-    }
-
     public CommandBlockExecutor getCommandExecutor() {
         return this.commandExecutor;
     }

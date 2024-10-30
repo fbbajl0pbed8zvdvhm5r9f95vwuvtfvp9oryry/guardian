@@ -30,6 +30,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.PathUtil;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.Finishable;
@@ -41,8 +42,10 @@ import net.minecraft.util.profiling.jfr.event.NetworkSummaryEvent;
 import net.minecraft.util.profiling.jfr.event.PacketReceivedEvent;
 import net.minecraft.util.profiling.jfr.event.PacketSentEvent;
 import net.minecraft.util.profiling.jfr.event.ServerTickTimeEvent;
+import net.minecraft.util.profiling.jfr.event.StructureGenerationEvent;
 import net.minecraft.util.profiling.jfr.event.WorldLoadFinishedEvent;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.storage.ChunkCompressionFormat;
 import net.minecraft.world.storage.StorageKey;
 import org.slf4j.Logger;
@@ -62,6 +65,7 @@ public class JfrProfiler implements FlightProfiler {
         PacketSentEvent.class,
         NetworkSummaryEvent.class,
         ServerTickTimeEvent.class,
+        StructureGenerationEvent.class,
         WorldLoadFinishedEvent.class
     );
     private static final String CONFIG_PATH = "/flightrecorder-config.jfc";
@@ -234,7 +238,7 @@ public class JfrProfiler implements FlightProfiler {
 
         WorldLoadFinishedEvent worldLoadFinishedEvent = new WorldLoadFinishedEvent();
         worldLoadFinishedEvent.begin();
-        return worldLoadFinishedEvent::commit;
+        return success -> worldLoadFinishedEvent.commit();
     }
 
     @Nullable
@@ -246,7 +250,22 @@ public class JfrProfiler implements FlightProfiler {
 
         ChunkGenerationEvent chunkGenerationEvent = new ChunkGenerationEvent(chunkPos, world, targetStatus);
         chunkGenerationEvent.begin();
-        return chunkGenerationEvent::commit;
+        return success -> chunkGenerationEvent.commit();
+    }
+
+    @Nullable
+    @Override
+    public Finishable startStructureGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, RegistryEntry<Structure> structure) {
+        if (!StructureGenerationEvent.TYPE.isEnabled()) {
+            return null;
+        }
+
+        StructureGenerationEvent structureGenerationEvent = new StructureGenerationEvent(chunkPos, structure, world);
+        structureGenerationEvent.begin();
+        return success -> {
+            structureGenerationEvent.success = success;
+            structureGenerationEvent.commit();
+        };
     }
 }
 

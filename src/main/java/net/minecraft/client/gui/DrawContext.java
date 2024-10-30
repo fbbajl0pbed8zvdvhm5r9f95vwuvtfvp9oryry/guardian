@@ -121,7 +121,8 @@ public class DrawContext {
     }
 
     public void enableScissor(int x1, int y1, int x2, int y2) {
-        this.setScissor(this.scissorStack.push(new ScreenRect(x1, y1, x2 - x1, y2 - y1)));
+        ScreenRect screenRect = new ScreenRect(x1, y1, x2 - x1, y2 - y1).transform(this.matrices.peek().getPositionMatrix());
+        this.setScissor(this.scissorStack.push(screenRect));
     }
 
     public void disableScissor() {
@@ -254,9 +255,13 @@ public class DrawContext {
         return this.drawText(textRenderer, text.asOrderedText(), x, y, color, shadow);
     }
 
-    public void drawTextWrapped(TextRenderer textRenderer, StringVisitable text, int x, int y, int width, int color) {
+    public void drawWrappedTextWithShadow(TextRenderer textRenderer, StringVisitable text, int x, int y, int width, int color) {
+        this.drawWrappedText(textRenderer, text, x, y, width, color, true);
+    }
+
+    public void drawWrappedText(TextRenderer textRenderer, StringVisitable text, int x, int y, int width, int color, boolean shadow) {
         for (OrderedText orderedText : textRenderer.wrapLines(text, width)) {
-            this.drawText(textRenderer, orderedText, x, y, color, false);
+            this.drawText(textRenderer, orderedText, x, y, color, shadow);
             y += 9;
         }
     }
@@ -304,7 +309,6 @@ public class DrawContext {
      * @param textureHeight the height of the entire texture
      * @param u the x starting position of the region in the texture
      * @param v the y starting position of the region in the texture
-     * @param width the width of the drawn rectangle and of the region in the texture
      * @param height the height of the drawn rectangle and of the region in the texture
      */
     public void drawGuiTexture(
@@ -324,7 +328,9 @@ public class DrawContext {
         if (scaling instanceof Scaling.Stretch) {
             this.drawSpriteRegion(renderLayers, sprite2, textureWidth, textureHeight, u, v, x, y, width, height, -1);
         } else {
-            this.drawSpriteStretched(renderLayers, sprite2, x, y, width, height);
+            this.enableScissor(x, y, x + width, y + height);
+            this.drawGuiTexture(renderLayers, sprite, x - u, y - v, textureWidth, textureHeight, -1);
+            this.disableScissor();
         }
     }
 
@@ -479,7 +485,7 @@ public class DrawContext {
                 sprite,
                 x + width - j,
                 y + k,
-                i,
+                j,
                 height - l - k,
                 nineSlice.width() - j,
                 k,

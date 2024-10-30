@@ -150,7 +150,7 @@ public class ParticleCommand {
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : viewers) {
-            if (source.getWorld().spawnParticles(serverPlayerEntity, parameters, force, pos.x, pos.y, pos.z, count, delta.x, delta.y, delta.z, speed)) {
+            if (source.getWorld().spawnParticles(serverPlayerEntity, parameters, force, false, pos.x, pos.y, pos.z, count, delta.x, delta.y, delta.z, speed)) {
                 i++;
             }
         }

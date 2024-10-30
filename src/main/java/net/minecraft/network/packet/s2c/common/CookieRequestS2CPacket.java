@@ -22,7 +22,7 @@ public record CookieRequestS2CPacket(Identifier key) implements Packet<ClientCoo
     }
 
     @Override
-    public PacketType<CookieRequestS2CPacket> getPacketId() {
+    public PacketType<CookieRequestS2CPacket> getPacketType() {
         return CookiePackets.COOKIE_REQUEST;
     }
 

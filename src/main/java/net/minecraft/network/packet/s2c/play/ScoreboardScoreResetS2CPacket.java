@@ -23,7 +23,7 @@ public record ScoreboardScoreResetS2CPacket(String scoreHolderName, @Nullable St
     }
 
     @Override
-    public PacketType<ScoreboardScoreResetS2CPacket> getPacketId() {
+    public PacketType<ScoreboardScoreResetS2CPacket> getPacketType() {
         return PlayPackets.RESET_SCORE;
     }
 

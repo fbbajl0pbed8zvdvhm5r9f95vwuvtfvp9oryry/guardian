@@ -79,8 +79,10 @@ public class Models {
     public static final Model POINTED_DRIPSTONE = block("pointed_dripstone", TextureKey.CROSS);
     public static final Model CROSS = block("cross", TextureKey.CROSS);
     public static final Model TINTED_CROSS = block("tinted_cross", TextureKey.CROSS);
+    public static final Model CROSS_EMISSIVE = block("cross_emissive", TextureKey.CROSS, TextureKey.CROSS_EMISSIVE);
     public static final Model FLOWER_POT_CROSS = block("flower_pot_cross", TextureKey.PLANT);
     public static final Model TINTED_FLOWER_POT_CROSS = block("tinted_flower_pot_cross", TextureKey.PLANT);
+    public static final Model FLOWER_POT_CROSS_EMISSIVE = block("flower_pot_cross_emissive", TextureKey.PLANT, TextureKey.CROSS_EMISSIVE);
     public static final Model RAIL_FLAT = block("rail_flat", TextureKey.RAIL);
     public static final Model RAIL_CURVED = block("rail_curved", "_corner", TextureKey.RAIL);
     public static final Model TEMPLATE_RAIL_RAISED_NE = block("template_rail_raised_ne", "_raised_ne", TextureKey.RAIL);

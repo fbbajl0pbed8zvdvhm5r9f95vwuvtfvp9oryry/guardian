@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
@@ -21,12 +22,14 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.collection.DataPool;
+import net.minecraft.util.function.ValueLists;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
 public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<SalmonEntity.Variant> {
-    private static final TrackedData<String> VARIANT = DataTracker.registerData(SalmonEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final String TYPE_KEY = "type";
+    private static final TrackedData<Integer> VARIANT = DataTracker.registerData(SalmonEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
     public SalmonEntity(EntityType<? extends SalmonEntity> entityType, World world) {
         super(entityType, world);
@@ -66,7 +69,7 @@ public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<S
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
-        builder.add(VARIANT, SalmonEntity.Variant.MEDIUM.id);
+        builder.add(VARIANT, SalmonEntity.Variant.MEDIUM.getIndex());
     }
 
     @Override
@@ -102,11 +105,11 @@ public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<S
     }
 
     public void setVariant(SalmonEntity.Variant variant) {
-        this.dataTracker.set(VARIANT, variant.id);
+        this.dataTracker.set(VARIANT, variant.index);
     }
 
     public SalmonEntity.Variant getVariant() {
-        return SalmonEntity.Variant.byId(this.dataTracker.get(VARIANT));
+        return SalmonEntity.Variant.FROM_INDEX.apply(this.dataTracker.get(VARIANT));
     }
 
     @Nullable
@@ -130,22 +133,31 @@ public class SalmonEntity extends SchoolingFishEntity implements VariantHolder<S
     }
 
     public enum Variant implements StringIdentifiable {
-        SMALL("small", 0.5F),
-        MEDIUM("medium", 1.0F),
-        LARGE("large", 1.5F);
+        SMALL("small", 0, 0.5F),
+        MEDIUM("medium", 1, 1.0F),
+        LARGE("large", 2, 1.5F);
 
         public static final StringIdentifiable.EnumCodec<SalmonEntity.Variant> CODEC = StringIdentifiable.createCodec(SalmonEntity.Variant::values);
-        final String id;
+        static final IntFunction<SalmonEntity.Variant> FROM_INDEX = ValueLists.createIdToValueFunction(
+            SalmonEntity.Variant::getIndex, values(), ValueLists.OutOfBoundsHandling.CLAMP
+        );
+        private final String id;
+        final int index;
         final float scale;
 
-        Variant(final String id, final float scale) {
+        Variant(final String id, final int index, final float scale) {
             this.id = id;
+            this.index = index;
             this.scale = scale;
         }
 
         @Override
         public String asString() {
             return this.id;
+        }
+
+        int getIndex() {
+            return this.index;
         }
 
         static SalmonEntity.Variant byId(String id) {

@@ -110,7 +110,10 @@ public class ServerResourcePackLoader implements AutoCloseable {
             private OptionalLong contentLength = OptionalLong.empty();
 
             private void showToast() {
-                SystemToast.show(ServerResourcePackLoader.this.client.getToastManager(), this.toastType, this.toastTitle, this.toastDescription);
+                ServerResourcePackLoader.this.client
+                    .execute(
+                        () -> SystemToast.show(ServerResourcePackLoader.this.client.getToastManager(), this.toastType, this.toastTitle, this.toastDescription)
+                    );
             }
 
             private void showProgress(long writtenBytes) {

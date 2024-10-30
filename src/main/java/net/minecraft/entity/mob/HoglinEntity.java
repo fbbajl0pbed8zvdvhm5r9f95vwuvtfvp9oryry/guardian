@@ -247,12 +247,12 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     }
 
     @Override
-    public boolean shouldDropXp() {
+    public boolean shouldDropExperience() {
         return true;
     }
 
     @Override
-    protected int getXpToDrop(ServerWorld world) {
+    protected int getExperienceToDrop(ServerWorld world) {
         return this.experiencePoints;
     }
 

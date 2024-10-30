@@ -15,7 +15,7 @@ public record CooldownUpdateS2CPacket(Identifier cooldownGroup, int cooldown) im
     );
 
     @Override
-    public PacketType<CooldownUpdateS2CPacket> getPacketId() {
+    public PacketType<CooldownUpdateS2CPacket> getPacketType() {
         return PlayPackets.COOLDOWN;
     }
 

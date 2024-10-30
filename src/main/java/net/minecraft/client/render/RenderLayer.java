@@ -787,6 +787,139 @@ public abstract class RenderLayer extends RenderPhase {
             .cull(ENABLE_CULLING)
             .build(false)
     );
+    private static final RenderLayer WORLD_BORDER_COLOR_MASK = createWorldBorder(false);
+    private static final RenderLayer WORLD_BORDER_ALL_MASK = createWorldBorder(true);
+    private static final Function<Identifier, RenderLayer> OPAQUE_PARTICLE = Util.memoize(
+        texture -> of(
+            "opaque_particle",
+            VertexFormats.POSITION_TEXTURE_COLOR_LIGHT,
+            VertexFormat.DrawMode.QUADS,
+            1536,
+            false,
+            false,
+            RenderLayer.MultiPhaseParameters.builder()
+                .program(PARTICLE)
+                .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+                .lightmap(ENABLE_LIGHTMAP)
+                .writeMaskState(ALL_MASK)
+                .build(false)
+        )
+    );
+    private static final Function<Identifier, RenderLayer> TRANSLUCENT_PARTICLE = Util.memoize(
+        texture -> of(
+            "translucent_particle",
+            VertexFormats.POSITION_TEXTURE_COLOR_LIGHT,
+            VertexFormat.DrawMode.QUADS,
+            1536,
+            false,
+            false,
+            RenderLayer.MultiPhaseParameters.builder()
+                .program(PARTICLE)
+                .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+                .transparency(TRANSLUCENT_TRANSPARENCY)
+                .target(PARTICLES_TARGET)
+                .lightmap(ENABLE_LIGHTMAP)
+                .writeMaskState(ALL_MASK)
+                .build(false)
+        )
+    );
+    private static final Function<Identifier, RenderLayer> WEATHER_ALL_MASK = createWeather(true);
+    private static final Function<Identifier, RenderLayer> WEATHER_COLOR_MASK = createWeather(false);
+    private static final RenderLayer SKY = of(
+        "sky",
+        VertexFormats.POSITION,
+        VertexFormat.DrawMode.QUADS,
+        1536,
+        false,
+        false,
+        RenderLayer.MultiPhaseParameters.builder().program(POSITION_PROGRAM).writeMaskState(COLOR_MASK).build(false)
+    );
+    private static final RenderLayer END_SKY = of(
+        "end_sky",
+        VertexFormats.POSITION_TEXTURE_COLOR,
+        VertexFormat.DrawMode.QUADS,
+        1536,
+        false,
+        false,
+        RenderLayer.MultiPhaseParameters.builder()
+            .program(POSITION_TEXTURE_COLOR_PROGRAM)
+            .texture(new RenderPhase.Texture(SkyRendering.END_SKY_TEXTURE, TriState.FALSE, false))
+            .transparency(TRANSLUCENT_TRANSPARENCY)
+            .writeMaskState(COLOR_MASK)
+            .build(false)
+    );
+    private static final RenderLayer SUNRISE_SUNSET = of(
+        "sunrise_sunset",
+        VertexFormats.POSITION_COLOR,
+        VertexFormat.DrawMode.TRIANGLE_FAN,
+        1536,
+        false,
+        false,
+        RenderLayer.MultiPhaseParameters.builder()
+            .program(POSITION_COLOR_PROGRAM)
+            .transparency(TRANSLUCENT_TRANSPARENCY)
+            .writeMaskState(COLOR_MASK)
+            .build(false)
+    );
+    private static final RenderLayer STARS = of(
+        "stars",
+        VertexFormats.POSITION,
+        VertexFormat.DrawMode.QUADS,
+        1536,
+        false,
+        false,
+        RenderLayer.MultiPhaseParameters.builder().program(POSITION_PROGRAM).transparency(OVERLAY_TRANSPARENCY).writeMaskState(COLOR_MASK).build(false)
+    );
+    private static final Function<Identifier, RenderLayer> CELESTIAL = Util.memoize(
+        texture -> of(
+            "celestial",
+            VertexFormats.POSITION_TEXTURE_COLOR,
+            VertexFormat.DrawMode.QUADS,
+            1536,
+            false,
+            false,
+            RenderLayer.MultiPhaseParameters.builder()
+                .program(POSITION_TEXTURE_COLOR_PROGRAM)
+                .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+                .transparency(OVERLAY_TRANSPARENCY)
+                .writeMaskState(COLOR_MASK)
+                .build(false)
+        )
+    );
+    private static final Function<Identifier, RenderLayer> BLOCK_SCREEN_EFFECT = Util.memoize(
+        texture -> of(
+            "block_screen_effect",
+            VertexFormats.POSITION_TEXTURE_COLOR,
+            VertexFormat.DrawMode.QUADS,
+            1536,
+            false,
+            false,
+            RenderLayer.MultiPhaseParameters.builder()
+                .program(POSITION_TEXTURE_COLOR_PROGRAM)
+                .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+                .depthTest(ALWAYS_DEPTH_TEST)
+                .writeMaskState(COLOR_MASK)
+                .transparency(TRANSLUCENT_TRANSPARENCY)
+                .build(false)
+        )
+    );
+    private static final Function<Identifier, RenderLayer> FIRE_SCREEN_EFFECT = Util.memoize(
+        texture -> of(
+            "fire_screen_effect",
+            VertexFormats.POSITION_TEXTURE_COLOR,
+            VertexFormat.DrawMode.QUADS,
+            1536,
+            false,
+            false,
+            RenderLayer.MultiPhaseParameters.builder()
+                .program(POSITION_TEXTURE_COLOR_PROGRAM)
+                .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+                .depthTest(ALWAYS_DEPTH_TEST)
+                .writeMaskState(COLOR_MASK)
+                .transparency(TRANSLUCENT_TRANSPARENCY)
+                .build(false)
+        )
+    );
     private static final RenderLayer.MultiPhase GUI = of(
         "gui",
         VertexFormats.POSITION_COLOR,
@@ -1282,6 +1415,93 @@ public abstract class RenderLayer extends RenderPhase {
 
     public static RenderLayer getDebugSectionQuads() {
         return DEBUG_SECTION_QUADS;
+    }
+
+    private static RenderLayer createWorldBorder(boolean allMask) {
+        return of(
+            "world_border",
+            VertexFormats.POSITION_TEXTURE,
+            VertexFormat.DrawMode.QUADS,
+            1536,
+            false,
+            false,
+            RenderLayer.MultiPhaseParameters.builder()
+                .program(POSITION_TEXTURE_PROGRAM)
+                .texture(new RenderPhase.Texture(WorldBorderRendering.FORCEFIELD, TriState.FALSE, false))
+                .transparency(OVERLAY_TRANSPARENCY)
+                .lightmap(ENABLE_LIGHTMAP)
+                .target(WEATHER_TARGET)
+                .writeMaskState(allMask ? ALL_MASK : COLOR_MASK)
+                .layering(WORLD_BORDER_LAYERING)
+                .cull(DISABLE_CULLING)
+                .build(false)
+        );
+    }
+
+    public static RenderLayer getWorldBorder(boolean allMask) {
+        return allMask ? WORLD_BORDER_ALL_MASK : WORLD_BORDER_COLOR_MASK;
+    }
+
+    public static RenderLayer getOpaqueParticle(Identifier texture) {
+        return OPAQUE_PARTICLE.apply(texture);
+    }
+
+    public static RenderLayer getTranslucentParticle(Identifier texture) {
+        return TRANSLUCENT_PARTICLE.apply(texture);
+    }
+
+    private static Function<Identifier, RenderLayer> createWeather(boolean allMask) {
+        return Util.memoize(
+            texture -> of(
+                "weather",
+                VertexFormats.POSITION_TEXTURE_COLOR_LIGHT,
+                VertexFormat.DrawMode.QUADS,
+                1536,
+                false,
+                false,
+                RenderLayer.MultiPhaseParameters.builder()
+                    .program(PARTICLE)
+                    .texture(new RenderPhase.Texture(texture, TriState.FALSE, false))
+                    .transparency(TRANSLUCENT_TRANSPARENCY)
+                    .target(WEATHER_TARGET)
+                    .lightmap(ENABLE_LIGHTMAP)
+                    .writeMaskState(allMask ? ALL_MASK : COLOR_MASK)
+                    .cull(DISABLE_CULLING)
+                    .build(false)
+            )
+        );
+    }
+
+    public static RenderLayer getWeather(Identifier texture, boolean allMask) {
+        return (allMask ? WEATHER_ALL_MASK : WEATHER_COLOR_MASK).apply(texture);
+    }
+
+    public static RenderLayer getSky() {
+        return SKY;
+    }
+
+    public static RenderLayer getEndSky() {
+        return END_SKY;
+    }
+
+    public static RenderLayer getSunriseSunset() {
+        return SUNRISE_SUNSET;
+    }
+
+    public static RenderLayer getStars() {
+        return STARS;
+    }
+
+    public static RenderLayer getCelestial(Identifier texture) {
+        return CELESTIAL.apply(texture);
+    }
+
+    public static RenderLayer getBlockScreenEffect(Identifier texture) {
+        return BLOCK_SCREEN_EFFECT.apply(texture);
+    }
+
+    public static RenderLayer getFireScreenEffect(Identifier texture) {
+        return FIRE_SCREEN_EFFECT.apply(texture);
     }
 
     public static RenderLayer getGui() {

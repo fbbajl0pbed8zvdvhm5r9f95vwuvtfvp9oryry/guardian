@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.WitchEntityModel;
 import net.minecraft.client.render.entity.state.WitchEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -16,10 +15,7 @@ public class WitchHeldItemFeatureRenderer extends VillagerHeldItemFeatureRendere
         super(featureRendererContext, itemRenderer);
     }
 
-    public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, WitchEntityRenderState witchEntityRenderState, float f, float g
-    ) {
-        matrixStack.push();
+    protected void applyTransforms(WitchEntityRenderState witchEntityRenderState, MatrixStack matrixStack) {
         if (witchEntityRenderState.rightHandStack.isOf(Items.POTION)) {
             this.getContextModel().getRootPart().rotate(matrixStack);
             this.getContextModel().getHead().rotate(matrixStack);
@@ -28,11 +24,10 @@ public class WitchHeldItemFeatureRenderer extends VillagerHeldItemFeatureRendere
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
             matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(140.0F));
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(10.0F));
-            matrixStack.translate(0.0F, -0.4F, 0.4F);
+            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
+        } else {
+            super.applyTransforms(witchEntityRenderState, matrixStack);
         }
-
-        super.render(matrixStack, vertexConsumerProvider, i, witchEntityRenderState, f, g);
-        matrixStack.pop();
     }
 }
 

@@ -22,7 +22,7 @@ public class KeyboardInput extends Input {
     }
 
     @Override
-    public void tick(boolean slowDown, float slowDownFactor) {
+    public void tick() {
         this.playerInput = new PlayerInput(
             this.settings.forwardKey.isPressed(),
             this.settings.backKey.isPressed(),
@@ -34,10 +34,6 @@ public class KeyboardInput extends Input {
         );
         this.movementForward = getMovementMultiplier(this.playerInput.forward(), this.playerInput.backward());
         this.movementSideways = getMovementMultiplier(this.playerInput.left(), this.playerInput.right());
-        if (slowDown) {
-            this.movementSideways *= slowDownFactor;
-            this.movementForward *= slowDownFactor;
-        }
     }
 }
 

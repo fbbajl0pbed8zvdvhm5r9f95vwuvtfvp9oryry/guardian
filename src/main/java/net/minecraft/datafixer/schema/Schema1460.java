@@ -19,7 +19,7 @@ public class Schema1460 extends IdentifierNormalizingSchema {
         schema.register(map, entityId, () -> Schema100.targetItems(schema));
     }
 
-    protected static void method_5273(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
+    protected static void registerInventory(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
         schema.register(map, name, () -> DSL.optionalFields("Items", DSL.list(TypeReferences.ITEM_STACK.in(schema))));
     }
 
@@ -183,29 +183,29 @@ public class Schema1460 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
-        method_5273(schema, map, "minecraft:furnace");
-        method_5273(schema, map, "minecraft:chest");
-        method_5273(schema, map, "minecraft:trapped_chest");
+        registerInventory(schema, map, "minecraft:furnace");
+        registerInventory(schema, map, "minecraft:chest");
+        registerInventory(schema, map, "minecraft:trapped_chest");
         schema.registerSimple(map, "minecraft:ender_chest");
         schema.register(map, "minecraft:jukebox", name -> DSL.optionalFields("RecordItem", TypeReferences.ITEM_STACK.in(schema)));
-        method_5273(schema, map, "minecraft:dispenser");
-        method_5273(schema, map, "minecraft:dropper");
+        registerInventory(schema, map, "minecraft:dispenser");
+        registerInventory(schema, map, "minecraft:dropper");
         schema.registerSimple(map, "minecraft:sign");
         schema.register(map, "minecraft:mob_spawner", name -> TypeReferences.UNTAGGED_SPAWNER.in(schema));
         schema.register(map, "minecraft:piston", name -> DSL.optionalFields("blockState", TypeReferences.BLOCK_STATE.in(schema)));
-        method_5273(schema, map, "minecraft:brewing_stand");
+        registerInventory(schema, map, "minecraft:brewing_stand");
         schema.registerSimple(map, "minecraft:enchanting_table");
         schema.registerSimple(map, "minecraft:end_portal");
         schema.registerSimple(map, "minecraft:beacon");
         schema.registerSimple(map, "minecraft:skull");
         schema.registerSimple(map, "minecraft:daylight_detector");
-        method_5273(schema, map, "minecraft:hopper");
+        registerInventory(schema, map, "minecraft:hopper");
         schema.registerSimple(map, "minecraft:comparator");
         schema.registerSimple(map, "minecraft:banner");
         schema.registerSimple(map, "minecraft:structure_block");
         schema.registerSimple(map, "minecraft:end_gateway");
         schema.registerSimple(map, "minecraft:command_block");
-        method_5273(schema, map, "minecraft:shulker_box");
+        registerInventory(schema, map, "minecraft:shulker_box");
         schema.registerSimple(map, "minecraft:bed");
         return map;
     }

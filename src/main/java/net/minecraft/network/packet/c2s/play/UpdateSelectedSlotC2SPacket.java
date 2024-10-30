@@ -26,7 +26,7 @@ public class UpdateSelectedSlotC2SPacket implements Packet<ServerPlayPacketListe
     }
 
     @Override
-    public PacketType<UpdateSelectedSlotC2SPacket> getPacketId() {
+    public PacketType<UpdateSelectedSlotC2SPacket> getPacketType() {
         return PlayPackets.SET_CARRIED_ITEM_C2S;
     }
 

@@ -21,7 +21,7 @@ public class EncoderHandler<T extends PacketListener> extends MessageToByteEncod
     }
 
     protected void encode(ChannelHandlerContext channelHandlerContext, Packet<T> packet, ByteBuf byteBuf) throws Exception {
-        PacketType<? extends Packet<? super T>> packetType = packet.getPacketId();
+        PacketType<? extends Packet<? super T>> packetType = packet.getPacketType();
 
         try {
             this.state.codec().encode(byteBuf, packet);

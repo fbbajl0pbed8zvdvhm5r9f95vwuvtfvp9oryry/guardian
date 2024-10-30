@@ -15,7 +15,7 @@ public class ReadyS2CPacket implements Packet<ClientConfigurationPacketListener>
     }
 
     @Override
-    public PacketType<ReadyS2CPacket> getPacketId() {
+    public PacketType<ReadyS2CPacket> getPacketType() {
         return ConfigPackets.FINISH_CONFIGURATION_S2C;
     }
 

@@ -21,7 +21,7 @@ public record SimulationDistanceS2CPacket(int simulationDistance) implements Pac
     }
 
     @Override
-    public PacketType<SimulationDistanceS2CPacket> getPacketId() {
+    public PacketType<SimulationDistanceS2CPacket> getPacketType() {
         return PlayPackets.SET_SIMULATION_DISTANCE;
     }
 

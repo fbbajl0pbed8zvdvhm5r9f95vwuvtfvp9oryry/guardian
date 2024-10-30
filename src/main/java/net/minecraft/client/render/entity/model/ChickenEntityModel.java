@@ -61,14 +61,10 @@ public class ChickenEntityModel extends EntityModel<ChickenEntityRenderState> {
     private final ModelPart leftLeg;
     private final ModelPart rightWing;
     private final ModelPart leftWing;
-    private final ModelPart beak;
-    private final ModelPart wattle;
 
     public ChickenEntityModel(ModelPart modelPart) {
         super(modelPart);
         this.head = modelPart.getChild(EntityModelPartNames.HEAD);
-        this.beak = modelPart.getChild(EntityModelPartNames.BEAK);
-        this.wattle = modelPart.getChild("red_thing");
         this.rightLeg = modelPart.getChild(EntityModelPartNames.RIGHT_LEG);
         this.leftLeg = modelPart.getChild(EntityModelPartNames.LEFT_LEG);
         this.rightWing = modelPart.getChild(EntityModelPartNames.RIGHT_WING);
@@ -79,19 +75,15 @@ public class ChickenEntityModel extends EntityModel<ChickenEntityRenderState> {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         int i = 16;
-        modelPartData.addChild(
+        ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create().uv(0, 0).cuboid(-2.0F, -6.0F, -2.0F, 4.0F, 6.0F, 3.0F),
             ModelTransform.pivot(0.0F, 15.0F, -4.0F)
         );
-        modelPartData.addChild(
-            EntityModelPartNames.BEAK,
-            ModelPartBuilder.create().uv(14, 0).cuboid(-2.0F, -4.0F, -4.0F, 4.0F, 2.0F, 2.0F),
-            ModelTransform.pivot(0.0F, 15.0F, -4.0F)
+        modelPartData2.addChild(
+            EntityModelPartNames.BEAK, ModelPartBuilder.create().uv(14, 0).cuboid(-2.0F, -4.0F, -4.0F, 4.0F, 2.0F, 2.0F), ModelTransform.NONE
         );
-        modelPartData.addChild(
-            "red_thing", ModelPartBuilder.create().uv(14, 4).cuboid(-1.0F, -2.0F, -3.0F, 2.0F, 2.0F, 2.0F), ModelTransform.pivot(0.0F, 15.0F, -4.0F)
-        );
+        modelPartData2.addChild("red_thing", ModelPartBuilder.create().uv(14, 4).cuboid(-1.0F, -2.0F, -3.0F, 2.0F, 2.0F, 2.0F), ModelTransform.NONE);
         modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 9).cuboid(-3.0F, -4.0F, -3.0F, 6.0F, 8.0F, 6.0F),
@@ -118,10 +110,6 @@ public class ChickenEntityModel extends EntityModel<ChickenEntityRenderState> {
         float f = (MathHelper.sin(chickenEntityRenderState.flapProgress) + 1.0F) * chickenEntityRenderState.maxWingDeviation;
         this.head.pitch = chickenEntityRenderState.pitch * (float) (Math.PI / 180.0);
         this.head.yaw = chickenEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
-        this.beak.pitch = this.head.pitch;
-        this.beak.yaw = this.head.yaw;
-        this.wattle.pitch = this.head.pitch;
-        this.wattle.yaw = this.head.yaw;
         float g = chickenEntityRenderState.limbAmplitudeMultiplier;
         float h = chickenEntityRenderState.limbFrequency;
         this.rightLeg.pitch = MathHelper.cos(h * 0.6662F) * 1.4F * g;

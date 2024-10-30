@@ -26,8 +26,8 @@ import net.minecraft.world.tick.ScheduledTickView;
 public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreadable, Waterloggable {
     public static final MapCodec<SculkVeinBlock> CODEC = createCodec(SculkVeinBlock::new);
     private static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    private final LichenGrower allGrowTypeGrower = new LichenGrower(new SculkVeinBlock.SculkVeinGrowChecker(LichenGrower.GROW_TYPES));
-    private final LichenGrower samePositionOnlyGrower = new LichenGrower(new SculkVeinBlock.SculkVeinGrowChecker(LichenGrower.GrowType.SAME_POSITION));
+    private final MultifaceGrower allGrowTypeGrower = new MultifaceGrower(new SculkVeinBlock.SculkVeinGrowChecker(MultifaceGrower.GROW_TYPES));
+    private final MultifaceGrower samePositionOnlyGrower = new MultifaceGrower(new SculkVeinBlock.SculkVeinGrowChecker(MultifaceGrower.GrowType.SAME_POSITION));
 
     @Override
     public MapCodec<SculkVeinBlock> getCodec() {
@@ -40,11 +40,11 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
     }
 
     @Override
-    public LichenGrower getGrower() {
+    public MultifaceGrower getGrower() {
         return this.allGrowTypeGrower;
     }
 
-    public LichenGrower getSamePositionOnlyGrower() {
+    public MultifaceGrower getSamePositionOnlyGrower() {
         return this.samePositionOnlyGrower;
     }
 
@@ -53,8 +53,7 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
         BlockState blockState = Blocks.SCULK_VEIN.getDefaultState();
 
         for (Direction direction : directions) {
-            BlockPos blockPos = pos.offset(direction);
-            if (canGrowOn(world, direction, blockPos, world.getBlockState(blockPos))) {
+            if (canGrowOn(world, pos, direction)) {
                 blockState = blockState.with(getProperty(direction), true);
                 bl = true;
             }
@@ -190,10 +189,10 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
         return state.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(state);
     }
 
-    class SculkVeinGrowChecker extends LichenGrower.LichenGrowChecker {
-        private final LichenGrower.GrowType[] growTypes;
+    class SculkVeinGrowChecker extends MultifaceGrower.LichenGrowChecker {
+        private final MultifaceGrower.GrowType[] growTypes;
 
-        public SculkVeinGrowChecker(final LichenGrower.GrowType... growTypes) {
+        public SculkVeinGrowChecker(final MultifaceGrower.GrowType... growTypes) {
             super(SculkVeinBlock.this);
             this.growTypes = growTypes;
         }
@@ -221,7 +220,7 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
         }
 
         @Override
-        public LichenGrower.GrowType[] getGrowTypes() {
+        public MultifaceGrower.GrowType[] getGrowTypes() {
             return this.growTypes;
         }
 

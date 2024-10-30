@@ -18,7 +18,7 @@ public record StatisticsS2CPacket(Object2IntMap<Stat<?>> stats) implements Packe
     public static final PacketCodec<RegistryByteBuf, StatisticsS2CPacket> CODEC = STAT_MAP_CODEC.xmap(StatisticsS2CPacket::new, StatisticsS2CPacket::stats);
 
     @Override
-    public PacketType<StatisticsS2CPacket> getPacketId() {
+    public PacketType<StatisticsS2CPacket> getPacketType() {
         return PlayPackets.AWARD_STATS;
     }
 

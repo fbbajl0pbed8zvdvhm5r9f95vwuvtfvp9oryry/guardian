@@ -14,7 +14,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.FrameGraphBuilder;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.Handle;
@@ -55,28 +54,27 @@ public class PostEffectProcessor {
     }
 
     private static PostEffectPass parsePass(TextureManager textureManager, ShaderLoader shaderLoader, PostEffectPipeline.Pass pass) throws ShaderLoader.LoadException {
-        Identifier identifier = pass.program();
-        ShaderProgram shaderProgram = shaderLoader.getProgramToLoad(new ShaderProgramKey(identifier, VertexFormats.POSITION, Defines.EMPTY));
+        ShaderProgram shaderProgram = shaderLoader.getProgramToLoad(pass.getShaderProgramKey());
 
         for (PostEffectPipeline.Uniform uniform : pass.uniforms()) {
             String string = uniform.name();
             if (shaderProgram.getUniform(string) == null) {
-                throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + identifier);
+                throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + pass.programId());
             }
         }
 
-        String string2 = identifier.toString();
+        String string2 = pass.programId().toString();
         PostEffectPass postEffectPass = new PostEffectPass(string2, shaderProgram, pass.outputTarget(), pass.uniforms());
 
         for (PostEffectPipeline.Input input : pass.inputs()) {
             switch (input) {
-                case PostEffectPipeline.TextureSampler(String string3, Identifier identifier2, int i, int j, boolean bl):
-                    AbstractTexture abstractTexture = textureManager.getTexture(identifier2.withPath(name -> "textures/effect/" + name + ".png"));
+                case PostEffectPipeline.TextureSampler(String string3, Identifier identifier, int i, int j, boolean bl):
+                    AbstractTexture abstractTexture = textureManager.getTexture(identifier.withPath(name -> "textures/effect/" + name + ".png"));
                     abstractTexture.setFilter(bl, false);
                     postEffectPass.addSampler(new PostEffectPass.TextureSampler(string3, abstractTexture, i, j));
                     break;
-                case PostEffectPipeline.TargetSampler(String string4, Identifier identifier3, boolean bl2, boolean bl3):
-                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string4, identifier3, bl2, bl3));
+                case PostEffectPipeline.TargetSampler(String string4, Identifier identifier2, boolean bl2, boolean bl3):
+                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string4, identifier2, bl2, bl3));
                     break;
                 default:
                     throw new MatchException(null, null);

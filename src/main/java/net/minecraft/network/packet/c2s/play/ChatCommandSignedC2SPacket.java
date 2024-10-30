@@ -54,7 +54,7 @@ public record ChatCommandSignedC2SPacket(
     }
 
     @Override
-    public PacketType<ChatCommandSignedC2SPacket> getPacketId() {
+    public PacketType<ChatCommandSignedC2SPacket> getPacketType() {
         return PlayPackets.CHAT_COMMAND_SIGNED;
     }
 

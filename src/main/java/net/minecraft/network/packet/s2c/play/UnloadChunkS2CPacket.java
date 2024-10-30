@@ -20,7 +20,7 @@ public record UnloadChunkS2CPacket(ChunkPos pos) implements Packet<ClientPlayPac
     }
 
     @Override
-    public PacketType<UnloadChunkS2CPacket> getPacketId() {
+    public PacketType<UnloadChunkS2CPacket> getPacketType() {
         return PlayPackets.FORGET_LEVEL_CHUNK;
     }
 

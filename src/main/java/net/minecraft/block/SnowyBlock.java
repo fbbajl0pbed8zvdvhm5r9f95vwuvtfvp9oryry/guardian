@@ -48,7 +48,7 @@ public class SnowyBlock extends Block {
         return this.getDefaultState().with(SNOWY, isSnow(blockState));
     }
 
-    private static boolean isSnow(BlockState state) {
+    protected static boolean isSnow(BlockState state) {
         return state.isIn(BlockTags.SNOW);
     }
 

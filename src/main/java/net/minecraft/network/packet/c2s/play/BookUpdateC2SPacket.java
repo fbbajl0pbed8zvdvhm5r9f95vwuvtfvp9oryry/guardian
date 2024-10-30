@@ -26,7 +26,7 @@ public record BookUpdateC2SPacket(int slot, List<String> pages, Optional<String>
     }
 
     @Override
-    public PacketType<BookUpdateC2SPacket> getPacketId() {
+    public PacketType<BookUpdateC2SPacket> getPacketType() {
         return PlayPackets.EDIT_BOOK;
     }
 

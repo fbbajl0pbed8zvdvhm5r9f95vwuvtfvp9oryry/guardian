@@ -17,7 +17,7 @@ public class UndeadHorseEntityRenderer
     private final Identifier texture;
 
     public UndeadHorseEntityRenderer(EntityRendererFactory.Context ctx, EntityModelLayer layer, EntityModelLayer babyLayer, boolean skeleton) {
-        super(ctx, new HorseEntityModel(ctx.getPart(layer)), new HorseEntityModel(ctx.getPart(babyLayer)), 1.0F);
+        super(ctx, new HorseEntityModel(ctx.getPart(layer)), new HorseEntityModel(ctx.getPart(babyLayer)));
         this.texture = skeleton ? SKELETON_HORSE_TEXTURE : ZOMBIE_HORSE_TEXTURE;
     }
 

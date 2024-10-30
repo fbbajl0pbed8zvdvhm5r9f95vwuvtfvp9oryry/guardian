@@ -207,7 +207,7 @@ public class PackScreen extends Screen {
     }
 
     @Override
-    public void filesDragged(List<Path> paths) {
+    public void onFilesDropped(List<Path> paths) {
         String string = streamFileNames(paths).collect(Collectors.joining(", "));
         this.client
             .setScreen(

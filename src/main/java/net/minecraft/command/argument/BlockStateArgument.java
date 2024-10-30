@@ -64,6 +64,7 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
             blockState = this.state;
         }
 
+        blockState = this.copyPropertiesTo(blockState);
         if (!world.setBlockState(pos, blockState, flags)) {
             return false;
         }
@@ -76,6 +77,22 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
         }
 
         return true;
+    }
+
+    private BlockState copyPropertiesTo(BlockState state) {
+        if (state == this.state) {
+            return state;
+        }
+
+        for (Property<?> property : this.properties) {
+            state = copyProperty(state, this.state, property);
+        }
+
+        return state;
+    }
+
+    private static <T extends Comparable<T>> BlockState copyProperty(BlockState to, BlockState from, Property<T> property) {
+        return to.with(property, from.get(property));
     }
 }
 

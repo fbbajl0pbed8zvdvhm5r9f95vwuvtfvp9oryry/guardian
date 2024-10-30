@@ -119,7 +119,7 @@ public class FilledMapItem extends Item {
                                             mutable.set(r + v, 0, s + w);
                                             int x = worldChunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, mutable.getX(), mutable.getZ()) + 1;
                                             BlockState blockState3;
-                                            if (x <= world.getBottomY() + 1) {
+                                            if (x <= world.getBottomY()) {
                                                 blockState3 = Blocks.BEDROCK.getDefaultState();
                                             } else {
                                                 do {

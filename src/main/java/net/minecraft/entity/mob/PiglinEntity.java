@@ -312,7 +312,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     }
 
     @Override
-    protected int getXpToDrop(ServerWorld world) {
+    protected int getExperienceToDrop(ServerWorld world) {
         return this.experiencePoints;
     }
 

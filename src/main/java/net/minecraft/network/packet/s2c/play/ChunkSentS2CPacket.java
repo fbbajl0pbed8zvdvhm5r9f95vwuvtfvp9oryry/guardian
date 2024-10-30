@@ -19,7 +19,7 @@ public record ChunkSentS2CPacket(int batchSize) implements Packet<ClientPlayPack
     }
 
     @Override
-    public PacketType<ChunkSentS2CPacket> getPacketId() {
+    public PacketType<ChunkSentS2CPacket> getPacketType() {
         return PlayPackets.CHUNK_BATCH_FINISHED;
     }
 

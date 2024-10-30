@@ -255,7 +255,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     public static List<Text> getTooltipFromItem(MinecraftClient client, ItemStack stack) {
         return stack.getTooltip(
-            Item.TooltipContext.create(client.world),
+            Item.TooltipContext.create(client.world, client.player),
             client.player,
             client.options.advancedItemTooltips ? TooltipType.Default.ADVANCED : TooltipType.Default.BASIC
         );
@@ -486,7 +486,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return true;
     }
 
-    public void filesDragged(List<Path> paths) {
+    public void onFilesDropped(List<Path> paths) {
     }
 
     private void setScreenNarrationDelay(long delayMs, boolean restartElementNarration) {

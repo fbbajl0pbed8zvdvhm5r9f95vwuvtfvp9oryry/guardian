@@ -56,7 +56,7 @@ public class PlaySoundS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<PlaySoundS2CPacket> getPacketId() {
+    public PacketType<PlaySoundS2CPacket> getPacketType() {
         return PlayPackets.SOUND;
     }
 

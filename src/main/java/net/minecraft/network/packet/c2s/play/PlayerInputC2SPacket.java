@@ -14,7 +14,7 @@ public record PlayerInputC2SPacket(PlayerInput input) implements Packet<ServerPl
     );
 
     @Override
-    public PacketType<PlayerInputC2SPacket> getPacketId() {
+    public PacketType<PlayerInputC2SPacket> getPacketType() {
         return PlayPackets.PLAYER_INPUT;
     }
 

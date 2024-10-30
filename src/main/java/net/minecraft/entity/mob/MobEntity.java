@@ -108,9 +108,9 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     /**
      * The minimum additional experience a mob will drop per item of equipment they have.
      * 
-     * @see MobEntity#getXpToDrop
+     * @see MobEntity#getExperienceToDrop
      */
-    protected static final int MINIMUM_DROPPED_XP_PER_EQUIPMENT = 1;
+    protected static final int MINIMUM_DROPPED_EXPERIENCE_PER_EQUIPMENT = 1;
     private static final Vec3i ITEM_PICK_UP_RANGE_EXPANDER = new Vec3i(1, 0, 1);
     private static final List<EquipmentSlot> EQUIPMENT_INIT_ORDER = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
     /**
@@ -335,7 +335,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    protected int getXpToDrop(ServerWorld world) {
+    protected int getExperienceToDrop(ServerWorld world) {
         if (this.experiencePoints > 0) {
             int i = this.experiencePoints;
 

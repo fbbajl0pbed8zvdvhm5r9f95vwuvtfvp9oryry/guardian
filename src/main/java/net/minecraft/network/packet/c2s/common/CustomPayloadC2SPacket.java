@@ -21,7 +21,7 @@ public record CustomPayloadC2SPacket(CustomPayload payload) implements Packet<Se
         .xmap(CustomPayloadC2SPacket::new, CustomPayloadC2SPacket::payload);
 
     @Override
-    public PacketType<CustomPayloadC2SPacket> getPacketId() {
+    public PacketType<CustomPayloadC2SPacket> getPacketType() {
         return CommonPackets.CUSTOM_PAYLOAD_C2S;
     }
 

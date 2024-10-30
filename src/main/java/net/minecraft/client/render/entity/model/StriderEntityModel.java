@@ -13,6 +13,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class StriderEntityModel extends EntityModel<StriderEntityRenderState> {
+    public static final ModelTransformer BABY_TRANSFORMER = ModelTransformer.scaling(0.5F);
     /**
      * The key of the right bottom bristle model part, whose value is {@value}.
      */

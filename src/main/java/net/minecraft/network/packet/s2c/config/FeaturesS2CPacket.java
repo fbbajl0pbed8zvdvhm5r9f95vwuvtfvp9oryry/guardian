@@ -22,7 +22,7 @@ public record FeaturesS2CPacket(Set<Identifier> features) implements Packet<Clie
     }
 
     @Override
-    public PacketType<FeaturesS2CPacket> getPacketId() {
+    public PacketType<FeaturesS2CPacket> getPacketType() {
         return ConfigPackets.UPDATE_ENABLED_FEATURES;
     }
 

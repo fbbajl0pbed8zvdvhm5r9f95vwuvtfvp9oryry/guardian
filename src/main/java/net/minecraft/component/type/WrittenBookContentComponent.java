@@ -49,7 +49,7 @@ public record WrittenBookContentComponent(RawFilteredPair<String> title, String 
         WrittenBookContentComponent::generation,
         RawFilteredPair.createPacketCodec(TextCodecs.REGISTRY_PACKET_CODEC).collect(PacketCodecs.toList()),
         WrittenBookContentComponent::pages,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         WrittenBookContentComponent::resolved,
         WrittenBookContentComponent::new
     );

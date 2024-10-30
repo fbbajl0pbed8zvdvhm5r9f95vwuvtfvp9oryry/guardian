@@ -60,7 +60,7 @@ public class ClickSlotC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<ClickSlotC2SPacket> getPacketId() {
+    public PacketType<ClickSlotC2SPacket> getPacketType() {
         return PlayPackets.CONTAINER_CLICK;
     }
 

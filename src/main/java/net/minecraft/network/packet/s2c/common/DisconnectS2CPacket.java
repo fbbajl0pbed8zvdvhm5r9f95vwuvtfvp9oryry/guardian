@@ -13,7 +13,7 @@ public record DisconnectS2CPacket(Text reason) implements Packet<ClientCommonPac
     public static final PacketCodec<ByteBuf, DisconnectS2CPacket> CODEC = TextCodecs.PACKET_CODEC.xmap(DisconnectS2CPacket::new, DisconnectS2CPacket::reason);
 
     @Override
-    public PacketType<DisconnectS2CPacket> getPacketId() {
+    public PacketType<DisconnectS2CPacket> getPacketType() {
         return CommonPackets.DISCONNECT;
     }
 

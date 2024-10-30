@@ -24,7 +24,7 @@ public class QueryPingC2SPacket implements Packet<ServerQueryPingPacketListener>
     }
 
     @Override
-    public PacketType<QueryPingC2SPacket> getPacketId() {
+    public PacketType<QueryPingC2SPacket> getPacketType() {
         return PingPackets.PING_REQUEST;
     }
 

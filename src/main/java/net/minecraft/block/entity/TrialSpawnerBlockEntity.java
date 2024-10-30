@@ -58,11 +58,6 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    public boolean copyItemDataRequiresOperator() {
-        return true;
-    }
-
-    @Override
     public void setEntityType(EntityType<?> type, Random random) {
         this.spawner.getData().setEntityType(this.spawner, random, type);
         this.markDirty();

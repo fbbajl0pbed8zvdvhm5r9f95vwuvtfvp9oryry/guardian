@@ -23,7 +23,7 @@ public record MoveMinecartAlongTrackS2CPacket(int entityId, List<ExperimentalMin
     );
 
     @Override
-    public PacketType<MoveMinecartAlongTrackS2CPacket> getPacketId() {
+    public PacketType<MoveMinecartAlongTrackS2CPacket> getPacketType() {
         return PlayPackets.MOVE_MINECART_ALONG_TRACK;
     }
 

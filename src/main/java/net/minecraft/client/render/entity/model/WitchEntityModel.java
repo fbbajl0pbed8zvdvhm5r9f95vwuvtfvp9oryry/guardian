@@ -10,6 +10,7 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.state.WitchEntityRenderState;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -68,6 +69,7 @@ public class WitchEntityModel extends EntityModel<WitchEntityRenderState> implem
     private final ModelPart hatRim;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
+    private final ModelPart arms;
 
     public WitchEntityModel(ModelPart modelPart) {
         super(modelPart);
@@ -77,6 +79,7 @@ public class WitchEntityModel extends EntityModel<WitchEntityRenderState> implem
         this.nose = this.head.getChild(EntityModelPartNames.NOSE);
         this.rightLeg = modelPart.getChild(EntityModelPartNames.RIGHT_LEG);
         this.leftLeg = modelPart.getChild(EntityModelPartNames.LEFT_LEG);
+        this.arms = modelPart.getChild(EntityModelPartNames.ARMS);
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -146,6 +149,12 @@ public class WitchEntityModel extends EntityModel<WitchEntityRenderState> implem
         this.head.visible = visible;
         this.hat.visible = visible;
         this.hatRim.visible = visible;
+    }
+
+    @Override
+    public void rotateArms(MatrixStack stack) {
+        this.root.rotate(stack);
+        this.arms.rotate(stack);
     }
 }
 

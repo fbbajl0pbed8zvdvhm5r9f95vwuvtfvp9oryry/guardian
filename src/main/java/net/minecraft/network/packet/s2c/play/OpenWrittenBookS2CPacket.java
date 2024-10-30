@@ -27,7 +27,7 @@ public class OpenWrittenBookS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Override
-    public PacketType<OpenWrittenBookS2CPacket> getPacketId() {
+    public PacketType<OpenWrittenBookS2CPacket> getPacketType() {
         return PlayPackets.OPEN_BOOK;
     }
 

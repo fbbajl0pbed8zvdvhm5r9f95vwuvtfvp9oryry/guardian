@@ -34,7 +34,7 @@ public class UpdatePlayerAbilitiesC2SPacket implements Packet<ServerPlayPacketLi
     }
 
     @Override
-    public PacketType<UpdatePlayerAbilitiesC2SPacket> getPacketId() {
+    public PacketType<UpdatePlayerAbilitiesC2SPacket> getPacketType() {
         return PlayPackets.PLAYER_ABILITIES_C2S;
     }
 

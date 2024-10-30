@@ -50,7 +50,7 @@ public class PlaySoundFromEntityS2CPacket implements Packet<ClientPlayPacketList
     }
 
     @Override
-    public PacketType<PlaySoundFromEntityS2CPacket> getPacketId() {
+    public PacketType<PlaySoundFromEntityS2CPacket> getPacketType() {
         return PlayPackets.SOUND_ENTITY;
     }
 

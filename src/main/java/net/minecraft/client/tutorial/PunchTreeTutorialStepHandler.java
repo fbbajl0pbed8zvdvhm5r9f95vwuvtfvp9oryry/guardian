@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.toast.TutorialToast;
 import net.minecraft.client.world.ClientWorld;
@@ -34,8 +35,9 @@ public class PunchTreeTutorialStepHandler implements TutorialStepHandler {
         if (!this.manager.isInSurvival()) {
             this.manager.setStep(TutorialStep.NONE);
         } else {
+            MinecraftClient minecraftClient = this.manager.getClient();
             if (this.ticks == 1) {
-                ClientPlayerEntity clientPlayerEntity = this.manager.getClient().player;
+                ClientPlayerEntity clientPlayerEntity = minecraftClient.player;
                 if (clientPlayerEntity != null) {
                     if (clientPlayerEntity.getInventory().contains(ItemTags.LOGS)) {
                         this.manager.setStep(TutorialStep.CRAFT_PLANKS);
@@ -50,8 +52,8 @@ public class PunchTreeTutorialStepHandler implements TutorialStepHandler {
             }
 
             if ((this.ticks >= 600 || this.punches > 3) && this.toast == null) {
-                this.toast = new TutorialToast(TutorialToast.Type.TREE, TITLE, DESCRIPTION, true);
-                this.manager.getClient().getToastManager().add(this.toast);
+                this.toast = new TutorialToast(minecraftClient.textRenderer, TutorialToast.Type.TREE, TITLE, DESCRIPTION, true);
+                minecraftClient.getToastManager().add(this.toast);
             }
         }
     }

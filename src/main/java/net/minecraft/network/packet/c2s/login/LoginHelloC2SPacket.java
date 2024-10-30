@@ -21,7 +21,7 @@ public record LoginHelloC2SPacket(String name, UUID profileId) implements Packet
     }
 
     @Override
-    public PacketType<LoginHelloC2SPacket> getPacketId() {
+    public PacketType<LoginHelloC2SPacket> getPacketType() {
         return LoginPackets.HELLO_C2S;
     }
 

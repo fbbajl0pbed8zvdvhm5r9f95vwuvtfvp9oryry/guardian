@@ -15,6 +15,7 @@ public class MusicTracker {
     private final MinecraftClient client;
     @Nullable
     private SoundInstance current;
+    private float volume = 1.0F;
     private int timeUntilNextSong = 100;
 
     public MusicTracker(MinecraftClient client) {
@@ -22,32 +23,49 @@ public class MusicTracker {
     }
 
     public void tick() {
-        MusicSound musicSound = this.client.getMusicType();
-        if (this.current != null) {
-            if (!musicSound.getSound().value().id().equals(this.current.getId()) && musicSound.shouldReplaceCurrentMusic()) {
-                this.client.getSoundManager().stop(this.current);
-                this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, musicSound.getMinDelay() / 2);
-            }
-
-            if (!this.client.getSoundManager().isPlaying(this.current)) {
-                this.current = null;
-                this.timeUntilNextSong = Math.min(this.timeUntilNextSong, MathHelper.nextInt(this.random, musicSound.getMinDelay(), musicSound.getMaxDelay()));
+        MusicInstance musicInstance = this.client.getMusicInstance();
+        float f = musicInstance.volume();
+        if (this.current != null && this.volume != f) {
+            boolean bl = this.canFadeTowardsVolume(f);
+            if (!bl) {
+                return;
             }
         }
 
-        this.timeUntilNextSong = Math.min(this.timeUntilNextSong, musicSound.getMaxDelay());
-        if (this.current == null && this.timeUntilNextSong-- <= 0) {
-            this.play(musicSound);
+        MusicSound musicSound = musicInstance.music();
+        if (musicSound == null) {
+            this.timeUntilNextSong = Math.max(this.timeUntilNextSong, 100);
+        } else {
+            if (this.current != null) {
+                if (musicInstance.shouldReplace(this.current)) {
+                    this.client.getSoundManager().stop(this.current);
+                    this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, musicSound.getMinDelay() / 2);
+                }
+
+                if (!this.client.getSoundManager().isPlaying(this.current)) {
+                    this.current = null;
+                    this.timeUntilNextSong = Math.min(
+                        this.timeUntilNextSong, MathHelper.nextInt(this.random, musicSound.getMinDelay(), musicSound.getMaxDelay())
+                    );
+                }
+            }
+
+            this.timeUntilNextSong = Math.min(this.timeUntilNextSong, musicSound.getMaxDelay());
+            if (this.current == null && this.timeUntilNextSong-- <= 0) {
+                this.play(musicInstance);
+            }
         }
     }
 
-    public void play(MusicSound type) {
-        this.current = PositionedSoundInstance.music(type.getSound().value());
+    public void play(MusicInstance music) {
+        this.current = PositionedSoundInstance.music(music.music().getSound().value());
         if (this.current.getSound() != SoundManager.MISSING_SOUND) {
             this.client.getSoundManager().play(this.current);
+            this.client.getSoundManager().setVolume(this.current, music.volume());
         }
 
         this.timeUntilNextSong = Integer.MAX_VALUE;
+        this.volume = music.volume();
     }
 
     public void stop(MusicSound type) {
@@ -63,6 +81,37 @@ public class MusicTracker {
         }
 
         this.timeUntilNextSong += 100;
+    }
+
+    private boolean canFadeTowardsVolume(float volume) {
+        if (this.current == null) {
+            return false;
+        }
+
+        if (this.volume == volume) {
+            return true;
+        }
+
+        if (this.volume < volume) {
+            this.volume = this.volume + MathHelper.clamp(this.volume, 5.0E-4F, 0.005F);
+            if (this.volume > volume) {
+                this.volume = volume;
+            }
+        } else {
+            this.volume = 0.03F * volume + 0.97F * this.volume;
+            if (Math.abs(this.volume - volume) < 1.0E-4F || this.volume < volume) {
+                this.volume = volume;
+            }
+        }
+
+        this.volume = MathHelper.clamp(this.volume, 0.0F, 1.0F);
+        if (this.volume <= 1.0E-4F) {
+            this.stop();
+            return false;
+        } else {
+            this.client.getSoundManager().setVolume(this.current, this.volume);
+            return true;
+        }
     }
 
     public boolean isPlayingType(MusicSound type) {

@@ -62,21 +62,27 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         return i != -1 ? LightmapTextureManager.getBlockLightCoordinates(i) : super.getBlockLight(displayEntity, blockPos);
     }
 
+    protected float getShadowRadius(ST displayEntityRenderState) {
+        DisplayEntity.RenderState renderState = displayEntityRenderState.displayRenderState;
+        return renderState == null ? 0.0F : renderState.shadowRadius().lerp(displayEntityRenderState.lerpProgress);
+    }
+
+    protected float getShadowOpacity(ST displayEntityRenderState) {
+        DisplayEntity.RenderState renderState = displayEntityRenderState.displayRenderState;
+        return renderState == null ? 0.0F : renderState.shadowStrength().lerp(displayEntityRenderState.lerpProgress);
+    }
+
     public void render(ST displayEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
         DisplayEntity.RenderState renderState = displayEntityRenderState.displayRenderState;
-        if (renderState != null) {
-            if (displayEntityRenderState.canRender()) {
-                float f = displayEntityRenderState.lerpProgress;
-                this.shadowRadius = renderState.shadowRadius().lerp(f);
-                this.shadowOpacity = renderState.shadowStrength().lerp(f);
-                super.render(displayEntityRenderState, matrixStack, vertexConsumerProvider, i);
-                matrixStack.push();
-                matrixStack.multiply(this.getBillboardRotation(renderState, displayEntityRenderState, new Quaternionf()));
-                AffineTransformation affineTransformation = renderState.transformation().interpolate(f);
-                matrixStack.multiplyPositionMatrix(affineTransformation.getMatrix());
-                this.render(displayEntityRenderState, matrixStack, vertexConsumerProvider, i, f);
-                matrixStack.pop();
-            }
+        if (renderState != null && displayEntityRenderState.canRender()) {
+            float f = displayEntityRenderState.lerpProgress;
+            super.render(displayEntityRenderState, matrixStack, vertexConsumerProvider, i);
+            matrixStack.push();
+            matrixStack.multiply(this.getBillboardRotation(renderState, displayEntityRenderState, new Quaternionf()));
+            AffineTransformation affineTransformation = renderState.transformation().interpolate(f);
+            matrixStack.multiplyPositionMatrix(affineTransformation.getMatrix());
+            this.render(displayEntityRenderState, matrixStack, vertexConsumerProvider, i, f);
+            matrixStack.pop();
         }
     }
 

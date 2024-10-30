@@ -38,7 +38,7 @@ public class CaveVinesBodyBlock extends AbstractPlantBlock implements CaveVines 
     }
 
     @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
         return new ItemStack(Items.GLOW_BERRIES);
     }
 

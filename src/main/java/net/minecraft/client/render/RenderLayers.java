@@ -74,6 +74,8 @@ public class RenderLayers {
         map.put(Blocks.SEAGRASS, renderLayer3);
         map.put(Blocks.TALL_SEAGRASS, renderLayer3);
         map.put(Blocks.DANDELION, renderLayer3);
+        map.put(Blocks.OPEN_EYEBLOSSOM, renderLayer3);
+        map.put(Blocks.CLOSED_EYEBLOSSOM, renderLayer3);
         map.put(Blocks.POPPY, renderLayer3);
         map.put(Blocks.BLUE_ORCHID, renderLayer3);
         map.put(Blocks.ALLIUM, renderLayer3);
@@ -136,6 +138,7 @@ public class RenderLayers {
         map.put(Blocks.PALE_MOSS_CARPET, renderLayer3);
         map.put(Blocks.PALE_HANGING_MOSS, renderLayer3);
         map.put(Blocks.GLOW_LICHEN, renderLayer3);
+        map.put(Blocks.RESIN_CLUMP, renderLayer3);
         map.put(Blocks.LILY_PAD, renderLayer3);
         map.put(Blocks.NETHER_WART, renderLayer3);
         map.put(Blocks.BREWING_STAND, renderLayer3);
@@ -154,6 +157,8 @@ public class RenderLayers {
         map.put(Blocks.POTTED_FERN, renderLayer3);
         map.put(Blocks.POTTED_DANDELION, renderLayer3);
         map.put(Blocks.POTTED_POPPY, renderLayer3);
+        map.put(Blocks.POTTED_OPEN_EYEBLOSSOM, renderLayer3);
+        map.put(Blocks.POTTED_CLOSED_EYEBLOSSOM, renderLayer3);
         map.put(Blocks.POTTED_BLUE_ORCHID, renderLayer3);
         map.put(Blocks.POTTED_ALLIUM, renderLayer3);
         map.put(Blocks.POTTED_AZURE_BLUET, renderLayer3);

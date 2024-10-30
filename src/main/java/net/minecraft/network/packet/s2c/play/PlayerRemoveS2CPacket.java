@@ -22,7 +22,7 @@ public record PlayerRemoveS2CPacket(List<UUID> profileIds) implements Packet<Cli
     }
 
     @Override
-    public PacketType<PlayerRemoveS2CPacket> getPacketId() {
+    public PacketType<PlayerRemoveS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_INFO_REMOVE;
     }
 

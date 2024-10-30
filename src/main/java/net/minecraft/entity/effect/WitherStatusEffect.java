@@ -3,7 +3,9 @@ package net.minecraft.entity.effect;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 
-class WitherStatusEffect extends StatusEffect {
+public class WitherStatusEffect extends StatusEffect {
+    public static final int FLOWER_CONTACT_EFFECT_DURATION = 40;
+
     protected WitherStatusEffect(StatusEffectCategory statusEffectCategory, int i) {
         super(statusEffectCategory, i);
     }

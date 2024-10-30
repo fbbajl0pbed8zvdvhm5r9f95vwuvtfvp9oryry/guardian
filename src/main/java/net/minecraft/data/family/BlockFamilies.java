@@ -347,6 +347,12 @@ public class BlockFamilies {
         .slab(Blocks.TUFF_BRICK_SLAB)
         .chiseled(Blocks.CHISELED_TUFF_BRICKS)
         .build();
+    public static final BlockFamily RESIN_BRICK = register(Blocks.RESIN_BRICKS)
+        .wall(Blocks.RESIN_BRICK_WALL)
+        .stairs(Blocks.RESIN_BRICK_STAIRS)
+        .slab(Blocks.RESIN_BRICK_SLAB)
+        .chiseled(Blocks.CHISELED_RESIN_BRICKS)
+        .build();
     public static final BlockFamily NETHER_BRICK = register(Blocks.NETHER_BRICKS)
         .fence(Blocks.NETHER_BRICK_FENCE)
         .wall(Blocks.NETHER_BRICK_WALL)

@@ -28,9 +28,9 @@ public class LoadingWidget extends ClickableWidget {
         int i = this.getX() + this.getWidth() / 2;
         int j = this.getY() + this.getHeight() / 2;
         Text text = this.getMessage();
-        context.drawText(this.textRenderer, text, i - this.textRenderer.getWidth(text) / 2, j - 9, Colors.WHITE, false);
+        context.drawTextWithShadow(this.textRenderer, text, i - this.textRenderer.getWidth(text) / 2, j - 9, Colors.WHITE);
         String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
-        context.drawText(this.textRenderer, string, i - this.textRenderer.getWidth(string) / 2, j + 9, Colors.GRAY, false);
+        context.drawTextWithShadow(this.textRenderer, string, i - this.textRenderer.getWidth(string) / 2, j + 9, Colors.GRAY);
     }
 
     @Override

@@ -1,16 +1,10 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.ShaderProgramKeys;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.client.texture.TextureManager;
 
 /**
  * Defines rendering setup and draw logic for particles based on their requirements for depth checking, textures, and transparency.
@@ -21,86 +15,17 @@ import net.minecraft.client.texture.TextureManager;
  * {@link #begin(Tessellator, TextureManager)} is first called to set up render state.
  */
 @Environment(EnvType.CLIENT)
-public interface ParticleTextureSheet {
-    ParticleTextureSheet TERRAIN_SHEET = new ParticleTextureSheet() {
-        @Override
-        public BufferBuilder begin(Tessellator tessellator, TextureManager textureManager) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.depthMask(true);
-            RenderSystem.setShader(ShaderProgramKeys.PARTICLE);
-            RenderSystem.setShaderTexture(0, SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-            return tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
-        }
-
-        @Override
-        public String toString() {
-            return "TERRAIN_SHEET";
-        }
-    };
-    ParticleTextureSheet PARTICLE_SHEET_OPAQUE = new ParticleTextureSheet() {
-        @Override
-        public BufferBuilder begin(Tessellator tessellator, TextureManager textureManager) {
-            RenderSystem.disableBlend();
-            RenderSystem.depthMask(true);
-            RenderSystem.setShader(ShaderProgramKeys.PARTICLE);
-            RenderSystem.setShaderTexture(0, SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE);
-            return tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
-        }
-
-        @Override
-        public String toString() {
-            return "PARTICLE_SHEET_OPAQUE";
-        }
-    };
-    ParticleTextureSheet PARTICLE_SHEET_TRANSLUCENT = new ParticleTextureSheet() {
-        @Override
-        public BufferBuilder begin(Tessellator tessellator, TextureManager textureManager) {
-            RenderSystem.depthMask(true);
-            RenderSystem.setShader(ShaderProgramKeys.PARTICLE);
-            RenderSystem.setShaderTexture(0, SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            return tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
-        }
-
-        @Override
-        public String toString() {
-            return "PARTICLE_SHEET_TRANSLUCENT";
-        }
-    };
-    ParticleTextureSheet CUSTOM = new ParticleTextureSheet() {
-        @Override
-        public BufferBuilder begin(Tessellator tessellator, TextureManager textureManager) {
-            RenderSystem.depthMask(true);
-            RenderSystem.disableBlend();
-            return tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
-        }
-
-        @Override
-        public String toString() {
-            return "CUSTOM";
-        }
-    };
-    ParticleTextureSheet NO_RENDER = new ParticleTextureSheet() {
-        @Nullable
-        @Override
-        public BufferBuilder begin(Tessellator tessellator, TextureManager textureManager) {
-            return null;
-        }
-
-        @Override
-        public String toString() {
-            return "NO_RENDER";
-        }
-    };
-
-    /**
-     * Called to set up OpenGL render state for drawing particles of a given type.
-     * 
-     * @param textureManager texture loading context
-     */
-    @Nullable
-    BufferBuilder begin(Tessellator tessellator, TextureManager textureManager);
+public record ParticleTextureSheet(String name, @Nullable RenderLayer renderType) {
+    public static final ParticleTextureSheet TERRAIN_SHEET = new ParticleTextureSheet(
+        "TERRAIN_SHEET", RenderLayer.getTranslucentParticle(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
+    );
+    public static final ParticleTextureSheet PARTICLE_SHEET_OPAQUE = new ParticleTextureSheet(
+        "PARTICLE_SHEET_OPAQUE", RenderLayer.getOpaqueParticle(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE)
+    );
+    public static final ParticleTextureSheet PARTICLE_SHEET_TRANSLUCENT = new ParticleTextureSheet(
+        "PARTICLE_SHEET_TRANSLUCENT", RenderLayer.getTranslucentParticle(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE)
+    );
+    public static final ParticleTextureSheet CUSTOM = new ParticleTextureSheet("CUSTOM", null);
+    public static final ParticleTextureSheet NO_RENDER = new ParticleTextureSheet("NO_RENDER", null);
 }
 

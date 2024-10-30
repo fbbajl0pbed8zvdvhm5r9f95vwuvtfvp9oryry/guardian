@@ -14,13 +14,13 @@ public record RecipeBookAddS2CPacket(List<RecipeBookAddS2CPacket.Entry> entries,
     public static final PacketCodec<RegistryByteBuf, RecipeBookAddS2CPacket> CODEC = PacketCodec.tuple(
         RecipeBookAddS2CPacket.Entry.PACKET_CODEC.collect(PacketCodecs.toList()),
         RecipeBookAddS2CPacket::entries,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         RecipeBookAddS2CPacket::replace,
         RecipeBookAddS2CPacket::new
     );
 
     @Override
-    public PacketType<RecipeBookAddS2CPacket> getPacketId() {
+    public PacketType<RecipeBookAddS2CPacket> getPacketType() {
         return PlayPackets.RECIPE_BOOK_ADD;
     }
 

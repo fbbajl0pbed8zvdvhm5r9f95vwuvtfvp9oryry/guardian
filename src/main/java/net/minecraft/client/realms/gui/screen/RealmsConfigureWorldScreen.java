@@ -231,8 +231,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             if (this.isMinigame()) {
                 String string2 = this.server.getMinigameName();
                 if (string2 != null) {
-                    context.drawText(
-                        this.textRenderer, Text.translatable("mco.configure.world.minigame", string2), this.left_x + 80 + 20 + 10, row(13), Colors.WHITE, false
+                    context.drawTextWithShadow(
+                        this.textRenderer, Text.translatable("mco.configure.world.minigame", string2), this.left_x + 80 + 20 + 10, row(13), Colors.WHITE
                     );
                 }
             }

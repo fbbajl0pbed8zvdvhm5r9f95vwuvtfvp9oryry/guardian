@@ -138,7 +138,7 @@ public class BigDripleafStemBlock extends HorizontalFacingBlock implements Ferti
     }
 
     @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
         return new ItemStack(Blocks.BIG_DRIPLEAF);
     }
 }

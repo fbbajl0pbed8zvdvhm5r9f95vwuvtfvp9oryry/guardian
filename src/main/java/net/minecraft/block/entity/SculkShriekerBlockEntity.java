@@ -176,7 +176,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         return this.warningLevel < 4
             ? false
             : LargeEntitySpawnHelper.trySpawnAt(
-                    EntityType.WARDEN, SpawnReason.TRIGGERED, world, this.getPos(), 20, 5, 6, LargeEntitySpawnHelper.Requirements.WARDEN
+                    EntityType.WARDEN, SpawnReason.TRIGGERED, world, this.getPos(), 20, 5, 6, LargeEntitySpawnHelper.Requirements.WARDEN, false
                 )
                 .isPresent();
     }

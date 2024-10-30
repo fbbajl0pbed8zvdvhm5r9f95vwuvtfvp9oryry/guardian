@@ -87,25 +87,16 @@ public class PlayerInventory implements Inventory, Nameable {
         return -1;
     }
 
-    public void addPickBlock(ItemStack stack) {
-        int i = this.getSlotWithStack(stack);
-        if (isValidHotbarIndex(i)) {
-            this.selectedSlot = i;
-        } else {
-            if (i == -1) {
-                this.selectedSlot = this.getSwappableHotbarSlot();
-                if (!this.main.get(this.selectedSlot).isEmpty()) {
-                    int j = this.getEmptySlot();
-                    if (j != -1) {
-                        this.main.set(j, this.main.get(this.selectedSlot));
-                    }
-                }
-
-                this.main.set(this.selectedSlot, stack);
-            } else {
-                this.swapSlotWithHotbar(i);
+    public void swapStackWithHotbar(ItemStack stack) {
+        this.selectedSlot = this.getSwappableHotbarSlot();
+        if (!this.main.get(this.selectedSlot).isEmpty()) {
+            int i = this.getEmptySlot();
+            if (i != -1) {
+                this.main.set(i, this.main.get(this.selectedSlot));
             }
         }
+
+        this.main.set(this.selectedSlot, stack);
     }
 
     public void swapSlotWithHotbar(int slot) {

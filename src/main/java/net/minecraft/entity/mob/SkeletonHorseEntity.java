@@ -141,7 +141,7 @@ public class SkeletonHorseEntity extends AbstractHorseEntity {
     }
 
     @Override
-    protected float getBaseMovementSpeedMultiplier() {
+    protected float getBaseWaterMovementSpeedMultiplier() {
         return 0.96F;
     }
 

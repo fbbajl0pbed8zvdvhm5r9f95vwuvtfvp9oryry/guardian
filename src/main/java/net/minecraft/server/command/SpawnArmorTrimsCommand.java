@@ -63,7 +63,8 @@ public class SpawnArmorTrimsCommand {
         ArmorTrimMaterials.EMERALD,
         ArmorTrimMaterials.DIAMOND,
         ArmorTrimMaterials.LAPIS,
-        ArmorTrimMaterials.AMETHYST
+        ArmorTrimMaterials.AMETHYST,
+        ArmorTrimMaterials.RESIN
     );
     private static final ToIntFunction<RegistryKey<ArmorTrimPattern>> PATTERN_INDEX_GETTER = Util.lastIndexGetter(PATTERNS);
     private static final ToIntFunction<RegistryKey<ArmorTrimMaterial>> MATERIAL_INDEX_GETTER = Util.lastIndexGetter(MATERIALS);

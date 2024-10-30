@@ -27,7 +27,7 @@ public record DynamicRegistriesS2CPacket(RegistryKey<? extends Registry<?>> regi
     );
 
     @Override
-    public PacketType<DynamicRegistriesS2CPacket> getPacketId() {
+    public PacketType<DynamicRegistriesS2CPacket> getPacketType() {
         return ConfigPackets.REGISTRY_DATA;
     }
 

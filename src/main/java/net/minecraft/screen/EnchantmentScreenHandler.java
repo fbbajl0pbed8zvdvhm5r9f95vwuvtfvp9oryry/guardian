@@ -1,6 +1,5 @@
 package net.minecraft.screen;
 
-import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.advancement.criterion.Criteria;
@@ -32,7 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 
 public class EnchantmentScreenHandler extends ScreenHandler {
-    static final Identifier EMPTY_LAPIS_SLOT_TEXTURE = Identifier.ofVanilla("item/empty_slot_lapis_lazuli");
+    static final Identifier EMPTY_LAPIS_LAZULI_SLOT_TEXTURE = Identifier.ofVanilla("container/slot/lapis_lazuli");
     private final Inventory inventory = new SimpleInventory(2) {
         @Override
         public void markDirty() {
@@ -67,8 +66,8 @@ public class EnchantmentScreenHandler extends ScreenHandler {
             }
 
             @Override
-            public Pair<Identifier, Identifier> getBackgroundSprite() {
-                return Pair.of(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, EnchantmentScreenHandler.EMPTY_LAPIS_SLOT_TEXTURE);
+            public Identifier getBackgroundSprite() {
+                return EnchantmentScreenHandler.EMPTY_LAPIS_LAZULI_SLOT_TEXTURE;
             }
         });
         this.addPlayerSlots(playerInventory, 8, 84);

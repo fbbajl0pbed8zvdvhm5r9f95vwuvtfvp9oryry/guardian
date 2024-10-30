@@ -48,7 +48,7 @@ public class ItemEnchantmentsComponent implements TooltipAppender {
     public static final PacketCodec<RegistryByteBuf, ItemEnchantmentsComponent> PACKET_CODEC = PacketCodec.tuple(
         PacketCodecs.map(Object2IntOpenHashMap::new, Enchantment.ENTRY_PACKET_CODEC, PacketCodecs.VAR_INT),
         component -> component.enchantments,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         component -> component.showInTooltip,
         ItemEnchantmentsComponent::new
     );

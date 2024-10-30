@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.SlimeOverlayFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SlimeEntityModel;
@@ -21,9 +20,8 @@ public class SlimeEntityRenderer extends MobEntityRenderer<SlimeEntity, SlimeEnt
         this.addFeature(new SlimeOverlayFeatureRenderer(this, context.getModelLoader()));
     }
 
-    public void render(SlimeEntityRenderState slimeEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
-        this.shadowRadius = 0.25F * slimeEntityRenderState.size;
-        super.render(slimeEntityRenderState, matrixStack, vertexConsumerProvider, i);
+    protected float getShadowRadius(SlimeEntityRenderState slimeEntityRenderState) {
+        return slimeEntityRenderState.size * 0.25F;
     }
 
     protected void scale(SlimeEntityRenderState slimeEntityRenderState, MatrixStack matrixStack) {

@@ -19,7 +19,7 @@ public record PingResultS2CPacket(long startTime) implements Packet<ClientPingRe
     }
 
     @Override
-    public PacketType<PingResultS2CPacket> getPacketId() {
+    public PacketType<PingResultS2CPacket> getPacketType() {
         return PingPackets.PONG_RESPONSE;
     }
 

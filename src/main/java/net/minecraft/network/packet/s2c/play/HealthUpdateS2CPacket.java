@@ -32,7 +32,7 @@ public class HealthUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<HealthUpdateS2CPacket> getPacketId() {
+    public PacketType<HealthUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_HEALTH;
     }
 

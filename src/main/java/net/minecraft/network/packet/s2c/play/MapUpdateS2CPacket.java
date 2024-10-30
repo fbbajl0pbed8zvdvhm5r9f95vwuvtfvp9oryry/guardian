@@ -23,7 +23,7 @@ public record MapUpdateS2CPacket(
         MapUpdateS2CPacket::mapId,
         PacketCodecs.BYTE,
         MapUpdateS2CPacket::scale,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         MapUpdateS2CPacket::locked,
         MapDecoration.CODEC.collect(PacketCodecs.toList()).collect(PacketCodecs::optional),
         MapUpdateS2CPacket::decorations,
@@ -39,7 +39,7 @@ public record MapUpdateS2CPacket(
     }
 
     @Override
-    public PacketType<MapUpdateS2CPacket> getPacketId() {
+    public PacketType<MapUpdateS2CPacket> getPacketType() {
         return PlayPackets.MAP_ITEM_DATA;
     }
 

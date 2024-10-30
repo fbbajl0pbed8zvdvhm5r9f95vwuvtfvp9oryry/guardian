@@ -13,6 +13,8 @@ import net.minecraft.client.render.entity.state.DonkeyEntityRenderState;
 
 @Environment(EnvType.CLIENT)
 public class DonkeyEntityModel extends AbstractHorseEntityModel<DonkeyEntityRenderState> {
+    public static final float field_55113 = 0.87F;
+    public static final float field_55114 = 0.92F;
     private final ModelPart leftChest = this.body.getChild(EntityModelPartNames.LEFT_CHEST);
     private final ModelPart rightChest = this.body.getChild(EntityModelPartNames.RIGHT_CHEST);
 
@@ -20,16 +22,16 @@ public class DonkeyEntityModel extends AbstractHorseEntityModel<DonkeyEntityRend
         super(modelPart);
     }
 
-    public static TexturedModelData getTexturedModelData() {
+    public static TexturedModelData getTexturedModelData(float scale) {
         ModelData modelData = AbstractHorseEntityModel.getModelData(Dilation.NONE);
         addDonkeyParts(modelData.getRoot());
-        return TexturedModelData.of(modelData, 64, 64);
+        return TexturedModelData.of(modelData, 64, 64).transform(ModelTransformer.scaling(scale));
     }
 
-    public static TexturedModelData getBabyTexturedModelData() {
+    public static TexturedModelData getBabyTexturedModelData(float scale) {
         ModelData modelData = AbstractHorseEntityModel.getBabyModelData(Dilation.NONE);
         addDonkeyParts(modelData.getRoot());
-        return TexturedModelData.of(AbstractHorseEntityModel.BABY_TRANSFORMER.apply(modelData), 64, 64);
+        return TexturedModelData.of(AbstractHorseEntityModel.BABY_TRANSFORMER.apply(modelData), 64, 64).transform(ModelTransformer.scaling(scale));
     }
 
     private static void addDonkeyParts(ModelPartData root) {

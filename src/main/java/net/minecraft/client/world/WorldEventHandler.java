@@ -9,7 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BrushableBlock;
 import net.minecraft.block.ComposterBlock;
-import net.minecraft.block.MultifaceGrowthBlock;
+import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.PointedDripstoneBlock;
 import net.minecraft.block.SculkShriekerBlock;
 import net.minecraft.block.entity.VaultBlockEntity;
@@ -528,7 +528,7 @@ public class WorldEventHandler {
                 ParticleUtil.spawnSmashAttackParticles(this.world, pos, data);
                 break;
             case 3000:
-                this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.world.addParticle(ParticleTypes.EXPLOSION_EMITTER, true, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 this.world
                     .playSoundAtBlockCenter(
                         pos,
@@ -588,7 +588,7 @@ public class WorldEventHandler {
                             ParticleUtil.spawnParticles(this.world, pos, new SculkChargeParticleEffect(fb), intProvider, direction, supplier, gb);
                         }
                     } else {
-                        for (Direction direction2 : MultifaceGrowthBlock.flagToDirections(b)) {
+                        for (Direction direction2 : MultifaceBlock.flagToDirections(b)) {
                             float hb = direction2 == Direction.UP ? (float) Math.PI : 0.0F;
                             double ib = 0.35;
                             ParticleUtil.spawnParticles(this.world, pos, new SculkChargeParticleEffect(hb), intProvider, direction2, supplier, 0.35);
@@ -621,9 +621,7 @@ public class WorldEventHandler {
             case 3007:
                 for (int qb = 0; qb < 10; qb++) {
                     this.world
-                        .addParticle(
-                            new ShriekParticleEffect(qb * 5), false, pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP, pos.getZ() + 0.5, 0.0, 0.0, 0.0
-                        );
+                        .addParticle(new ShriekParticleEffect(qb * 5), pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 }
 
                 BlockState blockState3 = this.world.getBlockState(pos);

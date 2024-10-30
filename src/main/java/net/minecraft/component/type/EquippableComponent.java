@@ -58,11 +58,11 @@ public record EquippableComponent(
         EquippableComponent::cameraOverlay,
         PacketCodecs.registryEntryList(RegistryKeys.ENTITY_TYPE).collect(PacketCodecs::optional),
         EquippableComponent::allowedEntities,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         EquippableComponent::dispensable,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         EquippableComponent::swappable,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         EquippableComponent::damageOnHurt,
         EquippableComponent::new
     );

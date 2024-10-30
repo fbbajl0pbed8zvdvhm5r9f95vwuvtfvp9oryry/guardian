@@ -30,7 +30,7 @@ public class EntityAttachS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<EntityAttachS2CPacket> getPacketId() {
+    public PacketType<EntityAttachS2CPacket> getPacketType() {
         return PlayPackets.SET_ENTITY_LINK;
     }
 

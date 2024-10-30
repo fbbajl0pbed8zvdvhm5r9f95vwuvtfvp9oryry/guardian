@@ -51,7 +51,6 @@ public class BlockTypes {
         Registry.register(registry, "cave_vines_plant", CaveVinesBodyBlock.CODEC);
         Registry.register(registry, "ceiling_hanging_sign", HangingSignBlock.CODEC);
         Registry.register(registry, "chain", ChainBlock.CODEC);
-        Registry.register(registry, "cherry_leaves", CherryLeavesBlock.CODEC);
         Registry.register(registry, "chest", ChestBlock.CODEC);
         Registry.register(registry, "chiseled_book_shelf", ChiseledBookshelfBlock.CODEC);
         Registry.register(registry, "chorus_flower", ChorusFlowerBlock.CODEC);
@@ -89,6 +88,7 @@ public class BlockTypes {
         Registry.register(registry, "end_portal", EndPortalBlock.CODEC);
         Registry.register(registry, "end_portal_frame", EndPortalFrameBlock.CODEC);
         Registry.register(registry, "end_rod", EndRodBlock.CODEC);
+        Registry.register(registry, "eyeblossom", EyeblossomBlock.CODEC);
         Registry.register(registry, "farm", FarmlandBlock.CODEC);
         Registry.register(registry, "bonemealable_feature_placer", MossBlock.CODEC);
         Registry.register(registry, "fence", FenceBlock.CODEC);
@@ -140,6 +140,7 @@ public class BlockTypes {
         Registry.register(registry, "mossy_carpet", PaleMossCarpetBlock.CODEC);
         Registry.register(registry, "moving_piston", PistonExtensionBlock.CODEC);
         Registry.register(registry, "mud", MudBlock.CODEC);
+        Registry.register(registry, "multiface", MultifaceBlock.CODEC);
         Registry.register(registry, "mushroom", MushroomPlantBlock.CODEC);
         Registry.register(registry, "mycelium", MyceliumBlock.CODEC);
         Registry.register(registry, "nether_portal", NetherPortalBlock.CODEC);
@@ -150,6 +151,7 @@ public class BlockTypes {
         Registry.register(registry, "nylium", NyliumBlock.CODEC);
         Registry.register(registry, "observer", ObserverBlock.CODEC);
         Registry.register(registry, "piglinwallskull", WallPiglinHeadBlock.CODEC);
+        Registry.register(registry, "particle_leaves", ParticleLeavesBlock.CODEC);
         Registry.register(registry, "pink_petals", FlowerbedBlock.CODEC);
         Registry.register(registry, "piston_base", PistonBlock.CODEC);
         Registry.register(registry, "piston_head", PistonHeadBlock.CODEC);

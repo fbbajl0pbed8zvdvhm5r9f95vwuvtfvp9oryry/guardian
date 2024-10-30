@@ -431,19 +431,6 @@ public abstract class BlockEntity {
         return Registries.BLOCK_ENTITY_TYPE.getId(this.getType()) + " // " + this.getClass().getCanonicalName();
     }
 
-    /**
-     * {@return whether the block item should require the player to have operator
-     * permissions to copy the block entity data on placement}
-     * 
-     * <p>Block entities that can execute commands should override this to return
-     * {@code true}.
-     * 
-     * @see net.minecraft.entity.player.PlayerEntity#isCreativeLevelTwoOp
-     */
-    public boolean copyItemDataRequiresOperator() {
-        return false;
-    }
-
     public BlockEntityType<?> getType() {
         return this.type;
     }

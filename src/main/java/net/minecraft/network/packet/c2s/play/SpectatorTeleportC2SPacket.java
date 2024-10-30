@@ -30,7 +30,7 @@ public class SpectatorTeleportC2SPacket implements Packet<ServerPlayPacketListen
     }
 
     @Override
-    public PacketType<SpectatorTeleportC2SPacket> getPacketId() {
+    public PacketType<SpectatorTeleportC2SPacket> getPacketType() {
         return PlayPackets.TELEPORT_TO_ENTITY;
     }
 

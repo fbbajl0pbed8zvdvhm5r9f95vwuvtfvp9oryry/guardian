@@ -427,6 +427,8 @@ public class FireBlock extends AbstractFireBlock {
         fireBlock.registerFlammableBlock(Blocks.LARGE_FERN, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.DANDELION, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.POPPY, 60, 100);
+        fireBlock.registerFlammableBlock(Blocks.OPEN_EYEBLOSSOM, 60, 100);
+        fireBlock.registerFlammableBlock(Blocks.CLOSED_EYEBLOSSOM, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.BLUE_ORCHID, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.ALLIUM, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.AZURE_BLUET, 60, 100);
@@ -477,9 +479,9 @@ public class FireBlock extends AbstractFireBlock {
         fireBlock.registerFlammableBlock(Blocks.GREEN_CARPET, 60, 20);
         fireBlock.registerFlammableBlock(Blocks.RED_CARPET, 60, 20);
         fireBlock.registerFlammableBlock(Blocks.BLACK_CARPET, 60, 20);
-        fireBlock.registerFlammableBlock(Blocks.PALE_MOSS_BLOCK, 60, 20);
-        fireBlock.registerFlammableBlock(Blocks.PALE_MOSS_CARPET, 60, 20);
-        fireBlock.registerFlammableBlock(Blocks.PALE_HANGING_MOSS, 60, 100);
+        fireBlock.registerFlammableBlock(Blocks.PALE_MOSS_BLOCK, 5, 100);
+        fireBlock.registerFlammableBlock(Blocks.PALE_MOSS_CARPET, 5, 100);
+        fireBlock.registerFlammableBlock(Blocks.PALE_HANGING_MOSS, 5, 100);
         fireBlock.registerFlammableBlock(Blocks.DRIED_KELP_BLOCK, 30, 60);
         fireBlock.registerFlammableBlock(Blocks.BAMBOO, 60, 60);
         fireBlock.registerFlammableBlock(Blocks.SCAFFOLDING, 60, 60);

@@ -43,9 +43,9 @@ public class DustColorTransitionParticle extends AbstractDustParticle<DustColorT
     }
 
     @Override
-    public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
         this.updateColor(tickDelta);
-        super.buildGeometry(vertexConsumer, camera, tickDelta);
+        super.render(vertexConsumer, camera, tickDelta);
     }
 
     @Environment(EnvType.CLIENT)

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -46,6 +47,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
             PlayerListS2CPacket.Action.UPDATE_LISTED,
             PlayerListS2CPacket.Action.UPDATE_LATENCY,
             PlayerListS2CPacket.Action.UPDATE_DISPLAY_NAME,
+            PlayerListS2CPacket.Action.UPDATE_HAT,
             PlayerListS2CPacket.Action.UPDATE_LIST_ORDER
         );
         return new PlayerListS2CPacket(enumSet, players);
@@ -76,7 +78,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<PlayerListS2CPacket> getPacketId() {
+    public PacketType<PlayerListS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_INFO_UPDATE;
     }
 
@@ -122,7 +124,8 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
             (serialized, buf) -> serialized.displayName = PacketByteBuf.readNullable(buf, TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC),
             (buf, entry) -> PacketByteBuf.writeNullable(buf, entry.displayName(), TextCodecs.UNLIMITED_REGISTRY_PACKET_CODEC)
         ),
-        UPDATE_LIST_ORDER((serialized, buf) -> serialized.listOrder = buf.readVarInt(), (buf, entry) -> buf.writeVarInt(entry.listOrder));
+        UPDATE_LIST_ORDER((serialized, buf) -> serialized.listOrder = buf.readVarInt(), (buf, entry) -> buf.writeVarInt(entry.listOrder)),
+        UPDATE_HAT((serialized, buf) -> serialized.showHat = buf.readBoolean(), (buf, entry) -> buf.writeBoolean(entry.showHat));
 
         final PlayerListS2CPacket.Action.Reader reader;
         final PlayerListS2CPacket.Action.Writer writer;
@@ -148,6 +151,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
         int latency,
         GameMode gameMode,
         @Nullable Text displayName,
+        boolean showHat,
         int listOrder,
         @Nullable PublicPlayerSession.Serialized chatSession
     ) {
@@ -159,6 +163,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
                 player.networkHandler.getLatency(),
                 player.interactionManager.getGameMode(),
                 player.getPlayerListName(),
+                player.isPartVisible(PlayerModelPart.HAT),
                 player.getPlayerListOrder(),
                 Nullables.map(player.getSession(), PublicPlayerSession::toSerialized)
             );
@@ -174,6 +179,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
         GameMode gameMode = GameMode.DEFAULT;
         @Nullable
         Text displayName;
+        boolean showHat;
         int listOrder;
         @Nullable
         PublicPlayerSession.Serialized session;
@@ -184,7 +190,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
 
         PlayerListS2CPacket.Entry toEntry() {
             return new PlayerListS2CPacket.Entry(
-                this.profileId, this.gameProfile, this.listed, this.latency, this.gameMode, this.displayName, this.listOrder, this.session
+                this.profileId, this.gameProfile, this.listed, this.latency, this.gameMode, this.displayName, this.showHat, this.listOrder, this.session
             );
         }
     }

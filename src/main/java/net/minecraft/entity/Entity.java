@@ -1058,9 +1058,10 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             }
 
             this.queuedCollisionChecks.add(new Entity.QueuedCollisionCheck(lastRenderPos, pos));
-            this.checkBlockCollision(this.queuedCollisionChecks, this.collidedBlocks);
-            boolean bl = Iterables.any(this.collidedBlocks, state -> state.isIn(BlockTags.FIRE) || state.isOf(Blocks.LAVA));
+            List<Entity.QueuedCollisionCheck> list = List.copyOf(this.queuedCollisionChecks);
             this.queuedCollisionChecks.clear();
+            this.checkBlockCollision(list, this.collidedBlocks);
+            boolean bl = Iterables.any(this.collidedBlocks, state -> state.isIn(BlockTags.FIRE) || state.isOf(Blocks.LAVA));
             this.collidedBlocks.clear();
             if (!bl && this.isAlive()) {
                 if (this.fireTicks <= 0) {
@@ -5181,12 +5182,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return this.pos.x;
     }
 
-    public double offsetX(double widthScale) {
+    public double getBodyX(double widthScale) {
         return this.pos.x + this.getWidth() * widthScale;
     }
 
     public double getParticleX(double widthScale) {
-        return this.offsetX((2.0 * this.random.nextDouble() - 1.0) * widthScale);
+        return this.getBodyX((2.0 * this.random.nextDouble() - 1.0) * widthScale);
     }
 
     public final int getBlockY() {
@@ -5217,12 +5218,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return this.pos.z;
     }
 
-    public double offsetZ(double widthScale) {
+    public double getBodyZ(double widthScale) {
         return this.pos.z + this.getWidth() * widthScale;
     }
 
     public double getParticleZ(double widthScale) {
-        return this.offsetZ((2.0 * this.random.nextDouble() - 1.0) * widthScale);
+        return this.getBodyZ((2.0 * this.random.nextDouble() - 1.0) * widthScale);
     }
 
     /**

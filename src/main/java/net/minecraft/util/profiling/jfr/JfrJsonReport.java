@@ -16,6 +16,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
 import java.util.stream.DoubleStream;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.Quantiles;
@@ -28,6 +29,7 @@ import net.minecraft.util.profiling.jfr.sample.LongRunningSampleStatistics;
 import net.minecraft.util.profiling.jfr.sample.NetworkIoStatistics;
 import net.minecraft.util.profiling.jfr.sample.PacketSample;
 import net.minecraft.util.profiling.jfr.sample.ServerTickTimeSample;
+import net.minecraft.util.profiling.jfr.sample.StructureGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ThreadAllocationStatisticsSample;
 import net.minecraft.world.chunk.ChunkStatus;
 
@@ -68,6 +70,7 @@ public class JfrJsonReport {
         jsonObject.add("serverTick", this.collectServerTickSection(profile.serverTickTimeSamples()));
         jsonObject.add("threadAllocation", this.collectThreadAllocationSection(profile.threadAllocationMap()));
         jsonObject.add("chunkGen", this.collectChunkGenSection(profile.getChunkGenerationSampleStatistics()));
+        jsonObject.add("structureGen", this.collectStructureGenSection(profile.structureGenerationSamples()));
         return this.gson.toJson(jsonObject);
     }
 
@@ -77,6 +80,49 @@ public class JfrJsonReport {
         jsonObject.addProperty("gcCount", statistics.count());
         jsonObject.addProperty("gcOverHeadPercent", statistics.getGcDurationRatio());
         jsonObject.addProperty("gcTotalDurationMs", statistics.gcDuration().toMillis());
+        return jsonObject;
+    }
+
+    private JsonElement collectStructureGenSection(List<StructureGenerationSample> structureGenerationSamples) {
+        JsonObject jsonObject = new JsonObject();
+        LongRunningSampleStatistics<StructureGenerationSample> longRunningSampleStatistics = LongRunningSampleStatistics.fromSamples(structureGenerationSamples);
+        JsonArray jsonArray = new JsonArray();
+        jsonObject.add("structure", jsonArray);
+        structureGenerationSamples.stream()
+            .collect(Collectors.groupingBy(StructureGenerationSample::structureName))
+            .forEach(
+                (name, samples) -> {
+                    JsonObject jsonObject2 = new JsonObject();
+                    jsonArray.add(jsonObject2);
+                    jsonObject2.addProperty("name", name);
+                    LongRunningSampleStatistics<StructureGenerationSample> longRunningSampleStatistics2 = LongRunningSampleStatistics.fromSamples(
+                        (List<StructureGenerationSample>)samples
+                    );
+                    jsonObject2.addProperty("count", longRunningSampleStatistics2.count());
+                    jsonObject2.addProperty("durationNanosTotal", longRunningSampleStatistics2.totalDuration().toNanos());
+                    jsonObject2.addProperty("durationNanosAvg", longRunningSampleStatistics2.totalDuration().toNanos() / longRunningSampleStatistics2.count());
+                    JsonObject jsonObject3 = Util.make(new JsonObject(), jsonObject2x -> jsonObject2.add("durationNanosPercentiles", jsonObject2x));
+                    longRunningSampleStatistics2.quantiles().forEach((integer, double_) -> jsonObject3.addProperty("p" + integer, double_));
+                    Function<StructureGenerationSample, JsonElement> function = sample -> {
+                        JsonObject jsonObjectxx = new JsonObject();
+                        jsonObjectxx.addProperty("durationNanos", sample.duration().toNanos());
+                        jsonObjectxx.addProperty("chunkPosX", sample.chunkPos().x);
+                        jsonObjectxx.addProperty("chunkPosZ", sample.chunkPos().z);
+                        jsonObjectxx.addProperty("structureName", sample.structureName());
+                        jsonObjectxx.addProperty("level", sample.level());
+                        jsonObjectxx.addProperty("success", sample.success());
+                        return jsonObjectxx;
+                    };
+                    jsonObject.add("fastest", function.apply(longRunningSampleStatistics.fastestSample()));
+                    jsonObject.add("slowest", function.apply(longRunningSampleStatistics.slowestSample()));
+                    jsonObject.add(
+                        "secondSlowest",
+                        longRunningSampleStatistics.secondSlowestSample() != null
+                            ? function.apply(longRunningSampleStatistics.secondSlowestSample())
+                            : JsonNull.INSTANCE
+                    );
+                }
+            );
         return jsonObject;
     }
 

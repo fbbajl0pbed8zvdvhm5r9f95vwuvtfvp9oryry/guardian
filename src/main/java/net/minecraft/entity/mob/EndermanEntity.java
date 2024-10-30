@@ -213,7 +213,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     }
 
     boolean isPlayerStaring(PlayerEntity player) {
-        return this.isEntityLookingAtMe(player, 0.025, true, false, LivingEntity.NOT_WEARING_GAZE_DISGUISE_PREDICATE, this::getEyeY);
+        return !LivingEntity.NOT_WEARING_GAZE_DISGUISE_PREDICATE.test(player) ? false : this.isEntityLookingAtMe(player, 0.025, true, false, this.getEyeY());
     }
 
     @Override

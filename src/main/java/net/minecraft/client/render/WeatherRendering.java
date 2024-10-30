@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -9,7 +8,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.particle.ParticleEffect;
@@ -39,7 +37,7 @@ public class WeatherRendering {
     private static final Identifier SNOW_TEXTURE = Identifier.ofVanilla("textures/environment/snow.png");
     private static final int field_53152 = 32;
     private static final int field_53153 = 16;
-    private int field_53154;
+    private int soundChance;
     /**
      * Given {@code -16 <= z < 16} and {@code -16 <= x < 16}, let {@code i = 32 * (z + 16) + (x + 16)}.
      * Then {@code NORMAL_LINE_DX[i]} and {@code NORMAL_LINE_DZ[i]} describe the
@@ -62,7 +60,7 @@ public class WeatherRendering {
         }
     }
 
-    public void renderPrecipitation(World world, LightmapTextureManager lightmapTextureManager, int ticks, float delta, Vec3d pos) {
+    public void renderPrecipitation(World world, VertexConsumerProvider vertexConsumers, int ticks, float delta, Vec3d pos) {
         float f = world.getRainGradient(delta);
         if (!(f <= 0.0F)) {
             int i = MinecraftClient.isFancyGraphicsOrBetter() ? 10 : 5;
@@ -70,7 +68,7 @@ public class WeatherRendering {
             List<WeatherRendering.Piece> list2 = new ArrayList<>();
             this.buildPrecipitationPieces(world, ticks, delta, pos, i, list, list2);
             if (!list.isEmpty() || !list2.isEmpty()) {
-                this.renderPrecipitation(lightmapTextureManager, pos, i, f, list, list2);
+                this.renderPrecipitation(vertexConsumers, pos, i, f, list, list2);
             }
         }
     }
@@ -108,34 +106,22 @@ public class WeatherRendering {
     }
 
     private void renderPrecipitation(
-        LightmapTextureManager lightmapTextureManager,
+        VertexConsumerProvider vertexConsumers,
         Vec3d pos,
         int range,
         float gradient,
         List<WeatherRendering.Piece> rainPieces,
         List<WeatherRendering.Piece> snowPieces
     ) {
-        lightmapTextureManager.enable();
-        Tessellator tessellator = Tessellator.getInstance();
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(MinecraftClient.isFabulousGraphicsOrBetter());
-        RenderSystem.setShader(ShaderProgramKeys.PARTICLE);
         if (!rainPieces.isEmpty()) {
-            RenderSystem.setShaderTexture(0, RAIN_TEXTURE);
-            this.renderPieces(tessellator, rainPieces, pos, 1.0F, range, gradient);
+            RenderLayer renderLayer = RenderLayer.getWeather(RAIN_TEXTURE, MinecraftClient.isFabulousGraphicsOrBetter());
+            this.renderPieces(vertexConsumers.getBuffer(renderLayer), rainPieces, pos, 1.0F, range, gradient);
         }
 
         if (!snowPieces.isEmpty()) {
-            RenderSystem.setShaderTexture(0, SNOW_TEXTURE);
-            this.renderPieces(tessellator, snowPieces, pos, 0.8F, range, gradient);
+            RenderLayer renderLayer2 = RenderLayer.getWeather(SNOW_TEXTURE, MinecraftClient.isFabulousGraphicsOrBetter());
+            this.renderPieces(vertexConsumers.getBuffer(renderLayer2), snowPieces, pos, 0.8F, range, gradient);
         }
-
-        RenderSystem.depthMask(true);
-        RenderSystem.enableCull();
-        RenderSystem.disableBlend();
-        lightmapTextureManager.disable();
     }
 
     private WeatherRendering.Piece createRainPiece(Random random, int ticks, int x, int yMin, int yMax, int z, int light, float tickDelta) {
@@ -158,9 +144,7 @@ public class WeatherRendering {
         return new WeatherRendering.Piece(x, z, yMin, yMax, g, i + h, j);
     }
 
-    private void renderPieces(Tessellator tessellator, List<WeatherRendering.Piece> pieces, Vec3d pos, float intensity, int range, float gradient) {
-        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
-
+    private void renderPieces(VertexConsumer vertexConsumer, List<WeatherRendering.Piece> pieces, Vec3d pos, float intensity, int range, float gradient) {
         for (WeatherRendering.Piece piece : pieces) {
             float f = (float)(piece.x + 0.5 - pos.x);
             float g = (float)(piece.z + 0.5 - pos.z);
@@ -180,13 +164,11 @@ public class WeatherRendering {
             float u = piece.uOffset + 1.0F;
             float v = piece.bottomY * 0.25F + piece.vOffset;
             float w = piece.topY * 0.25F + piece.vOffset;
-            bufferBuilder.vertex(n, p, r).texture(t, v).color(j).light(piece.lightCoords);
-            bufferBuilder.vertex(o, p, s).texture(u, v).color(j).light(piece.lightCoords);
-            bufferBuilder.vertex(o, q, s).texture(u, w).color(j).light(piece.lightCoords);
-            bufferBuilder.vertex(n, q, r).texture(t, w).color(j).light(piece.lightCoords);
+            vertexConsumer.vertex(n, p, r).texture(t, v).color(j).light(piece.lightCoords);
+            vertexConsumer.vertex(o, p, s).texture(u, v).color(j).light(piece.lightCoords);
+            vertexConsumer.vertex(o, q, s).texture(u, w).color(j).light(piece.lightCoords);
+            vertexConsumer.vertex(n, q, r).texture(t, w).color(j).light(piece.lightCoords);
         }
-
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
     }
 
     public void addParticlesAndSound(ClientWorld world, Camera camera, int ticks, ParticlesMode particlesMode) {
@@ -227,8 +209,8 @@ public class WeatherRendering {
                 }
             }
 
-            if (blockPos2 != null && random.nextInt(3) < this.field_53154++) {
-                this.field_53154 = 0;
+            if (blockPos2 != null && random.nextInt(3) < this.soundChance++) {
+                this.soundChance = 0;
                 if (blockPos2.getY() > blockPos.getY() + 1
                     && world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
                     world.playSoundAtBlockCenter(blockPos2, SoundEvents.WEATHER_RAIN_ABOVE, SoundCategory.WEATHER, 0.1F, 0.5F, false);

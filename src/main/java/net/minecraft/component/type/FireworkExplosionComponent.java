@@ -47,9 +47,9 @@ public record FireworkExplosionComponent(FireworkExplosionComponent.Type shape, 
         FireworkExplosionComponent::colors,
         COLORS_PACKET_CODEC,
         FireworkExplosionComponent::fadeColors,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         FireworkExplosionComponent::hasTrail,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         FireworkExplosionComponent::hasTwinkle,
         FireworkExplosionComponent::new
     );

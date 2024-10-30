@@ -55,7 +55,7 @@ public class WorldBorderInitializeS2CPacket implements Packet<ClientPlayPacketLi
     }
 
     @Override
-    public PacketType<WorldBorderInitializeS2CPacket> getPacketId() {
+    public PacketType<WorldBorderInitializeS2CPacket> getPacketType() {
         return PlayPackets.INITIALIZE_BORDER;
     }
 

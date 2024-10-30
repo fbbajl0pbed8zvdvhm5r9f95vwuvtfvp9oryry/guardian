@@ -12,7 +12,7 @@ public record ClientTickEndC2SPacket() implements Packet<ServerPlayPacketListene
     public static final PacketCodec<ByteBuf, ClientTickEndC2SPacket> CODEC = PacketCodec.unit(INSTANCE);
 
     @Override
-    public PacketType<ClientTickEndC2SPacket> getPacketId() {
+    public PacketType<ClientTickEndC2SPacket> getPacketType() {
         return PlayPackets.CLIENT_TICK_END;
     }
 

@@ -32,7 +32,7 @@ public class TitleFadeS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<TitleFadeS2CPacket> getPacketId() {
+    public PacketType<TitleFadeS2CPacket> getPacketType() {
         return PlayPackets.SET_TITLES_ANIMATION;
     }
 

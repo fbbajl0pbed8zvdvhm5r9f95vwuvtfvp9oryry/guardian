@@ -31,7 +31,7 @@ public class SignEditorOpenS2CPacket implements Packet<ClientPlayPacketListener>
     }
 
     @Override
-    public PacketType<SignEditorOpenS2CPacket> getPacketId() {
+    public PacketType<SignEditorOpenS2CPacket> getPacketType() {
         return PlayPackets.OPEN_SIGN_EDITOR;
     }
 

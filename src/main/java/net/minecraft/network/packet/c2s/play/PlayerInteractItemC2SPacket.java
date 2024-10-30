@@ -39,7 +39,7 @@ public class PlayerInteractItemC2SPacket implements Packet<ServerPlayPacketListe
     }
 
     @Override
-    public PacketType<PlayerInteractItemC2SPacket> getPacketId() {
+    public PacketType<PlayerInteractItemC2SPacket> getPacketType() {
         return PlayPackets.USE_ITEM;
     }
 

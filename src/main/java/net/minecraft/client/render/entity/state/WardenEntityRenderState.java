@@ -6,8 +6,8 @@ import net.minecraft.entity.AnimationState;
 
 @Environment(EnvType.CLIENT)
 public class WardenEntityRenderState extends LivingEntityRenderState {
-    public float tendrilPitch;
-    public float heartPitch;
+    public float tendrilAlpha;
+    public float heartAlpha;
     public final AnimationState roaringAnimationState = new AnimationState();
     public final AnimationState sniffingAnimationState = new AnimationState();
     public final AnimationState emergingAnimationState = new AnimationState();

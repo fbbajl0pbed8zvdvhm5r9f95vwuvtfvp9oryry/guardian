@@ -123,7 +123,7 @@ public class UpdateStructureBlockC2SPacket implements Packet<ServerPlayPacketLis
     }
 
     @Override
-    public PacketType<UpdateStructureBlockC2SPacket> getPacketId() {
+    public PacketType<UpdateStructureBlockC2SPacket> getPacketType() {
         return PlayPackets.SET_STRUCTURE_BLOCK;
     }
 

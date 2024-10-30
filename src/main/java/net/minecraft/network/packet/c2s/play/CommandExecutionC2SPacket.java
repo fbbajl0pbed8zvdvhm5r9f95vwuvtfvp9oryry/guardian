@@ -21,7 +21,7 @@ public record CommandExecutionC2SPacket(String command) implements Packet<Server
     }
 
     @Override
-    public PacketType<CommandExecutionC2SPacket> getPacketId() {
+    public PacketType<CommandExecutionC2SPacket> getPacketType() {
         return PlayPackets.CHAT_COMMAND;
     }
 

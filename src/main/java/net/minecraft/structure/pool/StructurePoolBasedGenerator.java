@@ -108,54 +108,70 @@ public class StructurePoolBasedGenerator {
         BlockBox blockBox = poolStructurePiece.getBoundingBox();
         int i = (blockBox.getMaxX() + blockBox.getMinX()) / 2;
         int j = (blockBox.getMaxZ() + blockBox.getMinZ()) / 2;
-        int k;
-        if (projectStartToHeightmap.isPresent()) {
-            k = pos.getY() + chunkGenerator.getHeightOnGround(i, j, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
+        int k = projectStartToHeightmap.isEmpty()
+            ? blockPos3.getY()
+            : pos.getY() + chunkGenerator.getHeightOnGround(i, j, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
+        int l = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
+        poolStructurePiece.translate(0, k - l, 0);
+        if (method_65173(heightLimitView, dimensionPadding, poolStructurePiece.getBoundingBox())) {
+            LOGGER.debug(
+                "Center piece {} with bounding box {} does not fit dimension padding {}",
+                structurePoolElement,
+                poolStructurePiece.getBoundingBox(),
+                dimensionPadding
+            );
+            return Optional.empty();
         } else {
-            k = blockPos3.getY();
+            int m = k + vec3i.getY();
+            return Optional.of(
+                new Structure.StructurePosition(
+                    new BlockPos(i, m, j),
+                    collector -> {
+                        List<PoolStructurePiece> list = Lists.newArrayList();
+                        list.add(poolStructurePiece);
+                        if (size > 0) {
+                            Box box = new Box(
+                                i - maxDistanceFromCenter,
+                                Math.max(m - maxDistanceFromCenter, heightLimitView.getBottomY() + dimensionPadding.bottom()),
+                                j - maxDistanceFromCenter,
+                                i + maxDistanceFromCenter + 1,
+                                Math.min(m + maxDistanceFromCenter + 1, heightLimitView.getTopYInclusive() + 1 - dimensionPadding.top()),
+                                j + maxDistanceFromCenter + 1
+                            );
+                            VoxelShape voxelShape = VoxelShapes.combineAndSimplify(
+                                VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST
+                            );
+                            generate(
+                                context.noiseConfig(),
+                                size,
+                                useExpansionHack,
+                                chunkGenerator,
+                                structureTemplateManager,
+                                heightLimitView,
+                                chunkRandom,
+                                registry,
+                                poolStructurePiece,
+                                list,
+                                voxelShape,
+                                aliasLookup,
+                                liquidSettings
+                            );
+                            list.forEach(collector::addPiece);
+                        }
+                    }
+                )
+            );
+        }
+    }
+
+    private static boolean method_65173(HeightLimitView heightLimitView, DimensionPadding dimensionPadding, BlockBox blockBox) {
+        if (dimensionPadding == DimensionPadding.NONE) {
+            return false;
         }
 
-        int m = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
-        poolStructurePiece.translate(0, k - m, 0);
-        int n = k + vec3i.getY();
-        return Optional.of(
-            new Structure.StructurePosition(
-                new BlockPos(i, n, j),
-                collector -> {
-                    List<PoolStructurePiece> list = Lists.newArrayList();
-                    list.add(poolStructurePiece);
-                    if (size > 0) {
-                        Box box = new Box(
-                            i - maxDistanceFromCenter,
-                            Math.max(n - maxDistanceFromCenter, heightLimitView.getBottomY() + dimensionPadding.bottom()),
-                            j - maxDistanceFromCenter,
-                            i + maxDistanceFromCenter + 1,
-                            Math.min(n + maxDistanceFromCenter + 1, heightLimitView.getTopYInclusive() + 1 - dimensionPadding.top()),
-                            j + maxDistanceFromCenter + 1
-                        );
-                        VoxelShape voxelShape = VoxelShapes.combineAndSimplify(
-                            VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST
-                        );
-                        generate(
-                            context.noiseConfig(),
-                            size,
-                            useExpansionHack,
-                            chunkGenerator,
-                            structureTemplateManager,
-                            heightLimitView,
-                            chunkRandom,
-                            registry,
-                            poolStructurePiece,
-                            list,
-                            voxelShape,
-                            aliasLookup,
-                            liquidSettings
-                        );
-                        list.forEach(collector::addPiece);
-                    }
-                }
-            )
-        );
+        int i = heightLimitView.getBottomY() + dimensionPadding.bottom();
+        int j = heightLimitView.getTopYInclusive() - dimensionPadding.top();
+        return blockBox.getMinY() < i || blockBox.getMaxY() > j;
     }
 
     private static Optional<BlockPos> findStartingJigsawPos(
@@ -197,7 +213,7 @@ public class StructurePoolBasedGenerator {
             structurePoolGenerator.generatePiece(
                 shapedPoolStructurePiece.piece,
                 shapedPoolStructurePiece.pieceShape,
-                shapedPoolStructurePiece.currentSize,
+                shapedPoolStructurePiece.depth,
                 modifyBoundingBox,
                 heightLimitView,
                 noiseConfig,
@@ -251,7 +267,7 @@ public class StructurePoolBasedGenerator {
         }
     }
 
-    record ShapedPoolStructurePiece(PoolStructurePiece piece, MutableObject<VoxelShape> pieceShape, int currentSize) {
+    record ShapedPoolStructurePiece(PoolStructurePiece piece, MutableObject<VoxelShape> pieceShape, int depth) {
     }
 
     static final class StructurePoolGenerator {
@@ -282,7 +298,7 @@ public class StructurePoolBasedGenerator {
         void generatePiece(
             PoolStructurePiece piece,
             MutableObject<VoxelShape> pieceShape,
-            int minY,
+            int depth,
             boolean modifyBoundingBox,
             HeightLimitView world,
             NoiseConfig noiseConfig,
@@ -337,7 +353,7 @@ public class StructurePoolBasedGenerator {
                             }
 
                             List<StructurePoolElement> list = Lists.newArrayList();
-                            if (minY != this.maxSize) {
+                            if (depth != this.maxSize) {
                                 list.addAll(registryEntry.value().getElementIndicesInRandomOrder(this.random));
                             }
 
@@ -453,9 +469,9 @@ public class StructurePoolBasedGenerator {
                                                     new JigsawJunction(blockPos2.getX(), y - p + w, blockPos2.getZ(), -q, projection)
                                                 );
                                                 this.children.add(poolStructurePiece);
-                                                if (minY + 1 <= this.maxSize) {
+                                                if (depth + 1 <= this.maxSize) {
                                                     StructurePoolBasedGenerator.ShapedPoolStructurePiece shapedPoolStructurePiece = new StructurePoolBasedGenerator.ShapedPoolStructurePiece(
-                                                        poolStructurePiece, mutableObject2, minY + 1
+                                                        poolStructurePiece, mutableObject2, depth + 1
                                                     );
                                                     this.structurePieces.enqueue(shapedPoolStructurePiece, l);
                                                 }

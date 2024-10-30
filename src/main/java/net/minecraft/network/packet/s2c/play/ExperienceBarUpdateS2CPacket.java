@@ -34,7 +34,7 @@ public class ExperienceBarUpdateS2CPacket implements Packet<ClientPlayPacketList
     }
 
     @Override
-    public PacketType<ExperienceBarUpdateS2CPacket> getPacketId() {
+    public PacketType<ExperienceBarUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_EXPERIENCE;
     }
 

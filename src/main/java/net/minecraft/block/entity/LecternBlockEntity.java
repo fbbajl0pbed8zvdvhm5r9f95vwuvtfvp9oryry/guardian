@@ -196,11 +196,6 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
     }
 
     @Override
-    public boolean copyItemDataRequiresOperator() {
-        return true;
-    }
-
-    @Override
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         if (nbt.contains("Book", NbtElement.COMPOUND_TYPE)) {

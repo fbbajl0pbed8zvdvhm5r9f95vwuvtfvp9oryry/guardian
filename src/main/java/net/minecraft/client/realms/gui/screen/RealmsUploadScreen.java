@@ -155,13 +155,8 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
 
         context.drawCenteredTextWithShadow(this.textRenderer, this.status, this.width / 2, 50, Colors.WHITE);
         if (this.showDots) {
-            context.drawText(
-                this.textRenderer,
-                DOTS[this.animTick / 10 % DOTS.length],
-                this.width / 2 + this.textRenderer.getWidth(this.status) / 2 + 5,
-                50,
-                Colors.WHITE,
-                false
+            context.drawTextWithShadow(
+                this.textRenderer, DOTS[this.animTick / 10 % DOTS.length], this.width / 2 + this.textRenderer.getWidth(this.status) / 2 + 5, 50, Colors.WHITE
             );
         }
 
@@ -197,7 +192,7 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         if (bytesPerSecond > 0L && string != null) {
             int i = this.textRenderer.getWidth(string);
             String string2 = "(" + SizeUnit.getUserFriendlyString(bytesPerSecond) + "/s)";
-            context.drawText(this.textRenderer, string2, this.width / 2 + i / 2 + 15, 84, Colors.WHITE, false);
+            context.drawTextWithShadow(this.textRenderer, string2, this.width / 2 + i / 2 + 15, 84, Colors.WHITE);
         }
     }
 

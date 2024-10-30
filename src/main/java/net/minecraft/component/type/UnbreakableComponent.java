@@ -17,7 +17,7 @@ public record UnbreakableComponent(boolean showInTooltip) implements TooltipAppe
         instance -> instance.group(Codec.BOOL.optionalFieldOf("show_in_tooltip", true).forGetter(UnbreakableComponent::showInTooltip))
             .apply(instance, UnbreakableComponent::new)
     );
-    public static final PacketCodec<ByteBuf, UnbreakableComponent> PACKET_CODEC = PacketCodecs.BOOL
+    public static final PacketCodec<ByteBuf, UnbreakableComponent> PACKET_CODEC = PacketCodecs.BOOLEAN
         .xmap(UnbreakableComponent::new, UnbreakableComponent::showInTooltip);
     private static final Text TOOLTIP_TEXT = Text.translatable("item.unbreakable").formatted(Formatting.BLUE);
 

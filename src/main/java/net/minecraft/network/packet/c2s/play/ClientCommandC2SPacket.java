@@ -39,7 +39,7 @@ public class ClientCommandC2SPacket implements Packet<ServerPlayPacketListener> 
     }
 
     @Override
-    public PacketType<ClientCommandC2SPacket> getPacketId() {
+    public PacketType<ClientCommandC2SPacket> getPacketType() {
         return PlayPackets.PLAYER_COMMAND;
     }
 

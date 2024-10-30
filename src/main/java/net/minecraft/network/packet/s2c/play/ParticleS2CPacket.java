@@ -19,14 +19,16 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketListener> {
     private final float offsetZ;
     private final float speed;
     private final int count;
-    private final boolean longDistance;
+    private final boolean forceSpawn;
+    private final boolean important;
     private final ParticleEffect parameters;
 
     public <T extends ParticleEffect> ParticleS2CPacket(
-        T parameters, boolean longDistance, double x, double y, double z, float offsetX, float offsetY, float offsetZ, float speed, int count
+        T parameters, boolean forceSpawn, boolean important, double x, double y, double z, float offsetX, float offsetY, float offsetZ, float speed, int count
     ) {
         this.parameters = parameters;
-        this.longDistance = longDistance;
+        this.forceSpawn = forceSpawn;
+        this.important = important;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -38,7 +40,8 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     private ParticleS2CPacket(RegistryByteBuf buf) {
-        this.longDistance = buf.readBoolean();
+        this.forceSpawn = buf.readBoolean();
+        this.important = buf.readBoolean();
         this.x = buf.readDouble();
         this.y = buf.readDouble();
         this.z = buf.readDouble();
@@ -51,7 +54,8 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     private void write(RegistryByteBuf buf) {
-        buf.writeBoolean(this.longDistance);
+        buf.writeBoolean(this.forceSpawn);
+        buf.writeBoolean(this.important);
         buf.writeDouble(this.x);
         buf.writeDouble(this.y);
         buf.writeDouble(this.z);
@@ -64,7 +68,7 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<ParticleS2CPacket> getPacketId() {
+    public PacketType<ParticleS2CPacket> getPacketType() {
         return PlayPackets.LEVEL_PARTICLES;
     }
 
@@ -72,8 +76,12 @@ public class ParticleS2CPacket implements Packet<ClientPlayPacketListener> {
         clientPlayPacketListener.onParticle(this);
     }
 
-    public boolean isLongDistance() {
-        return this.longDistance;
+    public boolean shouldForceSpawn() {
+        return this.forceSpawn;
+    }
+
+    public boolean isImportant() {
+        return this.important;
     }
 
     public double getX() {

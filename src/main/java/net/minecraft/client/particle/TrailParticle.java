@@ -63,7 +63,7 @@ public class TrailParticle extends SpriteBillboardParticle {
         ) {
             TrailParticle trailParticle = new TrailParticle(clientWorld, d, e, f, g, h, i, trailParticleEffect.target(), trailParticleEffect.color());
             trailParticle.setSprite(this.spriteProvider);
-            trailParticle.setMaxAge(clientWorld.random.nextInt(40) + 10);
+            trailParticle.setMaxAge(trailParticleEffect.duration());
             return trailParticle;
         }
     }

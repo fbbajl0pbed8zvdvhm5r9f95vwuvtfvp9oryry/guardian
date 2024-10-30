@@ -3,8 +3,10 @@ package net.minecraft.block;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.component.type.SuspiciousStewEffectsComponent;
 import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -50,6 +52,11 @@ public class FlowerBlock extends PlantBlock implements SuspiciousStewIngredient 
     @Override
     public SuspiciousStewEffectsComponent getStewEffects() {
         return this.stewEffects;
+    }
+
+    @Nullable
+    public StatusEffectInstance getContactEffect() {
+        return null;
     }
 }
 

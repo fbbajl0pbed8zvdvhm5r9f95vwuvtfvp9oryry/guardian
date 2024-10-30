@@ -262,6 +262,8 @@ public class PlaceCommand {
         Structure structure2 = structure.value();
         ChunkGenerator chunkGenerator = serverWorld.getChunkManager().getChunkGenerator();
         StructureStart structureStart = structure2.createStructureStart(
+            structure,
+            serverWorld.getRegistryKey(),
             source.getRegistryManager(),
             chunkGenerator,
             chunkGenerator.getBiomeSource(),

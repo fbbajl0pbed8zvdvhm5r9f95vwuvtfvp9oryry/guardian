@@ -30,7 +30,7 @@ public class SynchronizeTagsS2CPacket implements Packet<ClientCommonPacketListen
     }
 
     @Override
-    public PacketType<SynchronizeTagsS2CPacket> getPacketId() {
+    public PacketType<SynchronizeTagsS2CPacket> getPacketType() {
         return CommonPackets.UPDATE_TAGS;
     }
 

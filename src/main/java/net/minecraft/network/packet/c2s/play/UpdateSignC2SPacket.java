@@ -41,7 +41,7 @@ public class UpdateSignC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<UpdateSignC2SPacket> getPacketId() {
+    public PacketType<UpdateSignC2SPacket> getPacketType() {
         return PlayPackets.SIGN_UPDATE;
     }
 

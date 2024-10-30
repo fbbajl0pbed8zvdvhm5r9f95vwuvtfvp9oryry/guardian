@@ -111,7 +111,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
                 if ((k < l + 1 || this.client.player.experienceLevel < o) && !this.client.player.getAbilities().creativeMode) {
                     context.drawGuiTexture(RenderLayer::getGuiTextured, ENCHANTMENT_SLOT_DISABLED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
                     context.drawGuiTexture(RenderLayer::getGuiTextured, LEVEL_DISABLED_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
-                    context.drawTextWrapped(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, (q & 16711422) >> 1);
+                    context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, (q & 16711422) >> 1, false);
                     q = 4226832;
                 } else {
                     int r = mouseX - (i + 60);
@@ -124,7 +124,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
                     }
 
                     context.drawGuiTexture(RenderLayer::getGuiTextured, LEVEL_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
-                    context.drawTextWrapped(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, q);
+                    context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, q, false);
                     q = 8453920;
                 }
 

@@ -139,7 +139,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<TeamS2CPacket> getPacketId() {
+    public PacketType<TeamS2CPacket> getPacketType() {
         return PlayPackets.SET_PLAYER_TEAM;
     }
 

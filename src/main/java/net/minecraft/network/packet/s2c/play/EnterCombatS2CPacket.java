@@ -15,7 +15,7 @@ public class EnterCombatS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<EnterCombatS2CPacket> getPacketId() {
+    public PacketType<EnterCombatS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_COMBAT_ENTER;
     }
 

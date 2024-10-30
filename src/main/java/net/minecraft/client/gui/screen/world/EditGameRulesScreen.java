@@ -188,10 +188,10 @@ public class EditGameRulesScreen extends Screen {
 
         protected void drawName(DrawContext context, int x, int y) {
             if (this.name.size() == 1) {
-                context.drawText(EditGameRulesScreen.this.client.textRenderer, this.name.get(0), y, x + 5, -1, false);
+                context.drawTextWithShadow(EditGameRulesScreen.this.client.textRenderer, this.name.get(0), y, x + 5, -1);
             } else if (this.name.size() >= 2) {
-                context.drawText(EditGameRulesScreen.this.client.textRenderer, this.name.get(0), y, x, -1, false);
-                context.drawText(EditGameRulesScreen.this.client.textRenderer, this.name.get(1), y, x + 10, -1, false);
+                context.drawTextWithShadow(EditGameRulesScreen.this.client.textRenderer, this.name.get(0), y, x, -1);
+                context.drawTextWithShadow(EditGameRulesScreen.this.client.textRenderer, this.name.get(1), y, x + 10, -1);
             }
         }
     }

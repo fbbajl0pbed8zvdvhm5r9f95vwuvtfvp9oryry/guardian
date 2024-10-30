@@ -27,6 +27,7 @@ import net.minecraft.world.World;
 public class TridentEntity extends PersistentProjectileEntity {
     private static final TrackedData<Byte> LOYALTY = DataTracker.registerData(TridentEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final TrackedData<Boolean> ENCHANTED = DataTracker.registerData(TridentEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final float field_55019 = 0.99F;
     private boolean dealtDamage;
     public int returnTimer;
 

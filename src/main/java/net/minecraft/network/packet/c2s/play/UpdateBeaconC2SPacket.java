@@ -22,7 +22,7 @@ public record UpdateBeaconC2SPacket(Optional<RegistryEntry<StatusEffect>> primar
     );
 
     @Override
-    public PacketType<UpdateBeaconC2SPacket> getPacketId() {
+    public PacketType<UpdateBeaconC2SPacket> getPacketType() {
         return PlayPackets.SET_BEACON;
     }
 

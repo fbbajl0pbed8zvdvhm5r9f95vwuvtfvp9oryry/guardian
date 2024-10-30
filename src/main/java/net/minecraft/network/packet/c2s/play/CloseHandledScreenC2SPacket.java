@@ -26,7 +26,7 @@ public class CloseHandledScreenC2SPacket implements Packet<ServerPlayPacketListe
     }
 
     @Override
-    public PacketType<CloseHandledScreenC2SPacket> getPacketId() {
+    public PacketType<CloseHandledScreenC2SPacket> getPacketType() {
         return PlayPackets.CONTAINER_CLOSE_C2S;
     }
 

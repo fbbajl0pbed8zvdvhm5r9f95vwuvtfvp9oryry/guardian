@@ -31,7 +31,8 @@ import net.minecraft.network.packet.c2s.play.ButtonClickC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.PickFromInventoryC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromBlockC2SPacket;
+import net.minecraft.network.packet.c2s.play.PickItemFromEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
@@ -510,8 +511,12 @@ public class ClientPlayerInteractionManager {
         return this.currentBreakingProgress > 0.0F ? (int)(this.currentBreakingProgress * 10.0F) : -1;
     }
 
-    public void pickFromInventory(int slot) {
-        this.networkHandler.sendPacket(new PickFromInventoryC2SPacket(slot));
+    public void pickItemFromBlock(BlockPos pos, boolean includeData) {
+        this.networkHandler.sendPacket(new PickItemFromBlockC2SPacket(pos, includeData));
+    }
+
+    public void pickItemFromEntity(Entity entity, boolean includeData) {
+        this.networkHandler.sendPacket(new PickItemFromEntityC2SPacket(entity.getId(), includeData));
     }
 
     public void slotChangedState(int slot, int screenHandlerId, boolean newState) {

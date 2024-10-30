@@ -35,7 +35,7 @@ public class WorldBorderInterpolateSizeS2CPacket implements Packet<ClientPlayPac
     }
 
     @Override
-    public PacketType<WorldBorderInterpolateSizeS2CPacket> getPacketId() {
+    public PacketType<WorldBorderInterpolateSizeS2CPacket> getPacketType() {
         return PlayPackets.SET_BORDER_LERP_SIZE;
     }
 

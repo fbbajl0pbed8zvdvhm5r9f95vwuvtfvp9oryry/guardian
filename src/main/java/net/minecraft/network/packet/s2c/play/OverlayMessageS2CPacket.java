@@ -15,7 +15,7 @@ public record OverlayMessageS2CPacket(Text text) implements Packet<ClientPlayPac
     );
 
     @Override
-    public PacketType<OverlayMessageS2CPacket> getPacketId() {
+    public PacketType<OverlayMessageS2CPacket> getPacketType() {
         return PlayPackets.SET_ACTION_BAR_TEXT;
     }
 

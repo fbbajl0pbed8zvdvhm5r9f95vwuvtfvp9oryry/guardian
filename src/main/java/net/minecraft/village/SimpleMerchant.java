@@ -49,6 +49,11 @@ public class SimpleMerchant implements Merchant {
     }
 
     @Override
+    public boolean canInteract(PlayerEntity player) {
+        return this.player == player;
+    }
+
+    @Override
     public int getExperience() {
         return this.experience;
     }

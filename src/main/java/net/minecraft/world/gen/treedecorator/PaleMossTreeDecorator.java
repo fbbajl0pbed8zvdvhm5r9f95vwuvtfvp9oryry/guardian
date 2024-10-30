@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HangingMossBlock;
-import net.minecraft.block.PaleMossCarpetBlock;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
@@ -56,7 +55,7 @@ public class PaleMossTreeDecorator extends TreeDecorator {
             if (random.nextFloat() < this.groundProbability) {
                 structureWorldAccess.getRegistryManager()
                     .getOptional(RegistryKeys.CONFIGURED_FEATURE)
-                    .flatMap(registry -> registry.getOptional(VegetationConfiguredFeatures.PALE_MOSS_PATCH_BONEMEAL))
+                    .flatMap(registry -> registry.getOptional(VegetationConfiguredFeatures.PALE_MOSS_PATCH))
                     .ifPresent(
                         entry -> entry.value()
                             .generate(structureWorldAccess, structureWorldAccess.toServerWorld().getChunkManager().getChunkGenerator(), random, blockPos.up())
@@ -68,13 +67,6 @@ public class PaleMossTreeDecorator extends TreeDecorator {
                     BlockPos blockPosx = pos.down();
                     if (generator.isAir(blockPosx)) {
                         decorate(blockPosx, generator);
-                    }
-                }
-
-                if (random.nextFloat() < this.trunkProbability) {
-                    BlockPos blockPos2 = pos.up();
-                    if (generator.isAir(blockPos2)) {
-                        PaleMossCarpetBlock.placeAt((StructureWorldAccess)generator.getWorld(), blockPos2, generator.getRandom(), 3);
                     }
                 }
             });

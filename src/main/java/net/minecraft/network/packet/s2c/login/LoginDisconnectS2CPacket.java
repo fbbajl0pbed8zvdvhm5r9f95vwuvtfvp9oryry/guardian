@@ -28,7 +28,7 @@ public class LoginDisconnectS2CPacket implements Packet<ClientLoginPacketListene
     }
 
     @Override
-    public PacketType<LoginDisconnectS2CPacket> getPacketId() {
+    public PacketType<LoginDisconnectS2CPacket> getPacketType() {
         return LoginPackets.LOGIN_DISCONNECT;
     }
 

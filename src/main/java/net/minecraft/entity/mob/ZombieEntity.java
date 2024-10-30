@@ -171,12 +171,12 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    protected int getXpToDrop(ServerWorld world) {
+    protected int getExperienceToDrop(ServerWorld world) {
         if (this.isBaby()) {
             this.experiencePoints = (int)(this.experiencePoints * 2.5);
         }
 
-        return super.getXpToDrop(world);
+        return super.getExperienceToDrop(world);
     }
 
     @Override
@@ -287,7 +287,7 @@ public class ZombieEntity extends HostileEntity {
                 zombieVillager.setVillagerData(villager.getVillagerData());
                 zombieVillager.setGossipData(villager.getGossip().serialize(NbtOps.INSTANCE));
                 zombieVillager.setOfferData(villager.getOffers().copy());
-                zombieVillager.setXp(villager.getExperience());
+                zombieVillager.setExperience(villager.getExperience());
                 if (!this.isSilent()) {
                     world.syncWorldEvent(null, WorldEvents.ZOMBIE_INFECTS_VILLAGER, this.getBlockPos(), 0);
                 }

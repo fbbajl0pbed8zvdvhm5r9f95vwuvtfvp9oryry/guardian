@@ -96,7 +96,7 @@ public class BossBarS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<BossBarS2CPacket> getPacketId() {
+    public PacketType<BossBarS2CPacket> getPacketType() {
         return PlayPackets.BOSS_EVENT;
     }
 

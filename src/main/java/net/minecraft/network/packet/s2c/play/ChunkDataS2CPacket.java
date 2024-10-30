@@ -42,7 +42,7 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<ChunkDataS2CPacket> getPacketId() {
+    public PacketType<ChunkDataS2CPacket> getPacketType() {
         return PlayPackets.LEVEL_CHUNK_WITH_LIGHT;
     }
 

@@ -11,6 +11,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.ComponentType;
 import net.minecraft.entity.Entity;
@@ -23,11 +24,13 @@ import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
 public final class NbtComponent {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final NbtComponent DEFAULT = new NbtComponent(new NbtCompound());
+    private static final String ID_KEY = "id";
     public static final Codec<NbtComponent> CODEC = Codec.withAlternative(NbtCompound.CODEC, StringNbtReader.STRINGIFIED_CODEC)
         .xmap(NbtComponent::new, component -> component.nbt);
     public static final Codec<NbtComponent> CODEC_WITH_ID = CODEC.validate(
@@ -79,6 +82,11 @@ public final class NbtComponent {
         NbtCompound nbtCompound = this.nbt.copy();
         nbtConsumer.accept(nbtCompound);
         return new NbtComponent(nbtCompound);
+    }
+
+    @Nullable
+    public Identifier getId() {
+        return !this.nbt.contains("id", NbtElement.STRING_TYPE) ? null : Identifier.tryParse(this.nbt.getString("id"));
     }
 
     public void applyToEntity(Entity entity) {

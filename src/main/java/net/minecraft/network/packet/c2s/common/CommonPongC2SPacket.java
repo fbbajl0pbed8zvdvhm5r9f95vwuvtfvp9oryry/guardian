@@ -33,7 +33,7 @@ public class CommonPongC2SPacket implements Packet<ServerCommonPacketListener> {
     }
 
     @Override
-    public PacketType<CommonPongC2SPacket> getPacketId() {
+    public PacketType<CommonPongC2SPacket> getPacketType() {
         return CommonPackets.PONG;
     }
 

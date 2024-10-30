@@ -122,6 +122,19 @@ public class AttributeContainer {
         });
     }
 
+    public boolean resetToBaseValue(RegistryEntry<EntityAttribute> attribute) {
+        if (!this.fallback.has(attribute)) {
+            return false;
+        }
+
+        EntityAttributeInstance entityAttributeInstance = this.custom.get(attribute);
+        if (entityAttributeInstance != null) {
+            entityAttributeInstance.setBaseValue(this.fallback.getBaseValue(attribute));
+        }
+
+        return true;
+    }
+
     public NbtList toNbt() {
         NbtList nbtList = new NbtList();
 

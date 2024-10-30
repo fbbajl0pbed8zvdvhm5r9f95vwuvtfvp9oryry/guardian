@@ -119,7 +119,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    public boolean shouldDropXp() {
+    public boolean shouldDropExperience() {
         return true;
     }
 

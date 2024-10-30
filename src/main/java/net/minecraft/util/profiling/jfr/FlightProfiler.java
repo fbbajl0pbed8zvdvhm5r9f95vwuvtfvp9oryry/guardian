@@ -7,9 +7,11 @@ import javax.annotation.Nullable;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.function.Finishable;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.storage.ChunkCompressionFormat;
 import net.minecraft.world.storage.StorageKey;
 import org.slf4j.Logger;
@@ -43,9 +45,12 @@ public interface FlightProfiler {
     @Nullable
     Finishable startChunkGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, String targetStatus);
 
+    @Nullable
+    Finishable startStructureGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, RegistryEntry<Structure> structure);
+
     class NoopProfiler implements FlightProfiler {
         private static final Logger LOGGER = LogUtils.getLogger();
-        static final Finishable NOOP = () -> {};
+        static final Finishable NOOP = success -> {};
 
         @Override
         public boolean start(InstanceType instanceType) {
@@ -97,6 +102,11 @@ public interface FlightProfiler {
         @Override
         public Finishable startChunkGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, String targetStatus) {
             return null;
+        }
+
+        @Override
+        public Finishable startStructureGenerationProfiling(ChunkPos chunkPos, RegistryKey<World> world, RegistryEntry<Structure> structure) {
+            return NOOP;
         }
     }
 }

@@ -589,12 +589,17 @@ public class OverworldBiomeCreator {
         );
         if (!paleGarden) {
             DefaultBiomeFeatures.addForestFlowers(lookupBackedBuilder);
+        } else {
+            lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, VegetationPlacedFeatures.PALE_MOSS_PATCH);
+            lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, VegetationPlacedFeatures.PALE_GARDEN_FLOWERS);
         }
 
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
         if (!paleGarden) {
             DefaultBiomeFeatures.addDefaultFlowers(lookupBackedBuilder);
+        } else {
+            lookupBackedBuilder.feature(GenerationStep.Feature.VEGETAL_DECORATION, VegetationPlacedFeatures.FLOWER_PALE_GARDEN);
         }
 
         DefaultBiomeFeatures.addForestGrass(lookupBackedBuilder);
@@ -603,7 +608,6 @@ public class OverworldBiomeCreator {
         }
 
         DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder);
-        MusicSound musicSound = MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_FOREST);
         return new Biome.Builder()
             .precipitation(true)
             .temperature(0.7F)
@@ -618,7 +622,7 @@ public class OverworldBiomeCreator {
                         .grassColor(7832178)
                         .foliageColor(8883574)
                         .moodSound(BiomeMoodSound.CAVE)
-                        .music(musicSound)
+                        .noMusic()
                         .build()
                     : new BiomeEffects.Builder()
                         .waterColor(4159204)
@@ -627,7 +631,7 @@ public class OverworldBiomeCreator {
                         .skyColor(getSkyColor(0.7F))
                         .grassColorModifier(BiomeEffects.GrassColorModifier.DARK_FOREST)
                         .moodSound(BiomeMoodSound.CAVE)
-                        .music(musicSound)
+                        .music(MusicType.createIngameMusic(SoundEvents.MUSIC_OVERWORLD_FOREST))
                         .build()
             )
             .spawnSettings(builder.build())

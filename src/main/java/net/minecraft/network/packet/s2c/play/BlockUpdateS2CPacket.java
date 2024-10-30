@@ -29,7 +29,7 @@ public class BlockUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<BlockUpdateS2CPacket> getPacketId() {
+    public PacketType<BlockUpdateS2CPacket> getPacketType() {
         return PlayPackets.BLOCK_UPDATE;
     }
 

@@ -22,7 +22,7 @@ public record DebugSampleSubscriptionC2SPacket(DebugSampleType sampleType) imple
     }
 
     @Override
-    public PacketType<DebugSampleSubscriptionC2SPacket> getPacketId() {
+    public PacketType<DebugSampleSubscriptionC2SPacket> getPacketType() {
         return PlayPackets.DEBUG_SAMPLE_SUBSCRIPTION;
     }
 

@@ -22,16 +22,17 @@ import net.minecraft.util.Identifier;
 public class ItemModelGenerator {
     public static final Identifier TRIM_TYPE = Identifier.ofVanilla("trim_type");
     private static final List<ItemModelGenerator.TrimMaterial> TRIM_MATERIALS = List.of(
-        new ItemModelGenerator.TrimMaterial("quartz", 0.1F, Map.of()),
-        new ItemModelGenerator.TrimMaterial("iron", 0.2F, Map.of(EquipmentModels.IRON, "iron_darker")),
-        new ItemModelGenerator.TrimMaterial("netherite", 0.3F, Map.of(EquipmentModels.NETHERITE, "netherite_darker")),
-        new ItemModelGenerator.TrimMaterial("redstone", 0.4F, Map.of()),
-        new ItemModelGenerator.TrimMaterial("copper", 0.5F, Map.of()),
-        new ItemModelGenerator.TrimMaterial("gold", 0.6F, Map.of(EquipmentModels.GOLD, "gold_darker")),
-        new ItemModelGenerator.TrimMaterial("emerald", 0.7F, Map.of()),
-        new ItemModelGenerator.TrimMaterial("diamond", 0.8F, Map.of(EquipmentModels.DIAMOND, "diamond_darker")),
-        new ItemModelGenerator.TrimMaterial("lapis", 0.9F, Map.of()),
-        new ItemModelGenerator.TrimMaterial("amethyst", 1.0F, Map.of())
+        new ItemModelGenerator.TrimMaterial("quartz", 0.01F, Map.of()),
+        new ItemModelGenerator.TrimMaterial("iron", 0.02F, Map.of(EquipmentModels.IRON, "iron_darker")),
+        new ItemModelGenerator.TrimMaterial("netherite", 0.03F, Map.of(EquipmentModels.NETHERITE, "netherite_darker")),
+        new ItemModelGenerator.TrimMaterial("redstone", 0.04F, Map.of()),
+        new ItemModelGenerator.TrimMaterial("copper", 0.05F, Map.of()),
+        new ItemModelGenerator.TrimMaterial("gold", 0.06F, Map.of(EquipmentModels.GOLD, "gold_darker")),
+        new ItemModelGenerator.TrimMaterial("emerald", 0.07F, Map.of()),
+        new ItemModelGenerator.TrimMaterial("diamond", 0.08F, Map.of(EquipmentModels.DIAMOND, "diamond_darker")),
+        new ItemModelGenerator.TrimMaterial("lapis", 0.09F, Map.of()),
+        new ItemModelGenerator.TrimMaterial("amethyst", 0.1F, Map.of()),
+        new ItemModelGenerator.TrimMaterial("resin", 0.11F, Map.of())
     );
     private final BiConsumer<Identifier, Supplier<JsonElement>> writer;
 
@@ -308,6 +309,7 @@ public class ItemModelGenerator {
         this.register(Items.NETHERITE_SHOVEL, Models.HANDHELD);
         this.register(Items.NETHERITE_SWORD, Models.HANDHELD);
         this.register(Items.NETHER_BRICK, Models.GENERATED);
+        this.register(Items.RESIN_BRICK, Models.GENERATED);
         this.register(Items.NETHER_STAR, Models.GENERATED);
         this.register(Items.OAK_BOAT, Models.GENERATED);
         this.register(Items.OAK_CHEST_BOAT, Models.GENERATED);

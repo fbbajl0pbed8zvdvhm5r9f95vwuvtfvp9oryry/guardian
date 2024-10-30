@@ -62,15 +62,15 @@ public class TradeOffers {
     private static final int DEFAULT_MAX_USES = 12;
     private static final int COMMON_MAX_USES = 16;
     private static final int RARE_MAX_USES = 3;
-    private static final int NOVICE_SELL_XP = 1;
-    private static final int NOVICE_BUY_XP = 2;
-    private static final int APPRENTICE_SELL_XP = 5;
-    private static final int APPRENTICE_BUY_XP = 10;
-    private static final int JOURNEYMAN_SELL_XP = 10;
-    private static final int JOURNEYMAN_BUY_XP = 20;
-    private static final int EXPERT_SELL_XP = 15;
-    private static final int EXPERT_BUY_XP = 30;
-    private static final int MASTER_TRADE_XP = 30;
+    private static final int NOVICE_SELL_EXPERIENCE = 1;
+    private static final int NOVICE_BUY_EXPERIENCE = 2;
+    private static final int APPRENTICE_SELL_EXPERIENCE = 5;
+    private static final int APPRENTICE_BUY_EXPERIENCE = 10;
+    private static final int JOURNEYMAN_SELL_EXPERIENCE = 10;
+    private static final int JOURNEYMAN_BUY_EXPERIENCE = 20;
+    private static final int EXPERT_SELL_EXPERIENCE = 15;
+    private static final int EXPERT_BUY_EXPERIENCE = 30;
+    private static final int MASTER_TRADE_EXPERIENCE = 30;
     private static final float LOW_PRICE_MULTIPLIER = 0.05F;
     private static final float HIGH_PRICE_MULTIPLIER = 0.2F;
     public static final Map<VillagerProfession, Int2ObjectMap<TradeOffers.Factory[]>> PROFESSION_TO_LEVELED_TRADE = Util.make(
@@ -670,6 +670,7 @@ public class TradeOffers {
                 new TradeOffers.SellItemFactory(Items.OXEYE_DAISY, 1, 1, 12, 1),
                 new TradeOffers.SellItemFactory(Items.CORNFLOWER, 1, 1, 12, 1),
                 new TradeOffers.SellItemFactory(Items.LILY_OF_THE_VALLEY, 1, 1, 7, 1),
+                new TradeOffers.SellItemFactory(Items.OPEN_EYEBLOSSOM, 1, 1, 7, 1),
                 new TradeOffers.SellItemFactory(Items.WHEAT_SEEDS, 1, 1, 12, 1),
                 new TradeOffers.SellItemFactory(Items.BEETROOT_SEEDS, 1, 1, 12, 1),
                 new TradeOffers.SellItemFactory(Items.PUMPKIN_SEEDS, 1, 1, 12, 1),
@@ -677,10 +678,12 @@ public class TradeOffers {
                 new TradeOffers.SellItemFactory(Items.ACACIA_SAPLING, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.BIRCH_SAPLING, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.DARK_OAK_SAPLING, 5, 1, 8, 1),
+                new TradeOffers.SellItemFactory(Items.PALE_OAK_SAPLING, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.OAK_SAPLING, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.CHERRY_SAPLING, 5, 1, 8, 1),
+                new TradeOffers.SellItemFactory(Items.PALE_OAK_SAPLING, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.RED_DYE, 1, 3, 12, 1),
                 new TradeOffers.SellItemFactory(Items.WHITE_DYE, 1, 3, 12, 1),
@@ -704,6 +707,7 @@ public class TradeOffers {
                 new TradeOffers.SellItemFactory(Items.HORN_CORAL_BLOCK, 3, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.TUBE_CORAL_BLOCK, 3, 1, 8, 1),
                 new TradeOffers.SellItemFactory(Items.VINE, 1, 1, 12, 1),
+                new TradeOffers.SellItemFactory(Items.PALE_HANGING_MOSS, 1, 1, 12, 1),
                 new TradeOffers.SellItemFactory(Items.BROWN_MUSHROOM, 1, 1, 12, 1),
                 new TradeOffers.SellItemFactory(Items.RED_MUSHROOM, 1, 1, 12, 1),
                 new TradeOffers.SellItemFactory(Items.LILY_PAD, 1, 2, 5, 1),
@@ -712,7 +716,8 @@ public class TradeOffers {
                 new TradeOffers.SellItemFactory(Items.RED_SAND, 1, 4, 6, 1),
                 new TradeOffers.SellItemFactory(Items.POINTED_DRIPSTONE, 1, 2, 5, 1),
                 new TradeOffers.SellItemFactory(Items.ROOTED_DIRT, 1, 2, 5, 1),
-                new TradeOffers.SellItemFactory(Items.MOSS_BLOCK, 1, 2, 5, 1)
+                new TradeOffers.SellItemFactory(Items.MOSS_BLOCK, 1, 2, 5, 1),
+                new TradeOffers.SellItemFactory(Items.PALE_MOSS_BLOCK, 1, 2, 5, 1)
             },
             2,
             new TradeOffers.Factory[]{
@@ -1219,6 +1224,7 @@ public class TradeOffers {
                     new TradeOffers.SellItemFactory(Items.OXEYE_DAISY, 1, 1, 12, 1),
                     new TradeOffers.SellItemFactory(Items.CORNFLOWER, 1, 1, 12, 1),
                     new TradeOffers.SellItemFactory(Items.LILY_OF_THE_VALLEY, 1, 1, 7, 1),
+                    new TradeOffers.SellItemFactory(Items.OPEN_EYEBLOSSOM, 1, 1, 7, 1),
                     new TradeOffers.SellItemFactory(Items.WHEAT_SEEDS, 1, 1, 12, 1),
                     new TradeOffers.SellItemFactory(Items.BEETROOT_SEEDS, 1, 1, 12, 1),
                     new TradeOffers.SellItemFactory(Items.PUMPKIN_SEEDS, 1, 1, 12, 1),
@@ -1226,10 +1232,12 @@ public class TradeOffers {
                     new TradeOffers.SellItemFactory(Items.ACACIA_SAPLING, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.BIRCH_SAPLING, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.DARK_OAK_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.PALE_OAK_SAPLING, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.OAK_SAPLING, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.CHERRY_SAPLING, 5, 1, 8, 1),
+                    new TradeOffers.SellItemFactory(Items.PALE_OAK_SAPLING, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.RED_DYE, 1, 3, 12, 1),
                     new TradeOffers.SellItemFactory(Items.WHITE_DYE, 1, 3, 12, 1),
@@ -1253,6 +1261,7 @@ public class TradeOffers {
                     new TradeOffers.SellItemFactory(Items.HORN_CORAL_BLOCK, 3, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.TUBE_CORAL_BLOCK, 3, 1, 8, 1),
                     new TradeOffers.SellItemFactory(Items.VINE, 1, 3, 4, 1),
+                    new TradeOffers.SellItemFactory(Items.PALE_HANGING_MOSS, 1, 3, 4, 1),
                     new TradeOffers.SellItemFactory(Items.BROWN_MUSHROOM, 1, 3, 4, 1),
                     new TradeOffers.SellItemFactory(Items.RED_MUSHROOM, 1, 3, 4, 1),
                     new TradeOffers.SellItemFactory(Items.LILY_PAD, 1, 5, 2, 1),
@@ -1261,7 +1270,8 @@ public class TradeOffers {
                     new TradeOffers.SellItemFactory(Items.RED_SAND, 1, 4, 6, 1),
                     new TradeOffers.SellItemFactory(Items.POINTED_DRIPSTONE, 1, 2, 5, 1),
                     new TradeOffers.SellItemFactory(Items.ROOTED_DIRT, 1, 2, 5, 1),
-                    new TradeOffers.SellItemFactory(Items.MOSS_BLOCK, 1, 2, 5, 1)
+                    new TradeOffers.SellItemFactory(Items.MOSS_BLOCK, 1, 2, 5, 1),
+                    new TradeOffers.SellItemFactory(Items.PALE_MOSS_BLOCK, 1, 2, 5, 1)
                 },
                 5
             )

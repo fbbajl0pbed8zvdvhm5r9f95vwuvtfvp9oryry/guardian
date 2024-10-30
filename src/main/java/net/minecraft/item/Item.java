@@ -784,6 +784,11 @@ public class Item implements ToggleableFeature, ItemConvertible {
             public MapState getMapState(MapIdComponent mapIdComponent) {
                 return null;
             }
+
+            @Override
+            public int getPlayerPermissionLevel() {
+                return 0;
+            }
         };
 
         @Nullable
@@ -794,8 +799,15 @@ public class Item implements ToggleableFeature, ItemConvertible {
         @Nullable
         MapState getMapState(MapIdComponent mapIdComponent);
 
-        static Item.TooltipContext create(@Nullable final World world) {
-            return world == null ? DEFAULT : new Item.TooltipContext() {
+        int getPlayerPermissionLevel();
+
+        static Item.TooltipContext create(@Nullable final World world, @Nullable PlayerEntity player) {
+            if (world == null) {
+                return DEFAULT;
+            }
+
+            final int i = player != null ? player.getPermissionLevel() : 0;
+            return new Item.TooltipContext() {
                 @Override
                 public RegistryWrapper.WrapperLookup getRegistryLookup() {
                     return world.getRegistryManager();
@@ -809,6 +821,11 @@ public class Item implements ToggleableFeature, ItemConvertible {
                 @Override
                 public MapState getMapState(MapIdComponent mapIdComponent) {
                     return world.getMapState(mapIdComponent);
+                }
+
+                @Override
+                public int getPlayerPermissionLevel() {
+                    return i;
                 }
             };
         }
@@ -829,6 +846,11 @@ public class Item implements ToggleableFeature, ItemConvertible {
                 @Override
                 public MapState getMapState(MapIdComponent mapIdComponent) {
                     return null;
+                }
+
+                @Override
+                public int getPlayerPermissionLevel() {
+                    return 0;
                 }
             };
         }

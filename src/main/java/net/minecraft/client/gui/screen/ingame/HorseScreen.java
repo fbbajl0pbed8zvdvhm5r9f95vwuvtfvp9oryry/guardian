@@ -6,17 +6,14 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.AbstractHorseEntity;
-import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.HorseScreenHandler;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class HorseScreen extends HandledScreen<HorseScreenHandler> {
+    private static final Identifier SLOT_TEXTURE = Identifier.ofVanilla("container/slot");
     private static final Identifier CHEST_SLOTS_TEXTURE = Identifier.ofVanilla("container/horse/chest_slots");
-    private static final Identifier SADDLE_SLOT_TEXTURE = Identifier.ofVanilla("container/horse/saddle_slot");
-    private static final Identifier LLAMA_ARMOR_SLOT_TEXTURE = Identifier.ofVanilla("container/horse/llama_armor_slot");
-    private static final Identifier ARMOR_SLOT_TEXTURE = Identifier.ofVanilla("container/horse/armor_slot");
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/gui/container/horse.png");
     private final AbstractHorseEntity entity;
     private final int slotColumnCount;
@@ -39,18 +36,18 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
         }
 
         if (this.entity.canBeSaddled()) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SADDLE_SLOT_TEXTURE, i + 7, j + 35 - 18, 18, 18);
+            this.drawSlot(context, i + 7, j + 35 - 18);
         }
 
         if (this.entity.canUseSlot(EquipmentSlot.BODY)) {
-            if (this.entity instanceof LlamaEntity) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, LLAMA_ARMOR_SLOT_TEXTURE, i + 7, j + 35, 18, 18);
-            } else {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, ARMOR_SLOT_TEXTURE, i + 7, j + 35, 18, 18);
-            }
+            this.drawSlot(context, i + 7, j + 35);
         }
 
         InventoryScreen.drawEntity(context, i + 26, j + 18, i + 78, j + 70, 17, 0.25F, this.mouseX, this.mouseY, this.entity);
+    }
+
+    private void drawSlot(DrawContext context, int x, int y) {
+        context.drawGuiTexture(RenderLayer::getGuiTextured, SLOT_TEXTURE, x, y, 18, 18);
     }
 
     @Override

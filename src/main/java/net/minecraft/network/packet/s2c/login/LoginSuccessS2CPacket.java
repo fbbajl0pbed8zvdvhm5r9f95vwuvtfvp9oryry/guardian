@@ -15,7 +15,7 @@ public record LoginSuccessS2CPacket(GameProfile profile) implements Packet<Clien
     );
 
     @Override
-    public PacketType<LoginSuccessS2CPacket> getPacketId() {
+    public PacketType<LoginSuccessS2CPacket> getPacketType() {
         return LoginPackets.LOGIN_FINISHED;
     }
 

@@ -14,7 +14,7 @@ public record RecipeBookSettingsS2CPacket(RecipeBookOptions bookSettings) implem
     );
 
     @Override
-    public PacketType<RecipeBookSettingsS2CPacket> getPacketId() {
+    public PacketType<RecipeBookSettingsS2CPacket> getPacketType() {
         return PlayPackets.RECIPE_BOOK_SETTINGS;
     }
 

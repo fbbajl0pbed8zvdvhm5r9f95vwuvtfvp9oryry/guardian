@@ -42,7 +42,6 @@ import net.minecraft.registry.tag.BannerPatternTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.InstrumentTags;
 import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
@@ -277,6 +276,8 @@ public class Items {
     public static final Item RED_WOOL = register(Blocks.RED_WOOL);
     public static final Item BLACK_WOOL = register(Blocks.BLACK_WOOL);
     public static final Item DANDELION = register(Blocks.DANDELION);
+    public static final Item OPEN_EYEBLOSSOM = register(Blocks.OPEN_EYEBLOSSOM);
+    public static final Item CLOSED_EYEBLOSSOM = register(Blocks.CLOSED_EYEBLOSSOM);
     public static final Item POPPY = register(Blocks.POPPY);
     public static final Item BLUE_ORCHID = register(Blocks.BLUE_ORCHID);
     public static final Item ALLIUM = register(Blocks.ALLIUM);
@@ -352,7 +353,10 @@ public class Items {
     public static final Item CHISELED_BOOKSHELF = register(
         Blocks.CHISELED_BOOKSHELF, settings -> settings.component(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT)
     );
-    public static final Item DECORATED_POT = register(Blocks.DECORATED_POT, new Item.Settings().component(DataComponentTypes.POT_DECORATIONS, Sherds.DEFAULT));
+    public static final Item DECORATED_POT = register(
+        Blocks.DECORATED_POT,
+        new Item.Settings().component(DataComponentTypes.POT_DECORATIONS, Sherds.DEFAULT).component(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT)
+    );
     public static final Item MOSSY_COBBLESTONE = register(Blocks.MOSSY_COBBLESTONE);
     public static final Item OBSIDIAN = register(Blocks.OBSIDIAN);
     public static final Item TORCH = register(
@@ -437,6 +441,13 @@ public class Items {
     public static final Item MELON = register(Blocks.MELON);
     public static final Item VINE = register(Blocks.VINE);
     public static final Item GLOW_LICHEN = register(Blocks.GLOW_LICHEN);
+    public static final Item RESIN_CLUMP = register("resin_clump", createBlockItemWithUniqueName(Blocks.RESIN_CLUMP));
+    public static final Item RESIN_BLOCK = register(Blocks.RESIN_BLOCK);
+    public static final Item RESIN_BRICKS = register(Blocks.RESIN_BRICKS);
+    public static final Item RESIN_BRICK_STAIRS = register(Blocks.RESIN_BRICK_STAIRS);
+    public static final Item RESIN_BRICK_SLAB = register(Blocks.RESIN_BRICK_SLAB);
+    public static final Item RESIN_BRICK_WALL = register(Blocks.RESIN_BRICK_WALL);
+    public static final Item CHISELED_RESIN_BRICKS = register(Blocks.CHISELED_RESIN_BRICKS);
     public static final Item BRICK_STAIRS = register(Blocks.BRICK_STAIRS);
     public static final Item STONE_BRICK_STAIRS = register(Blocks.STONE_BRICK_STAIRS);
     public static final Item MUD_BRICK_STAIRS = register(Blocks.MUD_BRICK_STAIRS);
@@ -1008,12 +1019,10 @@ public class Items {
         "dark_oak_chest_boat", settings -> new BoatItem(EntityType.DARK_OAK_CHEST_BOAT, settings), new Item.Settings().maxCount(1)
     );
     public static final Item PALE_OAK_BOAT = register(
-        "pale_oak_boat", settings -> new BoatItem(EntityType.PALE_OAK_BOAT, settings), new Item.Settings().maxCount(1).requires(FeatureFlags.WINTER_DROP)
+        "pale_oak_boat", settings -> new BoatItem(EntityType.PALE_OAK_BOAT, settings), new Item.Settings().maxCount(1)
     );
     public static final Item PALE_OAK_CHEST_BOAT = register(
-        "pale_oak_chest_boat",
-        settings -> new BoatItem(EntityType.PALE_OAK_CHEST_BOAT, settings),
-        new Item.Settings().maxCount(1).requires(FeatureFlags.WINTER_DROP)
+        "pale_oak_chest_boat", settings -> new BoatItem(EntityType.PALE_OAK_CHEST_BOAT, settings), new Item.Settings().maxCount(1)
     );
     public static final Item MANGROVE_BOAT = register(
         "mangrove_boat", settings -> new BoatItem(EntityType.MANGROVE_BOAT, settings), new Item.Settings().maxCount(1)
@@ -1717,6 +1726,7 @@ public class Items {
             .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)
     );
     public static final Item NETHER_BRICK = register("nether_brick");
+    public static final Item RESIN_BRICK = register("resin_brick");
     public static final Item PRISMARINE_SHARD = register("prismarine_shard");
     public static final Item PRISMARINE_CRYSTALS = register("prismarine_crystals");
     public static final Item RABBIT = register("rabbit", new Item.Settings().food(FoodComponents.RABBIT));

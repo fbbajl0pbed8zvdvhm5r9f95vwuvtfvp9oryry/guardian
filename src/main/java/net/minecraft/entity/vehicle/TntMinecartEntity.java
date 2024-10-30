@@ -6,7 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -28,9 +28,13 @@ import net.minecraft.world.explosion.Explosion;
 public class TntMinecartEntity extends AbstractMinecartEntity {
     private static final byte PRIME_TNT_STATUS = 10;
     private static final String EXPLOSION_POWER_NBT_KEY = "explosion_power";
+    private static final String EXPLOSION_SPEED_FACTOR_NBT_KEY = "explosion_speed_factor";
+    private static final String FUSE_NBT_KEY = "fuse";
     private static final float DEFAULT_EXPLOSION_POWER = 4.0F;
+    private static final float DEFAULT_EXPLOSION_SPEED_FACTOR = 1.0F;
     private int fuseTicks = -1;
     private float explosionPower = 4.0F;
+    private float explosionSpeedFactor = 1.0F;
 
     public TntMinecartEntity(EntityType<? extends TntMinecartEntity> entityType, World world) {
         super(entityType, world);
@@ -61,9 +65,9 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
-        if (source.getSource() instanceof PersistentProjectileEntity persistentProjectileEntity && persistentProjectileEntity.isOnFire()) {
+        if (source.getSource() instanceof ProjectileEntity projectileEntity && projectileEntity.isOnFire()) {
             DamageSource damageSource = this.getDamageSources().explosion(this, source.getAttacker());
-            this.explode(damageSource, persistentProjectileEntity.getVelocity().lengthSquared());
+            this.explode(damageSource, projectileEntity.getVelocity().lengthSquared());
         }
 
         return super.damage(world, source, amount);
@@ -106,7 +110,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
                 this.getX(),
                 this.getY(),
                 this.getZ(),
-                (float)(this.explosionPower + this.random.nextDouble() * 1.5 * d),
+                (float)(this.explosionPower + this.explosionSpeedFactor * this.random.nextDouble() * 1.5 * d),
                 false,
                 World.ExplosionSourceType.TNT
             );
@@ -175,21 +179,29 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("TNTFuse", NbtElement.NUMBER_TYPE)) {
-            this.fuseTicks = nbt.getInt("TNTFuse");
+        if (nbt.contains("fuse", NbtElement.NUMBER_TYPE)) {
+            this.fuseTicks = nbt.getInt("fuse");
         }
 
         if (nbt.contains("explosion_power", NbtElement.NUMBER_TYPE)) {
             this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power"), 0.0F, 128.0F);
+        }
+
+        if (nbt.contains("explosion_speed_factor", NbtElement.NUMBER_TYPE)) {
+            this.explosionSpeedFactor = MathHelper.clamp(nbt.getFloat("explosion_speed_factor"), 0.0F, 128.0F);
         }
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        nbt.putInt("TNTFuse", this.fuseTicks);
+        nbt.putInt("fuse", this.fuseTicks);
         if (this.explosionPower != 4.0F) {
             nbt.putFloat("explosion_power", this.explosionPower);
+        }
+
+        if (this.explosionSpeedFactor != 1.0F) {
+            nbt.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
         }
     }
 

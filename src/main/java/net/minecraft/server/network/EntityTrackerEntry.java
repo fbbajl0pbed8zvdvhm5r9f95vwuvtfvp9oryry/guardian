@@ -177,8 +177,7 @@ public class EntityTrackerEntry {
                     bl5 = true;
                 }
 
-                if ((this.alwaysUpdateVelocity || this.entity.velocityDirty || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isGliding())
-                    && this.trackingTick > 0) {
+                if (this.entity.velocityDirty || this.alwaysUpdateVelocity || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isGliding()) {
                     Vec3d vec3d2 = this.entity.getVelocity();
                     double d = vec3d2.squaredDistanceTo(this.velocity);
                     if (d > 1.0E-7 || d > 0.0 && vec3d2.lengthSquared() == 0.0) {

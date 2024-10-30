@@ -26,7 +26,7 @@ public record SynchronizeRecipesS2CPacket(
     );
 
     @Override
-    public PacketType<SynchronizeRecipesS2CPacket> getPacketId() {
+    public PacketType<SynchronizeRecipesS2CPacket> getPacketType() {
         return PlayPackets.UPDATE_RECIPES;
     }
 

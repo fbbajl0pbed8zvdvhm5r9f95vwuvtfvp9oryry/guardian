@@ -71,6 +71,19 @@ public abstract class RenderPhase {
             RenderSystem.defaultBlendFunc();
         }
     );
+    protected static final RenderPhase.Transparency OVERLAY_TRANSPARENCY = new RenderPhase.Transparency(
+        "overlay_transparency",
+        () -> {
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(
+                GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE, GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ZERO
+            );
+        },
+        () -> {
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+        }
+    );
     protected static final RenderPhase.Transparency TRANSLUCENT_TRANSPARENCY = new RenderPhase.Transparency(
         "translucent_transparency",
         () -> {
@@ -133,6 +146,7 @@ public abstract class RenderPhase {
     );
     protected static final RenderPhase.ShaderProgram POSITION_COLOR_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.POSITION_COLOR);
     protected static final RenderPhase.ShaderProgram POSITION_TEXTURE_COLOR_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.POSITION_TEX_COLOR);
+    protected static final RenderPhase.ShaderProgram PARTICLE = new RenderPhase.ShaderProgram(ShaderProgramKeys.PARTICLE);
     protected static final RenderPhase.ShaderProgram SOLID_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_SOLID);
     protected static final RenderPhase.ShaderProgram CUTOUT_MIPPED_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_CUTOUT_MIPPED);
     protected static final RenderPhase.ShaderProgram CUTOUT_PROGRAM = new RenderPhase.ShaderProgram(ShaderProgramKeys.RENDERTYPE_CUTOUT);
@@ -248,6 +262,13 @@ public abstract class RenderPhase {
     }, () -> {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.popMatrix();
+    });
+    protected static final RenderPhase.Layering WORLD_BORDER_LAYERING = new RenderPhase.Layering("world_border_layering", () -> {
+        RenderSystem.polygonOffset(-3.0F, -3.0F);
+        RenderSystem.enablePolygonOffset();
+    }, () -> {
+        RenderSystem.polygonOffset(0.0F, 0.0F);
+        RenderSystem.disablePolygonOffset();
     });
     protected static final RenderPhase.Target MAIN_TARGET = new RenderPhase.Target(
         "main_target", () -> MinecraftClient.getInstance().getFramebuffer().beginWrite(false), () -> {}

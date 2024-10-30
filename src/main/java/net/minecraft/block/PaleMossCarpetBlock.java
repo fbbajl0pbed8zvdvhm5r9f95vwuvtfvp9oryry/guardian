@@ -149,13 +149,8 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
         return false;
     }
 
-    private static boolean canGrowOnFace(BlockView world, BlockPos pos, Direction face) {
-        if (face == Direction.UP) {
-            return false;
-        }
-
-        BlockPos blockPos = pos.offset(face);
-        return MultifaceGrowthBlock.canGrowOn(world, face, blockPos, world.getBlockState(blockPos));
+    private static boolean canGrowOnFace(BlockView world, BlockPos pos, Direction direction) {
+        return direction == Direction.UP ? false : MultifaceBlock.canGrowOn(world, pos, direction);
     }
 
     private static BlockState updateState(BlockState state, BlockView world, BlockPos pos, boolean bl) {
@@ -299,12 +294,12 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
 
     @Override
     public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
-        return state.get(BOTTOM);
+        return state.get(BOTTOM) && !createUpperState(world, pos, () -> true).isAir();
     }
 
     @Override
     public boolean canGrow(World world, Random random, BlockPos pos, BlockState state) {
-        return !createUpperState(world, pos, () -> true).isAir();
+        return true;
     }
 
     @Override

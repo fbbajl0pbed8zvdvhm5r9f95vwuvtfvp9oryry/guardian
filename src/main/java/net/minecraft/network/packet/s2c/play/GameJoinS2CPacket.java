@@ -59,7 +59,7 @@ public record GameJoinS2CPacket(
     }
 
     @Override
-    public PacketType<GameJoinS2CPacket> getPacketId() {
+    public PacketType<GameJoinS2CPacket> getPacketType() {
         return PlayPackets.LOGIN;
     }
 

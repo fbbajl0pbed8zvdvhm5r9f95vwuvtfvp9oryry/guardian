@@ -41,7 +41,7 @@ public class VehicleMoveC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<VehicleMoveC2SPacket> getPacketId() {
+    public PacketType<VehicleMoveC2SPacket> getPacketType() {
         return PlayPackets.MOVE_VEHICLE_C2S;
     }
 

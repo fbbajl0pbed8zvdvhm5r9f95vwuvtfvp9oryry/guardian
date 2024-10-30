@@ -27,7 +27,7 @@ public class WorldBorderSizeChangedS2CPacket implements Packet<ClientPlayPacketL
     }
 
     @Override
-    public PacketType<WorldBorderSizeChangedS2CPacket> getPacketId() {
+    public PacketType<WorldBorderSizeChangedS2CPacket> getPacketType() {
         return PlayPackets.SET_BORDER_SIZE;
     }
 

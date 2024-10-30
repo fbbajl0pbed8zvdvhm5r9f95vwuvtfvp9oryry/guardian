@@ -22,7 +22,7 @@ public record QueryResponseS2CPacket(ServerMetadata metadata) implements Packet<
     }
 
     @Override
-    public PacketType<QueryResponseS2CPacket> getPacketId() {
+    public PacketType<QueryResponseS2CPacket> getPacketType() {
         return StatusPackets.STATUS_RESPONSE;
     }
 

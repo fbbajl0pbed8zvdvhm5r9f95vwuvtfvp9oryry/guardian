@@ -61,9 +61,9 @@ public class FireworksSparkParticle {
         }
 
         @Override
-        public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+        public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
             if (!this.flicker || this.age < this.maxAge / 3 || (this.age + this.maxAge) / 3 % 2 == 0) {
-                super.buildGeometry(vertexConsumer, camera, tickDelta);
+                super.render(vertexConsumer, camera, tickDelta);
             }
         }
 
@@ -338,9 +338,9 @@ public class FireworksSparkParticle {
         }
 
         @Override
-        public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+        public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
             this.setAlpha(0.6F - (this.age + tickDelta - 1.0F) * 0.25F * 0.5F);
-            super.buildGeometry(vertexConsumer, camera, tickDelta);
+            super.render(vertexConsumer, camera, tickDelta);
         }
 
         @Override

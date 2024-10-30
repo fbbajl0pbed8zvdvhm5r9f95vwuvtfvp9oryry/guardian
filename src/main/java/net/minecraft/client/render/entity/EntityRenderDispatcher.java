@@ -186,7 +186,7 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
                 float g = renderer.getShadowRadius(entityRenderState);
                 if (g > 0.0F) {
                     double h = entityRenderState.squaredDistanceToCamera;
-                    float i = (float)((1.0 - h / 256.0) * renderer.shadowOpacity);
+                    float i = (float)((1.0 - h / 256.0) * renderer.getShadowOpacity(entityRenderState));
                     if (i > 0.0F) {
                         renderShadow(matrices, vertexConsumers, entityRenderState, i, tickDelta, this.world, Math.min(g, 32.0F));
                     }

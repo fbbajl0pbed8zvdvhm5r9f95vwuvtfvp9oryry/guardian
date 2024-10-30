@@ -259,6 +259,10 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return this.shadowRadius;
     }
 
+    protected float getShadowOpacity(S state) {
+        return this.shadowOpacity;
+    }
+
     public abstract S createRenderState();
 
     public final S getAndUpdateRenderState(T entity, float tickDelta) {

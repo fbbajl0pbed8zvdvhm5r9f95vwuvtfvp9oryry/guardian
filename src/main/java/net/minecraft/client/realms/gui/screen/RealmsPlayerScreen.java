@@ -119,13 +119,12 @@ public class RealmsPlayerScreen extends RealmsScreen {
         protected void renderHeader(DrawContext context, int x, int y) {
             String string = RealmsPlayerScreen.this.serverData.players != null ? Integer.toString(RealmsPlayerScreen.this.serverData.players.size()) : "0";
             Text text = Text.translatable("mco.configure.world.invited.number", string).formatted(Formatting.UNDERLINE);
-            context.drawText(
+            context.drawTextWithShadow(
                 RealmsPlayerScreen.this.textRenderer,
                 text,
                 x + this.getRowWidth() / 2 - RealmsPlayerScreen.this.textRenderer.getWidth(text) / 2,
                 y,
-                Colors.WHITE,
-                false
+                Colors.WHITE
             );
         }
 
@@ -274,7 +273,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             int l = y + entryHeight / 2 - 16;
             RealmsUtil.drawPlayerHead(context, x, l, 32, this.playerInfo.getUuid());
             int m = y + entryHeight / 2 - 9 / 2;
-            context.drawText(RealmsPlayerScreen.this.textRenderer, this.playerInfo.getName(), x + 8 + 32, m, i, false);
+            context.drawTextWithShadow(RealmsPlayerScreen.this.textRenderer, this.playerInfo.getName(), x + 8 + 32, m, i);
             int n = y + entryHeight / 2 - 10;
             int o = x + entryWidth - this.uninviteButton.getWidth();
             this.uninviteButton.setPosition(o, n);

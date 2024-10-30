@@ -31,7 +31,7 @@ public class WorldBorderCenterChangedS2CPacket implements Packet<ClientPlayPacke
     }
 
     @Override
-    public PacketType<WorldBorderCenterChangedS2CPacket> getPacketId() {
+    public PacketType<WorldBorderCenterChangedS2CPacket> getPacketType() {
         return PlayPackets.SET_BORDER_CENTER;
     }
 

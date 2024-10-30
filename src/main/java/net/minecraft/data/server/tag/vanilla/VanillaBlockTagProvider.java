@@ -43,6 +43,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_PLANKS,
                 Blocks.ACACIA_PLANKS,
                 Blocks.DARK_OAK_PLANKS,
+                Blocks.PALE_OAK_PLANKS,
                 Blocks.CRIMSON_PLANKS,
                 Blocks.WARPED_PLANKS,
                 Blocks.MANGROVE_PLANKS,
@@ -59,6 +60,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_BUTTON,
                 Blocks.ACACIA_BUTTON,
                 Blocks.DARK_OAK_BUTTON,
+                Blocks.PALE_OAK_BUTTON,
                 Blocks.CRIMSON_BUTTON,
                 Blocks.WARPED_BUTTON,
                 Blocks.MANGROVE_BUTTON,
@@ -94,6 +96,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_DOOR,
                 Blocks.ACACIA_DOOR,
                 Blocks.DARK_OAK_DOOR,
+                Blocks.PALE_OAK_DOOR,
                 Blocks.CRIMSON_DOOR,
                 Blocks.WARPED_DOOR,
                 Blocks.MANGROVE_DOOR,
@@ -120,6 +123,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_STAIRS,
                 Blocks.ACACIA_STAIRS,
                 Blocks.DARK_OAK_STAIRS,
+                Blocks.PALE_OAK_STAIRS,
                 Blocks.CRIMSON_STAIRS,
                 Blocks.WARPED_STAIRS,
                 Blocks.MANGROVE_STAIRS,
@@ -134,6 +138,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_SLAB,
                 Blocks.ACACIA_SLAB,
                 Blocks.DARK_OAK_SLAB,
+                Blocks.PALE_OAK_SLAB,
                 Blocks.CRIMSON_SLAB,
                 Blocks.WARPED_SLAB,
                 Blocks.MANGROVE_SLAB,
@@ -145,6 +150,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.OAK_FENCE,
                 Blocks.ACACIA_FENCE,
                 Blocks.DARK_OAK_FENCE,
+                Blocks.PALE_OAK_FENCE,
                 Blocks.SPRUCE_FENCE,
                 Blocks.BIRCH_FENCE,
                 Blocks.JUNGLE_FENCE,
@@ -175,6 +181,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_SAPLING,
                 Blocks.ACACIA_SAPLING,
                 Blocks.DARK_OAK_SAPLING,
+                Blocks.PALE_OAK_SAPLING,
                 Blocks.AZALEA,
                 Blocks.FLOWERING_AZALEA,
                 Blocks.MANGROVE_PROPAGULE,
@@ -183,6 +190,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
         this.getOrCreateTagBuilder(BlockTags.BAMBOO_BLOCKS).add(Blocks.BAMBOO_BLOCK, Blocks.STRIPPED_BAMBOO_BLOCK);
         this.getOrCreateTagBuilder(BlockTags.DARK_OAK_LOGS)
             .add(Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_WOOD);
+        this.getOrCreateTagBuilder(BlockTags.PALE_OAK_LOGS)
+            .add(Blocks.PALE_OAK_LOG, Blocks.PALE_OAK_WOOD, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_WOOD);
         this.getOrCreateTagBuilder(BlockTags.OAK_LOGS).add(Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_LOG, Blocks.STRIPPED_OAK_WOOD);
         this.getOrCreateTagBuilder(BlockTags.ACACIA_LOGS).add(Blocks.ACACIA_LOG, Blocks.ACACIA_WOOD, Blocks.STRIPPED_ACACIA_LOG, Blocks.STRIPPED_ACACIA_WOOD);
         this.getOrCreateTagBuilder(BlockTags.BIRCH_LOGS).add(Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG, Blocks.STRIPPED_BIRCH_WOOD);
@@ -197,6 +206,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
         this.getOrCreateTagBuilder(BlockTags.CHERRY_LOGS).add(Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_LOG, Blocks.STRIPPED_CHERRY_WOOD);
         this.getOrCreateTagBuilder(BlockTags.LOGS_THAT_BURN)
             .addTag(BlockTags.DARK_OAK_LOGS)
+            .addTag(BlockTags.PALE_OAK_LOGS)
             .addTag(BlockTags.OAK_LOGS)
             .addTag(BlockTags.ACACIA_LOGS)
             .addTag(BlockTags.BIRCH_LOGS)
@@ -211,6 +221,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.JUNGLE_LOG)
             .add(Blocks.SPRUCE_LOG)
             .add(Blocks.DARK_OAK_LOG)
+            .add(Blocks.PALE_OAK_LOG)
             .add(Blocks.MANGROVE_LOG)
             .add(Blocks.CHERRY_LOG);
         this.getOrCreateTagBuilder(BlockTags.LOGS).addTag(BlockTags.LOGS_THAT_BURN).addTag(BlockTags.CRIMSON_STEMS).addTag(BlockTags.WARPED_STEMS);
@@ -218,6 +229,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
         this.getOrCreateTagBuilder(BlockTags.SMALL_FLOWERS)
             .add(
                 Blocks.DANDELION,
+                Blocks.OPEN_EYEBLOSSOM,
+                Blocks.CLOSED_EYEBLOSSOM,
                 Blocks.POPPY,
                 Blocks.BLUE_ORCHID,
                 Blocks.ALLIUM,
@@ -241,6 +254,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.MYCELIUM,
                 Blocks.ROOTED_DIRT,
                 Blocks.MOSS_BLOCK,
+                Blocks.PALE_MOSS_BLOCK,
                 Blocks.MUD,
                 Blocks.MUDDY_MANGROVE_ROOTS
             );
@@ -269,6 +283,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
         this.getOrCreateTagBuilder(BlockTags.FLOWER_POTS)
             .add(
                 Blocks.FLOWER_POT,
+                Blocks.POTTED_OPEN_EYEBLOSSOM,
+                Blocks.POTTED_CLOSED_EYEBLOSSOM,
                 Blocks.POTTED_POPPY,
                 Blocks.POTTED_BLUE_ORCHID,
                 Blocks.POTTED_ALLIUM,
@@ -285,6 +301,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.POTTED_JUNGLE_SAPLING,
                 Blocks.POTTED_ACACIA_SAPLING,
                 Blocks.POTTED_DARK_OAK_SAPLING,
+                Blocks.POTTED_PALE_OAK_SAPLING,
                 Blocks.POTTED_RED_MUSHROOM,
                 Blocks.POTTED_BROWN_MUSHROOM,
                 Blocks.POTTED_DEAD_BUSH,
@@ -347,6 +364,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_PRESSURE_PLATE,
                 Blocks.ACACIA_PRESSURE_PLATE,
                 Blocks.DARK_OAK_PRESSURE_PLATE,
+                Blocks.PALE_OAK_PRESSURE_PLATE,
                 Blocks.CRIMSON_PRESSURE_PLATE,
                 Blocks.WARPED_PRESSURE_PLATE,
                 Blocks.MANGROVE_PRESSURE_PLATE,
@@ -486,7 +504,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.MUD_BRICK_WALL,
                 Blocks.TUFF_WALL,
                 Blocks.POLISHED_TUFF_WALL,
-                Blocks.TUFF_BRICK_WALL
+                Blocks.TUFF_BRICK_WALL,
+                Blocks.RESIN_BRICK_WALL
             );
         this.getOrCreateTagBuilder(BlockTags.CORAL_PLANTS)
             .add(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
@@ -507,6 +526,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_LEAVES,
                 Blocks.OAK_LEAVES,
                 Blocks.SPRUCE_LEAVES,
+                Blocks.PALE_OAK_LEAVES,
                 Blocks.DARK_OAK_LEAVES,
                 Blocks.ACACIA_LEAVES,
                 Blocks.BIRCH_LEAVES,
@@ -541,6 +561,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.ACACIA_TRAPDOOR,
                 Blocks.BIRCH_TRAPDOOR,
                 Blocks.DARK_OAK_TRAPDOOR,
+                Blocks.PALE_OAK_TRAPDOOR,
                 Blocks.JUNGLE_TRAPDOOR,
                 Blocks.OAK_TRAPDOOR,
                 Blocks.SPRUCE_TRAPDOOR,
@@ -576,6 +597,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.ACACIA_SIGN,
                 Blocks.JUNGLE_SIGN,
                 Blocks.DARK_OAK_SIGN,
+                Blocks.PALE_OAK_SIGN,
                 Blocks.CRIMSON_SIGN,
                 Blocks.WARPED_SIGN,
                 Blocks.MANGROVE_SIGN,
@@ -590,6 +612,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.ACACIA_WALL_SIGN,
                 Blocks.JUNGLE_WALL_SIGN,
                 Blocks.DARK_OAK_WALL_SIGN,
+                Blocks.PALE_OAK_WALL_SIGN,
                 Blocks.CRIMSON_WALL_SIGN,
                 Blocks.WARPED_WALL_SIGN,
                 Blocks.MANGROVE_WALL_SIGN,
@@ -606,6 +629,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.CHERRY_HANGING_SIGN,
                 Blocks.JUNGLE_HANGING_SIGN,
                 Blocks.DARK_OAK_HANGING_SIGN,
+                Blocks.PALE_OAK_HANGING_SIGN,
                 Blocks.CRIMSON_HANGING_SIGN,
                 Blocks.WARPED_HANGING_SIGN,
                 Blocks.MANGROVE_HANGING_SIGN,
@@ -620,6 +644,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.CHERRY_WALL_HANGING_SIGN,
                 Blocks.JUNGLE_WALL_HANGING_SIGN,
                 Blocks.DARK_OAK_WALL_HANGING_SIGN,
+                Blocks.PALE_OAK_WALL_HANGING_SIGN,
                 Blocks.CRIMSON_WALL_HANGING_SIGN,
                 Blocks.WARPED_WALL_HANGING_SIGN,
                 Blocks.MANGROVE_WALL_HANGING_SIGN,
@@ -792,6 +817,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.ACACIA_FENCE_GATE,
                 Blocks.BIRCH_FENCE_GATE,
                 Blocks.DARK_OAK_FENCE_GATE,
+                Blocks.PALE_OAK_FENCE_GATE,
                 Blocks.JUNGLE_FENCE_GATE,
                 Blocks.OAK_FENCE_GATE,
                 Blocks.SPRUCE_FENCE_GATE,
@@ -823,6 +849,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .addTag(BlockTags.TERRACOTTA)
             .addTag(BlockTags.IRON_ORES)
             .addTag(BlockTags.COPPER_ORES)
+            .addTag(BlockTags.SNOW)
             .add(
                 Blocks.WATER,
                 Blocks.GRAVEL,
@@ -830,7 +857,6 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.SANDSTONE,
                 Blocks.RED_SANDSTONE,
                 Blocks.CALCITE,
-                Blocks.SNOW,
                 Blocks.PACKED_ICE,
                 Blocks.RAW_IRON_BLOCK,
                 Blocks.RAW_COPPER_BLOCK
@@ -888,7 +914,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.POWDER_SNOW, Blocks.SCULK_VEIN, Blocks.GLOW_LICHEN, Blocks.LILY_PAD, Blocks.SMALL_AMETHYST_BUD, Blocks.PINK_PETALS);
         this.getOrCreateTagBuilder(BlockTags.COMBINATION_STEP_SOUND_BLOCKS)
             .addTag(BlockTags.WOOL_CARPETS)
-            .add(Blocks.MOSS_CARPET, Blocks.SNOW, Blocks.NETHER_SPROUTS, Blocks.WARPED_ROOTS, Blocks.CRIMSON_ROOTS);
+            .add(Blocks.MOSS_CARPET, Blocks.PALE_MOSS_CARPET, Blocks.SNOW, Blocks.NETHER_SPROUTS, Blocks.WARPED_ROOTS, Blocks.CRIMSON_ROOTS, Blocks.RESIN_CLUMP);
         this.getOrCreateTagBuilder(BlockTags.DRIPSTONE_REPLACEABLE_BLOCKS).addTag(BlockTags.BASE_STONE_OVERWORLD);
         this.getOrCreateTagBuilder(BlockTags.CAVE_VINES).add(Blocks.CAVE_VINES_PLANT).add(Blocks.CAVE_VINES);
         this.getOrCreateTagBuilder(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);
@@ -994,7 +1020,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .addTag(BlockTags.ALL_HANGING_SIGNS)
             .add(Blocks.BAMBOO_MOSAIC, Blocks.BAMBOO_MOSAIC_SLAB, Blocks.BAMBOO_MOSAIC_STAIRS)
             .addTag(BlockTags.BAMBOO_BLOCKS)
-            .add(Blocks.CHISELED_BOOKSHELF);
+            .add(Blocks.CHISELED_BOOKSHELF)
+            .add(Blocks.CREAKING_HEART);
         this.getOrCreateTagBuilder(BlockTags.HOE_MINEABLE)
             .add(
                 Blocks.NETHER_WART_BLOCK,
@@ -1008,6 +1035,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.JUNGLE_LEAVES,
                 Blocks.OAK_LEAVES,
                 Blocks.SPRUCE_LEAVES,
+                Blocks.PALE_OAK_LEAVES,
                 Blocks.DARK_OAK_LEAVES,
                 Blocks.ACACIA_LEAVES,
                 Blocks.BIRCH_LEAVES,
@@ -1018,6 +1046,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.CALIBRATED_SCULK_SENSOR,
                 Blocks.MOSS_BLOCK,
                 Blocks.MOSS_CARPET,
+                Blocks.PALE_MOSS_BLOCK,
+                Blocks.PALE_MOSS_CARPET,
                 Blocks.SCULK,
                 Blocks.SCULK_CATALYST,
                 Blocks.SCULK_VEIN,
@@ -1044,6 +1074,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.NETHER_GOLD_ORE,
                 Blocks.LAPIS_ORE,
                 Blocks.DEEPSLATE_LAPIS_ORE,
+                Blocks.RESIN_BRICKS,
                 Blocks.LAPIS_BLOCK,
                 Blocks.DISPENSER,
                 Blocks.SANDSTONE,
@@ -1412,7 +1443,12 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR,
                 Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
                 Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR,
-                Blocks.HEAVY_CORE
+                Blocks.HEAVY_CORE,
+                Blocks.RESIN_BRICKS,
+                Blocks.RESIN_BRICK_SLAB,
+                Blocks.RESIN_BRICK_WALL,
+                Blocks.RESIN_BRICK_STAIRS,
+                Blocks.CHISELED_RESIN_BRICKS
             );
         this.getOrCreateTagBuilder(BlockTags.SHOVEL_MINEABLE)
             .add(
@@ -1475,7 +1511,6 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.CAVE_VINES,
                 Blocks.CAVE_VINES_PLANT,
                 Blocks.SPORE_BLOSSOM,
-                Blocks.MOSS_CARPET,
                 Blocks.PINK_PETALS,
                 Blocks.BIG_DRIPLEAF,
                 Blocks.BIG_DRIPLEAF_STEM,
@@ -1588,15 +1623,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.WAXED_COPPER_TRAPDOOR,
                 Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR,
                 Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR,
-                Blocks.COPPER_DOOR,
-                Blocks.EXPOSED_COPPER_DOOR,
-                Blocks.WEATHERED_COPPER_DOOR,
-                Blocks.OXIDIZED_COPPER_DOOR,
-                Blocks.WAXED_COPPER_DOOR,
-                Blocks.WAXED_EXPOSED_COPPER_DOOR,
-                Blocks.WAXED_WEATHERED_COPPER_DOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_DOOR
+                Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
             );
         this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_NETHERITE_TOOL);
         this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
@@ -1786,6 +1813,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.COARSE_DIRT,
                 Blocks.ROOTED_DIRT,
                 Blocks.MOSS_BLOCK,
+                Blocks.PALE_MOSS_BLOCK,
                 Blocks.MUD,
                 Blocks.MUDDY_MANGROVE_ROOTS
             );

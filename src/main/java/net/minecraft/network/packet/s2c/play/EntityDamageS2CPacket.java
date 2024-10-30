@@ -60,7 +60,7 @@ public record EntityDamageS2CPacket(int entityId, RegistryEntry<DamageType> sour
     }
 
     @Override
-    public PacketType<EntityDamageS2CPacket> getPacketId() {
+    public PacketType<EntityDamageS2CPacket> getPacketType() {
         return PlayPackets.DAMAGE_EVENT;
     }
 

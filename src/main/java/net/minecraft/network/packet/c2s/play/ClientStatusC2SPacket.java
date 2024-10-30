@@ -24,7 +24,7 @@ public class ClientStatusC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<ClientStatusC2SPacket> getPacketId() {
+    public PacketType<ClientStatusC2SPacket> getPacketType() {
         return PlayPackets.CLIENT_COMMAND;
     }
 

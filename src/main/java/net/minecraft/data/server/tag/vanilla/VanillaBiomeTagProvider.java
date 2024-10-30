@@ -53,6 +53,7 @@ public class VanillaBiomeTagProvider extends TagProvider<Biome> {
             .add(BiomeKeys.BIRCH_FOREST)
             .add(BiomeKeys.OLD_GROWTH_BIRCH_FOREST)
             .add(BiomeKeys.DARK_FOREST)
+            .add(BiomeKeys.PALE_GARDEN)
             .add(BiomeKeys.GROVE);
         this.getOrCreateTagBuilder(BiomeTags.IS_SAVANNA).add(BiomeKeys.SAVANNA).add(BiomeKeys.SAVANNA_PLATEAU).add(BiomeKeys.WINDSWEPT_SAVANNA);
         TagProvider.ProvidedTagBuilder<Biome> providedTagBuilder = this.getOrCreateTagBuilder(BiomeTags.IS_NETHER);
@@ -165,6 +166,7 @@ public class VanillaBiomeTagProvider extends TagProvider<Biome> {
             .add(BiomeKeys.FLOWER_FOREST)
             .add(BiomeKeys.BIRCH_FOREST)
             .add(BiomeKeys.DARK_FOREST)
+            .add(BiomeKeys.PALE_GARDEN)
             .add(BiomeKeys.OLD_GROWTH_BIRCH_FOREST)
             .add(BiomeKeys.OLD_GROWTH_PINE_TAIGA)
             .add(BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA)

@@ -1882,6 +1882,8 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                     .with(ItemEntry.builder(Items.MELON_SEEDS).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 4.0F))))
                     .with(ItemEntry.builder(Items.PUMPKIN_SEEDS).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 4.0F))))
                     .with(ItemEntry.builder(Items.BEETROOT_SEEDS).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 4.0F))))
+                    .with(ItemEntry.builder(Items.RESIN_CLUMP).weight(50).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 4.0F))))
+                    .with(ItemEntry.builder(Items.RESIN_BRICK).weight(50).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
             )
             .pool(
                 LootPool.builder()

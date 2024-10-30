@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -42,7 +43,7 @@ public class HangingMossBlock extends Block implements Fertilizable {
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (random.nextInt(500) == 0) {
             BlockState blockState = world.getBlockState(pos.up());
-            if (blockState.isOf(Blocks.PALE_OAK_LOG) || blockState.isOf(Blocks.PALE_OAK_LEAVES)) {
+            if (blockState.isIn(BlockTags.PALE_OAK_LOGS) || blockState.isOf(Blocks.PALE_OAK_LEAVES)) {
                 world.playSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_PALE_HANGING_MOSS_IDLE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
             }
         }
@@ -61,7 +62,7 @@ public class HangingMossBlock extends Block implements Fertilizable {
     private boolean canPlaceAt(BlockView world, BlockPos pos) {
         BlockPos blockPos = pos.offset(Direction.UP);
         BlockState blockState = world.getBlockState(blockPos);
-        return MultifaceGrowthBlock.canGrowOn(world, Direction.UP, blockPos, blockState) || blockState.isOf(Blocks.PALE_HANGING_MOSS);
+        return MultifaceBlock.canGrowOn(world, Direction.UP, blockPos, blockState) || blockState.isOf(Blocks.PALE_HANGING_MOSS);
     }
 
     @Override

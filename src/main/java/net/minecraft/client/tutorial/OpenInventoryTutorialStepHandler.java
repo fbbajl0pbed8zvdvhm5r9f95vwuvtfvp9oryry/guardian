@@ -3,6 +3,7 @@ package net.minecraft.client.tutorial;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.toast.TutorialToast;
 import net.minecraft.text.Text;
 
@@ -27,8 +28,9 @@ public class OpenInventoryTutorialStepHandler implements TutorialStepHandler {
             this.manager.setStep(TutorialStep.NONE);
         } else {
             if (this.ticks >= 600 && this.toast == null) {
-                this.toast = new TutorialToast(TutorialToast.Type.RECIPE_BOOK, TITLE, DESCRIPTION, false);
-                this.manager.getClient().getToastManager().add(this.toast);
+                MinecraftClient minecraftClient = this.manager.getClient();
+                this.toast = new TutorialToast(minecraftClient.textRenderer, TutorialToast.Type.RECIPE_BOOK, TITLE, DESCRIPTION, false);
+                minecraftClient.getToastManager().add(this.toast);
             }
         }
     }

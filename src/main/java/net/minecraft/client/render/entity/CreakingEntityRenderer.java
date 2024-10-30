@@ -8,6 +8,7 @@ import net.minecraft.client.render.entity.model.CreakingEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.CreakingEntityRenderState;
 import net.minecraft.entity.mob.CreakingEntity;
+import net.minecraft.entity.mob.TransientCreakingEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -34,7 +35,15 @@ public class CreakingEntityRenderer<T extends CreakingEntity> extends MobEntityR
         super.updateRenderState(creakingEntity, creakingEntityRenderState, f);
         creakingEntityRenderState.attackAnimationState.copyFrom(creakingEntity.attackAnimationState);
         creakingEntityRenderState.invulnerableAnimationState.copyFrom(creakingEntity.invulnerableAnimationState);
-        creakingEntityRenderState.active = creakingEntity.isActive();
+        creakingEntityRenderState.crumblingAnimationState.copyFrom(creakingEntity.crumblingAnimationState);
+        if (creakingEntity instanceof TransientCreakingEntity transientCreakingEntity && creakingEntity.crumblingAnimationState.isRunning()) {
+            creakingEntityRenderState.deathTime = 0.0F;
+            creakingEntityRenderState.hurt = false;
+            creakingEntityRenderState.active = transientCreakingEntity.method_65122();
+        } else {
+            creakingEntityRenderState.active = creakingEntity.isActive();
+        }
+
         creakingEntityRenderState.unrooted = creakingEntity.isUnrooted();
     }
 }

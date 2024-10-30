@@ -33,7 +33,7 @@ public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry
     public static final PacketCodec<RegistryByteBuf, AttributeModifiersComponent> PACKET_CODEC = PacketCodec.tuple(
         AttributeModifiersComponent.Entry.PACKET_CODEC.collect(PacketCodecs.toList()),
         AttributeModifiersComponent::modifiers,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         AttributeModifiersComponent::showInTooltip,
         AttributeModifiersComponent::new
     );

@@ -30,7 +30,7 @@ public record ArmorTrimPattern(Identifier assetId, RegistryEntry<Item> templateI
         ArmorTrimPattern::templateItem,
         TextCodecs.REGISTRY_PACKET_CODEC,
         ArmorTrimPattern::description,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         ArmorTrimPattern::decal,
         ArmorTrimPattern::new
     );

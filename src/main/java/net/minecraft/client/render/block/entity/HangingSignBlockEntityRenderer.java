@@ -1,7 +1,9 @@
 package net.minecraft.client.render.block.entity;
 
 import com.google.common.collect.ImmutableMap;
+import java.util.Arrays;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractSignBlock;
@@ -11,7 +13,6 @@ import net.minecraft.block.WoodType;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelData;
-import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
@@ -23,6 +24,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.state.property.Properties;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
@@ -39,17 +41,24 @@ public class HangingSignBlockEntityRenderer extends SignBlockEntityRenderer {
     private static final float MODEL_SCALE = 1.0F;
     private static final float TEXT_SCALE = 0.9F;
     private static final Vec3d TEXT_OFFSET = new Vec3d(0.0, -0.32F, 0.073F);
-    private final Map<WoodType, HangingSignBlockEntityRenderer.HangingSignModel> models;
+    private final Map<HangingSignBlockEntityRenderer.Variant, Model> models;
 
     public HangingSignBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
         super(context);
-        this.models = WoodType.stream()
-            .collect(
-                ImmutableMap.toImmutableMap(
-                    woodType -> (WoodType)woodType,
-                    type -> new HangingSignBlockEntityRenderer.HangingSignModel(context.getLayerModelPart(EntityModelLayers.createHangingSign(type)))
-                )
+        Stream<HangingSignBlockEntityRenderer.Variant> stream = WoodType.stream()
+            .flatMap(
+                woodType -> Arrays.stream(HangingSignBlockEntityRenderer.AttachmentType.values())
+                    .map(attachmentType -> new HangingSignBlockEntityRenderer.Variant(woodType, attachmentType))
             );
+        this.models = stream.collect(
+            ImmutableMap.toImmutableMap(
+                variant -> (HangingSignBlockEntityRenderer.Variant)variant,
+                variant -> new Model.SinglePartModel(
+                    context.getLayerModelPart(EntityModelLayers.createHangingSign(variant.woodType, variant.attachmentType)),
+                    RenderLayer::getEntityCutoutNoCull
+                )
+            )
+        );
     }
 
     @Override
@@ -67,9 +76,9 @@ public class HangingSignBlockEntityRenderer extends SignBlockEntityRenderer {
         BlockState blockState = signBlockEntity.getCachedState();
         AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
         WoodType woodType = AbstractSignBlock.getWoodType(abstractSignBlock);
-        HangingSignBlockEntityRenderer.HangingSignModel hangingSignModel = this.models.get(woodType);
-        hangingSignModel.updateVisibleParts(blockState);
-        this.render(signBlockEntity, matrixStack, vertexConsumerProvider, i, j, blockState, abstractSignBlock, woodType, hangingSignModel);
+        HangingSignBlockEntityRenderer.AttachmentType attachmentType = HangingSignBlockEntityRenderer.AttachmentType.from(blockState);
+        Model model = this.models.get(new HangingSignBlockEntityRenderer.Variant(woodType, attachmentType));
+        this.render(signBlockEntity, matrixStack, vertexConsumerProvider, i, j, blockState, abstractSignBlock, woodType, model);
     }
 
     @Override
@@ -89,60 +98,72 @@ public class HangingSignBlockEntityRenderer extends SignBlockEntityRenderer {
         return TEXT_OFFSET;
     }
 
-    public static TexturedModelData getTexturedModelData() {
+    public static TexturedModelData getTexturedModelData(HangingSignBlockEntityRenderer.AttachmentType attachementType) {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild("board", ModelPartBuilder.create().uv(0, 12).cuboid(-7.0F, 0.0F, -1.0F, 14.0F, 10.0F, 2.0F), ModelTransform.NONE);
-        modelPartData.addChild("plank", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -6.0F, -2.0F, 16.0F, 2.0F, 4.0F), ModelTransform.NONE);
-        ModelPartData modelPartData2 = modelPartData.addChild("normalChains", ModelPartBuilder.create(), ModelTransform.NONE);
-        modelPartData2.addChild(
-            "chainL1",
-            ModelPartBuilder.create().uv(0, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
-            ModelTransform.of(-5.0F, -6.0F, 0.0F, 0.0F, (float) (-Math.PI / 4), 0.0F)
-        );
-        modelPartData2.addChild(
-            "chainL2",
-            ModelPartBuilder.create().uv(6, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
-            ModelTransform.of(-5.0F, -6.0F, 0.0F, 0.0F, (float) (Math.PI / 4), 0.0F)
-        );
-        modelPartData2.addChild(
-            "chainR1",
-            ModelPartBuilder.create().uv(0, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
-            ModelTransform.of(5.0F, -6.0F, 0.0F, 0.0F, (float) (-Math.PI / 4), 0.0F)
-        );
-        modelPartData2.addChild(
-            "chainR2",
-            ModelPartBuilder.create().uv(6, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
-            ModelTransform.of(5.0F, -6.0F, 0.0F, 0.0F, (float) (Math.PI / 4), 0.0F)
-        );
-        modelPartData.addChild("vChains", ModelPartBuilder.create().uv(14, 6).cuboid(-6.0F, -6.0F, 0.0F, 12.0F, 6.0F, 0.0F), ModelTransform.NONE);
+        switch (attachementType) {
+            case WALL:
+                modelPartData.addChild("plank", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -6.0F, -2.0F, 16.0F, 2.0F, 4.0F), ModelTransform.NONE);
+                break;
+            case CEILING:
+                ModelPartData modelPartData2 = modelPartData.addChild("normalChains", ModelPartBuilder.create(), ModelTransform.NONE);
+                modelPartData2.addChild(
+                    "chainL1",
+                    ModelPartBuilder.create().uv(0, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
+                    ModelTransform.of(-5.0F, -6.0F, 0.0F, 0.0F, (float) (-Math.PI / 4), 0.0F)
+                );
+                modelPartData2.addChild(
+                    "chainL2",
+                    ModelPartBuilder.create().uv(6, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
+                    ModelTransform.of(-5.0F, -6.0F, 0.0F, 0.0F, (float) (Math.PI / 4), 0.0F)
+                );
+                modelPartData2.addChild(
+                    "chainR1",
+                    ModelPartBuilder.create().uv(0, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
+                    ModelTransform.of(5.0F, -6.0F, 0.0F, 0.0F, (float) (-Math.PI / 4), 0.0F)
+                );
+                modelPartData2.addChild(
+                    "chainR2",
+                    ModelPartBuilder.create().uv(6, 6).cuboid(-1.5F, 0.0F, 0.0F, 3.0F, 6.0F, 0.0F),
+                    ModelTransform.of(5.0F, -6.0F, 0.0F, 0.0F, (float) (Math.PI / 4), 0.0F)
+                );
+                break;
+            case CEILING_MIDDLE:
+                modelPartData.addChild("vChains", ModelPartBuilder.create().uv(14, 6).cuboid(-6.0F, -6.0F, 0.0F, 12.0F, 6.0F, 0.0F), ModelTransform.NONE);
+        }
+
         return TexturedModelData.of(modelData, 64, 32);
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class HangingSignModel extends Model {
-        public final ModelPart plank;
-        public final ModelPart vChains;
-        public final ModelPart normalChains;
+    public enum AttachmentType implements StringIdentifiable {
+        WALL("wall"),
+        CEILING("ceiling"),
+        CEILING_MIDDLE("ceiling_middle");
 
-        public HangingSignModel(ModelPart root) {
-            super(root, RenderLayer::getEntityCutoutNoCull);
-            this.plank = root.getChild("plank");
-            this.normalChains = root.getChild("normalChains");
-            this.vChains = root.getChild("vChains");
+        private final String id;
+
+        AttachmentType(final String id) {
+            this.id = id;
         }
 
-        public void updateVisibleParts(BlockState state) {
-            boolean bl = !(state.getBlock() instanceof HangingSignBlock);
-            this.plank.visible = bl;
-            this.vChains.visible = false;
-            this.normalChains.visible = true;
-            if (!bl) {
-                boolean bl2 = state.get(Properties.ATTACHED);
-                this.normalChains.visible = !bl2;
-                this.vChains.visible = bl2;
+        public static HangingSignBlockEntityRenderer.AttachmentType from(BlockState state) {
+            if (state.getBlock() instanceof HangingSignBlock) {
+                return state.get(Properties.ATTACHED) ? CEILING_MIDDLE : CEILING;
+            } else {
+                return WALL;
             }
         }
+
+        @Override
+        public String asString() {
+            return this.id;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Variant(WoodType woodType, HangingSignBlockEntityRenderer.AttachmentType attachmentType) {
     }
 }
 

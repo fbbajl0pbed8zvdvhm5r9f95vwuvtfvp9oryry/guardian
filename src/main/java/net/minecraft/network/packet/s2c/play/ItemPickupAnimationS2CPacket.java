@@ -34,7 +34,7 @@ public class ItemPickupAnimationS2CPacket implements Packet<ClientPlayPacketList
     }
 
     @Override
-    public PacketType<ItemPickupAnimationS2CPacket> getPacketId() {
+    public PacketType<ItemPickupAnimationS2CPacket> getPacketType() {
         return PlayPackets.TAKE_ITEM_ENTITY;
     }
 

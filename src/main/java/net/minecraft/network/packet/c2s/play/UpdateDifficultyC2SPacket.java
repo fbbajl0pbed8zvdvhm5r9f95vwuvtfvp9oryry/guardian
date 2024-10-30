@@ -27,7 +27,7 @@ public class UpdateDifficultyC2SPacket implements Packet<ServerPlayPacketListene
     }
 
     @Override
-    public PacketType<UpdateDifficultyC2SPacket> getPacketId() {
+    public PacketType<UpdateDifficultyC2SPacket> getPacketType() {
         return PlayPackets.CHANGE_DIFFICULTY_C2S;
     }
 

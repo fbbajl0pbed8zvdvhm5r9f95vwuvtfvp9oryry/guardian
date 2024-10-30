@@ -19,7 +19,7 @@ public record SetPlayerInventoryS2CPacket(int slot, ItemStack contents) implemen
     );
 
     @Override
-    public PacketType<SetPlayerInventoryS2CPacket> getPacketId() {
+    public PacketType<SetPlayerInventoryS2CPacket> getPacketType() {
         return PlayPackets.SET_PLAYER_INVENTORY;
     }
 

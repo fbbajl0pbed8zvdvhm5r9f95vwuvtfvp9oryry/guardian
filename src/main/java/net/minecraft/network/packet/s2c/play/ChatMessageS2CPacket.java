@@ -72,7 +72,7 @@ public record ChatMessageS2CPacket(
     }
 
     @Override
-    public PacketType<ChatMessageS2CPacket> getPacketId() {
+    public PacketType<ChatMessageS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_CHAT;
     }
 

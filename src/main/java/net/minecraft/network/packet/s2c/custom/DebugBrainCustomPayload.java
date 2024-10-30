@@ -36,7 +36,7 @@ public record DebugBrainCustomPayload(DebugBrainCustomPayload.Brain brainDump) i
         int entityId,
         String name,
         String profession,
-        int xp,
+        int experience,
         float health,
         float maxHealth,
         Vec3d pos,
@@ -79,7 +79,7 @@ public record DebugBrainCustomPayload(DebugBrainCustomPayload.Brain brainDump) i
             buf.writeInt(this.entityId);
             buf.writeString(this.name);
             buf.writeString(this.profession);
-            buf.writeInt(this.xp);
+            buf.writeInt(this.experience);
             buf.writeFloat(this.health);
             buf.writeFloat(this.maxHealth);
             buf.writeVec3d(this.pos);

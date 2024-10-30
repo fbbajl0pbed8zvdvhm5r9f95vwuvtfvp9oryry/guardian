@@ -19,6 +19,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -205,7 +206,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private final List<SpecialSpawner> spawners;
     @Nullable
     private EnderDragonFight enderDragonFight;
-    final Int2ObjectMap<EnderDragonPart> dragonParts = new Int2ObjectOpenHashMap<>();
+    final Int2ObjectMap<EnderDragonPart> enderDragonParts = new Int2ObjectOpenHashMap<>();
     private final StructureAccessor structureAccessor;
     private final StructureLocator structureLocator;
     private final boolean shouldTickTime;
@@ -1302,6 +1303,12 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.server.getStructureTemplateManager();
     }
 
+    public <T extends ParticleEffect> int spawnParticles(
+        T parameters, double x, double y, double z, int count, double offsetX, double offsetY, double offsetZ, double speed
+    ) {
+        return this.spawnParticles(parameters, false, false, x, y, z, count, offsetX, offsetY, offsetZ, speed);
+    }
+
     /**
      * Spawns a particle visible to nearby players.
      * 
@@ -1313,14 +1320,16 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * @see #spawnParticles(ServerPlayerEntity, ParticleEffect, boolean, double, double, double, int, double, double, double, double)
      */
     public <T extends ParticleEffect> int spawnParticles(
-        T particle, double x, double y, double z, int count, double deltaX, double deltaY, double deltaZ, double speed
+        T parameters, boolean force, boolean important, double x, double y, double z, int count, double offsetX, double offsetY, double offsetZ, double speed
     ) {
-        ParticleS2CPacket particleS2CPacket = new ParticleS2CPacket(particle, false, x, y, z, (float)deltaX, (float)deltaY, (float)deltaZ, (float)speed, count);
+        ParticleS2CPacket particleS2CPacket = new ParticleS2CPacket(
+            parameters, force, important, x, y, z, (float)offsetX, (float)offsetY, (float)offsetZ, (float)speed, count
+        );
         int i = 0;
 
         for (int j = 0; j < this.players.size(); j++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(j);
-            if (this.sendToPlayerIfNearby(serverPlayerEntity, false, x, y, z, particleS2CPacket)) {
+            if (this.sendToPlayerIfNearby(serverPlayerEntity, force, x, y, z, particleS2CPacket)) {
                 i++;
             }
         }
@@ -1341,18 +1350,19 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      */
     public <T extends ParticleEffect> boolean spawnParticles(
         ServerPlayerEntity viewer,
-        T particle,
+        T parameters,
         boolean force,
+        boolean important,
         double x,
         double y,
         double z,
         int count,
-        double deltaX,
-        double deltaY,
-        double deltaZ,
+        double offsetX,
+        double offsetY,
+        double offsetZ,
         double speed
     ) {
-        Packet<?> packet = new ParticleS2CPacket(particle, force, x, y, z, (float)deltaX, (float)deltaY, (float)deltaZ, (float)speed, count);
+        Packet<?> packet = new ParticleS2CPacket(parameters, force, important, x, y, z, (float)offsetX, (float)offsetY, (float)offsetZ, (float)speed, count);
         return this.sendToPlayerIfNearby(viewer, force, x, y, z, packet);
     }
 
@@ -1385,13 +1395,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.getEntityLookup().get(id);
     }
 
-    @Deprecated
-    @Nullable
-    public Entity getDragonPart(int id) {
-        Entity entity = this.getEntityLookup().get(id);
-        return entity != null ? entity : this.dragonParts.get(id);
-    }
-
     /**
      * {@return the entity using the UUID, or {@code null} if none was found}
      * 
@@ -1400,6 +1403,18 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     @Nullable
     public Entity getEntity(UUID uuid) {
         return this.getEntityLookup().get(uuid);
+    }
+
+    @Deprecated
+    @Nullable
+    public Entity getDragonPart(int id) {
+        Entity entity = this.getEntityLookup().get(id);
+        return entity != null ? entity : this.enderDragonParts.get(id);
+    }
+
+    @Override
+    public Collection<EnderDragonPart> getEnderDragonParts() {
+        return this.enderDragonParts.values();
     }
 
     /**
@@ -1936,7 +1951,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
             if (entity instanceof EnderDragonEntity enderDragonEntity) {
                 for (EnderDragonPart enderDragonPart : enderDragonEntity.getBodyParts()) {
-                    ServerWorld.this.dragonParts.put(enderDragonPart.getId(), enderDragonPart);
+                    ServerWorld.this.enderDragonParts.put(enderDragonPart.getId(), enderDragonPart);
                 }
             }
 
@@ -1963,7 +1978,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
             if (entity instanceof EnderDragonEntity enderDragonEntity) {
                 for (EnderDragonPart enderDragonPart : enderDragonEntity.getBodyParts()) {
-                    ServerWorld.this.dragonParts.remove(enderDragonPart.getId());
+                    ServerWorld.this.enderDragonParts.remove(enderDragonPart.getId());
                 }
             }
 

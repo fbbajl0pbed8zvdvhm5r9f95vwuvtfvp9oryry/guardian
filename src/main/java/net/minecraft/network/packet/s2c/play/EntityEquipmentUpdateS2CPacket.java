@@ -53,7 +53,7 @@ public class EntityEquipmentUpdateS2CPacket implements Packet<ClientPlayPacketLi
     }
 
     @Override
-    public PacketType<EntityEquipmentUpdateS2CPacket> getPacketId() {
+    public PacketType<EntityEquipmentUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_EQUIPMENT;
     }
 

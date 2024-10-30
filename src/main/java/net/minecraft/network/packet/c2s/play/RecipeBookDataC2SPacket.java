@@ -14,7 +14,7 @@ public record RecipeBookDataC2SPacket(NetworkRecipeId recipeId) implements Packe
     );
 
     @Override
-    public PacketType<RecipeBookDataC2SPacket> getPacketId() {
+    public PacketType<RecipeBookDataC2SPacket> getPacketType() {
         return PlayPackets.RECIPE_BOOK_SEEN_RECIPE;
     }
 

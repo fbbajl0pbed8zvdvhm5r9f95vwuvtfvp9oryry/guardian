@@ -29,7 +29,7 @@ public record DyedColorComponent(int rgb, boolean showInTooltip) implements Tool
     );
     public static final Codec<DyedColorComponent> CODEC = Codec.withAlternative(BASE_CODEC, Codec.INT, rgb -> new DyedColorComponent(rgb, true));
     public static final PacketCodec<ByteBuf, DyedColorComponent> PACKET_CODEC = PacketCodec.tuple(
-        PacketCodecs.INTEGER, DyedColorComponent::rgb, PacketCodecs.BOOL, DyedColorComponent::showInTooltip, DyedColorComponent::new
+        PacketCodecs.INTEGER, DyedColorComponent::rgb, PacketCodecs.BOOLEAN, DyedColorComponent::showInTooltip, DyedColorComponent::new
     );
     public static final int DEFAULT_COLOR = -6265536;
 

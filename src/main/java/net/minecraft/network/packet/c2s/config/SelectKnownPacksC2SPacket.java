@@ -16,7 +16,7 @@ public record SelectKnownPacksC2SPacket(List<VersionedIdentifier> knownPacks) im
     );
 
     @Override
-    public PacketType<SelectKnownPacksC2SPacket> getPacketId() {
+    public PacketType<SelectKnownPacksC2SPacket> getPacketType() {
         return ConfigPackets.SELECT_KNOWN_PACKS_C2S;
     }
 

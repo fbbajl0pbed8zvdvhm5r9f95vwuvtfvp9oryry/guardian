@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
+import net.minecraft.client.render.block.entity.HangingSignBlockEntityRenderer;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -28,7 +29,10 @@ public class EntityModelLayers {
     public static final EntityModelLayer AXOLOTL_BABY = registerMain("axolotl_baby");
     public static final EntityModelLayer BAMBOO_CHEST_BOAT = registerMain("chest_boat/bamboo");
     public static final EntityModelLayer BAMBOO_BOAT = registerMain("boat/bamboo");
-    public static final EntityModelLayer BANNER = registerMain("banner");
+    public static final EntityModelLayer STANDING_BANNER = registerMain("standing_banner");
+    public static final EntityModelLayer STANDING_BANNER_FLAG = register("standing_banner", "flag");
+    public static final EntityModelLayer WALL_BANNER = registerMain("wall_banner");
+    public static final EntityModelLayer WALL_BANNER_FLAG = register("wall_banner", "flag");
     public static final EntityModelLayer BAT = registerMain("bat");
     public static final EntityModelLayer BED_FOOT = registerMain("bed_foot");
     public static final EntityModelLayer BED_HEAD = registerMain("bed_head");
@@ -222,6 +226,8 @@ public class EntityModelLayers {
     public static final EntityModelLayer STRAY_OUTER = register("stray", "outer");
     public static final EntityModelLayer STRIDER = registerMain("strider");
     public static final EntityModelLayer STRIDER_SADDLE = register("strider", "saddle");
+    public static final EntityModelLayer STRIDER_BABY = registerMain("strider_baby");
+    public static final EntityModelLayer STRIDER_BABY_SADDLE = register("strider_baby", "saddle");
     public static final EntityModelLayer TADPOLE = registerMain("tadpole");
     public static final EntityModelLayer TNT_MINECART = registerMain("tnt_minecart");
     public static final EntityModelLayer TRADER_LLAMA = registerMain("trader_llama");
@@ -235,6 +241,7 @@ public class EntityModelLayers {
     public static final EntityModelLayer TURTLE_BABY = registerMain("turtle_baby");
     public static final EntityModelLayer VEX = registerMain("vex");
     public static final EntityModelLayer VILLAGER = registerMain("villager");
+    public static final EntityModelLayer VILLAGER_BABY = registerMain("villager_baby");
     public static final EntityModelLayer VINDICATOR = registerMain("vindicator");
     public static final EntityModelLayer WANDERING_TRADER = registerMain("wandering_trader");
     public static final EntityModelLayer WARDEN = registerMain("warden");
@@ -308,8 +315,8 @@ public class EntityModelLayers {
         return create("sign/wall/" + type.name(), "main");
     }
 
-    public static EntityModelLayer createHangingSign(WoodType type) {
-        return create("hanging_sign/" + type.name(), "main");
+    public static EntityModelLayer createHangingSign(WoodType type, HangingSignBlockEntityRenderer.AttachmentType attachmentType) {
+        return create("hanging_sign/" + type.name() + "/" + attachmentType.asString(), "main");
     }
 
     public static Stream<EntityModelLayer> getLayers() {

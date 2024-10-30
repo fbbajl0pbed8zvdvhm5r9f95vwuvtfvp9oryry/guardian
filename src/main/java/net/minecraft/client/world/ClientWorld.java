@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,8 @@ import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.component.type.FireworkExplosionComponent;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
@@ -113,6 +116,7 @@ public class ClientWorld extends World {
     private final TickManager tickManager;
     private final MinecraftClient client = MinecraftClient.getInstance();
     final List<AbstractClientPlayerEntity> players = Lists.newArrayList();
+    final List<EnderDragonPart> enderDragonParts = Lists.newArrayList();
     private final Map<MapIdComponent, MapState> mapStates = Maps.newHashMap();
     private static final int field_32640 = -1;
     private int lightningTicksLeft;
@@ -307,7 +311,6 @@ public class ClientWorld extends World {
     public void resetChunkColor(ChunkPos chunkPos) {
         this.colorCache.forEach((resolver, cache) -> cache.reset(chunkPos.x, chunkPos.z));
         this.entityManager.startTicking(chunkPos);
-        this.worldRenderer.scheduleNeighborUpdates(chunkPos);
     }
 
     public void onChunkUnload(long sectionPos) {
@@ -637,8 +640,11 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void addParticle(ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
-        this.worldRenderer.addParticle(parameters, parameters.getType().shouldAlwaysSpawn() || alwaysSpawn, x, y, z, velocityX, velocityY, velocityZ);
+    public void addParticle(
+        ParticleEffect parameters, boolean force, boolean canSpawnOnMinimal, double x, double y, double z, double velocityX, double velocityY, double velocityZ
+    ) {
+        this.worldRenderer
+            .addParticle(parameters, parameters.getType().shouldAlwaysSpawn() || force, canSpawnOnMinimal, x, y, z, velocityX, velocityY, velocityZ);
     }
 
     @Override
@@ -648,14 +654,18 @@ public class ClientWorld extends World {
 
     @Override
     public void addImportantParticle(
-        ParticleEffect parameters, boolean alwaysSpawn, double x, double y, double z, double velocityX, double velocityY, double velocityZ
+        ParticleEffect parameters, boolean force, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
-        this.worldRenderer.addParticle(parameters, parameters.getType().shouldAlwaysSpawn() || alwaysSpawn, true, x, y, z, velocityX, velocityY, velocityZ);
+        this.worldRenderer.addParticle(parameters, parameters.getType().shouldAlwaysSpawn() || force, true, x, y, z, velocityX, velocityY, velocityZ);
     }
 
     @Override
     public List<AbstractClientPlayerEntity> getPlayers() {
         return this.players;
+    }
+
+    public List<EnderDragonPart> getEnderDragonParts() {
+        return this.enderDragonParts;
     }
 
     @Override
@@ -901,14 +911,28 @@ public class ClientWorld extends World {
         }
 
         public void startTracking(Entity entity) {
-            if (entity instanceof AbstractClientPlayerEntity) {
-                ClientWorld.this.players.add((AbstractClientPlayerEntity)entity);
+            switch (entity) {
+                case AbstractClientPlayerEntity abstractClientPlayerEntity:
+                    ClientWorld.this.players.add(abstractClientPlayerEntity);
+                    break;
+                case EnderDragonEntity enderDragonEntity:
+                    ClientWorld.this.enderDragonParts.addAll(Arrays.asList(enderDragonEntity.getBodyParts()));
+                    break;
+                default:
             }
         }
 
         public void stopTracking(Entity entity) {
             entity.detach();
-            ClientWorld.this.players.remove(entity);
+            switch (entity) {
+                case AbstractClientPlayerEntity abstractClientPlayerEntity:
+                    ClientWorld.this.players.remove(abstractClientPlayerEntity);
+                    break;
+                case EnderDragonEntity enderDragonEntity:
+                    ClientWorld.this.enderDragonParts.removeAll(Arrays.asList(enderDragonEntity.getBodyParts()));
+                    break;
+                default:
+            }
         }
 
         public void updateLoadStatus(Entity entity) {

@@ -400,7 +400,9 @@ public class GameRenderer implements AutoCloseable {
             matrix4fStack.popMatrix();
             matrixStack.pop();
             if (this.client.options.getPerspective().isFirstPerson() && !bl) {
-                InGameOverlayRenderer.renderOverlays(this.client, matrixStack);
+                VertexConsumerProvider.Immediate immediate = this.buffers.getEntityVertexConsumers();
+                InGameOverlayRenderer.renderOverlays(this.client, matrixStack, immediate);
+                immediate.draw();
             }
         }
     }
@@ -679,7 +681,7 @@ public class GameRenderer implements AutoCloseable {
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.client.worldRenderer.setupFrustum(camera.getPos(), matrix4f3, matrix4f2);
         this.client.getFramebuffer().beginWrite(true);
-        this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, this.lightmapTextureManager, matrix4f3, matrix4f);
+        this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, matrix4f3, matrix4f);
         profiler.swap("hand");
         if (this.renderHand) {
             RenderSystem.clear(256);

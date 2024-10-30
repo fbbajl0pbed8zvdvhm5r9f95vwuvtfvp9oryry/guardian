@@ -57,10 +57,13 @@ public class VegetationConfiguredFeatures {
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_PLAIN = ConfiguredFeatures.of("flower_plain");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_MEADOW = ConfiguredFeatures.of("flower_meadow");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_CHERRY = ConfiguredFeatures.of("flower_cherry");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> FLOWER_PALE_GARDEN = ConfiguredFeatures.of("flower_pale_garden");
     public static final RegistryKey<ConfiguredFeature<?, ?>> FOREST_FLOWERS = ConfiguredFeatures.of("forest_flowers");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_FOREST_FLOWERS = ConfiguredFeatures.of("pale_forest_flowers");
     public static final RegistryKey<ConfiguredFeature<?, ?>> DARK_FOREST_VEGETATION = ConfiguredFeatures.of("dark_forest_vegetation");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_GARDEN_VEGETATION = ConfiguredFeatures.of("pale_garden_vegetation");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_MOSS_VEGETATION = ConfiguredFeatures.of("pale_moss_vegetation");
+    public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_MOSS_PATCH = ConfiguredFeatures.of("pale_moss_patch");
     public static final RegistryKey<ConfiguredFeature<?, ?>> PALE_MOSS_PATCH_BONEMEAL = ConfiguredFeatures.of("pale_moss_patch_bonemeal");
     public static final RegistryKey<ConfiguredFeature<?, ?>> TREES_FLOWER_FOREST = ConfiguredFeatures.of("trees_flower_forest");
     public static final RegistryKey<ConfiguredFeature<?, ?>> MEADOW_TREES = ConfiguredFeatures.of("meadow_trees");
@@ -414,6 +417,14 @@ public class VegetationConfiguredFeatures {
         );
         ConfiguredFeatures.register(
             featureRegisterable,
+            FLOWER_PALE_GARDEN,
+            Feature.FLOWER,
+            new RandomPatchFeatureConfig(
+                1, 0, 0, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.CLOSED_EYEBLOSSOM), true))
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
             FOREST_FLOWERS,
             Feature.SIMPLE_RANDOM_SELECTOR,
             new SimpleRandomFeatureConfig(
@@ -447,6 +458,14 @@ public class VegetationConfiguredFeatures {
         );
         ConfiguredFeatures.register(
             featureRegisterable,
+            PALE_FOREST_FLOWERS,
+            Feature.RANDOM_PATCH,
+            ConfiguredFeatures.createRandomPatchFeatureConfig(
+                Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(BlockStateProvider.of(Blocks.CLOSED_EYEBLOSSOM), true)
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
             DARK_FOREST_VEGETATION,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfig(
@@ -464,7 +483,7 @@ public class VegetationConfiguredFeatures {
             featureRegisterable,
             PALE_GARDEN_VEGETATION,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry8, 0.2F), new RandomFeatureEntry(registryEntry7, 0.8F)), registryEntry7)
+            new RandomFeatureConfig(List.of(new RandomFeatureEntry(registryEntry8, 0.1F), new RandomFeatureEntry(registryEntry7, 0.9F)), registryEntry7)
         );
         ConfiguredFeatures.register(
             featureRegisterable,
@@ -474,9 +493,26 @@ public class VegetationConfiguredFeatures {
                 new WeightedBlockStateProvider(
                     DataPool.<BlockState>builder()
                         .add(Blocks.PALE_MOSS_CARPET.getDefaultState(), 25)
-                        .add(Blocks.SHORT_GRASS.getDefaultState(), 50)
+                        .add(Blocks.SHORT_GRASS.getDefaultState(), 25)
                         .add(Blocks.TALL_GRASS.getDefaultState(), 10)
                 )
+            )
+        );
+        ConfiguredFeatures.register(
+            featureRegisterable,
+            PALE_MOSS_PATCH,
+            Feature.VEGETATION_PATCH,
+            new VegetationPatchFeatureConfig(
+                BlockTags.MOSS_REPLACEABLE,
+                BlockStateProvider.of(Blocks.PALE_MOSS_BLOCK),
+                PlacedFeatures.createEntry(registryEntryLookup.getOrThrow(PALE_MOSS_VEGETATION)),
+                VerticalSurfaceType.FLOOR,
+                ConstantIntProvider.create(1),
+                0.0F,
+                5,
+                0.3F,
+                UniformIntProvider.create(2, 4),
+                0.75F
             )
         );
         ConfiguredFeatures.register(

@@ -15,7 +15,7 @@ public record ServerLinksS2CPacket(List<ServerLinks.StringifiedEntry> links) imp
     );
 
     @Override
-    public PacketType<ServerLinksS2CPacket> getPacketId() {
+    public PacketType<ServerLinksS2CPacket> getPacketType() {
         return CommonPackets.SERVER_LINKS;
     }
 

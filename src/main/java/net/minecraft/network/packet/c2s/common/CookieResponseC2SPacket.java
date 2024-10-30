@@ -25,7 +25,7 @@ public record CookieResponseC2SPacket(Identifier key, @Nullable byte[] payload) 
     }
 
     @Override
-    public PacketType<CookieResponseC2SPacket> getPacketId() {
+    public PacketType<CookieResponseC2SPacket> getPacketType() {
         return CookiePackets.COOKIE_RESPONSE;
     }
 

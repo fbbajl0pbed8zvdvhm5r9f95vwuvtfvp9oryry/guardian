@@ -36,7 +36,7 @@ public class PlayerInteractBlockC2SPacket implements Packet<ServerPlayPacketList
     }
 
     @Override
-    public PacketType<PlayerInteractBlockC2SPacket> getPacketId() {
+    public PacketType<PlayerInteractBlockC2SPacket> getPacketType() {
         return PlayPackets.USE_ITEM_ON;
     }
 

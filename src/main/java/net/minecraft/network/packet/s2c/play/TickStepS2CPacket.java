@@ -24,7 +24,7 @@ public record TickStepS2CPacket(int tickSteps) implements Packet<ClientPlayPacke
     }
 
     @Override
-    public PacketType<TickStepS2CPacket> getPacketId() {
+    public PacketType<TickStepS2CPacket> getPacketType() {
         return PlayPackets.TICKING_STEP;
     }
 

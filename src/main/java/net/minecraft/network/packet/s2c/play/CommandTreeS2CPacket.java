@@ -180,7 +180,7 @@ public class CommandTreeS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<CommandTreeS2CPacket> getPacketId() {
+    public PacketType<CommandTreeS2CPacket> getPacketType() {
         return PlayPackets.COMMANDS;
     }
 

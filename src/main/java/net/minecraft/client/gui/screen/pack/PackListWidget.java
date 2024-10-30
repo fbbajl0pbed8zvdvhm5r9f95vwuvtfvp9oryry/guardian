@@ -44,8 +44,8 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     @Override
     protected void renderHeader(DrawContext context, int x, int y) {
         Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
-        context.drawText(
-            this.client.textRenderer, text, x + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.getY() + 3, y), Colors.WHITE, false
+        context.drawTextWithShadow(
+            this.client.textRenderer, text, x + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.getY() + 3, y), Colors.WHITE
         );
     }
 

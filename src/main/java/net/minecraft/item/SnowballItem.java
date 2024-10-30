@@ -14,6 +14,8 @@ import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 
 public class SnowballItem extends Item implements ProjectileItem {
+    public static float POWER = 1.5F;
+
     public SnowballItem(Item.Settings settings) {
         super(settings);
     }
@@ -32,7 +34,7 @@ public class SnowballItem extends Item implements ProjectileItem {
             0.4F / (world.getRandom().nextFloat() * 0.4F + 0.8F)
         );
         if (world instanceof ServerWorld serverWorld) {
-            ProjectileEntity.spawnWithVelocity(SnowballEntity::new, serverWorld, itemStack, user, 0.0F, 1.5F, 1.0F);
+            ProjectileEntity.spawnWithVelocity(SnowballEntity::new, serverWorld, itemStack, user, 0.0F, POWER, 1.0F);
         }
 
         user.incrementStat(Stats.USED.getOrCreateStat(this));

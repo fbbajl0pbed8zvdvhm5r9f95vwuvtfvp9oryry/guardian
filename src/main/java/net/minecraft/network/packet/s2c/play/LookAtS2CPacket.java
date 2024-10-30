@@ -71,7 +71,7 @@ public class LookAtS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<LookAtS2CPacket> getPacketId() {
+    public PacketType<LookAtS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_LOOK_AT;
     }
 

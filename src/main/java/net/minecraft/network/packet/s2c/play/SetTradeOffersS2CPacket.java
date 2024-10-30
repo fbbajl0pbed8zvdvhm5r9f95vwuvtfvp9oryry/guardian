@@ -47,7 +47,7 @@ public class SetTradeOffersS2CPacket implements Packet<ClientPlayPacketListener>
     }
 
     @Override
-    public PacketType<SetTradeOffersS2CPacket> getPacketId() {
+    public PacketType<SetTradeOffersS2CPacket> getPacketType() {
         return PlayPackets.MERCHANT_OFFERS;
     }
 

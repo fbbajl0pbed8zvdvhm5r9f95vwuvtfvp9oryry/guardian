@@ -33,7 +33,7 @@ public class NbtQueryResponseS2CPacket implements Packet<ClientPlayPacketListene
     }
 
     @Override
-    public PacketType<NbtQueryResponseS2CPacket> getPacketId() {
+    public PacketType<NbtQueryResponseS2CPacket> getPacketType() {
         return PlayPackets.TAG_QUERY;
     }
 

@@ -46,7 +46,7 @@ public class ExperienceOrbSpawnS2CPacket implements Packet<ClientPlayPacketListe
     }
 
     @Override
-    public PacketType<ExperienceOrbSpawnS2CPacket> getPacketId() {
+    public PacketType<ExperienceOrbSpawnS2CPacket> getPacketType() {
         return PlayPackets.ADD_EXPERIENCE_ORB;
     }
 

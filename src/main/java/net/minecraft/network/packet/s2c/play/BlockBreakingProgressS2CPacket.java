@@ -35,7 +35,7 @@ public class BlockBreakingProgressS2CPacket implements Packet<ClientPlayPacketLi
     }
 
     @Override
-    public PacketType<BlockBreakingProgressS2CPacket> getPacketId() {
+    public PacketType<BlockBreakingProgressS2CPacket> getPacketType() {
         return PlayPackets.BLOCK_DESTRUCTION;
     }
 

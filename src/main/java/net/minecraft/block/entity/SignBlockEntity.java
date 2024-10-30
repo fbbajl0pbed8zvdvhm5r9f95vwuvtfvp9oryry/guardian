@@ -226,11 +226,6 @@ public class SignBlockEntity extends BlockEntity {
         return this.createComponentlessNbt(registries);
     }
 
-    @Override
-    public boolean copyItemDataRequiresOperator() {
-        return true;
-    }
-
     public void setEditor(@Nullable UUID editor) {
         this.editor = editor;
     }

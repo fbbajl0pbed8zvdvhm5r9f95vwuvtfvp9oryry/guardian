@@ -3,12 +3,17 @@ package net.minecraft.client.gl;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.util.BufferAllocator;
 import org.joml.Matrix4f;
@@ -44,6 +49,16 @@ public class VertexBuffer implements AutoCloseable {
         RenderSystem.assertOnRenderThread();
         this.vertexBuffer = new GpuBuffer(GlBufferTarget.VERTICES, usage, 0);
         this.vertexArrayId = GlStateManager._glGenVertexArrays();
+    }
+
+    public static VertexBuffer createAndUpload(VertexFormat.DrawMode drawMode, VertexFormat format, Consumer<VertexConsumer> callback) {
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(drawMode, format);
+        callback.accept(bufferBuilder);
+        VertexBuffer vertexBuffer = new VertexBuffer(GlUsage.STATIC_WRITE);
+        vertexBuffer.bind();
+        vertexBuffer.upload(bufferBuilder.end());
+        unbind();
+        return vertexBuffer;
     }
 
     /**
@@ -176,6 +191,14 @@ public class VertexBuffer implements AutoCloseable {
             this.draw();
             program.unbind();
         }
+    }
+
+    public void draw(RenderLayer layer) {
+        layer.startDrawing();
+        this.bind();
+        this.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        unbind();
+        layer.endDrawing();
     }
 
     @Override

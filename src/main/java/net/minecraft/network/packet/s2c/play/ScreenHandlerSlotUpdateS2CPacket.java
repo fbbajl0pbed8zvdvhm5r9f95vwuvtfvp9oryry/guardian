@@ -39,7 +39,7 @@ public class ScreenHandlerSlotUpdateS2CPacket implements Packet<ClientPlayPacket
     }
 
     @Override
-    public PacketType<ScreenHandlerSlotUpdateS2CPacket> getPacketId() {
+    public PacketType<ScreenHandlerSlotUpdateS2CPacket> getPacketType() {
         return PlayPackets.CONTAINER_SET_SLOT;
     }
 

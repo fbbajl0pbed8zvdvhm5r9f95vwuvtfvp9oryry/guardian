@@ -18,7 +18,6 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.property.Properties;
@@ -158,7 +157,6 @@ public class Blocks {
             .strength(2.0F)
             .sounds(BlockSoundGroup.WOOD)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block PALE_OAK_PLANKS = register(
         "pale_oak_planks",
@@ -168,7 +166,6 @@ public class Blocks {
             .strength(2.0F, 3.0F)
             .sounds(BlockSoundGroup.WOOD)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_PLANKS = register(
         "mangrove_planks",
@@ -284,7 +281,6 @@ public class Blocks {
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)
             .pistonBehavior(PistonBehavior.DESTROY)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_PROPAGULE = register(
         "mangrove_propagule",
@@ -428,9 +424,7 @@ public class Blocks {
     );
     public static final Block DARK_OAK_LOG = register("dark_oak_log", PillarBlock::new, createLogSettings(MapColor.BROWN, MapColor.BROWN, BlockSoundGroup.WOOD));
     public static final Block PALE_OAK_LOG = register(
-        "pale_oak_log",
-        PillarBlock::new,
-        createLogSettings(PALE_OAK_PLANKS.getDefaultMapColor(), PALE_OAK_WOOD.getDefaultMapColor(), BlockSoundGroup.WOOD).requires(FeatureFlags.WINTER_DROP)
+        "pale_oak_log", PillarBlock::new, createLogSettings(PALE_OAK_PLANKS.getDefaultMapColor(), PALE_OAK_WOOD.getDefaultMapColor(), BlockSoundGroup.WOOD)
     );
     public static final Block MANGROVE_LOG = register(
         "mangrove_log", PillarBlock::new, createLogSettings(MapColor.RED, MapColor.SPRUCE_BROWN, BlockSoundGroup.WOOD)
@@ -478,7 +472,7 @@ public class Blocks {
     public static final Block STRIPPED_PALE_OAK_LOG = register(
         "stripped_pale_oak_log",
         PillarBlock::new,
-        createLogSettings(PALE_OAK_PLANKS.getDefaultMapColor(), PALE_OAK_PLANKS.getDefaultMapColor(), BlockSoundGroup.WOOD).requires(FeatureFlags.WINTER_DROP)
+        createLogSettings(PALE_OAK_PLANKS.getDefaultMapColor(), PALE_OAK_PLANKS.getDefaultMapColor(), BlockSoundGroup.WOOD)
     );
     public static final Block STRIPPED_OAK_LOG = register(
         "stripped_oak_log", PillarBlock::new, createLogSettings(MapColor.OAK_TAN, MapColor.OAK_TAN, BlockSoundGroup.WOOD)
@@ -613,7 +607,6 @@ public class Blocks {
             .strength(2.0F)
             .sounds(BlockSoundGroup.WOOD)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block STRIPPED_MANGROVE_WOOD = register(
         "stripped_mangrove_wood", PillarBlock::new, createLogSettings(MapColor.RED, MapColor.RED, BlockSoundGroup.WOOD)
@@ -625,7 +618,7 @@ public class Blocks {
     public static final Block ACACIA_LEAVES = register("acacia_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
     public static final Block CHERRY_LEAVES = register(
         "cherry_leaves",
-        CherryLeavesBlock::new,
+        settings -> new ParticleLeavesBlock(10, ParticleTypes.CHERRY_LEAVES, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.PINK)
             .strength(0.2F)
@@ -642,7 +635,7 @@ public class Blocks {
     public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
     public static final Block PALE_OAK_LEAVES = register(
         "pale_oak_leaves",
-        LeavesBlock::new,
+        settings -> new ParticleLeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.TERRACOTTA_GREEN)
             .strength(0.2F)
@@ -655,7 +648,6 @@ public class Blocks {
             .burnable()
             .pistonBehavior(PistonBehavior.DESTROY)
             .solidBlock(Blocks::never)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_LEAVES = register("mangrove_leaves", MangroveLeavesBlock::new, createLeavesSettings(BlockSoundGroup.GRASS));
     public static final Block AZALEA_LEAVES = register("azalea_leaves", LeavesBlock::new, createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES));
@@ -1194,7 +1186,6 @@ public class Blocks {
             .instrument(NoteBlockInstrument.BASEDRUM)
             .strength(5.0F)
             .sounds(BlockSoundGroup.CREAKING_HEART)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block OAK_STAIRS = registerOldStairsBlock("oak_stairs", OAK_PLANKS);
     public static final Block CHEST = register(
@@ -1324,7 +1315,6 @@ public class Blocks {
             .noCollision()
             .strength(1.0F)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_SIGN = register(
         "mangrove_sign",
@@ -1437,7 +1427,6 @@ public class Blocks {
             .noCollision()
             .strength(1.0F)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_WALL_SIGN = register(
         "mangrove_wall_sign",
@@ -1530,7 +1519,6 @@ public class Blocks {
             .noCollision()
             .strength(1.0F)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block CRIMSON_HANGING_SIGN = register(
         "crimson_hanging_sign",
@@ -1639,7 +1627,6 @@ public class Blocks {
             .noCollision()
             .strength(1.0F)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_WALL_HANGING_SIGN = register(
         "mangrove_wall_hanging_sign",
@@ -1679,7 +1666,6 @@ public class Blocks {
             .mapColor(MapColor.STONE_GRAY)
             .solid()
             .instrument(NoteBlockInstrument.BASEDRUM)
-            .requiresTool()
             .noCollision()
             .strength(0.5F)
             .pistonBehavior(PistonBehavior.DESTROY)
@@ -1687,7 +1673,7 @@ public class Blocks {
     public static final Block IRON_DOOR = register(
         "iron_door",
         settings -> new DoorBlock(BlockSetType.IRON, settings),
-        AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).requiresTool().strength(5.0F).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0F).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block OAK_PRESSURE_PLATE = register(
         "oak_pressure_plate",
@@ -1784,7 +1770,6 @@ public class Blocks {
             .strength(0.5F)
             .burnable()
             .pistonBehavior(PistonBehavior.DESTROY)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_PRESSURE_PLATE = register(
         "mangrove_pressure_plate",
@@ -2141,7 +2126,6 @@ public class Blocks {
             .nonOpaque()
             .allowsSpawning(Blocks::never)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_TRAPDOOR = register(
         "mangrove_trapdoor",
@@ -2335,6 +2319,16 @@ public class Blocks {
             .burnable()
             .pistonBehavior(PistonBehavior.DESTROY)
     );
+    public static final Block RESIN_CLUMP = register(
+        "resin_clump",
+        MultifaceBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .noCollision()
+            .sounds(BlockSoundGroup.RESIN)
+            .burnable()
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
     public static final Block OAK_FENCE_GATE = register(
         "oak_fence_gate",
         settings -> new FenceGateBlock(WoodType.OAK, settings),
@@ -2355,6 +2349,49 @@ public class Blocks {
             .sounds(BlockSoundGroup.LILY_PAD)
             .nonOpaque()
             .pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block RESIN_BLOCK = register(
+        "resin_block",
+        AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_ORANGE).instrument(NoteBlockInstrument.BASEDRUM).sounds(BlockSoundGroup.RESIN)
+    );
+    public static final Block RESIN_BRICKS = register(
+        "resin_bricks",
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .instrument(NoteBlockInstrument.BASEDRUM)
+            .requiresTool()
+            .sounds(BlockSoundGroup.RESIN_BRICKS)
+            .strength(1.5F, 6.0F)
+    );
+    public static final Block RESIN_BRICK_STAIRS = registerOldStairsBlock("resin_brick_stairs", RESIN_BRICKS);
+    public static final Block RESIN_BRICK_SLAB = register(
+        "resin_brick_slab",
+        settings -> new SlabBlock(settings),
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .instrument(NoteBlockInstrument.BASEDRUM)
+            .requiresTool()
+            .sounds(BlockSoundGroup.RESIN_BRICKS)
+            .strength(1.5F, 6.0F)
+    );
+    public static final Block RESIN_BRICK_WALL = register(
+        "resin_brick_wall",
+        settings -> new WallBlock(settings),
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .instrument(NoteBlockInstrument.BASEDRUM)
+            .requiresTool()
+            .sounds(BlockSoundGroup.RESIN_BRICKS)
+            .strength(1.5F, 6.0F)
+    );
+    public static final Block CHISELED_RESIN_BRICKS = register(
+        "chiseled_resin_bricks",
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .instrument(NoteBlockInstrument.BASEDRUM)
+            .requiresTool()
+            .sounds(BlockSoundGroup.RESIN_BRICKS)
+            .strength(1.5F, 6.0F)
     );
     public static final Block NETHER_BRICKS = register(
         "nether_bricks",
@@ -2397,9 +2434,7 @@ public class Blocks {
             .strength(5.0F, 1200.0F)
     );
     public static final Block BREWING_STAND = register(
-        "brewing_stand",
-        BrewingStandBlock::new,
-        AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).requiresTool().strength(0.5F).luminance(state -> 1).nonOpaque()
+        "brewing_stand", BrewingStandBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(0.5F).luminance(state -> 1).nonOpaque()
     );
     public static final Block CAULDRON = register(
         "cauldron", CauldronBlock::new, AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).requiresTool().strength(2.0F).nonOpaque()
@@ -2483,12 +2518,7 @@ public class Blocks {
     public static final Block ENDER_CHEST = register(
         "ender_chest",
         EnderChestBlock::new,
-        AbstractBlock.Settings.create()
-            .mapColor(MapColor.STONE_GRAY)
-            .instrument(NoteBlockInstrument.BASEDRUM)
-            .requiresTool()
-            .strength(22.5F, 600.0F)
-            .luminance(state -> 7)
+        AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).instrument(NoteBlockInstrument.BASEDRUM).strength(22.5F, 600.0F).luminance(state -> 7)
     );
     public static final Block TRIPWIRE_HOOK = register(
         "tripwire_hook",
@@ -2558,7 +2588,7 @@ public class Blocks {
         "potted_dark_oak_sapling", settings -> new FlowerPotBlock(DARK_OAK_SAPLING, settings), createFlowerPotSettings()
     );
     public static final Block POTTED_PALE_OAK_SAPLING = register(
-        "potted_pale_oak_sapling", settings -> new FlowerPotBlock(PALE_OAK_SAPLING, settings), createFlowerPotSettings().requires(FeatureFlags.WINTER_DROP)
+        "potted_pale_oak_sapling", settings -> new FlowerPotBlock(PALE_OAK_SAPLING, settings), createFlowerPotSettings()
     );
     public static final Block POTTED_MANGROVE_PROPAGULE = register(
         "potted_mangrove_propagule", settings -> new FlowerPotBlock(MANGROVE_PROPAGULE, settings), createFlowerPotSettings()
@@ -2631,7 +2661,7 @@ public class Blocks {
         "dark_oak_button", settings -> new ButtonBlock(BlockSetType.DARK_OAK, 30, settings), createButtonSettings()
     );
     public static final Block PALE_OAK_BUTTON = register(
-        "pale_oak_button", settings -> new ButtonBlock(BlockSetType.PALE_OAK, 30, settings), createButtonSettings().requires(FeatureFlags.WINTER_DROP)
+        "pale_oak_button", settings -> new ButtonBlock(BlockSetType.PALE_OAK, 30, settings), createButtonSettings()
     );
     public static final Block MANGROVE_BUTTON = register(
         "mangrove_button", settings -> new ButtonBlock(BlockSetType.MANGROVE, 30, settings), createButtonSettings()
@@ -2741,12 +2771,12 @@ public class Blocks {
     public static final Block LIGHT_WEIGHTED_PRESSURE_PLATE = register(
         "light_weighted_pressure_plate",
         settings -> new WeightedPressurePlateBlock(15, BlockSetType.GOLD, settings),
-        AbstractBlock.Settings.create().mapColor(MapColor.GOLD).solid().requiresTool().noCollision().strength(0.5F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().mapColor(MapColor.GOLD).solid().noCollision().strength(0.5F).pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block HEAVY_WEIGHTED_PRESSURE_PLATE = register(
         "heavy_weighted_pressure_plate",
         settings -> new WeightedPressurePlateBlock(150, BlockSetType.IRON, settings),
-        AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).solid().requiresTool().noCollision().strength(0.5F).pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).solid().noCollision().strength(0.5F).pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block COMPARATOR = register(
         "comparator",
@@ -3675,7 +3705,6 @@ public class Blocks {
             .strength(2.0F, 3.0F)
             .sounds(BlockSoundGroup.WOOD)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_SLAB = register(
         "mangrove_slab",
@@ -3872,7 +3901,6 @@ public class Blocks {
             .instrument(NoteBlockInstrument.BASS)
             .strength(2.0F, 3.0F)
             .burnable()
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_FENCE_GATE = register(
         "mangrove_fence_gate",
@@ -3963,7 +3991,6 @@ public class Blocks {
             .strength(2.0F, 3.0F)
             .burnable()
             .sounds(BlockSoundGroup.WOOD)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_FENCE = register(
         "mangrove_fence",
@@ -4061,7 +4088,6 @@ public class Blocks {
             .nonOpaque()
             .burnable()
             .pistonBehavior(PistonBehavior.DESTROY)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block MANGROVE_DOOR = register(
         "mangrove_door",
@@ -5172,13 +5198,7 @@ public class Blocks {
     public static final Block BELL = register(
         "bell",
         BellBlock::new,
-        AbstractBlock.Settings.create()
-            .mapColor(MapColor.GOLD)
-            .solid()
-            .requiresTool()
-            .strength(5.0F)
-            .sounds(BlockSoundGroup.ANVIL)
-            .pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().mapColor(MapColor.GOLD).solid().strength(5.0F).sounds(BlockSoundGroup.ANVIL).pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block LANTERN = register(
         "lantern",
@@ -5186,7 +5206,6 @@ public class Blocks {
         AbstractBlock.Settings.create()
             .mapColor(MapColor.IRON_GRAY)
             .solid()
-            .requiresTool()
             .strength(3.5F)
             .sounds(BlockSoundGroup.LANTERN)
             .luminance(state -> 15)
@@ -5199,7 +5218,6 @@ public class Blocks {
         AbstractBlock.Settings.create()
             .mapColor(MapColor.IRON_GRAY)
             .solid()
-            .requiresTool()
             .strength(3.5F)
             .sounds(BlockSoundGroup.LANTERN)
             .luminance(state -> 10)
@@ -5677,7 +5695,6 @@ public class Blocks {
             .mapColor(MapColor.BLACK)
             .solid()
             .instrument(NoteBlockInstrument.BASEDRUM)
-            .requiresTool()
             .noCollision()
             .strength(0.5F)
             .pistonBehavior(PistonBehavior.DESTROY)
@@ -6041,12 +6058,7 @@ public class Blocks {
     public static final Block COPPER_DOOR = register(
         "copper_door",
         settings -> new OxidizableDoorBlock(BlockSetType.COPPER, Oxidizable.OxidationLevel.UNAFFECTED, settings),
-        AbstractBlock.Settings.create()
-            .mapColor(COPPER_BLOCK.getDefaultMapColor())
-            .strength(3.0F, 6.0F)
-            .nonOpaque()
-            .requiresTool()
-            .pistonBehavior(PistonBehavior.DESTROY)
+        AbstractBlock.Settings.create().mapColor(COPPER_BLOCK.getDefaultMapColor()).strength(3.0F, 6.0F).nonOpaque().pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block EXPOSED_COPPER_DOOR = register(
         "exposed_copper_door",
@@ -6492,32 +6504,61 @@ public class Blocks {
         "pale_moss_block",
         settings -> new MossBlock(VegetationConfiguredFeatures.PALE_MOSS_PATCH_BONEMEAL, settings),
         AbstractBlock.Settings.create()
+            .burnable()
             .mapColor(MapColor.LIGHT_GRAY)
             .strength(0.1F)
             .sounds(BlockSoundGroup.MOSS_BLOCK)
             .pistonBehavior(PistonBehavior.DESTROY)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block PALE_MOSS_CARPET = register(
         "pale_moss_carpet",
         PaleMossCarpetBlock::new,
         AbstractBlock.Settings.create()
+            .burnable()
             .mapColor(PALE_MOSS_BLOCK.getDefaultMapColor())
             .strength(0.1F)
             .sounds(BlockSoundGroup.MOSS_CARPET)
             .pistonBehavior(PistonBehavior.DESTROY)
-            .requires(FeatureFlags.WINTER_DROP)
     );
     public static final Block PALE_HANGING_MOSS = register(
         "pale_hanging_moss",
         HangingMossBlock::new,
         AbstractBlock.Settings.create()
+            .burnable()
             .mapColor(PALE_MOSS_BLOCK.getDefaultMapColor())
-            .strength(0.1F)
             .noCollision()
             .sounds(BlockSoundGroup.MOSS_CARPET)
             .pistonBehavior(PistonBehavior.DESTROY)
-            .requires(FeatureFlags.WINTER_DROP)
+    );
+    public static final Block OPEN_EYEBLOSSOM = register(
+        "open_eyeblossom",
+        settings -> new EyeblossomBlock(EyeblossomBlock.EyeblossomState.OPEN, settings),
+        AbstractBlock.Settings.create()
+            .mapColor(PALE_OAK_LEAVES.getDefaultMapColor())
+            .noCollision()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .offset(AbstractBlock.OffsetType.XZ)
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .ticksRandomly()
+    );
+    public static final Block CLOSED_EYEBLOSSOM = register(
+        "closed_eyeblossom",
+        settings -> new EyeblossomBlock(EyeblossomBlock.EyeblossomState.CLOSED, settings),
+        AbstractBlock.Settings.create()
+            .mapColor(CREAKING_HEART.getDefaultMapColor())
+            .noCollision()
+            .breakInstantly()
+            .sounds(BlockSoundGroup.GRASS)
+            .offset(AbstractBlock.OffsetType.XZ)
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .ticksRandomly()
+    );
+    public static final Block POTTED_OPEN_EYEBLOSSOM = register(
+        "potted_open_eyeblossom", settings -> new FlowerPotBlock(OPEN_EYEBLOSSOM, settings), createFlowerPotSettings().ticksRandomly()
+    );
+    public static final Block POTTED_CLOSED_EYEBLOSSOM = register(
+        "potted_closed_eyeblossom", settings -> new FlowerPotBlock(CLOSED_EYEBLOSSOM, settings), createFlowerPotSettings().ticksRandomly()
     );
 
     private static ToIntFunction<BlockState> createLightLevelFromLitBlockState(int litLevel) {

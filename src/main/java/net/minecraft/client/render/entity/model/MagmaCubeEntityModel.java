@@ -31,20 +31,19 @@ public class MagmaCubeEntityModel extends EntityModel<SlimeEntityRenderState> {
 
         for (int i = 0; i < 8; i++) {
             int j = 0;
-            int k = i;
-            if (i == 2) {
-                j = 24;
-                k = 10;
-            } else if (i == 3) {
-                j = 24;
-                k = 19;
+            int k = 0;
+            if (i > 0 && i < 4) {
+                k += 9 * i;
+            } else if (i > 3) {
+                j = 32;
+                k += 9 * i - 36;
             }
 
             modelPartData.addChild(getSliceName(i), ModelPartBuilder.create().uv(j, k).cuboid(-4.0F, 16 + i, -4.0F, 8.0F, 1.0F, 8.0F), ModelTransform.NONE);
         }
 
-        modelPartData.addChild("inside_cube", ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 18.0F, -2.0F, 4.0F, 4.0F, 4.0F), ModelTransform.NONE);
-        return TexturedModelData.of(modelData, 64, 32);
+        modelPartData.addChild("inside_cube", ModelPartBuilder.create().uv(24, 40).cuboid(-2.0F, 18.0F, -2.0F, 4.0F, 4.0F, 4.0F), ModelTransform.NONE);
+        return TexturedModelData.of(modelData, 64, 64);
     }
 
     public void setAngles(SlimeEntityRenderState slimeEntityRenderState) {

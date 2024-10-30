@@ -33,6 +33,10 @@ public class SimpleBlockFeature extends Feature<SimpleBlockFeatureConfig> {
                 structureWorldAccess.setBlockState(blockPos, blockState, Block.NOTIFY_LISTENERS);
             }
 
+            if (simpleBlockFeatureConfig.scheduleTick()) {
+                structureWorldAccess.scheduleBlockTick(blockPos, structureWorldAccess.getBlockState(blockPos).getBlock(), 1);
+            }
+
             return true;
         } else {
             return false;

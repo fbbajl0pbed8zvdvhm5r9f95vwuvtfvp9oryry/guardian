@@ -31,7 +31,7 @@ public record ScoreboardScoreUpdateS2CPacket(
     );
 
     @Override
-    public PacketType<ScoreboardScoreUpdateS2CPacket> getPacketId() {
+    public PacketType<ScoreboardScoreUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_SCORE;
     }
 

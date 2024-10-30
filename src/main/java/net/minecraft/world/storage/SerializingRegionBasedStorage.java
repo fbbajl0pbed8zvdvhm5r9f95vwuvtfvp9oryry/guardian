@@ -197,6 +197,10 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
                 Util.getMainWorkerExecutor().named("parseSection")
             )
             .exceptionally(throwable -> {
+                if (throwable instanceof CompletionException) {
+                    throwable = throwable.getCause();
+                }
+
                 if (throwable instanceof IOException iOException) {
                     LOGGER.error("Error reading chunk {} data from disk", chunkPos, iOException);
                     this.errorHandler.onChunkLoadFailure(iOException, this.storageAccess.getStorageKey(), chunkPos);

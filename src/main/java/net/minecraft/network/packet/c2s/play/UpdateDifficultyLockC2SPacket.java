@@ -26,7 +26,7 @@ public class UpdateDifficultyLockC2SPacket implements Packet<ServerPlayPacketLis
     }
 
     @Override
-    public PacketType<UpdateDifficultyLockC2SPacket> getPacketId() {
+    public PacketType<UpdateDifficultyLockC2SPacket> getPacketType() {
         return PlayPackets.LOCK_DIFFICULTY;
     }
 

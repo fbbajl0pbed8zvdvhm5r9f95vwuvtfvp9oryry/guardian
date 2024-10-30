@@ -26,6 +26,7 @@ public class PlayerListEntry {
     private int latency;
     @Nullable
     private Text displayName;
+    private boolean showHat = true;
     @Nullable
     private PublicPlayerSession session;
     private MessageVerifier messageVerifier;
@@ -113,6 +114,14 @@ public class PlayerListEntry {
     @Nullable
     public Text getDisplayName() {
         return this.displayName;
+    }
+
+    public void setShowHat(boolean showHat) {
+        this.showHat = showHat;
+    }
+
+    public boolean shouldShowHat() {
+        return this.showHat;
     }
 
     public void setListOrder(int listOrder) {

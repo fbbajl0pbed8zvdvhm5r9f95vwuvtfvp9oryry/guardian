@@ -28,6 +28,7 @@ public abstract class BuiltinBiomes {
             BiomeKeys.BIRCH_FOREST, OverworldBiomeCreator.createNormalForest(registryEntryLookup, registryEntryLookup2, true, false, false)
         );
         biomeRegisterable.register(BiomeKeys.DARK_FOREST, OverworldBiomeCreator.createDenseForest(registryEntryLookup, registryEntryLookup2, false));
+        biomeRegisterable.register(BiomeKeys.PALE_GARDEN, OverworldBiomeCreator.createDenseForest(registryEntryLookup, registryEntryLookup2, true));
         biomeRegisterable.register(
             BiomeKeys.OLD_GROWTH_BIRCH_FOREST, OverworldBiomeCreator.createNormalForest(registryEntryLookup, registryEntryLookup2, true, true, false)
         );

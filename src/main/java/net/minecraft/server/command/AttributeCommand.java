@@ -6,7 +6,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import java.util.stream.Stream;
 import net.minecraft.command.CommandRegistryAccess;
+import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.command.argument.RegistryEntryReferenceArgumentType;
@@ -103,6 +105,16 @@ public class AttributeCommand {
                                                         )
                                                 )
                                         )
+                                        .then(
+                                            CommandManager.literal("reset")
+                                                .executes(
+                                                    context -> executeResetToBaseValue(
+                                                        context.getSource(),
+                                                        EntityArgumentType.getEntity(context, "target"),
+                                                        RegistryEntryReferenceArgumentType.getEntityAttribute(context, "attribute")
+                                                    )
+                                                )
+                                        )
                                 )
                                 .then(
                                     CommandManager.literal("modifier")
@@ -158,6 +170,15 @@ public class AttributeCommand {
                                             CommandManager.literal("remove")
                                                 .then(
                                                     CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                                        .suggests(
+                                                            (context, builder) -> CommandSource.suggestIdentifiers(
+                                                                streamModifiers(
+                                                                    EntityArgumentType.getEntity(context, "target"),
+                                                                    RegistryEntryReferenceArgumentType.getEntityAttribute(context, "attribute")
+                                                                ),
+                                                                builder
+                                                            )
+                                                        )
                                                         .executes(
                                                             context -> executeModifierRemove(
                                                                 context.getSource(),
@@ -174,6 +195,15 @@ public class AttributeCommand {
                                                     CommandManager.literal("get")
                                                         .then(
                                                             CommandManager.argument("id", IdentifierArgumentType.identifier())
+                                                                .suggests(
+                                                                    (context, builder) -> CommandSource.suggestIdentifiers(
+                                                                        streamModifiers(
+                                                                            EntityArgumentType.getEntity(context, "target"),
+                                                                            RegistryEntryReferenceArgumentType.getEntityAttribute(context, "attribute")
+                                                                        ),
+                                                                        builder
+                                                                    )
+                                                                )
                                                                 .executes(
                                                                     context -> executeModifierValueGet(
                                                                         context.getSource(),
@@ -260,9 +290,25 @@ public class AttributeCommand {
         return (int)(d * multiplier);
     }
 
+    private static Stream<Identifier> streamModifiers(Entity target, RegistryEntry<EntityAttribute> attribute) throws CommandSyntaxException {
+        EntityAttributeInstance entityAttributeInstance = getAttributeInstance(target, attribute);
+        return entityAttributeInstance.getModifiers().stream().map(EntityAttributeModifier::id);
+    }
+
     private static int executeBaseValueSet(ServerCommandSource source, Entity target, RegistryEntry<EntityAttribute> attribute, double value) throws CommandSyntaxException {
         getAttributeInstance(target, attribute).setBaseValue(value);
         source.sendFeedback(() -> Text.translatable("commands.attribute.base_value.set.success", getName(attribute), target.getName(), value), false);
+        return 1;
+    }
+
+    private static int executeResetToBaseValue(ServerCommandSource source, Entity target, RegistryEntry<EntityAttribute> attribute) throws CommandSyntaxException {
+        LivingEntity livingEntity = getLivingEntity(target);
+        if (!livingEntity.getAttributes().resetToBaseValue(attribute)) {
+            throw NO_ATTRIBUTE_EXCEPTION.create(target.getName(), getName(attribute));
+        }
+
+        double d = livingEntity.getAttributeBaseValue(attribute);
+        source.sendFeedback(() -> Text.translatable("commands.attribute.base_value.reset.success", getName(attribute), target.getName(), d), false);
         return 1;
     }
 

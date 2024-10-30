@@ -26,7 +26,7 @@ public record PlayerPositionLookS2CPacket(int teleportId, PlayerPosition change,
     }
 
     @Override
-    public PacketType<PlayerPositionLookS2CPacket> getPacketId() {
+    public PacketType<PlayerPositionLookS2CPacket> getPacketType() {
         return PlayPackets.PLAYER_POSITION;
     }
 

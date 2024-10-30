@@ -22,7 +22,7 @@ public record ResourcePackSendS2CPacket(UUID id, String url, String hash, boolea
         ResourcePackSendS2CPacket::url,
         PacketCodecs.string(40),
         ResourcePackSendS2CPacket::hash,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         ResourcePackSendS2CPacket::required,
         TextCodecs.PACKET_CODEC.collect(PacketCodecs::optional),
         ResourcePackSendS2CPacket::prompt,
@@ -36,7 +36,7 @@ public record ResourcePackSendS2CPacket(UUID id, String url, String hash, boolea
     }
 
     @Override
-    public PacketType<ResourcePackSendS2CPacket> getPacketId() {
+    public PacketType<ResourcePackSendS2CPacket> getPacketType() {
         return CommonPackets.RESOURCE_PACK_PUSH;
     }
 

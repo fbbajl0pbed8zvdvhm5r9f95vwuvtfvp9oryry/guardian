@@ -32,23 +32,23 @@ public class StructurePool {
                     .codec()
                     .listOf()
                     .fieldOf("elements")
-                    .forGetter(pool -> pool.elementCounts)
+                    .forGetter(pool -> pool.elementWeights)
             )
             .apply(instance, StructurePool::new)
     );
     public static final Codec<RegistryEntry<StructurePool>> REGISTRY_CODEC = Util.make(
         RegistryElementCodec.of(RegistryKeys.TEMPLATE_POOL, CODEC), FALLBACK::setValue
     );
-    private final List<Pair<StructurePoolElement, Integer>> elementCounts;
+    private final List<Pair<StructurePoolElement, Integer>> elementWeights;
     private final ObjectArrayList<StructurePoolElement> elements;
     private final RegistryEntry<StructurePool> fallback;
     private int highestY = Integer.MIN_VALUE;
 
-    public StructurePool(RegistryEntry<StructurePool> fallback, List<Pair<StructurePoolElement, Integer>> elementCounts) {
-        this.elementCounts = elementCounts;
+    public StructurePool(RegistryEntry<StructurePool> fallback, List<Pair<StructurePoolElement, Integer>> elementWeights) {
+        this.elementWeights = elementWeights;
         this.elements = new ObjectArrayList<>();
 
-        for (Pair<StructurePoolElement, Integer> pair : elementCounts) {
+        for (Pair<StructurePoolElement, Integer> pair : elementWeights) {
             StructurePoolElement structurePoolElement = pair.getFirst();
 
             for (int i = 0; i < pair.getSecond(); i++) {
@@ -61,15 +61,15 @@ public class StructurePool {
 
     public StructurePool(
         RegistryEntry<StructurePool> fallback,
-        List<Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer>> elementCountsByGetters,
+        List<Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer>> elementWeightsByGetters,
         StructurePool.Projection projection
     ) {
-        this.elementCounts = Lists.newArrayList();
+        this.elementWeights = Lists.newArrayList();
         this.elements = new ObjectArrayList<>();
 
-        for (Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer> pair : elementCountsByGetters) {
+        for (Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer> pair : elementWeightsByGetters) {
             StructurePoolElement structurePoolElement = pair.getFirst().apply(projection);
-            this.elementCounts.add(Pair.of(structurePoolElement, pair.getSecond()));
+            this.elementWeights.add(Pair.of(structurePoolElement, pair.getSecond()));
 
             for (int i = 0; i < pair.getSecond(); i++) {
                 this.elements.add(structurePoolElement);

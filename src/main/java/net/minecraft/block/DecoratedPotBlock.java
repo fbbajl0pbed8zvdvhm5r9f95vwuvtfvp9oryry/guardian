@@ -234,7 +234,7 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
     }
 
     @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
         return world.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity
             ? decoratedPotBlockEntity.asStack()
             : super.getPickStack(world, pos, state);

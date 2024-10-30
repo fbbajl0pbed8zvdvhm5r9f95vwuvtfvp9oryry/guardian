@@ -1,6 +1,5 @@
 package net.minecraft.screen.slot;
 
-import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
@@ -92,7 +91,7 @@ public class Slot {
     }
 
     @Nullable
-    public Pair<Identifier, Identifier> getBackgroundSprite() {
+    public Identifier getBackgroundSprite() {
         return null;
     }
 

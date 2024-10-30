@@ -2,7 +2,6 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -17,7 +16,6 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticle extends Particle {
     private static final int field_32656 = 3;
-    private final BufferBuilderStorage bufferStorage;
     private final Entity itemEntity;
     private final Entity interactingEntity;
     private int ticksExisted;
@@ -29,17 +27,12 @@ public class ItemPickupParticle extends Particle {
     private double lastTargetY;
     private double lastTargetZ;
 
-    public ItemPickupParticle(
-        EntityRenderDispatcher dispatcher, BufferBuilderStorage bufferStorage, ClientWorld world, Entity itemEntity, Entity interactingEntity
-    ) {
-        this(dispatcher, bufferStorage, world, itemEntity, interactingEntity, itemEntity.getVelocity());
+    public ItemPickupParticle(EntityRenderDispatcher dispatcher, ClientWorld world, Entity itemEntity, Entity interactingEntity) {
+        this(dispatcher, world, itemEntity, interactingEntity, itemEntity.getVelocity());
     }
 
-    private ItemPickupParticle(
-        EntityRenderDispatcher dispatcher, BufferBuilderStorage bufferStorage, ClientWorld world, Entity itemEntity, Entity interactingEntity, Vec3d velocity
-    ) {
+    private ItemPickupParticle(EntityRenderDispatcher dispatcher, ClientWorld world, Entity itemEntity, Entity interactingEntity, Vec3d velocity) {
         super(world, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), velocity.x, velocity.y, velocity.z);
-        this.bufferStorage = bufferStorage;
         this.itemEntity = this.getOrCopy(itemEntity);
         this.interactingEntity = interactingEntity;
         this.dispatcher = dispatcher;
@@ -57,7 +50,7 @@ public class ItemPickupParticle extends Particle {
     }
 
     @Override
-    public void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
+    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickDelta) {
         float f = (this.ticksExisted + tickDelta) / 3.0F;
         f *= f;
         double d = MathHelper.lerp(tickDelta, this.lastTargetX, this.targetX);
@@ -66,7 +59,6 @@ public class ItemPickupParticle extends Particle {
         double h = MathHelper.lerp(f, this.itemEntity.getX(), d);
         double i = MathHelper.lerp(f, this.itemEntity.getY(), e);
         double j = MathHelper.lerp(f, this.itemEntity.getZ(), g);
-        VertexConsumerProvider.Immediate immediate = this.bufferStorage.getEntityVertexConsumers();
         Vec3d vec3d = camera.getPos();
         this.dispatcher
             .render(
@@ -76,10 +68,13 @@ public class ItemPickupParticle extends Particle {
                 j - vec3d.getZ(),
                 tickDelta,
                 new MatrixStack(),
-                immediate,
+                vertexConsumers,
                 this.dispatcher.getLight(this.itemEntity, tickDelta)
             );
-        immediate.draw();
+    }
+
+    @Override
+    public void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta) {
     }
 
     @Override

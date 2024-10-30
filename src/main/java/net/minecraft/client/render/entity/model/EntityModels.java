@@ -10,12 +10,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BedBlockEntityRenderer;
 import net.minecraft.client.render.block.entity.ConduitBlockEntityRenderer;
 import net.minecraft.client.render.block.entity.DecoratedPotBlockEntityRenderer;
 import net.minecraft.client.render.block.entity.HangingSignBlockEntityRenderer;
 import net.minecraft.client.render.block.entity.SignBlockEntityRenderer;
+import net.minecraft.client.render.block.entity.model.BannerBlockModel;
+import net.minecraft.client.render.block.entity.model.BannerFlagBlockModel;
 import net.minecraft.client.render.block.entity.model.BellBlockModel;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
 import net.minecraft.client.render.entity.DragonEntityModel;
@@ -44,10 +45,9 @@ public class EntityModels {
         TexturedModelData texturedModelData12 = CowEntityModel.getTexturedModelData();
         TexturedModelData texturedModelData13 = texturedModelData12.transform(CowEntityModel.BABY_TRANSFORMER);
         TexturedModelData texturedModelData14 = ElytraEntityModel.getTexturedModelData();
-        TexturedModelData texturedModelData15 = TexturedModelData.of(OcelotEntityModel.getModelData(Dilation.NONE), 64, 32);
-        TexturedModelData texturedModelData16 = texturedModelData15.transform(CatEntityModel.CAT_TRANSFORMER);
-        TexturedModelData texturedModelData17 = TexturedModelData.of(OcelotEntityModel.getModelData(new Dilation(0.01F)), 64, 32)
-            .transform(CatEntityModel.CAT_TRANSFORMER);
+        TexturedModelData texturedModelData15 = TexturedModelData.of(FelineEntityModel.getModelData(Dilation.NONE), 64, 32);
+        TexturedModelData texturedModelData16 = texturedModelData15.transform(FelineEntityModel.BABY_TRANSFORMER);
+        TexturedModelData texturedModelData17 = TexturedModelData.of(FelineEntityModel.getModelData(new Dilation(0.01F)), 64, 32);
         TexturedModelData texturedModelData18 = TexturedModelData.of(PiglinEntityModel.getModelData(Dilation.NONE), 64, 64);
         TexturedModelData texturedModelData19 = TexturedModelData.of(PiglinHeadEntityModel.getModelData(), 64, 64);
         TexturedModelData texturedModelData20 = SkullEntityModel.getHeadTexturedModelData();
@@ -94,7 +94,10 @@ public class EntityModels {
         builder.put(EntityModelLayers.ARROW, ArrowEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.AXOLOTL, texturedModelData10);
         builder.put(EntityModelLayers.AXOLOTL_BABY, texturedModelData10.transform(AxolotlEntityModel.BABY_TRANSFORMER));
-        builder.put(EntityModelLayers.BANNER, BannerBlockEntityRenderer.getTexturedModelData());
+        builder.put(EntityModelLayers.STANDING_BANNER, BannerBlockModel.getTexturedModelData(true));
+        builder.put(EntityModelLayers.WALL_BANNER, BannerBlockModel.getTexturedModelData(false));
+        builder.put(EntityModelLayers.STANDING_BANNER_FLAG, BannerFlagBlockModel.getTexturedModelData(true));
+        builder.put(EntityModelLayers.WALL_BANNER_FLAG, BannerFlagBlockModel.getTexturedModelData(false));
         builder.put(EntityModelLayers.BAT, BatEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.BED_FOOT, BedBlockEntityRenderer.getFootTexturedModelData());
         builder.put(EntityModelLayers.BED_HEAD, BedBlockEntityRenderer.getHeadTexturedModelData());
@@ -111,10 +114,12 @@ public class EntityModels {
         builder.put(EntityModelLayers.BOOK, BookModel.getTexturedModelData());
         builder.put(EntityModelLayers.BREEZE, BreezeEntityModel.getTexturedModelData(32, 32));
         builder.put(EntityModelLayers.BREEZE_WIND, BreezeEntityModel.getTexturedModelData(128, 128));
-        builder.put(EntityModelLayers.CAT, texturedModelData16);
-        builder.put(EntityModelLayers.CAT_BABY, texturedModelData16.transform(CatEntityModel.BABY_TRANSFORMER));
-        builder.put(EntityModelLayers.CAT_COLLAR, texturedModelData17);
-        builder.put(EntityModelLayers.CAT_BABY_COLLAR, texturedModelData17.transform(CatEntityModel.BABY_TRANSFORMER));
+        builder.put(EntityModelLayers.CAT, texturedModelData15.transform(CatEntityModel.CAT_TRANSFORMER));
+        builder.put(EntityModelLayers.CAT_BABY, texturedModelData16.transform(CatEntityModel.CAT_TRANSFORMER));
+        builder.put(EntityModelLayers.CAT_COLLAR, texturedModelData17.transform(CatEntityModel.CAT_TRANSFORMER));
+        builder.put(
+            EntityModelLayers.CAT_BABY_COLLAR, texturedModelData17.transform(FelineEntityModel.BABY_TRANSFORMER).transform(CatEntityModel.CAT_TRANSFORMER)
+        );
         builder.put(EntityModelLayers.CAMEL, texturedModelData30);
         builder.put(EntityModelLayers.CAMEL_BABY, texturedModelData30.transform(CamelEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.CAVE_SPIDER, texturedModelData28.transform(ModelTransformer.scaling(0.7F)));
@@ -138,8 +143,8 @@ public class EntityModels {
         builder.put(EntityModelLayers.DECORATED_POT_SIDES, DecoratedPotBlockEntityRenderer.getSidesTexturedModelData());
         builder.put(EntityModelLayers.DOLPHIN, texturedModelData50);
         builder.put(EntityModelLayers.DOLPHIN_BABY, texturedModelData50.transform(DolphinEntityModel.BABY_TRANSFORMER));
-        builder.put(EntityModelLayers.DONKEY, DonkeyEntityModel.getTexturedModelData());
-        builder.put(EntityModelLayers.DONKEY_BABY, DonkeyEntityModel.getBabyTexturedModelData());
+        builder.put(EntityModelLayers.DONKEY, DonkeyEntityModel.getTexturedModelData(0.87F));
+        builder.put(EntityModelLayers.DONKEY_BABY, DonkeyEntityModel.getBabyTexturedModelData(0.87F));
         builder.put(EntityModelLayers.DOUBLE_CHEST_LEFT, ChestBlockModel.getDoubleChestLeftTexturedBlockData());
         builder.put(EntityModelLayers.DOUBLE_CHEST_RIGHT, ChestBlockModel.getDoubleChestRightTexturedBlockData());
         builder.put(EntityModelLayers.DRAGON_SKULL, DragonHeadEntityModel.getTexturedModelData());
@@ -177,17 +182,23 @@ public class EntityModels {
         builder.put(EntityModelLayers.HOGLIN, texturedModelData24);
         builder.put(EntityModelLayers.HOGLIN_BABY, texturedModelData25);
         builder.put(EntityModelLayers.HOPPER_MINECART, texturedModelData5);
-        builder.put(EntityModelLayers.HORSE, texturedModelData7);
-        builder.put(EntityModelLayers.HORSE_BABY, texturedModelData8);
-        builder.put(EntityModelLayers.HORSE_ARMOR, TexturedModelData.of(AbstractHorseEntityModel.getModelData(new Dilation(0.1F)), 64, 64));
-        builder.put(EntityModelLayers.HORSE_ARMOR_BABY, TexturedModelData.of(AbstractHorseEntityModel.getBabyHorseModelData(new Dilation(0.1F)), 64, 64));
-        ModelTransformer modelTransformer3 = ModelTransformer.scaling(1.0625F);
-        builder.put(EntityModelLayers.HUSK, texturedModelData.transform(modelTransformer3));
-        builder.put(EntityModelLayers.HUSK_INNER_ARMOR, texturedModelData4.transform(modelTransformer3));
-        builder.put(EntityModelLayers.HUSK_OUTER_ARMOR, texturedModelData2.transform(modelTransformer3));
-        builder.put(EntityModelLayers.HUSK_BABY, texturedModelData.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer3));
-        builder.put(EntityModelLayers.HUSK_BABY_INNER_ARMOR, texturedModelData4.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer3));
-        builder.put(EntityModelLayers.HUSK_BABY_OUTER_ARMOR, texturedModelData2.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer3));
+        ModelTransformer modelTransformer3 = ModelTransformer.scaling(1.1F);
+        builder.put(EntityModelLayers.HORSE, texturedModelData7.transform(modelTransformer3));
+        builder.put(EntityModelLayers.HORSE_BABY, texturedModelData8.transform(modelTransformer3));
+        builder.put(
+            EntityModelLayers.HORSE_ARMOR, TexturedModelData.of(AbstractHorseEntityModel.getModelData(new Dilation(0.1F)), 64, 64).transform(modelTransformer3)
+        );
+        builder.put(
+            EntityModelLayers.HORSE_ARMOR_BABY,
+            TexturedModelData.of(AbstractHorseEntityModel.getBabyHorseModelData(new Dilation(0.1F)), 64, 64).transform(modelTransformer3)
+        );
+        ModelTransformer modelTransformer4 = ModelTransformer.scaling(1.0625F);
+        builder.put(EntityModelLayers.HUSK, texturedModelData.transform(modelTransformer4));
+        builder.put(EntityModelLayers.HUSK_INNER_ARMOR, texturedModelData4.transform(modelTransformer4));
+        builder.put(EntityModelLayers.HUSK_OUTER_ARMOR, texturedModelData2.transform(modelTransformer4));
+        builder.put(EntityModelLayers.HUSK_BABY, texturedModelData.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer4));
+        builder.put(EntityModelLayers.HUSK_BABY_INNER_ARMOR, texturedModelData4.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer4));
+        builder.put(EntityModelLayers.HUSK_BABY_OUTER_ARMOR, texturedModelData2.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer4));
         builder.put(EntityModelLayers.ILLUSIONER, texturedModelData9);
         builder.put(EntityModelLayers.IRON_GOLEM, IronGolemEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.LEASH_KNOT, LeashKnotEntityModel.getTexturedModelData());
@@ -200,10 +211,10 @@ public class EntityModels {
         builder.put(EntityModelLayers.MINECART, texturedModelData5);
         builder.put(EntityModelLayers.MOOSHROOM, texturedModelData12);
         builder.put(EntityModelLayers.MOOSHROOM_BABY, texturedModelData13);
-        builder.put(EntityModelLayers.MULE, DonkeyEntityModel.getTexturedModelData());
-        builder.put(EntityModelLayers.MULE_BABY, DonkeyEntityModel.getBabyTexturedModelData());
+        builder.put(EntityModelLayers.MULE, DonkeyEntityModel.getTexturedModelData(0.92F));
+        builder.put(EntityModelLayers.MULE_BABY, DonkeyEntityModel.getBabyTexturedModelData(0.92F));
         builder.put(EntityModelLayers.OCELOT, texturedModelData15);
-        builder.put(EntityModelLayers.OCELOT_BABY, texturedModelData15.transform(OcelotEntityModel.BABY_TRANSFORMER));
+        builder.put(EntityModelLayers.OCELOT_BABY, texturedModelData16);
         builder.put(EntityModelLayers.PANDA, texturedModelData33);
         builder.put(EntityModelLayers.PANDA_BABY, texturedModelData33.transform(PandaEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.PARROT, ParrotEntityModel.getTexturedModelData());
@@ -274,6 +285,8 @@ public class EntityModels {
         builder.put(EntityModelLayers.STRAY_OUTER, TexturedModelData.of(BipedEntityModel.getModelData(new Dilation(0.25F), 0.0F), 64, 32));
         builder.put(EntityModelLayers.STRIDER, texturedModelData23);
         builder.put(EntityModelLayers.STRIDER_SADDLE, texturedModelData23);
+        builder.put(EntityModelLayers.STRIDER_BABY, texturedModelData23.transform(StriderEntityModel.BABY_TRANSFORMER));
+        builder.put(EntityModelLayers.STRIDER_BABY_SADDLE, texturedModelData23.transform(StriderEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.TADPOLE, TadpoleEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.TNT_MINECART, texturedModelData5);
         builder.put(EntityModelLayers.TRADER_LLAMA, texturedModelData21);
@@ -287,6 +300,7 @@ public class EntityModels {
         builder.put(EntityModelLayers.TURTLE_BABY, texturedModelData40.transform(TurtleEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.VEX, VexEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.VILLAGER, texturedModelData27);
+        builder.put(EntityModelLayers.VILLAGER_BABY, texturedModelData27.transform(VillagerResemblingModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.VINDICATOR, texturedModelData9);
         builder.put(EntityModelLayers.WARDEN, WardenEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.WANDERING_TRADER, texturedModelData27);
@@ -295,10 +309,10 @@ public class EntityModels {
         builder.put(EntityModelLayers.WITHER, WitherEntityModel.getTexturedModelData(Dilation.NONE));
         builder.put(EntityModelLayers.WITHER_ARMOR, WitherEntityModel.getTexturedModelData(HAT_DILATION));
         builder.put(EntityModelLayers.WITHER_SKULL, WitherSkullEntityRenderer.getTexturedModelData());
-        ModelTransformer modelTransformer4 = ModelTransformer.scaling(1.2F);
-        builder.put(EntityModelLayers.WITHER_SKELETON, texturedModelData26.transform(modelTransformer4));
-        builder.put(EntityModelLayers.WITHER_SKELETON_INNER_ARMOR, texturedModelData4.transform(modelTransformer4));
-        builder.put(EntityModelLayers.WITHER_SKELETON_OUTER_ARMOR, texturedModelData2.transform(modelTransformer4));
+        ModelTransformer modelTransformer5 = ModelTransformer.scaling(1.2F);
+        builder.put(EntityModelLayers.WITHER_SKELETON, texturedModelData26.transform(modelTransformer5));
+        builder.put(EntityModelLayers.WITHER_SKELETON_INNER_ARMOR, texturedModelData4.transform(modelTransformer5));
+        builder.put(EntityModelLayers.WITHER_SKELETON_OUTER_ARMOR, texturedModelData2.transform(modelTransformer5));
         builder.put(EntityModelLayers.WITHER_SKELETON_SKULL, texturedModelData6);
         builder.put(EntityModelLayers.WOLF, texturedModelData41);
         builder.put(EntityModelLayers.WOLF_ARMOR, texturedModelData42);
@@ -357,11 +371,14 @@ public class EntityModels {
         builder.put(EntityModelLayers.MANGROVE_CHEST_BOAT, texturedModelData53);
         TexturedModelData texturedModelData54 = SignBlockEntityRenderer.getTexturedModelData(true);
         TexturedModelData texturedModelData55 = SignBlockEntityRenderer.getTexturedModelData(false);
-        TexturedModelData texturedModelData56 = HangingSignBlockEntityRenderer.getTexturedModelData();
         WoodType.stream().forEach(woodType -> {
             builder.put(EntityModelLayers.createStandingSign(woodType), texturedModelData54);
             builder.put(EntityModelLayers.createWallSign(woodType), texturedModelData55);
-            builder.put(EntityModelLayers.createHangingSign(woodType), texturedModelData56);
+
+            for (HangingSignBlockEntityRenderer.AttachmentType attachmentType : HangingSignBlockEntityRenderer.AttachmentType.values()) {
+                TexturedModelData texturedModelData3x = HangingSignBlockEntityRenderer.getTexturedModelData(attachmentType);
+                builder.put(EntityModelLayers.createHangingSign(woodType, attachmentType), texturedModelData3x);
+            }
         });
         ImmutableMap<EntityModelLayer, TexturedModelData> immutableMap = builder.build();
         List<EntityModelLayer> list = EntityModelLayers.getLayers().filter(layer -> !immutableMap.containsKey(layer)).collect(Collectors.toList());

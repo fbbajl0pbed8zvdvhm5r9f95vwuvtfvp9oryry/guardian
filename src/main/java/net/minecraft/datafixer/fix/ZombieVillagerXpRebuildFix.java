@@ -17,7 +17,7 @@ public class ZombieVillagerXpRebuildFix extends ChoiceFix {
             Optional<Number> optional = zombieVillagerDynamic.get("Xp").asNumber().result();
             if (optional.isEmpty()) {
                 int i = zombieVillagerDynamic.get("VillagerData").get("level").asInt(1);
-                return zombieVillagerDynamic.set("Xp", zombieVillagerDynamic.createInt(VillagerXpRebuildFix.levelToXp(i)));
+                return zombieVillagerDynamic.set("Xp", zombieVillagerDynamic.createInt(VillagerExperienceRebuildFix.levelToExperience(i)));
             } else {
                 return zombieVillagerDynamic;
             }

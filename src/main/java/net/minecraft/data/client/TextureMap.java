@@ -86,12 +86,20 @@ public class TextureMap {
         return of(TextureKey.SIDE, getId(block));
     }
 
+    public static TextureMap crossAndCrossEmissive(Block block) {
+        return new TextureMap().put(TextureKey.CROSS, getId(block)).put(TextureKey.CROSS_EMISSIVE, getSubId(block, "_emissive"));
+    }
+
     public static TextureMap cross(Identifier id) {
         return of(TextureKey.CROSS, id);
     }
 
     public static TextureMap plant(Block block) {
         return of(TextureKey.PLANT, getId(block));
+    }
+
+    public static TextureMap plantAndCrossEmissive(Block block) {
+        return new TextureMap().put(TextureKey.PLANT, getId(block)).put(TextureKey.CROSS_EMISSIVE, getSubId(block, "_emissive"));
     }
 
     public static TextureMap plant(Identifier id) {

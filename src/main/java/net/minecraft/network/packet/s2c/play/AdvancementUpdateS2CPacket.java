@@ -49,7 +49,7 @@ public class AdvancementUpdateS2CPacket implements Packet<ClientPlayPacketListen
     }
 
     @Override
-    public PacketType<AdvancementUpdateS2CPacket> getPacketId() {
+    public PacketType<AdvancementUpdateS2CPacket> getPacketType() {
         return PlayPackets.UPDATE_ADVANCEMENTS;
     }
 

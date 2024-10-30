@@ -37,7 +37,7 @@ public class WorldEventS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<WorldEventS2CPacket> getPacketId() {
+    public PacketType<WorldEventS2CPacket> getPacketType() {
         return PlayPackets.LEVEL_EVENT;
     }
 

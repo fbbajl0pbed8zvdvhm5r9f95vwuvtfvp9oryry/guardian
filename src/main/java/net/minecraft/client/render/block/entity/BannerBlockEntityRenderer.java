@@ -6,16 +6,12 @@ import net.minecraft.block.BannerBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.WallBannerBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelPartData;
-import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.entity.model.BannerBlockModel;
+import net.minecraft.client.render.block.entity.model.BannerFlagBlockModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -23,86 +19,69 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.RotationPropertyHelper;
 
 @Environment(EnvType.CLIENT)
 public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBlockEntity> {
-    private static final int WIDTH = 20;
-    private static final int HEIGHT = 40;
     private static final int ROTATIONS = 16;
-    public static final String BANNER = "flag";
-    private static final String PILLAR = "pole";
-    private static final String CROSSBAR = "bar";
-    private final ModelPart banner;
-    private final ModelPart pillar;
-    private final ModelPart crossbar;
+    private final BannerBlockModel standingModel;
+    private final BannerBlockModel wallModel;
+    private final BannerFlagBlockModel standingFlagModel;
+    private final BannerFlagBlockModel wallFlagModel;
 
-    public BannerBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        ModelPart modelPart = ctx.getLayerModelPart(EntityModelLayers.BANNER);
-        this.banner = modelPart.getChild("flag");
-        this.pillar = modelPart.getChild("pole");
-        this.crossbar = modelPart.getChild("bar");
-    }
-
-    public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = new ModelData();
-        ModelPartData modelPartData = modelData.getRoot();
-        modelPartData.addChild(
-            "flag", ModelPartBuilder.create().uv(0, 0).cuboid(-10.0F, 0.0F, -2.0F, 20.0F, 40.0F, 1.0F), ModelTransform.pivot(0.0F, -32.0F, 0.0F)
-        );
-        modelPartData.addChild("pole", ModelPartBuilder.create().uv(44, 0).cuboid(-1.0F, -30.0F, -1.0F, 2.0F, 42.0F, 2.0F), ModelTransform.NONE);
-        modelPartData.addChild("bar", ModelPartBuilder.create().uv(0, 42).cuboid(-10.0F, -32.0F, -1.0F, 20.0F, 2.0F, 2.0F), ModelTransform.NONE);
-        return TexturedModelData.of(modelData, 64, 64);
+    public BannerBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
+        this.standingModel = new BannerBlockModel(context.getLayerModelPart(EntityModelLayers.STANDING_BANNER));
+        this.wallModel = new BannerBlockModel(context.getLayerModelPart(EntityModelLayers.WALL_BANNER));
+        this.standingFlagModel = new BannerFlagBlockModel(context.getLayerModelPart(EntityModelLayers.STANDING_BANNER_FLAG));
+        this.wallFlagModel = new BannerFlagBlockModel(context.getLayerModelPart(EntityModelLayers.WALL_BANNER_FLAG));
     }
 
     public void render(BannerBlockEntity bannerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
         float g = 0.6666667F;
         boolean bl = bannerBlockEntity.getWorld() == null;
-        matrixStack.push();
         long l;
+        BannerBlockModel bannerBlockModel;
+        BannerFlagBlockModel bannerFlagBlockModel;
+        float h;
         if (bl) {
             l = 0L;
-            matrixStack.translate(0.5F, 0.5F, 0.5F);
-            this.pillar.visible = true;
+            h = 0.0F;
+            bannerBlockModel = this.standingModel;
+            bannerFlagBlockModel = this.standingFlagModel;
         } else {
             l = bannerBlockEntity.getWorld().getTime();
             BlockState blockState = bannerBlockEntity.getCachedState();
             if (blockState.getBlock() instanceof BannerBlock) {
-                matrixStack.translate(0.5F, 0.5F, 0.5F);
-                float h = -RotationPropertyHelper.toDegrees(blockState.get(BannerBlock.ROTATION));
-                matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h));
-                this.pillar.visible = true;
+                h = -RotationPropertyHelper.toDegrees(blockState.get(BannerBlock.ROTATION));
+                bannerBlockModel = this.standingModel;
+                bannerFlagBlockModel = this.standingFlagModel;
             } else {
-                matrixStack.translate(0.5F, -0.16666667F, 0.5F);
-                float k = -blockState.get(WallBannerBlock.FACING).asRotation();
-                matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(k));
-                matrixStack.translate(0.0F, -0.3125F, -0.4375F);
-                this.pillar.visible = false;
+                h = -blockState.get(WallBannerBlock.FACING).asRotation();
+                bannerBlockModel = this.wallModel;
+                bannerFlagBlockModel = this.wallFlagModel;
             }
         }
 
         matrixStack.push();
+        matrixStack.translate(0.5F, 0.0F, 0.5F);
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h));
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        VertexConsumer vertexConsumer = ModelBaker.BANNER_BASE.getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntitySolid);
-        this.pillar.render(matrixStack, vertexConsumer, i, j);
-        this.crossbar.render(matrixStack, vertexConsumer, i, j);
+        bannerBlockModel.render(matrixStack, ModelBaker.BANNER_BASE.getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntitySolid), i, j);
         BlockPos blockPos = bannerBlockEntity.getPos();
-        float n = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
-        this.banner.pitch = (-0.0125F + 0.01F * MathHelper.cos((float) (Math.PI * 2) * n)) * (float) Math.PI;
+        float o = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
+        bannerFlagBlockModel.sway(o);
         renderCanvas(
             matrixStack,
             vertexConsumerProvider,
             i,
             j,
-            this.banner,
+            bannerFlagBlockModel.getRootPart(),
             ModelBaker.BANNER_BASE,
             true,
             bannerBlockEntity.getColorForState(),
             bannerBlockEntity.getPatterns()
         );
-        matrixStack.pop();
         matrixStack.pop();
     }
 

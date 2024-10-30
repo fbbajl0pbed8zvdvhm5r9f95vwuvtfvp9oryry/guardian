@@ -49,7 +49,7 @@ public class EntityAttributesS2CPacket implements Packet<ClientPlayPacketListene
     }
 
     @Override
-    public PacketType<EntityAttributesS2CPacket> getPacketId() {
+    public PacketType<EntityAttributesS2CPacket> getPacketType() {
         return PlayPackets.UPDATE_ATTRIBUTES;
     }
 

@@ -24,9 +24,16 @@ public abstract class AlwaysSelectedEntryListWidget<E extends AlwaysSelectedEntr
     public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
         if (this.getEntryCount() == 0) {
             return null;
-        } else if (this.isFocused() && navigation instanceof GuiNavigation.Arrow arrow) {
+        }
+
+        if (this.isFocused() && navigation instanceof GuiNavigation.Arrow arrow) {
             E entry = this.getNeighboringEntry(arrow.direction());
-            return entry != null ? GuiNavigationPath.of(this, GuiNavigationPath.of(entry)) : null;
+            if (entry != null) {
+                return GuiNavigationPath.of(this, GuiNavigationPath.of(entry));
+            }
+
+            this.setSelected(null);
+            return null;
         } else if (!this.isFocused()) {
             E entry2 = this.getSelectedOrNull();
             if (entry2 == null) {

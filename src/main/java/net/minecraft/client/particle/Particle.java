@@ -6,7 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleGroup;
@@ -195,12 +197,21 @@ public abstract class Particle {
 
     /**
      * Renders this particle to the given {@link VertexConsumer} buffer.
+     * Particles using the {@link ParticleTextureSheet#CUSTOM} sheet should implement this
+     * with an empty method, and instead render in {@link #renderCustom}.
      * 
      * @param vertexConsumer the buffer to render to
      * @param camera the current active game {@link Camera}
      * @param tickDelta frame tick delta amount
      */
-    public abstract void buildGeometry(VertexConsumer vertexConsumer, Camera camera, float tickDelta);
+    public abstract void render(VertexConsumer vertexConsumer, Camera camera, float tickDelta);
+
+    /**
+     * Renders this particle to the given {@link VertexConsumer} buffer.
+     * This is only used by particles using the {@link ParticleTextureSheet#CUSTOM} sheet.
+     */
+    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickDelta) {
+    }
 
     /**
      * {@return the rendering category this particle is rendered under}

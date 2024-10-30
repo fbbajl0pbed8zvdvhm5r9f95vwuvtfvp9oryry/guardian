@@ -22,7 +22,7 @@ public record RemoveMessageS2CPacket(MessageSignatureData.Indexed messageSignatu
     }
 
     @Override
-    public PacketType<RemoveMessageS2CPacket> getPacketId() {
+    public PacketType<RemoveMessageS2CPacket> getPacketType() {
         return PlayPackets.DELETE_CHAT;
     }
 

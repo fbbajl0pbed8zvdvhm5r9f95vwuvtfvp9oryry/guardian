@@ -70,7 +70,7 @@ public record CustomPayloadS2CPacket(CustomPayload payload) implements Packet<Cl
         .xmap(CustomPayloadS2CPacket::new, CustomPayloadS2CPacket::payload);
 
     @Override
-    public PacketType<CustomPayloadS2CPacket> getPacketId() {
+    public PacketType<CustomPayloadS2CPacket> getPacketType() {
         return CommonPackets.CUSTOM_PAYLOAD_S2C;
     }
 

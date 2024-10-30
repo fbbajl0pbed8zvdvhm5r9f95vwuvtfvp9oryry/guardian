@@ -15,7 +15,7 @@ public class AcknowledgeReconfigurationC2SPacket implements Packet<ServerPlayPac
     }
 
     @Override
-    public PacketType<AcknowledgeReconfigurationC2SPacket> getPacketId() {
+    public PacketType<AcknowledgeReconfigurationC2SPacket> getPacketType() {
         return PlayPackets.CONFIGURATION_ACKNOWLEDGED;
     }
 

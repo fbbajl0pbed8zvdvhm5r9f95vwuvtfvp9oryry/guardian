@@ -50,5 +50,7 @@ public interface Merchant {
     }
 
     boolean isClient();
+
+    boolean canInteract(PlayerEntity player);
 }
 

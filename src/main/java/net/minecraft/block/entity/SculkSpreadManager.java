@@ -21,7 +21,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.MultifaceGrowthBlock;
+import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.SculkSpreadable;
 import net.minecraft.block.SculkVeinBlock;
 import net.minecraft.nbt.NbtCompound;
@@ -182,7 +182,7 @@ public class SculkSpreadManager {
                 Collection<Direction> collection = cursor3 == null ? null : cursor3.getFaces();
                 if (i > 0 && collection != null) {
                     int j = (int)(Math.log1p(i) / 2.3F) + 1;
-                    int k = (j << 6) + MultifaceGrowthBlock.directionsToFlag(collection);
+                    int k = (j << 6) + MultifaceBlock.directionsToFlag(collection);
                     world.syncWorldEvent(WorldEvents.SCULK_CHARGE, blockPos2, k);
                 }
             }
@@ -296,7 +296,7 @@ public class SculkSpreadManager {
                         }
 
                         if (blockState.getBlock() instanceof SculkSpreadable) {
-                            this.faces = MultifaceGrowthBlock.collectDirections(blockState);
+                            this.faces = MultifaceBlock.collectDirections(blockState);
                         }
 
                         this.decay = sculkSpreadable.getDecay(this.decay);

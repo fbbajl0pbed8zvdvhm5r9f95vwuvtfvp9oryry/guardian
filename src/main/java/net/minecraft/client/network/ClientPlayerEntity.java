@@ -104,6 +104,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private static final float field_32674 = 0.6F;
     private static final double field_32675 = 0.35;
     private static final double MAX_SOFT_COLLISION_RADIANS = 0.13962634F;
+    public static final float field_55135 = 0.2F;
     public final ClientPlayNetworkHandler networkHandler;
     private final StatHandler statHandler;
     private final ClientRecipeBook recipeBook;
@@ -401,7 +402,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return this.clientPermissionLevel;
     }
 
@@ -670,13 +671,18 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && !this.hasVehicle()
             && this.canChangeIntoPose(EntityPose.CROUCHING)
             && (this.isSneaking() || !this.isSleeping() && !this.canChangeIntoPose(EntityPose.STANDING));
-        float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
-        this.input.tick(this.shouldSlowDown(), f);
+        this.input.tick();
         this.client.getTutorialManager().onMovement(this.input);
         if (this.isUsingItem() && !this.hasVehicle()) {
+            this.setSprinting(false);
             this.input.movementSideways *= 0.2F;
             this.input.movementForward *= 0.2F;
             this.ticksLeftToDoubleTapSprint = 0;
+        } else if (this.shouldSlowDown()) {
+            this.setSprinting(false);
+            float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
+            this.input.movementSideways *= f;
+            this.input.movementForward *= f;
         }
 
         boolean bl4 = false;
@@ -1050,7 +1056,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && !this.isUsingItem()
             && !this.hasStatusEffect(StatusEffects.BLINDNESS)
             && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle()))
-            && !this.isGliding();
+            && !this.isGliding()
+            && !this.shouldSlowDown();
     }
 
     private boolean canVehicleSprint(Entity vehicle) {

@@ -65,7 +65,7 @@ public class UpdateCommandBlockC2SPacket implements Packet<ServerPlayPacketListe
     }
 
     @Override
-    public PacketType<UpdateCommandBlockC2SPacket> getPacketId() {
+    public PacketType<UpdateCommandBlockC2SPacket> getPacketType() {
         return PlayPackets.SET_COMMAND_BLOCK;
     }
 

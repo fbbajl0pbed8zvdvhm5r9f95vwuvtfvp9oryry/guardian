@@ -58,7 +58,7 @@ public class StopSoundS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<StopSoundS2CPacket> getPacketId() {
+    public PacketType<StopSoundS2CPacket> getPacketType() {
         return PlayPackets.STOP_SOUND;
     }
 

@@ -21,7 +21,7 @@ public record AcknowledgeChunksC2SPacket(float desiredChunksPerTick) implements 
     }
 
     @Override
-    public PacketType<AcknowledgeChunksC2SPacket> getPacketId() {
+    public PacketType<AcknowledgeChunksC2SPacket> getPacketType() {
         return PlayPackets.CHUNK_BATCH_RECEIVED;
     }
 

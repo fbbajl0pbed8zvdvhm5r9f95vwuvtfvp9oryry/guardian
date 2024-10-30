@@ -27,7 +27,7 @@ public record HandshakeC2SPacket(int protocolVersion, String address, int port, 
     }
 
     @Override
-    public PacketType<HandshakeC2SPacket> getPacketId() {
+    public PacketType<HandshakeC2SPacket> getPacketType() {
         return HandshakePackets.INTENTION;
     }
 

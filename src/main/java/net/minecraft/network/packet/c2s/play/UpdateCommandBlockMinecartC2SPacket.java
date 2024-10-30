@@ -39,7 +39,7 @@ public class UpdateCommandBlockMinecartC2SPacket implements Packet<ServerPlayPac
     }
 
     @Override
-    public PacketType<UpdateCommandBlockMinecartC2SPacket> getPacketId() {
+    public PacketType<UpdateCommandBlockMinecartC2SPacket> getPacketType() {
         return PlayPackets.SET_COMMAND_MINECART;
     }
 

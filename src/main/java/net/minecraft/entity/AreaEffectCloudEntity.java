@@ -306,11 +306,12 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
 
     @Nullable
     public LivingEntity getOwner() {
-        if (this.owner == null && this.ownerUuid != null && this.getWorld() instanceof ServerWorld) {
-            Entity entity = ((ServerWorld)this.getWorld()).getEntity(this.ownerUuid);
-            if (entity instanceof LivingEntity) {
-                this.owner = (LivingEntity)entity;
-            }
+        if (this.owner != null && !this.owner.isRemoved()) {
+            return this.owner;
+        }
+
+        if (this.ownerUuid != null && this.getWorld() instanceof ServerWorld serverWorld) {
+            this.owner = serverWorld.getEntity(this.ownerUuid) instanceof LivingEntity livingEntity ? livingEntity : null;
         }
 
         return this.owner;

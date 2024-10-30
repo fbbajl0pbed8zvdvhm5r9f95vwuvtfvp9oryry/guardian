@@ -92,15 +92,18 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
     }
 
     public void setAngles(CreakingEntityRenderState creakingEntityRenderState) {
-        this.getRootPart().traverse().forEach(ModelPart::resetTransform);
+        super.setAngles(creakingEntityRenderState);
+        this.head.pitch = creakingEntityRenderState.pitch * (float) (Math.PI / 180.0);
+        this.head.yaw = creakingEntityRenderState.yawDegrees * (float) (Math.PI / 180.0);
         if (creakingEntityRenderState.unrooted) {
             this.animateWalking(
-                CreakingAnimations.WALKING, creakingEntityRenderState.limbFrequency, creakingEntityRenderState.limbAmplitudeMultiplier, 5.5F, 3.0F
+                CreakingAnimations.WALKING, creakingEntityRenderState.limbFrequency, creakingEntityRenderState.limbAmplitudeMultiplier, 1.0F, 1.0F
             );
         }
 
         this.animate(creakingEntityRenderState.attackAnimationState, CreakingAnimations.ATTACKING, creakingEntityRenderState.age);
         this.animate(creakingEntityRenderState.invulnerableAnimationState, CreakingAnimations.INVULNERABLE, creakingEntityRenderState.age);
+        this.animate(creakingEntityRenderState.crumblingAnimationState, CreakingAnimations.CRUMBLING, creakingEntityRenderState.age);
     }
 
     public List<ModelPart> getEmissiveParts(CreakingEntityRenderState state) {

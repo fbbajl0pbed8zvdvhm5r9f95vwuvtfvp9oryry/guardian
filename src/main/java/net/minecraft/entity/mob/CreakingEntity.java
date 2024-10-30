@@ -2,7 +2,6 @@ package net.minecraft.entity.mob;
 
 import com.mojang.serialization.Dynamic;
 import java.util.List;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AnimationState;
@@ -38,19 +37,20 @@ import net.minecraft.world.event.GameEvent;
 public class CreakingEntity extends HostileEntity {
     private static final TrackedData<Boolean> UNROOTED = DataTracker.registerData(CreakingEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> ACTIVE = DataTracker.registerData(CreakingEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final int field_54573 = 20;
+    private static final int field_54573 = 15;
     private static final int field_54574 = 1;
-    private static final float field_54575 = 2.0F;
+    private static final float field_54575 = 3.0F;
     private static final float field_54576 = 32.0F;
     private static final float field_54577 = 144.0F;
     public static final int field_54566 = 40;
-    private static final float field_54578 = 0.3F;
-    public static final float field_54567 = 0.2F;
+    private static final float field_54578 = 0.4F;
+    public static final float field_54567 = 0.3F;
     public static final int field_54569 = 16545810;
     public static final int field_54580 = 6250335;
     private int attackAnimationTimer;
     public final AnimationState attackAnimationState = new AnimationState();
     public final AnimationState invulnerableAnimationState = new AnimationState();
+    public final AnimationState crumblingAnimationState = new AnimationState();
 
     public CreakingEntity(EntityType<? extends CreakingEntity> entityType, World world) {
         super(entityType, world);
@@ -87,10 +87,10 @@ public class CreakingEntity extends HostileEntity {
     public static DefaultAttributeContainer.Builder createCreakingAttributes() {
         return HostileEntity.createHostileAttributes()
             .add(EntityAttributes.MAX_HEALTH, 1.0)
-            .add(EntityAttributes.MOVEMENT_SPEED, 0.3F)
-            .add(EntityAttributes.ATTACK_DAMAGE, 2.0)
+            .add(EntityAttributes.MOVEMENT_SPEED, 0.4F)
+            .add(EntityAttributes.ATTACK_DAMAGE, 3.0)
             .add(EntityAttributes.FOLLOW_RANGE, 32.0)
-            .add(EntityAttributes.STEP_HEIGHT, 1.0);
+            .add(EntityAttributes.STEP_HEIGHT, 1.0625);
     }
 
     public boolean isUnrooted() {
@@ -103,7 +103,7 @@ public class CreakingEntity extends HostileEntity {
             return false;
         }
 
-        this.attackAnimationTimer = 20;
+        this.attackAnimationTimer = 15;
         this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
         return super.tryAttack(world, target);
     }
@@ -160,6 +160,12 @@ public class CreakingEntity extends HostileEntity {
         }
     }
 
+    @Override
+    protected void updateLimbs(float posDelta) {
+        float f = Math.min(posDelta * 25.0F, 3.0F);
+        this.limbAnimator.updateLimbs(f, 0.4F, 1.0F);
+    }
+
     private void tickAttackAnimation() {
         this.attackAnimationState.setRunning(this.attackAnimationTimer > 0, this.age);
     }
@@ -167,7 +173,7 @@ public class CreakingEntity extends HostileEntity {
     @Override
     public void handleStatus(byte status) {
         if (status == EntityStatuses.PLAY_ATTACK_SOUND) {
-            this.attackAnimationTimer = 20;
+            this.attackAnimationTimer = 15;
             this.playAttackSound();
         } else {
             super.handleStatus(status);
@@ -220,38 +226,55 @@ public class CreakingEntity extends HostileEntity {
 
     public boolean shouldBeUnrooted() {
         List<PlayerEntity> list = this.brain.getOptionalRegisteredMemory(MemoryModuleType.NEAREST_PLAYERS).orElse(List.of());
+        boolean bl = this.isActive();
         if (list.isEmpty()) {
-            if (this.isActive()) {
-                this.emitGameEvent(GameEvent.ENTITY_ACTION);
-                this.playSound(SoundEvents.ENTITY_CREAKING_DEACTIVATE);
-                this.setActive(false);
+            if (bl) {
+                this.deactivate();
             }
 
             return true;
         } else {
-            Predicate<LivingEntity> predicate = this.isActive() ? LivingEntity.NOT_WEARING_GAZE_DISGUISE_PREDICATE : entity -> true;
+            boolean bl2 = false;
 
             for (PlayerEntity playerEntity : list) {
-                if (!playerEntity.isCreative()
-                    && this.isEntityLookingAtMe(
-                        playerEntity, 0.5, false, true, predicate, this::getEyeY, this::getY, () -> (this.getEyeY() + this.getY()) / 2.0
-                    )) {
-                    if (this.isActive()) {
-                        return false;
-                    }
+                if (this.canTarget(playerEntity) && !this.isTeammate(playerEntity)) {
+                    bl2 = true;
+                    if ((!bl || LivingEntity.NOT_WEARING_GAZE_DISGUISE_PREDICATE.test(playerEntity))
+                        && this.isEntityLookingAtMe(
+                            playerEntity, 0.5, false, true, this.getEyeY(), this.getY() + 0.5 * this.getScale(), (this.getEyeY() + this.getY()) / 2.0
+                        )) {
+                        if (bl) {
+                            return false;
+                        }
 
-                    if (playerEntity.squaredDistanceTo(this) < 144.0) {
-                        this.emitGameEvent(GameEvent.ENTITY_ACTION);
-                        this.playSound(SoundEvents.ENTITY_CREAKING_ACTIVATE);
-                        this.setActive(true);
-                        this.getBrain().remember(MemoryModuleType.ATTACK_TARGET, playerEntity);
-                        return false;
+                        if (playerEntity.squaredDistanceTo(this) < 144.0) {
+                            this.activate(playerEntity);
+                            return false;
+                        }
                     }
                 }
             }
 
+            if (!bl2 && bl) {
+                this.deactivate();
+            }
+
             return true;
         }
+    }
+
+    public void activate(PlayerEntity player) {
+        this.getBrain().remember(MemoryModuleType.ATTACK_TARGET, player);
+        this.emitGameEvent(GameEvent.ENTITY_ACTION);
+        this.playSound(SoundEvents.ENTITY_CREAKING_ACTIVATE);
+        this.setActive(true);
+    }
+
+    public void deactivate() {
+        this.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
+        this.emitGameEvent(GameEvent.ENTITY_ACTION);
+        this.playSound(SoundEvents.ENTITY_CREAKING_DEACTIVATE);
+        this.setActive(false);
     }
 
     public void setActive(boolean active) {

@@ -125,7 +125,7 @@ public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Override
-    public PacketType<EntitySpawnS2CPacket> getPacketId() {
+    public PacketType<EntitySpawnS2CPacket> getPacketType() {
         return PlayPackets.ADD_ENTITY;
     }
 

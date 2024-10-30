@@ -26,12 +26,14 @@ import net.minecraft.util.profiling.jfr.sample.GcHeapSummarySample;
 import net.minecraft.util.profiling.jfr.sample.NetworkIoStatistics;
 import net.minecraft.util.profiling.jfr.sample.PacketSample;
 import net.minecraft.util.profiling.jfr.sample.ServerTickTimeSample;
+import net.minecraft.util.profiling.jfr.sample.StructureGenerationSample;
 import net.minecraft.util.profiling.jfr.sample.ThreadAllocationStatisticsSample;
 
 public class JfrProfileRecorder {
     private Instant startTime = Instant.EPOCH;
     private Instant endTime = Instant.EPOCH;
     private final List<ChunkGenerationSample> chunkGenerationSamples = Lists.newArrayList();
+    private final List<StructureGenerationSample> structureGenerationSamples = Lists.newArrayList();
     private final List<CpuLoadSample> cpuLoadSamples = Lists.newArrayList();
     private final Map<PacketSample, JfrProfileRecorder.Counter> receivedPacketsToCounter = Maps.newHashMap();
     private final Map<PacketSample, JfrProfileRecorder.Counter> sentPacketsToCounter = Maps.newHashMap();
@@ -95,7 +97,8 @@ public class JfrProfileRecorder {
             createNetworkIoStatistics(duration, this.chunkRegionReadCounter),
             FileIoSample.toStatistics(duration, this.fileWriteSamples),
             FileIoSample.toStatistics(duration, this.fileReadSamples),
-            this.chunkGenerationSamples
+            this.chunkGenerationSamples,
+            this.structureGenerationSamples
         );
     }
 
@@ -112,6 +115,9 @@ public class JfrProfileRecorder {
             switch (event.getEventType().getName()) {
                 case "minecraft.ChunkGeneration":
                     this.chunkGenerationSamples.add(ChunkGenerationSample.fromEvent(event));
+                    break;
+                case "minecraft.StructureGeneration":
+                    this.structureGenerationSamples.add(StructureGenerationSample.fromEvent(event));
                     break;
                 case "minecraft.LoadWorld":
                     this.worldGenDuration = event.getDuration();

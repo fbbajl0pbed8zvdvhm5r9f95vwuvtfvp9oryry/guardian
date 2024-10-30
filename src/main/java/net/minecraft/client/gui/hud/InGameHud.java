@@ -1298,6 +1298,8 @@ public class InGameHud {
         this.client.getToastManager().clear();
         this.debugHud.clear();
         this.chatHud.clear(true);
+        this.clearTitle();
+        this.setDefaultTitleFade();
     }
 
     public BossBarHud getBossBarHud() {

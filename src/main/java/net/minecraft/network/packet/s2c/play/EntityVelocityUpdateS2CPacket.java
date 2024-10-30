@@ -56,7 +56,7 @@ public class EntityVelocityUpdateS2CPacket implements Packet<ClientPlayPacketLis
     }
 
     @Override
-    public PacketType<EntityVelocityUpdateS2CPacket> getPacketId() {
+    public PacketType<EntityVelocityUpdateS2CPacket> getPacketType() {
         return PlayPackets.SET_ENTITY_MOTION;
     }
 

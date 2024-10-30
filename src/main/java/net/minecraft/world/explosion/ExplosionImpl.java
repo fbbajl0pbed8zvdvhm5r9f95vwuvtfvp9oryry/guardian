@@ -211,7 +211,7 @@ public class ExplosionImpl implements Explosion {
                         g *= s;
                         h *= s;
                         Vec3d vec3d = new Vec3d(e, g, h);
-                        entity.setVelocity(entity.getVelocity().add(vec3d));
+                        entity.addVelocity(vec3d);
                         if (entity instanceof PlayerEntity playerEntity
                             && !playerEntity.isSpectator()
                             && (!playerEntity.isCreative() || !playerEntity.getAbilities().flying)) {
@@ -298,6 +298,10 @@ public class ExplosionImpl implements Explosion {
     @Override
     public Entity getEntity() {
         return this.entity;
+    }
+
+    public DamageSource getDamageSource() {
+        return this.damageSource;
     }
 
     @Override

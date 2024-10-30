@@ -16,7 +16,7 @@ public record RecipeBookRemoveS2CPacket(List<NetworkRecipeId> recipes) implement
     );
 
     @Override
-    public PacketType<RecipeBookRemoveS2CPacket> getPacketId() {
+    public PacketType<RecipeBookRemoveS2CPacket> getPacketType() {
         return PlayPackets.RECIPE_BOOK_REMOVE;
     }
 

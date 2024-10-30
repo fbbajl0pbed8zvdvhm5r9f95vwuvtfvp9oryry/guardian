@@ -323,6 +323,11 @@ public class ItemGroups {
                     entries.add(Items.MUD_BRICK_STAIRS);
                     entries.add(Items.MUD_BRICK_SLAB);
                     entries.add(Items.MUD_BRICK_WALL);
+                    entries.add(Items.RESIN_BRICKS);
+                    entries.add(Items.RESIN_BRICK_STAIRS);
+                    entries.add(Items.RESIN_BRICK_SLAB);
+                    entries.add(Items.RESIN_BRICK_WALL);
+                    entries.add(Items.CHISELED_RESIN_BRICKS);
                     entries.add(Items.SANDSTONE);
                     entries.add(Items.SANDSTONE_STAIRS);
                     entries.add(Items.SANDSTONE_SLAB);
@@ -835,6 +840,8 @@ public class ItemGroups {
                     entries.add(Items.FERN);
                     entries.add(Items.DEAD_BUSH);
                     entries.add(Items.DANDELION);
+                    entries.add(Items.OPEN_EYEBLOSSOM);
+                    entries.add(Items.CLOSED_EYEBLOSSOM);
                     entries.add(Items.POPPY);
                     entries.add(Items.BLUE_ORCHID);
                     entries.add(Items.ALLIUM);
@@ -931,6 +938,7 @@ public class ItemGroups {
                     entries.add(Items.HONEYCOMB_BLOCK);
                     entries.add(Items.SLIME_BLOCK);
                     entries.add(Items.HONEY_BLOCK);
+                    entries.add(Items.RESIN_BLOCK);
                     entries.add(Items.OCHRE_FROGLIGHT);
                     entries.add(Items.VERDANT_FROGLIGHT);
                     entries.add(Items.PEARLESCENT_FROGLIGHT);
@@ -1578,6 +1586,7 @@ public class ItemGroups {
                     entries.add(Items.ANCIENT_DEBRIS);
                     entries.add(Items.QUARTZ);
                     entries.add(Items.AMETHYST_SHARD);
+                    entries.add(Items.RESIN_CLUMP);
                     entries.add(Items.IRON_NUGGET);
                     entries.add(Items.GOLD_NUGGET);
                     entries.add(Items.IRON_INGOT);
@@ -1637,6 +1646,7 @@ public class ItemGroups {
                     entries.add(Items.BOWL);
                     entries.add(Items.BRICK);
                     entries.add(Items.NETHER_BRICK);
+                    entries.add(Items.RESIN_BRICK);
                     entries.add(Items.PAPER);
                     entries.add(Items.BOOK);
                     entries.add(Items.FIREWORK_STAR);

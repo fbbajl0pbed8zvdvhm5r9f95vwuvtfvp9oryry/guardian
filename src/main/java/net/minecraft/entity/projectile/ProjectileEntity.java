@@ -348,19 +348,6 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
         blockState.onProjectileHit(this.getWorld(), blockState, blockHitResult, this);
     }
 
-    @Override
-    public void setVelocityClient(double x, double y, double z) {
-        this.setVelocity(x, y, z);
-        if (this.prevPitch == 0.0F && this.prevYaw == 0.0F) {
-            double d = Math.sqrt(x * x + z * z);
-            this.setPitch((float)(MathHelper.atan2(y, d) * 180.0F / (float)Math.PI));
-            this.setYaw((float)(MathHelper.atan2(x, z) * 180.0F / (float)Math.PI));
-            this.prevPitch = this.getPitch();
-            this.prevYaw = this.getYaw();
-            this.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), this.getPitch());
-        }
-    }
-
     protected boolean canHit(Entity entity) {
         if (!entity.canBeHitByProjectile()) {
             return false;
@@ -398,6 +385,8 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
+        Vec3d vec3d = new Vec3d(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
+        this.setVelocity(vec3d);
         Entity entity = this.getWorld().getEntityById(packet.getEntityData());
         if (entity != null) {
             this.setOwner(entity);

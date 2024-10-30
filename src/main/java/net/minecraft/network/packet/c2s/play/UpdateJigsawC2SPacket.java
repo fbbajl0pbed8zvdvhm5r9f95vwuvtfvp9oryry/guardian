@@ -64,7 +64,7 @@ public class UpdateJigsawC2SPacket implements Packet<ServerPlayPacketListener> {
     }
 
     @Override
-    public PacketType<UpdateJigsawC2SPacket> getPacketId() {
+    public PacketType<UpdateJigsawC2SPacket> getPacketType() {
         return PlayPackets.SET_JIGSAW_BLOCK;
     }
 

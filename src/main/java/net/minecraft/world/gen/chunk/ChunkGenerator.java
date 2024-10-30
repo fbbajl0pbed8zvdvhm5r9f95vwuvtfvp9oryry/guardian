@@ -57,6 +57,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructurePresence;
 import net.minecraft.world.StructureSpawns;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.GenerationSettings;
@@ -489,7 +490,8 @@ public abstract class ChunkGenerator {
         StructurePlacementCalculator placementCalculator,
         StructureAccessor structureAccessor,
         Chunk chunk,
-        StructureTemplateManager structureTemplateManager
+        StructureTemplateManager structureTemplateManager,
+        RegistryKey<World> dimension
     ) {
         ChunkPos chunkPos = chunk.getPos();
         ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(chunk);
@@ -518,7 +520,8 @@ public abstract class ChunkGenerator {
                                 placementCalculator.getStructureSeed(),
                                 chunk,
                                 chunkPos,
-                                chunkSectionPos
+                                chunkSectionPos,
+                                dimension
                             );
                         } else {
                             ArrayList<StructureSet.WeightedEntry> arrayList = new ArrayList<>(list.size());
@@ -554,7 +557,8 @@ public abstract class ChunkGenerator {
                                     placementCalculator.getStructureSeed(),
                                     chunk,
                                     chunkPos,
-                                    chunkSectionPos
+                                    chunkSectionPos,
+                                    dimension
                                 )) {
                                     return;
                                 }
@@ -577,14 +581,15 @@ public abstract class ChunkGenerator {
         long seed,
         Chunk chunk,
         ChunkPos pos,
-        ChunkSectionPos sectionPos
+        ChunkSectionPos sectionPos,
+        RegistryKey<World> dimension
     ) {
         Structure structure = weightedEntry.structure().value();
         int i = getStructureReferences(structureAccessor, chunk, sectionPos, structure);
         RegistryEntryList<Biome> registryEntryList = structure.getValidBiomes();
         Predicate<RegistryEntry<Biome>> predicate = registryEntryList::contains;
         StructureStart structureStart = structure.createStructureStart(
-            dynamicRegistryManager, this, this.biomeSource, noiseConfig, structureManager, seed, pos, i, chunk, predicate
+            weightedEntry.structure(), dimension, dynamicRegistryManager, this, this.biomeSource, noiseConfig, structureManager, seed, pos, i, chunk, predicate
         );
         if (structureStart.hasChildren()) {
             structureAccessor.setStructureStart(sectionPos, structure, structureStart, chunk);

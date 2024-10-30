@@ -26,7 +26,7 @@ public class ChunkLoadDistanceS2CPacket implements Packet<ClientPlayPacketListen
     }
 
     @Override
-    public PacketType<ChunkLoadDistanceS2CPacket> getPacketId() {
+    public PacketType<ChunkLoadDistanceS2CPacket> getPacketType() {
         return PlayPackets.SET_CHUNK_CACHE_RADIUS;
     }
 

@@ -24,7 +24,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nonnull;
@@ -574,14 +573,14 @@ public abstract class LivingEntity extends Entity implements Attackable {
      * net.minecraft.world.GameRules#DO_MOB_LOOT doMobLoot} game rule is
      * enabled and has been attacked by a player.
      * 
-     * <p>If {@link #shouldAlwaysDropXp() shouldAlwaysDropXp()} returns {@code
+     * <p>If {@link #shouldAlwaysDropExperience() shouldAlwaysDropExperience()} returns {@code
      * true}, this check is disregarded.
      * 
-     * @see #dropXp
-     * @see #shouldAlwaysDropXp()
-     * @see #getXpToDrop()
+     * @see #dropExperience
+     * @see #shouldAlwaysDropExperience()
+     * @see #getExperienceToDrop()
      */
-    public boolean shouldDropXp() {
+    public boolean shouldDropExperience() {
         return !this.isBaby();
     }
 
@@ -605,8 +604,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return Math.min(air + 4, this.getMaxAir());
     }
 
-    public final int getXpToDrop(ServerWorld world, @Nullable Entity attacker) {
-        return EnchantmentHelper.getMobExperience(world, attacker, this, this.getXpToDrop(world));
+    public final int getExperienceToDrop(ServerWorld world, @Nullable Entity attacker) {
+        return EnchantmentHelper.getMobExperience(world, attacker, this, this.getExperienceToDrop(world));
     }
 
     /**
@@ -617,7 +616,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
      * @see #shouldAlwaysDropXp()
      * @see #shouldDropXp()
      */
-    protected int getXpToDrop(ServerWorld world) {
+    protected int getExperienceToDrop(ServerWorld world) {
         return 0;
     }
 
@@ -628,7 +627,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
      * @see #dropXp
      * @see #getXpToDrop()
      */
-    protected boolean shouldAlwaysDropXp() {
+    protected boolean shouldAlwaysDropExperience() {
         return false;
     }
 
@@ -1523,7 +1522,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
 
         this.dropInventory(world);
-        this.dropXp(world, damageSource.getAttacker());
+        this.dropExperience(world, damageSource.getAttacker());
     }
 
     protected void dropInventory(ServerWorld world) {
@@ -1533,13 +1532,16 @@ public abstract class LivingEntity extends Entity implements Attackable {
      * Drops experience when this entity is killed.
      * 
      * <p>To control the details of experience dropping, consider overriding
-     * {@link #shouldAlwaysDropXp()}, {@link #shouldDropXp()}, and
-     * {@link #getXpToDrop()}.
+     * {@link #shouldAlwaysDropExperience()}, {@link #shouldDropExperience()}, and
+     * {@link #getExperienceToDrop()}.
      */
-    protected void dropXp(ServerWorld world, @Nullable Entity attacker) {
+    protected void dropExperience(ServerWorld world, @Nullable Entity attacker) {
         if (!this.isExperienceDroppingDisabled()
-            && (this.shouldAlwaysDropXp() || this.playerHitTimer > 0 && this.shouldDropXp() && world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT))) {
-            ExperienceOrbEntity.spawn(world, this.getPos(), this.getXpToDrop(world, attacker));
+            && (
+                this.shouldAlwaysDropExperience()
+                    || this.playerHitTimer > 0 && this.shouldDropExperience() && world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)
+            )) {
+            ExperienceOrbEntity.spawn(world, this.getPos(), this.getExperienceToDrop(world, attacker));
         }
     }
 
@@ -1721,23 +1723,17 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return !this.isRemoved() && this.getHealth() > 0.0F;
     }
 
-    public boolean isEntityLookingAtMe(
-        LivingEntity entity, double d, boolean bl, boolean visualShape, Predicate<LivingEntity> predicate, DoubleSupplier... entityYChecks
-    ) {
-        if (!predicate.test(entity)) {
-            return false;
-        }
-
+    public boolean isEntityLookingAtMe(LivingEntity entity, double d, boolean bl, boolean visualShape, double... checkedYs) {
         Vec3d vec3d = entity.getRotationVec(1.0F).normalize();
 
-        for (DoubleSupplier doubleSupplier : entityYChecks) {
-            Vec3d vec3d2 = new Vec3d(this.getX() - entity.getX(), doubleSupplier.getAsDouble() - entity.getEyeY(), this.getZ() - entity.getZ());
-            double e = vec3d2.length();
+        for (double e : checkedYs) {
+            Vec3d vec3d2 = new Vec3d(this.getX() - entity.getX(), e - entity.getEyeY(), this.getZ() - entity.getZ());
+            double f = vec3d2.length();
             vec3d2 = vec3d2.normalize();
-            double f = vec3d.dotProduct(vec3d2);
-            if (f > 1.0 - d / (bl ? e : 1.0)) {
+            double g = vec3d.dotProduct(vec3d2);
+            if (g > 1.0 - d / (bl ? f : 1.0)) {
                 return entity.canSee(
-                    this, visualShape ? RaycastContext.ShapeType.VISUAL : RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, doubleSupplier
+                    this, visualShape ? RaycastContext.ShapeType.VISUAL : RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e
                 );
             }
         }
@@ -2314,7 +2310,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.setVelocity(this.getVelocity().add(0.0, 0.04F, 0.0));
     }
 
-    protected float getBaseMovementSpeedMultiplier() {
+    protected float getBaseWaterMovementSpeedMultiplier() {
         return 0.8F;
     }
 
@@ -2384,7 +2380,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         double d = this.getY();
         double e = this.getEffectiveGravity();
         if (this.isTouchingWater()) {
-            float f = this.isSprinting() ? 0.9F : this.getBaseMovementSpeedMultiplier();
+            float f = this.isSprinting() ? 0.9F : this.getBaseWaterMovementSpeedMultiplier();
             float g = 0.02F;
             float h = (float)this.getAttributeValue(EntityAttributes.WATER_MOVEMENT_EFFICIENCY);
             if (!this.isOnGround()) {
@@ -3187,16 +3183,16 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     public boolean canSee(Entity entity) {
-        return this.canSee(entity, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, entity::getEyeY);
+        return this.canSee(entity, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, entity.getEyeY());
     }
 
-    public boolean canSee(Entity entity, RaycastContext.ShapeType shapeType, RaycastContext.FluidHandling fluidHandling, DoubleSupplier entityY) {
+    public boolean canSee(Entity entity, RaycastContext.ShapeType shapeType, RaycastContext.FluidHandling fluidHandling, double entityY) {
         if (entity.getWorld() != this.getWorld()) {
             return false;
         }
 
         Vec3d vec3d = new Vec3d(this.getX(), this.getEyeY(), this.getZ());
-        Vec3d vec3d2 = new Vec3d(entity.getX(), entityY.getAsDouble(), entity.getZ());
+        Vec3d vec3d2 = new Vec3d(entity.getX(), entityY, entity.getZ());
         return vec3d2.distanceTo(vec3d) > 128.0
             ? false
             : this.getWorld().raycast(new RaycastContext(vec3d, vec3d2, shapeType, fluidHandling, this)).getType() == HitResult.Type.MISS;

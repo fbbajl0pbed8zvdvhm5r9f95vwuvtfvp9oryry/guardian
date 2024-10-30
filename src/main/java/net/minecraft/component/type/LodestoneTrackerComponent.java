@@ -22,7 +22,7 @@ public record LodestoneTrackerComponent(Optional<GlobalPos> target, boolean trac
     public static final PacketCodec<ByteBuf, LodestoneTrackerComponent> PACKET_CODEC = PacketCodec.tuple(
         GlobalPos.PACKET_CODEC.collect(PacketCodecs::optional),
         LodestoneTrackerComponent::target,
-        PacketCodecs.BOOL,
+        PacketCodecs.BOOLEAN,
         LodestoneTrackerComponent::tracked,
         LodestoneTrackerComponent::new
     );

@@ -1,6 +1,5 @@
 package net.minecraft.state.property;
 
-import net.minecraft.block.CreakingHeartBlock;
 import net.minecraft.block.enums.Attachment;
 import net.minecraft.block.enums.BambooLeaves;
 import net.minecraft.block.enums.BedPart;
@@ -32,13 +31,29 @@ import net.minecraft.util.math.RotationPropertyHelper;
  */
 public class Properties {
     /**
+     * A property that specifies if a creaking heart is active.
+     */
+    public static final BooleanProperty ACTIVE = BooleanProperty.of("active");
+    /**
      * A property that specifies if a tripwire is attached to a tripwire hook.
      */
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
     /**
+     * A property that specifies the amount of berries in a cave vines block.
+     */
+    public static final BooleanProperty BERRIES = BooleanProperty.of("berries");
+    /**
+     * A property that specifies if a sculk catalyst is blooming.
+     */
+    public static final BooleanProperty BLOOM = BooleanProperty.of("bloom");
+    /**
      * A property that specifies if a scaffolding block is bottom of a floating segment.
      */
     public static final BooleanProperty BOTTOM = BooleanProperty.of("bottom");
+    /**
+     * A property that specifies if a sculk shrieker can summon a warden.
+     */
+    public static final BooleanProperty CAN_SUMMON = BooleanProperty.of("can_summon");
     /**
      * A property that specifies if a command block is conditional.
      */
@@ -106,13 +121,13 @@ public class Properties {
      */
     public static final BooleanProperty LIT = BooleanProperty.of("lit");
     /**
-     * A property that specifies if a hanging moss block is the tip.
-     */
-    public static final BooleanProperty TIP = BooleanProperty.of("tip");
-    /**
      * A property that specifies if a repeater is locked.
      */
     public static final BooleanProperty LOCKED = BooleanProperty.of("locked");
+    /**
+     * A property that specifies if a creaking heart is natural.
+     */
+    public static final BooleanProperty NATURAL = BooleanProperty.of("natural");
     /**
      * A property that specifies if a bed is occupied.
      */
@@ -138,6 +153,10 @@ public class Properties {
      */
     public static final BooleanProperty SHORT = BooleanProperty.of("short");
     /**
+     * A property that specifies if a sculk shrieker is shrieking.
+     */
+    public static final BooleanProperty SHRIEKING = BooleanProperty.of("shrieking");
+    /**
      * A property that specifies if a campfire's smoke should be taller.
      * 
      * <p>This occurs when a hay bale is placed under the campfire.
@@ -147,6 +166,10 @@ public class Properties {
      * A property that specifies if a block is covered in snow.
      */
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
+    /**
+     * A property that specifies if a hanging moss block is the tip.
+     */
+    public static final BooleanProperty TIP = BooleanProperty.of("tip");
     /**
      * A property that specifies if a dispenser is activated.
      */
@@ -161,22 +184,6 @@ public class Properties {
      * A property that specifies if a block is waterlogged.
      */
     public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
-    /**
-     * A property that specifies the amount of berries in a cave vines block.
-     */
-    public static final BooleanProperty BERRIES = BooleanProperty.of("berries");
-    /**
-     * A property that specifies if a sculk catalyst is blooming.
-     */
-    public static final BooleanProperty BLOOM = BooleanProperty.of("bloom");
-    /**
-     * A property that specifies if a sculk shrieker is shrieking.
-     */
-    public static final BooleanProperty SHRIEKING = BooleanProperty.of("shrieking");
-    /**
-     * A property that specifies if a sculk shrieker can summon a warden.
-     */
-    public static final BooleanProperty CAN_SUMMON = BooleanProperty.of("can_summon");
     /**
      *  A property that specifies the axis a block is oriented to.
      * 
@@ -532,10 +539,6 @@ public class Properties {
      * A property that specifies the state of a vault.
      */
     public static final EnumProperty<VaultState> VAULT_STATE = EnumProperty.of("vault_state", VaultState.class);
-    /**
-     * A property that specifies the state of a creaking heart.
-     */
-    public static final EnumProperty<CreakingHeartBlock.Creaking> CREAKING = EnumProperty.of("creaking", CreakingHeartBlock.Creaking.class);
     /**
      * A property that specifies whether a trial spawner or vault is ominous.
      */

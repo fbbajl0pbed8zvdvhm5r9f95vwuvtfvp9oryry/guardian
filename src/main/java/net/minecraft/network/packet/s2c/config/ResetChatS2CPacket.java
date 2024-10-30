@@ -15,7 +15,7 @@ public class ResetChatS2CPacket implements Packet<ClientConfigurationPacketListe
     }
 
     @Override
-    public PacketType<ResetChatS2CPacket> getPacketId() {
+    public PacketType<ResetChatS2CPacket> getPacketType() {
         return ConfigPackets.RESET_CHAT;
     }
 
