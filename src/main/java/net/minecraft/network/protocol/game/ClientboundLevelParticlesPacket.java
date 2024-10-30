@@ -20,13 +20,15 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     private final float maxSpeed;
     private final int count;
     private final boolean overrideLimiter;
+    private final boolean alwaysShow;
     private final ParticleOptions particle;
 
     public <T extends ParticleOptions> ClientboundLevelParticlesPacket(
-        T particleOptions, boolean bl, double d, double e, double f, float g, float h, float i, float j, int k
+        T particleOptions, boolean bl, boolean bl2, double d, double e, double f, float g, float h, float i, float j, int k
     ) {
         this.particle = particleOptions;
         this.overrideLimiter = bl;
+        this.alwaysShow = bl2;
         this.x = d;
         this.y = e;
         this.z = f;
@@ -39,6 +41,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
 
     private ClientboundLevelParticlesPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
         this.overrideLimiter = registryFriendlyByteBuf.readBoolean();
+        this.alwaysShow = registryFriendlyByteBuf.readBoolean();
         this.x = registryFriendlyByteBuf.readDouble();
         this.y = registryFriendlyByteBuf.readDouble();
         this.z = registryFriendlyByteBuf.readDouble();
@@ -52,6 +55,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
 
     private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
         registryFriendlyByteBuf.writeBoolean(this.overrideLimiter);
+        registryFriendlyByteBuf.writeBoolean(this.alwaysShow);
         registryFriendlyByteBuf.writeDouble(this.x);
         registryFriendlyByteBuf.writeDouble(this.y);
         registryFriendlyByteBuf.writeDouble(this.z);
@@ -74,6 +78,10 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
 
     public boolean isOverrideLimiter() {
         return this.overrideLimiter;
+    }
+
+    public boolean alwaysShow() {
+        return this.alwaysShow;
     }
 
     public double getX() {

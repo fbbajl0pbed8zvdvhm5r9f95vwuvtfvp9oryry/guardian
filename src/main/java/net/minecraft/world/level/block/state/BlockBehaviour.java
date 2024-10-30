@@ -398,6 +398,10 @@ public abstract class BlockBehaviour implements FeatureElement {
         return this.soundType;
     }
 
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(this.asItem());
+    }
+
     public abstract Item asItem();
 
     protected abstract Block asBlock();
@@ -900,6 +904,10 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public boolean isCollisionShapeFullBlock(BlockGetter blockGetter, BlockPos blockPos) {
             return this.cache != null ? this.cache.isCollisionShapeFullBlock : this.getBlock().isCollisionShapeFullBlock(this.asState(), blockGetter, blockPos);
+        }
+
+        public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos) {
+            return this.getBlock().getCloneItemStack(levelReader, blockPos, this.asState());
         }
 
         protected abstract BlockState asState();

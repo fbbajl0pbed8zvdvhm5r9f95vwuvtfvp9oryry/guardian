@@ -1,27 +1,15 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 
-public class ClientboundSetHeldSlotPacket implements Packet<ClientGamePacketListener> {
-    public static final StreamCodec<FriendlyByteBuf, ClientboundSetHeldSlotPacket> STREAM_CODEC = Packet.codec(
-        ClientboundSetHeldSlotPacket::write, ClientboundSetHeldSlotPacket::new
+public record ClientboundSetHeldSlotPacket(int slot) implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<ByteBuf, ClientboundSetHeldSlotPacket> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.VAR_INT, ClientboundSetHeldSlotPacket::slot, ClientboundSetHeldSlotPacket::new
     );
-    private final int slot;
-
-    public ClientboundSetHeldSlotPacket(int i) {
-        this.slot = i;
-    }
-
-    private ClientboundSetHeldSlotPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.slot = friendlyByteBuf.readByte();
-    }
-
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeByte(this.slot);
-    }
 
     @Override
     public PacketType<ClientboundSetHeldSlotPacket> type() {
@@ -30,10 +18,6 @@ public class ClientboundSetHeldSlotPacket implements Packet<ClientGamePacketList
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
         clientGamePacketListener.handleSetHeldSlot(this);
-    }
-
-    public int getSlot() {
-        return this.slot;
     }
 }
 

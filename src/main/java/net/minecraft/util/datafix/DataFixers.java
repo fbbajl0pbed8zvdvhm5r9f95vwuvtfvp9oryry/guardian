@@ -91,6 +91,7 @@ import net.minecraft.util.datafix.fixes.EntityCodSalmonFix;
 import net.minecraft.util.datafix.fixes.EntityCustomNameToComponentFix;
 import net.minecraft.util.datafix.fixes.EntityElderGuardianSplitFix;
 import net.minecraft.util.datafix.fixes.EntityEquipmentToArmorAndHandFix;
+import net.minecraft.util.datafix.fixes.EntityFieldsRenameFix;
 import net.minecraft.util.datafix.fixes.EntityGoatMissingStateFix;
 import net.minecraft.util.datafix.fixes.EntityHealthFix;
 import net.minecraft.util.datafix.fixes.EntityHorseSaddleFix;
@@ -98,7 +99,6 @@ import net.minecraft.util.datafix.fixes.EntityHorseSplitFix;
 import net.minecraft.util.datafix.fixes.EntityIdFix;
 import net.minecraft.util.datafix.fixes.EntityItemFrameDirectionFix;
 import net.minecraft.util.datafix.fixes.EntityMinecartIdentifiersFix;
-import net.minecraft.util.datafix.fixes.EntityPaintingFieldsRenameFix;
 import net.minecraft.util.datafix.fixes.EntityPaintingItemFrameDirectionFix;
 import net.minecraft.util.datafix.fixes.EntityPaintingMotiveFix;
 import net.minecraft.util.datafix.fixes.EntityProjectileOwnerFix;
@@ -1160,7 +1160,9 @@ public class DataFixers {
             )
         );
         Schema schema164 = dataFixerBuilder.addSchema(3090, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(new EntityPaintingFieldsRenameFix(schema164));
+        dataFixerBuilder.addFixer(
+            new EntityFieldsRenameFix(schema164, "EntityPaintingFieldsRenameFix", "minecraft:painting", Map.of("Motive", "variant", "Facing", "facing"))
+        );
         Schema schema165 = dataFixerBuilder.addSchema(3093, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new EntityGoatMissingStateFix(schema165));
         Schema schema166 = dataFixerBuilder.addSchema(3094, SAME_NAMESPACED);
@@ -1412,6 +1414,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema236, "Added Creaking Heart", References.BLOCK_ENTITY));
         Schema schema237 = dataFixerBuilder.addSchema(4081, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new EntitySalmonSizeFix(schema237));
+        Schema schema238 = dataFixerBuilder.addSchema(4173, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new EntityFieldsRenameFix(schema238, "Rename TNT Minecart fuse", "minecraft:tnt_minecart", Map.of("TNTFuse", "fuse")));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

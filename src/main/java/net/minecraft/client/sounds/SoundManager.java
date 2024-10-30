@@ -204,6 +204,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.stop(soundInstance);
     }
 
+    public void setVolume(SoundInstance soundInstance, float f) {
+        this.soundEngine.setVolume(soundInstance, f);
+    }
+
     public boolean isActive(SoundInstance soundInstance) {
         return this.soundEngine.isActive(soundInstance);
     }

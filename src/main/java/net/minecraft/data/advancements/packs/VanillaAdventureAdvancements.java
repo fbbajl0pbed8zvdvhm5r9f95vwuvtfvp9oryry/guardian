@@ -96,6 +96,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         EntityType.BOGGED,
         EntityType.BREEZE,
         EntityType.CAVE_SPIDER,
+        EntityType.CREAKING_TRANSIENT,
         EntityType.CREEPER,
         EntityType.DROWNED,
         EntityType.ELDER_GUARDIAN,

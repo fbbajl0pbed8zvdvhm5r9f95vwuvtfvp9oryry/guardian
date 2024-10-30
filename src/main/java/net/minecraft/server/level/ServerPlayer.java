@@ -1617,8 +1617,6 @@ public class ServerPlayer extends Player {
 
     @Override
     public boolean teleportTo(ServerLevel serverLevel, double d, double e, double f, Set<Relative> set, float g, float h, boolean bl) {
-        ChunkPos chunkPos = new ChunkPos(BlockPos.containing(d, e, f));
-        serverLevel.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkPos, 1, this.getId());
         if (this.isSleeping()) {
             this.stopSleepInBed(true, true);
         }
@@ -1806,7 +1804,7 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return this.server.getProfilePermissions(this.getGameProfile());
     }
 

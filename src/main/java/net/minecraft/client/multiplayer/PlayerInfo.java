@@ -26,6 +26,7 @@ public class PlayerInfo {
     private int latency;
     @Nullable
     private Component tabListDisplayName;
+    private boolean showHat = true;
     @Nullable
     private RemoteChatSession chatSession;
     private SignedMessageValidator messageValidator;
@@ -113,6 +114,14 @@ public class PlayerInfo {
     @Nullable
     public Component getTabListDisplayName() {
         return this.tabListDisplayName;
+    }
+
+    public void setShowHat(boolean bl) {
+        this.showHat = bl;
+    }
+
+    public boolean showHat() {
+        return this.showHat;
     }
 
     public void setTabListOrder(int i) {

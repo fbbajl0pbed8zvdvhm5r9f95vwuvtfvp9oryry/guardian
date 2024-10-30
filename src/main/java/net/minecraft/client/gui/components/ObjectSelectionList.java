@@ -24,9 +24,16 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
     public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
         if (this.getItemCount() == 0) {
             return null;
-        } else if (this.isFocused() && focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
+        }
+
+        if (this.isFocused() && focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
             E entry = this.nextEntry(arrowNavigation.direction());
-            return entry != null ? ComponentPath.path(this, ComponentPath.leaf(entry)) : null;
+            if (entry != null) {
+                return ComponentPath.path(this, ComponentPath.leaf(entry));
+            }
+
+            this.setSelected(null);
+            return null;
         } else if (!this.isFocused()) {
             E entry2 = this.getSelected();
             if (entry2 == null) {

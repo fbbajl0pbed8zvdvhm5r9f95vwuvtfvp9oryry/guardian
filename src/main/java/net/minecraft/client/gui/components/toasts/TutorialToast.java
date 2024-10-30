@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.components.toasts;
 
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -16,11 +19,14 @@ public class TutorialToast implements Toast {
     public static final int PROGRESS_BAR_WIDTH = 154;
     public static final int PROGRESS_BAR_HEIGHT = 1;
     public static final int PROGRESS_BAR_X = 3;
-    public static final int PROGRESS_BAR_Y = 28;
+    public static final int PROGRESS_BAR_MARGIN_BOTTOM = 4;
+    private static final int PADDING_TOP = 7;
+    private static final int PADDING_BOTTOM = 3;
+    private static final int LINE_SPACING = 11;
+    private static final int TEXT_LEFT = 30;
+    private static final int TEXT_WIDTH = 126;
     private final TutorialToast.Icons icon;
-    private final Component title;
-    @Nullable
-    private final Component message;
+    private final List<FormattedCharSequence> lines;
     private Toast.Visibility visibility = Toast.Visibility.SHOW;
     private long lastSmoothingTime;
     private float smoothedProgress;
@@ -28,16 +34,20 @@ public class TutorialToast implements Toast {
     private final boolean progressable;
     private final int timeToDisplayMs;
 
-    public TutorialToast(TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl, int i) {
+    public TutorialToast(Font font, TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl, int i) {
         this.icon = icons;
-        this.title = component;
-        this.message = component2;
+        this.lines = new ArrayList<>(2);
+        this.lines.addAll(font.split(component.copy().withColor(-11534256), 126));
+        if (component2 != null) {
+            this.lines.addAll(font.split(component2, 126));
+        }
+
         this.progressable = bl;
         this.timeToDisplayMs = i;
     }
 
-    public TutorialToast(TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl) {
-        this(icons, component, component2, bl, 0);
+    public TutorialToast(Font font, TutorialToast.Icons icons, Component component, @Nullable Component component2, boolean bl) {
+        this(font, icons, component, component2, bl, 0);
     }
 
     @Override
@@ -61,26 +71,37 @@ public class TutorialToast implements Toast {
     }
 
     @Override
+    public int height() {
+        return 7 + this.contentHeight() + 3;
+    }
+
+    private int contentHeight() {
+        return Math.max(this.lines.size(), 2) * 11;
+    }
+
+    @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
-        guiGraphics.blitSprite(RenderType::guiTextured, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        int i = this.height();
+        guiGraphics.blitSprite(RenderType::guiTextured, BACKGROUND_SPRITE, 0, 0, this.width(), i);
         this.icon.render(guiGraphics, 6, 6);
-        if (this.message == null) {
-            guiGraphics.drawString(font, this.title, 30, 12, -11534256, false);
-        } else {
-            guiGraphics.drawString(font, this.title, 30, 7, -11534256, false);
-            guiGraphics.drawString(font, this.message, 30, 18, -16777216, false);
+        int j = this.lines.size() * 11;
+        int k = 7 + (this.contentHeight() - j) / 2;
+
+        for (int m = 0; m < this.lines.size(); m++) {
+            guiGraphics.drawString(font, this.lines.get(m), 30, k + m * 11, -16777216, false);
         }
 
         if (this.progressable) {
-            guiGraphics.fill(3, 28, 157, 29, -1);
-            int i;
+            int n = i - 4;
+            guiGraphics.fill(3, n, 157, n + 1, -1);
+            int o;
             if (this.progress >= this.smoothedProgress) {
-                i = -16755456;
+                o = -16755456;
             } else {
-                i = -11206656;
+                o = -11206656;
             }
 
-            guiGraphics.fill(3, 28, (int)(3.0F + 154.0F * this.smoothedProgress), 29, i);
+            guiGraphics.fill(3, n, (int)(3.0F + 154.0F * this.smoothedProgress), n + 1, o);
         }
     }
 

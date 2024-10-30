@@ -299,19 +299,6 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         blockState.onProjectileHit(this.level(), blockState, blockHitResult, this);
     }
 
-    @Override
-    public void lerpMotion(double d, double e, double f) {
-        this.setDeltaMovement(d, e, f);
-        if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            double g = Math.sqrt(d * d + f * f);
-            this.setXRot((float)(Mth.atan2(e, g) * 180.0F / (float)Math.PI));
-            this.setYRot((float)(Mth.atan2(d, f) * 180.0F / (float)Math.PI));
-            this.xRotO = this.getXRot();
-            this.yRotO = this.getYRot();
-            this.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
-        }
-    }
-
     protected boolean canHitEntity(Entity entity) {
         if (!entity.canBeHitByProjectile()) {
             return false;
@@ -349,6 +336,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         super.recreateFromPacket(clientboundAddEntityPacket);
+        Vec3 vec3 = new Vec3(clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+        this.setDeltaMovement(vec3);
         Entity entity = this.level().getEntity(clientboundAddEntityPacket.getData());
         if (entity != null) {
             this.setOwner(entity);

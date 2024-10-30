@@ -65,7 +65,8 @@ public class SpawnArmorTrimsCommand {
         TrimMaterials.EMERALD,
         TrimMaterials.DIAMOND,
         TrimMaterials.LAPIS,
-        TrimMaterials.AMETHYST
+        TrimMaterials.AMETHYST,
+        TrimMaterials.RESIN
     );
     private static final ToIntFunction<ResourceKey<TrimPattern>> TRIM_PATTERN_ORDER = Util.createIndexLookup(VANILLA_TRIM_PATTERNS);
     private static final ToIntFunction<ResourceKey<TrimMaterial>> TRIM_MATERIAL_ORDER = Util.createIndexLookup(VANILLA_TRIM_MATERIALS);

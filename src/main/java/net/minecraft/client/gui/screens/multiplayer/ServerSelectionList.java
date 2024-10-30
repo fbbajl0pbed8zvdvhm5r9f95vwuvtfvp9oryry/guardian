@@ -156,11 +156,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 ServerSelectionList.SCANNING_LABEL,
                 this.minecraft.screen.width / 2 - this.minecraft.font.width(ServerSelectionList.SCANNING_LABEL) / 2,
                 p,
-                16777215,
-                false
+                -1
             );
             String string = LoadingDotsText.get(Util.getMillis());
-            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, p + 9, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, p + 9, -8355712);
         }
 
         @Override
@@ -187,12 +186,12 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         @Override
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, k + 32 + 3, j + 1, 16777215, false);
-            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), k + 32 + 3, j + 12, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, k + 32 + 3, j + 1, -1);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), k + 32 + 3, j + 12, -8355712);
             if (this.minecraft.options.hideServerAddress) {
-                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, 3158064, false);
+                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, 3158064);
             } else {
-                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), k + 32 + 3, j + 12 + 11, 3158064, false);
+                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), k + 32 + 3, j + 12 + 11, 3158064);
             }
         }
 
@@ -288,11 +287,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                     );
             }
 
-            guiGraphics.drawString(this.minecraft.font, this.serverData.name, k + 32 + 3, j + 1, 16777215, false);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.name, k + 32 + 3, j + 1, -1);
             List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
 
             for (int p = 0; p < Math.min(list.size(), 2); p++) {
-                guiGraphics.drawString(this.minecraft.font, list.get(p), k + 32 + 3, j + 12 + 9 * p, -8355712, false);
+                guiGraphics.drawString(this.minecraft.font, list.get(p), k + 32 + 3, j + 12 + 9 * p, -8355712);
             }
 
             this.drawIcon(guiGraphics, k, j, this.icon.textureLocation());
@@ -330,7 +329,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 : this.serverData.status;
             int s = this.minecraft.font.width(component);
             int t = r - s - 5;
-            guiGraphics.drawString(this.minecraft.font, component, t, j + 1, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, component, t, j + 1, -8355712);
             if (this.statusIconTooltip != null && n >= r && n <= r + 10 && o >= j && o <= j + 8) {
                 this.screen.setTooltipForNextRenderPass(this.statusIconTooltip);
             } else if (this.onlinePlayersTooltip != null && n >= t && n <= t + s && o >= j && o <= j - 1 + 9) {

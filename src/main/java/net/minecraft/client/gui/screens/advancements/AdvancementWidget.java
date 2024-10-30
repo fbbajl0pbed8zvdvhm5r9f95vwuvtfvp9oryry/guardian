@@ -10,6 +10,7 @@ import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.locale.Language;
@@ -34,13 +35,15 @@ public class AdvancementWidget {
     private static final int TITLE_PADDING_LEFT = 3;
     private static final int TITLE_PADDING_RIGHT = 5;
     private static final int TITLE_X = 32;
-    private static final int TITLE_Y = 9;
+    private static final int TITLE_PADDING_TOP = 9;
+    private static final int TITLE_PADDING_BOTTOM = 8;
     private static final int TITLE_MAX_WIDTH = 163;
+    private static final int TITLE_MIN_WIDTH = 80;
     private static final int[] TEST_SPLIT_OFFSETS = new int[]{0, 10, -10, 25, -25};
     private final AdvancementTab tab;
     private final AdvancementNode advancementNode;
     private final DisplayInfo display;
-    private final FormattedCharSequence title;
+    private final List<FormattedCharSequence> titleLines;
     private final int width;
     private final List<FormattedCharSequence> description;
     private final Minecraft minecraft;
@@ -57,23 +60,24 @@ public class AdvancementWidget {
         this.advancementNode = advancementNode;
         this.display = displayInfo;
         this.minecraft = minecraft;
-        this.title = Language.getInstance().getVisualOrder(minecraft.font.substrByWidth(displayInfo.getTitle(), 163));
+        this.titleLines = minecraft.font.split(displayInfo.getTitle(), 163);
         this.x = Mth.floor(displayInfo.getX() * 28.0F);
         this.y = Mth.floor(displayInfo.getY() * 27.0F);
-        int i = this.getMaxProgressWidth();
-        int j = 29 + minecraft.font.width(this.title) + i;
+        int i = Math.max(this.titleLines.stream().mapToInt(minecraft.font::width).max().orElse(0), 80);
+        int j = this.getMaxProgressWidth();
+        int k = 29 + i + j;
         this.description = Language.getInstance()
             .getVisualOrder(
                 this.findOptimalLines(
-                    ComponentUtils.mergeStyles(displayInfo.getDescription().copy(), Style.EMPTY.withColor(displayInfo.getType().getChatColor())), j
+                    ComponentUtils.mergeStyles(displayInfo.getDescription().copy(), Style.EMPTY.withColor(displayInfo.getType().getChatColor())), k
                 )
             );
 
         for (FormattedCharSequence formattedCharSequence : this.description) {
-            j = Math.max(j, minecraft.font.width(formattedCharSequence));
+            k = Math.max(k, minecraft.font.width(formattedCharSequence));
         }
 
-        this.width = j + 3 + 5;
+        this.width = k + 3 + 5;
     }
 
     private int getMaxProgressWidth() {
@@ -182,27 +186,33 @@ public class AdvancementWidget {
     }
 
     public void drawHover(GuiGraphics guiGraphics, int i, int j, float f, int k, int l) {
+        Font font = this.minecraft.font;
+        int m = 9 * this.titleLines.size() + 9 + 8;
+        int n = j + this.y + (26 - m) / 2;
+        int o = n + m;
+        int p = this.description.size() * 9;
+        int q = 6 + p;
         boolean bl = k + i + this.x + this.width + 26 >= this.tab.getScreen().width;
         Component component = this.progress == null ? null : this.progress.getProgressText();
-        int m = component == null ? 0 : this.minecraft.font.width(component);
-        boolean bl2 = 113 - j - this.y - 26 <= 6 + this.description.size() * 9;
+        int r = component == null ? 0 : font.width(component);
+        boolean bl2 = o + q >= 113;
         float g = this.progress == null ? 0.0F : this.progress.getPercent();
-        int n = Mth.floor(g * this.width);
+        int s = Mth.floor(g * this.width);
         AdvancementWidgetType advancementWidgetType;
         AdvancementWidgetType advancementWidgetType2;
         AdvancementWidgetType advancementWidgetType3;
         if (g >= 1.0F) {
-            n = this.width / 2;
+            s = this.width / 2;
             advancementWidgetType = AdvancementWidgetType.OBTAINED;
             advancementWidgetType2 = AdvancementWidgetType.OBTAINED;
             advancementWidgetType3 = AdvancementWidgetType.OBTAINED;
-        } else if (n < 2) {
-            n = this.width / 2;
+        } else if (s < 2) {
+            s = this.width / 2;
             advancementWidgetType = AdvancementWidgetType.UNOBTAINED;
             advancementWidgetType2 = AdvancementWidgetType.UNOBTAINED;
             advancementWidgetType3 = AdvancementWidgetType.UNOBTAINED;
-        } else if (n > this.width - 2) {
-            n = this.width / 2;
+        } else if (s > this.width - 2) {
+            s = this.width / 2;
             advancementWidgetType = AdvancementWidgetType.OBTAINED;
             advancementWidgetType2 = AdvancementWidgetType.OBTAINED;
             advancementWidgetType3 = AdvancementWidgetType.UNOBTAINED;
@@ -212,50 +222,59 @@ public class AdvancementWidget {
             advancementWidgetType3 = AdvancementWidgetType.UNOBTAINED;
         }
 
-        int o = this.width - n;
-        int p = j + this.y;
-        int q;
+        int t = this.width - s;
+        int u;
         if (bl) {
-            q = i + this.x - this.width + 26 + 6;
+            u = i + this.x - this.width + 26 + 6;
         } else {
-            q = i + this.x;
+            u = i + this.x;
         }
 
-        int s = 32 + this.description.size() * 9;
+        int w = m + q;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                guiGraphics.blitSprite(RenderType::guiTextured, TITLE_BOX_SPRITE, q, p + 26 - s, this.width, s);
+                guiGraphics.blitSprite(RenderType::guiTextured, TITLE_BOX_SPRITE, u, o - w, this.width, w);
             } else {
-                guiGraphics.blitSprite(RenderType::guiTextured, TITLE_BOX_SPRITE, q, p, this.width, s);
+                guiGraphics.blitSprite(RenderType::guiTextured, TITLE_BOX_SPRITE, u, n, this.width, w);
             }
         }
 
-        guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType.boxSprite(), 200, 26, 0, 0, q, p, n, 26);
-        guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType2.boxSprite(), 200, 26, 200 - o, 0, q + n, p, o, 26);
+        if (advancementWidgetType != advancementWidgetType2) {
+            guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType.boxSprite(), 200, m, 0, 0, u, n, s, m);
+            guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType2.boxSprite(), 200, m, 200 - t, 0, u + s, n, t, m);
+        } else {
+            guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType.boxSprite(), u, n, this.width, m);
+        }
+
         guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType3.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
+        int x = u + 5;
         if (bl) {
-            guiGraphics.drawString(this.minecraft.font, this.title, q + 5, j + this.y + 9, -1);
+            this.drawMultilineText(guiGraphics, this.titleLines, x, n + 9, -1);
             if (component != null) {
-                guiGraphics.drawString(this.minecraft.font, component, i + this.x - m, j + this.y + 9, -1);
+                guiGraphics.drawString(font, component, i + this.x - r, n + 9, -1);
             }
         } else {
-            guiGraphics.drawString(this.minecraft.font, this.title, i + this.x + 32, j + this.y + 9, -1);
+            this.drawMultilineText(guiGraphics, this.titleLines, i + this.x + 32, n + 9, -1);
             if (component != null) {
-                guiGraphics.drawString(this.minecraft.font, component, i + this.x + this.width - m - 5, j + this.y + 9, -1);
+                guiGraphics.drawString(font, component, i + this.x + this.width - r - 5, n + 9, -1);
             }
         }
 
         if (bl2) {
-            for (int t = 0; t < this.description.size(); t++) {
-                guiGraphics.drawString(this.minecraft.font, this.description.get(t), q + 5, p + 26 - s + 7 + t * 9, -5592406, false);
-            }
+            this.drawMultilineText(guiGraphics, this.description, x, n - p + 1, -16711936);
         } else {
-            for (int u = 0; u < this.description.size(); u++) {
-                guiGraphics.drawString(this.minecraft.font, this.description.get(u), q + 5, j + this.y + 9 + 17 + u * 9, -5592406, false);
-            }
+            this.drawMultilineText(guiGraphics, this.description, x, o, -16711936);
         }
 
         guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+    }
+
+    private void drawMultilineText(GuiGraphics guiGraphics, List<FormattedCharSequence> list, int i, int j, int k) {
+        Font font = this.minecraft.font;
+
+        for (int l = 0; l < list.size(); l++) {
+            guiGraphics.drawString(font, list.get(l), i, j + l * 9, k);
+        }
     }
 
     public boolean isMouseOver(int i, int j, int k, int l) {

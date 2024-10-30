@@ -87,11 +87,6 @@ public class CommandBlockEntity extends BlockEntity {
         this.setAutomatic(compoundTag.getBoolean("auto"));
     }
 
-    @Override
-    public boolean onlyOpCanSetNbt() {
-        return true;
-    }
-
     public BaseCommandBlock getCommandBlock() {
         return this.commandBlock;
     }

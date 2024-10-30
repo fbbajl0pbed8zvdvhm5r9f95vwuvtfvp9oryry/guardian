@@ -757,6 +757,12 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public Component getHoverName() {
+        Component component = this.getCustomName();
+        return component != null ? component : this.getItemName();
+    }
+
+    @Nullable
+    public Component getCustomName() {
         Component component = this.get(DataComponents.CUSTOM_NAME);
         if (component != null) {
             return component;
@@ -770,7 +776,7 @@ public final class ItemStack implements DataComponentHolder {
             }
         }
 
-        return this.getItemName();
+        return null;
     }
 
     public Component getItemName() {

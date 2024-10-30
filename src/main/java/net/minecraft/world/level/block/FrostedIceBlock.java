@@ -101,7 +101,7 @@ public class FrostedIceBlock extends IceBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }
 }

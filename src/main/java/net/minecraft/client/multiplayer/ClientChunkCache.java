@@ -118,7 +118,9 @@ public class ClientChunkCache extends ChunkSource {
             levelChunk.replaceWithPacketData(friendlyByteBuf, compoundTag, consumer);
             this.storage.replace(k, levelChunk);
         } else {
+            this.storage.dropEmptySections(levelChunk);
             levelChunk.replaceWithPacketData(friendlyByteBuf, compoundTag, consumer);
+            this.storage.addEmptySections(levelChunk);
         }
 
         this.level.onChunkLoaded(chunkPos);
@@ -238,7 +240,7 @@ public class ClientChunkCache extends ChunkSource {
             }
         }
 
-        private void dropEmptySections(LevelChunk levelChunk) {
+        void dropEmptySections(LevelChunk levelChunk) {
             LevelChunkSection[] levelChunkSections = levelChunk.getSections();
 
             for (int i = 0; i < levelChunkSections.length; i++) {
@@ -247,7 +249,7 @@ public class ClientChunkCache extends ChunkSource {
             }
         }
 
-        private void addEmptySections(LevelChunk levelChunk) {
+        void addEmptySections(LevelChunk levelChunk) {
             LevelChunkSection[] levelChunkSections = levelChunk.getSections();
 
             for (int i = 0; i < levelChunkSections.length; i++) {

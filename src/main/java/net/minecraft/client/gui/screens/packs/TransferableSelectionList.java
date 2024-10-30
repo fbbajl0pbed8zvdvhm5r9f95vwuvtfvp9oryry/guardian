@@ -43,9 +43,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     @Override
     protected void renderHeader(GuiGraphics guiGraphics, int i, int j) {
         Component component = Component.empty().append(this.title).withStyle(ChatFormatting.UNDERLINE, ChatFormatting.BOLD);
-        guiGraphics.drawString(
-            this.minecraft.font, component, i + this.width / 2 - this.minecraft.font.width(component) / 2, Math.min(this.getY() + 3, j), -1, false
-        );
+        guiGraphics.drawString(this.minecraft.font, component, i + this.width / 2 - this.minecraft.font.width(component) / 2, Math.min(this.getY() + 3, j), -1);
     }
 
     @Override

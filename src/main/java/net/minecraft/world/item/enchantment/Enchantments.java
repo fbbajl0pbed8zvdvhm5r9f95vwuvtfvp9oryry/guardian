@@ -848,7 +848,7 @@ public class Enchantments {
                 )
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE,
-                    new AddValue(LevelBasedValue.perLevel(0.5F)),
+                    new AddValue(LevelBasedValue.perLevel(1.0F, 0.5F)),
                     LootItemEntityPropertyCondition.hasProperties(
                         LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(holderGetter5, EntityTypeTags.ARROWS).build()
                     )

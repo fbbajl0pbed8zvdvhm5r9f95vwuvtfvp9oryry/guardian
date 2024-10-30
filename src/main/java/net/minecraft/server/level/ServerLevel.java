@@ -19,6 +19,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -1183,14 +1184,20 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     public <T extends ParticleOptions> int sendParticles(T particleOptions, double d, double e, double f, int i, double g, double h, double j, double k) {
+        return this.sendParticles(particleOptions, false, false, d, e, f, i, g, h, j, k);
+    }
+
+    public <T extends ParticleOptions> int sendParticles(
+        T particleOptions, boolean bl, boolean bl2, double d, double e, double f, int i, double g, double h, double j, double k
+    ) {
         ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = new ClientboundLevelParticlesPacket(
-            particleOptions, false, d, e, f, (float)g, (float)h, (float)j, (float)k, i
+            particleOptions, bl, bl2, d, e, f, (float)g, (float)h, (float)j, (float)k, i
         );
         int l = 0;
 
         for (int m = 0; m < this.players.size(); m++) {
             ServerPlayer serverPlayer = this.players.get(m);
-            if (this.sendParticles(serverPlayer, false, d, e, f, clientboundLevelParticlesPacket)) {
+            if (this.sendParticles(serverPlayer, bl, d, e, f, clientboundLevelParticlesPacket)) {
                 l++;
             }
         }
@@ -1199,9 +1206,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     public <T extends ParticleOptions> boolean sendParticles(
-        ServerPlayer serverPlayer, T particleOptions, boolean bl, double d, double e, double f, int i, double g, double h, double j, double k
+        ServerPlayer serverPlayer, T particleOptions, boolean bl, boolean bl2, double d, double e, double f, int i, double g, double h, double j, double k
     ) {
-        Packet<?> packet = new ClientboundLevelParticlesPacket(particleOptions, bl, d, e, f, (float)g, (float)h, (float)j, (float)k, i);
+        Packet<?> packet = new ClientboundLevelParticlesPacket(particleOptions, bl, bl2, d, e, f, (float)g, (float)h, (float)j, (float)k, i);
         return this.sendParticles(serverPlayer, bl, d, e, f, packet);
     }
 
@@ -1225,6 +1232,11 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.getEntities().get(i);
     }
 
+    @Nullable
+    public Entity getEntity(UUID uUID) {
+        return this.getEntities().get(uUID);
+    }
+
     @Deprecated
     @Nullable
     public Entity getEntityOrPart(int i) {
@@ -1232,9 +1244,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return entity != null ? entity : this.dragonParts.get(i);
     }
 
-    @Nullable
-    public Entity getEntity(UUID uUID) {
-        return this.getEntities().get(uUID);
+    @Override
+    public Collection<EnderDragonPart> dragonParts() {
+        return this.dragonParts.values();
     }
 
     @Nullable

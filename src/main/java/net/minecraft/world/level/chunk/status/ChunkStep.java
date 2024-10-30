@@ -36,7 +36,7 @@ public record ChunkStep(
         }
 
         if (profiledDuration != null) {
-            profiledDuration.finish();
+            profiledDuration.finish(true);
         }
 
         return chunkAccess;

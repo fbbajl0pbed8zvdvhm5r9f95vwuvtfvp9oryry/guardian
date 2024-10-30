@@ -185,10 +185,10 @@ public class EditGameRulesScreen extends Screen {
 
         protected void renderLabel(GuiGraphics guiGraphics, int i, int j) {
             if (this.label.size() == 1) {
-                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), j, i + 5, -1, false);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), j, i + 5, -1);
             } else if (this.label.size() >= 2) {
-                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), j, i, -1, false);
-                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(1), j, i + 10, -1, false);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(0), j, i, -1);
+                guiGraphics.drawString(EditGameRulesScreen.this.minecraft.font, this.label.get(1), j, i + 10, -1);
             }
         }
     }

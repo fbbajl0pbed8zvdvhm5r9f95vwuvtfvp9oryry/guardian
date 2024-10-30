@@ -238,10 +238,6 @@ public abstract class BlockEntity {
         return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName();
     }
 
-    public boolean onlyOpCanSetNbt() {
-        return false;
-    }
-
     public BlockEntityType<?> getType() {
         return this.type;
     }

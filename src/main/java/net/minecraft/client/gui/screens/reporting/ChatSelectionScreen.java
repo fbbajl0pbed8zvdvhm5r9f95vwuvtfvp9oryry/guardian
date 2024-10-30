@@ -97,12 +97,12 @@ public class ChatSelectionScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, -1);
         AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
         int k = this.report.reportedMessages().size();
         int l = abuseReportLimits.maxReportedMessageCount();
         Component component = Component.translatable("gui.chatSelection.selected", k, l);
-        guiGraphics.drawCenteredString(this.font, component, this.width / 2, 16 + 9 * 3 / 2, -1);
+        guiGraphics.drawCenteredString(this.font, component, this.width / 2, 26, -1);
         this.contextInfoLabel.renderCentered(guiGraphics, this.width / 2, this.chatSelectionList.getFooterTop());
     }
 

@@ -65,25 +65,16 @@ public class Inventory implements Container, Nameable {
         return -1;
     }
 
-    public void setPickedItem(ItemStack itemStack) {
-        int i = this.findSlotMatchingItem(itemStack);
-        if (isHotbarSlot(i)) {
-            this.selected = i;
-        } else {
-            if (i == -1) {
-                this.selected = this.getSuitableHotbarSlot();
-                if (!this.items.get(this.selected).isEmpty()) {
-                    int j = this.getFreeSlot();
-                    if (j != -1) {
-                        this.items.set(j, this.items.get(this.selected));
-                    }
-                }
-
-                this.items.set(this.selected, itemStack);
-            } else {
-                this.pickSlot(i);
+    public void addAndPickItem(ItemStack itemStack) {
+        this.selected = this.getSuitableHotbarSlot();
+        if (!this.items.get(this.selected).isEmpty()) {
+            int i = this.getFreeSlot();
+            if (i != -1) {
+                this.items.set(i, this.items.get(this.selected));
             }
         }
+
+        this.items.set(this.selected, itemStack);
     }
 
     public void pickSlot(int i) {

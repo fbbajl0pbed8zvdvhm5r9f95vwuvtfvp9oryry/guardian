@@ -30,12 +30,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringDecomposer;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class Font {
     private static final float EFFECT_DEPTH = 0.01F;
-    private static final Vector3f SHADOW_OFFSET = new Vector3f(0.0F, 0.0F, 0.03F);
+    public static final float SHADOW_DEPTH = 0.03F;
+    public static final int NO_SHADOW = 0;
     public static final int ALPHA_CUTOFF = 8;
     public final int lineHeight = 9;
     public final RandomSource random = RandomSource.create();
@@ -170,13 +170,7 @@ public class Font {
         boolean bl2
     ) {
         i = adjustColor(i);
-        Matrix4f matrix4f2 = new Matrix4f(matrix4f);
-        if (bl) {
-            this.renderText(string, f, g, i, true, matrix4f, multiBufferSource, displayMode, j, k, bl2);
-            matrix4f2.translate(SHADOW_OFFSET);
-        }
-
-        f = this.renderText(string, f, g, i, false, matrix4f2, multiBufferSource, displayMode, j, k, bl2);
+        f = this.renderText(string, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
         return (int)f + (bl ? 1 : 0);
     }
 
@@ -194,13 +188,7 @@ public class Font {
         boolean bl2
     ) {
         i = adjustColor(i);
-        Matrix4f matrix4f2 = new Matrix4f(matrix4f);
-        if (bl) {
-            this.renderText(formattedCharSequence, f, g, i, true, matrix4f, multiBufferSource, displayMode, j, k, bl2);
-            matrix4f2.translate(SHADOW_OFFSET);
-        }
-
-        f = this.renderText(formattedCharSequence, f, g, i, false, matrix4f2, multiBufferSource, displayMode, j, k, bl2);
+        f = this.renderText(formattedCharSequence, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
         return (int)f + (bl ? 1 : 0);
     }
 
@@ -294,8 +282,7 @@ public class Font {
     @Environment(EnvType.CLIENT)
     class StringRenderOutput implements FormattedCharSink {
         final MultiBufferSource bufferSource;
-        private final boolean dropShadow;
-        private final float dimFactor;
+        private final boolean drawShadow;
         private final int color;
         private final int backgroundColor;
         private final Matrix4f pose;
@@ -344,9 +331,8 @@ public class Font {
             this.bufferSource = multiBufferSource;
             this.x = f;
             this.y = g;
-            this.dropShadow = bl;
-            this.dimFactor = bl ? 0.25F : 1.0F;
-            this.color = ARGB.scaleRGB(i, this.dimFactor);
+            this.drawShadow = bl;
+            this.color = i;
             this.backgroundColor = j;
             this.pose = matrix4f;
             this.mode = displayMode;
@@ -361,22 +347,22 @@ public class Font {
             BakedGlyph bakedGlyph = style.isObfuscated() && j != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(j);
             boolean bl = style.isBold();
             TextColor textColor = style.getColor();
-            int k = textColor != null ? ARGB.color(ARGB.alpha(this.color), ARGB.scaleRGB(textColor.getValue(), this.dimFactor)) : this.color;
+            int k = this.getTextColor(textColor);
+            int l = this.getShadowColor(style, k);
             float f = glyphInfo.getAdvance(bl);
             float g = i == 0 ? this.x - 1.0F : this.x;
+            float h = glyphInfo.getShadowOffset();
             if (!(bakedGlyph instanceof EmptyGlyph)) {
-                float h = bl ? glyphInfo.getBoldOffset() : 0.0F;
-                float l = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
-                this.glyphInstances.add(new BakedGlyph.GlyphInstance(this.x + l, this.y + l, k, bakedGlyph, style, h));
+                float m = bl ? glyphInfo.getBoldOffset() : 0.0F;
+                this.glyphInstances.add(new BakedGlyph.GlyphInstance(this.x, this.y, k, l, bakedGlyph, style, m, h));
             }
 
-            float m = this.dropShadow ? 1.0F : 0.0F;
             if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(g + m, this.y + m + 4.5F, this.x + m + f, this.y + m + 4.5F - 1.0F, this.getOverTextEffectDepth(), k));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F, this.x + f, this.y + 4.5F - 1.0F, this.getOverTextEffectDepth(), k, l, h));
             }
 
             if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(g + m, this.y + m + 9.0F, this.x + m + f, this.y + m + 9.0F - 1.0F, this.getOverTextEffectDepth(), k));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F, this.x + f, this.y + 9.0F - 1.0F, this.getOverTextEffectDepth(), k, l, h));
             }
 
             this.x += f;
@@ -408,6 +394,27 @@ public class Font {
             }
 
             return this.x;
+        }
+
+        private int getTextColor(@Nullable TextColor textColor) {
+            if (textColor != null) {
+                int i = ARGB.alpha(this.color);
+                int j = textColor.getValue();
+                return ARGB.color(i, j);
+            } else {
+                return this.color;
+            }
+        }
+
+        private int getShadowColor(Style style, int i) {
+            Integer integer = style.getShadowColor();
+            if (integer != null) {
+                float f = ARGB.alphaFloat(i);
+                float g = ARGB.alphaFloat(integer);
+                return f != 1.0F ? ARGB.color(ARGB.as8BitChannel(f * g), integer) : integer;
+            } else {
+                return this.drawShadow ? ARGB.scaleRGB(i, 0.25F) : 0;
+            }
         }
 
         void renderCharacters() {

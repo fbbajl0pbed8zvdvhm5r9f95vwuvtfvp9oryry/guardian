@@ -153,12 +153,7 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
     }
 
     private static boolean canSupportAtFace(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        if (direction == Direction.UP) {
-            return false;
-        }
-
-        BlockPos blockPos2 = blockPos.relative(direction);
-        return MultifaceBlock.canAttachTo(blockGetter, direction, blockPos2, blockGetter.getBlockState(blockPos2));
+        return direction == Direction.UP ? false : MultifaceBlock.canAttachTo(blockGetter, blockPos, direction);
     }
 
     private static BlockState getUpdatedState(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, boolean bl) {
@@ -302,12 +297,12 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
 
     @Override
     public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return blockState.getValue(BASE);
+        return blockState.getValue(BASE) && !createTopperWithSideChance(levelReader, blockPos, () -> true).isAir();
     }
 
     @Override
     public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        return !createTopperWithSideChance(level, blockPos, () -> true).isAir();
+        return true;
     }
 
     @Override

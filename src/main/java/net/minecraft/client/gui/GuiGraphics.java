@@ -119,7 +119,8 @@ public class GuiGraphics {
     }
 
     public void enableScissor(int i, int j, int k, int l) {
-        this.applyScissor(this.scissorStack.push(new ScreenRectangle(i, j, k - i, l - j)));
+        ScreenRectangle screenRectangle = new ScreenRectangle(i, j, k - i, l - j).transformAxisAligned(this.pose.last().pose());
+        this.applyScissor(this.scissorStack.push(screenRectangle));
     }
 
     public void disableScissor() {
@@ -247,8 +248,12 @@ public class GuiGraphics {
     }
 
     public void drawWordWrap(Font font, FormattedText formattedText, int i, int j, int k, int l) {
+        this.drawWordWrap(font, formattedText, i, j, k, l, true);
+    }
+
+    public void drawWordWrap(Font font, FormattedText formattedText, int i, int j, int k, int l, boolean bl) {
         for (FormattedCharSequence formattedCharSequence : font.split(formattedText, k)) {
-            this.drawString(font, formattedCharSequence, i, j, l, false);
+            this.drawString(font, formattedCharSequence, i, j, l, bl);
             j += 9;
         }
     }
@@ -294,7 +299,9 @@ public class GuiGraphics {
         if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
             this.blitSprite(function, textureAtlasSprite, i, j, k, l, m, n, o, p, -1);
         } else {
-            this.blitSprite(function, textureAtlasSprite, m, n, o, p);
+            this.enableScissor(m, n, m + o, n + p);
+            this.blitSprite(function, resourceLocation, m - k, n - l, i, j, -1);
+            this.disableScissor();
         }
     }
 
@@ -456,7 +463,7 @@ public class GuiGraphics {
                 textureAtlasSprite,
                 i + k - o,
                 j + p,
-                n,
+                o,
                 l - q - p,
                 nineSlice.width() - o,
                 p,

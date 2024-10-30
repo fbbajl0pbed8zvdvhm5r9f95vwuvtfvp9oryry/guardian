@@ -4,11 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -167,33 +163,6 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     @Override
     public float getLightLevelDependentMagicValue() {
         return 1.0F;
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
-        Entity entity = this.getOwner();
-        int i = entity == null ? 0 : entity.getId();
-        Vec3 vec3 = serverEntity.getPositionBase();
-        return new ClientboundAddEntityPacket(
-            this.getId(),
-            this.getUUID(),
-            vec3.x(),
-            vec3.y(),
-            vec3.z(),
-            serverEntity.getLastSentXRot(),
-            serverEntity.getLastSentYRot(),
-            this.getType(),
-            i,
-            serverEntity.getLastSentMovement(),
-            0.0
-        );
-    }
-
-    @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        Vec3 vec3 = new Vec3(clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
-        this.setDeltaMovement(vec3);
     }
 
     private void assignDirectionalMovement(Vec3 vec3, double d) {

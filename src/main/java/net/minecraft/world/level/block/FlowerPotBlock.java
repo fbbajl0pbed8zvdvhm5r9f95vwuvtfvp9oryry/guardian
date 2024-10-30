@@ -7,6 +7,8 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -100,7 +102,7 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
         return this.isEmpty() ? super.getCloneItemStack(levelReader, blockPos, blockState) : new ItemStack(this.potted);
     }
 
@@ -131,6 +133,35 @@ public class FlowerPotBlock extends Block {
     @Override
     protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
         return false;
+    }
+
+    @Override
+    protected boolean isRandomlyTicking(BlockState blockState) {
+        return blockState.is(Blocks.POTTED_OPEN_EYEBLOSSOM) || blockState.is(Blocks.POTTED_CLOSED_EYEBLOSSOM);
+    }
+
+    @Override
+    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
+        if (this.isRandomlyTicking(blockState) && serverLevel.dimensionType().natural()) {
+            boolean bl = this.potted == Blocks.OPEN_EYEBLOSSOM;
+            boolean bl2 = CreakingHeartBlock.isNaturalNight(serverLevel);
+            if (bl != bl2) {
+                serverLevel.setBlock(blockPos, this.opposite(blockState), 3);
+                EyeblossomBlock.Type type = EyeblossomBlock.Type.fromBoolean(bl);
+                type.spawnTransformParticle(serverLevel, blockPos, randomSource);
+                serverLevel.playSound((Player)null, blockPos, type.longSwitchSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            }
+        }
+
+        super.randomTick(blockState, serverLevel, blockPos, randomSource);
+    }
+
+    public BlockState opposite(BlockState blockState) {
+        if (blockState.is(Blocks.POTTED_OPEN_EYEBLOSSOM)) {
+            return Blocks.POTTED_CLOSED_EYEBLOSSOM.defaultBlockState();
+        } else {
+            return blockState.is(Blocks.POTTED_CLOSED_EYEBLOSSOM) ? Blocks.POTTED_OPEN_EYEBLOSSOM.defaultBlockState() : blockState;
+        }
     }
 }
 

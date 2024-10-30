@@ -89,14 +89,14 @@ public class RealmsTermsScreen extends RealmsScreen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
-        guiGraphics.drawString(this.font, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), -1, false);
+        guiGraphics.drawString(this.font, TERMS_STATIC_TEXT, this.width / 2 - 120, row(5), -1);
         int k = this.font.width(TERMS_STATIC_TEXT);
         int l = this.width / 2 - 121 + k;
         int m = row(5);
         int n = l + this.font.width(TERMS_LINK_TEXT) + 1;
         int o = m + 1 + 9;
         this.onLink = l <= i && i <= n && m <= j && j <= o;
-        guiGraphics.drawString(this.font, TERMS_LINK_TEXT, this.width / 2 - 120 + k, row(5), this.onLink ? 7107012 : 3368635, false);
+        guiGraphics.drawString(this.font, TERMS_LINK_TEXT, this.width / 2 - 120 + k, row(5), this.onLink ? 7107012 : 3368635);
     }
 }
 

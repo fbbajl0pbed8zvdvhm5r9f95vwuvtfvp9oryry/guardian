@@ -86,12 +86,20 @@ public class TextureMapping {
         return singleSlot(TextureSlot.SIDE, getBlockTexture(block));
     }
 
+    public static TextureMapping crossEmissive(Block block) {
+        return new TextureMapping().put(TextureSlot.CROSS, getBlockTexture(block)).put(TextureSlot.CROSS_EMISSIVE, getBlockTexture(block, "_emissive"));
+    }
+
     public static TextureMapping cross(ResourceLocation resourceLocation) {
         return singleSlot(TextureSlot.CROSS, resourceLocation);
     }
 
     public static TextureMapping plant(Block block) {
         return singleSlot(TextureSlot.PLANT, getBlockTexture(block));
+    }
+
+    public static TextureMapping plantEmissive(Block block) {
+        return new TextureMapping().put(TextureSlot.PLANT, getBlockTexture(block)).put(TextureSlot.CROSS_EMISSIVE, getBlockTexture(block, "_emissive"));
     }
 
     public static TextureMapping plant(ResourceLocation resourceLocation) {

@@ -73,6 +73,19 @@ public abstract class RenderStateShard {
             RenderSystem.defaultBlendFunc();
         }
     );
+    protected static final RenderStateShard.TransparencyStateShard OVERLAY_TRANSPARENCY = new RenderStateShard.TransparencyStateShard(
+        "overlay_transparency",
+        () -> {
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+            );
+        },
+        () -> {
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+        }
+    );
     protected static final RenderStateShard.TransparencyStateShard TRANSLUCENT_TRANSPARENCY = new RenderStateShard.TransparencyStateShard(
         "translucent_transparency",
         () -> {
@@ -149,6 +162,7 @@ public abstract class RenderStateShard {
     protected static final RenderStateShard.ShaderStateShard POSITION_TEXTURE_COLOR_SHADER = new RenderStateShard.ShaderStateShard(
         CoreShaders.POSITION_TEX_COLOR
     );
+    protected static final RenderStateShard.ShaderStateShard PARTICLE_SHADER = new RenderStateShard.ShaderStateShard(CoreShaders.PARTICLE);
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_SOLID_SHADER = new RenderStateShard.ShaderStateShard(CoreShaders.RENDERTYPE_SOLID);
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_CUTOUT_MIPPED_SHADER = new RenderStateShard.ShaderStateShard(
         CoreShaders.RENDERTYPE_CUTOUT_MIPPED
@@ -327,6 +341,13 @@ public abstract class RenderStateShard {
             matrix4fStack.popMatrix();
         }
     );
+    protected static final RenderStateShard.LayeringStateShard WORLD_BORDER_LAYERING = new RenderStateShard.LayeringStateShard("world_border_layering", () -> {
+        RenderSystem.polygonOffset(-3.0F, -3.0F);
+        RenderSystem.enablePolygonOffset();
+    }, () -> {
+        RenderSystem.polygonOffset(0.0F, 0.0F);
+        RenderSystem.disablePolygonOffset();
+    });
     protected static final RenderStateShard.OutputStateShard MAIN_TARGET = new RenderStateShard.OutputStateShard(
         "main_target", () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false), () -> {}
     );

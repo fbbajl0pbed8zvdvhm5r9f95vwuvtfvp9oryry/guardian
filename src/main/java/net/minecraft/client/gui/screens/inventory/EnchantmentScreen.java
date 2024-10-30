@@ -115,7 +115,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                 if ((m < n + 1 || this.minecraft.player.experienceLevel < q) && !this.minecraft.player.getAbilities().instabuild) {
                     guiGraphics.blitSprite(RenderType::guiTextured, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
                     guiGraphics.blitSprite(RenderType::guiTextured, DISABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
-                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, (s & 16711422) >> 1);
+                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, (s & 16711422) >> 1, false);
                     s = 4226832;
                 } else {
                     int t = i - (k + 60);
@@ -128,7 +128,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                     }
 
                     guiGraphics.blitSprite(RenderType::guiTextured, ENABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
-                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, s);
+                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, s, false);
                     s = 8453920;
                 }
 

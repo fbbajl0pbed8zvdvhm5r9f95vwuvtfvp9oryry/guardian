@@ -71,13 +71,12 @@ public interface ChunkTrackingView {
     }
 
     static boolean isWithinDistance(int i, int j, int k, int l, int m, boolean bl) {
-        int n = Math.max(0, Math.abs(l - i) - 1);
-        int o = Math.max(0, Math.abs(m - j) - 1);
-        long p = Math.max(0, Math.max(n, o) - (bl ? 1 : 0));
-        long q = Math.min(n, o);
-        long r = q * q + p * p;
-        int s = k * k;
-        return r < s;
+        int n = bl ? 2 : 1;
+        long o = Math.max(0, Math.abs(l - i) - n);
+        long p = Math.max(0, Math.abs(m - j) - n);
+        long q = o * o + p * p;
+        int r = k * k;
+        return q < r;
     }
 
     record Positioned(ChunkPos center, int viewDistance) implements ChunkTrackingView {

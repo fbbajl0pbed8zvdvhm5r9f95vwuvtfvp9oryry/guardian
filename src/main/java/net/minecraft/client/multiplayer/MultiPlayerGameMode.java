@@ -27,7 +27,8 @@ import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerSlotStateChangedPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
-import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
+import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
+import net.minecraft.network.protocol.game.ServerboundPickItemFromEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
@@ -511,8 +512,12 @@ public class MultiPlayerGameMode {
         return this.destroyProgress > 0.0F ? (int)(this.destroyProgress * 10.0F) : -1;
     }
 
-    public void handlePickItem(int i) {
-        this.connection.send(new ServerboundPickItemPacket(i));
+    public void handlePickItemFromBlock(BlockPos blockPos, boolean bl) {
+        this.connection.send(new ServerboundPickItemFromBlockPacket(blockPos, bl));
+    }
+
+    public void handlePickItemFromEntity(Entity entity, boolean bl) {
+        this.connection.send(new ServerboundPickItemFromEntityPacket(entity.getId(), bl));
     }
 
     public void handleSlotStateChanged(int i, int j, boolean bl) {

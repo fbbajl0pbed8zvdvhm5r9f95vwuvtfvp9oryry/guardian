@@ -98,17 +98,20 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
     }
 
     public void setupAnim(CreakingRenderState creakingRenderState) {
-        this.root().getAllParts().forEach(ModelPart::resetPose);
+        super.setupAnim(creakingRenderState);
+        this.head.xRot = creakingRenderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = creakingRenderState.yRot * (float) (Math.PI / 180.0);
         if (creakingRenderState.canMove) {
-            this.animateWalk(CreakingAnimation.CREAKING_WALK, creakingRenderState.walkAnimationPos, creakingRenderState.walkAnimationSpeed, 5.5F, 3.0F);
+            this.animateWalk(CreakingAnimation.CREAKING_WALK, creakingRenderState.walkAnimationPos, creakingRenderState.walkAnimationSpeed, 1.0F, 1.0F);
         }
 
         this.animate(creakingRenderState.attackAnimationState, CreakingAnimation.CREAKING_ATTACK, creakingRenderState.ageInTicks);
         this.animate(creakingRenderState.invulnerabilityAnimationState, CreakingAnimation.CREAKING_INVULNERABLE, creakingRenderState.ageInTicks);
+        this.animate(creakingRenderState.deathAnimationState, CreakingAnimation.CREAKING_DEATH, creakingRenderState.ageInTicks);
     }
 
     public List<ModelPart> getHeadModelParts(CreakingRenderState creakingRenderState) {
-        return !creakingRenderState.isActive ? NO_PARTS : this.headParts;
+        return !creakingRenderState.eyesGlowing ? NO_PARTS : this.headParts;
     }
 }
 

@@ -270,11 +270,11 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             int p = (this.minecraft.screen.width - this.minecraft.font.width(LOADING_LABEL)) / 2;
             int q = j + (m - 9) / 2;
-            guiGraphics.drawString(this.minecraft.font, LOADING_LABEL, p, q, 16777215, false);
+            guiGraphics.drawString(this.minecraft.font, LOADING_LABEL, p, q, -1);
             String string = LoadingDotsText.get(Util.getMillis());
             int r = (this.minecraft.screen.width - this.minecraft.font.width(string)) / 2;
             int s = q + 9;
-            guiGraphics.drawString(this.minecraft.font, string, r, s, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, string, r, s, -8355712);
         }
 
         @Override
@@ -364,9 +364,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             }
 
             Component component = this.summary.getInfo();
-            guiGraphics.drawString(this.minecraft.font, string, k + 32 + 3, j + 1, 16777215, false);
-            guiGraphics.drawString(this.minecraft.font, string2, k + 32 + 3, j + 9 + 3, -8355712, false);
-            guiGraphics.drawString(this.minecraft.font, component, k + 32 + 3, j + 9 + 9 + 3, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, string, k + 32 + 3, j + 1, -1);
+            guiGraphics.drawString(this.minecraft.font, string2, k + 32 + 3, j + 9 + 3, -8355712);
+            guiGraphics.drawString(this.minecraft.font, component, k + 32 + 3, j + 9 + 9 + 3, -8355712);
             guiGraphics.blit(RenderType::guiTextured, this.icon.textureLocation(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
             if (this.minecraft.options.touchscreen().get() || bl) {
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);

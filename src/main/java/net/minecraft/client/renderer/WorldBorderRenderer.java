@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -20,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class WorldBorderRenderer {
-    private static final ResourceLocation FORCEFIELD_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/forcefield.png");
+    public static final ResourceLocation FORCEFIELD_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/forcefield.png");
 
     public void render(WorldBorder worldBorder, Vec3 vec3, double d, double e) {
         double f = worldBorder.getMinX();
@@ -34,22 +33,13 @@ public class WorldBorderRenderer {
             double k = vec3.x;
             double l = vec3.z;
             float m = (float)e;
-            RenderSystem.enableBlend();
-            RenderSystem.enableDepthTest();
-            RenderSystem.blendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
-            );
-            RenderSystem.setShaderTexture(0, FORCEFIELD_LOCATION);
-            RenderSystem.depthMask(Minecraft.useShaderTransparency());
+            RenderType renderType = RenderType.worldBorder(Minecraft.useShaderTransparency());
+            renderType.setupRenderState();
             int n = worldBorder.getStatus().getColor();
             float o = ARGB.red(n) / 255.0F;
             float p = ARGB.green(n) / 255.0F;
             float q = ARGB.blue(n) / 255.0F;
             RenderSystem.setShaderColor(o, p, q, (float)j);
-            RenderSystem.setShader(CoreShaders.POSITION_TEX);
-            RenderSystem.polygonOffset(-3.0F, -3.0F);
-            RenderSystem.enablePolygonOffset();
-            RenderSystem.disableCull();
             float r = (float)(Util.getMillis() % 3000L) / 3000.0F;
             float s = (float)(-Mth.frac(vec3.y * 0.5));
             float t = s + m;
@@ -121,13 +111,8 @@ public class WorldBorderRenderer {
                 BufferUploader.drawWithShader(meshData);
             }
 
-            RenderSystem.enableCull();
-            RenderSystem.polygonOffset(0.0F, 0.0F);
-            RenderSystem.disablePolygonOffset();
-            RenderSystem.disableBlend();
-            RenderSystem.defaultBlendFunc();
+            renderType.clearRenderState();
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.depthMask(true);
         }
     }
 }

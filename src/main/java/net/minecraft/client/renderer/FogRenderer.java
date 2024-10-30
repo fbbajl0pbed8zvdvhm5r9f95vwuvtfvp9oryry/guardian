@@ -87,9 +87,9 @@ public class FogRenderer {
             float db = 0.25F + 0.75F * i / 32.0F;
             db = 1.0F - (float)Math.pow(db, 0.25);
             int eb = clientLevel.getSkyColor(camera.getPosition(), f);
-            float fb = ARGB.from8BitChannel(ARGB.red(eb));
-            float gb = ARGB.from8BitChannel(ARGB.green(eb));
-            float hb = ARGB.from8BitChannel(ARGB.blue(eb));
+            float fb = ARGB.redFloat(eb);
+            float gb = ARGB.greenFloat(eb);
+            float hb = ARGB.blueFloat(eb);
             float ib = Mth.clamp(Mth.cos(clientLevel.getTimeOfDay(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeManager biomeManager = clientLevel.getBiomeManager();
             Vec3 vec3 = camera.getPosition().subtract(2.0, 2.0, 2.0).scale(0.25);
@@ -111,10 +111,10 @@ public class FogRenderer {
 
                 if (nb > 0.0F && clientLevel.effects().isSunriseOrSunset(clientLevel.getTimeOfDay(f))) {
                     int ob = clientLevel.effects().getSunriseOrSunsetColor(clientLevel.getTimeOfDay(f));
-                    nb *= ARGB.from8BitChannel(ARGB.alpha(ob));
-                    u = u * (1.0F - nb) + ARGB.from8BitChannel(ARGB.red(ob)) * nb;
-                    v = v * (1.0F - nb) + ARGB.from8BitChannel(ARGB.green(ob)) * nb;
-                    w = w * (1.0F - nb) + ARGB.from8BitChannel(ARGB.blue(ob)) * nb;
+                    nb *= ARGB.alphaFloat(ob);
+                    u = u * (1.0F - nb) + ARGB.redFloat(ob) * nb;
+                    v = v * (1.0F - nb) + ARGB.greenFloat(ob) * nb;
+                    w = w * (1.0F - nb) + ARGB.blueFloat(ob) * nb;
                 }
             }
 

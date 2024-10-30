@@ -342,13 +342,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "cow", EntityType.Builder.of(Cow::new, MobCategory.CREATURE).sized(0.9F, 1.4F).eyeHeight(1.3F).passengerAttachments(1.36875F).clientTrackingRange(10)
     );
     public static final EntityType<Creaking> CREAKING = register(
-        "creaking",
-        EntityType.Builder.of(Creaking::new, MobCategory.MONSTER)
-            .fireImmune()
-            .sized(0.9F, 2.7F)
-            .eyeHeight(2.3F)
-            .clientTrackingRange(8)
-            .requiredFeatures(FeatureFlags.WINTER_DROP)
+        "creaking", EntityType.Builder.of(Creaking::new, MobCategory.MONSTER).sized(0.9F, 2.7F).eyeHeight(2.3F).clientTrackingRange(8)
     );
     public static final EntityType<CreakingTransient> CREAKING_TRANSIENT = register(
         "creaking_transient",
@@ -359,7 +353,6 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .sized(0.9F, 2.7F)
             .eyeHeight(2.3F)
             .clientTrackingRange(8)
-            .requiredFeatures(FeatureFlags.WINTER_DROP)
     );
     public static final EntityType<Creeper> CREEPER = register(
         "creeper", EntityType.Builder.of(Creeper::new, MobCategory.MONSTER).sized(0.6F, 1.7F).clientTrackingRange(8)
@@ -713,7 +706,6 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .sized(1.375F, 0.5625F)
             .eyeHeight(0.5625F)
             .clientTrackingRange(10)
-            .requiredFeatures(FeatureFlags.WINTER_DROP)
     );
     public static final EntityType<ChestBoat> PALE_OAK_CHEST_BOAT = register(
         "pale_oak_chest_boat",
@@ -722,7 +714,6 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .sized(1.375F, 0.5625F)
             .eyeHeight(0.5625F)
             .clientTrackingRange(10)
-            .requiredFeatures(FeatureFlags.WINTER_DROP)
     );
     public static final EntityType<Panda> PANDA = register(
         "panda", EntityType.Builder.of(Panda::new, MobCategory.CREATURE).sized(1.3F, 1.25F).clientTrackingRange(10)

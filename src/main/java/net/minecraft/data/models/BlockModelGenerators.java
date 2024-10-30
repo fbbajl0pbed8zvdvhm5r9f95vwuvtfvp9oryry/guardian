@@ -228,10 +228,20 @@ public class BlockModelGenerators {
         ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(item), this.modelOutput);
     }
 
-    private void createSimpleFlatItemModel(Block block) {
+    void createSimpleFlatItemModel(Block block) {
         Item item = block.asItem();
         if (item != Items.AIR) {
             ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(block), this.modelOutput);
+        }
+    }
+
+    void createTwoLayerFlatItemModel(Block block, String string) {
+        Item item = block.asItem();
+        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(block);
+        ResourceLocation resourceLocation2 = TextureMapping.getBlockTexture(block, string);
+        if (item != Items.AIR) {
+            ModelTemplates.TWO_LAYERED_ITEM
+                .create(ModelLocationUtils.getModelLocation(item), TextureMapping.layered(resourceLocation, resourceLocation2), this.modelOutput);
         }
     }
 
@@ -1267,62 +1277,34 @@ public class BlockModelGenerators {
             .accept(
                 MultiVariantGenerator.multiVariant(block)
                     .with(
-                        PropertyDispatch.properties(BlockStateProperties.AXIS, CreakingHeartBlock.CREAKING)
-                            .select(
-                                Direction.Axis.Y,
-                                CreakingHeartBlock.CreakingHeartState.DISABLED,
-                                Variant.variant().with(VariantProperties.MODEL, resourceLocation)
-                            )
+                        PropertyDispatch.properties(BlockStateProperties.AXIS, CreakingHeartBlock.ACTIVE)
+                            .select(Direction.Axis.Y, false, Variant.variant().with(VariantProperties.MODEL, resourceLocation))
                             .select(
                                 Direction.Axis.Z,
-                                CreakingHeartBlock.CreakingHeartState.DISABLED,
+                                false,
                                 Variant.variant()
                                     .with(VariantProperties.MODEL, resourceLocation2)
                                     .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
                             )
                             .select(
                                 Direction.Axis.X,
-                                CreakingHeartBlock.CreakingHeartState.DISABLED,
+                                false,
                                 Variant.variant()
                                     .with(VariantProperties.MODEL, resourceLocation2)
                                     .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
                                     .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90)
                             )
-                            .select(
-                                Direction.Axis.Y,
-                                CreakingHeartBlock.CreakingHeartState.DORMANT,
-                                Variant.variant().with(VariantProperties.MODEL, resourceLocation3)
-                            )
+                            .select(Direction.Axis.Y, true, Variant.variant().with(VariantProperties.MODEL, resourceLocation3))
                             .select(
                                 Direction.Axis.Z,
-                                CreakingHeartBlock.CreakingHeartState.DORMANT,
+                                true,
                                 Variant.variant()
                                     .with(VariantProperties.MODEL, resourceLocation4)
                                     .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
                             )
                             .select(
                                 Direction.Axis.X,
-                                CreakingHeartBlock.CreakingHeartState.DORMANT,
-                                Variant.variant()
-                                    .with(VariantProperties.MODEL, resourceLocation4)
-                                    .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
-                                    .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90)
-                            )
-                            .select(
-                                Direction.Axis.Y,
-                                CreakingHeartBlock.CreakingHeartState.ACTIVE,
-                                Variant.variant().with(VariantProperties.MODEL, resourceLocation3)
-                            )
-                            .select(
-                                Direction.Axis.Z,
-                                CreakingHeartBlock.CreakingHeartState.ACTIVE,
-                                Variant.variant()
-                                    .with(VariantProperties.MODEL, resourceLocation4)
-                                    .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
-                            )
-                            .select(
-                                Direction.Axis.X,
-                                CreakingHeartBlock.CreakingHeartState.ACTIVE,
+                                true,
                                 Variant.variant()
                                     .with(VariantProperties.MODEL, resourceLocation4)
                                     .with(VariantProperties.X_ROT, VariantProperties.Rotation.R90)
@@ -1489,27 +1471,27 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createSimpleBlock(block, ModelLocationUtils.getModelLocation(block2)));
     }
 
-    private void createCrossBlockWithDefaultItem(Block block, BlockModelGenerators.TintState tintState) {
+    private void createCrossBlockWithDefaultItem(Block block, BlockModelGenerators.PlantType plantType) {
+        plantType.createItemModel(this, block);
+        this.createCrossBlock(block, plantType);
+    }
+
+    private void createCrossBlockWithDefaultItem(Block block, BlockModelGenerators.PlantType plantType, TextureMapping textureMapping) {
         this.createSimpleFlatItemModel(block);
-        this.createCrossBlock(block, tintState);
+        this.createCrossBlock(block, plantType, textureMapping);
     }
 
-    private void createCrossBlockWithDefaultItem(Block block, BlockModelGenerators.TintState tintState, TextureMapping textureMapping) {
-        this.createSimpleFlatItemModel(block);
-        this.createCrossBlock(block, tintState, textureMapping);
+    private void createCrossBlock(Block block, BlockModelGenerators.PlantType plantType) {
+        TextureMapping textureMapping = plantType.getTextureMapping(block);
+        this.createCrossBlock(block, plantType, textureMapping);
     }
 
-    private void createCrossBlock(Block block, BlockModelGenerators.TintState tintState) {
-        TextureMapping textureMapping = TextureMapping.cross(block);
-        this.createCrossBlock(block, tintState, textureMapping);
-    }
-
-    private void createCrossBlock(Block block, BlockModelGenerators.TintState tintState, TextureMapping textureMapping) {
-        ResourceLocation resourceLocation = tintState.getCross().create(block, textureMapping, this.modelOutput);
+    private void createCrossBlock(Block block, BlockModelGenerators.PlantType plantType, TextureMapping textureMapping) {
+        ResourceLocation resourceLocation = plantType.getCross().create(block, textureMapping, this.modelOutput);
         this.blockStateOutput.accept(createSimpleBlock(block, resourceLocation));
     }
 
-    private void createCrossBlock(Block block, BlockModelGenerators.TintState tintState, Property<Integer> property, int... is) {
+    private void createCrossBlock(Block block, BlockModelGenerators.PlantType plantType, Property<Integer> property, int... is) {
         if (property.getPossibleValues().size() != is.length) {
             throw new IllegalArgumentException("missing values for property: " + property);
         }
@@ -1517,17 +1499,17 @@ public class BlockModelGenerators {
         PropertyDispatch propertyDispatch = PropertyDispatch.property(property).generate(integer -> {
             String string = "_stage" + is[integer];
             TextureMapping textureMapping = TextureMapping.cross(TextureMapping.getBlockTexture(block, string));
-            ResourceLocation resourceLocation = tintState.getCross().createWithSuffix(block, string, textureMapping, this.modelOutput);
+            ResourceLocation resourceLocation = plantType.getCross().createWithSuffix(block, string, textureMapping, this.modelOutput);
             return Variant.variant().with(VariantProperties.MODEL, resourceLocation);
         });
         this.createSimpleFlatItemModel(block.asItem());
         this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(propertyDispatch));
     }
 
-    private void createPlant(Block block, Block block2, BlockModelGenerators.TintState tintState) {
-        this.createCrossBlockWithDefaultItem(block, tintState);
-        TextureMapping textureMapping = TextureMapping.plant(block);
-        ResourceLocation resourceLocation = tintState.getCrossPot().create(block2, textureMapping, this.modelOutput);
+    private void createPlant(Block block, Block block2, BlockModelGenerators.PlantType plantType) {
+        this.createCrossBlockWithDefaultItem(block, plantType);
+        TextureMapping textureMapping = plantType.getPlantTextureMapping(block);
+        ResourceLocation resourceLocation = plantType.getCrossPot().create(block2, textureMapping, this.modelOutput);
         this.blockStateOutput.accept(createSimpleBlock(block2, resourceLocation));
     }
 
@@ -1595,18 +1577,18 @@ public class BlockModelGenerators {
     }
 
     private void createCoral(Block block, Block block2, Block block3, Block block4, Block block5, Block block6, Block block7, Block block8) {
-        this.createCrossBlockWithDefaultItem(block, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createCrossBlockWithDefaultItem(block2, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createCrossBlockWithDefaultItem(block, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createCrossBlockWithDefaultItem(block2, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialCube(block3);
         this.createTrivialCube(block4);
         this.createCoralFans(block5, block7);
         this.createCoralFans(block6, block8);
     }
 
-    private void createDoublePlant(Block block, BlockModelGenerators.TintState tintState) {
+    private void createDoublePlant(Block block, BlockModelGenerators.PlantType plantType) {
         this.createSimpleFlatItemModel(block, "_top");
-        ResourceLocation resourceLocation = this.createSuffixedVariant(block, "_top", tintState.getCross(), TextureMapping::cross);
-        ResourceLocation resourceLocation2 = this.createSuffixedVariant(block, "_bottom", tintState.getCross(), TextureMapping::cross);
+        ResourceLocation resourceLocation = this.createSuffixedVariant(block, "_top", plantType.getCross(), TextureMapping::cross);
+        ResourceLocation resourceLocation2 = this.createSuffixedVariant(block, "_bottom", plantType.getCross(), TextureMapping::cross);
         this.createDoubleBlock(block, resourceLocation, resourceLocation2);
     }
 
@@ -1614,7 +1596,7 @@ public class BlockModelGenerators {
         this.createSimpleFlatItemModel(Blocks.SUNFLOWER, "_front");
         ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.SUNFLOWER, "_top");
         ResourceLocation resourceLocation2 = this.createSuffixedVariant(
-            Blocks.SUNFLOWER, "_bottom", BlockModelGenerators.TintState.NOT_TINTED.getCross(), TextureMapping::cross
+            Blocks.SUNFLOWER, "_bottom", BlockModelGenerators.PlantType.NOT_TINTED.getCross(), TextureMapping::cross
         );
         this.createDoubleBlock(Blocks.SUNFLOWER, resourceLocation, resourceLocation2);
     }
@@ -4419,6 +4401,15 @@ public class BlockModelGenerators {
 
     private void createMultiface(Block block) {
         this.createSimpleFlatItemModel(block);
+        this.createMultifaceBlockStates(block);
+    }
+
+    private void createMultiface(Block block, Item item) {
+        this.createSimpleFlatItemModel(item);
+        this.createMultifaceBlockStates(block);
+    }
+
+    private void createMultifaceBlockStates(Block block) {
         ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(block);
         MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
         Condition.TerminalCondition terminalCondition = Util.make(
@@ -4483,7 +4474,7 @@ public class BlockModelGenerators {
                 boolean_ -> {
                     String string = boolean_ ? "_tip" : "";
                     TextureMapping textureMapping = TextureMapping.cross(TextureMapping.getBlockTexture(block, string));
-                    ResourceLocation resourceLocation = BlockModelGenerators.TintState.NOT_TINTED
+                    ResourceLocation resourceLocation = BlockModelGenerators.PlantType.NOT_TINTED
                         .getCross()
                         .createWithSuffix(block, string, textureMapping, this.modelOutput);
                     return Variant.variant().with(VariantProperties.MODEL, resourceLocation);
@@ -4603,9 +4594,9 @@ public class BlockModelGenerators {
         ModelTemplates.SHULKER_BOX_INVENTORY.create(ModelLocationUtils.getModelLocation(block.asItem()), TextureMapping.particle(block), this.modelOutput);
     }
 
-    private void createGrowingPlant(Block block, Block block2, BlockModelGenerators.TintState tintState) {
-        this.createCrossBlock(block, tintState);
-        this.createCrossBlock(block2, tintState);
+    private void createGrowingPlant(Block block, Block block2, BlockModelGenerators.PlantType plantType) {
+        this.createCrossBlock(block, plantType);
+        this.createCrossBlock(block2, plantType);
     }
 
     private void createBedItem(Block block, Block block2) {
@@ -4627,9 +4618,9 @@ public class BlockModelGenerators {
     }
 
     private void createNetherRoots(Block block, Block block2) {
-        this.createCrossBlockWithDefaultItem(block, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createCrossBlockWithDefaultItem(block, BlockModelGenerators.PlantType.NOT_TINTED);
         TextureMapping textureMapping = TextureMapping.plant(TextureMapping.getBlockTexture(block, "_pot"));
-        ResourceLocation resourceLocation = BlockModelGenerators.TintState.NOT_TINTED.getCrossPot().create(block2, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation = BlockModelGenerators.PlantType.NOT_TINTED.getCrossPot().create(block2, textureMapping, this.modelOutput);
         this.blockStateOutput.accept(createSimpleBlock(block2, resourceLocation));
     }
 
@@ -4828,6 +4819,7 @@ public class BlockModelGenerators {
         this.createTrivialCube(Blocks.LAPIS_ORE);
         this.createTrivialCube(Blocks.DEEPSLATE_LAPIS_ORE);
         this.createTrivialCube(Blocks.LAPIS_BLOCK);
+        this.createTrivialCube(Blocks.RESIN_BLOCK);
         this.createTrivialCube(Blocks.NETHER_QUARTZ_ORE);
         this.createTrivialCube(Blocks.REDSTONE_ORE);
         this.createTrivialCube(Blocks.DEEPSLATE_REDSTONE_ORE);
@@ -4960,6 +4952,7 @@ public class BlockModelGenerators {
         this.createMultiface(Blocks.VINE);
         this.createMultiface(Blocks.GLOW_LICHEN);
         this.createMultiface(Blocks.SCULK_VEIN);
+        this.createMultiface(Blocks.RESIN_CLUMP, Items.RESIN_CLUMP);
         this.createMagmaBlock();
         this.createJigsaw();
         this.createSculkSensor();
@@ -5014,7 +5007,7 @@ public class BlockModelGenerators {
         this.createCropBlock(Blocks.NETHER_WART, BlockStateProperties.AGE_3, 0, 1, 1, 2);
         this.createCropBlock(Blocks.POTATOES, BlockStateProperties.AGE_7, 0, 0, 1, 1, 2, 2, 2, 3);
         this.createCropBlock(Blocks.WHEAT, BlockStateProperties.AGE_7, 0, 1, 2, 3, 4, 5, 6, 7);
-        this.createCrossBlock(Blocks.TORCHFLOWER_CROP, BlockModelGenerators.TintState.NOT_TINTED, BlockStateProperties.AGE_1, 0, 1);
+        this.createCrossBlock(Blocks.TORCHFLOWER_CROP, BlockModelGenerators.PlantType.NOT_TINTED, BlockStateProperties.AGE_1, 0, 1);
         this.createPitcherCrop();
         this.createPitcherPlant();
         this.blockEntityModels(ModelLocationUtils.decorateBlockModelLocation("decorated_pot"), Blocks.TERRACOTTA).createWithoutBlockItem(Blocks.DECORATED_POT);
@@ -5243,53 +5236,55 @@ public class BlockModelGenerators {
         this.createFullAndCarpetBlocks(Blocks.BLACK_WOOL, Blocks.BLACK_CARPET);
         this.createTrivialCube(Blocks.MUD);
         this.createTrivialCube(Blocks.PACKED_MUD);
-        this.createPlant(Blocks.FERN, Blocks.POTTED_FERN, BlockModelGenerators.TintState.TINTED);
-        this.createPlant(Blocks.DANDELION, Blocks.POTTED_DANDELION, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.POPPY, Blocks.POTTED_POPPY, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.BLUE_ORCHID, Blocks.POTTED_BLUE_ORCHID, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.ALLIUM, Blocks.POTTED_ALLIUM, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.AZURE_BLUET, Blocks.POTTED_AZURE_BLUET, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.RED_TULIP, Blocks.POTTED_RED_TULIP, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.ORANGE_TULIP, Blocks.POTTED_ORANGE_TULIP, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.WHITE_TULIP, Blocks.POTTED_WHITE_TULIP, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.PINK_TULIP, Blocks.POTTED_PINK_TULIP, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.OXEYE_DAISY, Blocks.POTTED_OXEYE_DAISY, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.CORNFLOWER, Blocks.POTTED_CORNFLOWER, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.LILY_OF_THE_VALLEY, Blocks.POTTED_LILY_OF_THE_VALLEY, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.WITHER_ROSE, Blocks.POTTED_WITHER_ROSE, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.RED_MUSHROOM, Blocks.POTTED_RED_MUSHROOM, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.BROWN_MUSHROOM, Blocks.POTTED_BROWN_MUSHROOM, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.DEAD_BUSH, Blocks.POTTED_DEAD_BUSH, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createPlant(Blocks.TORCHFLOWER, Blocks.POTTED_TORCHFLOWER, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.FERN, Blocks.POTTED_FERN, BlockModelGenerators.PlantType.TINTED);
+        this.createPlant(Blocks.DANDELION, Blocks.POTTED_DANDELION, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.POPPY, Blocks.POTTED_POPPY, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.OPEN_EYEBLOSSOM, Blocks.POTTED_OPEN_EYEBLOSSOM, BlockModelGenerators.PlantType.EMISSIVE_NOT_TINTED);
+        this.createPlant(Blocks.CLOSED_EYEBLOSSOM, Blocks.POTTED_CLOSED_EYEBLOSSOM, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.BLUE_ORCHID, Blocks.POTTED_BLUE_ORCHID, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.ALLIUM, Blocks.POTTED_ALLIUM, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.AZURE_BLUET, Blocks.POTTED_AZURE_BLUET, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.RED_TULIP, Blocks.POTTED_RED_TULIP, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.ORANGE_TULIP, Blocks.POTTED_ORANGE_TULIP, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.WHITE_TULIP, Blocks.POTTED_WHITE_TULIP, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.PINK_TULIP, Blocks.POTTED_PINK_TULIP, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.OXEYE_DAISY, Blocks.POTTED_OXEYE_DAISY, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.CORNFLOWER, Blocks.POTTED_CORNFLOWER, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.LILY_OF_THE_VALLEY, Blocks.POTTED_LILY_OF_THE_VALLEY, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.WITHER_ROSE, Blocks.POTTED_WITHER_ROSE, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.RED_MUSHROOM, Blocks.POTTED_RED_MUSHROOM, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.BROWN_MUSHROOM, Blocks.POTTED_BROWN_MUSHROOM, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.DEAD_BUSH, Blocks.POTTED_DEAD_BUSH, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlant(Blocks.TORCHFLOWER, Blocks.POTTED_TORCHFLOWER, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createPointedDripstone();
         this.createMushroomBlock(Blocks.BROWN_MUSHROOM_BLOCK);
         this.createMushroomBlock(Blocks.RED_MUSHROOM_BLOCK);
         this.createMushroomBlock(Blocks.MUSHROOM_STEM);
-        this.createCrossBlockWithDefaultItem(Blocks.SHORT_GRASS, BlockModelGenerators.TintState.TINTED);
-        this.createCrossBlock(Blocks.SUGAR_CANE, BlockModelGenerators.TintState.TINTED);
+        this.createCrossBlockWithDefaultItem(Blocks.SHORT_GRASS, BlockModelGenerators.PlantType.TINTED);
+        this.createCrossBlock(Blocks.SUGAR_CANE, BlockModelGenerators.PlantType.TINTED);
         this.createSimpleFlatItemModel(Items.SUGAR_CANE);
-        this.createGrowingPlant(Blocks.KELP, Blocks.KELP_PLANT, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createGrowingPlant(Blocks.KELP, Blocks.KELP_PLANT, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createSimpleFlatItemModel(Items.KELP);
         this.skipAutoItemBlock(Blocks.KELP_PLANT);
-        this.createCrossBlock(Blocks.HANGING_ROOTS, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createCrossBlock(Blocks.HANGING_ROOTS, BlockModelGenerators.PlantType.NOT_TINTED);
         this.skipAutoItemBlock(Blocks.HANGING_ROOTS);
         this.skipAutoItemBlock(Blocks.CAVE_VINES_PLANT);
-        this.createGrowingPlant(Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createGrowingPlant(Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createGrowingPlant(Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createGrowingPlant(Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createSimpleFlatItemModel(Blocks.WEEPING_VINES, "_plant");
         this.skipAutoItemBlock(Blocks.WEEPING_VINES_PLANT);
         this.createSimpleFlatItemModel(Blocks.TWISTING_VINES, "_plant");
         this.skipAutoItemBlock(Blocks.TWISTING_VINES_PLANT);
         this.createCrossBlockWithDefaultItem(
-            Blocks.BAMBOO_SAPLING, BlockModelGenerators.TintState.TINTED, TextureMapping.cross(TextureMapping.getBlockTexture(Blocks.BAMBOO, "_stage0"))
+            Blocks.BAMBOO_SAPLING, BlockModelGenerators.PlantType.TINTED, TextureMapping.cross(TextureMapping.getBlockTexture(Blocks.BAMBOO, "_stage0"))
         );
         this.createBamboo();
-        this.createCrossBlockWithDefaultItem(Blocks.COBWEB, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createDoublePlant(Blocks.LILAC, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createDoublePlant(Blocks.ROSE_BUSH, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createDoublePlant(Blocks.PEONY, BlockModelGenerators.TintState.NOT_TINTED);
-        this.createDoublePlant(Blocks.TALL_GRASS, BlockModelGenerators.TintState.TINTED);
-        this.createDoublePlant(Blocks.LARGE_FERN, BlockModelGenerators.TintState.TINTED);
+        this.createCrossBlockWithDefaultItem(Blocks.COBWEB, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createDoublePlant(Blocks.LILAC, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createDoublePlant(Blocks.ROSE_BUSH, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createDoublePlant(Blocks.PEONY, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createDoublePlant(Blocks.TALL_GRASS, BlockModelGenerators.PlantType.TINTED);
+        this.createDoublePlant(Blocks.LARGE_FERN, BlockModelGenerators.PlantType.TINTED);
         this.createSunflower();
         this.createTallSeagrass();
         this.createSmallDripleaf();
@@ -5352,57 +5347,57 @@ public class BlockModelGenerators {
         this.woodProvider(Blocks.ACACIA_LOG).logWithHorizontal(Blocks.ACACIA_LOG).wood(Blocks.ACACIA_WOOD);
         this.woodProvider(Blocks.STRIPPED_ACACIA_LOG).logWithHorizontal(Blocks.STRIPPED_ACACIA_LOG).wood(Blocks.STRIPPED_ACACIA_WOOD);
         this.createHangingSign(Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_HANGING_SIGN, Blocks.ACACIA_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.ACACIA_SAPLING, Blocks.POTTED_ACACIA_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.ACACIA_SAPLING, Blocks.POTTED_ACACIA_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.ACACIA_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.CHERRY_LOG).logUVLocked(Blocks.CHERRY_LOG).wood(Blocks.CHERRY_WOOD);
         this.woodProvider(Blocks.STRIPPED_CHERRY_LOG).logUVLocked(Blocks.STRIPPED_CHERRY_LOG).wood(Blocks.STRIPPED_CHERRY_WOOD);
         this.createHangingSign(Blocks.STRIPPED_CHERRY_LOG, Blocks.CHERRY_HANGING_SIGN, Blocks.CHERRY_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.CHERRY_SAPLING, Blocks.POTTED_CHERRY_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.CHERRY_SAPLING, Blocks.POTTED_CHERRY_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.CHERRY_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.BIRCH_LOG).logWithHorizontal(Blocks.BIRCH_LOG).wood(Blocks.BIRCH_WOOD);
         this.woodProvider(Blocks.STRIPPED_BIRCH_LOG).logWithHorizontal(Blocks.STRIPPED_BIRCH_LOG).wood(Blocks.STRIPPED_BIRCH_WOOD);
         this.createHangingSign(Blocks.STRIPPED_BIRCH_LOG, Blocks.BIRCH_HANGING_SIGN, Blocks.BIRCH_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.BIRCH_SAPLING, Blocks.POTTED_BIRCH_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.BIRCH_SAPLING, Blocks.POTTED_BIRCH_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.BIRCH_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.OAK_LOG).logWithHorizontal(Blocks.OAK_LOG).wood(Blocks.OAK_WOOD);
         this.woodProvider(Blocks.STRIPPED_OAK_LOG).logWithHorizontal(Blocks.STRIPPED_OAK_LOG).wood(Blocks.STRIPPED_OAK_WOOD);
         this.createHangingSign(Blocks.STRIPPED_OAK_LOG, Blocks.OAK_HANGING_SIGN, Blocks.OAK_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.OAK_SAPLING, Blocks.POTTED_OAK_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.OAK_SAPLING, Blocks.POTTED_OAK_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.OAK_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.SPRUCE_LOG).logWithHorizontal(Blocks.SPRUCE_LOG).wood(Blocks.SPRUCE_WOOD);
         this.woodProvider(Blocks.STRIPPED_SPRUCE_LOG).logWithHorizontal(Blocks.STRIPPED_SPRUCE_LOG).wood(Blocks.STRIPPED_SPRUCE_WOOD);
         this.createHangingSign(Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_HANGING_SIGN, Blocks.SPRUCE_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.SPRUCE_SAPLING, Blocks.POTTED_SPRUCE_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.SPRUCE_SAPLING, Blocks.POTTED_SPRUCE_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.SPRUCE_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.DARK_OAK_LOG).logWithHorizontal(Blocks.DARK_OAK_LOG).wood(Blocks.DARK_OAK_WOOD);
         this.woodProvider(Blocks.STRIPPED_DARK_OAK_LOG).logWithHorizontal(Blocks.STRIPPED_DARK_OAK_LOG).wood(Blocks.STRIPPED_DARK_OAK_WOOD);
         this.createHangingSign(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_HANGING_SIGN, Blocks.DARK_OAK_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.DARK_OAK_SAPLING, Blocks.POTTED_DARK_OAK_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.DARK_OAK_SAPLING, Blocks.POTTED_DARK_OAK_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.DARK_OAK_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.PALE_OAK_LOG).logWithHorizontal(Blocks.PALE_OAK_LOG).wood(Blocks.PALE_OAK_WOOD);
         this.woodProvider(Blocks.STRIPPED_PALE_OAK_LOG).logWithHorizontal(Blocks.STRIPPED_PALE_OAK_LOG).wood(Blocks.STRIPPED_PALE_OAK_WOOD);
         this.createHangingSign(Blocks.STRIPPED_PALE_OAK_LOG, Blocks.PALE_OAK_HANGING_SIGN, Blocks.PALE_OAK_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.PALE_OAK_SAPLING, Blocks.POTTED_PALE_OAK_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.PALE_OAK_SAPLING, Blocks.POTTED_PALE_OAK_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.PALE_OAK_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.JUNGLE_LOG).logWithHorizontal(Blocks.JUNGLE_LOG).wood(Blocks.JUNGLE_WOOD);
         this.woodProvider(Blocks.STRIPPED_JUNGLE_LOG).logWithHorizontal(Blocks.STRIPPED_JUNGLE_LOG).wood(Blocks.STRIPPED_JUNGLE_WOOD);
         this.createHangingSign(Blocks.STRIPPED_JUNGLE_LOG, Blocks.JUNGLE_HANGING_SIGN, Blocks.JUNGLE_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.JUNGLE_SAPLING, Blocks.POTTED_JUNGLE_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.JUNGLE_SAPLING, Blocks.POTTED_JUNGLE_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.JUNGLE_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.CRIMSON_STEM).log(Blocks.CRIMSON_STEM).wood(Blocks.CRIMSON_HYPHAE);
         this.woodProvider(Blocks.STRIPPED_CRIMSON_STEM).log(Blocks.STRIPPED_CRIMSON_STEM).wood(Blocks.STRIPPED_CRIMSON_HYPHAE);
         this.createHangingSign(Blocks.STRIPPED_CRIMSON_STEM, Blocks.CRIMSON_HANGING_SIGN, Blocks.CRIMSON_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.CRIMSON_FUNGUS, Blocks.POTTED_CRIMSON_FUNGUS, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.CRIMSON_FUNGUS, Blocks.POTTED_CRIMSON_FUNGUS, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createNetherRoots(Blocks.CRIMSON_ROOTS, Blocks.POTTED_CRIMSON_ROOTS);
         this.woodProvider(Blocks.WARPED_STEM).log(Blocks.WARPED_STEM).wood(Blocks.WARPED_HYPHAE);
         this.woodProvider(Blocks.STRIPPED_WARPED_STEM).log(Blocks.STRIPPED_WARPED_STEM).wood(Blocks.STRIPPED_WARPED_HYPHAE);
         this.createHangingSign(Blocks.STRIPPED_WARPED_STEM, Blocks.WARPED_HANGING_SIGN, Blocks.WARPED_WALL_HANGING_SIGN);
-        this.createPlant(Blocks.WARPED_FUNGUS, Blocks.POTTED_WARPED_FUNGUS, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.WARPED_FUNGUS, Blocks.POTTED_WARPED_FUNGUS, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createNetherRoots(Blocks.WARPED_ROOTS, Blocks.POTTED_WARPED_ROOTS);
         this.woodProvider(Blocks.BAMBOO_BLOCK).logUVLocked(Blocks.BAMBOO_BLOCK);
         this.woodProvider(Blocks.STRIPPED_BAMBOO_BLOCK).logUVLocked(Blocks.STRIPPED_BAMBOO_BLOCK);
         this.createHangingSign(Blocks.BAMBOO_PLANKS, Blocks.BAMBOO_HANGING_SIGN, Blocks.BAMBOO_WALL_HANGING_SIGN);
-        this.createCrossBlock(Blocks.NETHER_SPROUTS, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createCrossBlock(Blocks.NETHER_SPROUTS, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createSimpleFlatItemModel(Items.NETHER_SPROUTS);
         this.createDoor(Blocks.IRON_DOOR);
         this.createTrapdoor(Blocks.IRON_TRAPDOOR);
@@ -5721,16 +5716,43 @@ public class BlockModelGenerators {
     record BookSlotModelCacheKey(ModelTemplate template, String modelSuffix) {
     }
 
-    enum TintState {
-        TINTED,
-        NOT_TINTED;
+    enum PlantType {
+        TINTED(ModelTemplates.TINTED_CROSS, ModelTemplates.TINTED_FLOWER_POT_CROSS, false),
+        NOT_TINTED(ModelTemplates.CROSS, ModelTemplates.FLOWER_POT_CROSS, false),
+        EMISSIVE_NOT_TINTED(ModelTemplates.CROSS_EMISSIVE, ModelTemplates.FLOWER_POT_CROSS_EMISSIVE, true);
+
+        private final ModelTemplate blockTemplate;
+        private final ModelTemplate flowerPotTemplate;
+        private final boolean isEmissive;
+
+        PlantType(final ModelTemplate modelTemplate, final ModelTemplate modelTemplate2, final boolean bl) {
+            this.blockTemplate = modelTemplate;
+            this.flowerPotTemplate = modelTemplate2;
+            this.isEmissive = bl;
+        }
 
         public ModelTemplate getCross() {
-            return this == TINTED ? ModelTemplates.TINTED_CROSS : ModelTemplates.CROSS;
+            return this.blockTemplate;
         }
 
         public ModelTemplate getCrossPot() {
-            return this == TINTED ? ModelTemplates.TINTED_FLOWER_POT_CROSS : ModelTemplates.FLOWER_POT_CROSS;
+            return this.flowerPotTemplate;
+        }
+
+        public void createItemModel(BlockModelGenerators blockModelGenerators, Block block) {
+            if (this.isEmissive) {
+                blockModelGenerators.createTwoLayerFlatItemModel(block, "_emissive");
+            } else {
+                blockModelGenerators.createSimpleFlatItemModel(block);
+            }
+        }
+
+        public TextureMapping getTextureMapping(Block block) {
+            return this.isEmissive ? TextureMapping.crossEmissive(block) : TextureMapping.cross(block);
+        }
+
+        public TextureMapping getPlantTextureMapping(Block block) {
+            return this.isEmissive ? TextureMapping.plantEmissive(block) : TextureMapping.plant(block);
         }
     }
 

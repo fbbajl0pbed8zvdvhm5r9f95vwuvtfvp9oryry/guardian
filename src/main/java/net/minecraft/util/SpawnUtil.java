@@ -24,7 +24,8 @@ public class SpawnUtil {
         int i,
         int j,
         int k,
-        SpawnUtil.Strategy strategy
+        SpawnUtil.Strategy strategy,
+        boolean bl
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
@@ -32,7 +33,11 @@ public class SpawnUtil {
             int m = Mth.randomBetweenInclusive(serverLevel.random, -j, j);
             int n = Mth.randomBetweenInclusive(serverLevel.random, -j, j);
             mutableBlockPos.setWithOffset(blockPos, m, k, n);
-            if (serverLevel.getWorldBorder().isWithinBounds(mutableBlockPos) && moveToPossibleSpawnPosition(serverLevel, k, mutableBlockPos, strategy)) {
+            if (serverLevel.getWorldBorder().isWithinBounds(mutableBlockPos)
+                && moveToPossibleSpawnPosition(serverLevel, k, mutableBlockPos, strategy)
+                && (!bl || serverLevel.noCollision(entityType.getSpawnAABB(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5)))
+                )
+             {
                 T mob = (T)entityType.create(serverLevel, null, mutableBlockPos, entitySpawnReason, false, false);
                 if (mob != null) {
                     if (mob.checkSpawnRules(serverLevel, entitySpawnReason) && mob.checkSpawnObstruction(serverLevel)) {

@@ -90,44 +90,16 @@ public class SystemToast implements Toast {
 
     @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
-        int i = this.width();
-        if (i == 160 && this.messageLines.size() <= 1) {
-            guiGraphics.blitSprite(RenderType::guiTextured, BACKGROUND_SPRITE, 0, 0, i, this.height());
-        } else {
-            int j = this.height();
-            int k = 28;
-            int m = Math.min(4, j - 28);
-            this.renderBackgroundRow(guiGraphics, i, 0, 0, 28);
-
-            for (int n = 28; n < j - m; n += 10) {
-                this.renderBackgroundRow(guiGraphics, i, 16, n, Math.min(16, j - n - m));
-            }
-
-            this.renderBackgroundRow(guiGraphics, i, 32 - m, j - m, m);
-        }
-
+        guiGraphics.blitSprite(RenderType::guiTextured, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         if (this.messageLines.isEmpty()) {
             guiGraphics.drawString(font, this.title, 18, 12, -256, false);
         } else {
             guiGraphics.drawString(font, this.title, 18, 7, -256, false);
 
-            for (int o = 0; o < this.messageLines.size(); o++) {
-                guiGraphics.drawString(font, this.messageLines.get(o), 18, 18 + o * 12, -1, false);
+            for (int i = 0; i < this.messageLines.size(); i++) {
+                guiGraphics.drawString(font, this.messageLines.get(i), 18, 18 + i * 12, -1, false);
             }
         }
-    }
-
-    private void renderBackgroundRow(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        int m = j == 0 ? 20 : 5;
-        int n = Math.min(60, i - m);
-        ResourceLocation resourceLocation = BACKGROUND_SPRITE;
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, 160, 32, 0, j, 0, k, m, l);
-
-        for (int o = m; o < i - n; o += 64) {
-            guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, 160, 32, 32, j, o, k, Math.min(64, i - o - n), l);
-        }
-
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, 160, 32, 160 - n, j, i - n, k, n, l);
     }
 
     public void reset(Component component, @Nullable Component component2) {

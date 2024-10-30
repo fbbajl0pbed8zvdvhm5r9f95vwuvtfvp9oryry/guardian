@@ -50,7 +50,7 @@ public abstract class SpreadingSnowyDirtBlock extends SnowyDirtBlock {
                 for (int i = 0; i < 4; i++) {
                     BlockPos blockPos2 = blockPos.offset(randomSource.nextInt(3) - 1, randomSource.nextInt(5) - 3, randomSource.nextInt(3) - 1);
                     if (serverLevel.getBlockState(blockPos2).is(Blocks.DIRT) && canPropagate(blockState2, serverLevel, blockPos2)) {
-                        serverLevel.setBlockAndUpdate(blockPos2, blockState2.setValue(SNOWY, serverLevel.getBlockState(blockPos2.above()).is(Blocks.SNOW)));
+                        serverLevel.setBlockAndUpdate(blockPos2, blockState2.setValue(SNOWY, isSnowySetting(serverLevel.getBlockState(blockPos2.above()))));
                     }
                 }
             }

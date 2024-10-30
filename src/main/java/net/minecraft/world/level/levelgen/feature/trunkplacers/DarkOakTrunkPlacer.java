@@ -81,7 +81,7 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
                         this.placeLog(levelSimulatedReader, biConsumer, randomSource, new BlockPos(l + t, q - w - 1, n + u), treeConfiguration);
                     }
 
-                    list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(o + t, q, p + u), 0, false));
+                    list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l + t, q, n + u), 0, false));
                 }
             }
         }

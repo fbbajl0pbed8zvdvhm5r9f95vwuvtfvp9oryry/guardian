@@ -29,6 +29,7 @@ import jdk.jfr.RecordingState;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.core.Holder;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceKey;
@@ -40,11 +41,13 @@ import net.minecraft.util.profiling.jfr.event.NetworkSummaryEvent;
 import net.minecraft.util.profiling.jfr.event.PacketReceivedEvent;
 import net.minecraft.util.profiling.jfr.event.PacketSentEvent;
 import net.minecraft.util.profiling.jfr.event.ServerTickTimeEvent;
+import net.minecraft.util.profiling.jfr.event.StructureGenerationEvent;
 import net.minecraft.util.profiling.jfr.event.WorldLoadFinishedEvent;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.storage.RegionFileVersion;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import org.slf4j.Logger;
 
 public class JfrProfiler implements JvmProfiler {
@@ -62,6 +65,7 @@ public class JfrProfiler implements JvmProfiler {
         PacketSentEvent.class,
         NetworkSummaryEvent.class,
         ServerTickTimeEvent.class,
+        StructureGenerationEvent.class,
         WorldLoadFinishedEvent.class
     );
     private static final String FLIGHT_RECORDER_CONFIG = "/flightrecorder-config.jfc";
@@ -234,7 +238,7 @@ public class JfrProfiler implements JvmProfiler {
 
         WorldLoadFinishedEvent worldLoadFinishedEvent = new WorldLoadFinishedEvent();
         worldLoadFinishedEvent.begin();
-        return worldLoadFinishedEvent::commit;
+        return bl -> worldLoadFinishedEvent.commit();
     }
 
     @Nullable
@@ -246,7 +250,22 @@ public class JfrProfiler implements JvmProfiler {
 
         ChunkGenerationEvent chunkGenerationEvent = new ChunkGenerationEvent(chunkPos, resourceKey, string);
         chunkGenerationEvent.begin();
-        return chunkGenerationEvent::commit;
+        return bl -> chunkGenerationEvent.commit();
+    }
+
+    @Nullable
+    @Override
+    public ProfiledDuration onStructureGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, Holder<Structure> holder) {
+        if (!StructureGenerationEvent.TYPE.isEnabled()) {
+            return null;
+        }
+
+        StructureGenerationEvent structureGenerationEvent = new StructureGenerationEvent(chunkPos, holder, resourceKey);
+        structureGenerationEvent.begin();
+        return bl -> {
+            structureGenerationEvent.success = bl;
+            structureGenerationEvent.commit();
+        };
     }
 }
 

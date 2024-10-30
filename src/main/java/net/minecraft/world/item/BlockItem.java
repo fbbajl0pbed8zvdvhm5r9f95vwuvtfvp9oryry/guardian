@@ -3,12 +3,17 @@ package net.minecraft.world.item;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -32,6 +37,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class BlockItem extends Item {
+    private static final Component OP_NBT_WARNING_LINE_1 = Component.translatable("item.op_block_warning.line1")
+        .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
+    private static final Component OP_NBT_WARNING_LINE_2 = Component.translatable("item.op_block_warning.line2").withStyle(ChatFormatting.RED);
+    private static final Component OP_NBT_WARNING_LINE_3 = Component.translatable("item.op_block_warning.line3").withStyle(ChatFormatting.RED);
     @Deprecated
     private final Block block;
 
@@ -152,16 +161,25 @@ public class BlockItem extends Item {
     }
 
     public static boolean updateCustomBlockEntityTag(Level level, @Nullable Player player, BlockPos blockPos, ItemStack itemStack) {
-        MinecraftServer minecraftServer = level.getServer();
-        if (minecraftServer == null) {
+        if (level.isClientSide) {
             return false;
         }
 
         CustomData customData = itemStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
         if (!customData.isEmpty()) {
+            BlockEntityType<?> blockEntityType = getBlockEntityType(level.registryAccess(), customData);
+            if (blockEntityType == null) {
+                return false;
+            }
+
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
             if (blockEntity != null) {
-                if (level.isClientSide || !blockEntity.onlyOpCanSetNbt() || player != null && player.canUseGameMasterBlocks()) {
+                BlockEntityType<?> blockEntityType2 = blockEntity.getType();
+                if (blockEntityType2 != blockEntityType) {
+                    return false;
+                }
+
+                if (!blockEntityType2.onlyOpCanSetNbt() || player != null && player.canUseGameMasterBlocks()) {
                     return customData.loadInto(blockEntity, level.registryAccess());
                 }
 
@@ -172,10 +190,30 @@ public class BlockItem extends Item {
         return false;
     }
 
+    @Nullable
+    private static BlockEntityType<?> getBlockEntityType(HolderLookup.Provider provider, CustomData customData) {
+        ResourceLocation resourceLocation = customData.parseEntityId();
+        return resourceLocation == null
+            ? null
+            : provider.lookup(Registries.BLOCK_ENTITY_TYPE)
+                .flatMap(registryLookup -> registryLookup.get(ResourceKey.create(Registries.BLOCK_ENTITY_TYPE, resourceLocation)))
+                .map(Holder::value)
+                .orElse(null);
+    }
+
     @Override
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
         super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
         this.getBlock().appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
+        CustomData customData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (customData != null && tooltipContext.permissionLevel() >= 2) {
+            BlockEntityType<?> blockEntityType = getBlockEntityType(tooltipContext.registries(), customData);
+            if (blockEntityType != null && blockEntityType.onlyOpCanSetNbt()) {
+                list.add(OP_NBT_WARNING_LINE_1);
+                list.add(OP_NBT_WARNING_LINE_2);
+                list.add(OP_NBT_WARNING_LINE_3);
+            }
+        }
     }
 
     public Block getBlock() {

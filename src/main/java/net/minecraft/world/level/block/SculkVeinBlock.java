@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
-public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, SimpleWaterloggedBlock {
+public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBehaviour, SimpleWaterloggedBlock {
     public static final MapCodec<SculkVeinBlock> CODEC = simpleCodec(SculkVeinBlock::new);
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private final MultifaceSpreader veinSpreader = new MultifaceSpreader(new SculkVeinBlock.SculkVeinSpreaderConfig(MultifaceSpreader.DEFAULT_SPREAD_ORDER));
@@ -56,8 +56,7 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         BlockState blockState2 = Blocks.SCULK_VEIN.defaultBlockState();
 
         for (Direction direction : collection) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            if (canAttachTo(levelAccessor, direction, blockPos2, levelAccessor.getBlockState(blockPos2))) {
+            if (canAttachTo(levelAccessor, blockPos, direction)) {
                 blockState2 = blockState2.setValue(getFaceProperty(direction), true);
                 bl = true;
             }

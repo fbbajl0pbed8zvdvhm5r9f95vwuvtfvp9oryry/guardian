@@ -229,11 +229,6 @@ public class SignBlockEntity extends BlockEntity {
         return this.saveCustomOnly(provider);
     }
 
-    @Override
-    public boolean onlyOpCanSetNbt() {
-        return true;
-    }
-
     public void setAllowedPlayerEditor(@Nullable UUID uUID) {
         this.playerWhoMayEdit = uUID;
     }

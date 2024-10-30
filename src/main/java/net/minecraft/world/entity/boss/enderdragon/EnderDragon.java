@@ -857,7 +857,7 @@ public class EnderDragon extends Mob implements Enemy {
         EnderDragonPart[] enderDragonParts = this.getSubEntities();
 
         for (int i = 0; i < enderDragonParts.length; i++) {
-            enderDragonParts[i].setId(i + clientboundAddEntityPacket.getId());
+            enderDragonParts[i].setId(i + clientboundAddEntityPacket.getId() + 1);
         }
     }
 

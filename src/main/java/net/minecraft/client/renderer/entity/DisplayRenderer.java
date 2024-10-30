@@ -61,21 +61,27 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         return i != -1 ? LightTexture.block(i) : super.getBlockLightLevel(display, blockPos);
     }
 
+    protected float getShadowRadius(ST displayEntityRenderState) {
+        Display.RenderState renderState = displayEntityRenderState.renderState;
+        return renderState == null ? 0.0F : renderState.shadowRadius().get(displayEntityRenderState.interpolationProgress);
+    }
+
+    protected float getShadowStrength(ST displayEntityRenderState) {
+        Display.RenderState renderState = displayEntityRenderState.renderState;
+        return renderState == null ? 0.0F : renderState.shadowStrength().get(displayEntityRenderState.interpolationProgress);
+    }
+
     public void render(ST displayEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         Display.RenderState renderState = displayEntityRenderState.renderState;
-        if (renderState != null) {
-            if (displayEntityRenderState.hasSubState()) {
-                float f = displayEntityRenderState.interpolationProgress;
-                this.shadowRadius = renderState.shadowRadius().get(f);
-                this.shadowStrength = renderState.shadowStrength().get(f);
-                super.render(displayEntityRenderState, poseStack, multiBufferSource, i);
-                poseStack.pushPose();
-                poseStack.mulPose(this.calculateOrientation(renderState, displayEntityRenderState, new Quaternionf()));
-                Transformation transformation = renderState.transformation().get(f);
-                poseStack.mulPose(transformation.getMatrix());
-                this.renderInner(displayEntityRenderState, poseStack, multiBufferSource, i, f);
-                poseStack.popPose();
-            }
+        if (renderState != null && displayEntityRenderState.hasSubState()) {
+            float f = displayEntityRenderState.interpolationProgress;
+            super.render(displayEntityRenderState, poseStack, multiBufferSource, i);
+            poseStack.pushPose();
+            poseStack.mulPose(this.calculateOrientation(renderState, displayEntityRenderState, new Quaternionf()));
+            Transformation transformation = renderState.transformation().get(f);
+            poseStack.mulPose(transformation.getMatrix());
+            this.renderInner(displayEntityRenderState, poseStack, multiBufferSource, i, f);
+            poseStack.popPose();
         }
     }
 

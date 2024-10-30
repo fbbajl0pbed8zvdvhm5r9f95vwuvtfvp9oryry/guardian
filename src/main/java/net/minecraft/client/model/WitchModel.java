@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -13,13 +14,14 @@ import net.minecraft.client.renderer.entity.state.WitchRenderState;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class WitchModel extends EntityModel<WitchRenderState> implements HeadedModel, VillagerHeadModel {
+public class WitchModel extends EntityModel<WitchRenderState> implements HeadedModel, VillagerLikeModel {
     protected final ModelPart nose;
     private final ModelPart head;
     private final ModelPart hat;
     private final ModelPart hatRim;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
+    private final ModelPart arms;
 
     public WitchModel(ModelPart modelPart) {
         super(modelPart);
@@ -29,6 +31,7 @@ public class WitchModel extends EntityModel<WitchRenderState> implements HeadedM
         this.nose = this.head.getChild("nose");
         this.rightLeg = modelPart.getChild("right_leg");
         this.leftLeg = modelPart.getChild("left_leg");
+        this.arms = modelPart.getChild("arms");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -93,6 +96,12 @@ public class WitchModel extends EntityModel<WitchRenderState> implements HeadedM
         this.head.visible = bl;
         this.hat.visible = bl;
         this.hatRim.visible = bl;
+    }
+
+    @Override
+    public void translateToArms(PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
+        this.arms.translateAndRotate(poseStack);
     }
 }
 

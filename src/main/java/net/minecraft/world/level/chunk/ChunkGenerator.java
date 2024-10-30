@@ -44,6 +44,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NoiseColumn;
@@ -462,7 +463,8 @@ public abstract class ChunkGenerator {
         ChunkGeneratorStructureState chunkGeneratorStructureState,
         StructureManager structureManager,
         ChunkAccess chunkAccess,
-        StructureTemplateManager structureTemplateManager
+        StructureTemplateManager structureTemplateManager,
+        ResourceKey<Level> resourceKey
     ) {
         ChunkPos chunkPos = chunkAccess.getPos();
         SectionPos sectionPos = SectionPos.bottomOf(chunkAccess);
@@ -493,7 +495,8 @@ public abstract class ChunkGenerator {
                                 chunkGeneratorStructureState.getLevelSeed(),
                                 chunkAccess,
                                 chunkPos,
-                                sectionPos
+                                sectionPos,
+                                resourceKey
                             );
                         } else {
                             ArrayList<StructureSet.StructureSelectionEntry> arrayList = new ArrayList<>(list.size());
@@ -529,7 +532,8 @@ public abstract class ChunkGenerator {
                                     chunkGeneratorStructureState.getLevelSeed(),
                                     chunkAccess,
                                     chunkPos,
-                                    sectionPos
+                                    sectionPos,
+                                    resourceKey
                                 )) {
                                     return;
                                 }
@@ -552,14 +556,26 @@ public abstract class ChunkGenerator {
         long l,
         ChunkAccess chunkAccess,
         ChunkPos chunkPos,
-        SectionPos sectionPos
+        SectionPos sectionPos,
+        ResourceKey<Level> resourceKey
     ) {
         Structure structure = structureSelectionEntry.structure().value();
         int i = fetchReferences(structureManager, chunkAccess, sectionPos, structure);
         HolderSet<Biome> holderSet = structure.biomes();
         Predicate<Holder<Biome>> predicate = holderSet::contains;
         StructureStart structureStart = structure.generate(
-            registryAccess, this, this.biomeSource, randomState, structureTemplateManager, l, chunkPos, i, chunkAccess, predicate
+            structureSelectionEntry.structure(),
+            resourceKey,
+            registryAccess,
+            this,
+            this.biomeSource,
+            randomState,
+            structureTemplateManager,
+            l,
+            chunkPos,
+            i,
+            chunkAccess,
+            predicate
         );
         if (structureStart.isValid()) {
             structureManager.setStartForStructure(sectionPos, structure, structureStart, chunkAccess);

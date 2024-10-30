@@ -73,11 +73,6 @@ public class SpawnerBlockEntity extends BlockEntity implements Spawner {
     }
 
     @Override
-    public boolean onlyOpCanSetNbt() {
-        return true;
-    }
-
-    @Override
     public void setEntityId(EntityType<?> entityType, RandomSource randomSource) {
         this.spawner.setEntityId(entityType, this.level, randomSource, this.worldPosition);
         this.setChanged();

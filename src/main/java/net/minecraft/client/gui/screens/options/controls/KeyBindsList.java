@@ -80,7 +80,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
 
         @Override
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, KeyBindsList.this.width / 2 - this.width / 2, j + m - 9 - 1, -1, false);
+            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, KeyBindsList.this.width / 2 - this.width / 2, j + m - 9 - 1, -1);
         }
 
         @Nullable

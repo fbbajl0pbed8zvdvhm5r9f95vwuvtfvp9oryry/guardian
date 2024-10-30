@@ -20,14 +20,13 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.world.inventory.InventoryMenu;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable {
     private static final Logger LOGGER = LogUtils.getLogger();
     @Deprecated
-    public static final ResourceLocation LOCATION_BLOCKS = InventoryMenu.BLOCK_ATLAS;
+    public static final ResourceLocation LOCATION_BLOCKS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
     @Deprecated
     public static final ResourceLocation LOCATION_PARTICLES = ResourceLocation.withDefaultNamespace("textures/atlas/particles.png");
     private List<SpriteContents> sprites = List.of();

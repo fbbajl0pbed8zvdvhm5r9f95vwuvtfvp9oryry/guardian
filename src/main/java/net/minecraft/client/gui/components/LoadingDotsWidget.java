@@ -27,9 +27,9 @@ public class LoadingDotsWidget extends AbstractWidget {
         int k = this.getX() + this.getWidth() / 2;
         int l = this.getY() + this.getHeight() / 2;
         Component component = this.getMessage();
-        guiGraphics.drawString(this.font, component, k - this.font.width(component) / 2, l - 9, -1, false);
+        guiGraphics.drawString(this.font, component, k - this.font.width(component) / 2, l - 9, -1);
         String string = LoadingDotsText.get(Util.getMillis());
-        guiGraphics.drawString(this.font, string, k - this.font.width(string) / 2, l + 9, -8355712, false);
+        guiGraphics.drawString(this.font, string, k - this.font.width(string) / 2, l + 9, -8355712);
     }
 
     @Override

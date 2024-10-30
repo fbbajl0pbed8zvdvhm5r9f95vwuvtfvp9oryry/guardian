@@ -3,6 +3,7 @@ package net.minecraft.world.level;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
@@ -419,7 +420,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
+    public void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
     }
 
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
@@ -688,15 +689,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             if (entity2 != entity && predicate.test(entity2)) {
                 list.add(entity2);
             }
-
-            if (entity2 instanceof EnderDragon) {
-                for (EnderDragonPart enderDragonPart : ((EnderDragon)entity2).getSubEntities()) {
-                    if (entity2 != entity && predicate.test(enderDragonPart)) {
-                        list.add(enderDragonPart);
-                    }
-                }
-            }
         });
+
+        for (EnderDragonPart enderDragonPart : this.dragonParts()) {
+            if (enderDragonPart != entity
+                && enderDragonPart.parentMob != entity
+                && predicate.test(enderDragonPart)
+                && aABB.intersects(enderDragonPart.getBoundingBox())) {
+                list.add(enderDragonPart);
+            }
+        }
+
         return list;
     }
 
@@ -739,6 +742,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Nullable
     public abstract Entity getEntity(int i);
+
+    public abstract Collection<EnderDragonPart> dragonParts();
 
     public void blockEntityChanged(BlockPos blockPos) {
         if (this.hasChunkAt(blockPos)) {

@@ -239,7 +239,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             int s = j + m / 2 - 16;
             RealmsUtil.renderPlayerFace(guiGraphics, k, s, 32, this.playerInfo.getUuid());
             int t = j + m / 2 - 9 / 2;
-            guiGraphics.drawString(RealmsPlayerScreen.this.font, this.playerInfo.getName(), k + 8 + 32, t, p, false);
+            guiGraphics.drawString(RealmsPlayerScreen.this.font, this.playerInfo.getName(), k + 8 + 32, t, p);
             int u = j + m / 2 - 10;
             int v = k + l - this.removeButton.getWidth();
             this.removeButton.setPosition(v, u);
@@ -272,7 +272,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             String string = RealmsPlayerScreen.this.serverData.players != null ? Integer.toString(RealmsPlayerScreen.this.serverData.players.size()) : "0";
             Component component = Component.translatable("mco.configure.world.invited.number", string).withStyle(ChatFormatting.UNDERLINE);
             guiGraphics.drawString(
-                RealmsPlayerScreen.this.font, component, i + this.getRowWidth() / 2 - RealmsPlayerScreen.this.font.width(component) / 2, j, -1, false
+                RealmsPlayerScreen.this.font, component, i + this.getRowWidth() / 2 - RealmsPlayerScreen.this.font.width(component) / 2, j, -1
             );
         }
 

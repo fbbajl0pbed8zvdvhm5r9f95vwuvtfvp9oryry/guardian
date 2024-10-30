@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -462,7 +463,9 @@ public class BlockPos extends Vec3i {
         };
     }
 
-    public static int breadthFirstTraversal(BlockPos blockPos, int i, int j, BiConsumer<BlockPos, Consumer<BlockPos>> biConsumer, Predicate<BlockPos> predicate) {
+    public static int breadthFirstTraversal(
+        BlockPos blockPos, int i, int j, BiConsumer<BlockPos, Consumer<BlockPos>> biConsumer, Function<BlockPos, BlockPos.TraversalNodeStatus> function
+    ) {
         Queue<Pair<BlockPos, Integer>> queue = new ArrayDeque<>();
         LongSet longSet = new LongOpenHashSet();
         queue.add(Pair.of(blockPos, 0));
@@ -473,13 +476,20 @@ public class BlockPos extends Vec3i {
             BlockPos blockPos2 = pair.getLeft();
             int l = pair.getRight();
             long m = blockPos2.asLong();
-            if (longSet.add(m) && predicate.test(blockPos2)) {
-                if (++k >= j) {
-                    return k;
-                }
+            if (longSet.add(m)) {
+                BlockPos.TraversalNodeStatus traversalNodeStatus = function.apply(blockPos2);
+                if (traversalNodeStatus != BlockPos.TraversalNodeStatus.SKIP) {
+                    if (traversalNodeStatus == BlockPos.TraversalNodeStatus.STOP) {
+                        break;
+                    }
 
-                if (l < i) {
-                    biConsumer.accept(blockPos2, blockPosx -> queue.add(Pair.of(blockPosx, l + 1)));
+                    if (++k >= j) {
+                        return k;
+                    }
+
+                    if (l < i) {
+                        biConsumer.accept(blockPos2, blockPosx -> queue.add(Pair.of(blockPosx, l + 1)));
+                    }
                 }
             }
         }
@@ -608,6 +618,12 @@ public class BlockPos extends Vec3i {
         public BlockPos immutable() {
             return new BlockPos(this);
         }
+    }
+
+    public enum TraversalNodeStatus {
+        ACCEPT,
+        SKIP,
+        STOP;
     }
 }
 

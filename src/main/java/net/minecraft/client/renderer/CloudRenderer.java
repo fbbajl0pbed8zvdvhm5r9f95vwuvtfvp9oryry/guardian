@@ -158,7 +158,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             }
 
             if (!this.vertexBufferEmpty) {
-                RenderSystem.setShaderColor(ARGB.from8BitChannel(ARGB.red(i)), ARGB.from8BitChannel(ARGB.green(i)), ARGB.from8BitChannel(ARGB.blue(i)), 1.0F);
+                RenderSystem.setShaderColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), 1.0F);
                 if (cloudStatus == CloudStatus.FANCY) {
                     this.drawWithRenderType(RenderType.cloudsDepthOnly(), matrix4f, matrix4f2, o, h, p);
                 }

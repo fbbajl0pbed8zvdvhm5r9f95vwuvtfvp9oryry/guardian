@@ -30,7 +30,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class MultifaceBlock extends Block {
+public class MultifaceBlock extends Block {
+    public static final MapCodec<MultifaceBlock> CODEC = simpleCodec(MultifaceBlock::new);
     private static final float AABB_OFFSET = 1.0F;
     private static final VoxelShape UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
@@ -53,6 +54,11 @@ public abstract class MultifaceBlock extends Block {
     private final boolean canMirrorX;
     private final boolean canMirrorZ;
 
+    @Override
+    protected MapCodec<? extends MultifaceBlock> codec() {
+        return CODEC;
+    }
+
     public MultifaceBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(getDefaultMultifaceState(this.stateDefinition));
@@ -61,9 +67,6 @@ public abstract class MultifaceBlock extends Block {
         this.canMirrorX = Direction.Plane.HORIZONTAL.stream().filter(Direction.Axis.X).filter(this::isFaceSupported).count() % 2L == 0L;
         this.canMirrorZ = Direction.Plane.HORIZONTAL.stream().filter(Direction.Axis.Z).filter(this::isFaceSupported).count() % 2L == 0L;
     }
-
-    @Override
-    protected abstract MapCodec<? extends MultifaceBlock> codec();
 
     public static Set<Direction> availableFaces(BlockState blockState) {
         if (!(blockState.getBlock() instanceof MultifaceBlock)) {
@@ -147,8 +150,7 @@ public abstract class MultifaceBlock extends Block {
 
         for (Direction direction : DIRECTIONS) {
             if (hasFace(blockState, direction)) {
-                BlockPos blockPos2 = blockPos.relative(direction);
-                if (!canAttachTo(levelReader, direction, blockPos2, levelReader.getBlockState(blockPos2))) {
+                if (!canAttachTo(levelReader, blockPos, direction)) {
                     return false;
                 }
 
@@ -235,6 +237,12 @@ public abstract class MultifaceBlock extends Block {
         return blockState.getValueOrElse(booleanProperty, false);
     }
 
+    public static boolean canAttachTo(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+        BlockPos blockPos2 = blockPos.relative(direction);
+        BlockState blockState = blockGetter.getBlockState(blockPos2);
+        return canAttachTo(blockGetter, direction, blockPos2, blockState);
+    }
+
     public static boolean canAttachTo(BlockGetter blockGetter, Direction direction, BlockPos blockPos, BlockState blockState) {
         return Block.isFaceFull(blockState.getBlockSupportShape(blockGetter, blockPos), direction.getOpposite())
             || Block.isFaceFull(blockState.getCollisionShape(blockGetter, blockPos), direction.getOpposite());
@@ -294,7 +302,5 @@ public abstract class MultifaceBlock extends Block {
 
         return false;
     }
-
-    public abstract MultifaceSpreader getSpreader();
 }
 

@@ -99,7 +99,8 @@ import net.minecraft.network.protocol.game.ServerboundLockDifficultyPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket;
-import net.minecraft.network.protocol.game.ServerboundPickItemPacket;
+import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
+import net.minecraft.network.protocol.game.ServerboundPickItemFromEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundPlaceRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -150,6 +151,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
@@ -163,7 +165,6 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -641,13 +642,65 @@ public class ServerGamePacketListenerImpl
     }
 
     @Override
-    public void handlePickItem(ServerboundPickItemPacket serverboundPickItemPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundPickItemPacket, this, this.player.serverLevel());
-        this.player.getInventory().pickSlot(serverboundPickItemPacket.getSlot());
-        int i = this.player.getInventory().selected;
-        this.player.connection.send(this.player.getInventory().createInventoryUpdatePacket(i));
-        this.player.connection.send(this.player.getInventory().createInventoryUpdatePacket(serverboundPickItemPacket.getSlot()));
-        this.player.connection.send(new ClientboundSetHeldSlotPacket(i));
+    public void handlePickItemFromBlock(ServerboundPickItemFromBlockPacket serverboundPickItemFromBlockPacket) {
+        ServerLevel serverLevel = this.player.serverLevel();
+        PacketUtils.ensureRunningOnSameThread(serverboundPickItemFromBlockPacket, this, serverLevel);
+        BlockPos blockPos = serverboundPickItemFromBlockPacket.pos();
+        if (this.player.canInteractWithBlock(blockPos, 1.0)) {
+            if (serverLevel.isLoaded(blockPos)) {
+                BlockState blockState = serverLevel.getBlockState(blockPos);
+                ItemStack itemStack = blockState.getCloneItemStack(serverLevel, blockPos);
+                if (!itemStack.isEmpty()) {
+                    if (this.player.hasInfiniteMaterials() && serverboundPickItemFromBlockPacket.includeData()) {
+                        addBlockDataToItem(blockState, serverLevel, blockPos, itemStack);
+                    }
+
+                    this.tryPickItem(itemStack);
+                }
+            }
+        }
+    }
+
+    private static void addBlockDataToItem(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack) {
+        BlockEntity blockEntity = blockState.hasBlockEntity() ? serverLevel.getBlockEntity(blockPos) : null;
+        if (blockEntity != null) {
+            CompoundTag compoundTag = blockEntity.saveCustomOnly(serverLevel.registryAccess());
+            blockEntity.removeComponentsFromTag(compoundTag);
+            BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), compoundTag);
+            itemStack.applyComponents(blockEntity.collectComponents());
+        }
+    }
+
+    @Override
+    public void handlePickItemFromEntity(ServerboundPickItemFromEntityPacket serverboundPickItemFromEntityPacket) {
+        ServerLevel serverLevel = this.player.serverLevel();
+        PacketUtils.ensureRunningOnSameThread(serverboundPickItemFromEntityPacket, this, serverLevel);
+        Entity entity = serverLevel.getEntity(serverboundPickItemFromEntityPacket.id());
+        if (entity != null && this.player.canInteractWithEntity(entity, 3.0)) {
+            ItemStack itemStack = entity.getPickResult();
+            if (itemStack != null && !itemStack.isEmpty()) {
+                this.tryPickItem(itemStack);
+            }
+        }
+    }
+
+    private void tryPickItem(ItemStack itemStack) {
+        if (itemStack.isItemEnabled(this.player.level().enabledFeatures())) {
+            Inventory inventory = this.player.getInventory();
+            int i = inventory.findSlotMatchingItem(itemStack);
+            if (i != -1) {
+                if (Inventory.isHotbarSlot(i)) {
+                    inventory.selected = i;
+                } else {
+                    inventory.pickSlot(i);
+                }
+            } else if (this.player.hasInfiniteMaterials()) {
+                inventory.addAndPickItem(itemStack);
+            }
+
+            this.player.connection.send(new ClientboundSetHeldSlotPacket(inventory.selected));
+            this.player.inventoryMenu.broadcastChanges();
+        }
     }
 
     @Override
@@ -1767,27 +1820,15 @@ public class ServerGamePacketListenerImpl
         if (this.player.gameMode.isCreative()) {
             boolean bl = serverboundSetCreativeModeSlotPacket.slotNum() < 0;
             ItemStack itemStack = serverboundSetCreativeModeSlotPacket.itemStack();
-            ItemStack itemStack2 = itemStack.copy();
             if (!itemStack.isItemEnabled(this.player.level().enabledFeatures())) {
                 return;
-            }
-
-            CustomData customData = itemStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
-            if (customData.contains("x") && customData.contains("y") && customData.contains("z")) {
-                BlockPos blockPos = BlockEntity.getPosFromTag(customData.getUnsafe());
-                if (this.player.level().isLoaded(blockPos)) {
-                    BlockEntity blockEntity = this.player.level().getBlockEntity(blockPos);
-                    if (blockEntity != null) {
-                        blockEntity.saveToItem(itemStack, this.player.level().registryAccess());
-                    }
-                }
             }
 
             boolean bl2 = serverboundSetCreativeModeSlotPacket.slotNum() >= 1 && serverboundSetCreativeModeSlotPacket.slotNum() <= 45;
             boolean bl3 = itemStack.isEmpty() || itemStack.getCount() <= itemStack.getMaxStackSize();
             if (bl2 && bl3) {
                 this.player.inventoryMenu.getSlot(serverboundSetCreativeModeSlotPacket.slotNum()).setByPlayer(itemStack);
-                this.player.inventoryMenu.setRemoteSlot(serverboundSetCreativeModeSlotPacket.slotNum(), itemStack2);
+                this.player.inventoryMenu.setRemoteSlot(serverboundSetCreativeModeSlotPacket.slotNum(), itemStack);
                 this.player.inventoryMenu.broadcastChanges();
             } else if (bl && bl3) {
                 if (this.dropSpamThrottler.isUnderThreshold()) {
@@ -1828,7 +1869,11 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleClientInformation(ServerboundClientInformationPacket serverboundClientInformationPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundClientInformationPacket, this, this.player.serverLevel());
+        boolean bl = this.player.isModelPartShown(PlayerModelPart.HAT);
         this.player.updateOptions(serverboundClientInformationPacket.information());
+        if (this.player.isModelPartShown(PlayerModelPart.HAT) != bl) {
+            this.server.getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_HAT, this.player));
+        }
     }
 
     @Override
