@@ -19,7 +19,7 @@ public class WitherEntityRenderer extends MobEntityRenderer<WitherEntity, Wither
 
     public WitherEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new WitherEntityModel(context.getPart(EntityModelLayers.WITHER)), 1.0F);
-        this.addFeature(new WitherArmorFeatureRenderer(this, context.getModelLoader()));
+        this.addFeature(new WitherArmorFeatureRenderer(this, context.getEntityModels()));
     }
 
     protected int getBlockLight(WitherEntity witherEntity, BlockPos blockPos) {

@@ -840,8 +840,6 @@ public class ItemGroups {
                     entries.add(Items.FERN);
                     entries.add(Items.DEAD_BUSH);
                     entries.add(Items.DANDELION);
-                    entries.add(Items.OPEN_EYEBLOSSOM);
-                    entries.add(Items.CLOSED_EYEBLOSSOM);
                     entries.add(Items.POPPY);
                     entries.add(Items.BLUE_ORCHID);
                     entries.add(Items.ALLIUM);
@@ -854,6 +852,8 @@ public class ItemGroups {
                     entries.add(Items.CORNFLOWER);
                     entries.add(Items.LILY_OF_THE_VALLEY);
                     entries.add(Items.TORCHFLOWER);
+                    entries.add(Items.CLOSED_EYEBLOSSOM);
+                    entries.add(Items.OPEN_EYEBLOSSOM);
                     entries.add(Items.WITHER_ROSE);
                     entries.add(Items.PINK_PETALS);
                     entries.add(Items.SPORE_BLOSSOM);

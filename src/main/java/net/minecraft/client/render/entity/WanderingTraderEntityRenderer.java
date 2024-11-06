@@ -6,6 +6,7 @@ import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
 import net.minecraft.client.render.entity.feature.VillagerHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.VillagerResemblingModel;
+import net.minecraft.client.render.entity.state.ItemHolderEntityRenderState;
 import net.minecraft.client.render.entity.state.VillagerEntityRenderState;
 import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.util.Identifier;
@@ -16,8 +17,8 @@ public class WanderingTraderEntityRenderer extends MobEntityRenderer<WanderingTr
 
     public WanderingTraderEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new VillagerResemblingModel(context.getPart(EntityModelLayers.WANDERING_TRADER)), 0.5F);
-        this.addFeature(new HeadFeatureRenderer<>(this, context.getModelLoader(), context.getItemRenderer()));
-        this.addFeature(new VillagerHeldItemFeatureRenderer<>(this, context.getItemRenderer()));
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels()));
+        this.addFeature(new VillagerHeldItemFeatureRenderer<>(this));
     }
 
     public Identifier getTexture(VillagerEntityRenderState villagerEntityRenderState) {
@@ -30,6 +31,7 @@ public class WanderingTraderEntityRenderer extends MobEntityRenderer<WanderingTr
 
     public void updateRenderState(WanderingTraderEntity wanderingTraderEntity, VillagerEntityRenderState villagerEntityRenderState, float f) {
         super.updateRenderState(wanderingTraderEntity, villagerEntityRenderState, f);
+        ItemHolderEntityRenderState.update(wanderingTraderEntity, villagerEntityRenderState, this.itemModelResolver);
         villagerEntityRenderState.headRolling = wanderingTraderEntity.getHeadRollingTimeLeft() > 0;
     }
 }

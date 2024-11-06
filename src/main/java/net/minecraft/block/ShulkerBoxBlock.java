@@ -44,7 +44,6 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class ShulkerBoxBlock extends BlockWithEntity {
     public static final MapCodec<ShulkerBoxBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -225,23 +224,6 @@ public class ShulkerBoxBlock extends BlockWithEntity {
     @Override
     protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
         return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
-    }
-
-    @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-        ItemStack itemStack = super.getPickStack(world, pos, state);
-        world.getBlockEntity(pos, BlockEntityType.SHULKER_BOX).ifPresent(blockEntity -> blockEntity.setStackNbt(itemStack, world.getRegistryManager()));
-        return itemStack;
-    }
-
-    @Nullable
-    public static DyeColor getColor(Item item) {
-        return getColor(Block.getBlockFromItem(item));
-    }
-
-    @Nullable
-    public static DyeColor getColor(Block block) {
-        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     public static Block get(@Nullable DyeColor dyeColor) {

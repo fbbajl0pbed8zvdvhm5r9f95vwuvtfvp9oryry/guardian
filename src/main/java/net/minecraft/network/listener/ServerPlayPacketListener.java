@@ -29,6 +29,7 @@ import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerLoadedC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSessionC2SPacket;
 import net.minecraft.network.packet.c2s.play.QueryBlockNbtC2SPacket;
@@ -56,7 +57,7 @@ import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 /**
  * A server side packet listener where play stage packets from a client are processed.
  */
-public interface ServerPlayPacketListener extends ServerCommonPacketListener, ServerQueryPingPacketListener {
+public interface ServerPlayPacketListener extends ServerQueryPingPacketListener, ServerCommonPacketListener {
     @Override
     default NetworkPhase getPhase() {
         return NetworkPhase.PLAY;
@@ -111,6 +112,8 @@ public interface ServerPlayPacketListener extends ServerCommonPacketListener, Se
     void onVehicleMove(VehicleMoveC2SPacket packet);
 
     void onTeleportConfirm(TeleportConfirmC2SPacket packet);
+
+    void onPlayerLoaded(PlayerLoadedC2SPacket packet);
 
     void onRecipeBookData(RecipeBookDataC2SPacket packet);
 

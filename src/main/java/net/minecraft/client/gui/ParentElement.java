@@ -41,18 +41,20 @@ public interface ParentElement extends Element {
 
     @Override
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
-        for (Element element : this.children()) {
-            if (element.mouseClicked(mouseX, mouseY, button)) {
-                this.setFocused(element);
-                if (button == 0) {
-                    this.setDragging(true);
-                }
+        Optional<Element> optional = this.hoveredElement(mouseX, mouseY);
+        if (optional.isEmpty()) {
+            return false;
+        }
 
-                return true;
+        Element element = optional.get();
+        if (element.mouseClicked(mouseX, mouseY, button)) {
+            this.setFocused(element);
+            if (button == 0) {
+                this.setDragging(true);
             }
         }
 
-        return false;
+        return true;
     }
 
     @Override
@@ -140,7 +142,7 @@ public interface ParentElement extends Element {
         boolean bl = navigation.forward();
         Element element = this.getFocused();
         List<? extends Element> list = new ArrayList<>(this.children());
-        Collections.sort(list, Comparator.comparingInt(elementx -> elementx.getNavigationOrder()));
+        Collections.sort(list, Comparator.comparingInt(child -> child.getNavigationOrder()));
         int i = list.indexOf(element);
         int j;
         if (element != null && i >= 0) {
@@ -171,7 +173,7 @@ public interface ParentElement extends Element {
         Element element = this.getFocused();
         if (element == null) {
             NavigationDirection navigationDirection = navigation.direction();
-            ScreenRect screenRect = this.getNavigationFocus().getBorder(navigationDirection.getOpposite());
+            ScreenRect screenRect = this.getBorder(navigationDirection.getOpposite());
             return GuiNavigationPath.of(this, this.computeChildPath(screenRect, navigationDirection, null, navigation));
         } else {
             ScreenRect screenRect2 = element.getNavigationFocus();

@@ -2,6 +2,9 @@ package net.minecraft.resource;
 
 import java.util.List;
 import java.util.Map;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 
 public class ResourceFinder {
@@ -15,6 +18,10 @@ public class ResourceFinder {
 
     public static ResourceFinder json(String directoryName) {
         return new ResourceFinder(directoryName, ".json");
+    }
+
+    public static ResourceFinder json(RegistryKey<? extends Registry<?>> registryRef) {
+        return json(RegistryKeys.getPath(registryRef));
     }
 
     /**

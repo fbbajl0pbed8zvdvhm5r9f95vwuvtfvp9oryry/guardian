@@ -2,26 +2,25 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.state.FlyingItemEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FlyingItemEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> extends EntityRenderer<T, FlyingItemEntityRenderState> {
-    private final ItemRenderer itemRenderer;
+    private final ItemModelManager itemModelManager;
     private final float scale;
     private final boolean lit;
 
     public FlyingItemEntityRenderer(EntityRendererFactory.Context ctx, float scale, boolean lit) {
         super(ctx);
-        this.itemRenderer = ctx.getItemRenderer();
+        this.itemModelManager = ctx.getItemModelManager();
         this.scale = scale;
         this.lit = lit;
     }
@@ -39,20 +38,7 @@ public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> exten
         matrixStack.push();
         matrixStack.scale(this.scale, this.scale, this.scale);
         matrixStack.multiply(this.dispatcher.getRotation());
-        if (flyingItemEntityRenderState.model != null) {
-            this.itemRenderer
-                .renderItem(
-                    flyingItemEntityRenderState.stack,
-                    ModelTransformationMode.GROUND,
-                    false,
-                    matrixStack,
-                    vertexConsumerProvider,
-                    i,
-                    OverlayTexture.DEFAULT_UV,
-                    flyingItemEntityRenderState.model
-                );
-        }
-
+        flyingItemEntityRenderState.itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
         matrixStack.pop();
         super.render(flyingItemEntityRenderState, matrixStack, vertexConsumerProvider, i);
     }
@@ -63,9 +49,7 @@ public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> exten
 
     public void updateRenderState(T entity, FlyingItemEntityRenderState flyingItemEntityRenderState, float f) {
         super.updateRenderState(entity, flyingItemEntityRenderState, f);
-        ItemStack itemStack = entity.getStack();
-        flyingItemEntityRenderState.model = !itemStack.isEmpty() ? this.itemRenderer.getModel(itemStack, entity.getWorld(), null, entity.getId()) : null;
-        flyingItemEntityRenderState.stack = itemStack.copy();
+        this.itemModelManager.updateForNonLivingEntity(flyingItemEntityRenderState.itemRenderState, entity.getStack(), ModelTransformationMode.GROUND, entity);
     }
 }
 

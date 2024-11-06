@@ -646,7 +646,11 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     }
 
     protected Box calculateBoundingBox() {
-        return this.dimensions.getBoxAt(this.pos);
+        return this.calculateDefaultBoundingBox(this.pos);
+    }
+
+    private Box calculateDefaultBoundingBox(Vec3d pos) {
+        return this.dimensions.getBoxAt(pos);
     }
 
     protected void refreshPosition() {
@@ -881,6 +885,10 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         this.updateSupportingBlockPos(onGround, null);
     }
 
+    public void setMovement(boolean onGround, Vec3d movement) {
+        this.setMovement(onGround, this.horizontalCollision, movement);
+    }
+
     public void setMovement(boolean onGround, boolean horizontalCollision, Vec3d movement) {
         this.onGround = onGround;
         this.horizontalCollision = horizontalCollision;
@@ -968,15 +976,18 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             boolean bl = !MathHelper.approximatelyEquals(movement.x, vec3d.x);
             boolean bl2 = !MathHelper.approximatelyEquals(movement.z, vec3d.z);
             this.horizontalCollision = bl || bl2;
-            this.verticalCollision = movement.y != vec3d.y;
-            this.groundCollision = this.verticalCollision && movement.y < 0.0;
+            if (Math.abs(movement.y) > 0.0 || this.isLocalPlayerOrLogicalSideForUpdatingMovement()) {
+                this.verticalCollision = movement.y != vec3d.y;
+                this.groundCollision = this.verticalCollision && movement.y < 0.0;
+                this.setMovement(this.groundCollision, this.horizontalCollision, vec3d);
+            }
+
             if (this.horizontalCollision) {
                 this.collidedSoftly = this.hasCollidedSoftly(vec3d);
             } else {
                 this.collidedSoftly = false;
             }
 
-            this.setMovement(this.groundCollision, this.horizontalCollision, vec3d);
             BlockPos blockPos = this.getLandingPos();
             BlockState blockState = this.getWorld().getBlockState(blockPos);
             if (!this.getWorld().isClient() || this.isLogicalSideForUpdatingMovement()) {
@@ -1385,12 +1396,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
     private void checkBlockCollision(List<Entity.QueuedCollisionCheck> queuedCollisionChecks, Set<BlockState> collidedBlocks) {
         if (this.shouldTickBlockCollision()) {
-            Box box = this.getBoundingBox().contract(1.0E-5F);
             LongSet longSet = this.collidedBlockPositions;
 
             for (Entity.QueuedCollisionCheck queuedCollisionCheck : queuedCollisionChecks) {
                 Vec3d vec3d = queuedCollisionCheck.from();
                 Vec3d vec3d2 = queuedCollisionCheck.to();
+                Box box = this.calculateDefaultBoundingBox(vec3d2).contract(1.0E-5F);
 
                 for (BlockPos blockPos : BlockView.collectCollisionsBetween(vec3d, vec3d2, box)) {
                     if (!this.isAlive()) {
@@ -1426,9 +1437,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     }
 
     private boolean collides(Vec3d oldPos, Vec3d newPos, BlockPos blockPos, VoxelShape shape) {
-        Box box = this.getBoundingBox().offset(this.getBoundingBox().getCenter().multiply(-1.0)).offset(newPos);
-        Vec3d vec3d = oldPos.subtract(box.getHorizontalCenter());
-        return this.getBoundingBox().collides(vec3d, shape.offset(new Vec3d(blockPos)).getBoundingBoxes());
+        Box box = this.calculateDefaultBoundingBox(oldPos);
+        Vec3d vec3d = newPos.subtract(oldPos);
+        return box.collides(vec3d, shape.offset(new Vec3d(blockPos)).getBoundingBoxes());
     }
 
     /**
@@ -2277,7 +2288,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return false;
     }
 
-    public void updateKilledAdvancementCriterion(Entity entityKilled, int score, DamageSource damageSource) {
+    public void updateKilledAdvancementCriterion(Entity entityKilled, DamageSource damageSource) {
         if (entityKilled instanceof ServerPlayerEntity) {
             Criteria.ENTITY_KILLED_PLAYER.trigger((ServerPlayerEntity)entityKilled, this, damageSource);
         }

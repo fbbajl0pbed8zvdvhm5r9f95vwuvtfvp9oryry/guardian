@@ -13,7 +13,6 @@ public class AmphibiousSwimNavigation extends EntityNavigation {
     @Override
     protected PathNodeNavigator createPathNodeNavigator(int range) {
         this.nodeMaker = new AmphibiousPathNodeMaker(false);
-        this.nodeMaker.setCanEnterOpenDoors(true);
         return new PathNodeNavigator(this.nodeMaker, range);
     }
 

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
 import net.minecraft.client.render.entity.model.IllagerEntityModel;
+import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.render.entity.state.IllagerEntityRenderState;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.item.CrossbowItem;
@@ -12,11 +13,12 @@ import net.minecraft.item.CrossbowItem;
 public abstract class IllagerEntityRenderer<T extends IllagerEntity, S extends IllagerEntityRenderState> extends MobEntityRenderer<T, S, IllagerEntityModel<S>> {
     protected IllagerEntityRenderer(EntityRendererFactory.Context ctx, IllagerEntityModel<S> model, float shadowRadius) {
         super(ctx, model, shadowRadius);
-        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getModelLoader(), ctx.getItemRenderer()));
+        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getEntityModels()));
     }
 
     public void updateRenderState(T illagerEntity, S illagerEntityRenderState, float f) {
         super.updateRenderState(illagerEntity, illagerEntityRenderState, f);
+        ArmedEntityRenderState.updateRenderState(illagerEntity, illagerEntityRenderState, this.itemModelResolver);
         illagerEntityRenderState.hasVehicle = illagerEntity.hasVehicle();
         illagerEntityRenderState.illagerMainArm = illagerEntity.getMainArm();
         illagerEntityRenderState.illagerState = illagerEntity.getState();

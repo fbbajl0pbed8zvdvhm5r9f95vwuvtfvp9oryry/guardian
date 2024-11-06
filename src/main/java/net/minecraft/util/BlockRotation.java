@@ -22,43 +22,51 @@ public enum BlockRotation implements StringIdentifiable {
     }
 
     public BlockRotation rotate(BlockRotation rotation) {
-        switch (rotation) {
-            case CLOCKWISE_180:
+        return switch (rotation) {
+            case CLOCKWISE_90 -> {
                 switch (this) {
                     case NONE:
-                        return CLOCKWISE_180;
+                        yield CLOCKWISE_90;
                     case CLOCKWISE_90:
-                        return COUNTERCLOCKWISE_90;
+                        yield CLOCKWISE_180;
                     case CLOCKWISE_180:
-                        return NONE;
+                        yield COUNTERCLOCKWISE_90;
                     case COUNTERCLOCKWISE_90:
-                        return CLOCKWISE_90;
+                        yield NONE;
+                    default:
+                        throw new MatchException(null, null);
                 }
-            case COUNTERCLOCKWISE_90:
+            }
+            case CLOCKWISE_180 -> {
                 switch (this) {
                     case NONE:
-                        return COUNTERCLOCKWISE_90;
+                        yield CLOCKWISE_180;
                     case CLOCKWISE_90:
-                        return NONE;
+                        yield COUNTERCLOCKWISE_90;
                     case CLOCKWISE_180:
-                        return CLOCKWISE_90;
+                        yield NONE;
                     case COUNTERCLOCKWISE_90:
-                        return CLOCKWISE_180;
+                        yield CLOCKWISE_90;
+                    default:
+                        throw new MatchException(null, null);
                 }
-            case CLOCKWISE_90:
+            }
+            case COUNTERCLOCKWISE_90 -> {
                 switch (this) {
                     case NONE:
-                        return CLOCKWISE_90;
+                        yield COUNTERCLOCKWISE_90;
                     case CLOCKWISE_90:
-                        return CLOCKWISE_180;
+                        yield NONE;
                     case CLOCKWISE_180:
-                        return COUNTERCLOCKWISE_90;
+                        yield CLOCKWISE_90;
                     case COUNTERCLOCKWISE_90:
-                        return NONE;
+                        yield CLOCKWISE_180;
+                    default:
+                        throw new MatchException(null, null);
                 }
-            default:
-                return this;
-        }
+            }
+            default -> this;
+        };
     }
 
     public DirectionTransformation getDirectionTransformation() {
@@ -70,29 +78,21 @@ public enum BlockRotation implements StringIdentifiable {
             return direction;
         }
 
-        switch (this) {
-            case CLOCKWISE_90:
-                return direction.rotateYClockwise();
-            case CLOCKWISE_180:
-                return direction.getOpposite();
-            case COUNTERCLOCKWISE_90:
-                return direction.rotateYCounterclockwise();
-            default:
-                return direction;
-        }
+        return switch (this) {
+            case CLOCKWISE_90 -> direction.rotateYClockwise();
+            case CLOCKWISE_180 -> direction.getOpposite();
+            case COUNTERCLOCKWISE_90 -> direction.rotateYCounterclockwise();
+            default -> direction;
+        };
     }
 
     public int rotate(int rotation, int fullTurn) {
-        switch (this) {
-            case CLOCKWISE_90:
-                return (rotation + fullTurn / 4) % fullTurn;
-            case CLOCKWISE_180:
-                return (rotation + fullTurn / 2) % fullTurn;
-            case COUNTERCLOCKWISE_90:
-                return (rotation + fullTurn * 3 / 4) % fullTurn;
-            default:
-                return rotation;
-        }
+        return switch (this) {
+            case CLOCKWISE_90 -> (rotation + fullTurn / 4) % fullTurn;
+            case CLOCKWISE_180 -> (rotation + fullTurn / 2) % fullTurn;
+            case COUNTERCLOCKWISE_90 -> (rotation + fullTurn * 3 / 4) % fullTurn;
+            default -> rotation;
+        };
     }
 
     public static BlockRotation random(Random random) {

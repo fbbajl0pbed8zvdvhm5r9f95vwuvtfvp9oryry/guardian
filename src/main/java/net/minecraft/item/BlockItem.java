@@ -40,9 +40,11 @@ import net.minecraft.world.event.GameEvent;
  * block in the world.
  */
 public class BlockItem extends Item {
-    private static final Text OP_BLOCK_WARNING_LINE_1 = Text.translatable("item.op_block_warning.line1").formatted(Formatting.RED, Formatting.BOLD);
-    private static final Text OP_BLOCK_WARNING_LINE_2 = Text.translatable("item.op_block_warning.line2").formatted(Formatting.RED);
-    private static final Text OP_BLOCK_WARNING_LINE_3 = Text.translatable("item.op_block_warning.line3").formatted(Formatting.RED);
+    public static final List<Text> OPERATOR_BLOCK_WARNINGS = List.of(
+        Text.translatable("item.op_block_warning.line1").formatted(Formatting.RED, Formatting.BOLD),
+        Text.translatable("item.op_block_warning.line2").formatted(Formatting.RED),
+        Text.translatable("item.op_block_warning.line3").formatted(Formatting.RED)
+    );
     @Deprecated
     private final Block block;
 
@@ -212,15 +214,18 @@ public class BlockItem extends Item {
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
         super.appendTooltip(stack, context, tooltip, type);
         this.getBlock().appendTooltip(stack, context, tooltip, type);
-        NbtComponent nbtComponent = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
-        if (nbtComponent != null && context.getPlayerPermissionLevel() >= 2) {
-            BlockEntityType<?> blockEntityType = getBlockEntityId(context.getRegistryLookup(), nbtComponent);
-            if (blockEntityType != null && blockEntityType.canPotentiallyExecuteCommands()) {
-                tooltip.add(OP_BLOCK_WARNING_LINE_1);
-                tooltip.add(OP_BLOCK_WARNING_LINE_2);
-                tooltip.add(OP_BLOCK_WARNING_LINE_3);
+    }
+
+    public static boolean shouldShowOperatorBlockWarnings(ItemStack stack, @Nullable PlayerEntity player) {
+        if (player != null && player.getPermissionLevel() >= 2) {
+            NbtComponent nbtComponent = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
+            if (nbtComponent != null) {
+                BlockEntityType<?> blockEntityType = getBlockEntityId(player.getWorld().getRegistryManager(), nbtComponent);
+                return blockEntityType != null && blockEntityType.canPotentiallyExecuteCommands();
             }
         }
+
+        return false;
     }
 
     public Block getBlock() {

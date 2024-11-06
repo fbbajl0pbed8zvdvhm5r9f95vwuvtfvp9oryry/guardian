@@ -6,7 +6,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.model.TridentRiptideEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
@@ -18,9 +18,9 @@ public class TridentRiptideFeatureRenderer extends FeatureRenderer<PlayerEntityR
     public static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/trident_riptide.png");
     private final TridentRiptideEntityModel model;
 
-    public TridentRiptideFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context, EntityModelLoader modelLoader) {
+    public TridentRiptideFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context, LoadedEntityModels entityModels) {
         super(context);
-        this.model = new TridentRiptideEntityModel(modelLoader.getModelPart(EntityModelLayers.SPIN_ATTACK));
+        this.model = new TridentRiptideEntityModel(entityModels.getModelPart(EntityModelLayers.SPIN_ATTACK));
     }
 
     public void render(

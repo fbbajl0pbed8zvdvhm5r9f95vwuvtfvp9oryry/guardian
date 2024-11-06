@@ -3,11 +3,15 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.DrownedOverlayFeatureRenderer;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.DrownedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.ZombieEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.mob.DrownedEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -26,7 +30,7 @@ public class DrownedEntityRenderer extends ZombieBaseEntityRenderer<DrownedEntit
             new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED_BABY_INNER_ARMOR)),
             new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED_BABY_OUTER_ARMOR))
         );
-        this.addFeature(new DrownedOverlayFeatureRenderer(this, context.getModelLoader()));
+        this.addFeature(new DrownedOverlayFeatureRenderer(this, context.getEntityModels()));
     }
 
     public ZombieEntityRenderState createRenderState() {
@@ -46,6 +50,13 @@ public class DrownedEntityRenderer extends ZombieBaseEntityRenderer<DrownedEntit
             float j = MathHelper.lerp(h, 0.0F, i);
             matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(j), 0.0F, zombieEntityRenderState.height / 2.0F / g, 0.0F);
         }
+    }
+
+    protected BipedEntityModel.ArmPose getArmPose(DrownedEntity drownedEntity, Arm arm) {
+        ItemStack itemStack = drownedEntity.getStackInArm(arm);
+        return drownedEntity.getMainArm() == arm && drownedEntity.isAttacking() && itemStack.isOf(Items.TRIDENT)
+            ? BipedEntityModel.ArmPose.THROW_SPEAR
+            : BipedEntityModel.ArmPose.EMPTY;
     }
 }
 

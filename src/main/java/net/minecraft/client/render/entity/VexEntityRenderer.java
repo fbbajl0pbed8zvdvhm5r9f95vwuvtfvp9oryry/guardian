@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.VexEntityModel;
+import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.render.entity.state.VexEntityRenderState;
 import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.util.Identifier;
@@ -17,7 +18,7 @@ public class VexEntityRenderer extends MobEntityRenderer<VexEntity, VexEntityRen
 
     public VexEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new VexEntityModel(context.getPart(EntityModelLayers.VEX)), 0.3F);
-        this.addFeature(new HeldItemFeatureRenderer<>(this, context.getItemRenderer()));
+        this.addFeature(new HeldItemFeatureRenderer<>(this));
     }
 
     protected int getBlockLight(VexEntity vexEntity, BlockPos blockPos) {
@@ -34,6 +35,7 @@ public class VexEntityRenderer extends MobEntityRenderer<VexEntity, VexEntityRen
 
     public void updateRenderState(VexEntity vexEntity, VexEntityRenderState vexEntityRenderState, float f) {
         super.updateRenderState(vexEntity, vexEntityRenderState, f);
+        ArmedEntityRenderState.updateRenderState(vexEntity, vexEntityRenderState, this.itemModelResolver);
         vexEntityRenderState.charging = vexEntity.isCharging();
     }
 }

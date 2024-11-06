@@ -1,5 +1,6 @@
 package net.minecraft.command;
 
+import com.google.common.base.CharMatcher;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.Message;
@@ -24,6 +25,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 
 public interface CommandSource {
+    CharMatcher SUGGESTION_MATCH_PREFIX = CharMatcher.anyOf("._/");
+
     Collection<String> getPlayerNames();
 
     default Collection<String> getChatSuggestions() {
@@ -245,21 +248,19 @@ public interface CommandSource {
      * {@return if a candidate should be suggested}
      * 
      * <p>Returns {@code true} if the {@code remaining} starts with {@code
-     * candidate} or contains {@code "_" + candidate}
+     * candidate} or contains character matching {@link #SUGGESTION_MATCH_PREFIX}
+     * followed by {@code candidate}
      */
     static boolean shouldSuggest(String remaining, String candidate) {
-        for (int i = 0; !candidate.startsWith(remaining, i); i++) {
-            int j = candidate.indexOf(46, i);
-            int k = candidate.indexOf(95, i);
-            if (Math.max(j, k) < 0) {
+        int i = 0;
+
+        while (!candidate.startsWith(remaining, i)) {
+            int j = SUGGESTION_MATCH_PREFIX.indexIn(candidate, i);
+            if (j < 0) {
                 return false;
             }
 
-            if (j >= 0 && k >= 0) {
-                i = Math.min(k, j);
-            } else {
-                i = j >= 0 ? j : k;
-            }
+            i = j + 1;
         }
 
         return true;

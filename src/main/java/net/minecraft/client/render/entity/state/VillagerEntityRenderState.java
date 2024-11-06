@@ -7,7 +7,7 @@ import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.VillagerType;
 
 @Environment(EnvType.CLIENT)
-public class VillagerEntityRenderState extends LivingEntityRenderState implements VillagerDataRenderState {
+public class VillagerEntityRenderState extends ItemHolderEntityRenderState implements VillagerDataRenderState {
     public boolean headRolling;
     public VillagerData villagerData = new VillagerData(VillagerType.PLAINS, VillagerProfession.NONE, 1);
 

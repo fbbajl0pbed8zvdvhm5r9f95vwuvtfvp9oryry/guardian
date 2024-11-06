@@ -41,6 +41,7 @@ import net.minecraft.server.dedicated.ServerPropertiesLoader;
 import net.minecraft.text.Text;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Util;
+import net.minecraft.util.annotation.UsesSystemOut;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import net.minecraft.util.math.MathHelper;
@@ -64,6 +65,7 @@ import org.slf4j.Logger;
 public class Main {
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    @UsesSystemOut(a = "System.out needed before bootstrap")
     @DontObfuscate
     public static void main(String[] args) {
         SharedConstants.createGameVersion();

@@ -17,7 +17,7 @@ public class SheepEntityRenderer extends AgeableMobEntityRenderer<SheepEntity, S
         super(
             context, new SheepEntityModel(context.getPart(EntityModelLayers.SHEEP)), new SheepEntityModel(context.getPart(EntityModelLayers.SHEEP_BABY)), 0.7F
         );
-        this.addFeature(new SheepWoolFeatureRenderer(this, context.getModelLoader()));
+        this.addFeature(new SheepWoolFeatureRenderer(this, context.getEntityModels()));
     }
 
     public Identifier getTexture(SheepEntityRenderState sheepEntityRenderState) {

@@ -3,12 +3,18 @@ package net.minecraft.util;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.MapColor;
+import net.minecraft.item.DyeItem;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.ColorHelper;
 import org.jetbrains.annotations.Contract;
@@ -144,6 +150,22 @@ public enum DyeColor implements StringIdentifiable {
     @Override
     public String asString() {
         return this.name;
+    }
+
+    public static DyeColor mixColors(ServerWorld world, DyeColor first, DyeColor second) {
+        CraftingRecipeInput craftingRecipeInput = createColorMixingRecipeInput(first, second);
+        return world.getRecipeManager()
+            .getFirstMatch(RecipeType.CRAFTING, craftingRecipeInput, world)
+            .map(recipe -> recipe.value().craft(craftingRecipeInput, world.getRegistryManager()))
+            .map(ItemStack::getItem)
+            .filter(DyeItem.class::isInstance)
+            .map(DyeItem.class::cast)
+            .map(DyeItem::getColor)
+            .orElseGet(() -> world.random.nextBoolean() ? first : second);
+    }
+
+    private static CraftingRecipeInput createColorMixingRecipeInput(DyeColor first, DyeColor second) {
+        return CraftingRecipeInput.create(2, 1, List.of(new ItemStack(DyeItem.byColor(first)), new ItemStack(DyeItem.byColor(second))));
     }
 }
 

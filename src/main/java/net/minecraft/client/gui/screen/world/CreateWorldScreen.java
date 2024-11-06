@@ -27,10 +27,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.Drawable;
-import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ScreenRect;
-import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.MessageScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -40,6 +37,7 @@ import net.minecraft.client.gui.tab.GridScreenTab;
 import net.minecraft.client.gui.tab.TabManager;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.GridWidget;
@@ -107,7 +105,9 @@ public class CreateWorldScreen extends Screen {
     public static final Identifier TAB_HEADER_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/tab_header_background.png");
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     final WorldCreator worldCreator;
-    private final TabManager tabManager = new TabManager(this::addDrawableChild, child -> this.remove(child));
+    private final TabManager tabManager = new TabManager(element -> {
+        ClickableWidget var10000 = this.addDrawableChild(element);
+    }, child -> this.remove(child));
     private boolean recreated;
     private final SymlinkFinder symlinkFinder;
     private final CreateWorldCallback callback;
@@ -379,16 +379,6 @@ public class CreateWorldScreen extends Screen {
     protected void renderDarkening(DrawContext context) {
         context.drawTexture(RenderLayer::getGuiTextured, TAB_HEADER_BACKGROUND_TEXTURE, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
         this.renderDarkening(context, 0, this.layout.getHeaderHeight(), this.width, this.height);
-    }
-
-    @Override
-    protected <T extends Element & Selectable> T addSelectableChild(T child) {
-        return super.addSelectableChild(child);
-    }
-
-    @Override
-    protected <T extends Element & Drawable & Selectable> T addDrawableChild(T drawableElement) {
-        return super.addDrawableChild(drawableElement);
     }
 
     @Nullable
@@ -809,7 +799,8 @@ public class CreateWorldScreen extends Screen {
                 .tooltip(MAP_FEATURES_INFO_TEXT);
             builder.add(BONUS_ITEMS_TEXT, CreateWorldScreen.this.worldCreator::isBonusChestEnabled, CreateWorldScreen.this.worldCreator::setBonusChestEnabled)
                 .toggleable(() -> !CreateWorldScreen.this.worldCreator.isHardcore() && !CreateWorldScreen.this.worldCreator.isDebug());
-            WorldScreenOptionGrid worldScreenOptionGrid = builder.build(widget -> adder.add(widget, 2));
+            WorldScreenOptionGrid worldScreenOptionGrid = builder.build();
+            adder.add(worldScreenOptionGrid.getLayout(), 2);
             CreateWorldScreen.this.worldCreator.addListener(creator -> worldScreenOptionGrid.refresh());
         }
 

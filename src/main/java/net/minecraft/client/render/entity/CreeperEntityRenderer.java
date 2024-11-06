@@ -17,7 +17,7 @@ public class CreeperEntityRenderer extends MobEntityRenderer<CreeperEntity, Cree
 
     public CreeperEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new CreeperEntityModel(context.getPart(EntityModelLayers.CREEPER)), 0.5F);
-        this.addFeature(new CreeperChargeFeatureRenderer(this, context.getModelLoader()));
+        this.addFeature(new CreeperChargeFeatureRenderer(this, context.getEntityModels()));
     }
 
     protected void scale(CreeperEntityRenderState creeperEntityRenderState, MatrixStack matrixStack) {

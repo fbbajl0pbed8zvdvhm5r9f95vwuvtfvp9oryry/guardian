@@ -255,7 +255,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     public static List<Text> getTooltipFromItem(MinecraftClient client, ItemStack stack) {
         return stack.getTooltip(
-            Item.TooltipContext.create(client.world, client.player),
+            Item.TooltipContext.create(client.world),
             client.player,
             client.options.advancedItemTooltips ? TooltipType.Default.ADVANCED : TooltipType.Default.BASIC
         );
@@ -560,8 +560,9 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     protected void addElementNarrations(NarrationMessageBuilder builder) {
-        List<Selectable> list = this.selectables
+        List<? extends Selectable> list = this.selectables
             .stream()
+            .flatMap(selectable -> selectable.getNarratedParts().stream())
             .filter(Selectable::isNarratable)
             .sorted(Comparator.comparingInt(Navigable::getNavigationOrder))
             .toList();

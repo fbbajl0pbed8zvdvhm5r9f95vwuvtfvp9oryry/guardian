@@ -6,6 +6,7 @@ import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.AllayEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.AllayEntityRenderState;
+import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -16,7 +17,7 @@ public class AllayEntityRenderer extends MobEntityRenderer<AllayEntity, AllayEnt
 
     public AllayEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new AllayEntityModel(context.getPart(EntityModelLayers.ALLAY)), 0.4F);
-        this.addFeature(new HeldItemFeatureRenderer<>(this, context.getItemRenderer()));
+        this.addFeature(new HeldItemFeatureRenderer<>(this));
     }
 
     public Identifier getTexture(AllayEntityRenderState allayEntityRenderState) {
@@ -29,6 +30,7 @@ public class AllayEntityRenderer extends MobEntityRenderer<AllayEntity, AllayEnt
 
     public void updateRenderState(AllayEntity allayEntity, AllayEntityRenderState allayEntityRenderState, float f) {
         super.updateRenderState(allayEntity, allayEntityRenderState, f);
+        ArmedEntityRenderState.updateRenderState(allayEntity, allayEntityRenderState, this.itemModelResolver);
         allayEntityRenderState.dancing = allayEntity.isDancing();
         allayEntityRenderState.spinning = allayEntity.isSpinning();
         allayEntityRenderState.spinningAnimationTicks = allayEntity.getSpinningAnimationTicks(f);

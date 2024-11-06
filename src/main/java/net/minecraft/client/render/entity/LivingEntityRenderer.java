@@ -5,28 +5,31 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.scoreboard.AbstractTeam;
-import net.minecraft.util.Arm;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -42,12 +45,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
     implements FeatureRendererContext<S, M> {
     private static final float field_32939 = 0.1F;
     protected M model;
-    protected final ItemRenderer itemRenderer;
+    protected final ItemModelManager itemModelResolver;
     protected final List<FeatureRenderer<S, M>> features = Lists.newArrayList();
 
     public LivingEntityRenderer(EntityRendererFactory.Context ctx, M model, float shadowRadius) {
         super(ctx);
-        this.itemRenderer = ctx.getItemRenderer();
+        this.itemModelResolver = ctx.getItemModelManager();
         this.model = model;
         this.shadowRadius = shadowRadius;
     }
@@ -303,15 +306,21 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.usingRiptide = livingEntity.isUsingRiptide();
         livingEntityRenderState.hurt = livingEntity.hurtTime > 0 || livingEntity.deathTime > 0;
         ItemStack itemStack = livingEntity.getEquippedStack(EquipmentSlot.HEAD);
-        livingEntityRenderState.equippedHeadStack = itemStack.copy();
-        livingEntityRenderState.equippedHeadItemModel = this.itemRenderer.getModel(itemStack, livingEntity, ModelTransformationMode.HEAD);
-        livingEntityRenderState.mainArm = livingEntity.getMainArm();
-        ItemStack itemStack2 = livingEntity.getStackInArm(Arm.RIGHT);
-        ItemStack itemStack3 = livingEntity.getStackInArm(Arm.LEFT);
-        livingEntityRenderState.rightHandStack = itemStack2.copy();
-        livingEntityRenderState.leftHandStack = itemStack3.copy();
-        livingEntityRenderState.rightHandItemModel = this.itemRenderer.getModel(itemStack2, livingEntity, ModelTransformationMode.THIRD_PERSON_RIGHT_HAND);
-        livingEntityRenderState.leftHandItemModel = this.itemRenderer.getModel(itemStack3, livingEntity, ModelTransformationMode.THIRD_PERSON_LEFT_HAND);
+        if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock abstractSkullBlock) {
+            livingEntityRenderState.wearingSkullType = abstractSkullBlock.getSkullType();
+            livingEntityRenderState.wearingSkullProfile = itemStack.get(DataComponentTypes.PROFILE);
+            livingEntityRenderState.headItemRenderState.clear();
+        } else {
+            livingEntityRenderState.wearingSkullType = null;
+            livingEntityRenderState.wearingSkullProfile = null;
+            if (!ArmorFeatureRenderer.hasModel(itemStack, EquipmentSlot.HEAD)) {
+                this.itemModelResolver
+                    .updateForLivingEntity(livingEntityRenderState.headItemRenderState, itemStack, ModelTransformationMode.HEAD, false, livingEntity);
+            } else {
+                livingEntityRenderState.headItemRenderState.clear();
+            }
+        }
+
         livingEntityRenderState.deathTime = livingEntity.deathTime > 0 ? livingEntity.deathTime + f : 0.0F;
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         livingEntityRenderState.invisibleToPlayer = livingEntityRenderState.invisible && livingEntity.isInvisibleTo(minecraftClient.player);

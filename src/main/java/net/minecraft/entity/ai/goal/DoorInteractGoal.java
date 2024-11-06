@@ -59,7 +59,7 @@ public abstract class DoorInteractGoal extends Goal {
 
         MobNavigation mobNavigation = (MobNavigation)this.mob.getNavigation();
         Path path = mobNavigation.getCurrentPath();
-        if (path != null && !path.isFinished() && mobNavigation.canEnterOpenDoors()) {
+        if (path != null && !path.isFinished()) {
             for (int i = 0; i < Math.min(path.getCurrentNodeIndex() + 2, path.getLength()); i++) {
                 PathNode pathNode = path.getNode(i);
                 this.doorPos = new BlockPos(pathNode.x, pathNode.y + 1, pathNode.z);

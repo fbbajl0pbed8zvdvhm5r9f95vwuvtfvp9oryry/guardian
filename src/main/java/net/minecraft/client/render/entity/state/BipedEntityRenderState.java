@@ -7,7 +7,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 
 @Environment(EnvType.CLIENT)
-public class BipedEntityRenderState extends LivingEntityRenderState {
+public class BipedEntityRenderState extends ArmedEntityRenderState {
     public float leaningPitch;
     public float handSwingProgress;
     public float limbAmplitudeInverse = 1.0F;
@@ -23,6 +23,7 @@ public class BipedEntityRenderState extends LivingEntityRenderState {
     public float leftWingPitch;
     public float leftWingYaw;
     public float leftWingRoll;
+    public ItemStack equippedHeadStack = ItemStack.EMPTY;
     public ItemStack equippedChestStack = ItemStack.EMPTY;
     public ItemStack equippedLegsStack = ItemStack.EMPTY;
     public ItemStack equippedFeetStack = ItemStack.EMPTY;

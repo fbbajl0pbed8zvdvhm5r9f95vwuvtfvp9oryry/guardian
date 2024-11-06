@@ -57,6 +57,10 @@ public class CustomizeFlatLevelScreen extends Screen {
 
     public void setConfig(FlatChunkGeneratorConfig config) {
         this.config = config;
+        if (this.layers != null) {
+            this.layers.updateLayers();
+            this.updateRemoveLayerButton();
+        }
     }
 
     @Override
@@ -131,8 +135,9 @@ public class CustomizeFlatLevelScreen extends Screen {
         private static final Text HEIGHT_TEXT = Text.translatable("createWorld.customize.flat.height").formatted(Formatting.UNDERLINE);
 
         public SuperflatLayersListWidget() {
-            super(CustomizeFlatLevelScreen.this.client, CustomizeFlatLevelScreen.this.width, CustomizeFlatLevelScreen.this.height - 103, 43, 24);
-            this.setRenderHeader(true, (int)(9.0 * 1.5));
+            super(
+                CustomizeFlatLevelScreen.this.client, CustomizeFlatLevelScreen.this.width, CustomizeFlatLevelScreen.this.height - 103, 43, 24, (int)(9.0 * 1.5)
+            );
 
             for (int i = 0; i < CustomizeFlatLevelScreen.this.config.getLayers().size(); i++) {
                 this.addEntry(new CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry());

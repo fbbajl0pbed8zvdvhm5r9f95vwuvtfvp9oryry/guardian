@@ -37,15 +37,11 @@ import net.minecraft.world.event.GameEvent;
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<? extends MobEntity>, SpawnEggItem> SPAWN_EGGS = Maps.newIdentityHashMap();
     private static final MapCodec<EntityType<?>> ENTITY_TYPE_MAP_CODEC = Registries.ENTITY_TYPE.getCodec().fieldOf("id");
-    private final int primaryColor;
-    private final int secondaryColor;
     private final EntityType<?> type;
 
-    public SpawnEggItem(EntityType<? extends MobEntity> type, int primaryColor, int secondaryColor, Item.Settings settings) {
+    public SpawnEggItem(EntityType<? extends MobEntity> type, Item.Settings settings) {
         super(settings);
         this.type = type;
-        this.primaryColor = primaryColor;
-        this.secondaryColor = secondaryColor;
         SPAWN_EGGS.put(type, this);
     }
 
@@ -130,17 +126,6 @@ public class SpawnEggItem extends Item {
 
     public boolean isOfSameEntityType(ItemStack stack, EntityType<?> type) {
         return Objects.equals(this.getEntityType(stack), type);
-    }
-
-    /**
-     * {@return the color of the specified tint index}
-     * 
-     * @implSpec If the tint index is 0, returns {@link #primaryColor}. Otherwise, returns {@link #secondaryColor}.
-     * 
-     * @param tintIndex the tint index
-     */
-    public int getColor(int tintIndex) {
-        return tintIndex == 0 ? this.primaryColor : this.secondaryColor;
     }
 
     @Nullable

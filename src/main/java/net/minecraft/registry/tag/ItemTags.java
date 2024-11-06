@@ -49,8 +49,6 @@ public final class ItemTags {
     public static final TagKey<Item> SMALL_FLOWERS = of("small_flowers");
     public static final TagKey<Item> BEDS = of("beds");
     public static final TagKey<Item> FENCES = of("fences");
-    public static final TagKey<Item> TALL_FLOWERS = of("tall_flowers");
-    public static final TagKey<Item> FLOWERS = of("flowers");
     public static final TagKey<Item> PIGLIN_REPELLENTS = of("piglin_repellents");
     public static final TagKey<Item> PIGLIN_LOVED = of("piglin_loved");
     public static final TagKey<Item> IGNORED_BY_PIGLIN_BABIES = of("ignored_by_piglin_babies");
@@ -155,6 +153,10 @@ public final class ItemTags {
     public static final TagKey<Item> DYEABLE = of("dyeable");
     public static final TagKey<Item> FURNACE_MINECART_FUEL = of("furnace_minecart_fuel");
     public static final TagKey<Item> BUNDLES = of("bundles");
+    public static final TagKey<Item> SKELETON_PREFERRED_WEAPON = of("skeleton_preferred_weapon");
+    public static final TagKey<Item> DROWNED_PREFERRED_WEAPON = of("drowned_preferred_weapon");
+    public static final TagKey<Item> PIGLIN_PREFERRED_WEAPON = of("piglin_preferred_weapon");
+    public static final TagKey<Item> PILLAGER_PREFERRED_WEAPON = of("pillager_preferred_weapon");
     public static final TagKey<Item> FOOT_ARMOR_ENCHANTABLE = of("enchantable/foot_armor");
     public static final TagKey<Item> LEG_ARMOR_ENCHANTABLE = of("enchantable/leg_armor");
     public static final TagKey<Item> CHEST_ARMOR_ENCHANTABLE = of("enchantable/chest_armor");

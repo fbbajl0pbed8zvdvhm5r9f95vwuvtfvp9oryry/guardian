@@ -27,7 +27,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.model.GroupableModel;
 import net.minecraft.client.render.model.MultipartUnbakedModel;
-import net.minecraft.client.render.model.UnbakedModel;
 import net.minecraft.state.StateManager;
 import net.minecraft.util.JsonHelper;
 import org.slf4j.Logger;
@@ -124,9 +123,9 @@ public class ModelVariantMap {
         this.variantMap.forEach((key, model) -> {
             try {
                 list.stream().filter(BlockPropertiesPredicate.parse(stateManager, key)).forEach(state -> {
-                    UnbakedModel unbakedModel = map.put(state, model);
-                    if (unbakedModel != null && unbakedModel != multipartUnbakedModel) {
-                        String string = this.variantMap.entrySet().stream().filter(entry -> entry.getValue() == unbakedModel).findFirst().get().getKey();
+                    GroupableModel groupableModel = map.put(state, model);
+                    if (groupableModel != null && groupableModel != multipartUnbakedModel) {
+                        String string = this.variantMap.entrySet().stream().filter(entry -> entry.getValue() == groupableModel).findFirst().get().getKey();
                         throw new RuntimeException("Overlapping definition with: " + string);
                     }
                 });

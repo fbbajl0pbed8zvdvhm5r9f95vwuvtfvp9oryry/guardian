@@ -708,7 +708,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         boolean bl3 = selectedTab.getType() == ItemGroup.Type.SEARCH;
         TooltipType.Default default_ = this.client.options.advancedItemTooltips ? TooltipType.Default.ADVANCED : TooltipType.Default.BASIC;
         TooltipType tooltipType = bl ? default_.withCreative() : default_;
-        List<Text> list = stack.getTooltip(Item.TooltipContext.create(this.client.world, this.client.player), this.client.player, tooltipType);
+        List<Text> list = stack.getTooltip(Item.TooltipContext.create(this.client.world), this.client.player, tooltipType);
         if (bl2 && bl) {
             return list;
         }

@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -10,8 +11,7 @@ import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
-import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.ResourceManager;
@@ -24,31 +24,31 @@ public interface EntityRendererFactory<T extends Entity> {
     @Environment(EnvType.CLIENT)
     class Context {
         private final EntityRenderDispatcher renderDispatcher;
-        private final ItemRenderer itemRenderer;
+        private final ItemModelManager itemModelManager;
         private final MapRenderer mapRenderer;
         private final BlockRenderManager blockRenderManager;
         private final ResourceManager resourceManager;
-        private final EntityModelLoader modelLoader;
+        private final LoadedEntityModels entityModels;
         private final EquipmentModelLoader equipmentModelLoader;
         private final TextRenderer textRenderer;
         private final EquipmentRenderer equipmentRenderer;
 
         public Context(
             EntityRenderDispatcher renderDispatcher,
-            ItemRenderer itemRenderer,
+            ItemModelManager itemRenderer,
             MapRenderer mapRenderer,
             BlockRenderManager blockRenderManager,
             ResourceManager resourceManager,
-            EntityModelLoader modelLoader,
+            LoadedEntityModels entityModels,
             EquipmentModelLoader equipmentModelLoader,
             TextRenderer textRenderer
         ) {
             this.renderDispatcher = renderDispatcher;
-            this.itemRenderer = itemRenderer;
+            this.itemModelManager = itemRenderer;
             this.mapRenderer = mapRenderer;
             this.blockRenderManager = blockRenderManager;
             this.resourceManager = resourceManager;
-            this.modelLoader = modelLoader;
+            this.entityModels = entityModels;
             this.equipmentModelLoader = equipmentModelLoader;
             this.textRenderer = textRenderer;
             this.equipmentRenderer = new EquipmentRenderer(
@@ -60,8 +60,8 @@ public interface EntityRendererFactory<T extends Entity> {
             return this.renderDispatcher;
         }
 
-        public ItemRenderer getItemRenderer() {
-            return this.itemRenderer;
+        public ItemModelManager getItemModelManager() {
+            return this.itemModelManager;
         }
 
         public MapRenderer getMapRenderer() {
@@ -76,8 +76,8 @@ public interface EntityRendererFactory<T extends Entity> {
             return this.resourceManager;
         }
 
-        public EntityModelLoader getModelLoader() {
-            return this.modelLoader;
+        public LoadedEntityModels getEntityModels() {
+            return this.entityModels;
         }
 
         public EquipmentModelLoader getEquipmentModelLoader() {
@@ -93,7 +93,7 @@ public interface EntityRendererFactory<T extends Entity> {
         }
 
         public ModelPart getPart(EntityModelLayer layer) {
-            return this.modelLoader.getModelPart(layer);
+            return this.entityModels.getModelPart(layer);
         }
 
         public TextRenderer getTextRenderer() {

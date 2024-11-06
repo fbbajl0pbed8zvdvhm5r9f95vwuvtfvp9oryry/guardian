@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.PandaHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PandaEntityModel;
+import net.minecraft.client.render.entity.state.ItemHolderEntityRenderState;
 import net.minecraft.client.render.entity.state.PandaEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.PandaEntity;
@@ -31,7 +32,7 @@ public class PandaEntityRenderer extends AgeableMobEntityRenderer<PandaEntity, P
         super(
             context, new PandaEntityModel(context.getPart(EntityModelLayers.PANDA)), new PandaEntityModel(context.getPart(EntityModelLayers.PANDA_BABY)), 0.9F
         );
-        this.addFeature(new PandaHeldItemFeatureRenderer(this, context.getItemRenderer()));
+        this.addFeature(new PandaHeldItemFeatureRenderer(this));
     }
 
     public Identifier getTexture(PandaEntityRenderState pandaEntityRenderState) {
@@ -44,6 +45,7 @@ public class PandaEntityRenderer extends AgeableMobEntityRenderer<PandaEntity, P
 
     public void updateRenderState(PandaEntity pandaEntity, PandaEntityRenderState pandaEntityRenderState, float f) {
         super.updateRenderState(pandaEntity, pandaEntityRenderState, f);
+        ItemHolderEntityRenderState.update(pandaEntity, pandaEntityRenderState, this.itemModelResolver);
         pandaEntityRenderState.gene = pandaEntity.getProductGene();
         pandaEntityRenderState.askingForBamboo = pandaEntity.getAskForBambooTicks() > 0;
         pandaEntityRenderState.sneezing = pandaEntity.isSneezing();

@@ -34,11 +34,10 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     final PackScreen screen;
 
     public PackListWidget(MinecraftClient client, PackScreen screen, int width, int height, Text title) {
-        super(client, width, height, 33, 36);
+        super(client, width, height, 33, 36, (int)(9.0F * 1.5F));
         this.screen = screen;
         this.title = title;
         this.centerListVertically = false;
-        this.setRenderHeader(true, (int)(9.0F * 1.5F));
     }
 
     @Override
@@ -61,7 +60,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
 
     @Override
     protected void drawSelectionHighlight(DrawContext context, int y, int entryWidth, int entryHeight, int borderColor, int fillColor) {
-        if (this.isScrollbarVisible()) {
+        if (this.overflows()) {
             int i = 2;
             int j = this.getRowLeft() - 2;
             int k = this.getRight() - 6 - 1;
@@ -149,7 +148,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         ) {
             ResourcePackCompatibility resourcePackCompatibility = this.pack.getCompatibility();
             if (!resourcePackCompatibility.isCompatible()) {
-                int i = x + entryWidth - 3 - (this.widget.isScrollbarVisible() ? 7 : 0);
+                int i = x + entryWidth - 3 - (this.widget.overflows() ? 7 : 0);
                 context.fill(x - 1, y - 1, i, y + entryHeight + 1, -8978432);
             }
 

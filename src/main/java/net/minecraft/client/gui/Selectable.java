@@ -1,5 +1,7 @@
 package net.minecraft.client.gui;
 
+import java.util.Collection;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.Navigable;
@@ -10,6 +12,10 @@ public interface Selectable extends Navigable, Narratable {
 
     default boolean isNarratable() {
         return true;
+    }
+
+    default Collection<? extends Selectable> getNarratedParts() {
+        return List.of(this);
     }
 
     @Environment(EnvType.CLIENT)

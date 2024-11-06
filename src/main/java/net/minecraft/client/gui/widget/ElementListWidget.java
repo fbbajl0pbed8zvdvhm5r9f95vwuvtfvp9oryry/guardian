@@ -24,6 +24,10 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
         super(minecraftClient, i, j, k, l);
     }
 
+    public ElementListWidget(MinecraftClient minecraftClient, int i, int j, int k, int l, int m) {
+        super(minecraftClient, i, j, k, l, m);
+    }
+
     @Nullable
     @Override
     public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {

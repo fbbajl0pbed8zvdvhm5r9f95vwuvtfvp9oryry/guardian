@@ -574,11 +574,9 @@ public class WolfEntity extends TameableEntity implements Angerable, VariantHold
             if (this.isTamed()) {
                 wolfEntity.setOwnerUuid(this.getOwnerUuid());
                 wolfEntity.setTamed(true, true);
-                if (this.random.nextBoolean()) {
-                    wolfEntity.setCollarColor(this.getCollarColor());
-                } else {
-                    wolfEntity.setCollarColor(wolfEntity2.getCollarColor());
-                }
+                DyeColor dyeColor = this.getCollarColor();
+                DyeColor dyeColor2 = wolfEntity2.getCollarColor();
+                wolfEntity.setCollarColor(DyeColor.mixColors(serverWorld, dyeColor, dyeColor2));
             }
         }
 

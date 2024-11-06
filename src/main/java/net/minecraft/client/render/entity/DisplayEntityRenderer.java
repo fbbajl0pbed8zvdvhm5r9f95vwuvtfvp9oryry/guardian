@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
@@ -17,8 +18,6 @@ import net.minecraft.client.render.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.TextDisplayEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.text.OrderedText;
@@ -155,11 +154,11 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
     @Environment(EnvType.CLIENT)
     public static class ItemDisplayEntityRenderer
         extends DisplayEntityRenderer<DisplayEntity.ItemDisplayEntity, DisplayEntity.ItemDisplayEntity.Data, ItemDisplayEntityRenderState> {
-        private final ItemRenderer itemRenderer;
+        private final ItemModelManager itemModelManager;
 
         protected ItemDisplayEntityRenderer(EntityRendererFactory.Context context) {
             super(context);
-            this.itemRenderer = context.getItemRenderer();
+            this.itemModelManager = context.getItemModelManager();
         }
 
         public ItemDisplayEntityRenderState createRenderState() {
@@ -170,24 +169,19 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
             super.updateRenderState(itemDisplayEntity, itemDisplayEntityRenderState, f);
             DisplayEntity.ItemDisplayEntity.Data data = itemDisplayEntity.getData();
             if (data != null) {
-                itemDisplayEntityRenderState.data = data;
-                itemDisplayEntityRenderState.model = this.itemRenderer
-                    .getModel(itemDisplayEntityRenderState.data.itemStack(), itemDisplayEntity.getWorld(), null, itemDisplayEntity.getId());
+                this.itemModelManager
+                    .updateForNonLivingEntity(itemDisplayEntityRenderState.itemRenderState, data.itemStack(), data.itemTransform(), itemDisplayEntity);
             } else {
-                itemDisplayEntityRenderState.data = null;
-                itemDisplayEntityRenderState.model = null;
+                itemDisplayEntityRenderState.itemRenderState.clear();
             }
         }
 
         public void render(
             ItemDisplayEntityRenderState itemDisplayEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, float f
         ) {
-            DisplayEntity.ItemDisplayEntity.Data data = itemDisplayEntityRenderState.data;
-            BakedModel bakedModel = itemDisplayEntityRenderState.model;
-            if (data != null && bakedModel != null) {
+            if (!itemDisplayEntityRenderState.itemRenderState.isEmpty()) {
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation((float) Math.PI));
-                this.itemRenderer
-                    .renderItem(data.itemStack(), data.itemTransform(), false, matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV, bakedModel);
+                itemDisplayEntityRenderState.itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
             }
         }
     }

@@ -41,7 +41,7 @@ public class SkinReportScreen extends ReportScreen<SkinAbuseReport.Builder> {
     protected void addContent() {
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.add(DirectionalLayoutWidget.horizontal().spacing(8));
         directionalLayoutWidget.getMainPositioner().alignVerticalCenter();
-        directionalLayoutWidget.add(new PlayerSkinWidget(85, 120, this.client.getEntityModelLoader(), this.reportBuilder.getReport().getSkinSupplier()));
+        directionalLayoutWidget.add(new PlayerSkinWidget(85, 120, this.client.getLoadedEntityModels(), this.reportBuilder.getReport().getSkinSupplier()));
         DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.vertical().spacing(8));
         this.selectReasonButton = ButtonWidget.builder(
                 SELECT_REASON_TEXT,

@@ -26,6 +26,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.resource.JsonDataLoader;
+import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.resource.featuretoggle.FeatureSet;
@@ -58,6 +59,7 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
         RecipePropertySet.CAMPFIRE_INPUT,
         cookingIngredientGetter(RecipeType.CAMPFIRE_COOKING)
     );
+    private static final ResourceFinder FINDER = ResourceFinder.json(RegistryKeys.RECIPE);
     private final RegistryWrapper.WrapperLookup registries;
     private PreparedRecipes preparedRecipes = PreparedRecipes.EMPTY;
     private Map<RegistryKey<RecipePropertySet>, RecipePropertySet> propertySets = Map.of();
@@ -71,7 +73,7 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
 
     protected PreparedRecipes prepare(ResourceManager resourceManager, Profiler profiler) {
         SortedMap<Identifier, Recipe<?>> sortedMap = new TreeMap<>();
-        JsonDataLoader.load(resourceManager, RegistryKeys.getPath(RegistryKeys.RECIPE), this.registries.getOps(JsonOps.INSTANCE), Recipe.CODEC, sortedMap);
+        JsonDataLoader.load(resourceManager, FINDER, this.registries.getOps(JsonOps.INSTANCE), Recipe.CODEC, sortedMap);
         List<RecipeEntry<?>> list = new ArrayList<>(sortedMap.size());
         sortedMap.forEach((id, recipe) -> {
             RegistryKey<Recipe<?>> registryKey = RegistryKey.of(RegistryKeys.RECIPE, id);

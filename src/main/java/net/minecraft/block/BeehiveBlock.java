@@ -313,6 +313,16 @@ public class BeehiveBlock extends BlockWithEntity {
     }
 
     @Override
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+        ItemStack itemStack = super.getPickStack(world, pos, state, includeData);
+        if (includeData) {
+            itemStack.set(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(HONEY_LEVEL, state.get(HONEY_LEVEL)));
+        }
+
+        return itemStack;
+    }
+
+    @Override
     protected BlockState getStateForNeighborUpdate(
         BlockState state,
         WorldView world,

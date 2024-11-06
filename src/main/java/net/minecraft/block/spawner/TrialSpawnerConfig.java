@@ -2,8 +2,12 @@ package net.minecraft.block.spawner;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import net.minecraft.entity.EntityType;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
@@ -64,6 +68,23 @@ public record TrialSpawnerConfig(
 
     public static TrialSpawnerConfig.Builder builder() {
         return new TrialSpawnerConfig.Builder();
+    }
+
+    public TrialSpawnerConfig withSpawnPotential(EntityType<?> entityType) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("id", Registries.ENTITY_TYPE.getId(entityType).toString());
+        MobSpawnerEntry mobSpawnerEntry = new MobSpawnerEntry(nbtCompound, Optional.empty(), Optional.empty());
+        return new TrialSpawnerConfig(
+            this.spawnRange,
+            this.totalMobs,
+            this.simultaneousMobs,
+            this.totalMobsAddedPerPlayer,
+            this.simultaneousMobsAddedPerPlayer,
+            this.ticksBetweenSpawn,
+            DataPool.of(mobSpawnerEntry),
+            this.lootTablesToEject,
+            this.itemsToDropWhenOminous
+        );
     }
 
     public static class Builder {

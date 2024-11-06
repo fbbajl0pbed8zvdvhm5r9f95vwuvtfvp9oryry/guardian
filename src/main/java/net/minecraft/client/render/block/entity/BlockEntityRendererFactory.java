@@ -4,11 +4,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderer;
 
 @FunctionalInterface
@@ -20,24 +21,27 @@ public interface BlockEntityRendererFactory<T extends BlockEntity> {
     class Context {
         private final BlockEntityRenderDispatcher renderDispatcher;
         private final BlockRenderManager renderManager;
+        private final ItemModelManager itemModelManager;
         private final ItemRenderer itemRenderer;
         private final EntityRenderDispatcher entityRenderDispatcher;
-        private final EntityModelLoader layerRenderDispatcher;
+        private final LoadedEntityModels loadedEntityModels;
         private final TextRenderer textRenderer;
 
         public Context(
             BlockEntityRenderDispatcher renderDispatcher,
             BlockRenderManager renderManager,
+            ItemModelManager itemModelManager,
             ItemRenderer itemRenderer,
             EntityRenderDispatcher entityRenderDispatcher,
-            EntityModelLoader layerRenderDispatcher,
+            LoadedEntityModels layerRenderDispatcher,
             TextRenderer textRenderer
         ) {
             this.renderDispatcher = renderDispatcher;
             this.renderManager = renderManager;
+            this.itemModelManager = itemModelManager;
             this.itemRenderer = itemRenderer;
             this.entityRenderDispatcher = entityRenderDispatcher;
-            this.layerRenderDispatcher = layerRenderDispatcher;
+            this.loadedEntityModels = layerRenderDispatcher;
             this.textRenderer = textRenderer;
         }
 
@@ -53,16 +57,20 @@ public interface BlockEntityRendererFactory<T extends BlockEntity> {
             return this.entityRenderDispatcher;
         }
 
+        public ItemModelManager getItemModelManager() {
+            return this.itemModelManager;
+        }
+
         public ItemRenderer getItemRenderer() {
             return this.itemRenderer;
         }
 
-        public EntityModelLoader getLayerRenderDispatcher() {
-            return this.layerRenderDispatcher;
+        public LoadedEntityModels getLoadedEntityModels() {
+            return this.loadedEntityModels;
         }
 
         public ModelPart getLayerModelPart(EntityModelLayer modelLayer) {
-            return this.layerRenderDispatcher.getModelPart(modelLayer);
+            return this.loadedEntityModels.getModelPart(modelLayer);
         }
 
         public TextRenderer getTextRenderer() {

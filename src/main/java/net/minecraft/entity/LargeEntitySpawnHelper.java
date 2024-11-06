@@ -39,6 +39,7 @@ public class LargeEntitySpawnHelper {
                 if (mobEntity != null) {
                     if (mobEntity.canSpawn(world, reason) && mobEntity.canSpawn(world)) {
                         world.spawnEntityAndPassengers(mobEntity);
+                        mobEntity.playAmbientSound();
                         return Optional.of(mobEntity);
                     }
 

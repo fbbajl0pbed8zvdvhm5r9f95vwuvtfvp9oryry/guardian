@@ -39,11 +39,6 @@ public abstract class WrapperBakedModel implements BakedModel {
     }
 
     @Override
-    public boolean isBuiltin() {
-        return this.wrapped.isBuiltin();
-    }
-
-    @Override
     public Sprite getParticleSprite() {
         return this.wrapped.getParticleSprite();
     }

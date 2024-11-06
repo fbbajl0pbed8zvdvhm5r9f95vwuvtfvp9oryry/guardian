@@ -2,10 +2,9 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.state.OminousItemSpawnerEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.OminousItemSpawnerEntity;
 import net.minecraft.item.ItemStack;
@@ -14,54 +13,38 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class OminousItemSpawnerEntityRenderer extends EntityRenderer<OminousItemSpawnerEntity, OminousItemSpawnerEntityRenderState> {
+public class OminousItemSpawnerEntityRenderer extends EntityRenderer<OminousItemSpawnerEntity, ItemStackEntityRenderState> {
     private static final float field_50231 = 40.0F;
     private static final int field_50232 = 50;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelManager itemModelManager;
+    private final Random random = Random.create();
 
     protected OminousItemSpawnerEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelManager = context.getItemModelManager();
     }
 
-    public OminousItemSpawnerEntityRenderState createRenderState() {
-        return new OminousItemSpawnerEntityRenderState();
+    public ItemStackEntityRenderState createRenderState() {
+        return new ItemStackEntityRenderState();
     }
 
-    public void updateRenderState(
-        OminousItemSpawnerEntity ominousItemSpawnerEntity, OminousItemSpawnerEntityRenderState ominousItemSpawnerEntityRenderState, float f
-    ) {
-        super.updateRenderState(ominousItemSpawnerEntity, ominousItemSpawnerEntityRenderState, f);
+    public void updateRenderState(OminousItemSpawnerEntity ominousItemSpawnerEntity, ItemStackEntityRenderState itemStackEntityRenderState, float f) {
+        super.updateRenderState(ominousItemSpawnerEntity, itemStackEntityRenderState, f);
         ItemStack itemStack = ominousItemSpawnerEntity.getItem();
-        ominousItemSpawnerEntityRenderState.stack = itemStack.copy();
-        ominousItemSpawnerEntityRenderState.model = !itemStack.isEmpty()
-            ? this.itemRenderer.getModel(itemStack, ominousItemSpawnerEntity.getWorld(), null, 0)
-            : null;
+        itemStackEntityRenderState.update(ominousItemSpawnerEntity, itemStack, this.itemModelManager);
     }
 
-    public void render(
-        OminousItemSpawnerEntityRenderState ominousItemSpawnerEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
-    ) {
-        BakedModel bakedModel = ominousItemSpawnerEntityRenderState.model;
-        if (bakedModel != null) {
+    public void render(ItemStackEntityRenderState itemStackEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+        if (!itemStackEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.push();
-            if (ominousItemSpawnerEntityRenderState.age <= 50.0F) {
-                float f = Math.min(ominousItemSpawnerEntityRenderState.age, 50.0F) / 50.0F;
+            if (itemStackEntityRenderState.age <= 50.0F) {
+                float f = Math.min(itemStackEntityRenderState.age, 50.0F) / 50.0F;
                 matrixStack.scale(f, f, f);
             }
 
-            float g = MathHelper.wrapDegrees(ominousItemSpawnerEntityRenderState.age * 40.0F);
+            float g = MathHelper.wrapDegrees(itemStackEntityRenderState.age * 40.0F);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
-            ItemEntityRenderer.renderStack(
-                this.itemRenderer,
-                matrixStack,
-                vertexConsumerProvider,
-                15728880,
-                ominousItemSpawnerEntityRenderState.stack,
-                bakedModel,
-                bakedModel.hasDepth(),
-                Random.create()
-            );
+            ItemEntityRenderer.renderStack(matrixStack, vertexConsumerProvider, 15728880, itemStackEntityRenderState, this.random);
             matrixStack.pop();
         }
     }

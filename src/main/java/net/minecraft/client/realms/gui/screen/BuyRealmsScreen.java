@@ -85,7 +85,7 @@ public class BuyRealmsScreen extends RealmsScreen {
             this.getRight() - 10 - 100, this.getTop() + 10, 100, i, POPUP_TEXT, this.textRenderer
         );
         if (scrollableTextWidget.textOverflows()) {
-            scrollableTextWidget.setWidth(100 - scrollableTextWidget.getScrollerWidth());
+            scrollableTextWidget.setWidth(94);
         }
 
         this.addDrawableChild(scrollableTextWidget);

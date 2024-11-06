@@ -218,6 +218,10 @@ public final class MergedComponentMap implements ComponentMap {
         return new MergedComponentMap(this.baseComponents, this.changedComponents, true);
     }
 
+    public ComponentMap immutableCopy() {
+        return this.changedComponents.isEmpty() ? this.baseComponents : this.copy();
+    }
+
     @Override
     public boolean equals(Object o) {
         return this == o

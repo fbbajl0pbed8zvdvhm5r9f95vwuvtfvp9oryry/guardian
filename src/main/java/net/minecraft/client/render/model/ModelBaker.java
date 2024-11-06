@@ -4,15 +4,17 @@ import com.mojang.logging.LogUtils;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.ModelNameSupplier;
+import net.minecraft.client.model.SpriteGetter;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.model.json.ItemModelGenerator;
-import net.minecraft.client.render.model.json.JsonUnbakedModel;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.render.item.model.ItemModel;
+import net.minecraft.client.render.item.model.MissingItemModel;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.ModelIdentifier;
@@ -50,37 +52,53 @@ public class ModelBaker {
         .map(RenderLayer::getBlockBreaking)
         .collect(Collectors.toList());
     static final Logger LOGGER = LogUtils.getLogger();
-    static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
+    private final LoadedEntityModels entityModels;
     final Map<ModelBaker.BakedModelCacheKey, BakedModel> bakedModelCache = new HashMap<>();
-    private final Map<ModelIdentifier, BakedModel> bakedModels = new HashMap<>();
-    private final Map<ModelIdentifier, UnbakedModel> models;
-    final Map<Identifier, UnbakedModel> resolvedModels;
+    private final Map<ModelIdentifier, GroupableModel> blockModels;
+    private final Map<Identifier, ItemModel.Unbaked> itemModels;
+    final Map<Identifier, UnbakedModel> allModels;
     final UnbakedModel missingModel;
 
-    public ModelBaker(Map<ModelIdentifier, UnbakedModel> models, Map<Identifier, UnbakedModel> resolvedModels, UnbakedModel missingModel) {
-        this.models = models;
-        this.resolvedModels = resolvedModels;
+    public ModelBaker(
+        LoadedEntityModels entityModels,
+        Map<ModelIdentifier, GroupableModel> blockModels,
+        Map<Identifier, ItemModel.Unbaked> itemModels,
+        Map<Identifier, UnbakedModel> allModels,
+        UnbakedModel missingModel
+    ) {
+        this.entityModels = entityModels;
+        this.blockModels = blockModels;
+        this.itemModels = itemModels;
+        this.allModels = allModels;
         this.missingModel = missingModel;
     }
 
-    public void bake(ModelBaker.SpriteGetter spriteGetter) {
-        this.models.forEach((id, model) -> {
-            BakedModel bakedModel = null;
-
+    public ModelBaker.BakedModels bake(ModelBaker.ErrorCollectingSpriteGetter spriteGetter) {
+        BakedModel bakedModel = UnbakedModel.bake(this.missingModel, new ModelBaker.BakerImpl(spriteGetter, () -> "missing"), ModelRotation.X0_Y0);
+        Map<ModelIdentifier, BakedModel> map = new HashMap<>(this.blockModels.size());
+        this.blockModels.forEach((id, model) -> {
             try {
-                bakedModel = new ModelBaker.BakerImpl(spriteGetter, id).bake(model, ModelRotation.X0_Y0);
+                BakedModel bakedModelx = model.bake(new ModelBaker.BakerImpl(spriteGetter, id::toString));
+                map.put(id, bakedModelx);
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake model: '{}': {}", id, exception);
             }
+        });
+        ItemModel itemModel = new MissingItemModel(bakedModel);
+        Map<Identifier, ItemModel> map2 = new HashMap<>(this.itemModels.size());
+        this.itemModels.forEach((id, model) -> {
+            ModelNameSupplier modelNameSupplier = () -> id + "#inventory";
+            ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter, modelNameSupplier);
+            ItemModel.BakeContext bakeContext = new ItemModel.BakeContext(bakerImpl, this.entityModels, itemModel);
 
-            if (bakedModel != null) {
-                this.bakedModels.put(id, bakedModel);
+            try {
+                ItemModel itemModel2 = model.bake(bakeContext);
+                map2.put(id, itemModel2);
+            } catch (Exception exception) {
+                LOGGER.warn("Unable to bake item model: '{}'", id, exception);
             }
         });
-    }
-
-    public Map<ModelIdentifier, BakedModel> getBakedModels() {
-        return this.bakedModels;
+        return new ModelBaker.BakedModels(bakedModel, map, itemModel, map2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -88,17 +106,30 @@ public class ModelBaker {
     }
 
     @Environment(EnvType.CLIENT)
-    class BakerImpl implements Baker {
-        private final Function<SpriteIdentifier, Sprite> textureGetter;
+    public record BakedModels(
+        BakedModel missingModel, Map<ModelIdentifier, BakedModel> blockStateModels, ItemModel missingItemModel, Map<Identifier, ItemModel> itemStackModels
+    ) {
+    }
 
-        BakerImpl(final ModelBaker.SpriteGetter spriteGetter, final ModelIdentifier modelId) {
-            this.textureGetter = spriteId -> spriteGetter.get(modelId, spriteId);
+    @Environment(EnvType.CLIENT)
+    class BakerImpl implements Baker {
+        private final ModelNameSupplier modelNameSupplier;
+        private final SpriteGetter spriteGetter;
+
+        BakerImpl(final ModelBaker.ErrorCollectingSpriteGetter spriteGetter, final ModelNameSupplier modelNameSupplier) {
+            this.spriteGetter = spriteGetter.toSpriteGetter(modelNameSupplier);
+            this.modelNameSupplier = modelNameSupplier;
         }
 
-        private UnbakedModel getModel(Identifier identifier) {
-            UnbakedModel unbakedModel = ModelBaker.this.resolvedModels.get(identifier);
+        @Override
+        public SpriteGetter getSpriteGetter() {
+            return this.spriteGetter;
+        }
+
+        private UnbakedModel getModel(Identifier id) {
+            UnbakedModel unbakedModel = ModelBaker.this.allModels.get(id);
             if (unbakedModel == null) {
-                ModelBaker.LOGGER.warn("Requested a model that was not discovered previously: {}", identifier);
+                ModelBaker.LOGGER.warn("Requested a model that was not discovered previously: {}", id);
                 return ModelBaker.this.missingModel;
             } else {
                 return unbakedModel;
@@ -114,22 +145,36 @@ public class ModelBaker {
             }
 
             UnbakedModel unbakedModel = this.getModel(id);
-            BakedModel bakedModel2 = this.bake(unbakedModel, settings);
+            BakedModel bakedModel2 = UnbakedModel.bake(unbakedModel, this, settings);
             ModelBaker.this.bakedModelCache.put(bakedModelCacheKey, bakedModel2);
             return bakedModel2;
         }
 
-        BakedModel bake(UnbakedModel model, ModelBakeSettings settings) {
-            return model instanceof JsonUnbakedModel jsonUnbakedModel && jsonUnbakedModel.getRootModel() == Models.GENERATION_MARKER
-                ? ModelBaker.ITEM_MODEL_GENERATOR.create(this.textureGetter, jsonUnbakedModel).bake(this.textureGetter, settings, false)
-                : model.bake(this, this.textureGetter, settings);
+        @Override
+        public ModelNameSupplier getModelNameSupplier() {
+            return this.modelNameSupplier;
         }
     }
 
-    @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    public interface SpriteGetter {
-        Sprite get(ModelIdentifier modelId, SpriteIdentifier spriteId);
+    public interface ErrorCollectingSpriteGetter {
+        Sprite get(ModelNameSupplier modelNameSupplier, SpriteIdentifier spriteId);
+
+        Sprite getMissing(ModelNameSupplier modelNameSupplier, String textureId);
+
+        default SpriteGetter toSpriteGetter(final ModelNameSupplier modelNameSupplier) {
+            return new SpriteGetter() {
+                @Override
+                public Sprite get(SpriteIdentifier spriteId) {
+                    return ErrorCollectingSpriteGetter.this.get(modelNameSupplier, spriteId);
+                }
+
+                @Override
+                public Sprite getMissing(String textureId) {
+                    return ErrorCollectingSpriteGetter.this.getMissing(modelNameSupplier, textureId);
+                }
+            };
+        }
     }
 }
 

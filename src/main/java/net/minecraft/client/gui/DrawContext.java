@@ -25,7 +25,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.texture.GuiAtlasManager;
 import net.minecraft.client.texture.Scaling;
 import net.minecraft.client.texture.Sprite;
@@ -36,7 +36,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.tooltip.TooltipData;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
@@ -64,6 +63,7 @@ public class DrawContext {
     private final VertexConsumerProvider.Immediate vertexConsumers;
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
     private final GuiAtlasManager guiAtlasManager;
+    private final ItemRenderState itemRenderState = new ItemRenderState();
 
     private DrawContext(MinecraftClient client, MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers) {
         this.client = client;
@@ -709,42 +709,19 @@ public class DrawContext {
 
     private void drawItem(@Nullable LivingEntity entity, @Nullable World world, ItemStack stack, int x, int y, int seed, int z) {
         if (!stack.isEmpty()) {
-            BakedModel bakedModel = this.client.getItemRenderer().getModel(stack, world, entity, seed);
+            this.client.getItemModelManager().update(this.itemRenderState, stack, ModelTransformationMode.GUI, false, world, entity, seed);
             this.matrices.push();
-            this.matrices.translate(x + 8, y + 8, 150 + (bakedModel.hasDepth() ? z : 0));
+            this.matrices.translate(x + 8, y + 8, 150 + (this.itemRenderState.hasDepth() ? z : 0));
 
             try {
                 this.matrices.scale(16.0F, -16.0F, 16.0F);
-                boolean bl = !bakedModel.isSideLit();
+                boolean bl = !this.itemRenderState.isSideLit();
                 if (bl) {
                     this.draw();
                     DiffuseLighting.disableGuiDepthLighting();
                 }
 
-                if (stack.isIn(ItemTags.BUNDLES)) {
-                    this.client
-                        .getItemRenderer()
-                        .renderBundle(
-                            stack,
-                            ModelTransformationMode.GUI,
-                            false,
-                            this.matrices,
-                            this.vertexConsumers,
-                            15728880,
-                            OverlayTexture.DEFAULT_UV,
-                            bakedModel,
-                            world,
-                            entity,
-                            seed
-                        );
-                } else {
-                    this.client
-                        .getItemRenderer()
-                        .renderItem(
-                            stack, ModelTransformationMode.GUI, false, this.matrices, this.vertexConsumers, 15728880, OverlayTexture.DEFAULT_UV, bakedModel
-                        );
-                }
-
+                this.itemRenderState.render(this.matrices, this.vertexConsumers, 15728880, OverlayTexture.DEFAULT_UV);
                 this.draw();
                 if (bl) {
                     DiffuseLighting.enableGuiDepthLighting();

@@ -110,9 +110,9 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 RealmsPlayerScreen.this.width,
                 RealmsPlayerScreen.this.layout.getContentHeight(),
                 RealmsPlayerScreen.this.layout.getHeaderHeight(),
-                36
+                36,
+                (int)(9.0F * 1.5F)
             );
-            this.setRenderHeader(true, (int)(9.0F * 1.5F));
         }
 
         @Override

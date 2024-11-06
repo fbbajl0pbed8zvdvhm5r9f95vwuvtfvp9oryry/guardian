@@ -86,7 +86,6 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         BirdNavigation birdNavigation = new BirdNavigation(this, world);
         birdNavigation.setCanPathThroughDoors(false);
         birdNavigation.setCanSwim(true);
-        birdNavigation.setCanEnterOpenDoors(true);
         return birdNavigation;
     }
 

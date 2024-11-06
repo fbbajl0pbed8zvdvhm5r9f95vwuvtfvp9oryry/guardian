@@ -21,6 +21,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Direction;
@@ -33,8 +34,12 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
     private final Model bedFoot;
 
     public BedBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.bedHead = new Model.SinglePartModel(ctx.getLayerModelPart(EntityModelLayers.BED_HEAD), RenderLayer::getEntitySolid);
-        this.bedFoot = new Model.SinglePartModel(ctx.getLayerModelPart(EntityModelLayers.BED_FOOT), RenderLayer::getEntitySolid);
+        this(ctx.getLoadedEntityModels());
+    }
+
+    public BedBlockEntityRenderer(LoadedEntityModels models) {
+        this.bedHead = new Model.SinglePartModel(models.getModelPart(EntityModelLayers.BED_HEAD), RenderLayer::getEntitySolid);
+        this.bedFoot = new Model.SinglePartModel(models.getModelPart(EntityModelLayers.BED_FOOT), RenderLayer::getEntitySolid);
     }
 
     public static TexturedModelData getHeadTexturedModelData() {
@@ -72,9 +77,9 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
     }
 
     public void render(BedBlockEntity bedBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
-        SpriteIdentifier spriteIdentifier = TexturedRenderLayers.BED_TEXTURES[bedBlockEntity.getColor().getId()];
         World world = bedBlockEntity.getWorld();
         if (world != null) {
+            SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getBedTextureId(bedBlockEntity.getColor());
             BlockState blockState = bedBlockEntity.getCachedState();
             DoubleBlockProperties.PropertySource<? extends BedBlockEntity> propertySource = DoubleBlockProperties.toPropertySource(
                 BlockEntityType.BED,
@@ -97,10 +102,12 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
                 j,
                 false
             );
-        } else {
-            this.renderPart(matrixStack, vertexConsumerProvider, this.bedHead, Direction.SOUTH, spriteIdentifier, i, j, false);
-            this.renderPart(matrixStack, vertexConsumerProvider, this.bedFoot, Direction.SOUTH, spriteIdentifier, i, j, true);
         }
+    }
+
+    public void renderAsItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, SpriteIdentifier textureId) {
+        this.renderPart(matrices, vertexConsumers, this.bedHead, Direction.SOUTH, textureId, light, overlay, false);
+        this.renderPart(matrices, vertexConsumers, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true);
     }
 
     private void renderPart(

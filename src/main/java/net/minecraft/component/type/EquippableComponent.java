@@ -9,11 +9,13 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.equipment.EquipmentModels;
+import net.minecraft.item.equipment.EquipmentAsset;
+import net.minecraft.item.equipment.EquipmentAssetKeys;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryCodecs;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
@@ -27,7 +29,7 @@ import net.minecraft.util.Identifier;
 public record EquippableComponent(
     EquipmentSlot slot,
     RegistryEntry<SoundEvent> equipSound,
-    Optional<Identifier> model,
+    Optional<RegistryKey<EquipmentAsset>> assetId,
     Optional<Identifier> cameraOverlay,
     Optional<RegistryEntryList<EntityType<?>>> allowedEntities,
     boolean dispensable,
@@ -38,7 +40,7 @@ public record EquippableComponent(
         instance -> instance.group(
                 EquipmentSlot.CODEC.fieldOf("slot").forGetter(EquippableComponent::slot),
                 SoundEvent.ENTRY_CODEC.optionalFieldOf("equip_sound", SoundEvents.ITEM_ARMOR_EQUIP_GENERIC).forGetter(EquippableComponent::equipSound),
-                Identifier.CODEC.optionalFieldOf("model").forGetter(EquippableComponent::model),
+                RegistryKey.createCodec(EquipmentAssetKeys.REGISTRY_KEY).optionalFieldOf("asset_id").forGetter(EquippableComponent::assetId),
                 Identifier.CODEC.optionalFieldOf("camera_overlay").forGetter(EquippableComponent::cameraOverlay),
                 RegistryCodecs.entryList(RegistryKeys.ENTITY_TYPE).optionalFieldOf("allowed_entities").forGetter(EquippableComponent::allowedEntities),
                 Codec.BOOL.optionalFieldOf("dispensable", true).forGetter(EquippableComponent::dispensable),
@@ -52,8 +54,8 @@ public record EquippableComponent(
         EquippableComponent::slot,
         SoundEvent.ENTRY_PACKET_CODEC,
         EquippableComponent::equipSound,
-        Identifier.PACKET_CODEC.collect(PacketCodecs::optional),
-        EquippableComponent::model,
+        RegistryKey.createPacketCodec(EquipmentAssetKeys.REGISTRY_KEY).collect(PacketCodecs::optional),
+        EquippableComponent::assetId,
         Identifier.PACKET_CODEC.collect(PacketCodecs::optional),
         EquippableComponent::cameraOverlay,
         PacketCodecs.registryEntryList(RegistryKeys.ENTITY_TYPE).collect(PacketCodecs::optional),
@@ -70,7 +72,7 @@ public record EquippableComponent(
     public static EquippableComponent ofCarpet(DyeColor color) {
         return builder(EquipmentSlot.BODY)
             .equipSound(SoundEvents.ENTITY_LLAMA_SWAG)
-            .model(EquipmentModels.CARPET_FROM_COLOR.get(color))
+            .model(EquipmentAssetKeys.CARPET_FROM_COLOR.get(color))
             .allowedEntities(EntityType.LLAMA, EntityType.TRADER_LLAMA)
             .build();
     }
@@ -118,7 +120,7 @@ public record EquippableComponent(
     public static class Builder {
         private final EquipmentSlot slot;
         private RegistryEntry<SoundEvent> equipSound = SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
-        private Optional<Identifier> model = Optional.empty();
+        private Optional<RegistryKey<EquipmentAsset>> model = Optional.empty();
         private Optional<Identifier> cameraOverlay = Optional.empty();
         private Optional<RegistryEntryList<EntityType<?>>> allowedEntities = Optional.empty();
         private boolean dispensable = true;
@@ -134,8 +136,8 @@ public record EquippableComponent(
             return this;
         }
 
-        public EquippableComponent.Builder model(Identifier model) {
-            this.model = Optional.of(model);
+        public EquippableComponent.Builder model(RegistryKey<EquipmentAsset> registryKey) {
+            this.model = Optional.of(registryKey);
             return this;
         }
 

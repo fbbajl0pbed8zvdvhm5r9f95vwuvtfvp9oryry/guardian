@@ -16,7 +16,7 @@ import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.EmptyWidget;
 import net.minecraft.client.gui.widget.LayoutWidget;
 import net.minecraft.client.gui.widget.MultilineTextWidget;
-import net.minecraft.client.gui.widget.ScrollableWidget;
+import net.minecraft.client.gui.widget.ScrollableTextFieldWidget;
 import net.minecraft.client.session.telemetry.TelemetryEventProperty;
 import net.minecraft.client.session.telemetry.TelemetryEventType;
 import net.minecraft.text.MutableText;
@@ -24,7 +24,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
-public class TelemetryEventWidget extends ScrollableWidget {
+public class TelemetryEventWidget extends ScrollableTextFieldWidget {
     private static final int MARGIN_X = 32;
     private static final String REQUIRED_TRANSLATION_KEY = "telemetry.event.required";
     private static final String OPTIONAL_TRANSLATION_KEY = "telemetry.event.optional";
@@ -43,12 +43,12 @@ public class TelemetryEventWidget extends ScrollableWidget {
 
     public void refresh(boolean optionalTelemetryEnabled) {
         this.contents = this.collectContents(optionalTelemetryEnabled);
-        this.setScrollY(this.getScrollY());
+        this.refreshScroll();
     }
 
     public void initContents() {
         this.contents = this.collectContents(MinecraftClient.getInstance().isOptionalTelemetryEnabled());
-        this.setScrollY(this.getScrollY());
+        this.refreshScroll();
     }
 
     private TelemetryEventWidget.Contents collectContents(boolean optionalTelemetryEnabled) {
@@ -73,7 +73,7 @@ public class TelemetryEventWidget extends ScrollableWidget {
     }
 
     @Override
-    protected void setScrollY(double scrollY) {
+    public void setScrollY(double scrollY) {
         super.setScrollY(scrollY);
         if (this.scrollConsumer != null) {
             this.scrollConsumer.accept(this.getScrollY());
@@ -92,8 +92,8 @@ public class TelemetryEventWidget extends ScrollableWidget {
 
     @Override
     protected void renderContents(DrawContext context, int mouseX, int mouseY, float delta) {
-        int i = this.getY() + this.getPadding();
-        int j = this.getX() + this.getPadding();
+        int i = this.getTextY();
+        int j = this.getTextX();
         context.getMatrices().push();
         context.getMatrices().translate(j, i, 0.0);
         this.contents.grid().forEachChild(widget -> widget.render(context, mouseX, mouseY, delta));
@@ -125,7 +125,7 @@ public class TelemetryEventWidget extends ScrollableWidget {
     }
 
     private int getGridWidth() {
-        return this.width - this.getPaddingDoubled();
+        return this.width - this.getPadding();
     }
 
     @Environment(EnvType.CLIENT)

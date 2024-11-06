@@ -2,7 +2,6 @@ package net.minecraft.entity.passive;
 
 import com.google.common.collect.Maps;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -29,13 +28,10 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTables;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -280,7 +276,9 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     public SheepEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
         SheepEntity sheepEntity = EntityType.SHEEP.create(serverWorld, SpawnReason.BREEDING);
         if (sheepEntity != null) {
-            sheepEntity.setColor(this.getChildColor(serverWorld, this, (SheepEntity)passiveEntity));
+            DyeColor dyeColor = this.getColor();
+            DyeColor dyeColor2 = ((SheepEntity)passiveEntity).getColor();
+            sheepEntity.setColor(DyeColor.mixColors(serverWorld, dyeColor, dyeColor2));
         }
 
         return sheepEntity;
@@ -300,24 +298,6 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         this.setColor(generateDefaultColor(world.getRandom()));
         return super.initialize(world, difficulty, spawnReason, entityData);
-    }
-
-    private DyeColor getChildColor(ServerWorld world, SheepEntity firstParent, SheepEntity secondParent) {
-        DyeColor dyeColor = firstParent.getColor();
-        DyeColor dyeColor2 = secondParent.getColor();
-        CraftingRecipeInput craftingRecipeInput = createChildColorRecipeInput(dyeColor, dyeColor2);
-        return world.getRecipeManager()
-            .getFirstMatch(RecipeType.CRAFTING, craftingRecipeInput, world)
-            .map(recipe -> recipe.value().craft(craftingRecipeInput, world.getRegistryManager()))
-            .map(ItemStack::getItem)
-            .filter(DyeItem.class::isInstance)
-            .map(DyeItem.class::cast)
-            .map(DyeItem::getColor)
-            .orElseGet(() -> world.random.nextBoolean() ? dyeColor : dyeColor2);
-    }
-
-    private static CraftingRecipeInput createChildColorRecipeInput(DyeColor firstColor, DyeColor secondColor) {
-        return CraftingRecipeInput.create(2, 1, List.of(new ItemStack(DyeItem.byColor(firstColor)), new ItemStack(DyeItem.byColor(secondColor))));
     }
 }
 

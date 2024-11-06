@@ -167,10 +167,10 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     int i = this.world.getRandom().nextBetween(2, 3);
 
                     for (int j = 0; j < i; j++) {
-                        this.findResinGenerationPos()
-                            .ifPresent(
-                                blockPos -> this.world.playSound((PlayerEntity)null, blockPos, SoundEvents.BLOCK_RESIN_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F)
-                            );
+                        this.findResinGenerationPos().ifPresent(blockPos -> {
+                            this.world.playSound((PlayerEntity)null, blockPos, SoundEvents.BLOCK_RESIN_PLACE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                            this.world.emitGameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Emitter.of(this.world.getBlockState(blockPos)));
+                        });
                     }
 
                     this.trailParticlesSpawnTimer = 100;

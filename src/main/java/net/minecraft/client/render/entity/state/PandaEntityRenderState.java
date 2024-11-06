@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.passive.PandaEntity;
 
 @Environment(EnvType.CLIENT)
-public class PandaEntityRenderState extends LivingEntityRenderState {
+public class PandaEntityRenderState extends ItemHolderEntityRenderState {
     public PandaEntity.Gene gene = PandaEntity.Gene.NORMAL;
     public boolean askingForBamboo;
     public boolean sneezing;

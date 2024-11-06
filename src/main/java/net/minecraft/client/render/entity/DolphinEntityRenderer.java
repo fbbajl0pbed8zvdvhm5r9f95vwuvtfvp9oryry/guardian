@@ -6,6 +6,7 @@ import net.minecraft.client.render.entity.feature.DolphinHeldItemFeatureRenderer
 import net.minecraft.client.render.entity.model.DolphinEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.DolphinEntityRenderState;
+import net.minecraft.client.render.entity.state.ItemHolderEntityRenderState;
 import net.minecraft.entity.passive.DolphinEntity;
 import net.minecraft.util.Identifier;
 
@@ -20,7 +21,7 @@ public class DolphinEntityRenderer extends AgeableMobEntityRenderer<DolphinEntit
             new DolphinEntityModel(context.getPart(EntityModelLayers.DOLPHIN_BABY)),
             0.7F
         );
-        this.addFeature(new DolphinHeldItemFeatureRenderer(this, context.getItemRenderer()));
+        this.addFeature(new DolphinHeldItemFeatureRenderer(this));
     }
 
     public Identifier getTexture(DolphinEntityRenderState dolphinEntityRenderState) {
@@ -33,6 +34,7 @@ public class DolphinEntityRenderer extends AgeableMobEntityRenderer<DolphinEntit
 
     public void updateRenderState(DolphinEntity dolphinEntity, DolphinEntityRenderState dolphinEntityRenderState, float f) {
         super.updateRenderState(dolphinEntity, dolphinEntityRenderState, f);
+        ItemHolderEntityRenderState.update(dolphinEntity, dolphinEntityRenderState, this.itemModelResolver);
         dolphinEntityRenderState.moving = dolphinEntity.getVelocity().horizontalLengthSquared() > 1.0E-7;
     }
 }

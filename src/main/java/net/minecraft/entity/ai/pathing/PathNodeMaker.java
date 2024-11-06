@@ -18,7 +18,7 @@ public abstract class PathNodeMaker {
     protected int entityBlockXSize;
     protected int entityBlockYSize;
     protected int entityBlockZSize;
-    protected boolean canEnterOpenDoors;
+    protected boolean canEnterOpenDoors = true;
     protected boolean canOpenDoors;
     protected boolean canSwim;
     protected boolean canWalkOverFences;

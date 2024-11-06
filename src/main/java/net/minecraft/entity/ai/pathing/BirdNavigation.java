@@ -16,7 +16,6 @@ public class BirdNavigation extends EntityNavigation {
     @Override
     protected PathNodeNavigator createPathNodeNavigator(int range) {
         this.nodeMaker = new BirdPathNodeMaker();
-        this.nodeMaker.setCanEnterOpenDoors(true);
         return new PathNodeNavigator(this.nodeMaker, range);
     }
 
@@ -69,18 +68,6 @@ public class BirdNavigation extends EntityNavigation {
 
     public void setCanPathThroughDoors(boolean canPathThroughDoors) {
         this.nodeMaker.setCanOpenDoors(canPathThroughDoors);
-    }
-
-    public boolean canEnterOpenDoors() {
-        return this.nodeMaker.canEnterOpenDoors();
-    }
-
-    public void setCanEnterOpenDoors(boolean canEnterOpenDoors) {
-        this.nodeMaker.setCanEnterOpenDoors(canEnterOpenDoors);
-    }
-
-    public boolean method_35129() {
-        return this.nodeMaker.canEnterOpenDoors();
     }
 
     @Override

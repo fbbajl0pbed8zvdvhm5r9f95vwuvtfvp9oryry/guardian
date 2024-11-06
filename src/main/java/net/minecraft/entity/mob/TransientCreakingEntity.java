@@ -69,27 +69,32 @@ public class TransientCreakingEntity extends CreakingEntity {
             return super.damage(world, source, amount);
         }
 
-        if (!this.isInvulnerableTo(world, source) && this.invulnerableAnimationTimer <= 0) {
-            Entity entity = source.getSource();
-            if (!(entity instanceof LivingEntity) && !(entity instanceof ProjectileEntity)) {
-                return false;
-            }
-
-            this.invulnerableAnimationTimer = 8;
-            this.getWorld().sendEntityStatus(this, EntityStatuses.INVULNERABLE_CREAKING_HIT);
-            if (this.getWorld().getBlockEntity(this.heartPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
-                && creakingHeartBlockEntity.isPuppet(this)) {
-                if (source.getAttacker() instanceof PlayerEntity) {
-                    creakingHeartBlockEntity.onPuppetDamage();
-                }
-
-                this.playHurtSound(source);
-            }
-
-            return true;
-        } else {
+        if (this.isInvulnerableTo(world, source) || this.invulnerableAnimationTimer > 0) {
             return false;
         }
+
+        if (this.isDead()) {
+            return false;
+        }
+
+        PlayerEntity playerEntity = this.setAttackingPlayer(source);
+        Entity entity = source.getSource();
+        if (!(entity instanceof LivingEntity) && !(entity instanceof ProjectileEntity) && playerEntity == null) {
+            return false;
+        }
+
+        this.invulnerableAnimationTimer = 8;
+        this.getWorld().sendEntityStatus(this, EntityStatuses.INVULNERABLE_CREAKING_HIT);
+        if (this.getWorld().getBlockEntity(this.heartPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+            && creakingHeartBlockEntity.isPuppet(this)) {
+            if (playerEntity != null) {
+                creakingHeartBlockEntity.onPuppetDamage();
+            }
+
+            this.playHurtSound(source);
+        }
+
+        return true;
     }
 
     @Override
@@ -117,7 +122,6 @@ public class TransientCreakingEntity extends CreakingEntity {
                             && creakingHeartBlockEntity.isPuppet(this)
                     )
             )) {
-            this.heartPos = null;
             this.setHealth(0.0F);
         }
 
@@ -184,8 +188,8 @@ public class TransientCreakingEntity extends CreakingEntity {
     }
 
     public void onHeartBroken(@Nullable DamageSource damageSource) {
-        if (this.scoreAmount >= 0 && damageSource != null && damageSource.getAttacker() instanceof LivingEntity livingEntity) {
-            livingEntity.updateKilledAdvancementCriterion(this, this.scoreAmount, damageSource);
+        if (damageSource != null && damageSource.getAttacker() instanceof LivingEntity livingEntity) {
+            livingEntity.updateKilledAdvancementCriterion(this, damageSource);
         }
 
         this.playSound(SoundEvents.ENTITY_CREAKING_TWITCH);

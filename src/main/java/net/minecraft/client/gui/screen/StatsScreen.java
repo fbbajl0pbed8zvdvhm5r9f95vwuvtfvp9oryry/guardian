@@ -298,11 +298,10 @@ public class StatsScreen extends Screen {
         protected int listOrder;
 
         public ItemStatsListWidget(final MinecraftClient client) {
-            super(client, StatsScreen.this.width, StatsScreen.this.height - 33 - 58, 33, 22);
+            super(client, StatsScreen.this.width, StatsScreen.this.height - 33 - 58, 33, 22, 22);
             this.blockStatTypes = Lists.newArrayList();
             this.blockStatTypes.add(Stats.MINED);
             this.itemStatTypes = Lists.newArrayList(Stats.BROKEN, Stats.CRAFTED, Stats.USED, Stats.PICKED_UP, Stats.DROPPED);
-            this.setRenderHeader(true, 22);
             Set<Item> set = Sets.newIdentityHashSet();
 
             for (Item item : Registries.ITEM) {
@@ -340,8 +339,8 @@ public class StatsScreen extends Screen {
             }
         }
 
-        int method_57742(int i) {
-            return 75 + 40 * i;
+        int getIconX(int index) {
+            return 75 + 40 * index;
         }
 
         @Override
@@ -352,32 +351,37 @@ public class StatsScreen extends Screen {
 
             for (int i = 0; i < this.headerIconTextures.length; i++) {
                 Identifier identifier = this.selectedHeaderColumn == i ? StatsScreen.SLOT_TEXTURE : StatsScreen.HEADER_TEXTURE;
-                context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, x + this.method_57742(i) - 18, y + 1, 18, 18);
+                context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, x + this.getIconX(i) - 18, y + 1, 18, 18);
             }
 
             if (this.selectedStatType != null) {
-                int j = this.method_57742(this.getHeaderIndex(this.selectedStatType)) - 36;
+                int j = this.getIconX(this.getHeaderIndex(this.selectedStatType)) - 36;
                 Identifier identifier2 = this.listOrder == 1 ? StatsScreen.SORT_UP_TEXTURE : StatsScreen.SORT_DOWN_TEXTURE;
                 context.drawGuiTexture(RenderLayer::getGuiTextured, identifier2, x + j, y + 1, 18, 18);
             }
 
             for (int k = 0; k < this.headerIconTextures.length; k++) {
                 int l = this.selectedHeaderColumn == k ? 1 : 0;
-                context.drawGuiTexture(RenderLayer::getGuiTextured, this.headerIconTextures[k], x + this.method_57742(k) - 18 + l, y + 1 + l, 18, 18);
+                context.drawGuiTexture(RenderLayer::getGuiTextured, this.headerIconTextures[k], x + this.getIconX(k) - 18 + l, y + 1 + l, 18, 18);
             }
         }
 
         @Override
-        public int getRowWidth() {
-            return 280;
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            boolean bl = super.mouseClicked(mouseX, mouseY, button);
+            return !bl
+                    && this.select(
+                        (int)(mouseX - (this.getX() + this.width / 2.0 - this.getRowWidth() / 2.0)), (int)(mouseY - this.getY()) + (int)this.getScrollY() - 4
+                    )
+                ? true
+                : bl;
         }
 
-        @Override
-        protected boolean clickedHeader(int x, int y) {
+        protected boolean select(int mouseX, int mouseY) {
             this.selectedHeaderColumn = -1;
 
             for (int i = 0; i < this.headerIconTextures.length; i++) {
-                int j = x - this.method_57742(i);
+                int j = mouseX - this.getIconX(i);
                 if (j >= -36 && j <= 0) {
                     this.selectedHeaderColumn = i;
                     break;
@@ -389,8 +393,13 @@ public class StatsScreen extends Screen {
                 this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 return true;
             } else {
-                return super.clickedHeader(x, y);
+                return false;
             }
+        }
+
+        @Override
+        public int getRowWidth() {
+            return 280;
         }
 
         private StatType<?> getStatType(int headerColumn) {
@@ -428,7 +437,7 @@ public class StatsScreen extends Screen {
                     int j = mouseX - i;
 
                     for (int k = 0; k < this.headerIconTextures.length; k++) {
-                        int l = this.method_57742(k);
+                        int l = this.getIconX(k);
                         if (j >= l - 18 && j <= l) {
                             text = this.getStatType(k).getName();
                             break;
@@ -483,14 +492,14 @@ public class StatsScreen extends Screen {
                             stat = null;
                         }
 
-                        this.render(context, stat, x + ItemStatsListWidget.this.method_57742(i), y + entryHeight / 2 - 9 / 2, index % 2 == 0);
+                        this.render(context, stat, x + ItemStatsListWidget.this.getIconX(i), y + entryHeight / 2 - 9 / 2, index % 2 == 0);
                     }
 
                     for (int j = 0; j < StatsScreen.this.itemStats.itemStatTypes.size(); j++) {
                         this.render(
                             context,
                             StatsScreen.this.itemStats.itemStatTypes.get(j).getOrCreateStat(this.item),
-                            x + ItemStatsListWidget.this.method_57742(j + StatsScreen.this.itemStats.blockStatTypes.size()),
+                            x + ItemStatsListWidget.this.getIconX(j + StatsScreen.this.itemStats.blockStatTypes.size()),
                             y + entryHeight / 2 - 9 / 2,
                             index % 2 == 0
                         );

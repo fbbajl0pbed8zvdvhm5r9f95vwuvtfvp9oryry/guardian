@@ -19,7 +19,7 @@ public class VindicatorEntityRenderer extends IllagerEntityRenderer<VindicatorEn
     public VindicatorEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new IllagerEntityModel<>(context.getPart(EntityModelLayers.VINDICATOR)), 0.5F);
         this.addFeature(
-            new HeldItemFeatureRenderer<IllagerEntityRenderState, IllagerEntityModel<IllagerEntityRenderState>>(this, context.getItemRenderer()) {
+            new HeldItemFeatureRenderer<IllagerEntityRenderState, IllagerEntityModel<IllagerEntityRenderState>>(this) {
                 public void render(
                     MatrixStack matrixStack,
                     VertexConsumerProvider vertexConsumerProvider,

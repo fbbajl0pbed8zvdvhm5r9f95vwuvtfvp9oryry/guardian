@@ -27,13 +27,7 @@ public class RegistryEntryListCodec<E> implements Codec<RegistryEntryList<E>> {
      */
     private static <E> Codec<List<RegistryEntry<E>>> createDirectEntryListCodec(Codec<RegistryEntry<E>> entryCodec, boolean alwaysSerializeAsList) {
         Codec<List<RegistryEntry<E>>> codec = entryCodec.listOf().validate(Codecs.createEqualTypeChecker(RegistryEntry::getType));
-        return alwaysSerializeAsList
-            ? codec
-            : Codec.either(codec, entryCodec)
-                .xmap(
-                    either -> either.map(entries -> entries, List::of),
-                    entries -> entries.size() == 1 ? Either.right(entries.get(0)) : Either.left((List<RegistryEntry<E>>)entries)
-                );
+        return alwaysSerializeAsList ? codec : Codecs.listOrSingle(entryCodec, codec);
     }
 
     /**

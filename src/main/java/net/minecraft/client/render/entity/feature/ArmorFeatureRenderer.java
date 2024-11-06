@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
@@ -11,8 +12,6 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.equipment.EquipmentModel;
-import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ArmorFeatureRenderer<S extends BipedEntityRenderState, M extends BipedEntityModel<S>, A extends BipedEntityModel<S>> extends FeatureRenderer<S, M> {
@@ -43,7 +42,7 @@ public class ArmorFeatureRenderer<S extends BipedEntityRenderState, M extends Bi
     }
 
     private static boolean hasModel(EquippableComponent component, EquipmentSlot slot) {
-        return component.model().isPresent() && component.slot() == slot;
+        return component.assetId().isPresent() && component.slot() == slot;
     }
 
     public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S bipedEntityRenderState, float f, float g) {
@@ -86,9 +85,8 @@ public class ArmorFeatureRenderer<S extends BipedEntityRenderState, M extends Bi
         if (equippableComponent != null && hasModel(equippableComponent, slot)) {
             this.getContextModel().copyTransforms(armorModel);
             this.setVisible(armorModel, slot);
-            Identifier identifier = equippableComponent.model().orElseThrow();
             EquipmentModel.LayerType layerType = this.usesInnerModel(slot) ? EquipmentModel.LayerType.HUMANOID_LEGGINGS : EquipmentModel.LayerType.HUMANOID;
-            this.equipmentRenderer.render(layerType, identifier, armorModel, stack, matrices, vertexConsumers, light);
+            this.equipmentRenderer.render(layerType, equippableComponent.assetId().orElseThrow(), armorModel, stack, matrices, vertexConsumers, light);
         }
     }
 

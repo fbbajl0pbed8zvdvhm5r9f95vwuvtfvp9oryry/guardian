@@ -1379,6 +1379,9 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         T entity = this.create(world, afterConsumer, pos, reason, alignPosition, invertY);
         if (entity != null) {
             world.spawnEntityAndPassengers(entity);
+            if (entity instanceof MobEntity mobEntity) {
+                mobEntity.playAmbientSound();
+            }
         }
 
         return entity;
@@ -1404,7 +1407,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             mobEntity.headYaw = mobEntity.getYaw();
             mobEntity.bodyYaw = mobEntity.getYaw();
             mobEntity.initialize(world, world.getLocalDifficulty(mobEntity.getBlockPos()), reason, null);
-            mobEntity.playAmbientSound();
         }
 
         if (afterConsumer != null) {

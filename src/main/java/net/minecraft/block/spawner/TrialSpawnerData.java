@@ -30,7 +30,6 @@ import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -237,10 +236,6 @@ public class TrialSpawnerData {
 
     public boolean isCooldownOver(ServerWorld world) {
         return world.getTime() >= this.cooldownEnd;
-    }
-
-    public void setEntityType(TrialSpawnerLogic logic, Random random, EntityType<?> type) {
-        this.getSpawnData(logic, random).getNbt().putString("id", Registries.ENTITY_TYPE.getId(type).toString());
     }
 
     protected MobSpawnerEntry getSpawnData(TrialSpawnerLogic logic, Random random) {

@@ -54,7 +54,7 @@ public class CaveVinesHeadBlock extends AbstractPlantStemBlock implements CaveVi
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(Items.GLOW_BERRIES);
     }
 

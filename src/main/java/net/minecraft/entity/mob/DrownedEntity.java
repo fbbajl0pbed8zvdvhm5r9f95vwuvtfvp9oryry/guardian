@@ -33,11 +33,14 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.TridentEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -169,14 +172,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    protected boolean prefersNewEquipment(ItemStack newStack, ItemStack oldStack, EquipmentSlot slot) {
-        if (oldStack.isOf(Items.NAUTILUS_SHELL)) {
-            return false;
-        } else if (oldStack.isOf(Items.TRIDENT)) {
-            return newStack.isOf(Items.TRIDENT) ? newStack.getDamage() < oldStack.getDamage() : false;
-        } else {
-            return newStack.isOf(Items.TRIDENT) ? true : super.prefersNewEquipment(newStack, oldStack, slot);
-        }
+    protected boolean prefersNewEquipment(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
+        return currentStack.isOf(Items.NAUTILUS_SHELL) ? false : super.prefersNewEquipment(newStack, currentStack, slot);
     }
 
     @Override
@@ -267,6 +264,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         }
 
         this.playSound(SoundEvents.ENTITY_DROWNED_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+    }
+
+    @Override
+    public TagKey<Item> getPreferredWeapon() {
+        return ItemTags.DROWNED_PREFERRED_WEAPON;
     }
 
     public void setTargetingUnderwater(boolean targetingUnderwater) {

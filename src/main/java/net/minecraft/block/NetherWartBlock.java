@@ -59,7 +59,7 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(Items.NETHER_WART);
     }
 

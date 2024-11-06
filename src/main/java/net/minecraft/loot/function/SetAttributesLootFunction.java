@@ -2,14 +2,12 @@ package net.minecraft.loot.function;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
@@ -103,11 +101,7 @@ public class SetAttributesLootFunction extends ConditionalLootFunction {
         List<AttributeModifierSlot> slots
     ) {
         private static final Codec<List<AttributeModifierSlot>> EQUIPMENT_SLOT_LIST_CODEC = Codecs.nonEmptyList(
-            Codec.either(AttributeModifierSlot.CODEC, AttributeModifierSlot.CODEC.listOf())
-                .xmap(
-                    either -> either.map(List::of, Function.identity()),
-                    slots -> slots.size() == 1 ? Either.left(slots.getFirst()) : Either.right((List<AttributeModifierSlot>)slots)
-                )
+            Codecs.listOrSingle(AttributeModifierSlot.CODEC)
         );
         public static final Codec<SetAttributesLootFunction.Attribute> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(

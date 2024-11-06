@@ -1,5 +1,6 @@
 package net.minecraft.client.render.model;
 
+import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,82 +11,42 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.util.ModelIdentifier;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.item.BundleItem;
-import net.minecraft.registry.Registries;
+import net.minecraft.client.render.model.json.GeneratedItemModel;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ReferencedModelsCollector {
     static final Logger LOGGER = LogUtils.getLogger();
-    public static final String ITEM_DIRECTORY = "item/";
     private final Map<Identifier, UnbakedModel> inputs;
     final UnbakedModel missingModel;
-    private final Map<ModelIdentifier, UnbakedModel> topLevelModels = new HashMap<>();
+    private final List<ResolvableModel> topLevelModels = new ArrayList<>();
     private final Map<Identifier, UnbakedModel> resolvedModels = new HashMap<>();
 
     public ReferencedModelsCollector(Map<Identifier, UnbakedModel> inputs, UnbakedModel missingModel) {
         this.inputs = inputs;
         this.missingModel = missingModel;
-        this.addTopLevelModel(MissingModel.MODEL_ID, missingModel);
         this.resolvedModels.put(MissingModel.ID, missingModel);
     }
 
-    private static Set<ModelIdentifier> getRequiredModels() {
-        Set<ModelIdentifier> set = new HashSet<>();
-        Registries.ITEM.streamEntries().forEach(entry -> {
-            Identifier identifier = entry.value().getComponents().get(DataComponentTypes.ITEM_MODEL);
-            if (identifier != null) {
-                set.add(ModelIdentifier.ofInventoryVariant(identifier));
-            }
-
-            if (entry.value() instanceof BundleItem bundleItem) {
-                set.add(ModelIdentifier.ofInventoryVariant(bundleItem.getOpenFrontTexture()));
-                set.add(ModelIdentifier.ofInventoryVariant(bundleItem.getOpenBackTexture()));
-            }
-        });
-        set.add(ItemRenderer.TRIDENT);
-        set.add(ItemRenderer.SPYGLASS);
-        return set;
+    public void addGenerated() {
+        this.resolvedModels.put(GeneratedItemModel.GENERATED, new GeneratedItemModel());
     }
 
-    private void addTopLevelModel(ModelIdentifier modelId, UnbakedModel model) {
-        this.topLevelModels.put(modelId, model);
-    }
-
-    public void addBlockStates(BlockStatesLoader.BlockStateDefinition definition) {
-        this.resolvedModels.put(Models.GENERATED, Models.GENERATION_MARKER);
-        this.resolvedModels.put(Models.ENTITY, Models.BLOCK_ENTITY_MARKER);
-        Set<ModelIdentifier> set = getRequiredModels();
-        definition.models().forEach((id, model) -> {
-            this.addTopLevelModel(id, model.model());
-            set.remove(id);
-        });
-        this.inputs.keySet().forEach(id -> {
-            if (id.getPath().startsWith("item/")) {
-                ModelIdentifier modelIdentifier = ModelIdentifier.ofInventoryVariant(id.withPath(path -> path.substring("item/".length())));
-                this.addTopLevelModel(modelIdentifier, new ItemModel(id));
-                set.remove(modelIdentifier);
-            }
-        });
-        if (!set.isEmpty()) {
-            LOGGER.warn("Missing mandatory models: {}", set.stream().map(id -> "\n\t" + id).collect(Collectors.joining()));
-        }
+    public void add(ResolvableModel model) {
+        this.topLevelModels.add(model);
     }
 
     public void resolveAll() {
-        this.topLevelModels.values().forEach(model -> model.resolve(new ReferencedModelsCollector.ResolverImpl()));
-    }
-
-    public Map<ModelIdentifier, UnbakedModel> getTopLevelModels() {
-        return this.topLevelModels;
+        this.topLevelModels.forEach(model -> model.resolve(new ReferencedModelsCollector.ResolverImpl()));
     }
 
     public Map<Identifier, UnbakedModel> getResolvedModels() {
         return this.resolvedModels;
+    }
+
+    public Set<Identifier> getUnresolved() {
+        return Sets.difference(this.inputs.keySet(), this.resolvedModels.keySet());
     }
 
     UnbakedModel computeResolvedModel(Identifier id) {
@@ -103,7 +64,7 @@ public class ReferencedModelsCollector {
     }
 
     @Environment(EnvType.CLIENT)
-    class ResolverImpl implements UnbakedModel.Resolver {
+    class ResolverImpl implements ResolvableModel.Resolver {
         private final List<Identifier> stack = new ArrayList<>();
         private final Set<Identifier> visited = new HashSet<>();
 

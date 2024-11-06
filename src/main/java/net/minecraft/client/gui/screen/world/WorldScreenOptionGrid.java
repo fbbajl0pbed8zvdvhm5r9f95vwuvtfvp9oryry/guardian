@@ -14,9 +14,9 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.EmptyWidget;
 import net.minecraft.client.gui.widget.GridWidget;
+import net.minecraft.client.gui.widget.LayoutWidget;
 import net.minecraft.client.gui.widget.MultilineTextWidget;
 import net.minecraft.client.gui.widget.TextWidget;
-import net.minecraft.client.gui.widget.Widget;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -25,9 +25,15 @@ import net.minecraft.util.Formatting;
 class WorldScreenOptionGrid {
     private static final int BUTTON_WIDTH = 44;
     private final List<WorldScreenOptionGrid.Option> options;
+    private final LayoutWidget layout;
 
-    WorldScreenOptionGrid(List<WorldScreenOptionGrid.Option> options) {
+    WorldScreenOptionGrid(List<WorldScreenOptionGrid.Option> options, LayoutWidget layout) {
         this.options = options;
+        this.layout = layout;
+    }
+
+    public LayoutWidget getLayout() {
+        return this.layout;
     }
 
     public void refresh() {
@@ -71,7 +77,7 @@ class WorldScreenOptionGrid {
             return this;
         }
 
-        public WorldScreenOptionGrid build(Consumer<Widget> widgetConsumer) {
+        public WorldScreenOptionGrid build() {
             GridWidget gridWidget = new GridWidget().setRowSpacing(this.rowSpacing);
             gridWidget.add(EmptyWidget.ofWidth(this.width - 44), 0, 0);
             gridWidget.add(EmptyWidget.ofWidth(44), 0, 1);
@@ -83,8 +89,7 @@ class WorldScreenOptionGrid {
             }
 
             gridWidget.refreshPositions();
-            widgetConsumer.accept(gridWidget);
-            WorldScreenOptionGrid worldScreenOptionGrid = new WorldScreenOptionGrid(list);
+            WorldScreenOptionGrid worldScreenOptionGrid = new WorldScreenOptionGrid(list, gridWidget);
             worldScreenOptionGrid.refresh();
             return worldScreenOptionGrid;
         }

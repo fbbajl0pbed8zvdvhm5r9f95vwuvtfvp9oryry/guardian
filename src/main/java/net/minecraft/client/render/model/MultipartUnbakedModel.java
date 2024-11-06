@@ -12,7 +12,6 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
@@ -21,8 +20,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.model.json.MultipartModelComponent;
 import net.minecraft.client.render.model.json.WeightedUnbakedModel;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.state.StateManager;
 
 @Environment(EnvType.CLIENT)
@@ -51,17 +48,17 @@ public class MultipartUnbakedModel implements GroupableModel {
     }
 
     @Override
-    public void resolve(UnbakedModel.Resolver resolver) {
+    public void resolve(ResolvableModel.Resolver resolver) {
         this.selectors.forEach(selector -> selector.variant.resolve(resolver));
     }
 
     @Override
-    public BakedModel bake(Baker baker, Function<SpriteIdentifier, Sprite> textureGetter, ModelBakeSettings rotationContainer) {
-        List<MultipartBakedModel.class_10204> list = new ArrayList<>(this.selectors.size());
+    public BakedModel bake(Baker baker) {
+        List<MultipartBakedModel.Selector> list = new ArrayList<>(this.selectors.size());
 
         for (MultipartUnbakedModel.Selector selector : this.selectors) {
-            BakedModel bakedModel = selector.variant.bake(baker, textureGetter, rotationContainer);
-            list.add(new MultipartBakedModel.class_10204(selector.predicate, bakedModel));
+            BakedModel bakedModel = selector.variant.bake(baker);
+            list.add(new MultipartBakedModel.Selector(selector.predicate, bakedModel));
         }
 
         return new MultipartBakedModel(list);

@@ -6,28 +6,21 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.FoxEntityModel;
 import net.minecraft.client.render.entity.state.FoxEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntityRenderState, FoxEntityModel> {
-    private final ItemRenderer itemRenderer;
-
-    public FoxHeldItemFeatureRenderer(FeatureRendererContext<FoxEntityRenderState, FoxEntityModel> context, ItemRenderer itemRenderer) {
-        super(context);
-        this.itemRenderer = itemRenderer;
+    public FoxHeldItemFeatureRenderer(FeatureRendererContext<FoxEntityRenderState, FoxEntityModel> featureRendererContext) {
+        super(featureRendererContext);
     }
 
     public void render(
         MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, FoxEntityRenderState foxEntityRenderState, float f, float g
     ) {
-        BakedModel bakedModel = foxEntityRenderState.getMainHandItemModel();
-        ItemStack itemStack = foxEntityRenderState.getMainHandStack();
-        if (bakedModel != null && !itemStack.isEmpty()) {
+        ItemRenderState itemRenderState = foxEntityRenderState.itemRenderState;
+        if (!itemRenderState.isEmpty()) {
             boolean bl = foxEntityRenderState.sleeping;
             boolean bl2 = foxEntityRenderState.baby;
             matrixStack.push();
@@ -59,8 +52,7 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntityRenderS
                 matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90.0F));
             }
 
-            this.itemRenderer
-                .renderItem(itemStack, ModelTransformationMode.GROUND, false, matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV, bakedModel);
+            itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

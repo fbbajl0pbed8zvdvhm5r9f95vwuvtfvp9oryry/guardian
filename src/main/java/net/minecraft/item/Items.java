@@ -6,10 +6,12 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LightBlock;
 import net.minecraft.block.entity.Sherds;
 import net.minecraft.block.jukebox.JukeboxSongs;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
+import net.minecraft.component.type.BlockStateComponent;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.component.type.ConsumableComponents;
@@ -32,7 +34,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.equipment.ArmorMaterials;
-import net.minecraft.item.equipment.EquipmentModels;
+import net.minecraft.item.equipment.EquipmentAssetKeys;
 import net.minecraft.item.equipment.EquipmentType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -532,7 +534,10 @@ public class Items {
     public static final Item RED_TERRACOTTA = register(Blocks.RED_TERRACOTTA);
     public static final Item BLACK_TERRACOTTA = register(Blocks.BLACK_TERRACOTTA);
     public static final Item BARRIER = register(Blocks.BARRIER, new Item.Settings().rarity(Rarity.EPIC));
-    public static final Item LIGHT = register(Blocks.LIGHT, new Item.Settings().rarity(Rarity.EPIC));
+    public static final Item LIGHT = register(
+        Blocks.LIGHT,
+        settings -> settings.rarity(Rarity.EPIC).component(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(LightBlock.LEVEL_15, 15))
+    );
     public static final Item HAY_BLOCK = register(Blocks.HAY_BLOCK);
     public static final Item WHITE_CARPET = register(
         Blocks.WHITE_CARPET, settings -> settings.component(DataComponentTypes.EQUIPPABLE, EquippableComponent.ofCarpet(DyeColor.WHITE))
@@ -982,7 +987,7 @@ public class Items {
                 DataComponentTypes.EQUIPPABLE,
                 EquippableComponent.builder(EquipmentSlot.CHEST)
                     .equipSound(SoundEvents.ITEM_ARMOR_EQUIP_ELYTRA)
-                    .model(EquipmentModels.ELYTRA)
+                    .model(EquipmentAssetKeys.ELYTRA)
                     .damageOnHurt(false)
                     .build()
             )
@@ -1324,95 +1329,59 @@ public class Items {
     public static final Item COMPASS = register("compass", CompassItem::new);
     public static final Item RECOVERY_COMPASS = register("recovery_compass", new Item.Settings().rarity(Rarity.UNCOMMON));
     public static final Item BUNDLE = register(
-        "bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("bundle_open_front"), Identifier.ofVanilla("bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item WHITE_BUNDLE = register(
-        "white_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("white_bundle_open_front"), Identifier.ofVanilla("white_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "white_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item ORANGE_BUNDLE = register(
-        "orange_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("orange_bundle_open_front"), Identifier.ofVanilla("orange_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "orange_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item MAGENTA_BUNDLE = register(
-        "magenta_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("magenta_bundle_open_front"), Identifier.ofVanilla("magenta_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "magenta_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item LIGHT_BLUE_BUNDLE = register(
-        "light_blue_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("light_blue_bundle_open_front"), Identifier.ofVanilla("light_blue_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "light_blue_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item YELLOW_BUNDLE = register(
-        "yellow_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("yellow_bundle_open_front"), Identifier.ofVanilla("yellow_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "yellow_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item LIME_BUNDLE = register(
-        "lime_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("lime_bundle_open_front"), Identifier.ofVanilla("lime_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "lime_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item PINK_BUNDLE = register(
-        "pink_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("pink_bundle_open_front"), Identifier.ofVanilla("pink_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "pink_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item GRAY_BUNDLE = register(
-        "gray_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("gray_bundle_open_front"), Identifier.ofVanilla("gray_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "gray_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item LIGHT_GRAY_BUNDLE = register(
-        "light_gray_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("light_gray_bundle_open_front"), Identifier.ofVanilla("light_gray_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "light_gray_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item CYAN_BUNDLE = register(
-        "cyan_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("cyan_bundle_open_front"), Identifier.ofVanilla("cyan_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "cyan_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item PURPLE_BUNDLE = register(
-        "purple_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("purple_bundle_open_front"), Identifier.ofVanilla("purple_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "purple_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item BLUE_BUNDLE = register(
-        "blue_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("blue_bundle_open_front"), Identifier.ofVanilla("blue_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "blue_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item BROWN_BUNDLE = register(
-        "brown_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("brown_bundle_open_front"), Identifier.ofVanilla("brown_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "brown_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item GREEN_BUNDLE = register(
-        "green_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("green_bundle_open_front"), Identifier.ofVanilla("green_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "green_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item RED_BUNDLE = register(
-        "red_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("red_bundle_open_front"), Identifier.ofVanilla("red_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "red_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item BLACK_BUNDLE = register(
-        "black_bundle",
-        settings -> new BundleItem(Identifier.ofVanilla("black_bundle_open_front"), Identifier.ofVanilla("black_bundle_open_back"), settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
+        "black_bundle", BundleItem::new, new Item.Settings().maxCount(1).component(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT)
     );
     public static final Item FISHING_ROD = register("fishing_rod", FishingRodItem::new, new Item.Settings().maxDamage(64).enchantable(1));
     public static final Item CLOCK = register("clock");
-    public static final Item SPYGLASS = register(
-        "spyglass", SpyglassItem::new, new Item.Settings().maxCount(1).modelId(Identifier.ofVanilla("spyglass_in_hand"))
-    );
+    public static final Item SPYGLASS = register("spyglass", SpyglassItem::new, new Item.Settings().maxCount(1));
     public static final Item GLOWSTONE_DUST = register("glowstone_dust");
     public static final Item COD = register("cod", new Item.Settings().food(FoodComponents.COD));
     public static final Item SALMON = register("salmon", new Item.Settings().food(FoodComponents.SALMON));
@@ -1505,132 +1474,94 @@ public class Items {
     public static final Item CAULDRON = register(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
     public static final Item ENDER_EYE = register("ender_eye", EnderEyeItem::new);
     public static final Item GLISTERING_MELON_SLICE = register("glistering_melon_slice");
-    public static final Item ARMADILLO_SPAWN_EGG = register(
-        "armadillo_spawn_egg", settings -> new SpawnEggItem(EntityType.ARMADILLO, 11366765, 8538184, settings)
-    );
-    public static final Item ALLAY_SPAWN_EGG = register("allay_spawn_egg", settings -> new SpawnEggItem(EntityType.ALLAY, 56063, 44543, settings));
-    public static final Item AXOLOTL_SPAWN_EGG = register("axolotl_spawn_egg", settings -> new SpawnEggItem(EntityType.AXOLOTL, 16499171, 10890612, settings));
-    public static final Item BAT_SPAWN_EGG = register("bat_spawn_egg", settings -> new SpawnEggItem(EntityType.BAT, 4996656, 986895, settings));
-    public static final Item BEE_SPAWN_EGG = register("bee_spawn_egg", settings -> new SpawnEggItem(EntityType.BEE, 15582019, 4400155, settings));
-    public static final Item BLAZE_SPAWN_EGG = register("blaze_spawn_egg", settings -> new SpawnEggItem(EntityType.BLAZE, 16167425, 16775294, settings));
-    public static final Item BOGGED_SPAWN_EGG = register("bogged_spawn_egg", settings -> new SpawnEggItem(EntityType.BOGGED, 9084018, 3231003, settings));
-    public static final Item BREEZE_SPAWN_EGG = register("breeze_spawn_egg", settings -> new SpawnEggItem(EntityType.BREEZE, 11506911, 9529055, settings));
-    public static final Item CAT_SPAWN_EGG = register("cat_spawn_egg", settings -> new SpawnEggItem(EntityType.CAT, 15714446, 9794134, settings));
-    public static final Item CAMEL_SPAWN_EGG = register("camel_spawn_egg", settings -> new SpawnEggItem(EntityType.CAMEL, 16565097, 13341495, settings));
-    public static final Item CAVE_SPIDER_SPAWN_EGG = register(
-        "cave_spider_spawn_egg", settings -> new SpawnEggItem(EntityType.CAVE_SPIDER, 803406, 11013646, settings)
-    );
-    public static final Item CHICKEN_SPAWN_EGG = register("chicken_spawn_egg", settings -> new SpawnEggItem(EntityType.CHICKEN, 10592673, 16711680, settings));
-    public static final Item COD_SPAWN_EGG = register("cod_spawn_egg", settings -> new SpawnEggItem(EntityType.COD, 12691306, 15058059, settings));
-    public static final Item COW_SPAWN_EGG = register("cow_spawn_egg", settings -> new SpawnEggItem(EntityType.COW, 4470310, 10592673, settings));
-    public static final Item CREEPER_SPAWN_EGG = register("creeper_spawn_egg", settings -> new SpawnEggItem(EntityType.CREEPER, 894731, 0, settings));
-    public static final Item DOLPHIN_SPAWN_EGG = register("dolphin_spawn_egg", settings -> new SpawnEggItem(EntityType.DOLPHIN, 2243405, 16382457, settings));
-    public static final Item DONKEY_SPAWN_EGG = register("donkey_spawn_egg", settings -> new SpawnEggItem(EntityType.DONKEY, 5457209, 8811878, settings));
-    public static final Item DROWNED_SPAWN_EGG = register("drowned_spawn_egg", settings -> new SpawnEggItem(EntityType.DROWNED, 9433559, 7969893, settings));
-    public static final Item ELDER_GUARDIAN_SPAWN_EGG = register(
-        "elder_guardian_spawn_egg", settings -> new SpawnEggItem(EntityType.ELDER_GUARDIAN, 13552826, 7632531, settings)
-    );
-    public static final Item ENDER_DRAGON_SPAWN_EGG = register(
-        "ender_dragon_spawn_egg", settings -> new SpawnEggItem(EntityType.ENDER_DRAGON, 1842204, 14711290, settings)
-    );
-    public static final Item ENDERMAN_SPAWN_EGG = register("enderman_spawn_egg", settings -> new SpawnEggItem(EntityType.ENDERMAN, 1447446, 0, settings));
-    public static final Item ENDERMITE_SPAWN_EGG = register(
-        "endermite_spawn_egg", settings -> new SpawnEggItem(EntityType.ENDERMITE, 1447446, 7237230, settings)
-    );
-    public static final Item EVOKER_SPAWN_EGG = register("evoker_spawn_egg", settings -> new SpawnEggItem(EntityType.EVOKER, 9804699, 1973274, settings));
-    public static final Item FOX_SPAWN_EGG = register("fox_spawn_egg", settings -> new SpawnEggItem(EntityType.FOX, 14005919, 13396256, settings));
-    public static final Item FROG_SPAWN_EGG = register("frog_spawn_egg", settings -> new SpawnEggItem(EntityType.FROG, 13661252, 16762748, settings));
-    public static final Item GHAST_SPAWN_EGG = register("ghast_spawn_egg", settings -> new SpawnEggItem(EntityType.GHAST, 16382457, 12369084, settings));
-    public static final Item GLOW_SQUID_SPAWN_EGG = register(
-        "glow_squid_spawn_egg", settings -> new SpawnEggItem(EntityType.GLOW_SQUID, 611926, 8778172, settings)
-    );
-    public static final Item GOAT_SPAWN_EGG = register("goat_spawn_egg", settings -> new SpawnEggItem(EntityType.GOAT, 10851452, 5589310, settings));
-    public static final Item GUARDIAN_SPAWN_EGG = register("guardian_spawn_egg", settings -> new SpawnEggItem(EntityType.GUARDIAN, 5931634, 15826224, settings));
-    public static final Item HOGLIN_SPAWN_EGG = register("hoglin_spawn_egg", settings -> new SpawnEggItem(EntityType.HOGLIN, 13004373, 6251620, settings));
-    public static final Item HORSE_SPAWN_EGG = register("horse_spawn_egg", settings -> new SpawnEggItem(EntityType.HORSE, 12623485, 15656192, settings));
-    public static final Item HUSK_SPAWN_EGG = register("husk_spawn_egg", settings -> new SpawnEggItem(EntityType.HUSK, 7958625, 15125652, settings));
-    public static final Item IRON_GOLEM_SPAWN_EGG = register(
-        "iron_golem_spawn_egg", settings -> new SpawnEggItem(EntityType.IRON_GOLEM, 14405058, 7643954, settings)
-    );
-    public static final Item LLAMA_SPAWN_EGG = register("llama_spawn_egg", settings -> new SpawnEggItem(EntityType.LLAMA, 12623485, 10051392, settings));
-    public static final Item MAGMA_CUBE_SPAWN_EGG = register(
-        "magma_cube_spawn_egg", settings -> new SpawnEggItem(EntityType.MAGMA_CUBE, 3407872, 16579584, settings)
-    );
-    public static final Item MOOSHROOM_SPAWN_EGG = register(
-        "mooshroom_spawn_egg", settings -> new SpawnEggItem(EntityType.MOOSHROOM, 10489616, 12040119, settings)
-    );
-    public static final Item MULE_SPAWN_EGG = register("mule_spawn_egg", settings -> new SpawnEggItem(EntityType.MULE, 1769984, 5321501, settings));
-    public static final Item OCELOT_SPAWN_EGG = register("ocelot_spawn_egg", settings -> new SpawnEggItem(EntityType.OCELOT, 15720061, 5653556, settings));
-    public static final Item PANDA_SPAWN_EGG = register("panda_spawn_egg", settings -> new SpawnEggItem(EntityType.PANDA, 15198183, 1776418, settings));
-    public static final Item PARROT_SPAWN_EGG = register("parrot_spawn_egg", settings -> new SpawnEggItem(EntityType.PARROT, 894731, 16711680, settings));
-    public static final Item PHANTOM_SPAWN_EGG = register("phantom_spawn_egg", settings -> new SpawnEggItem(EntityType.PHANTOM, 4411786, 8978176, settings));
-    public static final Item PIG_SPAWN_EGG = register("pig_spawn_egg", settings -> new SpawnEggItem(EntityType.PIG, 15771042, 14377823, settings));
-    public static final Item PIGLIN_SPAWN_EGG = register("piglin_spawn_egg", settings -> new SpawnEggItem(EntityType.PIGLIN, 10051392, 16380836, settings));
-    public static final Item PIGLIN_BRUTE_SPAWN_EGG = register(
-        "piglin_brute_spawn_egg", settings -> new SpawnEggItem(EntityType.PIGLIN_BRUTE, 5843472, 16380836, settings)
-    );
-    public static final Item PILLAGER_SPAWN_EGG = register("pillager_spawn_egg", settings -> new SpawnEggItem(EntityType.PILLAGER, 5451574, 9804699, settings));
-    public static final Item POLAR_BEAR_SPAWN_EGG = register(
-        "polar_bear_spawn_egg", settings -> new SpawnEggItem(EntityType.POLAR_BEAR, 15658718, 14014157, settings)
-    );
-    public static final Item PUFFERFISH_SPAWN_EGG = register(
-        "pufferfish_spawn_egg", settings -> new SpawnEggItem(EntityType.PUFFERFISH, 16167425, 3654642, settings)
-    );
-    public static final Item RABBIT_SPAWN_EGG = register("rabbit_spawn_egg", settings -> new SpawnEggItem(EntityType.RABBIT, 10051392, 7555121, settings));
-    public static final Item RAVAGER_SPAWN_EGG = register("ravager_spawn_egg", settings -> new SpawnEggItem(EntityType.RAVAGER, 7697520, 5984329, settings));
-    public static final Item SALMON_SPAWN_EGG = register("salmon_spawn_egg", settings -> new SpawnEggItem(EntityType.SALMON, 10489616, 951412, settings));
-    public static final Item SHEEP_SPAWN_EGG = register("sheep_spawn_egg", settings -> new SpawnEggItem(EntityType.SHEEP, 15198183, 16758197, settings));
-    public static final Item SHULKER_SPAWN_EGG = register("shulker_spawn_egg", settings -> new SpawnEggItem(EntityType.SHULKER, 9725844, 5060690, settings));
-    public static final Item SILVERFISH_SPAWN_EGG = register(
-        "silverfish_spawn_egg", settings -> new SpawnEggItem(EntityType.SILVERFISH, 7237230, 3158064, settings)
-    );
-    public static final Item SKELETON_SPAWN_EGG = register("skeleton_spawn_egg", settings -> new SpawnEggItem(EntityType.SKELETON, 12698049, 4802889, settings));
-    public static final Item SKELETON_HORSE_SPAWN_EGG = register(
-        "skeleton_horse_spawn_egg", settings -> new SpawnEggItem(EntityType.SKELETON_HORSE, 6842447, 15066584, settings)
-    );
-    public static final Item SLIME_SPAWN_EGG = register("slime_spawn_egg", settings -> new SpawnEggItem(EntityType.SLIME, 5349438, 8306542, settings));
-    public static final Item SNIFFER_SPAWN_EGG = register("sniffer_spawn_egg", settings -> new SpawnEggItem(EntityType.SNIFFER, 8855049, 2468720, settings));
-    public static final Item SNOW_GOLEM_SPAWN_EGG = register(
-        "snow_golem_spawn_egg", settings -> new SpawnEggItem(EntityType.SNOW_GOLEM, 14283506, 8496292, settings)
-    );
-    public static final Item SPIDER_SPAWN_EGG = register("spider_spawn_egg", settings -> new SpawnEggItem(EntityType.SPIDER, 3419431, 11013646, settings));
-    public static final Item SQUID_SPAWN_EGG = register("squid_spawn_egg", settings -> new SpawnEggItem(EntityType.SQUID, 2243405, 7375001, settings));
-    public static final Item STRAY_SPAWN_EGG = register("stray_spawn_egg", settings -> new SpawnEggItem(EntityType.STRAY, 6387319, 14543594, settings));
-    public static final Item STRIDER_SPAWN_EGG = register("strider_spawn_egg", settings -> new SpawnEggItem(EntityType.STRIDER, 10236982, 5065037, settings));
-    public static final Item TADPOLE_SPAWN_EGG = register("tadpole_spawn_egg", settings -> new SpawnEggItem(EntityType.TADPOLE, 7164733, 1444352, settings));
-    public static final Item TRADER_LLAMA_SPAWN_EGG = register(
-        "trader_llama_spawn_egg", settings -> new SpawnEggItem(EntityType.TRADER_LLAMA, 15377456, 4547222, settings)
-    );
-    public static final Item TROPICAL_FISH_SPAWN_EGG = register(
-        "tropical_fish_spawn_egg", settings -> new SpawnEggItem(EntityType.TROPICAL_FISH, 15690005, 16775663, settings)
-    );
-    public static final Item TURTLE_SPAWN_EGG = register("turtle_spawn_egg", settings -> new SpawnEggItem(EntityType.TURTLE, 15198183, 44975, settings));
-    public static final Item VEX_SPAWN_EGG = register("vex_spawn_egg", settings -> new SpawnEggItem(EntityType.VEX, 8032420, 15265265, settings));
-    public static final Item VILLAGER_SPAWN_EGG = register("villager_spawn_egg", settings -> new SpawnEggItem(EntityType.VILLAGER, 5651507, 12422002, settings));
-    public static final Item VINDICATOR_SPAWN_EGG = register(
-        "vindicator_spawn_egg", settings -> new SpawnEggItem(EntityType.VINDICATOR, 9804699, 2580065, settings)
-    );
+    public static final Item ARMADILLO_SPAWN_EGG = register("armadillo_spawn_egg", settings -> new SpawnEggItem(EntityType.ARMADILLO, settings));
+    public static final Item ALLAY_SPAWN_EGG = register("allay_spawn_egg", settings -> new SpawnEggItem(EntityType.ALLAY, settings));
+    public static final Item AXOLOTL_SPAWN_EGG = register("axolotl_spawn_egg", settings -> new SpawnEggItem(EntityType.AXOLOTL, settings));
+    public static final Item BAT_SPAWN_EGG = register("bat_spawn_egg", settings -> new SpawnEggItem(EntityType.BAT, settings));
+    public static final Item BEE_SPAWN_EGG = register("bee_spawn_egg", settings -> new SpawnEggItem(EntityType.BEE, settings));
+    public static final Item BLAZE_SPAWN_EGG = register("blaze_spawn_egg", settings -> new SpawnEggItem(EntityType.BLAZE, settings));
+    public static final Item BOGGED_SPAWN_EGG = register("bogged_spawn_egg", settings -> new SpawnEggItem(EntityType.BOGGED, settings));
+    public static final Item BREEZE_SPAWN_EGG = register("breeze_spawn_egg", settings -> new SpawnEggItem(EntityType.BREEZE, settings));
+    public static final Item CAT_SPAWN_EGG = register("cat_spawn_egg", settings -> new SpawnEggItem(EntityType.CAT, settings));
+    public static final Item CAMEL_SPAWN_EGG = register("camel_spawn_egg", settings -> new SpawnEggItem(EntityType.CAMEL, settings));
+    public static final Item CAVE_SPIDER_SPAWN_EGG = register("cave_spider_spawn_egg", settings -> new SpawnEggItem(EntityType.CAVE_SPIDER, settings));
+    public static final Item CHICKEN_SPAWN_EGG = register("chicken_spawn_egg", settings -> new SpawnEggItem(EntityType.CHICKEN, settings));
+    public static final Item COD_SPAWN_EGG = register("cod_spawn_egg", settings -> new SpawnEggItem(EntityType.COD, settings));
+    public static final Item COW_SPAWN_EGG = register("cow_spawn_egg", settings -> new SpawnEggItem(EntityType.COW, settings));
+    public static final Item CREEPER_SPAWN_EGG = register("creeper_spawn_egg", settings -> new SpawnEggItem(EntityType.CREEPER, settings));
+    public static final Item DOLPHIN_SPAWN_EGG = register("dolphin_spawn_egg", settings -> new SpawnEggItem(EntityType.DOLPHIN, settings));
+    public static final Item DONKEY_SPAWN_EGG = register("donkey_spawn_egg", settings -> new SpawnEggItem(EntityType.DONKEY, settings));
+    public static final Item DROWNED_SPAWN_EGG = register("drowned_spawn_egg", settings -> new SpawnEggItem(EntityType.DROWNED, settings));
+    public static final Item ELDER_GUARDIAN_SPAWN_EGG = register("elder_guardian_spawn_egg", settings -> new SpawnEggItem(EntityType.ELDER_GUARDIAN, settings));
+    public static final Item ENDER_DRAGON_SPAWN_EGG = register("ender_dragon_spawn_egg", settings -> new SpawnEggItem(EntityType.ENDER_DRAGON, settings));
+    public static final Item ENDERMAN_SPAWN_EGG = register("enderman_spawn_egg", settings -> new SpawnEggItem(EntityType.ENDERMAN, settings));
+    public static final Item ENDERMITE_SPAWN_EGG = register("endermite_spawn_egg", settings -> new SpawnEggItem(EntityType.ENDERMITE, settings));
+    public static final Item EVOKER_SPAWN_EGG = register("evoker_spawn_egg", settings -> new SpawnEggItem(EntityType.EVOKER, settings));
+    public static final Item FOX_SPAWN_EGG = register("fox_spawn_egg", settings -> new SpawnEggItem(EntityType.FOX, settings));
+    public static final Item FROG_SPAWN_EGG = register("frog_spawn_egg", settings -> new SpawnEggItem(EntityType.FROG, settings));
+    public static final Item GHAST_SPAWN_EGG = register("ghast_spawn_egg", settings -> new SpawnEggItem(EntityType.GHAST, settings));
+    public static final Item GLOW_SQUID_SPAWN_EGG = register("glow_squid_spawn_egg", settings -> new SpawnEggItem(EntityType.GLOW_SQUID, settings));
+    public static final Item GOAT_SPAWN_EGG = register("goat_spawn_egg", settings -> new SpawnEggItem(EntityType.GOAT, settings));
+    public static final Item GUARDIAN_SPAWN_EGG = register("guardian_spawn_egg", settings -> new SpawnEggItem(EntityType.GUARDIAN, settings));
+    public static final Item HOGLIN_SPAWN_EGG = register("hoglin_spawn_egg", settings -> new SpawnEggItem(EntityType.HOGLIN, settings));
+    public static final Item HORSE_SPAWN_EGG = register("horse_spawn_egg", settings -> new SpawnEggItem(EntityType.HORSE, settings));
+    public static final Item HUSK_SPAWN_EGG = register("husk_spawn_egg", settings -> new SpawnEggItem(EntityType.HUSK, settings));
+    public static final Item IRON_GOLEM_SPAWN_EGG = register("iron_golem_spawn_egg", settings -> new SpawnEggItem(EntityType.IRON_GOLEM, settings));
+    public static final Item LLAMA_SPAWN_EGG = register("llama_spawn_egg", settings -> new SpawnEggItem(EntityType.LLAMA, settings));
+    public static final Item MAGMA_CUBE_SPAWN_EGG = register("magma_cube_spawn_egg", settings -> new SpawnEggItem(EntityType.MAGMA_CUBE, settings));
+    public static final Item MOOSHROOM_SPAWN_EGG = register("mooshroom_spawn_egg", settings -> new SpawnEggItem(EntityType.MOOSHROOM, settings));
+    public static final Item MULE_SPAWN_EGG = register("mule_spawn_egg", settings -> new SpawnEggItem(EntityType.MULE, settings));
+    public static final Item OCELOT_SPAWN_EGG = register("ocelot_spawn_egg", settings -> new SpawnEggItem(EntityType.OCELOT, settings));
+    public static final Item PANDA_SPAWN_EGG = register("panda_spawn_egg", settings -> new SpawnEggItem(EntityType.PANDA, settings));
+    public static final Item PARROT_SPAWN_EGG = register("parrot_spawn_egg", settings -> new SpawnEggItem(EntityType.PARROT, settings));
+    public static final Item PHANTOM_SPAWN_EGG = register("phantom_spawn_egg", settings -> new SpawnEggItem(EntityType.PHANTOM, settings));
+    public static final Item PIG_SPAWN_EGG = register("pig_spawn_egg", settings -> new SpawnEggItem(EntityType.PIG, settings));
+    public static final Item PIGLIN_SPAWN_EGG = register("piglin_spawn_egg", settings -> new SpawnEggItem(EntityType.PIGLIN, settings));
+    public static final Item PIGLIN_BRUTE_SPAWN_EGG = register("piglin_brute_spawn_egg", settings -> new SpawnEggItem(EntityType.PIGLIN_BRUTE, settings));
+    public static final Item PILLAGER_SPAWN_EGG = register("pillager_spawn_egg", settings -> new SpawnEggItem(EntityType.PILLAGER, settings));
+    public static final Item POLAR_BEAR_SPAWN_EGG = register("polar_bear_spawn_egg", settings -> new SpawnEggItem(EntityType.POLAR_BEAR, settings));
+    public static final Item PUFFERFISH_SPAWN_EGG = register("pufferfish_spawn_egg", settings -> new SpawnEggItem(EntityType.PUFFERFISH, settings));
+    public static final Item RABBIT_SPAWN_EGG = register("rabbit_spawn_egg", settings -> new SpawnEggItem(EntityType.RABBIT, settings));
+    public static final Item RAVAGER_SPAWN_EGG = register("ravager_spawn_egg", settings -> new SpawnEggItem(EntityType.RAVAGER, settings));
+    public static final Item SALMON_SPAWN_EGG = register("salmon_spawn_egg", settings -> new SpawnEggItem(EntityType.SALMON, settings));
+    public static final Item SHEEP_SPAWN_EGG = register("sheep_spawn_egg", settings -> new SpawnEggItem(EntityType.SHEEP, settings));
+    public static final Item SHULKER_SPAWN_EGG = register("shulker_spawn_egg", settings -> new SpawnEggItem(EntityType.SHULKER, settings));
+    public static final Item SILVERFISH_SPAWN_EGG = register("silverfish_spawn_egg", settings -> new SpawnEggItem(EntityType.SILVERFISH, settings));
+    public static final Item SKELETON_SPAWN_EGG = register("skeleton_spawn_egg", settings -> new SpawnEggItem(EntityType.SKELETON, settings));
+    public static final Item SKELETON_HORSE_SPAWN_EGG = register("skeleton_horse_spawn_egg", settings -> new SpawnEggItem(EntityType.SKELETON_HORSE, settings));
+    public static final Item SLIME_SPAWN_EGG = register("slime_spawn_egg", settings -> new SpawnEggItem(EntityType.SLIME, settings));
+    public static final Item SNIFFER_SPAWN_EGG = register("sniffer_spawn_egg", settings -> new SpawnEggItem(EntityType.SNIFFER, settings));
+    public static final Item SNOW_GOLEM_SPAWN_EGG = register("snow_golem_spawn_egg", settings -> new SpawnEggItem(EntityType.SNOW_GOLEM, settings));
+    public static final Item SPIDER_SPAWN_EGG = register("spider_spawn_egg", settings -> new SpawnEggItem(EntityType.SPIDER, settings));
+    public static final Item SQUID_SPAWN_EGG = register("squid_spawn_egg", settings -> new SpawnEggItem(EntityType.SQUID, settings));
+    public static final Item STRAY_SPAWN_EGG = register("stray_spawn_egg", settings -> new SpawnEggItem(EntityType.STRAY, settings));
+    public static final Item STRIDER_SPAWN_EGG = register("strider_spawn_egg", settings -> new SpawnEggItem(EntityType.STRIDER, settings));
+    public static final Item TADPOLE_SPAWN_EGG = register("tadpole_spawn_egg", settings -> new SpawnEggItem(EntityType.TADPOLE, settings));
+    public static final Item TRADER_LLAMA_SPAWN_EGG = register("trader_llama_spawn_egg", settings -> new SpawnEggItem(EntityType.TRADER_LLAMA, settings));
+    public static final Item TROPICAL_FISH_SPAWN_EGG = register("tropical_fish_spawn_egg", settings -> new SpawnEggItem(EntityType.TROPICAL_FISH, settings));
+    public static final Item TURTLE_SPAWN_EGG = register("turtle_spawn_egg", settings -> new SpawnEggItem(EntityType.TURTLE, settings));
+    public static final Item VEX_SPAWN_EGG = register("vex_spawn_egg", settings -> new SpawnEggItem(EntityType.VEX, settings));
+    public static final Item VILLAGER_SPAWN_EGG = register("villager_spawn_egg", settings -> new SpawnEggItem(EntityType.VILLAGER, settings));
+    public static final Item VINDICATOR_SPAWN_EGG = register("vindicator_spawn_egg", settings -> new SpawnEggItem(EntityType.VINDICATOR, settings));
     public static final Item WANDERING_TRADER_SPAWN_EGG = register(
-        "wandering_trader_spawn_egg", settings -> new SpawnEggItem(EntityType.WANDERING_TRADER, 4547222, 15377456, settings)
+        "wandering_trader_spawn_egg", settings -> new SpawnEggItem(EntityType.WANDERING_TRADER, settings)
     );
-    public static final Item WARDEN_SPAWN_EGG = register("warden_spawn_egg", settings -> new SpawnEggItem(EntityType.WARDEN, 1001033, 3790560, settings));
-    public static final Item WITCH_SPAWN_EGG = register("witch_spawn_egg", settings -> new SpawnEggItem(EntityType.WITCH, 3407872, 5349438, settings));
-    public static final Item WITHER_SPAWN_EGG = register("wither_spawn_egg", settings -> new SpawnEggItem(EntityType.WITHER, 1315860, 5075616, settings));
+    public static final Item WARDEN_SPAWN_EGG = register("warden_spawn_egg", settings -> new SpawnEggItem(EntityType.WARDEN, settings));
+    public static final Item WITCH_SPAWN_EGG = register("witch_spawn_egg", settings -> new SpawnEggItem(EntityType.WITCH, settings));
+    public static final Item WITHER_SPAWN_EGG = register("wither_spawn_egg", settings -> new SpawnEggItem(EntityType.WITHER, settings));
     public static final Item WITHER_SKELETON_SPAWN_EGG = register(
-        "wither_skeleton_spawn_egg", settings -> new SpawnEggItem(EntityType.WITHER_SKELETON, 1315860, 4672845, settings)
+        "wither_skeleton_spawn_egg", settings -> new SpawnEggItem(EntityType.WITHER_SKELETON, settings)
     );
-    public static final Item WOLF_SPAWN_EGG = register("wolf_spawn_egg", settings -> new SpawnEggItem(EntityType.WOLF, 14144467, 13545366, settings));
-    public static final Item ZOGLIN_SPAWN_EGG = register("zoglin_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOGLIN, 13004373, 15132390, settings));
-    public static final Item CREAKING_SPAWN_EGG = register("creaking_spawn_egg", settings -> new SpawnEggItem(EntityType.CREAKING, 6250335, 16545810, settings));
-    public static final Item ZOMBIE_SPAWN_EGG = register("zombie_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIE, 44975, 7969893, settings));
-    public static final Item ZOMBIE_HORSE_SPAWN_EGG = register(
-        "zombie_horse_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIE_HORSE, 3232308, 9945732, settings)
-    );
+    public static final Item WOLF_SPAWN_EGG = register("wolf_spawn_egg", settings -> new SpawnEggItem(EntityType.WOLF, settings));
+    public static final Item ZOGLIN_SPAWN_EGG = register("zoglin_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOGLIN, settings));
+    public static final Item CREAKING_SPAWN_EGG = register("creaking_spawn_egg", settings -> new SpawnEggItem(EntityType.CREAKING, settings));
+    public static final Item ZOMBIE_SPAWN_EGG = register("zombie_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIE, settings));
+    public static final Item ZOMBIE_HORSE_SPAWN_EGG = register("zombie_horse_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIE_HORSE, settings));
     public static final Item ZOMBIE_VILLAGER_SPAWN_EGG = register(
-        "zombie_villager_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIE_VILLAGER, 5651507, 7969893, settings)
+        "zombie_villager_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIE_VILLAGER, settings)
     );
     public static final Item ZOMBIFIED_PIGLIN_SPAWN_EGG = register(
-        "zombified_piglin_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIFIED_PIGLIN, 15373203, 5009705, settings)
+        "zombified_piglin_spawn_egg", settings -> new SpawnEggItem(EntityType.ZOMBIFIED_PIGLIN, settings)
     );
     public static final Item EXPERIENCE_BOTTLE = register(
         "experience_bottle",
@@ -1961,7 +1892,6 @@ public class Items {
             .attributeModifiers(TridentItem.createAttributeModifiers())
             .component(DataComponentTypes.TOOL, TridentItem.createToolComponent())
             .enchantable(1)
-            .modelId(Identifier.ofVanilla("trident_in_hand"))
     );
     public static final Item NAUTILUS_SHELL = register("nautilus_shell", new Item.Settings().rarity(Rarity.UNCOMMON));
     public static final Item HEART_OF_THE_SEA = register("heart_of_the_sea", new Item.Settings().rarity(Rarity.UNCOMMON));

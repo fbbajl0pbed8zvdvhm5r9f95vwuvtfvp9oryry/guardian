@@ -6,7 +6,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ParrotEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ParrotEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.ParrotEntityRenderState;
@@ -19,7 +19,7 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
     private final ParrotEntityModel model;
     private final ParrotEntityRenderState parrotState = new ParrotEntityRenderState();
 
-    public ShoulderParrotFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context, EntityModelLoader loader) {
+    public ShoulderParrotFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context, LoadedEntityModels loader) {
         super(context);
         this.model = new ParrotEntityModel(loader.getModelPart(EntityModelLayers.PARROT));
         this.parrotState.parrotPose = ParrotEntityModel.Pose.ON_SHOULDER;

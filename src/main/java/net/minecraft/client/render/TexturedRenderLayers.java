@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -48,26 +47,10 @@ public class TexturedRenderLayers {
     private static final RenderLayer ENTITY_SOLID = RenderLayer.getEntitySolid(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     private static final RenderLayer ENTITY_CUTOUT = RenderLayer.getEntityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     private static final RenderLayer ITEM_ENTITY_TRANSLUCENT_CULL = RenderLayer.getItemEntityTranslucentCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-    public static final SpriteIdentifier SHULKER_TEXTURE_ID = new SpriteIdentifier(SHULKER_BOXES_ATLAS_TEXTURE, Identifier.ofVanilla("entity/shulker/shulker"));
-    public static final List<SpriteIdentifier> COLORED_SHULKER_BOXES_TEXTURES = Stream.of(
-            "white",
-            "orange",
-            "magenta",
-            "light_blue",
-            "yellow",
-            "lime",
-            "pink",
-            "gray",
-            "light_gray",
-            "cyan",
-            "purple",
-            "blue",
-            "brown",
-            "green",
-            "red",
-            "black"
-        )
-        .map(colorName -> new SpriteIdentifier(SHULKER_BOXES_ATLAS_TEXTURE, Identifier.ofVanilla("entity/shulker/shulker_" + colorName)))
+    public static final SpriteIdentifier SHULKER_TEXTURE_ID = createShulkerBoxTextureId(Identifier.ofVanilla("shulker"));
+    public static final List<SpriteIdentifier> COLORED_SHULKER_BOXES_TEXTURES = Arrays.stream(DyeColor.values())
+        .sorted(Comparator.comparingInt(DyeColor::getId))
+        .map(TexturedRenderLayers::createShulkerBoxTextureId)
         .collect(ImmutableList.toImmutableList());
     public static final Map<WoodType, SpriteIdentifier> SIGN_TYPE_TEXTURES = WoodType.stream()
         .collect(Collectors.toMap(Function.identity(), TexturedRenderLayers::createSignTextureId));
@@ -79,12 +62,12 @@ public class TexturedRenderLayers {
     private static final Map<Identifier, SpriteIdentifier> SHIELD_PATTERN_TEXTURES = new HashMap<>();
     public static final Map<RegistryKey<DecoratedPotPattern>, SpriteIdentifier> DECORATED_POT_PATTERN_TEXTURES = Registries.DECORATED_POT_PATTERN
         .streamEntries()
-        .collect(Collectors.toMap(RegistryEntry.Reference::registryKey, reference -> createDecoratedPotPatternTextureId(reference.value().assetId())));
+        .collect(Collectors.toMap(RegistryEntry.Reference::registryKey, pattern -> createDecoratedPotPatternTextureId(pattern.value().assetId())));
     public static final SpriteIdentifier DECORATED_POT_BASE = createDecoratedPotPatternTextureId(Identifier.ofVanilla("decorated_pot_base"));
     public static final SpriteIdentifier DECORATED_POT_SIDE = createDecoratedPotPatternTextureId(Identifier.ofVanilla("decorated_pot_side"));
-    public static final SpriteIdentifier[] BED_TEXTURES = Arrays.stream(DyeColor.values())
+    private static final SpriteIdentifier[] BED_TEXTURES = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
-        .map(color -> new SpriteIdentifier(BEDS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/bed/" + color.getName())))
+        .map(TexturedRenderLayers::createBedTextureId)
         .toArray(SpriteIdentifier[]::new);
     public static final SpriteIdentifier TRAPPED = createChestTextureId("trapped");
     public static final SpriteIdentifier TRAPPED_LEFT = createChestTextureId("trapped_left");
@@ -141,6 +124,38 @@ public class TexturedRenderLayers {
         return ITEM_ENTITY_TRANSLUCENT_CULL;
     }
 
+    public static SpriteIdentifier getBedTextureId(DyeColor color) {
+        return BED_TEXTURES[color.getId()];
+    }
+
+    public static Identifier createColorId(DyeColor color) {
+        return Identifier.ofVanilla(color.getName());
+    }
+
+    public static SpriteIdentifier createBedTextureId(DyeColor color) {
+        return createBedTextureId(createColorId(color));
+    }
+
+    public static SpriteIdentifier createBedTextureId(Identifier id) {
+        return new SpriteIdentifier(BEDS_ATLAS_TEXTURE, id.withPrefixedPath("entity/bed/"));
+    }
+
+    public static SpriteIdentifier getShulkerBoxTextureId(DyeColor color) {
+        return COLORED_SHULKER_BOXES_TEXTURES.get(color.getId());
+    }
+
+    public static Identifier createShulkerId(DyeColor color) {
+        return Identifier.ofVanilla("shulker_" + color.getName());
+    }
+
+    public static SpriteIdentifier createShulkerBoxTextureId(DyeColor color) {
+        return createShulkerBoxTextureId(createShulkerId(color));
+    }
+
+    public static SpriteIdentifier createShulkerBoxTextureId(Identifier id) {
+        return new SpriteIdentifier(SHULKER_BOXES_ATLAS_TEXTURE, id.withPrefixedPath("entity/shulker/"));
+    }
+
     private static SpriteIdentifier createSignTextureId(WoodType type) {
         return new SpriteIdentifier(SIGNS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/signs/" + type.name()));
     }
@@ -173,6 +188,10 @@ public class TexturedRenderLayers {
 
     private static SpriteIdentifier createChestTextureId(String variant) {
         return new SpriteIdentifier(CHEST_ATLAS_TEXTURE, Identifier.ofVanilla("entity/chest/" + variant));
+    }
+
+    public static SpriteIdentifier createChestTextureId(Identifier id) {
+        return new SpriteIdentifier(CHEST_ATLAS_TEXTURE, id.withPrefixedPath("entity/chest/"));
     }
 
     private static SpriteIdentifier createDecoratedPotPatternTextureId(Identifier patternId) {

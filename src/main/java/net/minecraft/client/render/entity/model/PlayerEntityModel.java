@@ -10,7 +10,6 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Arm;
@@ -210,10 +209,6 @@ public class PlayerEntityModel extends BipedEntityModel<PlayerEntityRenderState>
 
     public ModelPart getRandomPart(Random random) {
         return Util.getRandom(this.parts, random);
-    }
-
-    protected BipedEntityModel.ArmPose getArmPose(PlayerEntityRenderState playerEntityRenderState, Arm arm) {
-        return PlayerEntityRenderer.getArmPose(playerEntityRenderState, arm);
     }
 }
 

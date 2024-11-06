@@ -118,7 +118,6 @@ import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.ScoreAccess;
@@ -212,7 +211,6 @@ public class ServerPlayerEntity extends PlayerEntity {
     private int syncedFoodLevel = -99999999;
     private boolean syncedSaturationIsZero = true;
     private int syncedExperience = -99999999;
-    private int joinInvulnerabilityTicks = 60;
     private ChatVisibility clientChatVisibility = ChatVisibility.FULL;
     private ParticlesMode particlesMode = ParticlesMode.ALL;
     private boolean clientChatColorsEnabled = true;
@@ -658,15 +656,15 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public void tick() {
+        this.tickLoaded();
         this.interactionManager.update();
         this.sculkShriekerWarningManager.tick();
-        this.joinInvulnerabilityTicks--;
         if (this.timeUntilRegen > 0) {
             this.timeUntilRegen--;
         }
 
         this.currentScreenHandler.sendContentUpdates();
-        if (!this.getWorld().isClient && !this.currentScreenHandler.canUse(this)) {
+        if (!this.currentScreenHandler.canUse(this)) {
             this.closeHandledScreen();
             this.currentScreenHandler = this.playerScreenHandler;
         }
@@ -897,7 +895,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         LivingEntity livingEntity = this.getPrimeAdversary();
         if (livingEntity != null) {
             this.incrementStat(Stats.KILLED_BY.getOrCreateStat(livingEntity.getType()));
-            livingEntity.updateKilledAdvancementCriterion(this, this.scoreAmount, damageSource);
+            livingEntity.updateKilledAdvancementCriterion(this, damageSource);
             this.onKilledBy(livingEntity);
         }
 
@@ -910,6 +908,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.setOnFire(false);
         this.getDamageTracker().update();
         this.setLastDeathPos(Optional.of(GlobalPos.create(this.getWorld().getRegistryKey(), this.getBlockPos())));
+        this.setLoaded(false);
     }
 
     private void forgiveMobAnger() {
@@ -922,10 +921,9 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void updateKilledAdvancementCriterion(Entity entityKilled, int score, DamageSource damageSource) {
+    public void updateKilledAdvancementCriterion(Entity entityKilled, DamageSource damageSource) {
         if (entityKilled != this) {
-            super.updateKilledAdvancementCriterion(entityKilled, score, damageSource);
-            this.addScore(score);
+            super.updateKilledAdvancementCriterion(entityKilled, damageSource);
             this.getScoreboard().forEachScore(ScoreboardCriterion.TOTAL_KILL_COUNT, this, ScoreAccess::incrementScore);
             if (entityKilled instanceof PlayerEntity) {
                 this.incrementStat(Stats.PLAYER_KILLS);
@@ -955,20 +953,15 @@ public class ServerPlayerEntity extends PlayerEntity {
         if (this.isInvulnerableTo(world, source)) {
             return false;
         } else {
-            boolean bl = this.server.isDedicated() && this.isPvpEnabled() && source.isIn(DamageTypeTags.IS_FALL);
-            if (!bl && this.joinInvulnerabilityTicks > 0 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            Entity entity = source.getAttacker();
+            if (entity instanceof PlayerEntity playerEntity && !this.shouldDamagePlayer(playerEntity)) {
                 return false;
             } else {
-                Entity entity = source.getAttacker();
-                if (entity instanceof PlayerEntity playerEntity && !this.shouldDamagePlayer(playerEntity)) {
-                    return false;
-                } else {
-                    return entity instanceof PersistentProjectileEntity persistentProjectileEntity
-                            && persistentProjectileEntity.getOwner() instanceof PlayerEntity playerEntity2
-                            && !this.shouldDamagePlayer(playerEntity2)
-                        ? false
-                        : super.damage(world, source, amount);
-                }
+                return entity instanceof PersistentProjectileEntity persistentProjectileEntity
+                        && persistentProjectileEntity.getOwner() instanceof PlayerEntity playerEntity2
+                        && !this.shouldDamagePlayer(playerEntity2)
+                    ? false
+                    : super.damage(world, source, amount);
             }
         }
     }
@@ -1223,7 +1216,7 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public boolean isInvulnerableTo(ServerWorld world, DamageSource source) {
-        return super.isInvulnerableTo(world, source) || this.isInTeleportationState() && !source.isOf(DamageTypes.ENDER_PEARL);
+        return super.isInvulnerableTo(world, source) || this.isInTeleportationState() && !source.isOf(DamageTypes.ENDER_PEARL) || !this.isLoaded();
     }
 
     @Override

@@ -3,11 +3,11 @@ package net.minecraft.client.render.entity.state;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.block.SkullBlock;
+import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.EntityPose;
-import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
-import net.minecraft.util.Arm;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -18,7 +18,6 @@ public class LivingEntityRenderState extends EntityRenderState {
     public float deathTime;
     public float limbFrequency;
     public float limbAmplitudeMultiplier;
-    public float headItemAnimationProgress;
     public float baseScale = 1.0F;
     public float ageScale = 1.0F;
     public boolean flipUpsideDown;
@@ -34,25 +33,12 @@ public class LivingEntityRenderState extends EntityRenderState {
     @Nullable
     public Text customName;
     public EntityPose pose = EntityPose.STANDING;
+    public final ItemRenderState headItemRenderState = new ItemRenderState();
+    public float headItemAnimationProgress;
     @Nullable
-    public BakedModel equippedHeadItemModel;
-    public ItemStack equippedHeadStack = ItemStack.EMPTY;
-    public Arm mainArm = Arm.RIGHT;
+    public SkullBlock.SkullType wearingSkullType;
     @Nullable
-    public BakedModel rightHandItemModel;
-    public ItemStack rightHandStack = ItemStack.EMPTY;
-    @Nullable
-    public BakedModel leftHandItemModel;
-    public ItemStack leftHandStack = ItemStack.EMPTY;
-
-    public ItemStack getMainHandStack() {
-        return this.mainArm == Arm.RIGHT ? this.rightHandStack : this.leftHandStack;
-    }
-
-    @Nullable
-    public BakedModel getMainHandItemModel() {
-        return this.mainArm == Arm.RIGHT ? this.rightHandItemModel : this.leftHandItemModel;
-    }
+    public ProfileComponent wearingSkullProfile;
 
     public boolean isInPose(EntityPose pose) {
         return this.pose == pose;

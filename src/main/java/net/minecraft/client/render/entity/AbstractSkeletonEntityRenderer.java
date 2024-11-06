@@ -7,6 +7,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SkeletonEntityModel;
 import net.minecraft.client.render.entity.state.SkeletonEntityRenderState;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
+import net.minecraft.item.Items;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSkeletonEntityRenderer<T extends AbstractSkeletonEntity, S extends SkeletonEntityRenderState>
@@ -35,6 +36,7 @@ public abstract class AbstractSkeletonEntityRenderer<T extends AbstractSkeletonE
         super.updateRenderState(abstractSkeletonEntity, skeletonEntityRenderState, f);
         skeletonEntityRenderState.attacking = abstractSkeletonEntity.isAttacking();
         skeletonEntityRenderState.shaking = abstractSkeletonEntity.isShaking();
+        skeletonEntityRenderState.holdingBow = abstractSkeletonEntity.getMainHandStack().isOf(Items.BOW);
     }
 
     protected boolean isShaking(S skeletonEntityRenderState) {

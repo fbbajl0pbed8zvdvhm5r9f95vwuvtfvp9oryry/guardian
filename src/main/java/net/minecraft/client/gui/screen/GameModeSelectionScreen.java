@@ -147,11 +147,11 @@ public class GameModeSelectionScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class ButtonWidget extends ClickableWidget {
+    public static class ButtonWidget extends ClickableWidget {
         final GameModeSelectionScreen.GameModeSelection gameMode;
         private boolean selected;
 
-        public ButtonWidget(final GameModeSelectionScreen.GameModeSelection gameMode, final int x, final int y) {
+        public ButtonWidget(GameModeSelectionScreen.GameModeSelection gameMode, int x, int y) {
             super(x, y, 26, 26, gameMode.getText());
             this.gameMode = gameMode;
         }

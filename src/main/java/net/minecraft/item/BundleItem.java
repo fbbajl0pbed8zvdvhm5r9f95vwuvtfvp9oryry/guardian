@@ -21,7 +21,6 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.ClickType;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -37,26 +36,14 @@ public class BundleItem extends Item {
     private static final int field_54109 = 10;
     private static final int field_54110 = 2;
     private static final int MAX_USE_TIME = 200;
-    private final Identifier openFrontTexture;
-    private final Identifier openBackTexture;
 
-    public BundleItem(Identifier openFrontTexture, Identifier openBackTexture, Item.Settings settings) {
+    public BundleItem(Item.Settings settings) {
         super(settings);
-        this.openFrontTexture = openFrontTexture;
-        this.openBackTexture = openBackTexture;
     }
 
     public static float getAmountFilled(ItemStack stack) {
         BundleContentsComponent bundleContentsComponent = stack.getOrDefault(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT);
         return bundleContentsComponent.getOccupancy().floatValue();
-    }
-
-    public Identifier getOpenFrontTexture() {
-        return this.openFrontTexture;
-    }
-
-    public Identifier getOpenBackTexture() {
-        return this.openBackTexture;
     }
 
     @Override
@@ -183,8 +170,8 @@ public class BundleItem extends Item {
     }
 
     public static boolean hasSelectedStack(ItemStack stack) {
-        BundleContentsComponent bundleContentsComponent = stack.getOrDefault(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT);
-        return bundleContentsComponent.getSelectedStackIndex() != -1;
+        BundleContentsComponent bundleContentsComponent = stack.get(DataComponentTypes.BUNDLE_CONTENTS);
+        return bundleContentsComponent != null && bundleContentsComponent.getSelectedStackIndex() != -1;
     }
 
     public static int getSelectedStackIndex(ItemStack stack) {
@@ -193,8 +180,10 @@ public class BundleItem extends Item {
     }
 
     public static ItemStack getSelectedStack(ItemStack stack) {
-        BundleContentsComponent bundleContentsComponent = stack.getOrDefault(DataComponentTypes.BUNDLE_CONTENTS, BundleContentsComponent.DEFAULT);
-        return bundleContentsComponent.get(bundleContentsComponent.getSelectedStackIndex());
+        BundleContentsComponent bundleContentsComponent = stack.get(DataComponentTypes.BUNDLE_CONTENTS);
+        return bundleContentsComponent != null && bundleContentsComponent.getSelectedStackIndex() != -1
+            ? bundleContentsComponent.get(bundleContentsComponent.getSelectedStackIndex())
+            : ItemStack.EMPTY;
     }
 
     public static int getNumberOfStacksShown(ItemStack stack) {

@@ -32,11 +32,14 @@ import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.BannerItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -106,6 +109,11 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser, Inven
     @Override
     public void postShoot() {
         this.despawnCounter = 0;
+    }
+
+    @Override
+    public TagKey<Item> getPreferredWeapon() {
+        return ItemTags.PILLAGER_PREFERRED_WEAPON;
     }
 
     @Override

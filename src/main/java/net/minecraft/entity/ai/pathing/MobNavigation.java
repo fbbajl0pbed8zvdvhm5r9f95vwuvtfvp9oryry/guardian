@@ -22,7 +22,6 @@ public class MobNavigation extends EntityNavigation {
     @Override
     protected PathNodeNavigator createPathNodeNavigator(int range) {
         this.nodeMaker = new LandPathNodeMaker();
-        this.nodeMaker.setCanEnterOpenDoors(true);
         return new PathNodeNavigator(this.nodeMaker, range);
     }
 
@@ -133,18 +132,6 @@ public class MobNavigation extends EntityNavigation {
 
     public void setCanPathThroughDoors(boolean canPathThroughDoors) {
         this.nodeMaker.setCanOpenDoors(canPathThroughDoors);
-    }
-
-    public boolean method_35140() {
-        return this.nodeMaker.canEnterOpenDoors();
-    }
-
-    public void setCanEnterOpenDoors(boolean canEnterOpenDoors) {
-        this.nodeMaker.setCanEnterOpenDoors(canEnterOpenDoors);
-    }
-
-    public boolean canEnterOpenDoors() {
-        return this.nodeMaker.canEnterOpenDoors();
     }
 
     public void setAvoidSunlight(boolean avoidSunlight) {

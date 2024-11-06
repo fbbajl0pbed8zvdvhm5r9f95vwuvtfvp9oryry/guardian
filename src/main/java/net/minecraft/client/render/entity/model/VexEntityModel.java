@@ -108,7 +108,7 @@ public class VexEntityModel extends EntityModel<VexEntityRenderState> implements
         this.leftArm.roll = -((float) (Math.PI / 5) + f);
         if (vexEntityRenderState.charging) {
             this.body.pitch = 0.0F;
-            this.setChargingArmAngles(!vexEntityRenderState.rightHandStack.isEmpty(), !vexEntityRenderState.leftHandStack.isEmpty(), f);
+            this.setChargingArmAngles(!vexEntityRenderState.rightHandItemState.isEmpty(), !vexEntityRenderState.leftHandItemState.isEmpty(), f);
         } else {
             this.body.pitch = (float) (Math.PI / 20);
         }

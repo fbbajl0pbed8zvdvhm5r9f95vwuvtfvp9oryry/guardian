@@ -101,15 +101,12 @@ public class LightBlock extends Block implements Waterloggable {
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-        return addNbtForLevel(super.getPickStack(world, pos, state), state.get(LEVEL_15));
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+        return addNbtForLevel(super.getPickStack(world, pos, state, includeData), state.get(LEVEL_15));
     }
 
     public static ItemStack addNbtForLevel(ItemStack stack, int level) {
-        if (level != 15) {
-            stack.set(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(LEVEL_15, level));
-        }
-
+        stack.set(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(LEVEL_15, level));
         return stack;
     }
 }

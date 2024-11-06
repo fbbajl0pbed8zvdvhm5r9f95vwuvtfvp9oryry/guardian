@@ -6,31 +6,23 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithHat;
-import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.entity.state.ItemHolderEntityRenderState;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
-public class VillagerHeldItemFeatureRenderer<S extends LivingEntityRenderState, M extends EntityModel<S> & ModelWithHat> extends FeatureRenderer<S, M> {
-    private final ItemRenderer itemRenderer;
-
-    public VillagerHeldItemFeatureRenderer(FeatureRendererContext<S, M> context, ItemRenderer itemRenderer) {
+public class VillagerHeldItemFeatureRenderer<S extends ItemHolderEntityRenderState, M extends EntityModel<S> & ModelWithHat> extends FeatureRenderer<S, M> {
+    public VillagerHeldItemFeatureRenderer(FeatureRendererContext<S, M> context) {
         super(context);
-        this.itemRenderer = itemRenderer;
     }
 
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
-        BakedModel bakedModel = livingEntityRenderState.getMainHandItemModel();
-        if (bakedModel != null) {
+    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S itemHolderEntityRenderState, float f, float g) {
+        ItemRenderState itemRenderState = itemHolderEntityRenderState.itemRenderState;
+        if (!itemRenderState.isEmpty()) {
             matrixStack.push();
-            this.applyTransforms(livingEntityRenderState, matrixStack);
-            ItemStack itemStack = livingEntityRenderState.getMainHandStack();
-            this.itemRenderer
-                .renderItem(itemStack, ModelTransformationMode.GROUND, false, matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV, bakedModel);
+            this.applyTransforms(itemHolderEntityRenderState, matrixStack);
+            itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

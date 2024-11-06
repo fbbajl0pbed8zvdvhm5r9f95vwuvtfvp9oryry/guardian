@@ -12,8 +12,7 @@ import net.minecraft.client.render.entity.state.FishingBobberEntityState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.item.FishingRodItem;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -61,13 +60,12 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         super.render(fishingBobberEntityState, matrixStack, vertexConsumerProvider, i);
     }
 
-    private Vec3d getHandPos(PlayerEntity player, float f, float tickDelta) {
-        int i = player.getMainArm() == Arm.RIGHT ? 1 : -1;
-        ItemStack itemStack = player.getMainHandStack();
-        if (!itemStack.isOf(Items.FISHING_ROD)) {
-            i = -i;
-        }
+    public static Arm getArmHoldingRod(PlayerEntity player) {
+        return player.getMainHandStack().getItem() instanceof FishingRodItem ? player.getMainArm() : player.getMainArm().getOpposite();
+    }
 
+    private Vec3d getHandPos(PlayerEntity player, float f, float tickDelta) {
+        int i = getArmHoldingRod(player) == Arm.RIGHT ? 1 : -1;
         if (this.dispatcher.gameOptions.getPerspective().isFirstPerson() && player == MinecraftClient.getInstance().player) {
             double m = 960.0 / this.dispatcher.gameOptions.getFov().getValue().intValue();
             Vec3d vec3d = this.dispatcher.camera.getProjection().getPosition(i * 0.525F, -0.1F).multiply(m).rotateY(f * 0.5F).rotateX(-f * 0.7F);

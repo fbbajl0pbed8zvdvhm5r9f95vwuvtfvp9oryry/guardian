@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,6 +10,7 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Camera;
@@ -24,7 +26,7 @@ import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -72,13 +74,13 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
     public Camera camera;
     private Quaternionf rotation;
     public Entity targetedEntity;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelManager itemModelManager;
     private final MapRenderer mapRenderer;
     private final BlockRenderManager blockRenderManager;
     private final HeldItemRenderer heldItemRenderer;
     private final TextRenderer textRenderer;
     public final GameOptions gameOptions;
-    private final EntityModelLoader modelLoader;
+    private final Supplier<LoadedEntityModels> entityModelsGetter;
     private final EquipmentModelLoader equipmentModelLoader;
     private boolean renderShadows = true;
     private boolean renderHitboxes;
@@ -90,22 +92,23 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
     public EntityRenderDispatcher(
         MinecraftClient client,
         TextureManager textureManager,
+        ItemModelManager itemModelManager,
         ItemRenderer itemRenderer,
         MapRenderer mapRenderer,
         BlockRenderManager blockRenderManager,
         TextRenderer textRenderer,
         GameOptions gameOptions,
-        EntityModelLoader modelLoader,
+        Supplier<LoadedEntityModels> entityModelsGetter,
         EquipmentModelLoader equipmentModelLoader
     ) {
         this.textureManager = textureManager;
-        this.itemRenderer = itemRenderer;
+        this.itemModelManager = itemModelManager;
         this.mapRenderer = mapRenderer;
         this.heldItemRenderer = new HeldItemRenderer(client, this, itemRenderer);
         this.blockRenderManager = blockRenderManager;
         this.textRenderer = textRenderer;
         this.gameOptions = gameOptions;
-        this.modelLoader = modelLoader;
+        this.entityModelsGetter = entityModelsGetter;
         this.equipmentModelLoader = equipmentModelLoader;
     }
 
@@ -426,9 +429,9 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
         }
     }
 
-    private static void drawShadowVertex(MatrixStack.Entry entry, VertexConsumer vertices, int i, float x, float y, float z, float u, float v) {
+    private static void drawShadowVertex(MatrixStack.Entry entry, VertexConsumer vertices, int color, float x, float y, float z, float u, float v) {
         Vector3f vector3f = entry.getPositionMatrix().transformPosition(x, y, z, new Vector3f());
-        vertices.vertex(vector3f.x(), vector3f.y(), vector3f.z(), i, u, v, OverlayTexture.DEFAULT_UV, 15728880, 0.0F, 1.0F, 0.0F);
+        vertices.vertex(vector3f.x(), vector3f.y(), vector3f.z(), color, u, v, OverlayTexture.DEFAULT_UV, 15728880, 0.0F, 1.0F, 0.0F);
     }
 
     public void setWorld(@Nullable World world) {
@@ -457,7 +460,14 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
     @Override
     public void reload(ResourceManager manager) {
         EntityRendererFactory.Context context = new EntityRendererFactory.Context(
-            this, this.itemRenderer, this.mapRenderer, this.blockRenderManager, manager, this.modelLoader, this.equipmentModelLoader, this.textRenderer
+            this,
+            this.itemModelManager,
+            this.mapRenderer,
+            this.blockRenderManager,
+            manager,
+            this.entityModelsGetter.get(),
+            this.equipmentModelLoader,
+            this.textRenderer
         );
         this.renderers = EntityRenderers.reloadEntityRenderers(context);
         this.modelRenderers = EntityRenderers.reloadPlayerRenderers(context);

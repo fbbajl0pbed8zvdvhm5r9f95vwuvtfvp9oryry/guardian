@@ -3,77 +3,24 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * A widget that can be focused and vertically scrolled.
  */
 @Environment(EnvType.CLIENT)
 public abstract class ScrollableWidget extends ClickableWidget {
-    private static final ButtonTextures TEXT_FIELD_TEXTURES = new ButtonTextures(
-        Identifier.ofVanilla("widget/text_field"), Identifier.ofVanilla("widget/text_field_highlighted")
-    );
-    private static final Identifier SCROLLER_TEXTURE = Identifier.ofVanilla("widget/scroller");
-    private static final int PADDING = 4;
-    private static final int SCROLLER_WIDTH = 8;
+    public static final int SCROLLBAR_WIDTH = 6;
     private double scrollY;
+    private static final Identifier SCROLLER_TEXTURE = Identifier.ofVanilla("widget/scroller");
+    private static final Identifier SCROLLER_BACKGROUND_TEXTURE = Identifier.ofVanilla("widget/scroller_background");
     private boolean scrollbarDragged;
 
     public ScrollableWidget(int i, int j, int k, int l, Text text) {
         super(i, j, k, l, text);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.visible) {
-            return false;
-        } else {
-            boolean bl = this.isWithinBounds(mouseX, mouseY);
-            boolean bl2 = this.overflows()
-                && mouseX >= this.getX() + this.width
-                && mouseX <= this.getX() + this.width + 8
-                && mouseY >= this.getY()
-                && mouseY < this.getY() + this.height;
-            if (bl2 && button == 0) {
-                this.scrollbarDragged = true;
-                return true;
-            } else {
-                return bl || bl2;
-            }
-        }
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            this.scrollbarDragged = false;
-        }
-
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (this.visible && this.isFocused() && this.scrollbarDragged) {
-            if (mouseY < this.getY()) {
-                this.setScrollY(0.0);
-            } else if (mouseY > this.getY() + this.height) {
-                this.setScrollY(this.getMaxScrollY());
-            } else {
-                int i = this.getScrollbarThumbHeight();
-                double d = Math.max(1, this.getMaxScrollY() / (this.height - i));
-                this.setScrollY(this.scrollY + deltaY * d);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
     }
 
     @Override
@@ -82,130 +29,92 @@ public abstract class ScrollableWidget extends ClickableWidget {
             return false;
         }
 
-        this.setScrollY(this.scrollY - verticalAmount * this.getDeltaYPerScroll());
+        this.setScrollY(this.getScrollY() - verticalAmount * this.getDeltaYPerScroll());
         return true;
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean bl = keyCode == GLFW.GLFW_KEY_UP;
-        boolean bl2 = keyCode == GLFW.GLFW_KEY_DOWN;
-        if (bl || bl2) {
-            double d = this.scrollY;
-            this.setScrollY(this.scrollY + (bl ? -1 : 1) * this.getDeltaYPerScroll());
-            if (d != this.scrollY) {
-                return true;
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (this.scrollbarDragged) {
+            if (mouseY < this.getY()) {
+                this.setScrollY(0.0);
+            } else if (mouseY > this.getBottom()) {
+                this.setScrollY(this.getMaxScrollY());
+            } else {
+                double d = Math.max(1, this.getMaxScrollY());
+                int i = this.getScrollbarThumbHeight();
+                double e = Math.max(1.0, d / (this.height - i));
+                this.setScrollY(this.getScrollY() + deltaY * e);
             }
-        }
 
-        return super.keyPressed(keyCode, scanCode, modifiers);
+            return true;
+        } else {
+            return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        }
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
-        if (this.visible) {
-            this.drawBox(context);
-            context.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
-            context.getMatrices().push();
-            context.getMatrices().translate(0.0, -this.scrollY, 0.0);
-            this.renderContents(context, mouseX, mouseY, delta);
-            context.getMatrices().pop();
-            context.disableScissor();
-            this.renderOverlay(context);
-        }
+    public void onRelease(double mouseX, double mouseY) {
+        this.scrollbarDragged = false;
     }
 
-    private int getScrollbarThumbHeight() {
-        return MathHelper.clamp((int)((float)(this.height * this.height) / this.getContentsHeightWithPadding()), 32, this.height);
-    }
-
-    /**
-     * Renders overlays that are not scrolled but part of the widget.
-     * 
-     * <p>This renders the scrollbar by default. Subclasses can override this to
-     * render other overlays, but {@code super} call is necessary to make sure the scrollbar
-     * renders when it should.
-     */
-    protected void renderOverlay(DrawContext context) {
-        if (this.overflows()) {
-            this.drawScrollbar(context);
-        }
-    }
-
-    protected int getPadding() {
-        return 4;
-    }
-
-    protected int getPaddingDoubled() {
-        return this.getPadding() * 2;
-    }
-
-    protected double getScrollY() {
+    public double getScrollY() {
         return this.scrollY;
     }
 
-    protected void setScrollY(double scrollY) {
+    public void setScrollY(double scrollY) {
         this.scrollY = MathHelper.clamp(scrollY, 0.0, this.getMaxScrollY());
     }
 
-    protected int getMaxScrollY() {
-        return Math.max(0, this.getContentsHeightWithPadding() - (this.height - 4));
+    public boolean checkScrollbarDragged(double mouseX, double mouseY, int button) {
+        this.scrollbarDragged = this.overflows()
+            && this.isValidClickButton(button)
+            && mouseX >= this.getScrollbarX()
+            && mouseX <= this.getScrollbarX() + 6
+            && mouseY >= this.getY()
+            && mouseY < this.getBottom();
+        return this.scrollbarDragged;
     }
 
-    private int getContentsHeightWithPadding() {
-        return this.getContentsHeight() + 4;
+    public void refreshScroll() {
+        this.setScrollY(this.scrollY);
     }
 
-    /**
-     * Draws the box that the contents are rendered over, including its borders.
-     */
-    protected void drawBox(DrawContext context) {
-        this.drawBox(context, this.getX(), this.getY(), this.getWidth(), this.getHeight());
-    }
-
-    protected void drawBox(DrawContext context, int x, int y, int width, int height) {
-        Identifier identifier = TEXT_FIELD_TEXTURES.get(this.isNarratable(), this.isFocused());
-        context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, x, y, width, height);
-    }
-
-    private void drawScrollbar(DrawContext context) {
-        int i = this.getScrollbarThumbHeight();
-        int j = this.getX() + this.width;
-        int k = Math.max(this.getY(), (int)this.scrollY * (this.height - i) / this.getMaxScrollY() + this.getY());
-        context.drawGuiTexture(RenderLayer::getGuiTextured, SCROLLER_TEXTURE, j, k, 8, i);
-    }
-
-    protected boolean isVisible(int top, int bottom) {
-        return bottom - this.scrollY >= this.getY() && top - this.scrollY <= this.getY() + this.height;
-    }
-
-    protected boolean isWithinBounds(double mouseX, double mouseY) {
-        return mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
+    public int getMaxScrollY() {
+        return Math.max(0, this.getContentsHeightWithPadding() - this.height);
     }
 
     /**
      * {@return whether the contents overflow and needs a scrollbar}
      */
     protected boolean overflows() {
-        return this.getContentsHeight() > this.getHeight();
+        return this.getMaxScrollY() > 0;
     }
 
-    public int getScrollerWidth() {
-        return 8;
+    protected int getScrollbarThumbHeight() {
+        return MathHelper.clamp((int)((float)(this.height * this.height) / this.getContentsHeightWithPadding()), 32, this.height - 8);
     }
 
-    /**
-     * {@return the total height of the contents}
-     */
-    protected abstract int getContentsHeight();
+    protected int getScrollbarX() {
+        return this.getRight() - 6;
+    }
+
+    protected int getScrollbarThumbY() {
+        return Math.max(this.getY(), (int)this.scrollY * (this.height - this.getScrollbarThumbHeight()) / this.getMaxScrollY() + this.getY());
+    }
+
+    protected void drawScrollbar(DrawContext context) {
+        if (this.overflows()) {
+            int i = this.getScrollbarX();
+            int j = this.getScrollbarThumbHeight();
+            int k = this.getScrollbarThumbY();
+            context.drawGuiTexture(RenderLayer::getGuiTextured, SCROLLER_BACKGROUND_TEXTURE, i, this.getY(), 6, this.getHeight());
+            context.drawGuiTexture(RenderLayer::getGuiTextured, SCROLLER_TEXTURE, i, k, 6, j);
+        }
+    }
+
+    protected abstract int getContentsHeightWithPadding();
 
     protected abstract double getDeltaYPerScroll();
-
-    /**
-     * Renders the scrolled contents. Subclasses must override this. The rendered contents
-     * may overflow; the caller should trim those using {@link
-     * net.minecraft.client.gui.DrawContext#enableScissor}.
-     */
-    protected abstract void renderContents(DrawContext context, int mouseX, int mouseY, float delta);
 }
 

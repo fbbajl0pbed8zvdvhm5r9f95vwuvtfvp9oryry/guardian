@@ -8,9 +8,10 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.WolfEntityModel;
 import net.minecraft.client.render.entity.state.WolfEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -18,7 +19,6 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.passive.Cracks;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.equipment.EquipmentModel;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -36,7 +36,7 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
     );
 
     public WolfArmorFeatureRenderer(
-        FeatureRendererContext<WolfEntityRenderState, WolfEntityModel> context, EntityModelLoader loader, EquipmentRenderer equipmentRenderer
+        FeatureRendererContext<WolfEntityRenderState, WolfEntityModel> context, LoadedEntityModels loader, EquipmentRenderer equipmentRenderer
     ) {
         super(context);
         this.model = new WolfEntityModel(loader.getModelPart(EntityModelLayers.WOLF_ARMOR));
@@ -49,11 +49,13 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
     ) {
         ItemStack itemStack = wolfEntityRenderState.bodyArmor;
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
-        if (equippableComponent != null && !equippableComponent.model().isEmpty()) {
+        if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
             WolfEntityModel wolfEntityModel = wolfEntityRenderState.baby ? this.babyModel : this.model;
-            Identifier identifier = equippableComponent.model().get();
             wolfEntityModel.setAngles(wolfEntityRenderState);
-            this.equipmentRenderer.render(EquipmentModel.LayerType.WOLF_BODY, identifier, wolfEntityModel, itemStack, matrixStack, vertexConsumerProvider, i);
+            this.equipmentRenderer
+                .render(
+                    EquipmentModel.LayerType.WOLF_BODY, equippableComponent.assetId().get(), wolfEntityModel, itemStack, matrixStack, vertexConsumerProvider, i
+                );
             this.renderCracks(matrixStack, vertexConsumerProvider, i, itemStack, wolfEntityModel);
         }
     }

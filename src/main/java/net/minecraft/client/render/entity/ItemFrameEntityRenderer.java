@@ -3,19 +3,18 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.client.render.model.BlockStatesLoader;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -32,13 +31,13 @@ import net.minecraft.util.math.Vec3d;
 public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRenderer<T, ItemFrameEntityRenderState> {
     public static final int GLOW_FRAME_BLOCK_LIGHT = 5;
     public static final int field_32933 = 30;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelManager itemModelManager;
     private final MapRenderer mapRenderer;
     private final BlockRenderManager blockRenderManager;
 
     public ItemFrameEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelManager = context.getItemModelManager();
         this.mapRenderer = context.getMapRenderer();
         this.blockRenderManager = context.getBlockRenderManager();
     }
@@ -69,10 +68,9 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
 
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(f));
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
-        ItemStack itemStack = itemFrameEntityRenderState.contents;
         if (!itemFrameEntityRenderState.invisible) {
             BakedModelManager bakedModelManager = this.blockRenderManager.getModels().getModelManager();
-            ModelIdentifier modelIdentifier = this.getModelId(itemFrameEntityRenderState.glow, itemStack);
+            ModelIdentifier modelIdentifier = getModelId(itemFrameEntityRenderState);
             matrixStack.push();
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
             this.blockRenderManager
@@ -91,39 +89,27 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             matrixStack.pop();
         }
 
-        if (!itemStack.isEmpty()) {
-            MapIdComponent mapIdComponent = itemFrameEntityRenderState.mapId;
-            if (itemFrameEntityRenderState.invisible) {
-                matrixStack.translate(0.0F, 0.0F, 0.5F);
-            } else {
-                matrixStack.translate(0.0F, 0.0F, 0.4375F);
-            }
+        if (itemFrameEntityRenderState.invisible) {
+            matrixStack.translate(0.0F, 0.0F, 0.5F);
+        } else {
+            matrixStack.translate(0.0F, 0.0F, 0.4375F);
+        }
 
-            int k = mapIdComponent != null ? itemFrameEntityRenderState.rotation % 4 * 2 : itemFrameEntityRenderState.rotation;
+        if (itemFrameEntityRenderState.mapId != null) {
+            int k = itemFrameEntityRenderState.rotation % 4 * 2;
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(k * 360.0F / 8.0F));
-            if (mapIdComponent != null) {
-                matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
-                float l = 0.0078125F;
-                matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
-                matrixStack.translate(-64.0F, -64.0F, 0.0F);
-                matrixStack.translate(0.0F, 0.0F, -1.0F);
-                int m = this.getLight(itemFrameEntityRenderState.glow, 15728850, i);
-                this.mapRenderer.draw(itemFrameEntityRenderState.mapRenderState, matrixStack, vertexConsumerProvider, true, m);
-            } else if (itemFrameEntityRenderState.itemModel != null) {
-                int n = this.getLight(itemFrameEntityRenderState.glow, 15728880, i);
-                matrixStack.scale(0.5F, 0.5F, 0.5F);
-                this.itemRenderer
-                    .renderItem(
-                        itemStack,
-                        ModelTransformationMode.FIXED,
-                        false,
-                        matrixStack,
-                        vertexConsumerProvider,
-                        n,
-                        OverlayTexture.DEFAULT_UV,
-                        itemFrameEntityRenderState.itemModel
-                    );
-            }
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
+            float l = 0.0078125F;
+            matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
+            matrixStack.translate(-64.0F, -64.0F, 0.0F);
+            matrixStack.translate(0.0F, 0.0F, -1.0F);
+            int m = this.getLight(itemFrameEntityRenderState.glow, 15728850, i);
+            this.mapRenderer.draw(itemFrameEntityRenderState.mapRenderState, matrixStack, vertexConsumerProvider, true, m);
+        } else if (!itemFrameEntityRenderState.itemRenderState.isEmpty()) {
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(itemFrameEntityRenderState.rotation * 360.0F / 8.0F));
+            int n = this.getLight(itemFrameEntityRenderState.glow, 15728880, i);
+            matrixStack.scale(0.5F, 0.5F, 0.5F);
+            itemFrameEntityRenderState.itemRenderState.render(matrixStack, vertexConsumerProvider, n, OverlayTexture.DEFAULT_UV);
         }
 
         matrixStack.pop();
@@ -133,11 +119,11 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         return glow ? glowLight : regularLight;
     }
 
-    private ModelIdentifier getModelId(boolean glow, ItemStack stack) {
-        if (stack.contains(DataComponentTypes.MAP_ID)) {
-            return glow ? BlockStatesLoader.MAP_GLOW_ITEM_FRAME_MODEL_ID : BlockStatesLoader.MAP_ITEM_FRAME_MODEL_ID;
+    private static ModelIdentifier getModelId(ItemFrameEntityRenderState state) {
+        if (state.mapId != null) {
+            return state.glow ? BlockStatesLoader.MAP_GLOW_ITEM_FRAME_MODEL_ID : BlockStatesLoader.MAP_ITEM_FRAME_MODEL_ID;
         } else {
-            return glow ? BlockStatesLoader.GLOW_ITEM_FRAME_MODEL_ID : BlockStatesLoader.ITEM_FRAME_MODEL_ID;
+            return state.glow ? BlockStatesLoader.GLOW_ITEM_FRAME_MODEL_ID : BlockStatesLoader.ITEM_FRAME_MODEL_ID;
         }
     }
 
@@ -163,12 +149,11 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         super.updateRenderState(itemFrameEntity, itemFrameEntityRenderState, f);
         itemFrameEntityRenderState.facing = itemFrameEntity.getHorizontalFacing();
         ItemStack itemStack = itemFrameEntity.getHeldItemStack();
-        itemFrameEntityRenderState.contents = itemStack.copy();
+        this.itemModelManager.updateForNonLivingEntity(itemFrameEntityRenderState.itemRenderState, itemStack, ModelTransformationMode.FIXED, itemFrameEntity);
         itemFrameEntityRenderState.rotation = itemFrameEntity.getRotation();
         itemFrameEntityRenderState.glow = itemFrameEntity.getType() == EntityType.GLOW_ITEM_FRAME;
-        itemFrameEntityRenderState.itemModel = null;
         itemFrameEntityRenderState.mapId = null;
-        if (!itemFrameEntityRenderState.contents.isEmpty()) {
+        if (!itemStack.isEmpty()) {
             MapIdComponent mapIdComponent = itemFrameEntity.getMapId(itemStack);
             if (mapIdComponent != null) {
                 MapState mapState = itemFrameEntity.getWorld().getMapState(mapIdComponent);
@@ -176,8 +161,6 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
                     this.mapRenderer.update(mapIdComponent, mapState, itemFrameEntityRenderState.mapRenderState);
                     itemFrameEntityRenderState.mapId = mapIdComponent;
                 }
-            } else {
-                itemFrameEntityRenderState.itemModel = this.itemRenderer.getModel(itemStack, itemFrameEntity.getWorld(), null, itemFrameEntity.getId());
             }
         }
     }

@@ -23,12 +23,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.FoliageColors;
 import net.minecraft.world.biome.GrassColors;
 
 @Environment(EnvType.CLIENT)
 public class BlockColors {
     private static final int NO_COLOR = -1;
+    public static final int PLACED_LILY_PAD = -14647248;
+    public static final int LILY_PAD = -9321636;
     private final IdList<BlockColorProvider> providers = new IdList<>(32);
     private final Map<Block, Set<Property<?>>> properties = Maps.newHashMap();
 
@@ -56,10 +57,10 @@ public class BlockColors {
                 return -1;
             }
         }, Blocks.PINK_PETALS);
-        blockColors.registerColorProvider((state, world, pos, tintIndex) -> FoliageColors.getSpruceColor(), Blocks.SPRUCE_LEAVES);
-        blockColors.registerColorProvider((state, world, pos, tintIndex) -> FoliageColors.getBirchColor(), Blocks.BIRCH_LEAVES);
+        blockColors.registerColorProvider((state, world, pos, tintIndex) -> -10380959, Blocks.SPRUCE_LEAVES);
+        blockColors.registerColorProvider((state, world, pos, tintIndex) -> -8345771, Blocks.BIRCH_LEAVES);
         blockColors.registerColorProvider(
-            (state, world, pos, tintIndex) -> world != null && pos != null ? BiomeColors.getFoliageColor(world, pos) : FoliageColors.getDefaultColor(),
+            (state, world, pos, tintIndex) -> world != null && pos != null ? BiomeColors.getFoliageColor(world, pos) : -12012264,
             Blocks.OAK_LEAVES,
             Blocks.JUNGLE_LEAVES,
             Blocks.ACACIA_LEAVES,

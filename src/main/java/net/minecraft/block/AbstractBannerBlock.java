@@ -30,10 +30,10 @@ public abstract class AbstractBannerBlock extends BlockWithEntity {
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
         return world.getBlockEntity(pos) instanceof BannerBlockEntity bannerBlockEntity
             ? bannerBlockEntity.getPickStack()
-            : super.getPickStack(world, pos, state);
+            : super.getPickStack(world, pos, state, includeData);
     }
 
     public DyeColor getColor() {

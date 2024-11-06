@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Consumer;
 import net.minecraft.item.Item;
-import net.minecraft.item.equipment.EquipmentModel;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.RegistryByteBuf;
@@ -42,19 +41,8 @@ public record ArmorTrim(RegistryEntry<ArmorTrimMaterial> material, RegistryEntry
         this(material, pattern, true);
     }
 
-    private static String getMaterialAssetNameFor(RegistryEntry<ArmorTrimMaterial> material, Identifier modelId) {
-        String string = material.value().overrideArmorMaterials().get(modelId);
-        return string != null ? string : material.value().assetName();
-    }
-
     public boolean equals(RegistryEntry<ArmorTrimPattern> pattern, RegistryEntry<ArmorTrimMaterial> material) {
         return pattern.equals(this.pattern) && material.equals(this.material);
-    }
-
-    public Identifier getTexture(EquipmentModel.LayerType layerType, Identifier modelId) {
-        Identifier identifier = this.pattern.value().assetId();
-        String string = getMaterialAssetNameFor(this.material, modelId);
-        return identifier.withPath(patternName -> "trims/entity/" + layerType.asString() + "/" + patternName + "_" + string);
     }
 
     @Override

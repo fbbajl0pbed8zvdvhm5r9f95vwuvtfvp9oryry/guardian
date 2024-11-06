@@ -22,23 +22,26 @@ public class EmissiveFeatureRenderer<S extends LivingEntityRenderState, M extend
     private final EmissiveFeatureRenderer.AnimationAlphaAdjuster<S> animationAlphaAdjuster;
     private final EmissiveFeatureRenderer.ModelPartVisibility<S, M> modelPartVisibility;
     private final Function<Identifier, RenderLayer> renderLayerFunction;
+    private final boolean ignoresInvisibility;
 
     public EmissiveFeatureRenderer(
         FeatureRendererContext<S, M> context,
         Identifier texture,
         EmissiveFeatureRenderer.AnimationAlphaAdjuster<S> animationAlphaAdjuster,
         EmissiveFeatureRenderer.ModelPartVisibility<S, M> modelPartVisibility,
-        Function<Identifier, RenderLayer> renderLayerFunction
+        Function<Identifier, RenderLayer> renderLayerFunction,
+        boolean ignoresInvisibility
     ) {
         super(context);
         this.texture = texture;
         this.animationAlphaAdjuster = animationAlphaAdjuster;
         this.modelPartVisibility = modelPartVisibility;
         this.renderLayerFunction = renderLayerFunction;
+        this.ignoresInvisibility = ignoresInvisibility;
     }
 
     public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
-        if (!livingEntityRenderState.invisible) {
+        if (!livingEntityRenderState.invisible || this.ignoresInvisibility) {
             if (this.updateModelPartVisibility(livingEntityRenderState)) {
                 VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.renderLayerFunction.apply(this.texture));
                 float h = this.animationAlphaAdjuster.apply(livingEntityRenderState, livingEntityRenderState.age);

@@ -26,7 +26,7 @@ public class TropicalFishEntityRenderer
     public TropicalFishEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new SmallTropicalFishEntityModel(context.getPart(EntityModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
         this.largeModel = new LargeTropicalFishEntityModel(context.getPart(EntityModelLayers.TROPICAL_FISH_LARGE));
-        this.addFeature(new TropicalFishColorFeatureRenderer(this, context.getModelLoader()));
+        this.addFeature(new TropicalFishColorFeatureRenderer(this, context.getEntityModels()));
     }
 
     public Identifier getTexture(TropicalFishEntityRenderState tropicalFishEntityRenderState) {

@@ -30,6 +30,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.RunArgs;
 import net.minecraft.client.WindowSettings;
@@ -123,6 +124,7 @@ public class Main {
             logger = LogUtils.getLogger();
             string2 = "Bootstrap";
             Bootstrap.initialize();
+            ClientBootstrap.initialize();
             GameLoadTimeEvent.INSTANCE.setBootstrapTime(Bootstrap.LOAD_TIME.get());
             Bootstrap.logMissing();
             string2 = "Argument parsing";

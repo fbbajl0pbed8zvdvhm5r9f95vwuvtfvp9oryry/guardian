@@ -26,7 +26,7 @@ public class ElderGuardianAppearanceParticle extends Particle {
 
     ElderGuardianAppearanceParticle(ClientWorld clientWorld, double d, double e, double f) {
         super(clientWorld, d, e, f);
-        this.model = new GuardianEntityModel(MinecraftClient.getInstance().getEntityModelLoader().getModelPart(EntityModelLayers.ELDER_GUARDIAN));
+        this.model = new GuardianEntityModel(MinecraftClient.getInstance().getLoadedEntityModels().getModelPart(EntityModelLayers.ELDER_GUARDIAN));
         this.gravityStrength = 0.0F;
         this.maxAge = 30;
     }

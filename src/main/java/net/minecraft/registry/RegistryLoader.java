@@ -246,8 +246,7 @@ public class RegistryLoader {
         Decoder<E> elementDecoder,
         Map<RegistryKey<?>, Exception> errors
     ) {
-        String string = RegistryKeys.getPath(registry.getKey());
-        ResourceFinder resourceFinder = ResourceFinder.json(string);
+        ResourceFinder resourceFinder = ResourceFinder.json(registry.getKey());
         RegistryOps<JsonElement> registryOps = RegistryOps.of(JsonOps.INSTANCE, infoGetter);
 
         for (Map.Entry<Identifier, Resource> entry : resourceFinder.findResources(resourceManager).entrySet()) {
@@ -281,8 +280,7 @@ public class RegistryLoader {
         if (elementsAndTags != null) {
             RegistryOps<NbtElement> registryOps = RegistryOps.of(NbtOps.INSTANCE, infoGetter);
             RegistryOps<JsonElement> registryOps2 = RegistryOps.of(JsonOps.INSTANCE, infoGetter);
-            String string = RegistryKeys.getPath(registry.getKey());
-            ResourceFinder resourceFinder = ResourceFinder.json(string);
+            ResourceFinder resourceFinder = ResourceFinder.json(registry.getKey());
 
             for (SerializableRegistries.SerializedRegistryEntry serializedRegistryEntry : elementsAndTags.elements) {
                 RegistryKey<E> registryKey = RegistryKey.of(registry.getKey(), serializedRegistryEntry.id());

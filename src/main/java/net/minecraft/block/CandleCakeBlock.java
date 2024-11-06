@@ -99,7 +99,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(Blocks.CAKE);
     }
 

@@ -17,7 +17,7 @@ public class GiantEntityRenderer extends MobEntityRenderer<GiantEntity, ZombieEn
 
     public GiantEntityRenderer(EntityRendererFactory.Context ctx, float scale) {
         super(ctx, new GiantEntityModel(ctx.getPart(EntityModelLayers.GIANT)), 0.5F * scale);
-        this.addFeature(new HeldItemFeatureRenderer<>(this, ctx.getItemRenderer()));
+        this.addFeature(new HeldItemFeatureRenderer<>(this));
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,
@@ -38,7 +38,7 @@ public class GiantEntityRenderer extends MobEntityRenderer<GiantEntity, ZombieEn
 
     public void updateRenderState(GiantEntity giantEntity, ZombieEntityRenderState zombieEntityRenderState, float f) {
         super.updateRenderState(giantEntity, zombieEntityRenderState, f);
-        BipedEntityRenderer.updateBipedRenderState(giantEntity, zombieEntityRenderState, f);
+        BipedEntityRenderer.updateBipedRenderState(giantEntity, zombieEntityRenderState, f, this.itemModelResolver);
     }
 }
 

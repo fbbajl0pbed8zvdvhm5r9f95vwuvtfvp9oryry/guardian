@@ -11,8 +11,6 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.state.SkeletonEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
 
@@ -52,16 +50,9 @@ public class SkeletonEntityModel<S extends SkeletonEntityRenderState> extends Bi
         );
     }
 
-    protected BipedEntityModel.ArmPose getArmPose(S skeletonEntityRenderState, Arm arm) {
-        return skeletonEntityRenderState.getMainHandStack().isOf(Items.BOW) && skeletonEntityRenderState.attacking && skeletonEntityRenderState.mainArm == arm
-            ? BipedEntityModel.ArmPose.BOW_AND_ARROW
-            : BipedEntityModel.ArmPose.EMPTY;
-    }
-
     public void setAngles(S skeletonEntityRenderState) {
         super.setAngles(skeletonEntityRenderState);
-        ItemStack itemStack = skeletonEntityRenderState.getMainHandStack();
-        if (skeletonEntityRenderState.attacking && !itemStack.isOf(Items.BOW)) {
+        if (skeletonEntityRenderState.attacking && !skeletonEntityRenderState.holdingBow) {
             float f = skeletonEntityRenderState.handSwingProgress;
             float g = MathHelper.sin(f * (float) Math.PI);
             float h = MathHelper.sin((1.0F - (1.0F - f) * (1.0F - f)) * (float) Math.PI);

@@ -31,6 +31,7 @@ import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerLoadedC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSessionC2SPacket;
 import net.minecraft.network.packet.c2s.play.QueryBlockNbtC2SPacket;
@@ -325,6 +326,7 @@ public class PlayPackets {
     public static final PacketType<PlayerActionC2SPacket> PLAYER_ACTION = c2s("player_action");
     public static final PacketType<ClientCommandC2SPacket> PLAYER_COMMAND = c2s("player_command");
     public static final PacketType<PlayerInputC2SPacket> PLAYER_INPUT = c2s("player_input");
+    public static final PacketType<PlayerLoadedC2SPacket> PLAYER_LOADED = c2s("player_loaded");
     public static final PacketType<RecipeCategoryOptionsC2SPacket> RECIPE_BOOK_CHANGE_SETTINGS = c2s("recipe_book_change_settings");
     public static final PacketType<RecipeBookDataC2SPacket> RECIPE_BOOK_SEEN_RECIPE = c2s("recipe_book_seen_recipe");
     public static final PacketType<RenameItemC2SPacket> RENAME_ITEM = c2s("rename_item");

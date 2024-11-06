@@ -44,6 +44,7 @@ import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerLoadedC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSessionC2SPacket;
 import net.minecraft.network.packet.c2s.play.QueryBlockNbtC2SPacket;
@@ -244,6 +245,7 @@ public class PlayStateFactories {
             .add(PlayPackets.PLAYER_ACTION, PlayerActionC2SPacket.CODEC)
             .add(PlayPackets.PLAYER_COMMAND, ClientCommandC2SPacket.CODEC)
             .add(PlayPackets.PLAYER_INPUT, PlayerInputC2SPacket.CODEC)
+            .add(PlayPackets.PLAYER_LOADED, PlayerLoadedC2SPacket.CODEC)
             .add(CommonPackets.PONG, CommonPongC2SPacket.CODEC)
             .add(PlayPackets.RECIPE_BOOK_CHANGE_SETTINGS, RecipeCategoryOptionsC2SPacket.CODEC)
             .add(PlayPackets.RECIPE_BOOK_SEEN_RECIPE, RecipeBookDataC2SPacket.CODEC)

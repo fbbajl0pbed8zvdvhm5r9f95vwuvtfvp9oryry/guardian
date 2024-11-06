@@ -76,7 +76,7 @@ public class ChatSelectionScreen extends Screen {
         }).dimensions(this.width / 2 - 155 + 160, this.height - 32, 150, 20).build());
         this.setDoneButtonActivation();
         this.addMessages();
-        this.selectionList.setScrollAmount(this.selectionList.getMaxScroll());
+        this.selectionList.setScrollY(this.selectionList.getMaxScrollY());
     }
 
     private boolean isSentByReportedPlayer(ReceivedMessage message) {
@@ -130,10 +130,10 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Override
-        public void setScrollAmount(double amount) {
-            double d = this.getScrollAmount();
-            super.setScrollAmount(amount);
-            if (this.getMaxScroll() > 1.0E-5F && amount <= 1.0E-5F && !MathHelper.approximatelyEquals(amount, d)) {
+        public void setScrollY(double scrollY) {
+            double d = this.getScrollY();
+            super.setScrollY(scrollY);
+            if (this.getMaxScrollY() > 1.0E-5F && scrollY <= 1.0E-5F && !MathHelper.approximatelyEquals(scrollY, d)) {
                 ChatSelectionScreen.this.addMoreMessages();
             }
         }
@@ -229,7 +229,7 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public abstract class Entry extends AlwaysSelectedEntryListWidget.Entry<ChatSelectionScreen.SelectionListWidget.Entry> {
+        public abstract static class Entry extends AlwaysSelectedEntryListWidget.Entry<ChatSelectionScreen.SelectionListWidget.Entry> {
             @Override
             public Text getNarration() {
                 return ScreenTexts.EMPTY;
@@ -426,7 +426,7 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public class SeparatorEntry extends ChatSelectionScreen.SelectionListWidget.Entry {
+        public static class SeparatorEntry extends ChatSelectionScreen.SelectionListWidget.Entry {
             @Override
             public void render(
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta

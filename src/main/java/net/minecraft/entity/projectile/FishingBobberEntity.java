@@ -77,7 +77,7 @@ public class FishingBobberEntity extends ProjectileEntity {
         this(entityType, world, 0, 0);
     }
 
-    public FishingBobberEntity(PlayerEntity thrower, World world, int luckBonus, int waitTimeReductionTicks, ItemStack stack) {
+    public FishingBobberEntity(PlayerEntity thrower, World world, int luckBonus, int waitTimeReductionTicks) {
         this(EntityType.FISHING_BOBBER, world, luckBonus, waitTimeReductionTicks);
         this.setOwner(thrower);
         float f = thrower.getPitch();

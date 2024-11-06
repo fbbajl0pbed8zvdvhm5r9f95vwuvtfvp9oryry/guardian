@@ -47,6 +47,7 @@ import net.minecraft.datafixer.fix.BlockEntityCustomNameToTextFix;
 import net.minecraft.datafixer.fix.BlockEntityIdFix;
 import net.minecraft.datafixer.fix.BlockEntityJukeboxFix;
 import net.minecraft.datafixer.fix.BlockEntityKeepPackedFix;
+import net.minecraft.datafixer.fix.BlockEntityLockToComponentFix;
 import net.minecraft.datafixer.fix.BlockEntityShulkerBoxColorFix;
 import net.minecraft.datafixer.fix.BlockEntitySignTextStrictJsonFix;
 import net.minecraft.datafixer.fix.BlockEntityUuidFix;
@@ -72,6 +73,7 @@ import net.minecraft.datafixer.fix.ChunkStructuresTemplateRenameFix;
 import net.minecraft.datafixer.fix.ChunkToProtoChunkFix;
 import net.minecraft.datafixer.fix.ColorlessShulkerEntityFix;
 import net.minecraft.datafixer.fix.ContainerBlockEntityLockPredicateFix;
+import net.minecraft.datafixer.fix.CustomModelDataExpansionFix;
 import net.minecraft.datafixer.fix.DecoratedPotFieldRenameFix;
 import net.minecraft.datafixer.fix.DropInvalidSignDatafixDataFix;
 import net.minecraft.datafixer.fix.EmptyItemInHotbarFix;
@@ -109,6 +111,7 @@ import net.minecraft.datafixer.fix.EntityWolfColorFix;
 import net.minecraft.datafixer.fix.EntityZombieSplitFix;
 import net.minecraft.datafixer.fix.EntityZombieVillagerTypeFix;
 import net.minecraft.datafixer.fix.EntityZombifiedPiglinRenameFix;
+import net.minecraft.datafixer.fix.EquippableAssetRenameFix;
 import net.minecraft.datafixer.fix.FireResistantToDamageResistantComponentFix;
 import net.minecraft.datafixer.fix.FoodToConsumableFix;
 import net.minecraft.datafixer.fix.FurnaceRecipesFix;
@@ -120,6 +123,7 @@ import net.minecraft.datafixer.fix.HeightmapRenamingFix;
 import net.minecraft.datafixer.fix.HorseArmorFix;
 import net.minecraft.datafixer.fix.HorseChestIndexingFix;
 import net.minecraft.datafixer.fix.IglooMetadataRemovalFix;
+import net.minecraft.datafixer.fix.InvalidLockComponentPredicateFix;
 import net.minecraft.datafixer.fix.ItemBannerColorFix;
 import net.minecraft.datafixer.fix.ItemCustomNameToComponentFix;
 import net.minecraft.datafixer.fix.ItemIdFix;
@@ -1391,6 +1395,12 @@ public class Schemas {
         builder.addFixer(new EntitySalmonSizeFix(schema237));
         Schema schema238 = builder.addSchema(4173, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new RenameEntityNbtKeyFix(schema238, "Rename TNT Minecart fuse", "minecraft:tnt_minecart", Map.of("TNTFuse", "fuse")));
+        Schema schema239 = builder.addSchema(4175, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new EquippableAssetRenameFix(schema239));
+        builder.addFixer(new CustomModelDataExpansionFix(schema239));
+        Schema schema240 = builder.addSchema(4176, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new BlockEntityLockToComponentFix(schema240));
+        builder.addFixer(new InvalidLockComponentPredicateFix(schema240));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

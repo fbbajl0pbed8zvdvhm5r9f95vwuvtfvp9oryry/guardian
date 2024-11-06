@@ -31,7 +31,7 @@ public class SignEditScreen extends AbstractSignEditScreen {
     protected void init() {
         super.init();
         boolean bl = this.blockEntity.getCachedState().getBlock() instanceof SignBlock;
-        this.model = SignBlockEntityRenderer.createSignModel(this.client.getEntityModelLoader(), this.signType, bl);
+        this.model = SignBlockEntityRenderer.createSignModel(this.client.getLoadedEntityModels(), this.signType, bl);
     }
 
     @Override

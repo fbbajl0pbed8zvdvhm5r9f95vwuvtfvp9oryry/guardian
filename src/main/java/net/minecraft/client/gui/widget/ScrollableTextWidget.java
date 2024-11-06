@@ -9,14 +9,14 @@ import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public class ScrollableTextWidget extends ScrollableWidget {
+public class ScrollableTextWidget extends ScrollableTextFieldWidget {
     private final TextRenderer textRenderer;
     private final MultilineTextWidget wrapped;
 
     public ScrollableTextWidget(int x, int y, int width, int height, Text message, TextRenderer textRenderer) {
         super(x, y, width, height, message);
         this.textRenderer = textRenderer;
-        this.wrapped = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.getWidth() - this.getPaddingDoubled());
+        this.wrapped = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.getWidth() - this.getPadding());
     }
 
     public ScrollableTextWidget textColor(int textColor) {
@@ -27,7 +27,7 @@ public class ScrollableTextWidget extends ScrollableWidget {
     @Override
     public void setWidth(int width) {
         super.setWidth(width);
-        this.wrapped.setMaxWidth(this.getWidth() - this.getPaddingDoubled());
+        this.wrapped.setMaxWidth(this.getWidth() - this.getPadding());
     }
 
     @Override
@@ -45,12 +45,12 @@ public class ScrollableTextWidget extends ScrollableWidget {
         if (this.overflows()) {
             super.drawBox(context);
         } else if (this.isFocused()) {
-            this.drawBox(
+            this.draw(
                 context,
-                this.getX() - this.getPadding(),
-                this.getY() - this.getPadding(),
-                this.getWidth() + this.getPaddingDoubled(),
-                this.getHeight() + this.getPaddingDoubled()
+                this.getX() - this.getTextMargin(),
+                this.getY() - this.getTextMargin(),
+                this.getWidth() + this.getPadding(),
+                this.getHeight() + this.getPadding()
             );
         }
     }
@@ -77,7 +77,7 @@ public class ScrollableTextWidget extends ScrollableWidget {
     @Override
     protected void renderContents(DrawContext context, int mouseX, int mouseY, float delta) {
         context.getMatrices().push();
-        context.getMatrices().translate(this.getX() + this.getPadding(), this.getY() + this.getPadding(), 0.0F);
+        context.getMatrices().translate(this.getTextX(), this.getTextY(), 0.0F);
         this.wrapped.render(context, mouseX, mouseY, delta);
         context.getMatrices().pop();
     }

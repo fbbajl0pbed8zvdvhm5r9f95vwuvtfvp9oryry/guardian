@@ -43,7 +43,7 @@ public class EndermanEntityRenderer extends MobEntityRenderer<EndermanEntity, En
 
     public void updateRenderState(EndermanEntity endermanEntity, EndermanEntityRenderState endermanEntityRenderState, float f) {
         super.updateRenderState(endermanEntity, endermanEntityRenderState, f);
-        BipedEntityRenderer.updateBipedRenderState(endermanEntity, endermanEntityRenderState, f);
+        BipedEntityRenderer.updateBipedRenderState(endermanEntity, endermanEntityRenderState, f, this.itemModelResolver);
         endermanEntityRenderState.angry = endermanEntity.isAngry();
         endermanEntityRenderState.carriedBlock = endermanEntity.getCarriedBlock();
     }

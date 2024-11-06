@@ -130,14 +130,10 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         return modelData;
     }
 
-    protected BipedEntityModel.ArmPose getArmPose(T state, Arm arm) {
-        return BipedEntityModel.ArmPose.EMPTY;
-    }
-
     public void setAngles(T bipedEntityRenderState) {
         super.setAngles(bipedEntityRenderState);
-        BipedEntityModel.ArmPose armPose = this.getArmPose(bipedEntityRenderState, Arm.LEFT);
-        BipedEntityModel.ArmPose armPose2 = this.getArmPose(bipedEntityRenderState, Arm.RIGHT);
+        BipedEntityModel.ArmPose armPose = bipedEntityRenderState.leftArmPose;
+        BipedEntityModel.ArmPose armPose2 = bipedEntityRenderState.rightArmPose;
         float f = bipedEntityRenderState.leaningPitch;
         boolean bl = bipedEntityRenderState.isGliding;
         this.head.pitch = bipedEntityRenderState.pitch * (float) (Math.PI / 180.0);

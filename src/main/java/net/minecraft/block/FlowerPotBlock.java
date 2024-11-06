@@ -87,8 +87,8 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-        return this.isEmpty() ? super.getPickStack(world, pos, state) : new ItemStack(this.content);
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+        return this.isEmpty() ? super.getPickStack(world, pos, state, includeData) : new ItemStack(this.content);
     }
 
     private boolean isEmpty() {
@@ -132,7 +132,7 @@ public class FlowerPotBlock extends Block {
             boolean bl2 = CreakingHeartBlock.isNightAndNatural(world);
             if (bl != bl2) {
                 world.setBlockState(pos, this.getToggledState(state), Block.NOTIFY_ALL);
-                EyeblossomBlock.EyeblossomState eyeblossomState = EyeblossomBlock.EyeblossomState.of(bl);
+                EyeblossomBlock.EyeblossomState eyeblossomState = EyeblossomBlock.EyeblossomState.of(bl).getOpposite();
                 eyeblossomState.spawnTrailParticle(world, pos, random);
                 world.playSound((PlayerEntity)null, pos, eyeblossomState.getLongSound(), SoundCategory.BLOCKS, 1.0F, 1.0F);
             }

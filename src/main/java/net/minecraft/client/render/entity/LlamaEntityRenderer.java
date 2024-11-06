@@ -18,7 +18,7 @@ public class LlamaEntityRenderer extends AgeableMobEntityRenderer<LlamaEntity, L
 
     public LlamaEntityRenderer(EntityRendererFactory.Context context, EntityModelLayer layer, EntityModelLayer babyLayer) {
         super(context, new LlamaEntityModel(context.getPart(layer)), new LlamaEntityModel(context.getPart(babyLayer)), 0.7F);
-        this.addFeature(new LlamaDecorFeatureRenderer(this, context.getModelLoader(), context.getEquipmentRenderer()));
+        this.addFeature(new LlamaDecorFeatureRenderer(this, context.getEntityModels(), context.getEquipmentRenderer()));
     }
 
     public Identifier getTexture(LlamaEntityRenderState llamaEntityRenderState) {

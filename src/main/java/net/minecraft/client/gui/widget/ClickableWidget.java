@@ -141,7 +141,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.active && this.visible) {
             if (this.isValidClickButton(button)) {
-                boolean bl = this.clicked(mouseX, mouseY);
+                boolean bl = this.isMouseOver(mouseX, mouseY);
                 if (bl) {
                     this.playDownSound(MinecraftClient.getInstance().getSoundManager());
                     this.onClick(mouseX, mouseY);
@@ -179,15 +179,6 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         }
     }
 
-    protected boolean clicked(double mouseX, double mouseY) {
-        return this.active
-            && this.visible
-            && mouseX >= this.getX()
-            && mouseY >= this.getY()
-            && mouseX < this.getX() + this.getWidth()
-            && mouseY < this.getY() + this.getHeight();
-    }
-
     @Nullable
     @Override
     public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
@@ -200,12 +191,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.active
-            && this.visible
-            && mouseX >= this.getX()
-            && mouseY >= this.getY()
-            && mouseX < this.getX() + this.width
-            && mouseY < this.getY() + this.height;
+        return this.active && this.visible && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getRight() && mouseY < this.getBottom();
     }
 
     public void playDownSound(SoundManager soundManager) {

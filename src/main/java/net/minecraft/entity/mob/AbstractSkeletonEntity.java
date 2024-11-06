@@ -35,6 +35,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -207,6 +209,11 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
     @Override
     public boolean canUseRangedWeapon(RangedWeaponItem weapon) {
         return weapon == Items.BOW;
+    }
+
+    @Override
+    public TagKey<Item> getPreferredWeapon() {
+        return ItemTags.SKELETON_PREFERRED_WEAPON;
     }
 
     @Override

@@ -153,10 +153,12 @@ public class CreakingHeartBlock extends BlockWithEntity {
 
     @Override
     protected void onExploded(BlockState state, ServerWorld world, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> stackMerger) {
-        if (world.getBlockEntity(pos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity && explosion instanceof ExplosionImpl explosionImpl) {
+        if (world.getBlockEntity(pos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+            && explosion instanceof ExplosionImpl explosionImpl
+            && explosion.getDestructionType().destroysBlocks()) {
             creakingHeartBlockEntity.killPuppet(explosionImpl.getDamageSource());
-            if (explosion.getCausingEntity() instanceof PlayerEntity && explosion.getDestructionType().destroysBlocks()) {
-                this.dropExperienceOnBreak(state, world, pos);
+            if (explosion.getCausingEntity() instanceof PlayerEntity playerEntity && explosion.getDestructionType().destroysBlocks()) {
+                this.dropExperienceOnBreak(playerEntity, state, world, pos);
             }
         }
 
@@ -167,14 +169,14 @@ public class CreakingHeartBlock extends BlockWithEntity {
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (world.getBlockEntity(pos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity) {
             creakingHeartBlockEntity.killPuppet(player.getDamageSources().playerAttack(player));
-            this.dropExperienceOnBreak(state, world, pos);
+            this.dropExperienceOnBreak(player, state, world, pos);
         }
 
         return super.onBreak(world, pos, state, player);
     }
 
-    private void dropExperienceOnBreak(BlockState state, World world, BlockPos pos) {
-        if (state.get(NATURAL) && world instanceof ServerWorld serverWorld) {
+    private void dropExperienceOnBreak(PlayerEntity player, BlockState state, World world, BlockPos pos) {
+        if (!player.isCreative() && !player.isSpectator() && state.get(NATURAL) && world instanceof ServerWorld serverWorld) {
             this.dropExperience(serverWorld, pos, world.random.nextBetween(20, 24));
         }
     }

@@ -5,7 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 
 @Environment(EnvType.CLIENT)
-public interface GroupableModel extends UnbakedModel {
+public interface GroupableModel extends ResolvableModel {
+    BakedModel bake(Baker baker);
+
     Object getEqualityGroup(BlockState state);
 }
 

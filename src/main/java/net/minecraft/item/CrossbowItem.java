@@ -31,6 +31,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -288,6 +289,24 @@ public class CrossbowItem extends RangedWeaponItem {
     @Override
     public int getRange() {
         return 8;
+    }
+
+    public enum ChargeType implements StringIdentifiable {
+        NONE("none"),
+        ARROW("arrow"),
+        ROCKET("rocket");
+
+        public static final Codec<CrossbowItem.ChargeType> CODEC = StringIdentifiable.createCodec(CrossbowItem.ChargeType::values);
+        private final String name;
+
+        ChargeType(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 
     public record LoadingSounds(Optional<RegistryEntry<SoundEvent>> start, Optional<RegistryEntry<SoundEvent>> mid, Optional<RegistryEntry<SoundEvent>> end) {

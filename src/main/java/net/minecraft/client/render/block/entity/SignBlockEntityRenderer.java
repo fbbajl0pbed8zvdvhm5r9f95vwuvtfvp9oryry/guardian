@@ -26,7 +26,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -53,7 +53,7 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
                 ImmutableMap.toImmutableMap(
                     signType -> (WoodType)signType,
                     signType -> new SignBlockEntityRenderer.SignModelPair(
-                        createSignModel(ctx.getLayerRenderDispatcher(), signType, true), createSignModel(ctx.getLayerRenderDispatcher(), signType, false)
+                        createSignModel(ctx.getLoadedEntityModels(), signType, true), createSignModel(ctx.getLoadedEntityModels(), signType, false)
                     )
                 )
             );
@@ -209,9 +209,9 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
         return ColorHelper.getArgb(0, j, k, l);
     }
 
-    public static Model createSignModel(EntityModelLoader entityModelLoader, WoodType type, boolean standing) {
+    public static Model createSignModel(LoadedEntityModels models, WoodType type, boolean standing) {
         EntityModelLayer entityModelLayer = standing ? EntityModelLayers.createStandingSign(type) : EntityModelLayers.createWallSign(type);
-        return new Model.SinglePartModel(entityModelLoader.getModelPart(entityModelLayer), RenderLayer::getEntityCutoutNoCull);
+        return new Model.SinglePartModel(models.getModelPart(entityModelLayer), RenderLayer::getEntityCutoutNoCull);
     }
 
     public static TexturedModelData getTexturedModelData(boolean standing) {

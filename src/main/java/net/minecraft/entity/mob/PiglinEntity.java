@@ -34,10 +34,13 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.CrossbowItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -327,6 +330,11 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         return this.random.nextFloat() < 0.5 ? new ItemStack(Items.CROSSBOW) : new ItemStack(Items.GOLDEN_SWORD);
     }
 
+    @Override
+    public TagKey<Item> getPreferredWeapon() {
+        return ItemTags.PIGLIN_PREFERRED_WEAPON;
+    }
+
     private boolean isCharging() {
         return this.dataTracker.get(CHARGING);
     }
@@ -412,20 +420,20 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     }
 
     @Override
-    protected boolean prefersNewEquipment(ItemStack newStack, ItemStack oldStack, EquipmentSlot slot) {
-        if (EnchantmentHelper.hasAnyEnchantmentsWith(oldStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)) {
+    protected boolean prefersNewEquipment(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
+        if (EnchantmentHelper.hasAnyEnchantmentsWith(currentStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)) {
             return false;
         } else {
             boolean bl = PiglinBrain.isGoldenItem(newStack) || newStack.isOf(Items.CROSSBOW);
-            boolean bl2 = PiglinBrain.isGoldenItem(oldStack) || oldStack.isOf(Items.CROSSBOW);
+            boolean bl2 = PiglinBrain.isGoldenItem(currentStack) || currentStack.isOf(Items.CROSSBOW);
             if (bl && !bl2) {
                 return true;
             } else if (!bl && bl2) {
                 return false;
             } else {
-                return this.isAdult() && !newStack.isOf(Items.CROSSBOW) && oldStack.isOf(Items.CROSSBOW)
+                return this.isAdult() && !newStack.isOf(Items.CROSSBOW) && currentStack.isOf(Items.CROSSBOW)
                     ? false
-                    : super.prefersNewEquipment(newStack, oldStack, slot);
+                    : super.prefersNewEquipment(newStack, currentStack, slot);
             }
         }
     }

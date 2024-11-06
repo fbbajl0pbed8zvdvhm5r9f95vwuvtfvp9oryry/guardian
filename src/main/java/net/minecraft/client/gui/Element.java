@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.navigation.Navigable;
+import net.minecraft.client.gui.navigation.NavigationDirection;
 
 /**
  * Base GUI interface for handling callbacks related to
@@ -189,6 +190,10 @@ public interface Element extends Navigable {
 
     default ScreenRect getNavigationFocus() {
         return ScreenRect.empty();
+    }
+
+    default ScreenRect getBorder(NavigationDirection direction) {
+        return this.getNavigationFocus().getBorder(direction);
     }
 }
 

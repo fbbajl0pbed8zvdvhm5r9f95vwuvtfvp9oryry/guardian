@@ -26,22 +26,16 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     private static final String PATTERNS_KEY = "patterns";
     @Nullable
     private Text customName;
-    private DyeColor baseColor;
+    private final DyeColor baseColor;
     private BannerPatternsComponent patterns = BannerPatternsComponent.DEFAULT;
 
     public BannerBlockEntity(BlockPos pos, BlockState state) {
-        super(BlockEntityType.BANNER, pos, state);
-        this.baseColor = ((AbstractBannerBlock)state.getBlock()).getColor();
+        this(pos, state, ((AbstractBannerBlock)state.getBlock()).getColor());
     }
 
     public BannerBlockEntity(BlockPos pos, BlockState state, DyeColor baseColor) {
-        this(pos, state);
+        super(BlockEntityType.BANNER, pos, state);
         this.baseColor = baseColor;
-    }
-
-    public void readFrom(ItemStack stack, DyeColor baseColor) {
-        this.baseColor = baseColor;
-        this.readComponents(stack);
     }
 
     @Override

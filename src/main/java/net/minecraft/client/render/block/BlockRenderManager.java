@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block;
 
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
@@ -9,11 +10,10 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
+import net.minecraft.client.render.block.entity.LoadedBlockEntityModels;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
@@ -28,14 +28,14 @@ import net.minecraft.world.BlockRenderView;
 public class BlockRenderManager implements SynchronousResourceReloader {
     private final BlockModels models;
     private final BlockModelRenderer blockModelRenderer;
-    private final BuiltinModelItemRenderer builtinModelItemRenderer;
+    private final Supplier<LoadedBlockEntityModels> blockEntityModelsGetter;
     private final FluidRenderer fluidRenderer;
     private final Random random = Random.create();
     private final BlockColors blockColors;
 
-    public BlockRenderManager(BlockModels models, BuiltinModelItemRenderer builtinModelItemRenderer, BlockColors blockColors) {
+    public BlockRenderManager(BlockModels models, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
         this.models = models;
-        this.builtinModelItemRenderer = builtinModelItemRenderer;
+        this.blockEntityModelsGetter = blockEntityModelsGetter;
         this.blockColors = blockColors;
         this.blockModelRenderer = new BlockModelRenderer(this.blockColors);
         this.fluidRenderer = new FluidRenderer();
@@ -100,8 +100,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
                         .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), state, bakedModel, f, g, h, light, overlay);
                     break;
                 case ENTITYBLOCK_ANIMATED:
-                    this.builtinModelItemRenderer
-                        .render(new ItemStack(state.getBlock()), ModelTransformationMode.NONE, matrices, vertexConsumers, light, overlay);
+                    this.blockEntityModelsGetter.get().render(state.getBlock(), ModelTransformationMode.NONE, matrices, vertexConsumers, light, overlay);
             }
         }
     }

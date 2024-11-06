@@ -13,6 +13,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.state.property.Properties;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
@@ -59,8 +60,12 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
 
     @Override
     public void setEntityType(EntityType<?> type, Random random) {
-        this.spawner.getData().setEntityType(this.spawner, random, type);
-        this.markDirty();
+        if (this.world == null) {
+            Util.logErrorOrPause("Expected non-null level");
+        } else {
+            this.spawner.setEntityType(type, this.world);
+            this.markDirty();
+        }
     }
 
     public TrialSpawnerLogic getSpawner() {

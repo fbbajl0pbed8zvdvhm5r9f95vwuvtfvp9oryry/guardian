@@ -114,9 +114,8 @@ public class ClientChunkManager extends ChunkManager {
             worldChunk.loadFromPacket(buf, nbt, consumer);
             this.chunks.set(i, worldChunk);
         } else {
-            this.chunks.unloadChunkSections(worldChunk);
             worldChunk.loadFromPacket(buf, nbt, consumer);
-            this.chunks.loadChunkSections(worldChunk);
+            this.chunks.refreshSections(worldChunk);
         }
 
         this.world.resetChunkColor(chunkPos);
@@ -236,7 +235,7 @@ public class ClientChunkManager extends ChunkManager {
             }
         }
 
-        void unloadChunkSections(WorldChunk chunk) {
+        private void unloadChunkSections(WorldChunk chunk) {
             ChunkSection[] chunkSections = chunk.getSectionArray();
 
             for (int i = 0; i < chunkSections.length; i++) {
@@ -245,7 +244,7 @@ public class ClientChunkManager extends ChunkManager {
             }
         }
 
-        void loadChunkSections(WorldChunk chunk) {
+        private void loadChunkSections(WorldChunk chunk) {
             ChunkSection[] chunkSections = chunk.getSectionArray();
 
             for (int i = 0; i < chunkSections.length; i++) {
@@ -253,6 +252,21 @@ public class ClientChunkManager extends ChunkManager {
                 if (chunkSection.isEmpty()) {
                     ChunkPos chunkPos = chunk.getPos();
                     this.activeSections.add(ChunkSectionPos.asLong(chunkPos.x, chunk.sectionIndexToCoord(i), chunkPos.z));
+                }
+            }
+        }
+
+        void refreshSections(WorldChunk chunk) {
+            ChunkPos chunkPos = chunk.getPos();
+            ChunkSection[] chunkSections = chunk.getSectionArray();
+
+            for (int i = 0; i < chunkSections.length; i++) {
+                ChunkSection chunkSection = chunkSections[i];
+                long l = ChunkSectionPos.asLong(chunkPos.x, chunk.sectionIndexToCoord(i), chunkPos.z);
+                if (chunkSection.isEmpty()) {
+                    this.activeSections.add(l);
+                } else if (this.activeSections.remove(l)) {
+                    ClientChunkManager.this.world.onChunkUnload(l);
                 }
             }
         }

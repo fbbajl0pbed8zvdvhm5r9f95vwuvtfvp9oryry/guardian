@@ -198,7 +198,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
                     if (cyclingButtonWidget != null) {
                         simpleOption.setValue(k);
                         cyclingButtonWidget.setValue(k);
-                        this.body.setScrollAmount(0.0);
+                        this.body.setScrollY(0.0);
                         return true;
                     }
                 }

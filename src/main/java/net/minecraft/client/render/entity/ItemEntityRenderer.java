@@ -1,22 +1,18 @@
 package net.minecraft.client.render.entity;
 
-import com.google.common.annotations.VisibleForTesting;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.state.ItemEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRenderState> {
@@ -24,12 +20,12 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
     private static final float field_32929 = 0.0F;
     private static final float field_32930 = 0.0F;
     private static final float field_32931 = 0.09375F;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelManager itemModelManager;
     private final Random random = Random.create();
 
     public ItemEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelManager = context.getItemModelManager();
         this.shadowRadius = 0.15F;
         this.shadowOpacity = 0.75F;
     }
@@ -42,69 +38,33 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         super.updateRenderState(itemEntity, itemEntityRenderState, f);
         itemEntityRenderState.age = itemEntity.getItemAge() + f;
         itemEntityRenderState.uniqueOffset = itemEntity.uniqueOffset;
-        ItemStack itemStack = itemEntity.getStack();
-        itemEntityRenderState.stack = itemStack.copy();
-        itemEntityRenderState.model = this.itemRenderer.getModel(itemStack, itemEntity.getWorld(), null, itemEntity.getId());
+        itemEntityRenderState.update(itemEntity, itemEntity.getStack(), this.itemModelManager);
     }
 
     public void render(ItemEntityRenderState itemEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
-        BakedModel bakedModel = itemEntityRenderState.model;
-        if (bakedModel != null) {
+        if (!itemEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.push();
-            ItemStack itemStack = itemEntityRenderState.stack;
-            this.random.setSeed(getSeed(itemStack));
-            boolean bl = bakedModel.hasDepth();
             float f = 0.25F;
             float g = MathHelper.sin(itemEntityRenderState.age / 10.0F + itemEntityRenderState.uniqueOffset) * 0.1F + 0.1F;
-            float h = bakedModel.getTransformation().getTransformation(ModelTransformationMode.GROUND).scale.y();
+            float h = itemEntityRenderState.itemRenderState.getTransformation().scale.y();
             matrixStack.translate(0.0F, g + 0.25F * h, 0.0F);
             float j = ItemEntity.getRotation(itemEntityRenderState.age, itemEntityRenderState.uniqueOffset);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation(j));
-            renderStack(this.itemRenderer, matrixStack, vertexConsumerProvider, i, itemStack, bakedModel, bl, this.random);
+            renderStack(matrixStack, vertexConsumerProvider, i, itemEntityRenderState, this.random);
             matrixStack.pop();
             super.render(itemEntityRenderState, matrixStack, vertexConsumerProvider, i);
         }
     }
 
-    public static int getSeed(ItemStack stack) {
-        return stack.isEmpty() ? 187 : Item.getRawId(stack.getItem()) + stack.getDamage();
-    }
-
-    @VisibleForTesting
-    static int getRenderedAmount(int stackSize) {
-        if (stackSize <= 1) {
-            return 1;
-        } else if (stackSize <= 16) {
-            return 2;
-        } else if (stackSize <= 32) {
-            return 3;
-        } else {
-            return stackSize <= 48 ? 4 : 5;
-        }
-    }
-
-    public static void renderStack(
-        ItemRenderer itemRenderer, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ItemStack stack, Random random, World world
-    ) {
-        BakedModel bakedModel = itemRenderer.getModel(stack, world, null, 0);
-        renderStack(itemRenderer, matrices, vertexConsumers, light, stack, bakedModel, bakedModel.hasDepth(), random);
-    }
-
-    public static void renderStack(
-        ItemRenderer itemRenderer,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        int light,
-        ItemStack stack,
-        BakedModel model,
-        boolean depth,
-        Random random
-    ) {
-        int i = getRenderedAmount(stack.getCount());
-        float f = model.getTransformation().ground.scale.x();
-        float g = model.getTransformation().ground.scale.y();
-        float h = model.getTransformation().ground.scale.z();
-        if (!depth) {
+    public static void renderStack(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ItemStackEntityRenderState state, Random random) {
+        random.setSeed(state.seed);
+        int i = state.renderedAmount;
+        ItemRenderState itemRenderState = state.itemRenderState;
+        boolean bl = itemRenderState.hasDepth();
+        float f = itemRenderState.getTransformation().scale.x();
+        float g = itemRenderState.getTransformation().scale.y();
+        float h = itemRenderState.getTransformation().scale.z();
+        if (!bl) {
             float j = -0.0F * (i - 1) * 0.5F * f;
             float k = -0.0F * (i - 1) * 0.5F * g;
             float l = -0.09375F * (i - 1) * 0.5F * h;
@@ -114,7 +74,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         for (int m = 0; m < i; m++) {
             matrices.push();
             if (m > 0) {
-                if (depth) {
+                if (bl) {
                     float n = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float p = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
@@ -126,9 +86,9 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                 }
             }
 
-            itemRenderer.renderItem(stack, ModelTransformationMode.GROUND, false, matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV, model);
+            itemRenderState.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
             matrices.pop();
-            if (!depth) {
+            if (!bl) {
                 matrices.translate(0.0F * f, 0.0F * g, 0.09375F * h);
             }
         }

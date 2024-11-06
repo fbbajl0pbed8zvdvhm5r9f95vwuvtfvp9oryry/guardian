@@ -207,10 +207,9 @@ public interface BlockView extends HeightLimitView {
         }
 
         Set<BlockPos> set = new ObjectLinkedOpenHashSet<>();
-        Vec3d vec3d2 = vec3d.normalize().multiply(1.0E-7);
-        Vec3d vec3d3 = boundingBox.getMinPos().add(vec3d2);
-        Vec3d vec3d4 = boundingBox.getMinPos().subtract(vec3d).subtract(vec3d2);
-        collectCollisionsBetween(set, vec3d4, vec3d3, boundingBox);
+        Vec3d vec3d2 = boundingBox.getMinPos();
+        Vec3d vec3d3 = vec3d2.subtract(vec3d);
+        collectCollisionsBetween(set, vec3d3, vec3d2, boundingBox);
 
         for (BlockPos blockPos : iterable) {
             set.add(blockPos.toImmutable());

@@ -26,12 +26,12 @@ public class BakedQuadFactory {
     private static final int field_32799 = 3;
     public static final int field_32798 = 4;
 
-    public BakedQuad bake(
+    public static BakedQuad bake(
         Vector3f from,
         Vector3f to,
         ModelElementFace face,
-        Sprite texture,
-        Direction side,
+        Sprite sprite,
+        Direction direction,
         ModelBakeSettings settings,
         @Nullable net.minecraft.client.render.model.json.ModelRotation rotation,
         boolean shade,
@@ -39,26 +39,26 @@ public class BakedQuadFactory {
     ) {
         ModelElementTexture modelElementTexture = face.textureData();
         if (settings.isUvLocked()) {
-            modelElementTexture = uvLock(face.textureData(), side, settings.getRotation());
+            modelElementTexture = uvLock(face.textureData(), direction, settings.getRotation());
         }
 
         float[] fs = new float[modelElementTexture.uvs.length];
         System.arraycopy(modelElementTexture.uvs, 0, fs, 0, fs.length);
-        float f = texture.getAnimationFrameDelta();
+        float f = sprite.getAnimationFrameDelta();
         float g = (modelElementTexture.uvs[0] + modelElementTexture.uvs[0] + modelElementTexture.uvs[2] + modelElementTexture.uvs[2]) / 4.0F;
         float h = (modelElementTexture.uvs[1] + modelElementTexture.uvs[1] + modelElementTexture.uvs[3] + modelElementTexture.uvs[3]) / 4.0F;
         modelElementTexture.uvs[0] = MathHelper.lerp(f, modelElementTexture.uvs[0], g);
         modelElementTexture.uvs[2] = MathHelper.lerp(f, modelElementTexture.uvs[2], g);
         modelElementTexture.uvs[1] = MathHelper.lerp(f, modelElementTexture.uvs[1], h);
         modelElementTexture.uvs[3] = MathHelper.lerp(f, modelElementTexture.uvs[3], h);
-        int[] is = this.packVertexData(modelElementTexture, texture, side, this.getPositionMatrix(from, to), settings.getRotation(), rotation);
-        Direction direction = decodeDirection(is);
+        int[] is = packVertexData(modelElementTexture, sprite, direction, getPositionMatrix(from, to), settings.getRotation(), rotation);
+        Direction direction2 = decodeDirection(is);
         System.arraycopy(fs, 0, modelElementTexture.uvs, 0, fs.length);
         if (rotation == null) {
-            this.encodeDirection(is, direction);
+            encodeDirection(is, direction2);
         }
 
-        return new BakedQuad(is, face.tintIndex(), direction, texture, shade, lightEmission);
+        return new BakedQuad(is, face.tintIndex(), direction2, sprite, shade, lightEmission);
     }
 
     public static ModelElementTexture uvLock(ModelElementTexture texture, Direction orientation, AffineTransformation rotation) {
@@ -100,7 +100,7 @@ public class BakedQuadFactory {
         return new ModelElementTexture(new float[]{n, r, o, s}, w);
     }
 
-    private int[] packVertexData(
+    private static int[] packVertexData(
         ModelElementTexture texture,
         Sprite sprite,
         Direction direction,
@@ -111,13 +111,13 @@ public class BakedQuadFactory {
         int[] is = new int[32];
 
         for (int i = 0; i < 4; i++) {
-            this.packVertexData(is, i, direction, texture, positionMatrix, sprite, orientation, rotation);
+            packVertexData(is, i, direction, texture, positionMatrix, sprite, orientation, rotation);
         }
 
         return is;
     }
 
-    private float[] getPositionMatrix(Vector3f from, Vector3f to) {
+    private static float[] getPositionMatrix(Vector3f from, Vector3f to) {
         float[] fs = new float[Direction.values().length];
         fs[CubeFace.DirectionIds.WEST] = from.x() / 16.0F;
         fs[CubeFace.DirectionIds.DOWN] = from.y() / 16.0F;
@@ -128,7 +128,7 @@ public class BakedQuadFactory {
         return fs;
     }
 
-    private void packVertexData(
+    private static void packVertexData(
         int[] vertices,
         int cornerIndex,
         Direction direction,
@@ -140,22 +140,22 @@ public class BakedQuadFactory {
     ) {
         CubeFace.Corner corner = CubeFace.getFace(direction).getCorner(cornerIndex);
         Vector3f vector3f = new Vector3f(positionMatrix[corner.xSide], positionMatrix[corner.ySide], positionMatrix[corner.zSide]);
-        this.rotateVertex(vector3f, rotation);
-        this.transformVertex(vector3f, orientation);
-        this.packVertexData(vertices, cornerIndex, vector3f, sprite, texture);
+        rotateVertex(vector3f, rotation);
+        transformVertex(vector3f, orientation);
+        packVertexData(vertices, cornerIndex, vector3f, sprite, texture);
     }
 
-    private void packVertexData(int[] vertices, int cornerIndex, Vector3f position, Sprite sprite, ModelElementTexture modelElementTexture) {
+    private static void packVertexData(int[] vertices, int cornerIndex, Vector3f pos, Sprite sprite, ModelElementTexture texture) {
         int i = cornerIndex * 8;
-        vertices[i] = Float.floatToRawIntBits(position.x());
-        vertices[i + 1] = Float.floatToRawIntBits(position.y());
-        vertices[i + 2] = Float.floatToRawIntBits(position.z());
+        vertices[i] = Float.floatToRawIntBits(pos.x());
+        vertices[i + 1] = Float.floatToRawIntBits(pos.y());
+        vertices[i + 2] = Float.floatToRawIntBits(pos.z());
         vertices[i + 3] = -1;
-        vertices[i + 4] = Float.floatToRawIntBits(sprite.getFrameU(modelElementTexture.getU(cornerIndex) / 16.0F));
-        vertices[i + 4 + 1] = Float.floatToRawIntBits(sprite.getFrameV(modelElementTexture.getV(cornerIndex) / 16.0F));
+        vertices[i + 4] = Float.floatToRawIntBits(sprite.getFrameU(texture.getU(cornerIndex) / 16.0F));
+        vertices[i + 4 + 1] = Float.floatToRawIntBits(sprite.getFrameV(texture.getV(cornerIndex) / 16.0F));
     }
 
-    private void rotateVertex(Vector3f vector, @Nullable net.minecraft.client.render.model.json.ModelRotation rotation) {
+    private static void rotateVertex(Vector3f vertex, @Nullable net.minecraft.client.render.model.json.ModelRotation rotation) {
         if (rotation != null) {
             Vector3f vector3f;
             Vector3f vector3f2;
@@ -189,23 +189,23 @@ public class BakedQuadFactory {
                 vector3f2.set(1.0F, 1.0F, 1.0F);
             }
 
-            this.transformVertex(vector, new Vector3f(rotation.origin()), new Matrix4f().rotation(quaternionf), vector3f2);
+            transformVertex(vertex, new Vector3f(rotation.origin()), new Matrix4f().rotation(quaternionf), vector3f2);
         }
     }
 
-    public void transformVertex(Vector3f vertex, AffineTransformation transformation) {
+    private static void transformVertex(Vector3f vertex, AffineTransformation transformation) {
         if (transformation != AffineTransformation.identity()) {
-            this.transformVertex(vertex, new Vector3f(0.5F, 0.5F, 0.5F), transformation.getMatrix(), new Vector3f(1.0F, 1.0F, 1.0F));
+            transformVertex(vertex, new Vector3f(0.5F, 0.5F, 0.5F), transformation.getMatrix(), new Vector3f(1.0F, 1.0F, 1.0F));
         }
     }
 
-    private void transformVertex(Vector3f vertex, Vector3f origin, Matrix4f transformationMatrix, Vector3f scale) {
+    private static void transformVertex(Vector3f vertex, Vector3f origin, Matrix4f transformationMatrix, Vector3f scale) {
         Vector4f vector4f = transformationMatrix.transform(new Vector4f(vertex.x() - origin.x(), vertex.y() - origin.y(), vertex.z() - origin.z(), 1.0F));
         vector4f.mul(new Vector4f(scale, 1.0F));
         vertex.set(vector4f.x() + origin.x(), vector4f.y() + origin.y(), vector4f.z() + origin.z());
     }
 
-    public static Direction decodeDirection(int[] rotationMatrix) {
+    private static Direction decodeDirection(int[] rotationMatrix) {
         Vector3f vector3f = new Vector3f(
             Float.intBitsToFloat(rotationMatrix[0]), Float.intBitsToFloat(rotationMatrix[1]), Float.intBitsToFloat(rotationMatrix[2])
         );
@@ -238,7 +238,7 @@ public class BakedQuadFactory {
         return direction == null ? Direction.UP : direction;
     }
 
-    private void encodeDirection(int[] rotationMatrix, Direction direction) {
+    private static void encodeDirection(int[] rotationMatrix, Direction direction) {
         int[] is = new int[rotationMatrix.length];
         System.arraycopy(rotationMatrix, 0, is, 0, rotationMatrix.length);
         float[] fs = new float[Direction.values().length];

@@ -7,9 +7,9 @@ import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Bucketable;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TropicalFishEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
@@ -27,10 +27,10 @@ import net.minecraft.world.event.GameEvent;
 
 public class EntityBucketItem extends BucketItem {
     private static final MapCodec<TropicalFishEntity.Variant> TROPICAL_FISH_VARIANT_MAP_CODEC = TropicalFishEntity.Variant.CODEC.fieldOf("BucketVariantTag");
-    private final EntityType<?> entityType;
+    private final EntityType<? extends MobEntity> entityType;
     private final SoundEvent emptyingSound;
 
-    public EntityBucketItem(EntityType<?> type, Fluid fluid, SoundEvent emptyingSound, Item.Settings settings) {
+    public EntityBucketItem(EntityType<? extends MobEntity> type, Fluid fluid, SoundEvent emptyingSound, Item.Settings settings) {
         super(fluid, settings);
         this.entityType = type;
         this.emptyingSound = emptyingSound;
@@ -50,15 +50,16 @@ public class EntityBucketItem extends BucketItem {
     }
 
     private void spawnEntity(ServerWorld world, ItemStack stack, BlockPos pos) {
-        Entity entity = this.entityType.create(world, EntityType.copier(world, stack, null), pos, SpawnReason.BUCKET, true, false);
-        if (entity instanceof Bucketable bucketable) {
+        MobEntity mobEntity = this.entityType.create(world, EntityType.copier(world, stack, null), pos, SpawnReason.BUCKET, true, false);
+        if (mobEntity instanceof Bucketable bucketable) {
             NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT);
             bucketable.copyDataFromNbt(nbtComponent.copyNbt());
             bucketable.setFromBucket(true);
         }
 
-        if (entity != null) {
-            world.spawnEntityAndPassengers(entity);
+        if (mobEntity != null) {
+            world.spawnEntityAndPassengers(mobEntity);
+            mobEntity.playAmbientSound();
         }
     }
 

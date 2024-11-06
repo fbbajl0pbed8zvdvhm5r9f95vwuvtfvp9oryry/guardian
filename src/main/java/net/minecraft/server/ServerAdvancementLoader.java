@@ -27,7 +27,7 @@ public class ServerAdvancementLoader extends JsonDataLoader<Advancement> {
     private final RegistryWrapper.WrapperLookup registries;
 
     public ServerAdvancementLoader(RegistryWrapper.WrapperLookup registries) {
-        super(registries, Advancement.CODEC, RegistryKeys.getPath(RegistryKeys.ADVANCEMENT));
+        super(registries, Advancement.CODEC, RegistryKeys.ADVANCEMENT);
         this.registries = registries;
     }
 

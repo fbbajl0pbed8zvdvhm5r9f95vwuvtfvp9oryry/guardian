@@ -35,9 +35,7 @@ public class SnowballEntity extends ThrownItemEntity {
 
     private ParticleEffect getParticleParameters() {
         ItemStack itemStack = this.getStack();
-        return !itemStack.isEmpty() && !itemStack.isOf(this.getDefaultItem())
-            ? new ItemStackParticleEffect(ParticleTypes.ITEM, itemStack)
-            : ParticleTypes.ITEM_SNOWBALL;
+        return itemStack.isEmpty() ? ParticleTypes.ITEM_SNOWBALL : new ItemStackParticleEffect(ParticleTypes.ITEM, itemStack);
     }
 
     @Override

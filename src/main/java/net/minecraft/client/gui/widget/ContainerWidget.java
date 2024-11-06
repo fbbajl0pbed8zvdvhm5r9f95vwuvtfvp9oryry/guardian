@@ -10,7 +10,7 @@ import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
-public abstract class ContainerWidget extends ClickableWidget implements ParentElement {
+public abstract class ContainerWidget extends ScrollableWidget implements ParentElement {
     @Nullable
     private Element focusedElement;
     private boolean dragging;
@@ -56,16 +56,19 @@ public abstract class ContainerWidget extends ClickableWidget implements ParentE
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return ParentElement.super.mouseClicked(mouseX, mouseY, button);
+        boolean bl = this.checkScrollbarDragged(mouseX, mouseY, button);
+        return ParentElement.super.mouseClicked(mouseX, mouseY, button) || bl;
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        super.mouseReleased(mouseX, mouseY, button);
         return ParentElement.super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
         return ParentElement.super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 

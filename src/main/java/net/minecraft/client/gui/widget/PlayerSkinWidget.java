@@ -12,7 +12,7 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.util.SkinTextures;
@@ -34,9 +34,9 @@ public class PlayerSkinWidget extends ClickableWidget {
     private float xRotation = -5.0F;
     private float yRotation = 30.0F;
 
-    public PlayerSkinWidget(int width, int height, EntityModelLoader entityModelLoader, Supplier<SkinTextures> skinSupplier) {
+    public PlayerSkinWidget(int width, int height, LoadedEntityModels entityModels, Supplier<SkinTextures> skinSupplier) {
         super(0, 0, width, height, ScreenTexts.EMPTY);
-        this.models = PlayerSkinWidget.Models.create(entityModelLoader);
+        this.models = PlayerSkinWidget.Models.create(entityModels);
         this.skinSupplier = skinSupplier;
     }
 
@@ -84,9 +84,9 @@ public class PlayerSkinWidget extends ClickableWidget {
 
     @Environment(EnvType.CLIENT)
     record Models(PlayerEntityModel wideModel, PlayerEntityModel slimModel) {
-        public static PlayerSkinWidget.Models create(EntityModelLoader entityModelLoader) {
-            PlayerEntityModel playerEntityModel = new PlayerEntityModel(entityModelLoader.getModelPart(EntityModelLayers.PLAYER), false);
-            PlayerEntityModel playerEntityModel2 = new PlayerEntityModel(entityModelLoader.getModelPart(EntityModelLayers.PLAYER_SLIM), true);
+        public static PlayerSkinWidget.Models create(LoadedEntityModels entityModels) {
+            PlayerEntityModel playerEntityModel = new PlayerEntityModel(entityModels.getModelPart(EntityModelLayers.PLAYER), false);
+            PlayerEntityModel playerEntityModel2 = new PlayerEntityModel(entityModels.getModelPart(EntityModelLayers.PLAYER_SLIM), true);
             return new PlayerSkinWidget.Models(playerEntityModel, playerEntityModel2);
         }
 

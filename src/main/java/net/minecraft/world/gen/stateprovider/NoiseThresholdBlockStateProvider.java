@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.Util;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.math.random.Random;
@@ -22,10 +23,10 @@ public class NoiseThresholdBlockStateProvider extends AbstractNoiseBlockStatePro
                         .fieldOf("high_chance")
                         .forGetter(noiseThresholdBlockStateProvider -> noiseThresholdBlockStateProvider.highChance),
                     BlockState.CODEC.fieldOf("default_state").forGetter(noiseThresholdBlockStateProvider -> noiseThresholdBlockStateProvider.defaultState),
-                    Codec.list(BlockState.CODEC)
+                    Codecs.nonEmptyList(BlockState.CODEC.listOf())
                         .fieldOf("low_states")
                         .forGetter(noiseThresholdBlockStateProvider -> noiseThresholdBlockStateProvider.lowStates),
-                    Codec.list(BlockState.CODEC)
+                    Codecs.nonEmptyList(BlockState.CODEC.listOf())
                         .fieldOf("high_states")
                         .forGetter(noiseThresholdBlockStateProvider -> noiseThresholdBlockStateProvider.highStates)
                 )

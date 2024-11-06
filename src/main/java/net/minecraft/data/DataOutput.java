@@ -61,6 +61,10 @@ public class DataOutput {
         public Path resolveJson(Identifier id) {
             return this.rootPath.resolve(id.getNamespace()).resolve(this.directoryName).resolve(id.getPath() + ".json");
         }
+
+        public Path resolveJson(RegistryKey<?> key) {
+            return this.rootPath.resolve(key.getValue().getNamespace()).resolve(this.directoryName).resolve(key.getValue().getPath() + ".json");
+        }
     }
 }
 

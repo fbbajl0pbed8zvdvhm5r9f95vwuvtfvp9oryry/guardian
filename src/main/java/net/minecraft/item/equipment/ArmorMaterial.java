@@ -10,6 +10,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
@@ -30,7 +31,7 @@ public record ArmorMaterial(
     float toughness,
     float knockbackResistance,
     TagKey<Item> repairIngredient,
-    Identifier modelId
+    RegistryKey<EquipmentAsset> assetId
 ) {
     public Item.Settings applySettings(Item.Settings settings, EquipmentType equipmentType) {
         return settings.maxDamage(equipmentType.getMaxDamage(this.durability))
@@ -38,7 +39,7 @@ public record ArmorMaterial(
             .enchantable(this.enchantmentValue)
             .component(
                 DataComponentTypes.EQUIPPABLE,
-                EquippableComponent.builder(equipmentType.getEquipmentSlot()).equipSound(this.equipSound).model(this.modelId).build()
+                EquippableComponent.builder(equipmentType.getEquipmentSlot()).equipSound(this.equipSound).model(this.assetId).build()
             )
             .repairable(this.repairIngredient);
     }
@@ -49,7 +50,7 @@ public record ArmorMaterial(
             .repairable(this.repairIngredient)
             .component(
                 DataComponentTypes.EQUIPPABLE,
-                EquippableComponent.builder(EquipmentSlot.BODY).equipSound(this.equipSound).model(this.modelId).allowedEntities(allowedEntities).build()
+                EquippableComponent.builder(EquipmentSlot.BODY).equipSound(this.equipSound).model(this.assetId).allowedEntities(allowedEntities).build()
             );
     }
 
@@ -65,7 +66,7 @@ public record ArmorMaterial(
                 DataComponentTypes.EQUIPPABLE,
                 EquippableComponent.builder(EquipmentSlot.BODY)
                     .equipSound(equipSound)
-                    .model(this.modelId)
+                    .model(this.assetId)
                     .allowedEntities(allowedEntities)
                     .damageOnHurt(damageOnHurt)
                     .build()

@@ -52,8 +52,8 @@ public final class BlockTags {
     public static final TagKey<Block> SMALL_FLOWERS = of("small_flowers");
     public static final TagKey<Block> BEDS = of("beds");
     public static final TagKey<Block> FENCES = of("fences");
-    public static final TagKey<Block> TALL_FLOWERS = of("tall_flowers");
     public static final TagKey<Block> FLOWERS = of("flowers");
+    public static final TagKey<Block> BEE_ATTRACTIVE = of("bee_attractive");
     public static final TagKey<Block> PIGLIN_REPELLENTS = of("piglin_repellents");
     public static final TagKey<Block> GOLD_ORES = of("gold_ores");
     public static final TagKey<Block> IRON_ORES = of("iron_ores");

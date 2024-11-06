@@ -115,6 +115,7 @@ import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerLoadedC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSessionC2SPacket;
 import net.minecraft.network.packet.c2s.play.QueryBlockNbtC2SPacket;
@@ -400,20 +401,20 @@ public class ServerPlayNetworkHandler
     @Override
     public void onVehicleMove(VehicleMoveC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        if (isMovementInvalid(packet.getX(), packet.getY(), packet.getZ(), packet.getYaw(), packet.getPitch())) {
+        if (isMovementInvalid(packet.position().getX(), packet.position().getY(), packet.position().getZ(), packet.yaw(), packet.pitch())) {
             this.disconnect(Text.translatable("multiplayer.disconnect.invalid_vehicle_movement"));
-        } else if (!this.handlePendingTeleport()) {
+        } else if (!this.handlePendingTeleport() && this.player.isLoaded()) {
             Entity entity = this.player.getRootVehicle();
             if (entity != this.player && entity.getControllingPassenger() == this.player && entity == this.topmostRiddenEntity) {
                 ServerWorld serverWorld = this.player.getServerWorld();
                 double d = entity.getX();
                 double e = entity.getY();
                 double f = entity.getZ();
-                double g = clampHorizontal(packet.getX());
-                double h = clampVertical(packet.getY());
-                double i = clampHorizontal(packet.getZ());
-                float j = MathHelper.wrapDegrees(packet.getYaw());
-                float k = MathHelper.wrapDegrees(packet.getPitch());
+                double g = clampHorizontal(packet.position().getX());
+                double h = clampVertical(packet.position().getY());
+                double i = clampHorizontal(packet.position().getZ());
+                float j = MathHelper.wrapDegrees(packet.yaw());
+                float k = MathHelper.wrapDegrees(packet.pitch());
                 double l = g - this.lastTickRiddenX;
                 double m = h - this.lastTickRiddenY;
                 double n = i - this.lastTickRiddenZ;
@@ -421,13 +422,13 @@ public class ServerPlayNetworkHandler
                 double p = l * l + m * m + n * n;
                 if (p - o > 100.0 && !this.isHost()) {
                     LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
-                    this.sendPacket(new VehicleMoveS2CPacket(entity));
+                    this.sendPacket(VehicleMoveS2CPacket.fromVehicle(entity));
                     return;
                 }
 
                 boolean bl = serverWorld.isSpaceEmpty(entity, entity.getBoundingBox().contract(0.0625));
                 l = g - this.updatedRiddenX;
-                m = h - this.updatedRiddenY - 1.0E-6;
+                m = h - this.updatedRiddenY;
                 n = i - this.updatedRiddenZ;
                 boolean bl2 = entity.groundCollision;
                 if (entity instanceof LivingEntity livingEntity && livingEntity.isClimbing()) {
@@ -454,7 +455,7 @@ public class ServerPlayNetworkHandler
                 boolean bl4 = serverWorld.isSpaceEmpty(entity, entity.getBoundingBox().contract(0.0625));
                 if (bl && (bl3 || !bl4)) {
                     entity.updatePositionAndAngles(d, e, f, j, k);
-                    this.sendPacket(new VehicleMoveS2CPacket(entity));
+                    this.sendPacket(VehicleMoveS2CPacket.fromVehicle(entity));
                     return;
                 }
 
@@ -462,6 +463,7 @@ public class ServerPlayNetworkHandler
                 entity.queueBlockCollisionCheck(new Vec3d(d, e, f), entity.getPos());
                 Vec3d vec3d = new Vec3d(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
                 this.handleMovement(vec3d);
+                entity.setMovement(packet.onGround(), vec3d);
                 this.player.increaseTravelMotionStats(vec3d.x, vec3d.y, vec3d.z);
                 this.vehicleFloating = q >= -0.03125 && !bl2 && !this.server.isFlightEnabled() && !entity.hasNoGravity() && this.isEntityOnAir(entity);
                 this.updatedRiddenX = entity.getX();
@@ -493,12 +495,15 @@ public class ServerPlayNetworkHandler
             this.updatedX = this.requestedTeleportPos.x;
             this.updatedY = this.requestedTeleportPos.y;
             this.updatedZ = this.requestedTeleportPos.z;
-            if (this.player.isInTeleportationState()) {
-                this.player.onTeleportationDone();
-            }
-
+            this.player.onTeleportationDone();
             this.requestedTeleportPos = null;
         }
+    }
+
+    @Override
+    public void onPlayerLoaded(PlayerLoadedC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
+        this.player.setLoaded(true);
     }
 
     @Override
@@ -641,9 +646,10 @@ public class ServerPlayNetworkHandler
         if (this.player.canInteractWithBlockAt(blockPos, 1.0)) {
             if (serverWorld.isPosLoaded(blockPos)) {
                 BlockState blockState = serverWorld.getBlockState(blockPos);
-                ItemStack itemStack = blockState.getPickStack(serverWorld, blockPos);
+                boolean bl = this.player.isInCreativeMode() && packet.includeData();
+                ItemStack itemStack = blockState.getPickStack(serverWorld, blockPos, bl);
                 if (!itemStack.isEmpty()) {
-                    if (this.player.isInCreativeMode() && packet.includeData()) {
+                    if (bl) {
                         copyBlockDataToStack(blockState, serverWorld, blockPos, itemStack);
                     }
 
@@ -905,7 +911,7 @@ public class ServerPlayNetworkHandler
                     this.syncWithPlayerPosition();
                 }
 
-                if (!this.handlePendingTeleport()) {
+                if (!this.handlePendingTeleport() && this.player.isLoaded()) {
                     double d = clampHorizontal(packet.getX(this.player.getX()));
                     double e = clampVertical(packet.getY(this.player.getY()));
                     double f = clampHorizontal(packet.getZ(this.player.getZ()));
@@ -1087,44 +1093,46 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerAction(PlayerActionC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        BlockPos blockPos = packet.getPos();
-        this.player.updateLastActionTime();
-        PlayerActionC2SPacket.Action action = packet.getAction();
-        switch (action) {
-            case SWAP_ITEM_WITH_OFFHAND:
-                if (!this.player.isSpectator()) {
-                    ItemStack itemStack = this.player.getStackInHand(Hand.OFF_HAND);
-                    this.player.setStackInHand(Hand.OFF_HAND, this.player.getStackInHand(Hand.MAIN_HAND));
-                    this.player.setStackInHand(Hand.MAIN_HAND, itemStack);
-                    this.player.clearActiveItem();
-                }
+        if (this.player.isLoaded()) {
+            BlockPos blockPos = packet.getPos();
+            this.player.updateLastActionTime();
+            PlayerActionC2SPacket.Action action = packet.getAction();
+            switch (action) {
+                case SWAP_ITEM_WITH_OFFHAND:
+                    if (!this.player.isSpectator()) {
+                        ItemStack itemStack = this.player.getStackInHand(Hand.OFF_HAND);
+                        this.player.setStackInHand(Hand.OFF_HAND, this.player.getStackInHand(Hand.MAIN_HAND));
+                        this.player.setStackInHand(Hand.MAIN_HAND, itemStack);
+                        this.player.clearActiveItem();
+                    }
 
-                return;
-            case DROP_ITEM:
-                if (!this.player.isSpectator()) {
-                    this.player.dropSelectedItem(false);
-                }
+                    return;
+                case DROP_ITEM:
+                    if (!this.player.isSpectator()) {
+                        this.player.dropSelectedItem(false);
+                    }
 
-                return;
-            case DROP_ALL_ITEMS:
-                if (!this.player.isSpectator()) {
-                    this.player.dropSelectedItem(true);
-                }
+                    return;
+                case DROP_ALL_ITEMS:
+                    if (!this.player.isSpectator()) {
+                        this.player.dropSelectedItem(true);
+                    }
 
-                return;
-            case RELEASE_USE_ITEM:
-                this.player.stopUsingItem();
-                return;
-            case START_DESTROY_BLOCK:
-            case ABORT_DESTROY_BLOCK:
-            case STOP_DESTROY_BLOCK:
-                this.player
-                    .interactionManager
-                    .processBlockBreakingAction(blockPos, action, packet.getDirection(), this.player.getWorld().getTopYInclusive(), packet.getSequence());
-                this.player.networkHandler.updateSequence(packet.getSequence());
-                return;
-            default:
-                throw new IllegalArgumentException("Invalid player action");
+                    return;
+                case RELEASE_USE_ITEM:
+                    this.player.stopUsingItem();
+                    return;
+                case START_DESTROY_BLOCK:
+                case ABORT_DESTROY_BLOCK:
+                case STOP_DESTROY_BLOCK:
+                    this.player
+                        .interactionManager
+                        .processBlockBreakingAction(blockPos, action, packet.getDirection(), this.player.getWorld().getTopYInclusive(), packet.getSequence());
+                    this.player.networkHandler.updateSequence(packet.getSequence());
+                    return;
+                default:
+                    throw new IllegalArgumentException("Invalid player action");
+            }
         }
     }
 
@@ -1145,49 +1153,53 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerInteractBlock(PlayerInteractBlockC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        this.player.networkHandler.updateSequence(packet.getSequence());
-        ServerWorld serverWorld = this.player.getServerWorld();
-        Hand hand = packet.getHand();
-        ItemStack itemStack = this.player.getStackInHand(hand);
-        if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
-            BlockHitResult blockHitResult = packet.getBlockHitResult();
-            Vec3d vec3d = blockHitResult.getPos();
-            BlockPos blockPos = blockHitResult.getBlockPos();
-            if (this.player.canInteractWithBlockAt(blockPos, 1.0)) {
-                Vec3d vec3d2 = vec3d.subtract(Vec3d.ofCenter(blockPos));
-                double d = 1.0000001;
-                if (Math.abs(vec3d2.getX()) < 1.0000001 && Math.abs(vec3d2.getY()) < 1.0000001 && Math.abs(vec3d2.getZ()) < 1.0000001) {
-                    Direction direction = blockHitResult.getSide();
-                    this.player.updateLastActionTime();
-                    int i = this.player.getWorld().getTopYInclusive();
-                    if (blockPos.getY() <= i) {
-                        if (this.requestedTeleportPos == null && serverWorld.canPlayerModifyAt(this.player, blockPos)) {
-                            ActionResult actionResult = this.player.interactionManager.interactBlock(this.player, serverWorld, itemStack, hand, blockHitResult);
-                            if (actionResult.isAccepted()) {
-                                Criteria.ANY_BLOCK_USE.trigger(this.player, blockHitResult.getBlockPos(), itemStack.copy());
-                            }
+        if (this.player.isLoaded()) {
+            this.player.networkHandler.updateSequence(packet.getSequence());
+            ServerWorld serverWorld = this.player.getServerWorld();
+            Hand hand = packet.getHand();
+            ItemStack itemStack = this.player.getStackInHand(hand);
+            if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
+                BlockHitResult blockHitResult = packet.getBlockHitResult();
+                Vec3d vec3d = blockHitResult.getPos();
+                BlockPos blockPos = blockHitResult.getBlockPos();
+                if (this.player.canInteractWithBlockAt(blockPos, 1.0)) {
+                    Vec3d vec3d2 = vec3d.subtract(Vec3d.ofCenter(blockPos));
+                    double d = 1.0000001;
+                    if (Math.abs(vec3d2.getX()) < 1.0000001 && Math.abs(vec3d2.getY()) < 1.0000001 && Math.abs(vec3d2.getZ()) < 1.0000001) {
+                        Direction direction = blockHitResult.getSide();
+                        this.player.updateLastActionTime();
+                        int i = this.player.getWorld().getTopYInclusive();
+                        if (blockPos.getY() <= i) {
+                            if (this.requestedTeleportPos == null && serverWorld.canPlayerModifyAt(this.player, blockPos)) {
+                                ActionResult actionResult = this.player
+                                    .interactionManager
+                                    .interactBlock(this.player, serverWorld, itemStack, hand, blockHitResult);
+                                if (actionResult.isAccepted()) {
+                                    Criteria.ANY_BLOCK_USE.trigger(this.player, blockHitResult.getBlockPos(), itemStack.copy());
+                                }
 
-                            if (direction == Direction.UP && !actionResult.isAccepted() && blockPos.getY() >= i && canPlace(this.player, itemStack)) {
-                                Text text = Text.translatable("build.tooHigh", i).formatted(Formatting.RED);
-                                this.player.sendMessageToClient(text, true);
-                            } else if (actionResult instanceof ActionResult.Success success && success.swingSource() == ActionResult.SwingSource.SERVER) {
-                                this.player.swingHand(hand, true);
+                                if (direction == Direction.UP && !actionResult.isAccepted() && blockPos.getY() >= i && canPlace(this.player, itemStack)) {
+                                    Text text = Text.translatable("build.tooHigh", i).formatted(Formatting.RED);
+                                    this.player.sendMessageToClient(text, true);
+                                } else if (actionResult instanceof ActionResult.Success success && success.swingSource() == ActionResult.SwingSource.SERVER) {
+                                    this.player.swingHand(hand, true);
+                                }
                             }
+                        } else {
+                            Text text2 = Text.translatable("build.tooHigh", i).formatted(Formatting.RED);
+                            this.player.sendMessageToClient(text2, true);
                         }
-                    } else {
-                        Text text2 = Text.translatable("build.tooHigh", i).formatted(Formatting.RED);
-                        this.player.sendMessageToClient(text2, true);
-                    }
 
-                    this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
-                    this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos.offset(direction)));
-                } else {
-                    LOGGER.warn(
-                        "Rejecting UseItemOnPacket from {}: Location {} too far away from hit block {}.",
-                        this.player.getGameProfile().getName(),
-                        vec3d,
-                        blockPos
-                    );
+                        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
+                        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos.offset(direction)));
+                    } else {
+                        LOGGER.warn(
+                            "Rejecting UseItemOnPacket from {}: Location {} too far away from hit block {}.",
+                            this.player.getGameProfile().getName(),
+                            vec3d,
+                            blockPos
+                        );
+                    }
                 }
             }
         }
@@ -1196,21 +1208,23 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerInteractItem(PlayerInteractItemC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        this.updateSequence(packet.getSequence());
-        ServerWorld serverWorld = this.player.getServerWorld();
-        Hand hand = packet.getHand();
-        ItemStack itemStack = this.player.getStackInHand(hand);
-        this.player.updateLastActionTime();
-        if (!itemStack.isEmpty() && itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
-            float f = MathHelper.wrapDegrees(packet.getYaw());
-            float g = MathHelper.wrapDegrees(packet.getPitch());
-            if (g != this.player.getPitch() || f != this.player.getYaw()) {
-                this.player.setAngles(f, g);
-            }
+        if (this.player.isLoaded()) {
+            this.updateSequence(packet.getSequence());
+            ServerWorld serverWorld = this.player.getServerWorld();
+            Hand hand = packet.getHand();
+            ItemStack itemStack = this.player.getStackInHand(hand);
+            this.player.updateLastActionTime();
+            if (!itemStack.isEmpty() && itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
+                float f = MathHelper.wrapDegrees(packet.getYaw());
+                float g = MathHelper.wrapDegrees(packet.getPitch());
+                if (g != this.player.getPitch() || f != this.player.getYaw()) {
+                    this.player.setAngles(f, g);
+                }
 
-            if (this.player.interactionManager.interactItem(this.player, serverWorld, itemStack, hand) instanceof ActionResult.Success success
-                && success.swingSource() == ActionResult.SwingSource.SERVER) {
-                this.player.swingHand(hand, true);
+                if (this.player.interactionManager.interactItem(this.player, serverWorld, itemStack, hand) instanceof ActionResult.Success success
+                    && success.swingSource() == ActionResult.SwingSource.SERVER) {
+                    this.player.swingHand(hand, true);
+                }
             }
         }
     }
@@ -1501,51 +1515,53 @@ public class ServerPlayNetworkHandler
     @Override
     public void onClientCommand(ClientCommandC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        this.player.updateLastActionTime();
-        switch (packet.getMode()) {
-            case PRESS_SHIFT_KEY:
-                this.player.setSneaking(true);
-                break;
-            case RELEASE_SHIFT_KEY:
-                this.player.setSneaking(false);
-                break;
-            case START_SPRINTING:
-                this.player.setSprinting(true);
-                break;
-            case STOP_SPRINTING:
-                this.player.setSprinting(false);
-                break;
-            case STOP_SLEEPING:
-                if (this.player.isSleeping()) {
-                    this.player.wakeUp(false, true);
-                    this.requestedTeleportPos = this.player.getPos();
-                }
-                break;
-            case START_RIDING_JUMP:
-                if (this.player.getControllingVehicle() instanceof JumpingMount jumpingMount) {
-                    int i = packet.getMountJumpHeight();
-                    if (jumpingMount.canJump() && i > 0) {
-                        jumpingMount.startJumping(i);
+        if (this.player.isLoaded()) {
+            this.player.updateLastActionTime();
+            switch (packet.getMode()) {
+                case PRESS_SHIFT_KEY:
+                    this.player.setSneaking(true);
+                    break;
+                case RELEASE_SHIFT_KEY:
+                    this.player.setSneaking(false);
+                    break;
+                case START_SPRINTING:
+                    this.player.setSprinting(true);
+                    break;
+                case STOP_SPRINTING:
+                    this.player.setSprinting(false);
+                    break;
+                case STOP_SLEEPING:
+                    if (this.player.isSleeping()) {
+                        this.player.wakeUp(false, true);
+                        this.requestedTeleportPos = this.player.getPos();
                     }
-                }
-                break;
-            case STOP_RIDING_JUMP:
-                if (this.player.getControllingVehicle() instanceof JumpingMount jumpingMount2) {
-                    jumpingMount2.stopJumping();
-                }
-                break;
-            case OPEN_INVENTORY:
-                if (this.player.getVehicle() instanceof RideableInventory rideableInventory) {
-                    rideableInventory.openInventory(this.player);
-                }
-                break;
-            case START_FALL_FLYING:
-                if (!this.player.checkGliding()) {
-                    this.player.stopGliding();
-                }
-                break;
-            default:
-                throw new IllegalArgumentException("Invalid client command!");
+                    break;
+                case START_RIDING_JUMP:
+                    if (this.player.getControllingVehicle() instanceof JumpingMount jumpingMount) {
+                        int i = packet.getMountJumpHeight();
+                        if (jumpingMount.canJump() && i > 0) {
+                            jumpingMount.startJumping(i);
+                        }
+                    }
+                    break;
+                case STOP_RIDING_JUMP:
+                    if (this.player.getControllingVehicle() instanceof JumpingMount jumpingMount2) {
+                        jumpingMount2.stopJumping();
+                    }
+                    break;
+                case OPEN_INVENTORY:
+                    if (this.player.getVehicle() instanceof RideableInventory rideableInventory) {
+                        rideableInventory.openInventory(this.player);
+                    }
+                    break;
+                case START_FALL_FLYING:
+                    if (!this.player.checkGliding()) {
+                        this.player.stopGliding();
+                    }
+                    break;
+                default:
+                    throw new IllegalArgumentException("Invalid client command!");
+            }
         }
     }
 
@@ -1603,61 +1619,65 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerInteractEntity(PlayerInteractEntityC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        final ServerWorld serverWorld = this.player.getServerWorld();
-        final Entity entity = packet.getEntity(serverWorld);
-        this.player.updateLastActionTime();
-        this.player.setSneaking(packet.isPlayerSneaking());
-        if (entity != null) {
-            if (!serverWorld.getWorldBorder().contains(entity.getBlockPos())) {
-                return;
-            }
+        if (this.player.isLoaded()) {
+            final ServerWorld serverWorld = this.player.getServerWorld();
+            final Entity entity = packet.getEntity(serverWorld);
+            this.player.updateLastActionTime();
+            this.player.setSneaking(packet.isPlayerSneaking());
+            if (entity != null) {
+                if (!serverWorld.getWorldBorder().contains(entity.getBlockPos())) {
+                    return;
+                }
 
-            Box box = entity.getBoundingBox();
-            if (this.player.canInteractWithEntityIn(box, 3.0)) {
-                packet.handle(
-                    new PlayerInteractEntityC2SPacket.Handler() {
-                        private void processInteract(Hand hand, ServerPlayNetworkHandler.Interaction action) {
-                            ItemStack itemStack = ServerPlayNetworkHandler.this.player.getStackInHand(hand);
-                            if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
-                                ItemStack itemStack2 = itemStack.copy();
-                                if (action.run(ServerPlayNetworkHandler.this.player, entity, hand) instanceof ActionResult.Success success) {
-                                    ItemStack itemStack3 = success.shouldIncrementStat() ? itemStack2 : ItemStack.EMPTY;
-                                    Criteria.PLAYER_INTERACTED_WITH_ENTITY.trigger(ServerPlayNetworkHandler.this.player, itemStack3, entity);
-                                    if (success.swingSource() == ActionResult.SwingSource.SERVER) {
-                                        ServerPlayNetworkHandler.this.player.swingHand(hand, true);
+                Box box = entity.getBoundingBox();
+                if (this.player.canInteractWithEntityIn(box, 3.0)) {
+                    packet.handle(
+                        new PlayerInteractEntityC2SPacket.Handler() {
+                            private void processInteract(Hand hand, ServerPlayNetworkHandler.Interaction action) {
+                                ItemStack itemStack = ServerPlayNetworkHandler.this.player.getStackInHand(hand);
+                                if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
+                                    ItemStack itemStack2 = itemStack.copy();
+                                    if (action.run(ServerPlayNetworkHandler.this.player, entity, hand) instanceof ActionResult.Success success) {
+                                        ItemStack itemStack3 = success.shouldIncrementStat() ? itemStack2 : ItemStack.EMPTY;
+                                        Criteria.PLAYER_INTERACTED_WITH_ENTITY.trigger(ServerPlayNetworkHandler.this.player, itemStack3, entity);
+                                        if (success.swingSource() == ActionResult.SwingSource.SERVER) {
+                                            ServerPlayNetworkHandler.this.player.swingHand(hand, true);
+                                        }
                                     }
                                 }
                             }
-                        }
 
-                        @Override
-                        public void interact(Hand hand) {
-                            this.processInteract(hand, PlayerEntity::interact);
-                        }
+                            @Override
+                            public void interact(Hand hand) {
+                                this.processInteract(hand, PlayerEntity::interact);
+                            }
 
-                        @Override
-                        public void interactAt(Hand hand, Vec3d pos) {
-                            this.processInteract(hand, (player, entityxx, handx) -> entityxx.interactAt(player, pos, handx));
-                        }
+                            @Override
+                            public void interactAt(Hand hand, Vec3d pos) {
+                                this.processInteract(hand, (player, entityxx, handx) -> entityxx.interactAt(player, pos, handx));
+                            }
 
-                        @Override
-                        public void attack() {
-                            if (!(entity instanceof ItemEntity)
-                                && !(entity instanceof ExperienceOrbEntity)
-                                && entity != ServerPlayNetworkHandler.this.player
-                                && !(entity instanceof PersistentProjectileEntity persistentProjectileEntity && !persistentProjectileEntity.isAttackable())) {
-                                ItemStack itemStack = ServerPlayNetworkHandler.this.player.getStackInHand(Hand.MAIN_HAND);
-                                if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
-                                    ServerPlayNetworkHandler.this.player.attack(entity);
+                            @Override
+                            public void attack() {
+                                if (!(entity instanceof ItemEntity)
+                                    && !(entity instanceof ExperienceOrbEntity)
+                                    && entity != ServerPlayNetworkHandler.this.player
+                                    && !(entity instanceof PersistentProjectileEntity persistentProjectileEntity && !persistentProjectileEntity.isAttackable())
+                                    )
+                                 {
+                                    ItemStack itemStack = ServerPlayNetworkHandler.this.player.getStackInHand(Hand.MAIN_HAND);
+                                    if (itemStack.isItemEnabled(serverWorld.getEnabledFeatures())) {
+                                        ServerPlayNetworkHandler.this.player.attack(entity);
+                                    }
+                                } else {
+                                    ServerPlayNetworkHandler.this.disconnect(Text.translatable("multiplayer.disconnect.invalid_entity_attacked"));
+                                    ServerPlayNetworkHandler.LOGGER
+                                        .warn("Player {} tried to attack an invalid entity", ServerPlayNetworkHandler.this.player.getName().getString());
                                 }
-                            } else {
-                                ServerPlayNetworkHandler.this.disconnect(Text.translatable("multiplayer.disconnect.invalid_entity_attacked"));
-                                ServerPlayNetworkHandler.LOGGER
-                                    .warn("Player {} tried to attack an invalid entity", ServerPlayNetworkHandler.this.player.getName().getString());
                             }
                         }
-                    }
-                );
+                    );
+                }
             }
         }
     }

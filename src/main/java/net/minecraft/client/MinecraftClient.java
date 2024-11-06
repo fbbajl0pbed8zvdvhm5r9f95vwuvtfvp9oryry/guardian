@@ -55,7 +55,6 @@ import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.color.item.ItemColors;
 import net.minecraft.client.font.FontManager;
 import net.minecraft.client.font.FreeTypeUtil;
 import net.minecraft.client.font.TextRenderer;
@@ -88,6 +87,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -121,8 +121,7 @@ import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderers;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
-import net.minecraft.client.render.item.BuiltinModelItemRenderer;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedModelManager;
@@ -326,6 +325,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final BufferBuilderStorage bufferBuilders;
     public final WorldRenderer worldRenderer;
     private final EntityRenderDispatcher entityRenderDispatcher;
+    private final ItemModelManager itemModelManager;
     private final ItemRenderer itemRenderer;
     private final MapRenderer mapRenderer;
     public final ParticleManager particleManager;
@@ -358,7 +358,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final ResourcePackManager resourcePackManager;
     private final LanguageManager languageManager;
     private final BlockColors blockColors;
-    private final ItemColors itemColors;
     private final Framebuffer framebuffer;
     @Nullable
     private final TracyFrameCapturer tracyFrameCapturer;
@@ -377,7 +376,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final PlayerSkinProvider skinProvider;
     private final BakedModelManager bakedModelManager;
     private final BlockRenderManager blockRenderManager;
-    private final EquipmentModelLoader equipmentModelLoader;
     private final PaintingManager paintingManager;
     private final StatusEffectSpriteManager statusEffectSpriteManager;
     private final MapTextureManager mapTextureManager;
@@ -386,7 +384,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final ToastManager toastManager;
     private final TutorialManager tutorialManager;
     private final SocialInteractionsManager socialInteractionsManager;
-    private final EntityModelLoader entityModelLoader;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
     private final TelemetryManager telemetryManager;
     private final ProfileKeys profileKeys;
@@ -610,21 +607,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         RenderSystem.setupDefaultState(0, 0, this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.window.setPhase("Post startup");
         this.blockColors = BlockColors.create();
-        this.itemColors = ItemColors.create(this.blockColors);
         this.bakedModelManager = new BakedModelManager(this.textureManager, this.blockColors, this.options.getMipmapLevels().getValue());
         this.resourceManager.registerReloader(this.bakedModelManager);
-        this.entityModelLoader = new EntityModelLoader();
-        this.resourceManager.registerReloader(this.entityModelLoader);
-        this.equipmentModelLoader = new EquipmentModelLoader();
-        this.resourceManager.registerReloader(this.equipmentModelLoader);
-        this.blockEntityRenderDispatcher = new BlockEntityRenderDispatcher(
-            this.textRenderer, this.entityModelLoader, this::getBlockRenderManager, this::getItemRenderer, this::getEntityRenderDispatcher
-        );
-        this.resourceManager.registerReloader(this.blockEntityRenderDispatcher);
-        BuiltinModelItemRenderer builtinModelItemRenderer = new BuiltinModelItemRenderer(this.blockEntityRenderDispatcher, this.entityModelLoader);
-        this.resourceManager.registerReloader(builtinModelItemRenderer);
-        this.itemRenderer = new ItemRenderer(this.bakedModelManager, this.itemColors, builtinModelItemRenderer);
-        this.resourceManager.registerReloader(this.itemRenderer);
+        EquipmentModelLoader equipmentModelLoader = new EquipmentModelLoader();
+        this.resourceManager.registerReloader(equipmentModelLoader);
+        this.itemModelManager = new ItemModelManager(this.bakedModelManager);
+        this.itemRenderer = new ItemRenderer(this.itemModelManager);
         this.mapTextureManager = new MapTextureManager(this.textureManager);
         this.mapDecorationsAtlasManager = new MapDecorationsAtlasManager(this.textureManager);
         this.resourceManager.registerReloader(this.mapDecorationsAtlasManager);
@@ -647,20 +635,32 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         this.socialInteractionsManager = new SocialInteractionsManager(this, this.userApiService);
-        this.blockRenderManager = new BlockRenderManager(this.bakedModelManager.getBlockModels(), builtinModelItemRenderer, this.blockColors);
+        this.blockRenderManager = new BlockRenderManager(
+            this.bakedModelManager.getBlockModels(), this.bakedModelManager.getBlockEntityModelsSupplier(), this.blockColors
+        );
         this.resourceManager.registerReloader(this.blockRenderManager);
         this.entityRenderDispatcher = new EntityRenderDispatcher(
             this,
             this.textureManager,
+            this.itemModelManager,
             this.itemRenderer,
             this.mapRenderer,
             this.blockRenderManager,
             this.textRenderer,
             this.options,
-            this.entityModelLoader,
-            this.equipmentModelLoader
+            this.bakedModelManager.getEntityModelsSupplier(),
+            equipmentModelLoader
         );
         this.resourceManager.registerReloader(this.entityRenderDispatcher);
+        this.blockEntityRenderDispatcher = new BlockEntityRenderDispatcher(
+            this.textRenderer,
+            this.bakedModelManager.getEntityModelsSupplier(),
+            this.blockRenderManager,
+            this.itemModelManager,
+            this.itemRenderer,
+            this.entityRenderDispatcher
+        );
+        this.resourceManager.registerReloader(this.blockEntityRenderDispatcher);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.resourceManager.registerReloader(this.particleManager);
         this.paintingManager = new PaintingManager(this.textureManager);
@@ -1071,7 +1071,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private void checkGameData() {
         boolean bl = false;
         BlockModels blockModels = this.getBlockRenderManager().getModels();
-        BakedModel bakedModel = blockModels.getModelManager().getMissingModel();
+        BakedModel bakedModel = blockModels.getModelManager().getMissingBlockModel();
 
         for (Block block : Registries.BLOCK) {
             for (BlockState blockState : block.getStateManager().getStates()) {
@@ -1096,12 +1096,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
-        Registries.ITEM.streamEntries().forEach(reference -> {
-            Item item = reference.value();
-            String string = item.getTranslationKey();
+        Registries.ITEM.streamEntries().forEach(item -> {
+            Item item2 = item.value();
+            String string = item2.getTranslationKey();
             String string2 = Text.translatable(string).getString();
-            if (string2.toLowerCase(Locale.ROOT).equals(item.getTranslationKey())) {
-                LOGGER.debug("Missing translation for: {} {} {}", reference.registryKey().getValue(), string, item);
+            if (string2.toLowerCase(Locale.ROOT).equals(item2.getTranslationKey())) {
+                LOGGER.debug("Missing translation for: {} {} {}", item.registryKey().getValue(), string, item2);
             }
         });
         bl |= HandledScreens.isMissingScreens();
@@ -2857,12 +2857,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.bakedModelManager.setMipmapLevels(mipmapLevels);
     }
 
-    public EntityModelLoader getEntityModelLoader() {
-        return this.entityModelLoader;
-    }
-
-    public EquipmentModelLoader getEquipmentModelLoader() {
-        return this.equipmentModelLoader;
+    public LoadedEntityModels getLoadedEntityModels() {
+        return this.bakedModelManager.getEntityModelsSupplier().get();
     }
 
     public boolean shouldFilterText() {
@@ -2928,6 +2924,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         return millis;
+    }
+
+    public ItemModelManager getItemModelManager() {
+        return this.itemModelManager;
     }
 
     @Nullable

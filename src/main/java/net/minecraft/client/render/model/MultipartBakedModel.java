@@ -16,20 +16,20 @@ import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class MultipartBakedModel extends WrapperBakedModel {
-    private final List<MultipartBakedModel.class_10204> components;
+    private final List<MultipartBakedModel.Selector> selectors;
     private final Map<BlockState, BitSet> stateCache = new Reference2ObjectOpenHashMap<>();
 
-    private static BakedModel method_64095(List<MultipartBakedModel.class_10204> list) {
-        if (list.isEmpty()) {
+    private static BakedModel getFirst(List<MultipartBakedModel.Selector> selectors) {
+        if (selectors.isEmpty()) {
             throw new IllegalArgumentException("Model must have at least one selector");
         } else {
-            return list.getFirst().model();
+            return selectors.getFirst().model();
         }
     }
 
-    public MultipartBakedModel(List<MultipartBakedModel.class_10204> components) {
-        super(method_64095(components));
-        this.components = components;
+    public MultipartBakedModel(List<MultipartBakedModel.Selector> selectors) {
+        super(getFirst(selectors));
+        this.selectors = selectors;
     }
 
     @Override
@@ -42,8 +42,8 @@ public class MultipartBakedModel extends WrapperBakedModel {
         if (bitSet == null) {
             bitSet = new BitSet();
 
-            for (int i = 0; i < this.components.size(); i++) {
-                if (this.components.get(i).condition.test(state)) {
+            for (int i = 0; i < this.selectors.size(); i++) {
+                if (this.selectors.get(i).condition.test(state)) {
                     bitSet.set(i);
                 }
             }
@@ -57,7 +57,7 @@ public class MultipartBakedModel extends WrapperBakedModel {
         for (int j = 0; j < bitSet.length(); j++) {
             if (bitSet.get(j)) {
                 random.setSeed(l);
-                list.addAll(this.components.get(j).model.getQuads(state, face, random));
+                list.addAll(this.selectors.get(j).model.getQuads(state, face, random));
             }
         }
 
@@ -65,7 +65,7 @@ public class MultipartBakedModel extends WrapperBakedModel {
     }
 
     @Environment(EnvType.CLIENT)
-    public record class_10204(Predicate<BlockState> condition, BakedModel model) {
+    public record Selector(Predicate<BlockState> condition, BakedModel model) {
     }
 }
 

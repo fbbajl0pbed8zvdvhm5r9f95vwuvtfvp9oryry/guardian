@@ -1,13 +1,13 @@
 package net.minecraft.world.gen.stateprovider;
 
 import com.mojang.datafixers.Products.P4;
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import net.minecraft.block.BlockState;
+import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
@@ -23,7 +23,7 @@ public class NoiseBlockStateProvider extends AbstractNoiseBlockStateProvider {
         Instance<P> instance
     ) {
         return fillCodecFields(instance)
-            .and(Codec.list(BlockState.CODEC).fieldOf("states").forGetter(noiseBlockStateProvider -> noiseBlockStateProvider.states));
+            .and(Codecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("states").forGetter(noiseBlockStateProvider -> noiseBlockStateProvider.states));
     }
 
     public NoiseBlockStateProvider(long seed, DoublePerlinNoiseSampler.NoiseParameters noiseParameters, float scale, List<BlockState> states) {

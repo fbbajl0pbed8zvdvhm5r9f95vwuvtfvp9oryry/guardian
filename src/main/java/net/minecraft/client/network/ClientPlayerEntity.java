@@ -203,28 +203,31 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void tick() {
-        this.itemDropCooldown.tick();
-        super.tick();
-        this.sendSneakingPacket();
-        if (!this.lastPlayerInput.equals(this.input.playerInput)) {
-            this.networkHandler.sendPacket(new PlayerInputC2SPacket(this.input.playerInput));
-            this.lastPlayerInput = this.input.playerInput;
-        }
-
-        if (this.hasVehicle()) {
-            this.networkHandler
-                .sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
-            Entity entity = this.getRootVehicle();
-            if (entity != this && entity.isLogicalSideForUpdatingMovement()) {
-                this.networkHandler.sendPacket(new VehicleMoveC2SPacket(entity));
-                this.sendSprintingPacket();
+        this.tickLoaded();
+        if (this.isLoaded()) {
+            this.itemDropCooldown.tick();
+            super.tick();
+            this.sendSneakingPacket();
+            if (!this.lastPlayerInput.equals(this.input.playerInput)) {
+                this.networkHandler.sendPacket(new PlayerInputC2SPacket(this.input.playerInput));
+                this.lastPlayerInput = this.input.playerInput;
             }
-        } else {
-            this.sendMovementPackets();
-        }
 
-        for (ClientPlayerTickable clientPlayerTickable : this.tickables) {
-            clientPlayerTickable.tick();
+            if (this.hasVehicle()) {
+                this.networkHandler
+                    .sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
+                Entity entity = this.getRootVehicle();
+                if (entity != this && entity.isLogicalSideForUpdatingMovement()) {
+                    this.networkHandler.sendPacket(VehicleMoveC2SPacket.fromVehicle(entity));
+                    this.sendSprintingPacket();
+                }
+            } else {
+                this.sendMovementPackets();
+            }
+
+            for (ClientPlayerTickable clientPlayerTickable : this.tickables) {
+                clientPlayerTickable.tick();
+            }
         }
     }
 
@@ -683,6 +686,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
             this.input.movementSideways *= f;
             this.input.movementForward *= f;
+        } else if (this.isGliding() || this.hasVehicle() || this.isBlind()) {
+            this.setSprinting(false);
         }
 
         boolean bl4 = false;
@@ -819,6 +824,10 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             playerAbilities.flying = false;
             this.sendAbilitiesUpdate();
         }
+    }
+
+    private boolean isBlind() {
+        return this.hasStatusEffect(StatusEffects.BLINDNESS);
     }
 
     public Portal.Effect getCurrentPortalEffect() {
@@ -1054,10 +1063,10 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && this.isWalking()
             && this.canSprint()
             && !this.isUsingItem()
-            && !this.hasStatusEffect(StatusEffects.BLINDNESS)
+            && !this.isBlind()
             && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle()))
             && !this.isGliding()
-            && !this.shouldSlowDown();
+            && (!this.shouldSlowDown() || this.isSubmergedInWater());
     }
 
     private boolean canVehicleSprint(Entity vehicle) {

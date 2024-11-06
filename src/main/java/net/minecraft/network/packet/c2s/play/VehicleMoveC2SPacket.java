@@ -3,41 +3,30 @@ package net.minecraft.network.packet.c2s.play;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
+import net.minecraft.util.math.Vec3d;
 
-public class VehicleMoveC2SPacket implements Packet<ServerPlayPacketListener> {
-    public static final PacketCodec<PacketByteBuf, VehicleMoveC2SPacket> CODEC = Packet.createCodec(VehicleMoveC2SPacket::write, VehicleMoveC2SPacket::new);
-    private final double x;
-    private final double y;
-    private final double z;
-    private final float yaw;
-    private final float pitch;
+public record VehicleMoveC2SPacket(Vec3d position, float yaw, float pitch, boolean onGround) implements Packet<ServerPlayPacketListener> {
+    public static final PacketCodec<PacketByteBuf, VehicleMoveC2SPacket> CODEC = PacketCodec.tuple(
+        Vec3d.PACKET_CODEC,
+        VehicleMoveC2SPacket::position,
+        PacketCodecs.FLOAT,
+        VehicleMoveC2SPacket::yaw,
+        PacketCodecs.FLOAT,
+        VehicleMoveC2SPacket::pitch,
+        PacketCodecs.BOOLEAN,
+        VehicleMoveC2SPacket::onGround,
+        VehicleMoveC2SPacket::new
+    );
 
-    public VehicleMoveC2SPacket(Entity entity) {
-        this.x = entity.getLerpTargetX();
-        this.y = entity.getLerpTargetY();
-        this.z = entity.getLerpTargetZ();
-        this.yaw = entity.getYaw();
-        this.pitch = entity.getPitch();
-    }
-
-    private VehicleMoveC2SPacket(PacketByteBuf buf) {
-        this.x = buf.readDouble();
-        this.y = buf.readDouble();
-        this.z = buf.readDouble();
-        this.yaw = buf.readFloat();
-        this.pitch = buf.readFloat();
-    }
-
-    private void write(PacketByteBuf buf) {
-        buf.writeDouble(this.x);
-        buf.writeDouble(this.y);
-        buf.writeDouble(this.z);
-        buf.writeFloat(this.yaw);
-        buf.writeFloat(this.pitch);
+    public static VehicleMoveC2SPacket fromVehicle(Entity vehicle) {
+        return new VehicleMoveC2SPacket(
+            new Vec3d(vehicle.getLerpTargetX(), vehicle.getLerpTargetY(), vehicle.getLerpTargetZ()), vehicle.getYaw(), vehicle.getPitch(), vehicle.isOnGround()
+        );
     }
 
     @Override
@@ -47,26 +36,6 @@ public class VehicleMoveC2SPacket implements Packet<ServerPlayPacketListener> {
 
     public void apply(ServerPlayPacketListener serverPlayPacketListener) {
         serverPlayPacketListener.onVehicleMove(this);
-    }
-
-    public double getX() {
-        return this.x;
-    }
-
-    public double getY() {
-        return this.y;
-    }
-
-    public double getZ() {
-        return this.z;
-    }
-
-    public float getYaw() {
-        return this.yaw;
-    }
-
-    public float getPitch() {
-        return this.pitch;
     }
 }
 

@@ -143,7 +143,7 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
         this.sortPlayers();
         this.filterPlayers();
         this.replaceEntries(this.players);
-        this.setScrollAmount(scrollAmount);
+        this.setScrollY(scrollAmount);
     }
 
     private void filterPlayers() {

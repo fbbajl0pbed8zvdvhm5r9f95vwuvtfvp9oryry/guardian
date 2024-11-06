@@ -229,7 +229,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected float lookDirection;
     protected float prevLookDirection;
     protected float field_6215;
-    protected int scoreAmount;
     protected float lastDamageTaken;
     protected boolean jumping;
     public float sidewaysSpeed;
@@ -1266,27 +1265,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.hurtTime = this.maxHurtTime;
         }
 
-        Entity entity2 = source.getAttacker();
-        if (entity2 != null) {
-            if (entity2 instanceof LivingEntity livingEntity2
-                && !source.isIn(DamageTypeTags.NO_ANGER)
-                && (!source.isOf(DamageTypes.WIND_CHARGE) || !this.getType().isIn(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
-                this.setAttacker(livingEntity2);
-            }
-
-            if (entity2 instanceof PlayerEntity playerEntity) {
-                this.playerHitTimer = 100;
-                this.attackingPlayer = playerEntity;
-            } else if (entity2 instanceof WolfEntity wolfEntity && wolfEntity.isTamed()) {
-                this.playerHitTimer = 100;
-                if (wolfEntity.getOwner() instanceof PlayerEntity playerEntity2) {
-                    this.attackingPlayer = playerEntity2;
-                } else {
-                    this.attackingPlayer = null;
-                }
-            }
-        }
-
+        this.becomeAngry(source);
+        this.setAttackingPlayer(source);
         if (bl2) {
             if (bl) {
                 world.sendEntityStatus(this, EntityStatuses.BLOCK_WITH_SHIELD);
@@ -1346,11 +1326,40 @@ public abstract class LivingEntity extends Entity implements Attackable {
             }
         }
 
-        if (entity2 instanceof ServerPlayerEntity serverPlayerEntity2) {
+        if (source.getAttacker() instanceof ServerPlayerEntity serverPlayerEntity2) {
             Criteria.PLAYER_HURT_ENTITY.trigger(serverPlayerEntity2, this, source, f, amount, bl);
         }
 
         return bl3;
+    }
+
+    private void becomeAngry(DamageSource damageSource) {
+        if (damageSource.getAttacker() instanceof LivingEntity livingEntity
+            && !damageSource.isIn(DamageTypeTags.NO_ANGER)
+            && (!damageSource.isOf(DamageTypes.WIND_CHARGE) || !this.getType().isIn(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
+            this.setAttacker(livingEntity);
+        }
+    }
+
+    @Nullable
+    protected PlayerEntity setAttackingPlayer(DamageSource damageSource) {
+        Entity entity = damageSource.getAttacker();
+        if (entity instanceof PlayerEntity playerEntity) {
+            this.playerHitTimer = 100;
+            this.attackingPlayer = playerEntity;
+            return playerEntity;
+        } else if (entity instanceof WolfEntity wolfEntity && wolfEntity.isTamed()) {
+            this.playerHitTimer = 100;
+            if (wolfEntity.getOwner() instanceof PlayerEntity playerEntity2) {
+                this.attackingPlayer = playerEntity2;
+            } else {
+                this.attackingPlayer = null;
+            }
+
+            return this.attackingPlayer;
+        } else {
+            return null;
+        }
     }
 
     protected void takeShieldHit(LivingEntity attacker) {
@@ -1458,8 +1467,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         if (!this.isRemoved() && !this.dead) {
             Entity entity = damageSource.getAttacker();
             LivingEntity livingEntity = this.getPrimeAdversary();
-            if (this.scoreAmount >= 0 && livingEntity != null) {
-                livingEntity.updateKilledAdvancementCriterion(this, this.scoreAmount, damageSource);
+            if (livingEntity != null) {
+                livingEntity.updateKilledAdvancementCriterion(this, damageSource);
             }
 
             if (this.isSleeping()) {

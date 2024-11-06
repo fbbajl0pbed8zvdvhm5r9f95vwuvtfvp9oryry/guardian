@@ -948,7 +948,7 @@ public class Blocks {
     );
     public static final Block ALLIUM = register(
         "allium",
-        settings -> new FlowerBlock(StatusEffects.FIRE_RESISTANCE, 4.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.FIRE_RESISTANCE, 3.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -959,7 +959,7 @@ public class Blocks {
     );
     public static final Block AZURE_BLUET = register(
         "azure_bluet",
-        settings -> new FlowerBlock(StatusEffects.BLINDNESS, 8.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.BLINDNESS, 11.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -970,7 +970,7 @@ public class Blocks {
     );
     public static final Block RED_TULIP = register(
         "red_tulip",
-        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 9.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 7.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -981,7 +981,7 @@ public class Blocks {
     );
     public static final Block ORANGE_TULIP = register(
         "orange_tulip",
-        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 9.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 7.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -992,7 +992,7 @@ public class Blocks {
     );
     public static final Block WHITE_TULIP = register(
         "white_tulip",
-        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 9.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 7.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -1003,7 +1003,7 @@ public class Blocks {
     );
     public static final Block PINK_TULIP = register(
         "pink_tulip",
-        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 9.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.WEAKNESS, 7.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -1014,7 +1014,7 @@ public class Blocks {
     );
     public static final Block OXEYE_DAISY = register(
         "oxeye_daisy",
-        settings -> new FlowerBlock(StatusEffects.REGENERATION, 8.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.REGENERATION, 7.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -1025,7 +1025,7 @@ public class Blocks {
     );
     public static final Block CORNFLOWER = register(
         "cornflower",
-        settings -> new FlowerBlock(StatusEffects.JUMP_BOOST, 6.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.JUMP_BOOST, 5.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -1036,7 +1036,7 @@ public class Blocks {
     );
     public static final Block WITHER_ROSE = register(
         "wither_rose",
-        settings -> new WitherRoseBlock(StatusEffects.WITHER, 8.0F, settings),
+        settings -> new WitherRoseBlock(StatusEffects.WITHER, 7.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -1047,7 +1047,7 @@ public class Blocks {
     );
     public static final Block LILY_OF_THE_VALLEY = register(
         "lily_of_the_valley",
-        settings -> new FlowerBlock(StatusEffects.POISON, 12.0F, settings),
+        settings -> new FlowerBlock(StatusEffects.POISON, 11.0F, settings),
         AbstractBlock.Settings.create()
             .mapColor(MapColor.DARK_GREEN)
             .noCollision()
@@ -2324,6 +2324,7 @@ public class Blocks {
         MultifaceBlock::new,
         AbstractBlock.Settings.create()
             .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .replaceable()
             .noCollision()
             .sounds(BlockSoundGroup.RESIN)
             .burnable()
@@ -6534,7 +6535,7 @@ public class Blocks {
         "open_eyeblossom",
         settings -> new EyeblossomBlock(EyeblossomBlock.EyeblossomState.OPEN, settings),
         AbstractBlock.Settings.create()
-            .mapColor(PALE_OAK_LEAVES.getDefaultMapColor())
+            .mapColor(CREAKING_HEART.getDefaultMapColor())
             .noCollision()
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)
@@ -6546,7 +6547,7 @@ public class Blocks {
         "closed_eyeblossom",
         settings -> new EyeblossomBlock(EyeblossomBlock.EyeblossomState.CLOSED, settings),
         AbstractBlock.Settings.create()
-            .mapColor(CREAKING_HEART.getDefaultMapColor())
+            .mapColor(PALE_OAK_LEAVES.getDefaultMapColor())
             .noCollision()
             .breakInstantly()
             .sounds(BlockSoundGroup.GRASS)

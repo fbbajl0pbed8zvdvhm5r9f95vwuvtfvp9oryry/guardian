@@ -158,6 +158,7 @@ public abstract class PlayerEntity extends LivingEntity {
     protected static final TrackedData<NbtCompound> RIGHT_SHOULDER_ENTITY = DataTracker.registerData(
         PlayerEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND
     );
+    public static final int field_55202 = 60;
     private long shoulderEntityAddedTime;
     final PlayerInventory inventory = new PlayerInventory(this);
     protected EnderChestInventory enderChestInventory = new EnderChestInventory();
@@ -165,6 +166,8 @@ public abstract class PlayerEntity extends LivingEntity {
     public ScreenHandler currentScreenHandler;
     protected HungerManager hungerManager = new HungerManager();
     protected int abilityResyncCountdown;
+    private boolean loaded = false;
+    protected int remainingLoadTicks = 60;
     public float prevStrideDistance;
     public float strideDistance;
     public int experiencePickUpDelay;
@@ -254,7 +257,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void tick() {
         this.noClip = this.isSpectator();
-        if (this.isSpectator()) {
+        if (this.isSpectator() || this.hasVehicle()) {
             this.setOnGround(false);
         }
 
@@ -2231,6 +2234,29 @@ public abstract class PlayerEntity extends LivingEntity {
             return this.isSprinting() ? this.abilities.getFlySpeed() * 2.0F : this.abilities.getFlySpeed();
         } else {
             return this.isSprinting() ? 0.025999999F : 0.02F;
+        }
+    }
+
+    /**
+     * {@return whether the player is considered "loaded", either because the client
+     * acknowledged loading or because the 60-tick timer elapsed}
+     * 
+     * <p>If {@code false}, the player is invulnerable and cannot perform most actions.
+     */
+    public boolean isLoaded() {
+        return this.loaded || this.remainingLoadTicks <= 0;
+    }
+
+    public void tickLoaded() {
+        if (!this.loaded) {
+            this.remainingLoadTicks--;
+        }
+    }
+
+    public void setLoaded(boolean loaded) {
+        this.loaded = loaded;
+        if (!this.loaded) {
+            this.remainingLoadTicks = 60;
         }
     }
 

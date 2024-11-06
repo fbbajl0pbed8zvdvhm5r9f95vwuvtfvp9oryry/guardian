@@ -57,7 +57,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
 
     public ShulkerBoxBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.SHULKER_BOX, pos, state);
-        this.cachedColor = ShulkerBoxBlock.getColor(state.getBlock());
+        this.cachedColor = state.getBlock() instanceof ShulkerBoxBlock shulkerBoxBlock ? shulkerBoxBlock.getColor() : null;
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, ShulkerBoxBlockEntity blockEntity) {

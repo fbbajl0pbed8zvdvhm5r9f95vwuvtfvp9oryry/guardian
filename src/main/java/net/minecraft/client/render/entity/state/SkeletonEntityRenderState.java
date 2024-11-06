@@ -7,5 +7,6 @@ import net.fabricmc.api.Environment;
 public class SkeletonEntityRenderState extends BipedEntityRenderState {
     public boolean attacking;
     public boolean shaking;
+    public boolean holdingBow;
 }
 

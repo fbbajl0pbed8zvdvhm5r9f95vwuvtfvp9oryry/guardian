@@ -1,6 +1,7 @@
 package net.minecraft.entity.passive;
 
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -28,7 +29,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 
 public class SquidEntity extends WaterAnimalEntity {
     public float tiltAngle;
@@ -303,10 +303,10 @@ public class SquidEntity extends WaterAnimalEntity {
         }
     }
 
-    class SwimGoal extends Goal {
+    static class SwimGoal extends Goal {
         private final SquidEntity squid;
 
-        public SwimGoal(final SquidEntity squid) {
+        public SwimGoal(SquidEntity squid) {
             this.squid = squid;
         }
 

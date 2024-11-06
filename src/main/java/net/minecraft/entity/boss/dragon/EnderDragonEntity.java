@@ -562,7 +562,14 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             }
         }
 
-        this.move(MovementType.SELF, new Vec3d(0.0, 0.1F, 0.0));
+        Vec3d vec3d = new Vec3d(0.0, 0.1F, 0.0);
+        this.move(MovementType.SELF, vec3d);
+
+        for (EnderDragonPart enderDragonPart : this.parts) {
+            enderDragonPart.resetPosition();
+            enderDragonPart.setPosition(enderDragonPart.getPos().add(vec3d));
+        }
+
         if (this.ticksSinceDeath == 200 && this.getWorld() instanceof ServerWorld serverWorld2) {
             if (serverWorld2.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
                 ExperienceOrbEntity.spawn(serverWorld2, this.getPos(), MathHelper.floor(i * 0.2F));

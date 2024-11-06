@@ -15,6 +15,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.equipment.EquipmentAsset;
 import net.minecraft.item.equipment.trim.ArmorTrim;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.equipment.trim.ArmorTrimMaterials;
@@ -26,7 +27,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
@@ -83,17 +83,17 @@ public class SpawnArmorTrimsCommand {
         Registry<ArmorTrimPattern> registry = world.getRegistryManager().getOrThrow(RegistryKeys.TRIM_PATTERN);
         Registry<ArmorTrimMaterial> registry2 = world.getRegistryManager().getOrThrow(RegistryKeys.TRIM_MATERIAL);
         RegistryWrapper<Item> registryWrapper = world.createCommandRegistryWrapper(RegistryKeys.ITEM);
-        Map<Identifier, List<Item>> map = registryWrapper.streamEntries()
+        Map<RegistryKey<EquipmentAsset>, List<Item>> map = registryWrapper.streamEntries()
             .map(RegistryEntry.Reference::value)
             .filter(
                 itemx -> {
                     EquippableComponent equippableComponentx = itemx.getComponents().get(DataComponentTypes.EQUIPPABLE);
                     return equippableComponentx != null
                         && equippableComponentx.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR
-                        && equippableComponentx.model().isPresent();
+                        && equippableComponentx.assetId().isPresent();
                 }
             )
-            .collect(Collectors.groupingBy(itemx -> itemx.getComponents().get(DataComponentTypes.EQUIPPABLE).model().get()));
+            .collect(Collectors.groupingBy(itemx -> itemx.getComponents().get(DataComponentTypes.EQUIPPABLE).assetId().get()));
         registry.stream()
             .sorted(Comparator.comparing(pattern -> PATTERN_INDEX_GETTER.applyAsInt(registry.getKey(pattern).orElse(null))))
             .forEachOrdered(

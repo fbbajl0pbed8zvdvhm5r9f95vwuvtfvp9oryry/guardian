@@ -328,11 +328,9 @@ public class CatEntity extends TameableEntity implements VariantHolder<RegistryE
             if (this.isTamed()) {
                 catEntity.setOwnerUuid(this.getOwnerUuid());
                 catEntity.setTamed(true, true);
-                if (this.random.nextBoolean()) {
-                    catEntity.setCollarColor(this.getCollarColor());
-                } else {
-                    catEntity.setCollarColor(catEntity2.getCollarColor());
-                }
+                DyeColor dyeColor = this.getCollarColor();
+                DyeColor dyeColor2 = catEntity2.getCollarColor();
+                catEntity.setCollarColor(DyeColor.mixColors(serverWorld, dyeColor, dyeColor2));
             }
         }
 

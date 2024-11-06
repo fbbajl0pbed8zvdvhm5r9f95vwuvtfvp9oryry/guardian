@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.WitherEntityModel;
 import net.minecraft.client.render.entity.state.WitherEntityRenderState;
 import net.minecraft.util.Identifier;
@@ -14,7 +14,7 @@ public class WitherArmorFeatureRenderer extends EnergySwirlOverlayFeatureRendere
     private static final Identifier SKIN = Identifier.ofVanilla("textures/entity/wither/wither_armor.png");
     private final WitherEntityModel model;
 
-    public WitherArmorFeatureRenderer(FeatureRendererContext<WitherEntityRenderState, WitherEntityModel> context, EntityModelLoader loader) {
+    public WitherArmorFeatureRenderer(FeatureRendererContext<WitherEntityRenderState, WitherEntityModel> context, LoadedEntityModels loader) {
         super(context);
         this.model = new WitherEntityModel(loader.getModelPart(EntityModelLayers.WITHER_ARMOR));
     }

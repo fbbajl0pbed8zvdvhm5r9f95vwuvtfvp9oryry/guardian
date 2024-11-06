@@ -574,7 +574,6 @@ public class WardenEntity extends HostileEntity implements Vibrations {
             @Override
             protected PathNodeNavigator createPathNodeNavigator(int range) {
                 this.nodeMaker = new LandPathNodeMaker();
-                this.nodeMaker.setCanEnterOpenDoors(true);
                 return new PathNodeNavigator(this.nodeMaker, range) {
                     @Override
                     protected float getDistance(PathNode a, PathNode b) {

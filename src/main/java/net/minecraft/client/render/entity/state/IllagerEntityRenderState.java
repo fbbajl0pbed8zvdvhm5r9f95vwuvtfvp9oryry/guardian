@@ -6,7 +6,7 @@ import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.util.Arm;
 
 @Environment(EnvType.CLIENT)
-public class IllagerEntityRenderState extends LivingEntityRenderState {
+public class IllagerEntityRenderState extends ArmedEntityRenderState {
     public boolean hasVehicle;
     public boolean attacking;
     public Arm illagerMainArm = Arm.RIGHT;

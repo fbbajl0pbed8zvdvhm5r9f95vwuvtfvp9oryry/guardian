@@ -5,6 +5,7 @@ import java.util.AbstractList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -26,19 +27,14 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends ContainerWidget {
-    protected static final int field_45909 = 6;
-    private static final Identifier SCROLLER_TEXTURE = Identifier.ofVanilla("widget/scroller");
-    private static final Identifier SCROLLER_BACKGROUND_TEXTURE = Identifier.ofVanilla("widget/scroller_background");
     private static final Identifier MENU_LIST_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/menu_list_background.png");
     private static final Identifier INWORLD_MENU_LIST_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/inworld_menu_list_background.png");
     protected final MinecraftClient client;
     protected final int itemHeight;
     private final List<E> children = new EntryListWidget.Entries();
     protected boolean centerListVertically = true;
-    private double scrollAmount;
     private boolean renderHeader;
     protected int headerHeight;
-    private boolean scrolling;
     @Nullable
     private E selected;
     @Nullable
@@ -50,12 +46,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.itemHeight = itemHeight;
     }
 
-    protected void setRenderHeader(boolean renderHeader, int headerHeight) {
-        this.renderHeader = renderHeader;
+    public EntryListWidget(MinecraftClient client, int width, int height, int y, int itemHeight, int headerHeight) {
+        this(client, width, height, y, itemHeight);
+        this.renderHeader = true;
         this.headerHeight = headerHeight;
-        if (!renderHeader) {
-            this.headerHeight = 0;
-        }
     }
 
     /**
@@ -112,15 +106,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected void addEntryToTop(E entry) {
-        double d = this.getMaxScroll() - this.getScrollAmount();
+        double d = this.getMaxScrollY() - this.getScrollY();
         this.children.add(0, entry);
-        this.setScrollAmount(this.getMaxScroll() - d);
+        this.setScrollY(this.getMaxScrollY() - d);
     }
 
     protected boolean removeEntryWithoutScrolling(E entry) {
-        double d = this.getMaxScroll() - this.getScrollAmount();
+        double d = this.getMaxScrollY() - this.getScrollY();
         boolean bl = this.removeEntry(entry);
-        this.setScrollAmount(this.getMaxScroll() - d);
+        this.setScrollY(this.getMaxScrollY() - d);
         return bl;
     }
 
@@ -138,7 +132,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         int j = this.getX() + this.width / 2;
         int k = j - i;
         int l = j + i;
-        int m = MathHelper.floor(y - this.getY()) - this.headerHeight + (int)this.getScrollAmount() - 4;
+        int m = MathHelper.floor(y - this.getY()) - this.headerHeight + (int)this.getScrollY() - 4;
         int n = m / this.itemHeight;
         return x >= k && x <= l && n >= 0 && m >= 0 && n < this.getEntryCount() ? this.children().get(n) : null;
     }
@@ -153,17 +147,9 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.refreshScroll();
     }
 
-    protected int getMaxPosition() {
-        return this.getEntryCount() * this.itemHeight + this.headerHeight;
-    }
-
-    /**
-     * Called when the header is clicked.
-     * 
-     * @return {@code true} to indicate that the event handling is successful/valid
-     */
-    protected boolean clickedHeader(int x, int y) {
-        return false;
+    @Override
+    protected int getContentsHeightWithPadding() {
+        return this.getEntryCount() * this.itemHeight + this.headerHeight + 4;
     }
 
     protected void renderHeader(DrawContext context, int x, int y) {
@@ -179,31 +165,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.enableScissor(context);
         if (this.renderHeader) {
             int i = this.getRowLeft();
-            int j = this.getY() + 4 - (int)this.getScrollAmount();
+            int j = this.getY() + 4 - (int)this.getScrollY();
             this.renderHeader(context, i, j);
         }
 
         this.renderList(context, mouseX, mouseY, delta);
         context.disableScissor();
         this.drawHeaderAndFooterSeparators(context);
-        if (this.isScrollbarVisible()) {
-            int k = this.getScrollbarX();
-            int l = (int)((float)(this.height * this.height) / this.getMaxPosition());
-            l = MathHelper.clamp(l, 32, this.height - 8);
-            int m = (int)this.getScrollAmount() * (this.height - l) / this.getMaxScroll() + this.getY();
-            if (m < this.getY()) {
-                m = this.getY();
-            }
-
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SCROLLER_BACKGROUND_TEXTURE, k, this.getY(), 6, this.getHeight());
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SCROLLER_TEXTURE, k, m, 6, l);
-        }
-
+        this.drawScrollbar(context);
         this.renderDecorations(context, mouseX, mouseY);
-    }
-
-    protected boolean isScrollbarVisible() {
-        return this.getMaxScroll() > 0;
     }
 
     protected void drawHeaderAndFooterSeparators(DrawContext context) {
@@ -221,7 +191,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             this.getX(),
             this.getY(),
             this.getRight(),
-            this.getBottom() + (int)this.getScrollAmount(),
+            this.getBottom() + (int)this.getScrollY(),
             this.getWidth(),
             this.getHeight(),
             32,
@@ -234,7 +204,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected void centerScrollOn(E entry) {
-        this.setScrollAmount(this.children().indexOf(entry) * this.itemHeight + this.itemHeight / 2 - this.height / 2);
+        this.setScrollY(this.children().indexOf(entry) * this.itemHeight + this.itemHeight / 2 - this.height / 2);
     }
 
     protected void ensureVisible(E entry) {
@@ -251,130 +221,38 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     private void scroll(int amount) {
-        this.setScrollAmount(this.getScrollAmount() + amount);
+        this.setScrollY(this.getScrollY() + amount);
     }
 
-    public double getScrollAmount() {
-        return this.scrollAmount;
+    @Override
+    protected double getDeltaYPerScroll() {
+        return this.itemHeight / 2.0;
     }
 
-    /**
-     * Sets the scroll amount to {@code amount}. Unlike {@link #setScrollAmount},
-     * this has no side effects (like loading more entries).
-     */
-    public void setScrollAmountOnly(double amount) {
-        this.scrollAmount = MathHelper.clamp(amount, 0.0, this.getMaxScroll());
-    }
-
-    public void setScrollAmount(double amount) {
-        this.setScrollAmountOnly(amount);
-    }
-
-    public void refreshScroll() {
-        this.setScrollAmountOnly(this.getScrollAmount());
-    }
-
-    public int getMaxScroll() {
-        return Math.max(0, this.getMaxPosition() - (this.height - 4));
-    }
-
-    protected void updateScrollingState(double mouseX, double mouseY, int button) {
-        this.scrolling = button == 0 && mouseX >= this.getScrollbarX() && mouseX < this.getScrollbarX() + 6;
-    }
-
+    @Override
     protected int getScrollbarX() {
-        return this.getDefaultScrollbarX();
-    }
-
-    protected int getDefaultScrollbarX() {
-        return this.getBorderBoxRight() + this.getScrollbarMarginX();
-    }
-
-    private int getScrollbarMarginX() {
-        return 10;
-    }
-
-    protected boolean isSelectButton(int button) {
-        return button == 0;
+        return this.getRowRight() + 6 + 2;
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.isSelectButton(button)) {
-            return false;
-        }
-
-        this.updateScrollingState(mouseX, mouseY, button);
-        if (!this.isMouseOver(mouseX, mouseY)) {
-            return false;
-        }
-
-        E entry = this.getEntryAtPosition(mouseX, mouseY);
-        if (entry != null) {
-            if (entry.mouseClicked(mouseX, mouseY, button)) {
-                E entry2 = this.getFocused();
-                if (entry2 != entry && entry2 instanceof ParentElement parentElement) {
-                    parentElement.setFocused(null);
-                }
-
-                this.setFocused(entry);
-                this.setDragging(true);
-                return true;
-            }
-        } else if (this.clickedHeader(
-            (int)(mouseX - (this.getX() + this.width / 2 - this.getRowWidth() / 2)), (int)(mouseY - this.getY()) + (int)this.getScrollAmount() - 4
-        )) {
-            return true;
-        }
-
-        return this.scrolling;
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return this.getFocused() != null ? this.getFocused().mouseReleased(mouseX, mouseY, button) : false;
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)) {
-            return true;
-        }
-
-        if (button == 0 && this.scrolling) {
-            if (mouseY < this.getY()) {
-                this.setScrollAmount(0.0);
-            } else if (mouseY > this.getBottom()) {
-                this.setScrollAmount(this.getMaxScroll());
-            } else {
-                double d = Math.max(1, this.getMaxScroll());
-                int i = this.height;
-                int j = MathHelper.clamp((int)((float)(i * i) / this.getMaxPosition()), 32, i - 8);
-                double e = Math.max(1.0, d / (i - j));
-                this.setScrollAmount(this.getScrollAmount() + deltaY * e);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        this.setScrollAmount(this.getScrollAmount() - verticalAmount * this.itemHeight / 2.0);
-        return true;
+    public Optional<Element> hoveredElement(double mouseX, double mouseY) {
+        return Optional.ofNullable(this.getEntryAtPosition(mouseX, mouseY));
     }
 
     @Override
     public void setFocused(@Nullable Element focused) {
+        E entry = this.getFocused();
+        if (entry != focused && entry instanceof ParentElement parentElement) {
+            parentElement.setFocused(null);
+        }
+
         super.setFocused(focused);
         int i = this.children.indexOf(focused);
         if (i >= 0) {
-            E entry = this.children.get(i);
-            this.setSelected(entry);
+            E entry2 = this.children.get(i);
+            this.setSelected(entry2);
             if (this.client.getNavigationType().isKeyboard()) {
-                this.ensureVisible(entry);
+                this.ensureVisible(entry2);
             }
         }
     }
@@ -415,11 +293,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return null;
     }
 
-    @Override
-    public boolean isMouseOver(double mouseX, double mouseY) {
-        return mouseY >= this.getY() && mouseY <= this.getBottom() && mouseX >= this.getX() && mouseX <= this.getRight();
-    }
-
     protected void renderList(DrawContext context, int mouseX, int mouseY, float delta) {
         int i = this.getRowLeft();
         int j = this.getRowWidth();
@@ -457,20 +330,12 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return this.getX() + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
-    private int getBorderBoxLeft() {
-        return this.getX() + this.width / 2 - this.getRowWidth() / 2;
-    }
-
     public int getRowRight() {
         return this.getRowLeft() + this.getRowWidth();
     }
 
-    private int getBorderBoxRight() {
-        return this.getBorderBoxLeft() + this.getRowWidth();
-    }
-
     public int getRowTop(int index) {
-        return this.getY() + 4 - (int)this.getScrollAmount() + index * this.itemHeight + this.headerHeight;
+        return this.getY() + 4 - (int)this.getScrollY() + index * this.itemHeight + this.headerHeight;
     }
 
     public int getRowBottom(int index) {

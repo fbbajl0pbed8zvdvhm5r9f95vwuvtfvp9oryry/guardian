@@ -764,10 +764,10 @@ public class WorldChunk extends Chunk {
         void setUnsaved(ChunkPos pos);
     }
 
-    class WrappedBlockEntityTickInvoker implements BlockEntityTickInvoker {
+    static class WrappedBlockEntityTickInvoker implements BlockEntityTickInvoker {
         private BlockEntityTickInvoker wrapped;
 
-        WrappedBlockEntityTickInvoker(final BlockEntityTickInvoker wrapped) {
+        WrappedBlockEntityTickInvoker(BlockEntityTickInvoker wrapped) {
             this.wrapped = wrapped;
         }
 

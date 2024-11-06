@@ -156,9 +156,9 @@ public class BeaconScreenHandler extends ScreenHandler {
         return !this.payment.getStack(0).isEmpty();
     }
 
-    class PaymentSlot extends Slot {
-        public PaymentSlot(final Inventory inventory, final int index, final int x, final int y) {
-            super(inventory, index, x, y);
+    static class PaymentSlot extends Slot {
+        public PaymentSlot(Inventory inventory, int i, int j, int k) {
+            super(inventory, i, j, k);
         }
 
         @Override

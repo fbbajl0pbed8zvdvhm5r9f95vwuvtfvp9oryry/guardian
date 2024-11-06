@@ -21,7 +21,7 @@ public class BoggedEntityRenderer extends AbstractSkeletonEntityRenderer<BoggedE
             EntityModelLayers.BOGGED_OUTER_ARMOR,
             new BoggedEntityModel(context.getPart(EntityModelLayers.BOGGED))
         );
-        this.addFeature(new SkeletonOverlayFeatureRenderer<>(this, context.getModelLoader(), EntityModelLayers.BOGGED_OUTER, OVERLAY_TEXTURE));
+        this.addFeature(new SkeletonOverlayFeatureRenderer<>(this, context.getEntityModels(), EntityModelLayers.BOGGED_OUTER, OVERLAY_TEXTURE));
     }
 
     public Identifier getTexture(BoggedEntityRenderState boggedEntityRenderState) {

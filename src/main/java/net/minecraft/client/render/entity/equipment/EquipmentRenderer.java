@@ -19,8 +19,11 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.DyedColorComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.equipment.EquipmentModel;
+import net.minecraft.item.equipment.EquipmentAsset;
 import net.minecraft.item.equipment.trim.ArmorTrim;
+import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -36,27 +39,24 @@ public class EquipmentRenderer {
     public EquipmentRenderer(EquipmentModelLoader equipmentModelLoader, SpriteAtlasTexture armorTrimsAtlas) {
         this.equipmentModelLoader = equipmentModelLoader;
         this.layerTextures = Util.memoize(key -> key.layer.getFullTextureId(key.layerType));
-        this.trimSprites = Util.memoize(key -> {
-            Identifier identifier = key.trim.getTexture(key.layerType, key.equipmentModelId);
-            return armorTrimsAtlas.getSprite(identifier);
-        });
+        this.trimSprites = Util.memoize(key -> armorTrimsAtlas.getSprite(key.getTexture()));
     }
 
     public void render(
         EquipmentModel.LayerType layerType,
-        Identifier modelId,
+        RegistryKey<EquipmentAsset> assetKey,
         Model model,
         ItemStack stack,
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
         int light
     ) {
-        this.render(layerType, modelId, model, stack, matrices, vertexConsumers, light, null);
+        this.render(layerType, assetKey, model, stack, matrices, vertexConsumers, light, null);
     }
 
     public void render(
         EquipmentModel.LayerType layerType,
-        Identifier modelId,
+        RegistryKey<EquipmentAsset> assetKey,
         Model model,
         ItemStack stack,
         MatrixStack matrices,
@@ -64,7 +64,7 @@ public class EquipmentRenderer {
         int light,
         @Nullable Identifier texture
     ) {
-        List<EquipmentModel.Layer> list = this.equipmentModelLoader.get(modelId).getLayers(layerType);
+        List<EquipmentModel.Layer> list = this.equipmentModelLoader.get(assetKey).getLayers(layerType);
         if (!list.isEmpty()) {
             int i = stack.isIn(ItemTags.DYEABLE) ? DyedColorComponent.getColor(stack, 0) : 0;
             boolean bl = stack.hasGlint();
@@ -83,7 +83,7 @@ public class EquipmentRenderer {
 
             ArmorTrim armorTrim = stack.get(DataComponentTypes.TRIM);
             if (armorTrim != null) {
-                Sprite sprite = this.trimSprites.apply(new EquipmentRenderer.TrimSpriteKey(armorTrim, layerType, modelId));
+                Sprite sprite = this.trimSprites.apply(new EquipmentRenderer.TrimSpriteKey(armorTrim, layerType, assetKey));
                 VertexConsumer vertexConsumer2 = sprite.getTextureSpecificVertexConsumer(
                     vertexConsumers.getBuffer(TexturedRenderLayers.getArmorTrims(armorTrim.pattern().value().decal()))
                 );
@@ -107,7 +107,17 @@ public class EquipmentRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    record TrimSpriteKey(ArmorTrim trim, EquipmentModel.LayerType layerType, Identifier equipmentModelId) {
+    record TrimSpriteKey(ArmorTrim trim, EquipmentModel.LayerType layerType, RegistryKey<EquipmentAsset> equipmentAssetId) {
+        private static String getAssetName(RegistryEntry<ArmorTrimMaterial> material, RegistryKey<EquipmentAsset> assetKey) {
+            String string = material.value().overrideArmorAssets().get(assetKey);
+            return string != null ? string : material.value().assetName();
+        }
+
+        public Identifier getTexture() {
+            Identifier identifier = this.trim.pattern().value().assetId();
+            String string = getAssetName(this.trim.material(), this.equipmentAssetId);
+            return identifier.withPath(path -> "trims/entity/" + this.layerType.asString() + "/" + path + "_" + string);
+        }
     }
 }
 

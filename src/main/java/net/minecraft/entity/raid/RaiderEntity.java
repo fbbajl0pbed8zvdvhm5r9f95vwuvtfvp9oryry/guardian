@@ -299,7 +299,7 @@ public abstract class RaiderEntity extends PatrolEntity {
             BlockPos blockPos = this.raider.getBlockPos();
             Optional<BlockPos> optional = serverWorld.getPointOfInterestStorage()
                 .getPosition(
-                    registryEntry -> registryEntry.matchesKey(PointOfInterestTypes.HOME),
+                    poi -> poi.matchesKey(PointOfInterestTypes.HOME),
                     this::canLootHome,
                     PointOfInterestStorage.OccupationStatus.ANY,
                     blockPos,
@@ -413,7 +413,7 @@ public abstract class RaiderEntity extends PatrolEntity {
         }
     }
 
-    protected class PatrolApproachGoal extends Goal {
+    protected static class PatrolApproachGoal extends Goal {
         private final RaiderEntity raider;
         private final float squaredDistance;
         public final TargetPredicate closeRaiderPredicate = TargetPredicate.createNonAttackable()
@@ -421,8 +421,8 @@ public abstract class RaiderEntity extends PatrolEntity {
             .ignoreVisibility()
             .ignoreDistanceScalingFactor();
 
-        public PatrolApproachGoal(final IllagerEntity illager, final float distance) {
-            this.raider = illager;
+        public PatrolApproachGoal(IllagerEntity raider, float distance) {
+            this.raider = raider;
             this.squaredDistance = distance * distance;
             this.setControls(EnumSet.of(Goal.Control.MOVE, Goal.Control.LOOK));
         }

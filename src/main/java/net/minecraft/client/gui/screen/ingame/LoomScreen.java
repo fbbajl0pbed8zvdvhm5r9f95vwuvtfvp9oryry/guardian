@@ -71,7 +71,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     @Override
     protected void init() {
         super.init();
-        this.bannerField = this.client.getEntityModelLoader().getModelPart(EntityModelLayers.STANDING_BANNER).getChild("flag");
+        this.bannerField = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG).getChild("flag");
     }
 
     @Override
@@ -114,11 +114,9 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
             context.getMatrices().push();
             context.getMatrices().translate(i + 139, j + 52, 0.0F);
             context.getMatrices().scale(24.0F, 24.0F, 1.0F);
-            context.getMatrices().translate(0.5F, -0.5F, 0.5F);
+            context.getMatrices().translate(0.5F, 0.0F, 0.5F);
             float f = 0.6666667F;
             context.getMatrices().scale(0.6666667F, 0.6666667F, -0.6666667F);
-            this.bannerField.pitch = 0.0F;
-            this.bannerField.pivotY = -32.0F;
             DyeColor dyeColor = ((BannerItem)slot4.getStack().getItem()).getColor();
             context.draw(
                 vertexConsumers -> BannerBlockEntityRenderer.renderCanvas(
@@ -179,12 +177,10 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         matrixStack.push();
         matrixStack.translate(x + 0.5F, y + 16, 0.0F);
         matrixStack.scale(6.0F, -6.0F, 1.0F);
-        matrixStack.translate(0.5F, 0.5F, 0.0F);
+        matrixStack.translate(0.5F, 0.0F, 0.0F);
         matrixStack.translate(0.5F, 0.5F, 0.5F);
         float f = 0.6666667F;
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        this.bannerField.pitch = 0.0F;
-        this.bannerField.pivotY = -32.0F;
         BannerPatternsComponent bannerPatternsComponent = new BannerPatternsComponent.Builder().add(pattern, DyeColor.WHITE).build();
         context.draw(
             vertexConsumers -> BannerBlockEntityRenderer.renderCanvas(

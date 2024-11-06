@@ -6,27 +6,21 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.PandaEntityModel;
 import net.minecraft.client.render.entity.state.PandaEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntityRenderState, PandaEntityModel> {
-    private final ItemRenderer itemRenderer;
-
-    public PandaHeldItemFeatureRenderer(FeatureRendererContext<PandaEntityRenderState, PandaEntityModel> context, ItemRenderer itemRenderer) {
-        super(context);
-        this.itemRenderer = itemRenderer;
+    public PandaHeldItemFeatureRenderer(FeatureRendererContext<PandaEntityRenderState, PandaEntityModel> featureRendererContext) {
+        super(featureRendererContext);
     }
 
     public void render(
         MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, PandaEntityRenderState pandaEntityRenderState, float f, float g
     ) {
-        BakedModel bakedModel = pandaEntityRenderState.getMainHandItemModel();
-        if (bakedModel != null && pandaEntityRenderState.sitting && !pandaEntityRenderState.scaredByThunderstorm) {
+        ItemRenderState itemRenderState = pandaEntityRenderState.itemRenderState;
+        if (!itemRenderState.isEmpty() && pandaEntityRenderState.sitting && !pandaEntityRenderState.scaredByThunderstorm) {
             float h = -0.6F;
             float j = 1.4F;
             if (pandaEntityRenderState.eating) {
@@ -36,9 +30,7 @@ public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntityRen
 
             matrixStack.push();
             matrixStack.translate(0.1F, j, h);
-            ItemStack itemStack = pandaEntityRenderState.getMainHandStack();
-            this.itemRenderer
-                .renderItem(itemStack, ModelTransformationMode.GROUND, false, matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV, bakedModel);
+            itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

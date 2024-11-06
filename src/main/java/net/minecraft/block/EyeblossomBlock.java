@@ -20,10 +20,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 
 public class EyeblossomBlock extends FlowerBlock {
     public static final MapCodec<EyeblossomBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.BOOL.fieldOf("open").forGetter(eyeblossomBlock -> eyeblossomBlock.state.open), createSettingsCodec())
+        instance -> instance.group(Codec.BOOL.fieldOf("open").forGetter(block -> block.state.open), createSettingsCodec())
             .apply(instance, EyeblossomBlock::new)
     );
     private static final int NOTIFY_RANGE_XZ = 3;
@@ -58,7 +59,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (this.updateStateAndNotifyOthers(state, world, pos, random)) {
-            world.playSound((PlayerEntity)null, pos, this.state.longSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, this.state.getOpposite().longSound, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
 
         super.randomTick(state, world, pos, random);
@@ -67,7 +68,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (this.updateStateAndNotifyOthers(state, world, pos, random)) {
-            world.playSound((PlayerEntity)null, pos, this.state.sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, this.state.getOpposite().sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
 
         super.scheduledTick(state, world, pos, random);
@@ -82,9 +83,10 @@ public class EyeblossomBlock extends FlowerBlock {
             return false;
         }
 
-        BlockState blockState = this.state.getToggledBlockState();
-        world.setBlockState(pos, blockState, Block.NOTIFY_ALL);
-        this.state.spawnTrailParticle(world, pos, random);
+        EyeblossomBlock.EyeblossomState eyeblossomState = this.state.getOpposite();
+        world.setBlockState(pos, eyeblossomState.getBlockState(), Block.NOTIFY_ALL);
+        world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(state));
+        eyeblossomState.spawnTrailParticle(world, pos, random);
         BlockPos.iterate(pos.add(-3, -2, -3), pos.add(3, 2, 3)).forEach(otherPos -> {
             BlockState blockState2 = world.getBlockState(otherPos);
             if (blockState2 == state) {
@@ -112,8 +114,8 @@ public class EyeblossomBlock extends FlowerBlock {
     }
 
     public enum EyeblossomState {
-        OPEN(true, StatusEffects.BLINDNESS, 7.0F, SoundEvents.BLOCK_EYEBLOSSOM_OPEN_LONG, SoundEvents.BLOCK_EYEBLOSSOM_OPEN, 6250335),
-        CLOSED(false, StatusEffects.NAUSEA, 7.0F, SoundEvents.BLOCK_EYEBLOSSOM_CLOSE_LONG, SoundEvents.BLOCK_EYEBLOSSOM_CLOSE, 16545810);
+        OPEN(true, StatusEffects.BLINDNESS, 7.0F, SoundEvents.BLOCK_EYEBLOSSOM_OPEN_LONG, SoundEvents.BLOCK_EYEBLOSSOM_OPEN, 16545810),
+        CLOSED(false, StatusEffects.NAUSEA, 7.0F, SoundEvents.BLOCK_EYEBLOSSOM_CLOSE_LONG, SoundEvents.BLOCK_EYEBLOSSOM_CLOSE, 6250335);
 
         final boolean open;
         final RegistryEntry<StatusEffect> stewEffect;
@@ -140,6 +142,18 @@ public class EyeblossomBlock extends FlowerBlock {
 
         public BlockState getToggledBlockState() {
             return this == OPEN ? Blocks.CLOSED_EYEBLOSSOM.getDefaultState() : Blocks.OPEN_EYEBLOSSOM.getDefaultState();
+        }
+
+        public Block getBlock() {
+            return this.open ? Blocks.OPEN_EYEBLOSSOM : Blocks.CLOSED_EYEBLOSSOM;
+        }
+
+        public BlockState getBlockState() {
+            return this.getBlock().getDefaultState();
+        }
+
+        public EyeblossomBlock.EyeblossomState getOpposite() {
+            return of(!this.open);
         }
 
         public boolean isOpen() {

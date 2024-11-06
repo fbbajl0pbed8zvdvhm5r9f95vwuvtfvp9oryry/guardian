@@ -94,6 +94,7 @@ public class TridentItem extends Item implements ProjectileItem {
 
             RegistryEntry<SoundEvent> registryEntry = EnchantmentHelper.getEffect(stack, EnchantmentEffectComponentTypes.TRIDENT_SOUND)
                 .orElse(SoundEvents.ITEM_TRIDENT_THROW);
+            playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
             if (world instanceof ServerWorld serverWorld) {
                 stack.damage(1, playerEntity);
                 if (f == 0.0F) {
@@ -109,7 +110,6 @@ public class TridentItem extends Item implements ProjectileItem {
                 }
             }
 
-            playerEntity.incrementStat(Stats.USED.getOrCreateStat(this));
             if (f > 0.0F) {
                 float g = playerEntity.getYaw();
                 float h = playerEntity.getPitch();

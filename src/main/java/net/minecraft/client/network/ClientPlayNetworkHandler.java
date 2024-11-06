@@ -129,6 +129,7 @@ import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.MessageAcknowledgmentC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerLoadedC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSessionC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
@@ -621,7 +622,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 entity.updatePassengerPosition(this.client.player);
                 this.client.player.resetPosition();
                 if (entity.isLocalPlayerOrLogicalSideForUpdatingMovement()) {
-                    this.connection.send(new VehicleMoveC2SPacket(entity));
+                    this.connection.send(VehicleMoveC2SPacket.fromVehicle(entity));
                 }
             }
         }
@@ -2029,14 +2030,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         Entity entity = this.client.player.getRootVehicle();
         if (entity != this.client.player && entity.isLogicalSideForUpdatingMovement()) {
-            Vec3d vec3d = new Vec3d(packet.getX(), packet.getY(), packet.getZ());
+            Vec3d vec3d = packet.position();
             Vec3d vec3d2 = new Vec3d(entity.getLerpTargetX(), entity.getLerpTargetY(), entity.getLerpTargetZ());
             if (vec3d.distanceTo(vec3d2) > 1.0E-5F) {
                 entity.resetLerp();
-                entity.updatePositionAndAngles(vec3d.getX(), vec3d.getY(), vec3d.getZ(), packet.getYaw(), packet.getPitch());
+                entity.updatePositionAndAngles(vec3d.getX(), vec3d.getY(), vec3d.getZ(), packet.yaw(), packet.pitch());
             }
 
-            this.connection.send(new VehicleMoveC2SPacket(entity));
+            this.connection.send(VehicleMoveC2SPacket.fromVehicle(entity));
         }
     }
 
@@ -2603,6 +2604,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.worldSession.tick();
         if (this.worldLoadingState != null) {
             this.worldLoadingState.tick();
+            if (this.worldLoadingState.isReady() && !this.client.player.isLoaded()) {
+                this.connection.send(new PlayerLoadedC2SPacket());
+                this.client.player.setLoaded(true);
+            }
         }
     }
 

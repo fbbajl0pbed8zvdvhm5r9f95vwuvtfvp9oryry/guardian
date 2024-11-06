@@ -38,9 +38,9 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
                 context.getEquipmentRenderer()
             )
         );
-        this.addFeature(new HeldItemFeatureRenderer<>(this, context.getItemRenderer()));
-        this.addFeature(new ElytraFeatureRenderer<>(this, context.getModelLoader(), context.getEquipmentRenderer()));
-        this.addFeature(new HeadFeatureRenderer<>(this, context.getModelLoader(), context.getItemRenderer()));
+        this.addFeature(new HeldItemFeatureRenderer<>(this));
+        this.addFeature(new ElytraFeatureRenderer<>(this, context.getEntityModels(), context.getEquipmentRenderer()));
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels()));
     }
 
     public Identifier getTexture(ArmorStandEntityRenderState armorStandEntityRenderState) {
@@ -53,7 +53,7 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
 
     public void updateRenderState(ArmorStandEntity armorStandEntity, ArmorStandEntityRenderState armorStandEntityRenderState, float f) {
         super.updateRenderState(armorStandEntity, armorStandEntityRenderState, f);
-        BipedEntityRenderer.updateBipedRenderState(armorStandEntity, armorStandEntityRenderState, f);
+        BipedEntityRenderer.updateBipedRenderState(armorStandEntity, armorStandEntityRenderState, f, this.itemModelResolver);
         armorStandEntityRenderState.yaw = MathHelper.lerpAngleDegrees(f, armorStandEntity.prevYaw, armorStandEntity.getYaw());
         armorStandEntityRenderState.marker = armorStandEntity.isMarker();
         armorStandEntityRenderState.small = armorStandEntity.isSmall();

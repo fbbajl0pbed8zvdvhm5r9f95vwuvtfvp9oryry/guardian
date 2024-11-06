@@ -981,10 +981,10 @@ public class FoxEntity extends AnimalEntity implements VariantHolder<FoxEntity.T
         }
     }
 
-    class FollowParentGoal extends net.minecraft.entity.ai.goal.FollowParentGoal {
+    static class FollowParentGoal extends net.minecraft.entity.ai.goal.FollowParentGoal {
         private final FoxEntity fox;
 
-        public FollowParentGoal(final FoxEntity fox, final double speed) {
+        public FollowParentGoal(FoxEntity fox, double speed) {
             super(fox, speed);
             this.fox = fox;
         }

@@ -11,60 +11,26 @@ import net.fabricmc.api.Environment;
 import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
-public class ModelTransformation {
-    public static final ModelTransformation NONE = new ModelTransformation();
-    public final Transformation thirdPersonLeftHand;
-    public final Transformation thirdPersonRightHand;
-    public final Transformation firstPersonLeftHand;
-    public final Transformation firstPersonRightHand;
-    public final Transformation head;
-    public final Transformation gui;
-    public final Transformation ground;
-    public final Transformation fixed;
-
-    private ModelTransformation() {
-        this(
-            Transformation.IDENTITY,
-            Transformation.IDENTITY,
-            Transformation.IDENTITY,
-            Transformation.IDENTITY,
-            Transformation.IDENTITY,
-            Transformation.IDENTITY,
-            Transformation.IDENTITY,
-            Transformation.IDENTITY
-        );
-    }
-
-    public ModelTransformation(ModelTransformation other) {
-        this.thirdPersonLeftHand = other.thirdPersonLeftHand;
-        this.thirdPersonRightHand = other.thirdPersonRightHand;
-        this.firstPersonLeftHand = other.firstPersonLeftHand;
-        this.firstPersonRightHand = other.firstPersonRightHand;
-        this.head = other.head;
-        this.gui = other.gui;
-        this.ground = other.ground;
-        this.fixed = other.fixed;
-    }
-
-    public ModelTransformation(
-        Transformation thirdPersonLeftHand,
-        Transformation thirdPersonRightHand,
-        Transformation firstPersonLeftHand,
-        Transformation firstPersonRightHand,
-        Transformation head,
-        Transformation gui,
-        Transformation ground,
-        Transformation fixed
-    ) {
-        this.thirdPersonLeftHand = thirdPersonLeftHand;
-        this.thirdPersonRightHand = thirdPersonRightHand;
-        this.firstPersonLeftHand = firstPersonLeftHand;
-        this.firstPersonRightHand = firstPersonRightHand;
-        this.head = head;
-        this.gui = gui;
-        this.ground = ground;
-        this.fixed = fixed;
-    }
+public record ModelTransformation(
+    Transformation thirdPersonLeftHand,
+    Transformation thirdPersonRightHand,
+    Transformation firstPersonLeftHand,
+    Transformation firstPersonRightHand,
+    Transformation head,
+    Transformation gui,
+    Transformation ground,
+    Transformation fixed
+) {
+    public static final ModelTransformation NONE = new ModelTransformation(
+        Transformation.IDENTITY,
+        Transformation.IDENTITY,
+        Transformation.IDENTITY,
+        Transformation.IDENTITY,
+        Transformation.IDENTITY,
+        Transformation.IDENTITY,
+        Transformation.IDENTITY,
+        Transformation.IDENTITY
+    );
 
     public Transformation getTransformation(ModelTransformationMode renderMode) {
         return switch (renderMode) {
@@ -78,10 +44,6 @@ public class ModelTransformation {
             case FIXED -> this.fixed;
             default -> Transformation.IDENTITY;
         };
-    }
-
-    public boolean isTransformationDefined(ModelTransformationMode renderMode) {
-        return this.getTransformation(renderMode) != Transformation.IDENTITY;
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,9 +79,9 @@ public class ModelTransformation {
             );
         }
 
-        private Transformation parseModelTransformation(JsonDeserializationContext ctx, JsonObject jsonObject, ModelTransformationMode modelTransformationMode) {
-            String string = modelTransformationMode.asString();
-            return jsonObject.has(string) ? ctx.deserialize(jsonObject.get(string), Transformation.class) : Transformation.IDENTITY;
+        private Transformation parseModelTransformation(JsonDeserializationContext ctx, JsonObject json, ModelTransformationMode displayContext) {
+            String string = displayContext.asString();
+            return json.has(string) ? ctx.deserialize(json.get(string), Transformation.class) : Transformation.IDENTITY;
         }
     }
 }

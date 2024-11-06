@@ -54,8 +54,7 @@ public class ReloadableRegistries {
         return CompletableFuture.supplyAsync(() -> {
             MutableRegistry<T> mutableRegistry = new SimpleRegistry<>(type.registryKey(), Lifecycle.experimental());
             Map<Identifier, T> map = new HashMap<>();
-            String string = RegistryKeys.getPath(type.registryKey());
-            JsonDataLoader.load(resourceManager, string, ops, type.codec(), map);
+            JsonDataLoader.load(resourceManager, type.registryKey(), ops, type.codec(), map);
             map.forEach((id, value) -> mutableRegistry.add(RegistryKey.of(type.registryKey(), id), (T)value, DEFAULT_REGISTRY_ENTRY_INFO));
             TagGroupLoader.loadInitial(resourceManager, mutableRegistry);
             return mutableRegistry;

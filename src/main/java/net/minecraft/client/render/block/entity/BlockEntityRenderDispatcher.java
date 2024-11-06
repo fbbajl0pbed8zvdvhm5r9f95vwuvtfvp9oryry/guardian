@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
@@ -16,7 +17,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.ResourceManager;
@@ -31,25 +32,28 @@ import net.minecraft.world.World;
 public class BlockEntityRenderDispatcher implements SynchronousResourceReloader {
     private Map<BlockEntityType<?>, BlockEntityRenderer<?>> renderers = ImmutableMap.of();
     private final TextRenderer textRenderer;
-    private final EntityModelLoader entityModelLoader;
+    private final Supplier<LoadedEntityModels> entityModelsGetter;
     public World world;
     public Camera camera;
     public HitResult crosshairTarget;
-    private final Supplier<BlockRenderManager> blockRenderManager;
-    private final Supplier<ItemRenderer> itemRenderer;
-    private final Supplier<EntityRenderDispatcher> entityRenderDispatcher;
+    private final BlockRenderManager blockRenderManager;
+    private final ItemModelManager itemModelManager;
+    private final ItemRenderer itemRenderer;
+    private final EntityRenderDispatcher entityRenderDispatcher;
 
     public BlockEntityRenderDispatcher(
         TextRenderer textRenderer,
-        EntityModelLoader entityModelLoader,
-        Supplier<BlockRenderManager> blockRenderManager,
-        Supplier<ItemRenderer> itemRenderer,
-        Supplier<EntityRenderDispatcher> entityRenderDispatcher
+        Supplier<LoadedEntityModels> entityModelsGetter,
+        BlockRenderManager blockRenderManager,
+        ItemModelManager itemModelManager,
+        ItemRenderer itemRenderer,
+        EntityRenderDispatcher entityRenderDispatcher
     ) {
         this.itemRenderer = itemRenderer;
+        this.itemModelManager = itemModelManager;
         this.entityRenderDispatcher = entityRenderDispatcher;
         this.textRenderer = textRenderer;
-        this.entityModelLoader = entityModelLoader;
+        this.entityModelsGetter = entityModelsGetter;
         this.blockRenderManager = blockRenderManager;
     }
 
@@ -72,7 +76,14 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
         if (blockEntityRenderer != null) {
             if (blockEntity.hasWorld() && blockEntity.getType().supports(blockEntity.getCachedState())) {
                 if (blockEntityRenderer.isInRenderDistance(blockEntity, this.camera.getPos())) {
-                    runReported(blockEntity, () -> render(blockEntityRenderer, blockEntity, tickDelta, matrices, vertexConsumers));
+                    try {
+                        render(blockEntityRenderer, blockEntity, tickDelta, matrices, vertexConsumers);
+                    } catch (Throwable throwable) {
+                        CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
+                        CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
+                        blockEntity.populateCrashReport(crashReportSection);
+                        throw new CrashException(crashReport);
+                    }
                 }
             }
         }
@@ -92,27 +103,6 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
         renderer.render(blockEntity, tickDelta, matrices, vertexConsumers, i, OverlayTexture.DEFAULT_UV);
     }
 
-    public <E extends BlockEntity> boolean renderEntity(E entity, MatrixStack matrix, VertexConsumerProvider vertexConsumerProvider, int light, int overlay) {
-        BlockEntityRenderer<E> blockEntityRenderer = this.get(entity);
-        if (blockEntityRenderer == null) {
-            return true;
-        }
-
-        runReported(entity, () -> blockEntityRenderer.render(entity, 0.0F, matrix, vertexConsumerProvider, light, overlay));
-        return false;
-    }
-
-    private static void runReported(BlockEntity blockEntity, Runnable runnable) {
-        try {
-            runnable.run();
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
-            CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
-            blockEntity.populateCrashReport(crashReportSection);
-            throw new CrashException(crashReport);
-        }
-    }
-
     public void setWorld(@Nullable World world) {
         this.world = world;
         if (world == null) {
@@ -123,7 +113,13 @@ public class BlockEntityRenderDispatcher implements SynchronousResourceReloader 
     @Override
     public void reload(ResourceManager manager) {
         BlockEntityRendererFactory.Context context = new BlockEntityRendererFactory.Context(
-            this, this.blockRenderManager.get(), this.itemRenderer.get(), this.entityRenderDispatcher.get(), this.entityModelLoader, this.textRenderer
+            this,
+            this.blockRenderManager,
+            this.itemModelManager,
+            this.itemRenderer,
+            this.entityRenderDispatcher,
+            this.entityModelsGetter.get(),
+            this.textRenderer
         );
         this.renderers = BlockEntityRendererFactories.reload(context);
     }

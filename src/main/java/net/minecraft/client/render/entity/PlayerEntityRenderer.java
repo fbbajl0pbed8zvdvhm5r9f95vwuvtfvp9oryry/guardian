@@ -26,10 +26,12 @@ import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.ParrotEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.item.consume.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.ReadableScoreboardScore;
@@ -58,14 +60,14 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
                 ctx.getEquipmentRenderer()
             )
         );
-        this.addFeature(new PlayerHeldItemFeatureRenderer<>(this, ctx.getItemRenderer()));
+        this.addFeature(new PlayerHeldItemFeatureRenderer<>(this));
         this.addFeature(new StuckArrowsFeatureRenderer<>(this, ctx));
-        this.addFeature(new Deadmau5FeatureRenderer(this, ctx.getModelLoader()));
-        this.addFeature(new CapeFeatureRenderer(this, ctx.getModelLoader(), ctx.getEquipmentModelLoader()));
-        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getModelLoader(), ctx.getItemRenderer()));
-        this.addFeature(new ElytraFeatureRenderer<>(this, ctx.getModelLoader(), ctx.getEquipmentRenderer()));
-        this.addFeature(new ShoulderParrotFeatureRenderer(this, ctx.getModelLoader()));
-        this.addFeature(new TridentRiptideFeatureRenderer(this, ctx.getModelLoader()));
+        this.addFeature(new Deadmau5FeatureRenderer(this, ctx.getEntityModels()));
+        this.addFeature(new CapeFeatureRenderer(this, ctx.getEntityModels(), ctx.getEquipmentModelLoader()));
+        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getEntityModels()));
+        this.addFeature(new ElytraFeatureRenderer<>(this, ctx.getEntityModels(), ctx.getEquipmentRenderer()));
+        this.addFeature(new ShoulderParrotFeatureRenderer(this, ctx.getEntityModels()));
+        this.addFeature(new TridentRiptideFeatureRenderer(this, ctx.getEntityModels()));
         this.addFeature(new StuckStingersFeatureRenderer<>(this, ctx));
     }
 
@@ -78,23 +80,25 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         return playerEntityRenderState.isInSneakingPose ? vec3d.add(0.0, playerEntityRenderState.baseScale * -2.0F / 16.0, 0.0) : vec3d;
     }
 
-    public static BipedEntityModel.ArmPose getArmPose(PlayerEntityRenderState state, Arm arm) {
-        BipedEntityModel.ArmPose armPose = getArmPose(state, state.mainHandState, Hand.MAIN_HAND);
-        BipedEntityModel.ArmPose armPose2 = getArmPose(state, state.offHandState, Hand.OFF_HAND);
+    private static BipedEntityModel.ArmPose getArmPose(AbstractClientPlayerEntity player, Arm arm) {
+        ItemStack itemStack = player.getStackInHand(Hand.MAIN_HAND);
+        ItemStack itemStack2 = player.getStackInHand(Hand.OFF_HAND);
+        BipedEntityModel.ArmPose armPose = getArmPose(player, itemStack, Hand.MAIN_HAND);
+        BipedEntityModel.ArmPose armPose2 = getArmPose(player, itemStack2, Hand.OFF_HAND);
         if (armPose.isTwoHanded()) {
-            armPose2 = state.offHandState.empty ? BipedEntityModel.ArmPose.EMPTY : BipedEntityModel.ArmPose.ITEM;
+            armPose2 = itemStack2.isEmpty() ? BipedEntityModel.ArmPose.EMPTY : BipedEntityModel.ArmPose.ITEM;
         }
 
-        return state.mainArm == arm ? armPose : armPose2;
+        return player.getMainArm() == arm ? armPose : armPose2;
     }
 
-    private static BipedEntityModel.ArmPose getArmPose(PlayerEntityRenderState state, PlayerEntityRenderState.HandState handState, Hand hand) {
-        if (handState.empty) {
+    private static BipedEntityModel.ArmPose getArmPose(PlayerEntity player, ItemStack stack, Hand hand) {
+        if (stack.isEmpty()) {
             return BipedEntityModel.ArmPose.EMPTY;
         }
 
-        if (state.activeHand == hand && state.itemUseTimeLeft > 0) {
-            UseAction useAction = handState.itemUseAction;
+        if (player.getActiveHand() == hand && player.getItemUseTimeLeft() > 0) {
+            UseAction useAction = stack.getUseAction();
             if (useAction == UseAction.BLOCK) {
                 return BipedEntityModel.ArmPose.BLOCK;
             }
@@ -122,7 +126,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             if (useAction == UseAction.BRUSH) {
                 return BipedEntityModel.ArmPose.BRUSH;
             }
-        } else if (!state.handSwinging && handState.hasChargedCrossbow) {
+        } else if (!player.handSwinging && stack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
             return BipedEntityModel.ArmPose.CROSSBOW_HOLD;
         }
 
@@ -157,7 +161,9 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
 
     public void updateRenderState(AbstractClientPlayerEntity abstractClientPlayerEntity, PlayerEntityRenderState playerEntityRenderState, float f) {
         super.updateRenderState(abstractClientPlayerEntity, playerEntityRenderState, f);
-        BipedEntityRenderer.updateBipedRenderState(abstractClientPlayerEntity, playerEntityRenderState, f);
+        BipedEntityRenderer.updateBipedRenderState(abstractClientPlayerEntity, playerEntityRenderState, f, this.itemModelResolver);
+        playerEntityRenderState.leftArmPose = getArmPose(abstractClientPlayerEntity, Arm.LEFT);
+        playerEntityRenderState.rightArmPose = getArmPose(abstractClientPlayerEntity, Arm.RIGHT);
         playerEntityRenderState.skinTextures = abstractClientPlayerEntity.getSkinTextures();
         playerEntityRenderState.stuckArrowCount = abstractClientPlayerEntity.getStuckArrowCount();
         playerEntityRenderState.stingerCount = abstractClientPlayerEntity.getStingerCount();
@@ -172,8 +178,6 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         playerEntityRenderState.rightSleeveVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.RIGHT_SLEEVE);
         playerEntityRenderState.capeVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.CAPE);
         updateGliding(abstractClientPlayerEntity, playerEntityRenderState, f);
-        this.updateHandState(abstractClientPlayerEntity, playerEntityRenderState.mainHandState, Hand.MAIN_HAND);
-        this.updateHandState(abstractClientPlayerEntity, playerEntityRenderState.offHandState, Hand.OFF_HAND);
         updateCape(abstractClientPlayerEntity, playerEntityRenderState, f);
         if (playerEntityRenderState.squaredDistanceToCamera < 100.0) {
             Scoreboard scoreboard = abstractClientPlayerEntity.getScoreboard();
@@ -193,6 +197,13 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         playerEntityRenderState.rightShoulderParrotVariant = getShoulderParrotVariant(abstractClientPlayerEntity, false);
         playerEntityRenderState.id = abstractClientPlayerEntity.getId();
         playerEntityRenderState.name = abstractClientPlayerEntity.getGameProfile().getName();
+        ItemStack itemStack = abstractClientPlayerEntity.getActiveItem();
+        if (itemStack.isOf(Items.SPYGLASS)) {
+            this.itemModelResolver
+                .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ModelTransformationMode.HEAD, false, abstractClientPlayerEntity);
+        } else {
+            playerEntityRenderState.spyglassState.clear();
+        }
     }
 
     private static void updateGliding(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta) {
@@ -210,13 +221,6 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             state.applyFlyingRotation = false;
             state.flyingRotation = 0.0F;
         }
-    }
-
-    private void updateHandState(AbstractClientPlayerEntity player, PlayerEntityRenderState.HandState handState, Hand hand) {
-        ItemStack itemStack = player.getStackInHand(hand);
-        handState.empty = itemStack.isEmpty();
-        handState.itemUseAction = !itemStack.isEmpty() ? itemStack.getUseAction() : null;
-        handState.hasChargedCrossbow = itemStack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack);
     }
 
     private static void updateCape(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickDelta) {

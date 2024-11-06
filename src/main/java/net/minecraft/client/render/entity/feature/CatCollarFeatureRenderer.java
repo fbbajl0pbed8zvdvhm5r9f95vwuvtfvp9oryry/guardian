@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.CatEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.state.CatEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
@@ -17,7 +17,7 @@ public class CatCollarFeatureRenderer extends FeatureRenderer<CatEntityRenderSta
     private final CatEntityModel model;
     private final CatEntityModel babyModel;
 
-    public CatCollarFeatureRenderer(FeatureRendererContext<CatEntityRenderState, CatEntityModel> context, EntityModelLoader loader) {
+    public CatCollarFeatureRenderer(FeatureRendererContext<CatEntityRenderState, CatEntityModel> context, LoadedEntityModels loader) {
         super(context);
         this.model = new CatEntityModel(loader.getModelPart(EntityModelLayers.CAT_COLLAR));
         this.babyModel = new CatEntityModel(loader.getModelPart(EntityModelLayers.CAT_BABY_COLLAR));

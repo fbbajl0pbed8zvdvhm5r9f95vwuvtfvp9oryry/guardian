@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
@@ -39,12 +40,21 @@ public interface DataProvider {
     String getName();
 
     static <T> CompletableFuture<?> writeAllToPath(DataWriter writer, Codec<T> codec, DataOutput.PathResolver pathResolver, Map<Identifier, T> idsToValues) {
-        return CompletableFuture.allOf(
-            idsToValues.entrySet()
-                .stream()
-                .map(entry -> writeCodecToPath(writer, codec, entry.getValue(), pathResolver.resolveJson(entry.getKey())))
-                .toArray(CompletableFuture[]::new)
-        );
+        return writeAllToPath(writer, codec, pathResolver::resolveJson, idsToValues);
+    }
+
+    static <T, E> CompletableFuture<?> writeAllToPath(DataWriter writer, Codec<E> codec, Function<T, Path> pathResolver, Map<T, E> idsToValues) {
+        return writeAllToPath(writer, value -> codec.encodeStart(JsonOps.INSTANCE, (E)value).getOrThrow(), pathResolver, idsToValues);
+    }
+
+    static <T, E> CompletableFuture<?> writeAllToPath(
+        DataWriter writer, Function<E, JsonElement> serializer, Function<T, Path> pathResolver, Map<T, E> idsToValues
+    ) {
+        return CompletableFuture.allOf(idsToValues.entrySet().stream().map(entry -> {
+            Path path = pathResolver.apply(entry.getKey());
+            JsonElement jsonElement = serializer.apply(entry.getValue());
+            return writeToPath(writer, jsonElement, path);
+        }).toArray(CompletableFuture[]::new));
     }
 
     static <T> CompletableFuture<?> writeCodecToPath(DataWriter writer, RegistryWrapper.WrapperLookup registries, Codec<T> codec, T value, Path path) {

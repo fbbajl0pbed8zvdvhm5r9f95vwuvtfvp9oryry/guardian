@@ -1,21 +1,16 @@
 package net.minecraft.client.render.entity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.entity.decoration.DisplayEntity;
+import net.minecraft.client.render.item.ItemRenderState;
 
 @Environment(EnvType.CLIENT)
 public class ItemDisplayEntityRenderState extends DisplayEntityRenderState {
-    @Nullable
-    public DisplayEntity.ItemDisplayEntity.Data data;
-    @Nullable
-    public BakedModel model;
+    public final ItemRenderState itemRenderState = new ItemRenderState();
 
     @Override
     public boolean canRender() {
-        return this.data != null && this.model != null;
+        return !this.itemRenderState.isEmpty();
     }
 }
 

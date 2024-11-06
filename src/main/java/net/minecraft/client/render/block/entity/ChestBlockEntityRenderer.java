@@ -29,17 +29,17 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
     private final ChestBlockModel singleChest;
     private final ChestBlockModel doubleChestLeft;
     private final ChestBlockModel doubleChestRight;
-    private boolean christmas;
+    private final boolean christmas = isAroundChristmas();
 
     public ChestBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        Calendar calendar = Calendar.getInstance();
-        if (calendar.get(2) + 1 == 12 && calendar.get(5) >= 24 && calendar.get(5) <= 26) {
-            this.christmas = true;
-        }
-
         this.singleChest = new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.CHEST));
         this.doubleChestLeft = new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.DOUBLE_CHEST_LEFT));
         this.doubleChestRight = new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.DOUBLE_CHEST_RIGHT));
+    }
+
+    public static boolean isAroundChristmas() {
+        Calendar calendar = Calendar.getInstance();
+        return calendar.get(2) + 1 == 12 && calendar.get(5) >= 24 && calendar.get(5) <= 26;
     }
 
     @Override

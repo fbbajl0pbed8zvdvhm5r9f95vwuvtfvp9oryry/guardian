@@ -17,6 +17,7 @@ public class SwimNavigation extends EntityNavigation {
     protected PathNodeNavigator createPathNodeNavigator(int range) {
         this.canJumpOutOfWater = this.entity.getType() == EntityType.DOLPHIN;
         this.nodeMaker = new WaterPathNodeMaker(this.canJumpOutOfWater);
+        this.nodeMaker.setCanEnterOpenDoors(false);
         return new PathNodeNavigator(this.nodeMaker, range);
     }
 

@@ -234,10 +234,13 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
     }
 
     @Override
-    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-        return world.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity
-            ? decoratedPotBlockEntity.asStack()
-            : super.getPickStack(world, pos, state);
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+        if (world.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
+            Sherds sherds = decoratedPotBlockEntity.getSherds();
+            return DecoratedPotBlockEntity.getStackWith(sherds);
+        } else {
+            return super.getPickStack(world, pos, state, includeData);
+        }
     }
 
     @Override
@@ -258,6 +261,11 @@ public class DecoratedPotBlock extends BlockWithEntity implements Waterloggable 
     @Override
     protected BlockState mirror(BlockState state, BlockMirror mirror) {
         return state.rotate(mirror.getRotation(state.get(FACING)));
+    }
+
+    @Override
+    protected BlockRenderType getRenderType(BlockState state) {
+        return BlockRenderType.ENTITYBLOCK_ANIMATED;
     }
 }
 

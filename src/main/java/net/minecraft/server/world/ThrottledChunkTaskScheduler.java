@@ -5,9 +5,9 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.thread.TaskExecutor;
-import org.jetbrains.annotations.Nullable;
 
 public class ThrottledChunkTaskScheduler extends ChunkTaskScheduler {
     private final LongSet chunks = new LongOpenHashSet();
@@ -41,7 +41,7 @@ public class ThrottledChunkTaskScheduler extends ChunkTaskScheduler {
     public String toDumpString() {
         return this.name
             + "=["
-            + this.chunks.stream().map(chunkPos -> chunkPos + ":" + new ChunkPos(chunkPos)).collect(Collectors.joining(","))
+            + this.chunks.longStream().mapToObj(chunkPos -> chunkPos + ":" + new ChunkPos(chunkPos)).collect(Collectors.joining(","))
             + "], s="
             + this.pollOnUpdate;
     }

@@ -347,9 +347,9 @@ public class PhantomEntity extends FlyingEntity implements Monster {
         }
     }
 
-    class PhantomLookControl extends LookControl {
-        public PhantomLookControl(final MobEntity entity) {
-            super(entity);
+    static class PhantomLookControl extends LookControl {
+        public PhantomLookControl(MobEntity mobEntity) {
+            super(mobEntity);
         }
 
         @Override

@@ -16,7 +16,7 @@ import net.minecraft.util.math.RotationAxis;
 public class CatEntityRenderer extends AgeableMobEntityRenderer<CatEntity, CatEntityRenderState, CatEntityModel> {
     public CatEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new CatEntityModel(context.getPart(EntityModelLayers.CAT)), new CatEntityModel(context.getPart(EntityModelLayers.CAT_BABY)), 0.4F);
-        this.addFeature(new CatCollarFeatureRenderer(this, context.getModelLoader()));
+        this.addFeature(new CatCollarFeatureRenderer(this, context.getEntityModels()));
     }
 
     public Identifier getTexture(CatEntityRenderState catEntityRenderState) {

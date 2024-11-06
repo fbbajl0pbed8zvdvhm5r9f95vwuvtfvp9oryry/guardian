@@ -62,7 +62,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
     @Override
     protected void init() {
         super.init();
-        this.BOOK_MODEL = new BookModel(this.client.getEntityModelLoader().getModelPart(EntityModelLayers.BOOK));
+        this.BOOK_MODEL = new BookModel(this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.BOOK));
     }
 
     @Override

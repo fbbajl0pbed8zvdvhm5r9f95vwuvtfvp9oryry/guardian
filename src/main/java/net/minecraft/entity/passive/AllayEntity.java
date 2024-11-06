@@ -160,7 +160,6 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         BirdNavigation birdNavigation = new BirdNavigation(this, world);
         birdNavigation.setCanPathThroughDoors(false);
         birdNavigation.setCanSwim(true);
-        birdNavigation.setCanEnterOpenDoors(true);
         birdNavigation.setMaxFollowRange(48.0F);
         return birdNavigation;
     }
@@ -193,14 +192,21 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
-        if (source.getAttacker() instanceof PlayerEntity playerEntity) {
-            Optional<UUID> optional = this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.LIKED_PLAYER);
-            if (optional.isPresent() && playerEntity.getUuid().equals(optional.get())) {
-                return false;
-            }
-        }
+        return this.isLikedBy(source.getAttacker()) ? false : super.damage(world, source, amount);
+    }
 
-        return super.damage(world, source, amount);
+    @Override
+    protected boolean isInSameTeam(Entity other) {
+        return this.isLikedBy(other) || super.isInSameTeam(other);
+    }
+
+    private boolean isLikedBy(@Nullable Entity player) {
+        if (!(player instanceof PlayerEntity playerEntity)) {
+            return false;
+        } else {
+            Optional<UUID> optional = this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.LIKED_PLAYER);
+            return optional.isPresent() && playerEntity.getUuid().equals(optional.get());
+        }
     }
 
     @Override

@@ -1,9 +1,8 @@
 package net.minecraft.client.render.block.entity;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,7 +18,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.DragonHeadEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PiglinHeadEntityModel;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
 import net.minecraft.client.texture.PlayerSkinProvider;
@@ -33,7 +32,7 @@ import net.minecraft.util.math.RotationPropertyHelper;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockEntity> {
-    private final Map<SkullBlock.SkullType, SkullBlockEntityModel> MODELS;
+    private final Function<SkullBlock.SkullType, SkullBlockEntityModel> models;
     private static final Map<SkullBlock.SkullType, Identifier> TEXTURES = Util.make(Maps.newHashMap(), map -> {
         map.put(SkullBlock.Type.SKELETON, Identifier.ofVanilla("textures/entity/skeleton/skeleton.png"));
         map.put(SkullBlock.Type.WITHER_SKELETON, Identifier.ofVanilla("textures/entity/skeleton/wither_skeleton.png"));
@@ -44,20 +43,26 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         map.put(SkullBlock.Type.PLAYER, DefaultSkinHelper.getTexture());
     });
 
-    public static Map<SkullBlock.SkullType, SkullBlockEntityModel> getModels(EntityModelLoader modelLoader) {
-        Builder<SkullBlock.SkullType, SkullBlockEntityModel> builder = ImmutableMap.builder();
-        builder.put(SkullBlock.Type.SKELETON, new SkullEntityModel(modelLoader.getModelPart(EntityModelLayers.SKELETON_SKULL)));
-        builder.put(SkullBlock.Type.WITHER_SKELETON, new SkullEntityModel(modelLoader.getModelPart(EntityModelLayers.WITHER_SKELETON_SKULL)));
-        builder.put(SkullBlock.Type.PLAYER, new SkullEntityModel(modelLoader.getModelPart(EntityModelLayers.PLAYER_HEAD)));
-        builder.put(SkullBlock.Type.ZOMBIE, new SkullEntityModel(modelLoader.getModelPart(EntityModelLayers.ZOMBIE_HEAD)));
-        builder.put(SkullBlock.Type.CREEPER, new SkullEntityModel(modelLoader.getModelPart(EntityModelLayers.CREEPER_HEAD)));
-        builder.put(SkullBlock.Type.DRAGON, new DragonHeadEntityModel(modelLoader.getModelPart(EntityModelLayers.DRAGON_SKULL)));
-        builder.put(SkullBlock.Type.PIGLIN, new PiglinHeadEntityModel(modelLoader.getModelPart(EntityModelLayers.PIGLIN_HEAD)));
-        return builder.build();
+    @Nullable
+    public static SkullBlockEntityModel getModels(LoadedEntityModels models, SkullBlock.SkullType type) {
+        if (type instanceof SkullBlock.Type type2) {
+            return switch (type2) {
+                case SKELETON -> new SkullEntityModel(models.getModelPart(EntityModelLayers.SKELETON_SKULL));
+                case WITHER_SKELETON -> new SkullEntityModel(models.getModelPart(EntityModelLayers.WITHER_SKELETON_SKULL));
+                case PLAYER -> new SkullEntityModel(models.getModelPart(EntityModelLayers.PLAYER_HEAD));
+                case ZOMBIE -> new SkullEntityModel(models.getModelPart(EntityModelLayers.ZOMBIE_HEAD));
+                case CREEPER -> new SkullEntityModel(models.getModelPart(EntityModelLayers.CREEPER_HEAD));
+                case DRAGON -> new DragonHeadEntityModel(models.getModelPart(EntityModelLayers.DRAGON_SKULL));
+                case PIGLIN -> new PiglinHeadEntityModel(models.getModelPart(EntityModelLayers.PIGLIN_HEAD));
+            };
+        } else {
+            return null;
+        }
     }
 
-    public SkullBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.MODELS = getModels(ctx.getLayerRenderDispatcher());
+    public SkullBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
+        LoadedEntityModels loadedEntityModels = context.getLoadedEntityModels();
+        this.models = Util.memoize(type -> getModels(loadedEntityModels, type));
     }
 
     public void render(SkullBlockEntity skullBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
@@ -68,7 +73,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         int k = bl ? RotationPropertyHelper.fromDirection(direction.getOpposite()) : blockState.get(SkullBlock.ROTATION);
         float h = RotationPropertyHelper.toDegrees(k);
         SkullBlock.SkullType skullType = ((AbstractSkullBlock)blockState.getBlock()).getSkullType();
-        SkullBlockEntityModel skullBlockEntityModel = this.MODELS.get(skullType);
+        SkullBlockEntityModel skullBlockEntityModel = this.models.apply(skullType);
         RenderLayer renderLayer = getRenderLayer(skullType, skullBlockEntity.getOwner());
         renderSkull(direction, h, g, matrixStack, vertexConsumerProvider, i, skullBlockEntityModel, renderLayer);
     }

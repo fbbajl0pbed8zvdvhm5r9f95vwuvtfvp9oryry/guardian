@@ -3,6 +3,7 @@ package net.minecraft.entity.mob;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -12,10 +13,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.component.ComponentMap;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.component.type.ItemEnchantmentsComponent;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.Entity;
@@ -53,17 +55,11 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.fluid.Fluid;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.MiningToolItem;
 import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.item.SpawnEggItem;
-import net.minecraft.item.SwordItem;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
@@ -651,64 +647,47 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
     }
 
-    protected boolean prefersNewEquipment(ItemStack newStack, ItemStack oldStack, EquipmentSlot slot) {
-        if (oldStack.isEmpty()) {
+    protected boolean prefersNewEquipment(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
+        if (currentStack.isEmpty()) {
             return true;
-        }
-
-        if (newStack.getItem() instanceof SwordItem) {
-            if (!(oldStack.getItem() instanceof SwordItem)) {
-                return true;
-            }
-
-            double d = this.getAttributeValueWithStack(newStack, EntityAttributes.ATTACK_DAMAGE, slot);
-            double e = this.getAttributeValueWithStack(oldStack, EntityAttributes.ATTACK_DAMAGE, slot);
-            return d != e ? d > e : this.prefersNewDamageableItem(newStack, oldStack);
+        } else if (slot.isArmorSlot()) {
+            return this.perfersNewArmor(newStack, currentStack, slot);
         } else {
-            if (newStack.getItem() instanceof BowItem && oldStack.getItem() instanceof BowItem) {
-                return this.prefersNewDamageableItem(newStack, oldStack);
-            }
+            return slot == EquipmentSlot.MAINHAND ? this.prefersNewWeapon(newStack, currentStack, slot) : false;
+        }
+    }
 
-            if (newStack.getItem() instanceof CrossbowItem && oldStack.getItem() instanceof CrossbowItem) {
-                return this.prefersNewDamageableItem(newStack, oldStack);
-            }
-
-            if (newStack.getItem() instanceof ArmorItem) {
-                if (EnchantmentHelper.hasAnyEnchantmentsWith(oldStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)) {
-                    return false;
-                } else if (!(oldStack.getItem() instanceof ArmorItem)) {
-                    return true;
-                } else {
-                    double f = this.getAttributeValueWithStack(newStack, EntityAttributes.ARMOR, slot);
-                    double g = this.getAttributeValueWithStack(oldStack, EntityAttributes.ARMOR, slot);
-                    double h = this.getAttributeValueWithStack(newStack, EntityAttributes.ARMOR_TOUGHNESS, slot);
-                    double i = this.getAttributeValueWithStack(oldStack, EntityAttributes.ARMOR_TOUGHNESS, slot);
-                    if (f != g) {
-                        return f > g;
-                    } else {
-                        return h != i ? h > i : this.prefersNewDamageableItem(newStack, oldStack);
-                    }
-                }
+    private boolean perfersNewArmor(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
+        if (EnchantmentHelper.hasAnyEnchantmentsWith(currentStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)) {
+            return false;
+        } else {
+            double d = this.getAttributeValueWithStack(newStack, EntityAttributes.ARMOR, slot);
+            double e = this.getAttributeValueWithStack(currentStack, EntityAttributes.ARMOR, slot);
+            double f = this.getAttributeValueWithStack(newStack, EntityAttributes.ARMOR_TOUGHNESS, slot);
+            double g = this.getAttributeValueWithStack(currentStack, EntityAttributes.ARMOR_TOUGHNESS, slot);
+            if (d != e) {
+                return d > e;
             } else {
-                if (newStack.getItem() instanceof MiningToolItem) {
-                    if (oldStack.getItem() instanceof BlockItem) {
-                        return true;
-                    }
+                return f != g ? f > g : this.prefersNewDamageableItem(newStack, currentStack);
+            }
+        }
+    }
 
-                    if (oldStack.getItem() instanceof MiningToolItem) {
-                        double j = this.getAttributeValueWithStack(newStack, EntityAttributes.ATTACK_DAMAGE, slot);
-                        double k = this.getAttributeValueWithStack(oldStack, EntityAttributes.ATTACK_DAMAGE, slot);
-                        if (j != k) {
-                            return j > k;
-                        }
-
-                        return this.prefersNewDamageableItem(newStack, oldStack);
-                    }
-                }
-
+    private boolean prefersNewWeapon(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
+        TagKey<Item> tagKey = this.getPreferredWeapon();
+        if (tagKey != null) {
+            if (currentStack.isIn(tagKey) && !newStack.isIn(tagKey)) {
                 return false;
             }
+
+            if (!currentStack.isIn(tagKey) && newStack.isIn(tagKey)) {
+                return true;
+            }
         }
+
+        double d = this.getAttributeValueWithStack(newStack, EntityAttributes.ATTACK_DAMAGE, slot);
+        double e = this.getAttributeValueWithStack(currentStack, EntityAttributes.ATTACK_DAMAGE, slot);
+        return d != e ? d > e : this.prefersNewDamageableItem(newStack, currentStack);
     }
 
     private double getAttributeValueWithStack(ItemStack stack, RegistryEntry<EntityAttribute> attribute, EquipmentSlot slot) {
@@ -720,13 +699,17 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public boolean prefersNewDamageableItem(ItemStack newStack, ItemStack oldStack) {
-        return newStack.getDamage() < oldStack.getDamage() ? true : hasComponentsOtherThanDamage(newStack) && !hasComponentsOtherThanDamage(oldStack);
-    }
+        Set<Entry<RegistryEntry<Enchantment>>> set = oldStack.getOrDefault(DataComponentTypes.ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT)
+            .getEnchantmentEntries();
+        Set<Entry<RegistryEntry<Enchantment>>> set2 = newStack.getOrDefault(DataComponentTypes.ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT)
+            .getEnchantmentEntries();
+        if (set2.size() != set.size()) {
+            return set2.size() > set.size();
+        }
 
-    private static boolean hasComponentsOtherThanDamage(ItemStack stack) {
-        ComponentMap componentMap = stack.getComponents();
-        int i = componentMap.size();
-        return i > 1 || i == 1 && !componentMap.contains(DataComponentTypes.DAMAGE);
+        int i = newStack.getDamage();
+        int j = oldStack.getDamage();
+        return i != j ? i < j : newStack.contains(DataComponentTypes.CUSTOM_NAME) && !oldStack.contains(DataComponentTypes.CUSTOM_NAME);
     }
 
     public boolean canPickupItem(ItemStack stack) {
@@ -735,6 +718,11 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     public boolean canGather(ServerWorld world, ItemStack stack) {
         return this.canPickupItem(stack);
+    }
+
+    @Nullable
+    public TagKey<Item> getPreferredWeapon() {
+        return null;
     }
 
     public boolean canImmediatelyDespawn(double distanceSquared) {

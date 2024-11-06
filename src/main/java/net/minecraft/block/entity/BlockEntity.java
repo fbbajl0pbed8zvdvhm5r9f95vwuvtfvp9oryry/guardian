@@ -11,7 +11,6 @@ import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.MergedComponentMap;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
@@ -255,18 +254,6 @@ public abstract class BlockEntity {
     }
 
     /**
-     * Sets {@code stack}'s {@code net.minecraft.item.BlockItem#BLOCK_ENTITY_TAG_KEY}
-     * NBT value to {@linkplain #createNbt the block entity's NBT data}.
-     */
-    public void setStackNbt(ItemStack stack, RegistryWrapper.WrapperLookup registries) {
-        NbtCompound nbtCompound = this.createComponentlessNbt(registries);
-        this.removeFromCopiedStackNbt(nbtCompound);
-        stack.clearComponentChanges();
-        BlockItem.setBlockEntityData(stack, this.getType(), nbtCompound);
-        stack.applyComponentsFrom(this.createComponentMap());
-    }
-
-    /**
      * Writes to {@code nbt} the block entity type ID under the {@code id} key,
      * and the block's position under {@code x}, {@code y}, and {@code z} keys.
      * 
@@ -451,6 +438,7 @@ public abstract class BlockEntity {
     public final void readComponents(ComponentMap defaultComponents, ComponentChanges components) {
         final Set<ComponentType<?>> set = new HashSet<>();
         set.add(DataComponentTypes.BLOCK_ENTITY_DATA);
+        set.add(DataComponentTypes.BLOCK_STATE);
         final ComponentMap componentMap = MergedComponentMap.create(defaultComponents, components);
         this.readComponents(new BlockEntity.ComponentsAccess() {
             @Nullable

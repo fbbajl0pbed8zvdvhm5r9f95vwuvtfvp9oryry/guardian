@@ -38,7 +38,7 @@ public record PotionContentsComponent(
 ) implements Consumable {
     public static final PotionContentsComponent DEFAULT = new PotionContentsComponent(Optional.empty(), Optional.empty(), List.of(), Optional.empty());
     private static final Text NONE_TEXT = Text.translatable("effect.none").formatted(Formatting.GRAY);
-    private static final int EFFECTLESS_COLOR = -13083194;
+    public static final int EFFECTLESS_COLOR = -13083194;
     private static final Codec<PotionContentsComponent> BASE_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Potion.CODEC.optionalFieldOf("potion").forGetter(PotionContentsComponent::potion),
@@ -106,15 +106,11 @@ public record PotionContentsComponent(
     }
 
     public int getColor() {
-        return this.customColor.isPresent() ? this.customColor.get() : getColor(this.getEffects());
+        return this.getColor(-13083194);
     }
 
-    public static int getColor(RegistryEntry<Potion> potion) {
-        return getColor(potion.value().getEffects());
-    }
-
-    public static int getColor(Iterable<StatusEffectInstance> effects) {
-        return mixColors(effects).orElse(-13083194);
+    public int getColor(int defaultColor) {
+        return this.customColor.isPresent() ? this.customColor.get() : mixColors(this.getEffects()).orElse(defaultColor);
     }
 
     public Text getName(String prefix) {

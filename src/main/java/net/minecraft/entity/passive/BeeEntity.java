@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -587,7 +586,6 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         };
         birdNavigation.setCanPathThroughDoors(false);
         birdNavigation.setCanSwim(false);
-        birdNavigation.setCanEnterOpenDoors(true);
         birdNavigation.setMaxFollowRange(48.0F);
         return birdNavigation;
     }
@@ -595,7 +593,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof FlowerBlock flowerBlock) {
+        if (this.isBreedingItem(itemStack) && itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof FlowerBlock flowerBlock) {
             StatusEffectInstance statusEffectInstance = flowerBlock.getContactEffect();
             if (statusEffectInstance != null) {
                 this.eat(player, hand, itemStack);
@@ -689,6 +687,18 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
     public void setHivePos(BlockPos pos) {
         this.hivePos = pos;
+    }
+
+    static boolean isAttractive(BlockState state) {
+        if (state.isIn(BlockTags.BEE_ATTRACTIVE)) {
+            if (state.get(Properties.WATERLOGGED, false)) {
+                return false;
+            } else {
+                return state.isOf(Blocks.SUNFLOWER) ? state.get(TallPlantBlock.HALF) == DoubleBlockHalf.UPPER : true;
+            }
+        } else {
+            return false;
+        }
     }
 
     class BeeLookControl extends LookControl {
@@ -1092,15 +1102,6 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
     class PollinateGoal extends BeeEntity.NotAngryGoal {
         private static final int field_30300 = 400;
-        private final Predicate<BlockState> flowerPredicate = state -> {
-            if (state.contains(Properties.WATERLOGGED) && state.get(Properties.WATERLOGGED)) {
-                return false;
-            } else if (state.isIn(BlockTags.FLOWERS)) {
-                return state.isOf(Blocks.SUNFLOWER) ? state.get(TallPlantBlock.HALF) == DoubleBlockHalf.UPPER : true;
-            } else {
-                return false;
-            }
-        };
         private static final double field_30303 = 0.1;
         private static final int field_30304 = 25;
         private static final float field_30305 = 0.35F;
@@ -1260,7 +1261,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
                 long l = this.unreachableFlowerPosCache.getOrDefault(blockPos.asLong(), Long.MIN_VALUE);
                 if (BeeEntity.this.getWorld().getTime() < l) {
                     long2LongOpenHashMap.put(blockPos.asLong(), l);
-                } else if (this.flowerPredicate.test(BeeEntity.this.getWorld().getBlockState(blockPos))) {
+                } else if (BeeEntity.isAttractive(BeeEntity.this.getWorld().getBlockState(blockPos))) {
                     Path path = BeeEntity.this.navigation.findPathTo(blockPos, 1);
                     if (path != null && path.reachesTarget()) {
                         return Optional.of(blockPos);
@@ -1344,7 +1345,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         }
 
         private boolean isFlower(BlockPos pos) {
-            return BeeEntity.this.getWorld().getBlockState(pos).isIn(BlockTags.FLOWERS);
+            return BeeEntity.isAttractive(BeeEntity.this.getWorld().getBlockState(pos));
         }
     }
 

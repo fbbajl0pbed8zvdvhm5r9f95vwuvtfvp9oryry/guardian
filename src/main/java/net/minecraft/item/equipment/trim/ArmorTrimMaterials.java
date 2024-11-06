@@ -5,7 +5,8 @@ import java.util.Optional;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.equipment.EquipmentModels;
+import net.minecraft.item.equipment.EquipmentAsset;
+import net.minecraft.item.equipment.EquipmentAssetKeys;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -30,27 +31,25 @@ public class ArmorTrimMaterials {
     public static final RegistryKey<ArmorTrimMaterial> RESIN = of("resin");
 
     public static void bootstrap(Registerable<ArmorTrimMaterial> registry) {
-        register(registry, QUARTZ, Items.QUARTZ, Style.EMPTY.withColor(14931140), 0.01F);
-        register(registry, IRON, Items.IRON_INGOT, Style.EMPTY.withColor(15527148), 0.02F, Map.of(EquipmentModels.IRON, "iron_darker"));
-        register(registry, NETHERITE, Items.NETHERITE_INGOT, Style.EMPTY.withColor(6445145), 0.03F, Map.of(EquipmentModels.NETHERITE, "netherite_darker"));
-        register(registry, REDSTONE, Items.REDSTONE, Style.EMPTY.withColor(9901575), 0.04F);
-        register(registry, COPPER, Items.COPPER_INGOT, Style.EMPTY.withColor(11823181), 0.05F);
-        register(registry, GOLD, Items.GOLD_INGOT, Style.EMPTY.withColor(14594349), 0.06F, Map.of(EquipmentModels.GOLD, "gold_darker"));
-        register(registry, EMERALD, Items.EMERALD, Style.EMPTY.withColor(1155126), 0.07F);
-        register(registry, DIAMOND, Items.DIAMOND, Style.EMPTY.withColor(7269586), 0.08F, Map.of(EquipmentModels.DIAMOND, "diamond_darker"));
-        register(registry, LAPIS, Items.LAPIS_LAZULI, Style.EMPTY.withColor(4288151), 0.09F);
-        register(registry, AMETHYST, Items.AMETHYST_SHARD, Style.EMPTY.withColor(10116294), 0.1F);
-        register(registry, RESIN, Items.RESIN_CLUMP, Style.EMPTY.withColor(16545810), 0.11F);
+        register(registry, QUARTZ, Items.QUARTZ, Style.EMPTY.withColor(14931140));
+        register(registry, IRON, Items.IRON_INGOT, Style.EMPTY.withColor(15527148), Map.of(EquipmentAssetKeys.IRON, "iron_darker"));
+        register(registry, NETHERITE, Items.NETHERITE_INGOT, Style.EMPTY.withColor(6445145), Map.of(EquipmentAssetKeys.NETHERITE, "netherite_darker"));
+        register(registry, REDSTONE, Items.REDSTONE, Style.EMPTY.withColor(9901575));
+        register(registry, COPPER, Items.COPPER_INGOT, Style.EMPTY.withColor(11823181));
+        register(registry, GOLD, Items.GOLD_INGOT, Style.EMPTY.withColor(14594349), Map.of(EquipmentAssetKeys.GOLD, "gold_darker"));
+        register(registry, EMERALD, Items.EMERALD, Style.EMPTY.withColor(1155126));
+        register(registry, DIAMOND, Items.DIAMOND, Style.EMPTY.withColor(7269586), Map.of(EquipmentAssetKeys.DIAMOND, "diamond_darker"));
+        register(registry, LAPIS, Items.LAPIS_LAZULI, Style.EMPTY.withColor(4288151));
+        register(registry, AMETHYST, Items.AMETHYST_SHARD, Style.EMPTY.withColor(10116294));
+        register(registry, RESIN, Items.RESIN_BRICK, Style.EMPTY.withColor(16545810));
     }
 
     public static Optional<RegistryEntry.Reference<ArmorTrimMaterial>> get(RegistryWrapper.WrapperLookup registries, ItemStack stack) {
         return registries.getOrThrow(RegistryKeys.TRIM_MATERIAL).streamEntries().filter(recipe -> stack.itemMatches(recipe.value().ingredient())).findFirst();
     }
 
-    private static void register(
-        Registerable<ArmorTrimMaterial> registry, RegistryKey<ArmorTrimMaterial> key, Item ingredient, Style style, float itemModelIndex
-    ) {
-        register(registry, key, ingredient, style, itemModelIndex, Map.of());
+    private static void register(Registerable<ArmorTrimMaterial> registry, RegistryKey<ArmorTrimMaterial> key, Item ingredient, Style style) {
+        register(registry, key, ingredient, style, Map.of());
     }
 
     private static void register(
@@ -58,15 +57,13 @@ public class ArmorTrimMaterials {
         RegistryKey<ArmorTrimMaterial> key,
         Item ingredient,
         Style style,
-        float itemModelIndex,
-        Map<Identifier, String> overrideArmorMaterials
+        Map<RegistryKey<EquipmentAsset>, String> overrideArmorAssets
     ) {
         ArmorTrimMaterial armorTrimMaterial = ArmorTrimMaterial.of(
             key.getValue().getPath(),
             ingredient,
-            itemModelIndex,
             Text.translatable(Util.createTranslationKey("trim_material", key.getValue())).fillStyle(style),
-            overrideArmorMaterials
+            overrideArmorAssets
         );
         registry.register(key, armorTrimMaterial);
     }

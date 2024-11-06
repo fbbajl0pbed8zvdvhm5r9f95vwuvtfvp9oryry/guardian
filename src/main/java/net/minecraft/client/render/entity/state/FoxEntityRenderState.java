@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.passive.FoxEntity;
 
 @Environment(EnvType.CLIENT)
-public class FoxEntityRenderState extends LivingEntityRenderState {
+public class FoxEntityRenderState extends ItemHolderEntityRenderState {
     public float headRoll;
     public float bodyRotationHeightOffset;
     public boolean inSneakingPose;

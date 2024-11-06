@@ -23,7 +23,7 @@ public class IllusionerEntityRenderer extends IllagerEntityRenderer<IllusionerEn
     public IllusionerEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new IllagerEntityModel<>(context.getPart(EntityModelLayers.ILLUSIONER)), 0.5F);
         this.addFeature(
-            new HeldItemFeatureRenderer<IllusionerEntityRenderState, IllagerEntityModel<IllusionerEntityRenderState>>(this, context.getItemRenderer()) {
+            new HeldItemFeatureRenderer<IllusionerEntityRenderState, IllagerEntityModel<IllusionerEntityRenderState>>(this) {
                 public void render(
                     MatrixStack matrixStack,
                     VertexConsumerProvider vertexConsumerProvider,

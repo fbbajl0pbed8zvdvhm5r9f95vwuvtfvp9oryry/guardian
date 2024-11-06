@@ -53,7 +53,7 @@ public class FishingRodItem extends Item {
             if (world instanceof ServerWorld serverWorld) {
                 int j = (int)(EnchantmentHelper.getFishingTimeReduction(serverWorld, itemStack, user) * 20.0F);
                 int k = EnchantmentHelper.getFishingLuckBonus(serverWorld, itemStack, user);
-                ProjectileEntity.spawn(new FishingBobberEntity(user, world, k, j, itemStack), serverWorld, itemStack);
+                ProjectileEntity.spawn(new FishingBobberEntity(user, world, k, j), serverWorld, itemStack);
             }
 
             user.incrementStat(Stats.USED.getOrCreateStat(this));

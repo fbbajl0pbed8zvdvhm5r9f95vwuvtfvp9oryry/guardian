@@ -62,6 +62,14 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     }
 
     @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        return mouseX >= this.grid.getX()
+            && mouseY >= this.grid.getY()
+            && mouseX < this.grid.getX() + this.grid.getWidth()
+            && mouseY < this.grid.getY() + this.grid.getHeight();
+    }
+
+    @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);
         if (this.getFocused() != null) {

@@ -7,6 +7,7 @@ import net.minecraft.client.render.entity.feature.VillagerClothingFeatureRendere
 import net.minecraft.client.render.entity.feature.VillagerHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.VillagerResemblingModel;
+import net.minecraft.client.render.entity.state.ItemHolderEntityRenderState;
 import net.minecraft.client.render.entity.state.VillagerEntityRenderState;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.util.Identifier;
@@ -23,9 +24,9 @@ public class VillagerEntityRenderer extends AgeableMobEntityRenderer<VillagerEnt
             new VillagerResemblingModel(context.getPart(EntityModelLayers.VILLAGER_BABY)),
             0.5F
         );
-        this.addFeature(new HeadFeatureRenderer<>(this, context.getModelLoader(), HEAD_TRANSFORMATION, context.getItemRenderer()));
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), HEAD_TRANSFORMATION));
         this.addFeature(new VillagerClothingFeatureRenderer<>(this, context.getResourceManager(), "villager"));
-        this.addFeature(new VillagerHeldItemFeatureRenderer<>(this, context.getItemRenderer()));
+        this.addFeature(new VillagerHeldItemFeatureRenderer<>(this));
     }
 
     public Identifier getTexture(VillagerEntityRenderState villagerEntityRenderState) {
@@ -43,6 +44,7 @@ public class VillagerEntityRenderer extends AgeableMobEntityRenderer<VillagerEnt
 
     public void updateRenderState(VillagerEntity villagerEntity, VillagerEntityRenderState villagerEntityRenderState, float f) {
         super.updateRenderState(villagerEntity, villagerEntityRenderState, f);
+        ItemHolderEntityRenderState.update(villagerEntity, villagerEntityRenderState, this.itemModelResolver);
         villagerEntityRenderState.headRolling = villagerEntity.getHeadRollingTimeLeft() > 0;
         villagerEntityRenderState.villagerData = villagerEntity.getVillagerData();
     }

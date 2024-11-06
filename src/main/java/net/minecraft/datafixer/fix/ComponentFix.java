@@ -2,11 +2,12 @@ package net.minecraft.datafixer.fix;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
 
 public abstract class ComponentFix extends DataFix {
@@ -27,20 +28,19 @@ public abstract class ComponentFix extends DataFix {
 
     @Override
     public final TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(TypeReferences.ITEM_STACK);
-        OpticFinder<?> opticFinder = type.findField("components");
-        return this.fixTypeEverywhereTyped(
-            this.name,
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> typedx.update(
-                    DSL.remainderFinder(), dynamic -> dynamic.renameAndFixField(this.oldComponentId, this.newComponentId, this::fixComponent)
-                )
-            )
-        );
+        Type<?> type = this.getInputSchema().getType(TypeReferences.DATA_COMPONENTS);
+        return this.fixTypeEverywhereTyped(this.name, type, typed -> typed.update(DSL.remainderFinder(), dynamic -> {
+            Optional<? extends Dynamic<?>> optional = dynamic.get(this.oldComponentId).result();
+            if (optional.isEmpty()) {
+                return dynamic;
+            }
+
+            Dynamic<?> dynamic2 = this.fixComponent((Dynamic<?>)optional.get());
+            return dynamic.remove(this.oldComponentId).setFieldIfPresent(this.newComponentId, Optional.ofNullable(dynamic2));
+        }));
     }
 
+    @Nullable
     protected abstract <T> Dynamic<T> fixComponent(Dynamic<T> dynamic);
 }
 

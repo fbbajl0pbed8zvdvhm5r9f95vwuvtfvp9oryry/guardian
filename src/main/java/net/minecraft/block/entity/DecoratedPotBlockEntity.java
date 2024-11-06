@@ -77,16 +77,6 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
         return this.sherds;
     }
 
-    public void readFrom(ItemStack stack) {
-        this.readComponents(stack);
-    }
-
-    public ItemStack asStack() {
-        ItemStack itemStack = Items.DECORATED_POT.getDefaultStack();
-        itemStack.applyComponentsFrom(this.createComponentMap());
-        return itemStack;
-    }
-
     public static ItemStack getStackWith(Sherds sherds) {
         ItemStack itemStack = Items.DECORATED_POT.getDefaultStack();
         itemStack.set(DataComponentTypes.POT_DECORATIONS, sherds);

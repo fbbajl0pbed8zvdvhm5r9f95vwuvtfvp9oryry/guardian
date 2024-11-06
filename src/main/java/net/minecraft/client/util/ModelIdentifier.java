@@ -7,14 +7,8 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public record ModelIdentifier(Identifier id, String variant) {
-    public static final String INVENTORY_VARIANT = "inventory";
-
     public ModelIdentifier {
         variant = toLowerCase(variant);
-    }
-
-    public static ModelIdentifier ofInventoryVariant(Identifier id) {
-        return new ModelIdentifier(id, "inventory");
     }
 
     private static String toLowerCase(String string) {

@@ -193,14 +193,14 @@ public class DataCache {
         }
     }
 
-    class CachedDataWriter implements DataWriter {
+    static class CachedDataWriter implements DataWriter {
         private final String providerName;
         private final DataCache.CachedData oldCache;
         private final DataCache.IntermediaryCache newCache;
         private final AtomicInteger cacheMissCount = new AtomicInteger();
         private volatile boolean closed;
 
-        CachedDataWriter(final String providerName, final String version, final DataCache.CachedData oldCache) {
+        CachedDataWriter(String providerName, String version, DataCache.CachedData oldCache) {
             this.providerName = providerName;
             this.oldCache = oldCache;
             this.newCache = new DataCache.IntermediaryCache(version);

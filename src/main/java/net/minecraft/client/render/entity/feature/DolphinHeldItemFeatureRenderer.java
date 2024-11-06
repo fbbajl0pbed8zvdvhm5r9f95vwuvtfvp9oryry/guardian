@@ -6,28 +6,21 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.DolphinEntityModel;
 import net.minecraft.client.render.entity.state.DolphinEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class DolphinHeldItemFeatureRenderer extends FeatureRenderer<DolphinEntityRenderState, DolphinEntityModel> {
-    private final ItemRenderer itemRenderer;
-
-    public DolphinHeldItemFeatureRenderer(FeatureRendererContext<DolphinEntityRenderState, DolphinEntityModel> context, ItemRenderer itemRenderer) {
-        super(context);
-        this.itemRenderer = itemRenderer;
+    public DolphinHeldItemFeatureRenderer(FeatureRendererContext<DolphinEntityRenderState, DolphinEntityModel> featureRendererContext) {
+        super(featureRendererContext);
     }
 
     public void render(
         MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, DolphinEntityRenderState dolphinEntityRenderState, float f, float g
     ) {
-        ItemStack itemStack = dolphinEntityRenderState.getMainHandStack();
-        BakedModel bakedModel = dolphinEntityRenderState.getMainHandItemModel();
-        if (bakedModel != null) {
+        ItemRenderState itemRenderState = dolphinEntityRenderState.itemRenderState;
+        if (!itemRenderState.isEmpty()) {
             matrixStack.push();
             float h = 1.0F;
             float j = -1.0F;
@@ -38,8 +31,7 @@ public class DolphinHeldItemFeatureRenderer extends FeatureRenderer<DolphinEntit
                 matrixStack.translate(0.0F, 1.0F + k * 0.8F, -1.0F + k * 0.2F);
             }
 
-            this.itemRenderer
-                .renderItem(itemStack, ModelTransformationMode.GROUND, false, matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV, bakedModel);
+            itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

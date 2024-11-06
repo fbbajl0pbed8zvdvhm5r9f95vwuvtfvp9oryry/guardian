@@ -55,8 +55,8 @@ public final class TrialSpawnerLogic {
     private static final int MAX_ENTITY_DISTANCE = 47;
     private static final int MAX_ENTITY_DISTANCE_SQUARED = MathHelper.square(47);
     private static final float SOUND_RATE_PER_TICK = 0.02F;
-    private final RegistryEntry<TrialSpawnerConfig> normalConfig;
-    private final RegistryEntry<TrialSpawnerConfig> ominousConfig;
+    private RegistryEntry<TrialSpawnerConfig> normalConfig;
+    private RegistryEntry<TrialSpawnerConfig> ominousConfig;
     private final TrialSpawnerData data;
     private final int entityDetectionRange;
     private final int cooldownLength;
@@ -363,6 +363,13 @@ public final class TrialSpawnerLogic {
             world.addParticle(ParticleTypes.SMALL_FLAME, d, e, f, g, h, j * 0.25);
             world.addParticle(ParticleTypes.SMOKE, d, e, f, g, h, j);
         }
+    }
+
+    public void setEntityType(EntityType<?> entityType, World world) {
+        this.data.reset();
+        this.normalConfig = RegistryEntry.of(this.normalConfig.value().withSpawnPotential(entityType));
+        this.ominousConfig = RegistryEntry.of(this.ominousConfig.value().withSpawnPotential(entityType));
+        this.setSpawnerState(world, TrialSpawnerState.INACTIVE);
     }
 
     @Deprecated(forRemoval = true)

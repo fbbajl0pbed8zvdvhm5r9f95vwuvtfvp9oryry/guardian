@@ -1,9 +1,8 @@
 package net.minecraft.client.render.entity.feature;
 
-import java.util.Map;
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -11,19 +10,11 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ModelWithHead;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.ProfileComponent;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ModelTransformationMode;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
@@ -31,47 +22,38 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
     private static final float field_53209 = 0.625F;
     private static final float field_53210 = 1.1875F;
     private final HeadFeatureRenderer.HeadTransformation headTransformation;
-    private final Map<SkullBlock.SkullType, SkullBlockEntityModel> headModels;
-    private final ItemRenderer heldItemRenderer;
+    private final Function<SkullBlock.SkullType, SkullBlockEntityModel> headModels;
 
-    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, EntityModelLoader loader, ItemRenderer itemRenderer) {
-        this(context, loader, HeadFeatureRenderer.HeadTransformation.DEFAULT, itemRenderer);
+    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models) {
+        this(context, models, HeadFeatureRenderer.HeadTransformation.DEFAULT);
     }
 
-    public HeadFeatureRenderer(
-        FeatureRendererContext<S, M> context, EntityModelLoader loader, HeadFeatureRenderer.HeadTransformation headTransformation, ItemRenderer itemRenderer
-    ) {
+    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models, HeadFeatureRenderer.HeadTransformation headTransformation) {
         super(context);
         this.headTransformation = headTransformation;
-        this.headModels = SkullBlockEntityRenderer.getModels(loader);
-        this.heldItemRenderer = itemRenderer;
+        this.headModels = Util.memoize(type -> SkullBlockEntityRenderer.getModels(models, type));
     }
 
     public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
-        ItemStack itemStack = livingEntityRenderState.equippedHeadStack;
-        BakedModel bakedModel = livingEntityRenderState.equippedHeadItemModel;
-        if (!itemStack.isEmpty() && bakedModel != null) {
-            Item item = itemStack.getItem();
+        if (!livingEntityRenderState.headItemRenderState.isEmpty() || livingEntityRenderState.wearingSkullType != null) {
             matrixStack.push();
             matrixStack.scale(this.headTransformation.horizontalScale(), 1.0F, this.headTransformation.horizontalScale());
             M entityModel = this.getContextModel();
             entityModel.getRootPart().rotate(matrixStack);
             entityModel.getHead().rotate(matrixStack);
-            if (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock abstractSkullBlock) {
+            if (livingEntityRenderState.wearingSkullType != null) {
                 matrixStack.translate(0.0F, this.headTransformation.skullYOffset(), 0.0F);
                 matrixStack.scale(1.1875F, -1.1875F, -1.1875F);
-                ProfileComponent profileComponent = itemStack.get(DataComponentTypes.PROFILE);
                 matrixStack.translate(-0.5, 0.0, -0.5);
-                SkullBlock.SkullType skullType = abstractSkullBlock.getSkullType();
-                SkullBlockEntityModel skullBlockEntityModel = this.headModels.get(skullType);
-                RenderLayer renderLayer = SkullBlockEntityRenderer.getRenderLayer(skullType, profileComponent);
+                SkullBlock.SkullType skullType = livingEntityRenderState.wearingSkullType;
+                SkullBlockEntityModel skullBlockEntityModel = this.headModels.apply(skullType);
+                RenderLayer renderLayer = SkullBlockEntityRenderer.getRenderLayer(skullType, livingEntityRenderState.wearingSkullProfile);
                 SkullBlockEntityRenderer.renderSkull(
                     null, 180.0F, livingEntityRenderState.headItemAnimationProgress, matrixStack, vertexConsumerProvider, i, skullBlockEntityModel, renderLayer
                 );
-            } else if (!ArmorFeatureRenderer.hasModel(itemStack, EquipmentSlot.HEAD)) {
+            } else {
                 translate(matrixStack, this.headTransformation);
-                this.heldItemRenderer
-                    .renderItem(itemStack, ModelTransformationMode.HEAD, false, matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV, bakedModel);
+                livingEntityRenderState.headItemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
             }
 
             matrixStack.pop();

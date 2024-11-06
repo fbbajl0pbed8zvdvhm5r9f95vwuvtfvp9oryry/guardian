@@ -21,7 +21,7 @@ import net.minecraft.util.Util;
  * for the edit box.
  */
 @Environment(EnvType.CLIENT)
-public class EditBoxWidget extends ScrollableWidget {
+public class EditBoxWidget extends ScrollableTextFieldWidget {
     private static final int CURSOR_PADDING = 1;
     private static final int CURSOR_COLOR = -3092272;
     private static final String UNDERSCORE = "_";
@@ -41,7 +41,7 @@ public class EditBoxWidget extends ScrollableWidget {
         super(x, y, width, height, message);
         this.textRenderer = textRenderer;
         this.placeholder = placeholder;
-        this.editBox = new EditBox(textRenderer, width - this.getPaddingDoubled());
+        this.editBox = new EditBox(textRenderer, width - this.getPadding());
         this.editBox.setCursorChangeListener(this::onCursorChange);
     }
 
@@ -87,28 +87,16 @@ public class EditBoxWidget extends ScrollableWidget {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.isWithinBounds(mouseX, mouseY) && button == 0) {
-            this.editBox.setSelecting(Screen.hasShiftDown());
-            this.moveCursor(mouseX, mouseY);
-            return true;
-        } else {
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
+    public void onClick(double mouseX, double mouseY) {
+        this.editBox.setSelecting(Screen.hasShiftDown());
+        this.moveCursor(mouseX, mouseY);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)) {
-            return true;
-        } else if (this.isWithinBounds(mouseX, mouseY) && button == 0) {
-            this.editBox.setSelecting(true);
-            this.moveCursor(mouseX, mouseY);
-            this.editBox.setSelecting(Screen.hasShiftDown());
-            return true;
-        } else {
-            return false;
-        }
+    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+        this.editBox.setSelecting(true);
+        this.moveCursor(mouseX, mouseY);
+        this.editBox.setSelecting(Screen.hasShiftDown());
     }
 
     @Override
@@ -130,37 +118,27 @@ public class EditBoxWidget extends ScrollableWidget {
     protected void renderContents(DrawContext context, int mouseX, int mouseY, float delta) {
         String string = this.editBox.getText();
         if (string.isEmpty() && !this.isFocused()) {
-            context.drawWrappedTextWithShadow(
-                this.textRenderer,
-                this.placeholder,
-                this.getX() + this.getPadding(),
-                this.getY() + this.getPadding(),
-                this.width - this.getPaddingDoubled(),
-                -857677600
-            );
+            context.drawWrappedTextWithShadow(this.textRenderer, this.placeholder, this.getTextX(), this.getTextY(), this.width - this.getPadding(), -857677600);
         } else {
             int i = this.editBox.getCursor();
             boolean bl = this.isFocused() && (Util.getMeasuringTimeMs() - this.lastSwitchFocusTime) / 300L % 2L == 0L;
             boolean bl2 = i < string.length();
             int j = 0;
             int k = 0;
-            int l = this.getY() + this.getPadding();
+            int l = this.getTextY();
 
             for (EditBox.Substring substring : this.editBox.getLines()) {
                 boolean bl3 = this.isVisible(l, l + 9);
                 if (bl && bl2 && i >= substring.beginIndex() && i <= substring.endIndex()) {
                     if (bl3) {
-                        j = context.drawTextWithShadow(
-                                this.textRenderer, string.substring(substring.beginIndex(), i), this.getX() + this.getPadding(), l, -2039584
-                            )
-                            - 1;
+                        j = context.drawTextWithShadow(this.textRenderer, string.substring(substring.beginIndex(), i), this.getTextX(), l, -2039584) - 1;
                         context.fill(j, l - 1, j + 1, l + 1 + 9, -3092272);
                         context.drawTextWithShadow(this.textRenderer, string.substring(i, substring.endIndex()), j, l, -2039584);
                     }
                 } else {
                     if (bl3) {
                         j = context.drawTextWithShadow(
-                                this.textRenderer, string.substring(substring.beginIndex(), substring.endIndex()), this.getX() + this.getPadding(), l, -2039584
+                                this.textRenderer, string.substring(substring.beginIndex(), substring.endIndex()), this.getTextX(), l, -2039584
                             )
                             - 1;
                     }
@@ -177,8 +155,8 @@ public class EditBoxWidget extends ScrollableWidget {
 
             if (this.editBox.hasSelection()) {
                 EditBox.Substring substring2 = this.editBox.getSelection();
-                int m = this.getX() + this.getPadding();
-                l = this.getY() + this.getPadding();
+                int m = this.getTextX();
+                l = this.getTextY();
 
                 for (EditBox.Substring substring3 : this.editBox.getLines()) {
                     if (substring2.beginIndex() > substring3.endIndex()) {
@@ -193,7 +171,7 @@ public class EditBoxWidget extends ScrollableWidget {
                                 .getWidth(string.substring(substring3.beginIndex(), Math.max(substring2.beginIndex(), substring3.beginIndex())));
                             int o;
                             if (substring2.endIndex() > substring3.endIndex()) {
-                                o = this.width - this.getPadding();
+                                o = this.width - this.getTextMargin();
                             } else {
                                 o = this.textRenderer.getWidth(string.substring(substring3.beginIndex(), substring2.endIndex()));
                             }
@@ -226,11 +204,6 @@ public class EditBoxWidget extends ScrollableWidget {
     }
 
     @Override
-    protected boolean overflows() {
-        return this.editBox.getLineCount() > this.getMaxLinesWithoutOverflow();
-    }
-
-    @Override
     protected double getDeltaYPerScroll() {
         return 9.0 / 2.0;
     }
@@ -247,23 +220,16 @@ public class EditBoxWidget extends ScrollableWidget {
         } else {
             EditBox.Substring substring2 = this.editBox.getLine((int)((d + this.height) / 9.0) - 1);
             if (this.editBox.getCursor() > substring2.endIndex()) {
-                d = this.editBox.getCurrentLineIndex() * 9 - this.height + 9 + this.getPaddingDoubled();
+                d = this.editBox.getCurrentLineIndex() * 9 - this.height + 9 + this.getPadding();
             }
         }
 
         this.setScrollY(d);
     }
 
-    /**
-     * {@return the maximum amount of lines the widget can hold without overflowing}
-     */
-    private double getMaxLinesWithoutOverflow() {
-        return (this.height - this.getPaddingDoubled()) / 9.0;
-    }
-
     private void moveCursor(double mouseX, double mouseY) {
-        double d = mouseX - this.getX() - this.getPadding();
-        double e = mouseY - this.getY() - this.getPadding() + this.getScrollY();
+        double d = mouseX - this.getX() - this.getTextMargin();
+        double e = mouseY - this.getY() - this.getTextMargin() + this.getScrollY();
         this.editBox.moveCursor(d, e);
     }
 

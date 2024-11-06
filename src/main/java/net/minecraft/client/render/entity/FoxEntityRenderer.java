@@ -6,6 +6,7 @@ import net.minecraft.client.render.entity.feature.FoxHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.FoxEntityModel;
 import net.minecraft.client.render.entity.state.FoxEntityRenderState;
+import net.minecraft.client.render.entity.state.ItemHolderEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.FoxEntity;
 import net.minecraft.util.Identifier;
@@ -20,7 +21,7 @@ public class FoxEntityRenderer extends AgeableMobEntityRenderer<FoxEntity, FoxEn
 
     public FoxEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new FoxEntityModel(context.getPart(EntityModelLayers.FOX)), new FoxEntityModel(context.getPart(EntityModelLayers.FOX_BABY)), 0.4F);
-        this.addFeature(new FoxHeldItemFeatureRenderer(this, context.getItemRenderer()));
+        this.addFeature(new FoxHeldItemFeatureRenderer(this));
     }
 
     protected void setupTransforms(FoxEntityRenderState foxEntityRenderState, MatrixStack matrixStack, float f, float g) {
@@ -44,6 +45,7 @@ public class FoxEntityRenderer extends AgeableMobEntityRenderer<FoxEntity, FoxEn
 
     public void updateRenderState(FoxEntity foxEntity, FoxEntityRenderState foxEntityRenderState, float f) {
         super.updateRenderState(foxEntity, foxEntityRenderState, f);
+        ItemHolderEntityRenderState.update(foxEntity, foxEntityRenderState, this.itemModelResolver);
         foxEntityRenderState.headRoll = foxEntity.getHeadRoll(f);
         foxEntityRenderState.inSneakingPose = foxEntity.isInSneakingPose();
         foxEntityRenderState.bodyRotationHeightOffset = foxEntity.getBodyRotationHeightOffset(f);

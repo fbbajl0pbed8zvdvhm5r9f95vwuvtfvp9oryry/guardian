@@ -114,6 +114,13 @@ public class CreakingEntity extends HostileEntity {
     }
 
     @Override
+    public void addVelocity(double deltaX, double deltaY, double deltaZ) {
+        if (this.isUnrooted()) {
+            super.addVelocity(deltaX, deltaY, deltaZ);
+        }
+    }
+
+    @Override
     public Brain<CreakingEntity> getBrain() {
         return (Brain<CreakingEntity>)super.getBrain();
     }

@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.EntityModelLoader;
 import net.minecraft.client.render.entity.model.LargeTropicalFishEntityModel;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.SmallTropicalFishEntityModel;
 import net.minecraft.client.render.entity.state.TropicalFishEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -31,7 +31,7 @@ public class TropicalFishColorFeatureRenderer extends FeatureRenderer<TropicalFi
     private final LargeTropicalFishEntityModel largeModel;
 
     public TropicalFishColorFeatureRenderer(
-        FeatureRendererContext<TropicalFishEntityRenderState, EntityModel<TropicalFishEntityRenderState>> context, EntityModelLoader loader
+        FeatureRendererContext<TropicalFishEntityRenderState, EntityModel<TropicalFishEntityRenderState>> context, LoadedEntityModels loader
     ) {
         super(context);
         this.smallModel = new SmallTropicalFishEntityModel(loader.getModelPart(EntityModelLayers.TROPICAL_FISH_SMALL_PATTERN));

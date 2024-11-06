@@ -101,16 +101,17 @@ public class ExperienceOrbEntity extends Entity {
             }
         }
 
+        double f = this.getVelocity().y;
         this.move(MovementType.SELF, this.getVelocity());
         this.tickBlockCollision();
-        float f = 0.98F;
+        float g = 0.98F;
         if (this.isOnGround()) {
-            f = this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
+            g = this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
         }
 
-        this.setVelocity(this.getVelocity().multiply(f, 0.98, f));
+        this.setVelocity(this.getVelocity().multiply(g, 0.98, g));
         if (this.isOnGround()) {
-            this.setVelocity(this.getVelocity().multiply(1.0, -0.9, 1.0));
+            this.setVelocity(new Vec3d(this.getVelocity().x, -f * 0.4, this.getVelocity().z));
         }
 
         this.orbAge++;

@@ -17,7 +17,7 @@ public class SlimeEntityRenderer extends MobEntityRenderer<SlimeEntity, SlimeEnt
 
     public SlimeEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new SlimeEntityModel(context.getPart(EntityModelLayers.SLIME)), 0.25F);
-        this.addFeature(new SlimeOverlayFeatureRenderer(this, context.getModelLoader()));
+        this.addFeature(new SlimeOverlayFeatureRenderer(this, context.getEntityModels()));
     }
 
     protected float getShadowRadius(SlimeEntityRenderState slimeEntityRenderState) {

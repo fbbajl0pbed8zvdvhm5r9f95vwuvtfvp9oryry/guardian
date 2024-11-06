@@ -273,16 +273,16 @@ public final class ItemStack implements ComponentHolder {
         return !this.isEmpty() ? this.components : ComponentMap.EMPTY;
     }
 
-    public void clearComponentChanges() {
-        this.components.clearChanges();
-    }
-
     public ComponentMap getDefaultComponents() {
         return !this.isEmpty() ? this.getItem().getComponents() : ComponentMap.EMPTY;
     }
 
     public ComponentChanges getComponentChanges() {
         return !this.isEmpty() ? this.components.getChanges() : ComponentChanges.EMPTY;
+    }
+
+    public ComponentMap getImmutableComponents() {
+        return !this.isEmpty() ? this.components.immutableCopy() : ComponentMap.EMPTY;
     }
 
     public ItemStack(ItemConvertible item) {
@@ -1108,8 +1108,9 @@ public final class ItemStack implements ComponentHolder {
     }
 
     public List<Text> getTooltip(Item.TooltipContext context, @Nullable PlayerEntity player, TooltipType type) {
+        boolean bl = BlockItem.shouldShowOperatorBlockWarnings(this, player);
         if (!type.isCreative() && this.contains(DataComponentTypes.HIDE_TOOLTIP)) {
-            return List.of();
+            return bl ? BlockItem.OPERATOR_BLOCK_WARNINGS : List.of();
         }
 
         List<Text> list = Lists.newArrayList();
@@ -1164,6 +1165,10 @@ public final class ItemStack implements ComponentHolder {
 
         if (player != null && !this.getItem().isEnabled(player.getWorld().getEnabledFeatures())) {
             list.add(DISABLED_TEXT);
+        }
+
+        if (bl) {
+            list.addAll(BlockItem.OPERATOR_BLOCK_WARNINGS);
         }
 
         return list;

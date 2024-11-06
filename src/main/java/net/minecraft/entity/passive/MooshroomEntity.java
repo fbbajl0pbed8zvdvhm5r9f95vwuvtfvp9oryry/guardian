@@ -28,7 +28,6 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -115,7 +114,12 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
             }
 
             return ActionResult.SUCCESS;
-        } else if (this.getVariant() == MooshroomEntity.Type.BROWN && itemStack.isIn(ItemTags.SMALL_FLOWERS)) {
+        } else if (this.getVariant() == MooshroomEntity.Type.BROWN) {
+            Optional<SuspiciousStewEffectsComponent> optional = this.getStewEffectFrom(itemStack);
+            if (optional.isEmpty()) {
+                return super.interactMob(player, hand);
+            }
+
             if (this.stewEffects != null) {
                 for (int i = 0; i < 2; i++) {
                     this.getWorld()
@@ -130,11 +134,6 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
                         );
                 }
             } else {
-                Optional<SuspiciousStewEffectsComponent> optional = this.getStewEffectFrom(itemStack);
-                if (optional.isEmpty()) {
-                    return ActionResult.PASS;
-                }
-
                 itemStack.decrementUnlessCreative(1, player);
 
                 for (int j = 0; j < 4; j++) {

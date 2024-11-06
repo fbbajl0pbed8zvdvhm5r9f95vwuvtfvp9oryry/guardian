@@ -15,7 +15,7 @@ public class PillagerEntityRenderer extends IllagerEntityRenderer<PillagerEntity
 
     public PillagerEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new IllagerEntityModel<>(context.getPart(EntityModelLayers.PILLAGER)), 0.5F);
-        this.addFeature(new HeldItemFeatureRenderer<>(this, context.getItemRenderer()));
+        this.addFeature(new HeldItemFeatureRenderer<>(this));
     }
 
     public Identifier getTexture(IllagerEntityRenderState illagerEntityRenderState) {

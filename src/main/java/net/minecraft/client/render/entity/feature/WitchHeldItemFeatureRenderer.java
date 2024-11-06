@@ -4,19 +4,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.WitchEntityModel;
 import net.minecraft.client.render.entity.state.WitchEntityRenderState;
-import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.Items;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class WitchHeldItemFeatureRenderer extends VillagerHeldItemFeatureRenderer<WitchEntityRenderState, WitchEntityModel> {
-    public WitchHeldItemFeatureRenderer(FeatureRendererContext<WitchEntityRenderState, WitchEntityModel> featureRendererContext, ItemRenderer itemRenderer) {
-        super(featureRendererContext, itemRenderer);
+    public WitchHeldItemFeatureRenderer(FeatureRendererContext<WitchEntityRenderState, WitchEntityModel> featureRendererContext) {
+        super(featureRendererContext);
     }
 
     protected void applyTransforms(WitchEntityRenderState witchEntityRenderState, MatrixStack matrixStack) {
-        if (witchEntityRenderState.rightHandStack.isOf(Items.POTION)) {
+        if (witchEntityRenderState.holdingPotion) {
             this.getContextModel().getRootPart().rotate(matrixStack);
             this.getContextModel().getHead().rotate(matrixStack);
             this.getContextModel().getNose().rotate(matrixStack);
