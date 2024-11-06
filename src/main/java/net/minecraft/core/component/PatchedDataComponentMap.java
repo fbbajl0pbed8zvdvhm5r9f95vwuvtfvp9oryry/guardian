@@ -209,6 +209,10 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return new PatchedDataComponentMap(this.prototype, this.patch, true);
     }
 
+    public DataComponentMap toImmutableMap() {
+        return this.patch.isEmpty() ? this.prototype : this.copy();
+    }
+
     @Override
     public boolean equals(Object object) {
         return this == object

@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -568,7 +567,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         };
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(false);
-        flyingPathNavigation.setCanPassDoors(true);
         flyingPathNavigation.setRequiredPathLength(48.0F);
         return flyingPathNavigation;
     }
@@ -576,7 +574,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof FlowerBlock flowerBlock) {
+        if (this.isFood(itemStack) && itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof FlowerBlock flowerBlock) {
             MobEffectInstance mobEffectInstance = flowerBlock.getBeeInteractionEffect();
             if (mobEffectInstance != null) {
                 this.usePlayerItem(player, interactionHand, itemStack);
@@ -670,6 +668,18 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
     public void setHivePos(BlockPos blockPos) {
         this.hivePos = blockPos;
+    }
+
+    static boolean attractsBees(BlockState blockState) {
+        if (blockState.is(BlockTags.BEE_ATTRACTIVE)) {
+            if (blockState.getValueOrElse(BlockStateProperties.WATERLOGGED, false)) {
+                return false;
+            } else {
+                return blockState.is(Blocks.SUNFLOWER) ? blockState.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER : true;
+            }
+        } else {
+            return false;
+        }
     }
 
     abstract class BaseBeeGoal extends Goal {
@@ -1070,15 +1080,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
     class BeePollinateGoal extends Bee.BaseBeeGoal {
         private static final int MIN_POLLINATION_TICKS = 400;
-        private final Predicate<BlockState> VALID_POLLINATION_BLOCKS = blockState -> {
-            if (blockState.hasProperty(BlockStateProperties.WATERLOGGED) && blockState.getValue(BlockStateProperties.WATERLOGGED)) {
-                return false;
-            } else if (blockState.is(BlockTags.FLOWERS)) {
-                return blockState.is(Blocks.SUNFLOWER) ? blockState.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER : true;
-            } else {
-                return false;
-            }
-        };
         private static final double ARRIVAL_THRESHOLD = 0.1;
         private static final int POSITION_CHANGE_CHANCE = 25;
         private static final float SPEED_MODIFIER = 0.35F;
@@ -1236,7 +1237,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
                 long l = this.unreachableFlowerCache.getOrDefault(blockPos.asLong(), Long.MIN_VALUE);
                 if (Bee.this.level().getGameTime() < l) {
                     long2LongOpenHashMap.put(blockPos.asLong(), l);
-                } else if (this.VALID_POLLINATION_BLOCKS.test(Bee.this.level().getBlockState(blockPos))) {
+                } else if (Bee.attractsBees(Bee.this.level().getBlockState(blockPos))) {
                     Path path = Bee.this.navigation.createPath(blockPos, 1);
                     if (path != null && path.canReach()) {
                         return Optional.of(blockPos);
@@ -1319,7 +1320,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         }
 
         private boolean isFlower(BlockPos blockPos) {
-            return Bee.this.level().getBlockState(blockPos).is(BlockTags.FLOWERS);
+            return Bee.attractsBees(Bee.this.level().getBlockState(blockPos));
         }
     }
 

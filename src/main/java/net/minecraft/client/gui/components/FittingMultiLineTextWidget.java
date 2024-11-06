@@ -9,7 +9,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
-public class FittingMultiLineTextWidget extends AbstractScrollWidget {
+public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
     private final Font font;
     private final MultiLineTextWidget multilineWidget;
 
@@ -77,7 +77,7 @@ public class FittingMultiLineTextWidget extends AbstractScrollWidget {
     @Override
     protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(this.getX() + this.innerPadding(), this.getY() + this.innerPadding(), 0.0F);
+        guiGraphics.pose().translate(this.getInnerLeft(), this.getInnerTop(), 0.0F);
         this.multilineWidget.render(guiGraphics, i, j, f);
         guiGraphics.pose().popPose();
     }

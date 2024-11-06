@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.VexModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VexRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -17,7 +18,7 @@ public class VexRenderer extends MobRenderer<Vex, VexRenderState, VexModel> {
 
     public VexRenderer(EntityRendererProvider.Context context) {
         super(context, new VexModel(context.bakeLayer(ModelLayers.VEX)), 0.3F);
-        this.addLayer(new ItemInHandLayer<>(this, context.getItemRenderer()));
+        this.addLayer(new ItemInHandLayer<>(this));
     }
 
     protected int getBlockLightLevel(Vex vex, BlockPos blockPos) {
@@ -34,6 +35,7 @@ public class VexRenderer extends MobRenderer<Vex, VexRenderState, VexModel> {
 
     public void extractRenderState(Vex vex, VexRenderState vexRenderState, float f) {
         super.extractRenderState(vex, vexRenderState, f);
+        ArmedEntityRenderState.extractArmedEntityRenderState(vex, vexRenderState, this.itemModelResolver);
         vexRenderState.isCharging = vex.isCharging();
     }
 }

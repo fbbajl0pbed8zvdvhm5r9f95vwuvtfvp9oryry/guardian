@@ -68,27 +68,32 @@ public class CreakingTransient extends Creaking {
             return super.hurtServer(serverLevel, damageSource, f);
         }
 
-        if (!this.isInvulnerableTo(serverLevel, damageSource) && this.invulnerabilityAnimationRemainingTicks <= 0) {
-            Entity entity = damageSource.getDirectEntity();
-            if (!(entity instanceof LivingEntity) && !(entity instanceof Projectile)) {
-                return false;
-            }
-
-            this.invulnerabilityAnimationRemainingTicks = 8;
-            this.level().broadcastEntityEvent(this, (byte)66);
-            if (this.level().getBlockEntity(this.homePos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
-                && creakingHeartBlockEntity.isProtector(this)) {
-                if (damageSource.getEntity() instanceof Player) {
-                    creakingHeartBlockEntity.creakingHurt();
-                }
-
-                this.playHurtSound(damageSource);
-            }
-
-            return true;
-        } else {
+        if (this.isInvulnerableTo(serverLevel, damageSource) || this.invulnerabilityAnimationRemainingTicks > 0) {
             return false;
         }
+
+        if (this.isDeadOrDying()) {
+            return false;
+        }
+
+        Player player = this.resolvePlayerResponsibleForDamage(damageSource);
+        Entity entity = damageSource.getDirectEntity();
+        if (!(entity instanceof LivingEntity) && !(entity instanceof Projectile) && player == null) {
+            return false;
+        }
+
+        this.invulnerabilityAnimationRemainingTicks = 8;
+        this.level().broadcastEntityEvent(this, (byte)66);
+        if (this.level().getBlockEntity(this.homePos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+            && creakingHeartBlockEntity.isProtector(this)) {
+            if (player != null) {
+                creakingHeartBlockEntity.creakingHurt();
+            }
+
+            this.playHurtSound(damageSource);
+        }
+
+        return true;
     }
 
     @Override
@@ -116,7 +121,6 @@ public class CreakingTransient extends Creaking {
                             && creakingHeartBlockEntity.isProtector(this)
                     )
             )) {
-            this.homePos = null;
             this.setHealth(0.0F);
         }
 
@@ -183,8 +187,8 @@ public class CreakingTransient extends Creaking {
     }
 
     public void creakingDeathEffects(@Nullable DamageSource damageSource) {
-        if (this.deathScore >= 0 && damageSource != null && damageSource.getEntity() instanceof LivingEntity livingEntity) {
-            livingEntity.awardKillScore(this, this.deathScore, damageSource);
+        if (damageSource != null && damageSource.getEntity() instanceof LivingEntity livingEntity) {
+            livingEntity.awardKillScore(this, damageSource);
         }
 
         this.makeSound(SoundEvents.CREAKING_TWITCH);

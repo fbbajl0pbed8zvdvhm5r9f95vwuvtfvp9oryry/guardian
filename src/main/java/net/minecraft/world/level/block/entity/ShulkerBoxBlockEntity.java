@@ -56,7 +56,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
 
     public ShulkerBoxBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.SHULKER_BOX, blockPos, blockState);
-        this.color = ShulkerBoxBlock.getColorFromBlock(blockState.getBlock());
+        this.color = blockState.getBlock() instanceof ShulkerBoxBlock shulkerBoxBlock ? shulkerBoxBlock.getColor() : null;
     }
 
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, ShulkerBoxBlockEntity shulkerBoxBlockEntity) {

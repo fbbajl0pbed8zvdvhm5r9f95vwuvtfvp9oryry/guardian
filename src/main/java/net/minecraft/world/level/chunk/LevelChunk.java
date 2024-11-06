@@ -765,10 +765,10 @@ public class LevelChunk extends ChunkAccess {
         void run(LevelChunk levelChunk);
     }
 
-    class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
+    static class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
         private TickingBlockEntity ticker;
 
-        RebindableTickingBlockEntityWrapper(final TickingBlockEntity tickingBlockEntity) {
+        RebindableTickingBlockEntityWrapper(TickingBlockEntity tickingBlockEntity) {
             this.ticker = tickingBlockEntity;
         }
 

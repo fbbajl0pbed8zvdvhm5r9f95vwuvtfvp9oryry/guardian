@@ -10,7 +10,7 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractContainerWidget extends AbstractWidget implements ContainerEventHandler {
+public abstract class AbstractContainerWidget extends AbstractScrollArea implements ContainerEventHandler {
     @Nullable
     private GuiEventListener focused;
     private boolean isDragging;
@@ -56,16 +56,19 @@ public abstract class AbstractContainerWidget extends AbstractWidget implements 
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        return ContainerEventHandler.super.mouseClicked(d, e, i);
+        boolean bl = this.updateScrolling(d, e, i);
+        return ContainerEventHandler.super.mouseClicked(d, e, i) || bl;
     }
 
     @Override
     public boolean mouseReleased(double d, double e, int i) {
+        super.mouseReleased(d, e, i);
         return ContainerEventHandler.super.mouseReleased(d, e, i);
     }
 
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        super.mouseDragged(d, e, i, f, g);
         return ContainerEventHandler.super.mouseDragged(d, e, i, f, g);
     }
 

@@ -260,8 +260,7 @@ public class RegistryDataLoader {
         Decoder<E> decoder,
         Map<ResourceKey<?>, Exception> map
     ) {
-        String string = Registries.elementsDirPath(writableRegistry.key());
-        FileToIdConverter fileToIdConverter = FileToIdConverter.json(string);
+        FileToIdConverter fileToIdConverter = FileToIdConverter.registry(writableRegistry.key());
         RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, registryInfoLookup);
 
         for (Entry<ResourceLocation, Resource> entry : fileToIdConverter.listMatchingResources(resourceManager).entrySet()) {
@@ -297,8 +296,7 @@ public class RegistryDataLoader {
         if (networkedRegistryData != null) {
             RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, registryInfoLookup);
             RegistryOps<JsonElement> registryOps2 = RegistryOps.create(JsonOps.INSTANCE, registryInfoLookup);
-            String string = Registries.elementsDirPath(writableRegistry.key());
-            FileToIdConverter fileToIdConverter = FileToIdConverter.json(string);
+            FileToIdConverter fileToIdConverter = FileToIdConverter.registry(writableRegistry.key());
 
             for (RegistrySynchronization.PackedRegistryEntry packedRegistryEntry : networkedRegistryData.elements) {
                 ResourceKey<E> resourceKey = ResourceKey.create(writableRegistry.key(), packedRegistryEntry.id());

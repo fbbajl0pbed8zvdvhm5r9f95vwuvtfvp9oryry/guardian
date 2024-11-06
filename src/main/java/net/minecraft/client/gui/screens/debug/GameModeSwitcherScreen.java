@@ -195,11 +195,11 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class GameModeSlot extends AbstractWidget {
+    public static class GameModeSlot extends AbstractWidget {
         final GameModeSwitcherScreen.GameModeIcon icon;
         private boolean isSelected;
 
-        public GameModeSlot(final GameModeSwitcherScreen.GameModeIcon gameModeIcon, final int i, final int j) {
+        public GameModeSlot(GameModeSwitcherScreen.GameModeIcon gameModeIcon, int i, int j) {
             super(i, j, 26, 26, gameModeIcon.getName());
             this.icon = gameModeIcon;
         }

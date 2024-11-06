@@ -223,7 +223,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected float animStep;
     protected float animStepO;
     protected float rotOffs;
-    protected int deathScore;
     protected float lastHurt;
     protected boolean jumping;
     public float xxa;
@@ -1158,27 +1157,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.hurtTime = this.hurtDuration;
         }
 
-        Entity entity2 = damageSource.getEntity();
-        if (entity2 != null) {
-            if (entity2 instanceof LivingEntity livingEntity2
-                && !damageSource.is(DamageTypeTags.NO_ANGER)
-                && (!damageSource.is(DamageTypes.WIND_CHARGE) || !this.getType().is(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
-                this.setLastHurtByMob(livingEntity2);
-            }
-
-            if (entity2 instanceof Player player) {
-                this.lastHurtByPlayerTime = 100;
-                this.lastHurtByPlayer = player;
-            } else if (entity2 instanceof Wolf wolf && wolf.isTame()) {
-                this.lastHurtByPlayerTime = 100;
-                if (wolf.getOwner() instanceof Player player2) {
-                    this.lastHurtByPlayer = player2;
-                } else {
-                    this.lastHurtByPlayer = null;
-                }
-            }
-        }
-
+        this.resolveMobResponsibleForDamage(damageSource);
+        this.resolvePlayerResponsibleForDamage(damageSource);
         if (bl2) {
             if (bl) {
                 serverLevel.broadcastEntityEvent(this, (byte)29);
@@ -1238,11 +1218,40 @@ public abstract class LivingEntity extends Entity implements Attackable {
             }
         }
 
-        if (entity2 instanceof ServerPlayer serverPlayer2) {
+        if (damageSource.getEntity() instanceof ServerPlayer serverPlayer2) {
             CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(serverPlayer2, this, damageSource, g, f, bl);
         }
 
         return bl3;
+    }
+
+    private void resolveMobResponsibleForDamage(DamageSource damageSource) {
+        if (damageSource.getEntity() instanceof LivingEntity livingEntity
+            && !damageSource.is(DamageTypeTags.NO_ANGER)
+            && (!damageSource.is(DamageTypes.WIND_CHARGE) || !this.getType().is(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
+            this.setLastHurtByMob(livingEntity);
+        }
+    }
+
+    @Nullable
+    protected Player resolvePlayerResponsibleForDamage(DamageSource damageSource) {
+        Entity entity = damageSource.getEntity();
+        if (entity instanceof Player player) {
+            this.lastHurtByPlayerTime = 100;
+            this.lastHurtByPlayer = player;
+            return player;
+        } else if (entity instanceof Wolf wolf && wolf.isTame()) {
+            this.lastHurtByPlayerTime = 100;
+            if (wolf.getOwner() instanceof Player player2) {
+                this.lastHurtByPlayer = player2;
+            } else {
+                this.lastHurtByPlayer = null;
+            }
+
+            return this.lastHurtByPlayer;
+        } else {
+            return null;
+        }
     }
 
     protected void blockUsingShield(LivingEntity livingEntity) {
@@ -1350,8 +1359,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         if (!this.isRemoved() && !this.dead) {
             Entity entity = damageSource.getEntity();
             LivingEntity livingEntity = this.getKillCredit();
-            if (this.deathScore >= 0 && livingEntity != null) {
-                livingEntity.awardKillScore(this, this.deathScore, damageSource);
+            if (livingEntity != null) {
+                livingEntity.awardKillScore(this, damageSource);
             }
 
             if (this.isSleeping()) {

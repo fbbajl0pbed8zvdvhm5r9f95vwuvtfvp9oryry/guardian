@@ -15,8 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
@@ -60,13 +59,12 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
         super.render(fishingHookRenderState, poseStack, multiBufferSource, i);
     }
 
-    private Vec3 getPlayerHandPos(Player player, float f, float g) {
-        int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-        ItemStack itemStack = player.getMainHandItem();
-        if (!itemStack.is(Items.FISHING_ROD)) {
-            i = -i;
-        }
+    public static HumanoidArm getHoldingArm(Player player) {
+        return player.getMainHandItem().getItem() instanceof FishingRodItem ? player.getMainArm() : player.getMainArm().getOpposite();
+    }
 
+    private Vec3 getPlayerHandPos(Player player, float f, float g) {
+        int i = getHoldingArm(player) == HumanoidArm.RIGHT ? 1 : -1;
         if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
             double n = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
             Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(i * 0.525F, -0.1F).scale(n).yRot(f * 0.5F).xRot(-f * 0.7F);

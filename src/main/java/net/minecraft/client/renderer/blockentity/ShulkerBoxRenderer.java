@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,33 +16,34 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
     private final ShulkerBoxRenderer.ShulkerBoxModel model;
 
     public ShulkerBoxRenderer(BlockEntityRendererProvider.Context context) {
-        this.model = new ShulkerBoxRenderer.ShulkerBoxModel(context.bakeLayer(ModelLayers.SHULKER_BOX));
+        this(context.getModelSet());
+    }
+
+    public ShulkerBoxRenderer(EntityModelSet entityModelSet) {
+        this.model = new ShulkerBoxRenderer.ShulkerBoxModel(entityModelSet.bakeLayer(ModelLayers.SHULKER_BOX));
     }
 
     public void render(ShulkerBoxBlockEntity shulkerBoxBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
-        Direction direction = Direction.UP;
-        if (shulkerBoxBlockEntity.hasLevel()) {
-            BlockState blockState = shulkerBoxBlockEntity.getLevel().getBlockState(shulkerBoxBlockEntity.getBlockPos());
-            if (blockState.getBlock() instanceof ShulkerBoxBlock) {
-                direction = blockState.getValue(ShulkerBoxBlock.FACING);
-            }
-        }
-
+        Direction direction = shulkerBoxBlockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
         DyeColor dyeColor = shulkerBoxBlockEntity.getColor();
         Material material;
         if (dyeColor == null) {
             material = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION;
         } else {
-            material = Sheets.SHULKER_TEXTURE_LOCATION.get(dyeColor.getId());
+            material = Sheets.getShulkerBoxMaterial(dyeColor);
         }
 
+        float g = shulkerBoxBlockEntity.getProgress(f);
+        this.render(poseStack, multiBufferSource, i, j, direction, g, material);
+    }
+
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Direction direction, float f, Material material) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
         float g = 0.9995F;
@@ -49,7 +51,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         poseStack.mulPose(direction.getRotation());
         poseStack.scale(1.0F, -1.0F, -1.0F);
         poseStack.translate(0.0F, -1.0F, 0.0F);
-        this.model.animate(shulkerBoxBlockEntity, f);
+        this.model.animate(f);
         VertexConsumer vertexConsumer = material.buffer(multiBufferSource, this.model::renderType);
         this.model.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
@@ -64,9 +66,9 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
             this.lid = modelPart.getChild("lid");
         }
 
-        public void animate(ShulkerBoxBlockEntity shulkerBoxBlockEntity, float f) {
-            this.lid.setPos(0.0F, 24.0F - shulkerBoxBlockEntity.getProgress(f) * 0.5F * 16.0F, 0.0F);
-            this.lid.yRot = 270.0F * shulkerBoxBlockEntity.getProgress(f) * (float) (Math.PI / 180.0);
+        public void animate(float f) {
+            this.lid.setPos(0.0F, 24.0F - f * 0.5F * 16.0F, 0.0F);
+            this.lid.yRot = 270.0F * f * (float) (Math.PI / 180.0);
         }
     }
 }

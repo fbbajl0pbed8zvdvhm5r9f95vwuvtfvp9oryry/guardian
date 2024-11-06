@@ -27,7 +27,7 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener<A
     private final HolderLookup.Provider registries;
 
     public ServerAdvancementManager(HolderLookup.Provider provider) {
-        super(provider, Advancement.CODEC, Registries.elementsDirPath(Registries.ADVANCEMENT));
+        super(provider, Advancement.CODEC, Registries.ADVANCEMENT);
         this.registries = provider;
     }
 

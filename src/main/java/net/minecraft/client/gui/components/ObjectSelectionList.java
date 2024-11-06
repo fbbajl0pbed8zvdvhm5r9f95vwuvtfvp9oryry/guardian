@@ -19,6 +19,10 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
         super(minecraft, i, j, k, l);
     }
 
+    public ObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
+        super(minecraft, i, j, k, l, m);
+    }
+
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {

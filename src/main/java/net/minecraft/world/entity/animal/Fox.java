@@ -988,10 +988,10 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
         }
     }
 
-    class FoxFollowParentGoal extends FollowParentGoal {
+    static class FoxFollowParentGoal extends FollowParentGoal {
         private final Fox fox;
 
-        public FoxFollowParentGoal(final Fox fox, final double d) {
+        public FoxFollowParentGoal(Fox fox, double d) {
             super(fox, d);
             this.fox = fox;
         }

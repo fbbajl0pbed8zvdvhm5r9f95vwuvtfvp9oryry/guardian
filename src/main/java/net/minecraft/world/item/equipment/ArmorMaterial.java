@@ -4,6 +4,7 @@ import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
@@ -23,13 +24,13 @@ public record ArmorMaterial(
     float toughness,
     float knockbackResistance,
     TagKey<Item> repairIngredient,
-    ResourceLocation modelId
+    ResourceKey<EquipmentAsset> assetId
 ) {
     public Item.Properties humanoidProperties(Item.Properties properties, ArmorType armorType) {
         return properties.durability(armorType.getDurability(this.durability))
             .attributes(this.createAttributes(armorType))
             .enchantable(this.enchantmentValue)
-            .component(DataComponents.EQUIPPABLE, Equippable.builder(armorType.getSlot()).setEquipSound(this.equipSound).setModel(this.modelId).build())
+            .component(DataComponents.EQUIPPABLE, Equippable.builder(armorType.getSlot()).setEquipSound(this.equipSound).setAsset(this.assetId).build())
             .repairable(this.repairIngredient);
     }
 
@@ -39,7 +40,7 @@ public record ArmorMaterial(
             .repairable(this.repairIngredient)
             .component(
                 DataComponents.EQUIPPABLE,
-                Equippable.builder(EquipmentSlot.BODY).setEquipSound(this.equipSound).setModel(this.modelId).setAllowedEntities(holderSet).build()
+                Equippable.builder(EquipmentSlot.BODY).setEquipSound(this.equipSound).setAsset(this.assetId).setAllowedEntities(holderSet).build()
             );
     }
 
@@ -51,7 +52,7 @@ public record ArmorMaterial(
         return properties.attributes(this.createAttributes(ArmorType.BODY))
             .component(
                 DataComponents.EQUIPPABLE,
-                Equippable.builder(EquipmentSlot.BODY).setEquipSound(holder).setModel(this.modelId).setAllowedEntities(holderSet).setDamageOnHurt(bl).build()
+                Equippable.builder(EquipmentSlot.BODY).setEquipSound(holder).setAsset(this.assetId).setAllowedEntities(holderSet).setDamageOnHurt(bl).build()
             );
     }
 

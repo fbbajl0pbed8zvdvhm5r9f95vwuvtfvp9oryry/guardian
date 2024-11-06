@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -36,26 +35,14 @@ public class BundleItem extends Item {
     private static final int TICKS_AFTER_FIRST_THROW = 10;
     private static final int TICKS_BETWEEN_THROWS = 2;
     private static final int TICKS_MAX_THROW_DURATION = 200;
-    private final ResourceLocation openFrontModel;
-    private final ResourceLocation openBackModel;
 
-    public BundleItem(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, Item.Properties properties) {
+    public BundleItem(Item.Properties properties) {
         super(properties);
-        this.openFrontModel = resourceLocation;
-        this.openBackModel = resourceLocation2;
     }
 
     public static float getFullnessDisplay(ItemStack itemStack) {
         BundleContents bundleContents = itemStack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
         return bundleContents.weight().floatValue();
-    }
-
-    public ResourceLocation openFrontModel() {
-        return this.openFrontModel;
-    }
-
-    public ResourceLocation openBackModel() {
-        return this.openBackModel;
     }
 
     @Override
@@ -182,8 +169,8 @@ public class BundleItem extends Item {
     }
 
     public static boolean hasSelectedItem(ItemStack itemStack) {
-        BundleContents bundleContents = itemStack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        return bundleContents.getSelectedItem() != -1;
+        BundleContents bundleContents = itemStack.get(DataComponents.BUNDLE_CONTENTS);
+        return bundleContents != null && bundleContents.getSelectedItem() != -1;
     }
 
     public static int getSelectedItem(ItemStack itemStack) {
@@ -192,8 +179,10 @@ public class BundleItem extends Item {
     }
 
     public static ItemStack getSelectedItemStack(ItemStack itemStack) {
-        BundleContents bundleContents = itemStack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        return bundleContents.getItemUnsafe(bundleContents.getSelectedItem());
+        BundleContents bundleContents = itemStack.get(DataComponents.BUNDLE_CONTENTS);
+        return bundleContents != null && bundleContents.getSelectedItem() != -1
+            ? bundleContents.getItemUnsafe(bundleContents.getSelectedItem())
+            : ItemStack.EMPTY;
     }
 
     public static int getNumberOfItemsToShow(ItemStack itemStack) {

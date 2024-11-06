@@ -60,8 +60,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.copy(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS);
         this.copy(BlockTags.BEDS, ItemTags.BEDS);
         this.copy(BlockTags.FENCES, ItemTags.FENCES);
-        this.copy(BlockTags.TALL_FLOWERS, ItemTags.TALL_FLOWERS);
-        this.copy(BlockTags.FLOWERS, ItemTags.FLOWERS);
+        this.copy(BlockTags.BEE_ATTRACTIVE, ItemTags.BEE_FOOD);
         this.copy(BlockTags.SOUL_FIRE_BASE_BLOCKS, ItemTags.SOUL_FIRE_BASE_BLOCKS);
         this.copy(BlockTags.CANDLES, ItemTags.CANDLES);
         this.copy(BlockTags.DAMPENS_VIBRATIONS, ItemTags.DAMPENS_VIBRATIONS);
@@ -296,6 +295,10 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
             .addTag(ItemTags.HOES)
             .add(Items.TRIDENT)
             .add(Items.MACE);
+        this.tag(ItemTags.SKELETON_PREFERRED_WEAPON).add(Items.BOW);
+        this.tag(ItemTags.DROWNED_PREFERRED_WEAPON).add(Items.TRIDENT);
+        this.tag(ItemTags.PIGLIN_PREFERRED_WEAPON).add(Items.CROSSBOW);
+        this.tag(ItemTags.PILLAGER_PREFERRED_WEAPON).add(Items.CROSSBOW);
         this.tag(ItemTags.DECORATED_POT_SHERDS)
             .add(
                 Items.ANGLER_POTTERY_SHERD,
@@ -480,7 +483,6 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.HORSE_TEMPT_ITEMS).add(Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
         this.tag(ItemTags.CAMEL_FOOD).add(Items.CACTUS);
         this.tag(ItemTags.ARMADILLO_FOOD).add(Items.SPIDER_EYE);
-        this.tag(ItemTags.BEE_FOOD).addTag(ItemTags.FLOWERS);
         this.tag(ItemTags.CHICKEN_FOOD)
             .add(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
         this.tag(ItemTags.FROG_FOOD).add(Items.SLIME_BALL);

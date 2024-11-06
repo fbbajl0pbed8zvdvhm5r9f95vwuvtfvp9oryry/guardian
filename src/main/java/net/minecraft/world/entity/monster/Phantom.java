@@ -387,8 +387,8 @@ public class Phantom extends FlyingMob implements Enemy {
         }
     }
 
-    class PhantomLookControl extends LookControl {
-        public PhantomLookControl(final Mob mob) {
+    static class PhantomLookControl extends LookControl {
+        public PhantomLookControl(Mob mob) {
             super(mob);
         }
 

@@ -71,7 +71,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     @Override
     protected void init() {
         super.init();
-        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER).getChild("flag");
+        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG).getChild("flag");
     }
 
     @Override
@@ -114,11 +114,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(k + 139, l + 52, 0.0F);
             guiGraphics.pose().scale(24.0F, 24.0F, 1.0F);
-            guiGraphics.pose().translate(0.5F, -0.5F, 0.5F);
+            guiGraphics.pose().translate(0.5F, 0.0F, 0.5F);
             float g = 0.6666667F;
             guiGraphics.pose().scale(0.6666667F, 0.6666667F, -0.6666667F);
-            this.flag.xRot = 0.0F;
-            this.flag.y = -32.0F;
             DyeColor dyeColor = ((BannerItem)slot4.getItem().getItem()).getColor();
             guiGraphics.drawSpecial(
                 multiBufferSource -> BannerRenderer.renderPatterns(
@@ -179,12 +177,10 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         poseStack.pushPose();
         poseStack.translate(i + 0.5F, j + 16, 0.0F);
         poseStack.scale(6.0F, -6.0F, 1.0F);
-        poseStack.translate(0.5F, 0.5F, 0.0F);
+        poseStack.translate(0.5F, 0.0F, 0.0F);
         poseStack.translate(0.5F, 0.5F, 0.5F);
         float f = 0.6666667F;
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        this.flag.xRot = 0.0F;
-        this.flag.y = -32.0F;
         BannerPatternLayers bannerPatternLayers = new BannerPatternLayers.Builder().add(holder, DyeColor.WHITE).build();
         guiGraphics.drawSpecial(
             multiBufferSource -> BannerRenderer.renderPatterns(

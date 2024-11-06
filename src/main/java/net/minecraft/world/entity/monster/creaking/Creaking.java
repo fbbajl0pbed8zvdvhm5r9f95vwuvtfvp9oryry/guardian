@@ -114,6 +114,13 @@ public class Creaking extends Monster {
     }
 
     @Override
+    public void push(double d, double e, double f) {
+        if (this.canMove()) {
+            super.push(d, e, f);
+        }
+    }
+
+    @Override
     public Brain<Creaking> getBrain() {
         return (Brain<Creaking>)super.getBrain();
     }

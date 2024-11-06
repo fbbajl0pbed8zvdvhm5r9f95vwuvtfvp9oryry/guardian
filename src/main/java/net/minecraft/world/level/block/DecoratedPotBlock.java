@@ -243,10 +243,13 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return levelReader.getBlockEntity(blockPos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity
-            ? decoratedPotBlockEntity.getPotAsItem()
-            : super.getCloneItemStack(levelReader, blockPos, blockState);
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+        if (levelReader.getBlockEntity(blockPos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
+            PotDecorations potDecorations = decoratedPotBlockEntity.getDecorations();
+            return DecoratedPotBlockEntity.createDecoratedPotItem(potDecorations);
+        } else {
+            return super.getCloneItemStack(levelReader, blockPos, blockState, bl);
+        }
     }
 
     @Override
@@ -267,6 +270,11 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     @Override
     protected BlockState mirror(BlockState blockState, Mirror mirror) {
         return blockState.rotate(mirror.getRotation(blockState.getValue(HORIZONTAL_FACING)));
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState blockState) {
+        return RenderShape.ENTITYBLOCK_ANIMATED;
     }
 }
 

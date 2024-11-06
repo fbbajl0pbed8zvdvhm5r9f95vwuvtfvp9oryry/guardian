@@ -37,15 +37,11 @@ import net.minecraft.world.phys.Vec3;
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<? extends Mob>, SpawnEggItem> BY_ID = Maps.newIdentityHashMap();
     private static final MapCodec<EntityType<?>> ENTITY_TYPE_FIELD_CODEC = BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("id");
-    private final int backgroundColor;
-    private final int highlightColor;
     private final EntityType<?> defaultType;
 
-    public SpawnEggItem(EntityType<? extends Mob> entityType, int i, int j, Item.Properties properties) {
+    public SpawnEggItem(EntityType<? extends Mob> entityType, Item.Properties properties) {
         super(properties);
         this.defaultType = entityType;
-        this.backgroundColor = i;
-        this.highlightColor = j;
         BY_ID.put(entityType, this);
     }
 
@@ -130,10 +126,6 @@ public class SpawnEggItem extends Item {
 
     public boolean spawnsEntity(ItemStack itemStack, EntityType<?> entityType) {
         return Objects.equals(this.getType(itemStack), entityType);
-    }
-
-    public int getColor(int i) {
-        return i == 0 ? this.backgroundColor : this.highlightColor;
     }
 
     @Nullable

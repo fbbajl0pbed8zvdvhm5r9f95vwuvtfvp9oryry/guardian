@@ -156,6 +156,7 @@ public abstract class Player extends LivingEntity {
     protected static final EntityDataAccessor<Byte> DATA_PLAYER_MAIN_HAND = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_LEFT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_RIGHT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
+    public static final int CLIENT_LOADED_TIMEOUT_TIME = 60;
     private long timeEntitySatOnShoulder;
     final Inventory inventory = new Inventory(this);
     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer();
@@ -163,6 +164,8 @@ public abstract class Player extends LivingEntity {
     public AbstractContainerMenu containerMenu;
     protected FoodData foodData = new FoodData();
     protected int jumpTriggerTime;
+    private boolean clientLoaded = false;
+    protected int clientLoadedTimeoutTimer = 60;
     public float oBob;
     public float bob;
     public int takeXpDelay;
@@ -252,7 +255,7 @@ public abstract class Player extends LivingEntity {
     @Override
     public void tick() {
         this.noPhysics = this.isSpectator();
-        if (this.isSpectator()) {
+        if (this.isSpectator() || this.isPassenger()) {
             this.setOnGround(false);
         }
 
@@ -2086,6 +2089,23 @@ public abstract class Player extends LivingEntity {
             return this.isSprinting() ? this.abilities.getFlyingSpeed() * 2.0F : this.abilities.getFlyingSpeed();
         } else {
             return this.isSprinting() ? 0.025999999F : 0.02F;
+        }
+    }
+
+    public boolean hasClientLoaded() {
+        return this.clientLoaded || this.clientLoadedTimeoutTimer <= 0;
+    }
+
+    public void tickClientLoadTimeout() {
+        if (!this.clientLoaded) {
+            this.clientLoadedTimeoutTimer--;
+        }
+    }
+
+    public void setClientLoaded(boolean bl) {
+        this.clientLoaded = bl;
+        if (!this.clientLoaded) {
+            this.clientLoadedTimeoutTimer = 60;
         }
     }
 

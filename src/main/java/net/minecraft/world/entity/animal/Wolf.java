@@ -568,11 +568,9 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
             if (this.isTame()) {
                 wolf.setOwnerUUID(this.getOwnerUUID());
                 wolf.setTame(true, true);
-                if (this.random.nextBoolean()) {
-                    wolf.setCollarColor(this.getCollarColor());
-                } else {
-                    wolf.setCollarColor(wolf2.getCollarColor());
-                }
+                DyeColor dyeColor = this.getCollarColor();
+                DyeColor dyeColor2 = wolf2.getCollarColor();
+                wolf.setCollarColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
             }
         }
 

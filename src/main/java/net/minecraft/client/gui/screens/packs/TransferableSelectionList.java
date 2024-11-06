@@ -33,11 +33,10 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     final PackSelectionScreen screen;
 
     public TransferableSelectionList(Minecraft minecraft, PackSelectionScreen packSelectionScreen, int i, int j, Component component) {
-        super(minecraft, i, j, 33, 36);
+        super(minecraft, i, j, 33, 36, (int)(9.0F * 1.5F));
         this.screen = packSelectionScreen;
         this.title = component;
         this.centerListVertically = false;
-        this.setRenderHeader(true, (int)(9.0F * 1.5F));
     }
 
     @Override
@@ -52,7 +51,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     }
 
     @Override
-    protected int getScrollbarPosition() {
+    protected int scrollBarX() {
         return this.getRight() - 6;
     }
 

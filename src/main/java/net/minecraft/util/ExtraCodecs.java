@@ -1,5 +1,7 @@
 package net.minecraft.util;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
@@ -278,6 +280,16 @@ public class ExtraCodecs {
             );
     }
 
+    public static <I, E> Codec<E> idResolverCodec(Codec<I> codec, Function<I, E> function, Function<E, I> function2) {
+        return codec.flatXmap(object -> {
+            E object2 = function.apply((I)object);
+            return object2 == null ? DataResult.error(() -> "Unknown element id: " + object) : DataResult.success(object2);
+        }, object -> {
+            I object2 = function2.apply((E)object);
+            return object2 == null ? DataResult.error(() -> "Element with unknown id: " + object) : DataResult.success(object2);
+        });
+    }
+
     public static <E> Codec<E> orCompressed(final Codec<E> codec, final Codec<E> codec2) {
         return new Codec<E>() {
             @Override
@@ -348,6 +360,15 @@ public class ExtraCodecs {
         return new ExtraCodecs.StrictUnboundedMapCodec<>(codec, codec2);
     }
 
+    public static <E> Codec<List<E>> compactListCodec(Codec<E> codec) {
+        return compactListCodec(codec, codec.listOf());
+    }
+
+    public static <E> Codec<List<E>> compactListCodec(Codec<E> codec, Codec<List<E>> codec2) {
+        return Codec.either(codec2, codec)
+            .xmap(either -> either.map(list -> list, List::of), list -> list.size() == 1 ? Either.right(list.getFirst()) : Either.left((List<E>)list));
+    }
+
     private static Codec<Integer> intRangeWithMessage(int i, int j, Function<Integer, String> function) {
         return Codec.INT
             .validate(
@@ -373,6 +394,10 @@ public class ExtraCodecs {
             .validate(
                 float_ -> float_.compareTo(f) > 0 && float_.compareTo(g) <= 0 ? DataResult.success(float_) : DataResult.error(() -> function.apply(float_))
             );
+    }
+
+    public static Codec<Float> floatRange(float f, float g) {
+        return floatRangeMinInclusiveWithMessage(f, g, float_ -> "Value must be within range [" + f + ";" + g + "]: " + float_);
     }
 
     public static <T> Codec<List<T>> nonEmptyList(Codec<List<T>> codec) {
@@ -534,6 +559,21 @@ public class ExtraCodecs {
                 return optional.isEmpty() ? DataResult.success(dynamicOps.emptyMap()) : codec.encode(optional.get(), dynamicOps, object);
             }
         };
+    }
+
+    public static class LateBoundIdMapper<I, V> {
+        private final BiMap<I, V> idToValue = HashBiMap.create();
+
+        public Codec<V> codec(Codec<I> codec) {
+            BiMap<V, I> biMap = this.idToValue.inverse();
+            return ExtraCodecs.idResolverCodec(codec, this.idToValue::get, biMap::get);
+        }
+
+        public ExtraCodecs.LateBoundIdMapper<I, V> put(I object, V object2) {
+            Objects.requireNonNull(object2, () -> "Value for " + object + " is null");
+            this.idToValue.put(object, object2);
+            return this;
+        }
     }
 
     public record StrictUnboundedMapCodec<K, V>(Codec<K> keyCodec, Codec<V> elementCodec) implements Codec<Map<K, V>>, BaseMapCodec<K, V> {

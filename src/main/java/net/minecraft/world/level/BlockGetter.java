@@ -194,10 +194,9 @@ public interface BlockGetter extends LevelHeightAccessor {
         }
 
         Set<BlockPos> set = new ObjectLinkedOpenHashSet<>();
-        Vec3 vec34 = vec33.normalize().scale(1.0E-7);
-        Vec3 vec35 = aABB.getMinPosition().add(vec34);
-        Vec3 vec36 = aABB.getMinPosition().subtract(vec33).subtract(vec34);
-        addCollisionsAlongTravel(set, vec36, vec35, aABB);
+        Vec3 vec34 = aABB.getMinPosition();
+        Vec3 vec35 = vec34.subtract(vec33);
+        addCollisionsAlongTravel(set, vec35, vec34, aABB);
 
         for (BlockPos blockPos : iterable) {
             set.add(blockPos.immutable());

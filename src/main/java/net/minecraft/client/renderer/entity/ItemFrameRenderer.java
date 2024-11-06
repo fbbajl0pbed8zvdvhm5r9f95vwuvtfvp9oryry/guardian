@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BlockStateModelLoader;
@@ -17,7 +18,6 @@ import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -31,13 +31,13 @@ import net.minecraft.world.phys.Vec3;
 public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, ItemFrameRenderState> {
     public static final int GLOW_FRAME_BRIGHTNESS = 5;
     public static final int BRIGHT_MAP_LIGHT_ADJUSTMENT = 30;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemModelResolver;
     private final MapRenderer mapRenderer;
     private final BlockRenderDispatcher blockRenderer;
 
     public ItemFrameRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelResolver = context.getItemModelResolver();
         this.mapRenderer = context.getMapRenderer();
         this.blockRenderer = context.getBlockRenderDispatcher();
     }
@@ -68,10 +68,9 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
 
         poseStack.mulPose(Axis.XP.rotationDegrees(f));
         poseStack.mulPose(Axis.YP.rotationDegrees(g));
-        ItemStack itemStack = itemFrameRenderState.itemStack;
         if (!itemFrameRenderState.isInvisible) {
             ModelManager modelManager = this.blockRenderer.getBlockModelShaper().getModelManager();
-            ModelResourceLocation modelResourceLocation = this.getFrameModelResourceLoc(itemFrameRenderState.isGlowFrame, itemStack);
+            ModelResourceLocation modelResourceLocation = getFrameModelResourceLocation(itemFrameRenderState);
             poseStack.pushPose();
             poseStack.translate(-0.5F, -0.5F, -0.5F);
             this.blockRenderer
@@ -90,46 +89,41 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             poseStack.popPose();
         }
 
-        if (!itemStack.isEmpty()) {
-            MapId mapId = itemFrameRenderState.mapId;
-            if (itemFrameRenderState.isInvisible) {
-                poseStack.translate(0.0F, 0.0F, 0.5F);
-            } else {
-                poseStack.translate(0.0F, 0.0F, 0.4375F);
-            }
+        if (itemFrameRenderState.isInvisible) {
+            poseStack.translate(0.0F, 0.0F, 0.5F);
+        } else {
+            poseStack.translate(0.0F, 0.0F, 0.4375F);
+        }
 
-            int k = mapId != null ? itemFrameRenderState.rotation % 4 * 2 : itemFrameRenderState.rotation;
+        if (itemFrameRenderState.mapId != null) {
+            int k = itemFrameRenderState.rotation % 4 * 2;
             poseStack.mulPose(Axis.ZP.rotationDegrees(k * 360.0F / 8.0F));
-            if (mapId != null) {
-                poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-                float l = 0.0078125F;
-                poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
-                poseStack.translate(-64.0F, -64.0F, 0.0F);
-                poseStack.translate(0.0F, 0.0F, -1.0F);
-                int m = this.getLightVal(itemFrameRenderState.isGlowFrame, 15728850, i);
-                this.mapRenderer.render(itemFrameRenderState.mapRenderState, poseStack, multiBufferSource, true, m);
-            } else if (itemFrameRenderState.itemModel != null) {
-                int n = this.getLightVal(itemFrameRenderState.isGlowFrame, 15728880, i);
-                poseStack.scale(0.5F, 0.5F, 0.5F);
-                this.itemRenderer
-                    .render(
-                        itemStack, ItemDisplayContext.FIXED, false, poseStack, multiBufferSource, n, OverlayTexture.NO_OVERLAY, itemFrameRenderState.itemModel
-                    );
-            }
+            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            float l = 0.0078125F;
+            poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
+            poseStack.translate(-64.0F, -64.0F, 0.0F);
+            poseStack.translate(0.0F, 0.0F, -1.0F);
+            int m = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728850, i);
+            this.mapRenderer.render(itemFrameRenderState.mapRenderState, poseStack, multiBufferSource, true, m);
+        } else if (!itemFrameRenderState.item.isEmpty()) {
+            poseStack.mulPose(Axis.ZP.rotationDegrees(itemFrameRenderState.rotation * 360.0F / 8.0F));
+            int n = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728880, i);
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            itemFrameRenderState.item.render(poseStack, multiBufferSource, n, OverlayTexture.NO_OVERLAY);
         }
 
         poseStack.popPose();
     }
 
-    private int getLightVal(boolean bl, int i, int j) {
+    private int getLightCoords(boolean bl, int i, int j) {
         return bl ? i : j;
     }
 
-    private ModelResourceLocation getFrameModelResourceLoc(boolean bl, ItemStack itemStack) {
-        if (itemStack.has(DataComponents.MAP_ID)) {
-            return bl ? BlockStateModelLoader.GLOW_MAP_FRAME_LOCATION : BlockStateModelLoader.MAP_FRAME_LOCATION;
+    private static ModelResourceLocation getFrameModelResourceLocation(ItemFrameRenderState itemFrameRenderState) {
+        if (itemFrameRenderState.mapId != null) {
+            return itemFrameRenderState.isGlowFrame ? BlockStateModelLoader.GLOW_MAP_FRAME_LOCATION : BlockStateModelLoader.MAP_FRAME_LOCATION;
         } else {
-            return bl ? BlockStateModelLoader.GLOW_FRAME_LOCATION : BlockStateModelLoader.FRAME_LOCATION;
+            return itemFrameRenderState.isGlowFrame ? BlockStateModelLoader.GLOW_FRAME_LOCATION : BlockStateModelLoader.FRAME_LOCATION;
         }
     }
 
@@ -153,12 +147,11 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
         super.extractRenderState(itemFrame, itemFrameRenderState, f);
         itemFrameRenderState.direction = itemFrame.getDirection();
         ItemStack itemStack = itemFrame.getItem();
-        itemFrameRenderState.itemStack = itemStack.copy();
+        this.itemModelResolver.updateForNonLiving(itemFrameRenderState.item, itemStack, ItemDisplayContext.FIXED, itemFrame);
         itemFrameRenderState.rotation = itemFrame.getRotation();
         itemFrameRenderState.isGlowFrame = itemFrame.getType() == EntityType.GLOW_ITEM_FRAME;
-        itemFrameRenderState.itemModel = null;
         itemFrameRenderState.mapId = null;
-        if (!itemFrameRenderState.itemStack.isEmpty()) {
+        if (!itemStack.isEmpty()) {
             MapId mapId = itemFrame.getFramedMapId(itemStack);
             if (mapId != null) {
                 MapItemSavedData mapItemSavedData = itemFrame.level().getMapData(mapId);
@@ -166,8 +159,6 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
                     this.mapRenderer.extractRenderState(mapId, mapItemSavedData, itemFrameRenderState.mapRenderState);
                     itemFrameRenderState.mapId = mapId;
                 }
-            } else {
-                itemFrameRenderState.itemModel = this.itemRenderer.getModel(itemStack, itemFrame.level(), null, itemFrame.getId());
             }
         }
     }

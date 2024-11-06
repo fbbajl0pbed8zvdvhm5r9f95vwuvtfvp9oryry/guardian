@@ -7,11 +7,10 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.EquipmentModel;
 import net.minecraft.world.item.equipment.Equippable;
 
 @Environment(EnvType.CLIENT)
@@ -48,21 +47,26 @@ public class HumanoidArmorLayer<S extends HumanoidRenderState, M extends Humanoi
     }
 
     private static boolean shouldRender(Equippable equippable, EquipmentSlot equipmentSlot) {
-        return equippable.model().isPresent() && equippable.slot() == equipmentSlot;
+        return equippable.assetId().isPresent() && equippable.slot() == equipmentSlot;
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S humanoidRenderState, float f, float g) {
         this.renderArmorPiece(
-            poseStack, multiBufferSource, humanoidRenderState.chestItem, EquipmentSlot.CHEST, i, this.getArmorModel(humanoidRenderState, EquipmentSlot.CHEST)
+            poseStack,
+            multiBufferSource,
+            humanoidRenderState.chestEquipment,
+            EquipmentSlot.CHEST,
+            i,
+            this.getArmorModel(humanoidRenderState, EquipmentSlot.CHEST)
         );
         this.renderArmorPiece(
-            poseStack, multiBufferSource, humanoidRenderState.legsItem, EquipmentSlot.LEGS, i, this.getArmorModel(humanoidRenderState, EquipmentSlot.LEGS)
+            poseStack, multiBufferSource, humanoidRenderState.legsEquipment, EquipmentSlot.LEGS, i, this.getArmorModel(humanoidRenderState, EquipmentSlot.LEGS)
         );
         this.renderArmorPiece(
-            poseStack, multiBufferSource, humanoidRenderState.feetItem, EquipmentSlot.FEET, i, this.getArmorModel(humanoidRenderState, EquipmentSlot.FEET)
+            poseStack, multiBufferSource, humanoidRenderState.feetEquipment, EquipmentSlot.FEET, i, this.getArmorModel(humanoidRenderState, EquipmentSlot.FEET)
         );
         this.renderArmorPiece(
-            poseStack, multiBufferSource, humanoidRenderState.headItem, EquipmentSlot.HEAD, i, this.getArmorModel(humanoidRenderState, EquipmentSlot.HEAD)
+            poseStack, multiBufferSource, humanoidRenderState.headEquipment, EquipmentSlot.HEAD, i, this.getArmorModel(humanoidRenderState, EquipmentSlot.HEAD)
         );
     }
 
@@ -73,11 +77,10 @@ public class HumanoidArmorLayer<S extends HumanoidRenderState, M extends Humanoi
         if (equippable != null && shouldRender(equippable, equipmentSlot)) {
             this.getParentModel().copyPropertiesTo(humanoidModel);
             this.setPartVisibility(humanoidModel, equipmentSlot);
-            ResourceLocation resourceLocation = equippable.model().orElseThrow();
-            EquipmentModel.LayerType layerType = this.usesInnerModel(equipmentSlot)
-                ? EquipmentModel.LayerType.HUMANOID_LEGGINGS
-                : EquipmentModel.LayerType.HUMANOID;
-            this.equipmentRenderer.renderLayers(layerType, resourceLocation, humanoidModel, itemStack, poseStack, multiBufferSource, i);
+            EquipmentClientInfo.LayerType layerType = this.usesInnerModel(equipmentSlot)
+                ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS
+                : EquipmentClientInfo.LayerType.HUMANOID;
+            this.equipmentRenderer.renderLayers(layerType, equippable.assetId().orElseThrow(), humanoidModel, itemStack, poseStack, multiBufferSource, i);
         }
     }
 

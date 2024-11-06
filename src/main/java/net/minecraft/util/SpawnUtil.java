@@ -42,6 +42,7 @@ public class SpawnUtil {
                 if (mob != null) {
                     if (mob.checkSpawnRules(serverLevel, entitySpawnReason) && mob.checkSpawnObstruction(serverLevel)) {
                         serverLevel.addFreshEntityWithPassengers(mob);
+                        mob.playAmbientSound();
                         return Optional.of(mob);
                     }
 

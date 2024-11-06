@@ -840,8 +840,6 @@ public class CreativeModeTabs {
                     output.accept(Items.FERN);
                     output.accept(Items.DEAD_BUSH);
                     output.accept(Items.DANDELION);
-                    output.accept(Items.OPEN_EYEBLOSSOM);
-                    output.accept(Items.CLOSED_EYEBLOSSOM);
                     output.accept(Items.POPPY);
                     output.accept(Items.BLUE_ORCHID);
                     output.accept(Items.ALLIUM);
@@ -854,6 +852,8 @@ public class CreativeModeTabs {
                     output.accept(Items.CORNFLOWER);
                     output.accept(Items.LILY_OF_THE_VALLEY);
                     output.accept(Items.TORCHFLOWER);
+                    output.accept(Items.CLOSED_EYEBLOSSOM);
+                    output.accept(Items.OPEN_EYEBLOSSOM);
                     output.accept(Items.WITHER_ROSE);
                     output.accept(Items.PINK_PETALS);
                     output.accept(Items.SPORE_BLOSSOM);

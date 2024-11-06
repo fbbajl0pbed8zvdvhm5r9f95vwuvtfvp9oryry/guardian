@@ -1,9 +1,9 @@
 package net.minecraft.world.level.pathfinder;
 
 import it.unimi.dsi.fastutil.HashCommon;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
-import org.jetbrains.annotations.Nullable;
 
 public class PathTypeCache {
     private static final int SIZE = 4096;

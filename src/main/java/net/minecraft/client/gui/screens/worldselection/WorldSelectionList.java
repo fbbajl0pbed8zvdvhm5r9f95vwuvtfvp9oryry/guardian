@@ -214,7 +214,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
     }
 
     private void notifyListUpdated() {
-        this.clampScrollAmount();
+        this.refreshScrollAmount();
         this.screen.triggerImmediateNarration(true);
     }
 

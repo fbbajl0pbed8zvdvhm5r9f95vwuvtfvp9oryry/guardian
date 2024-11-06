@@ -422,11 +422,6 @@ public class Item implements FeatureElement, ItemLike {
             return this.descriptionId.get(Objects.requireNonNull(this.id, "Item id not set"));
         }
 
-        public Item.Properties overrideModel(ResourceLocation resourceLocation) {
-            this.model = DependantName.fixed(resourceLocation);
-            return this;
-        }
-
         public ResourceLocation effectiveModel() {
             return this.model.get(Objects.requireNonNull(this.id, "Item id not set"));
         }
@@ -471,11 +466,6 @@ public class Item implements FeatureElement, ItemLike {
             public MapItemSavedData mapData(MapId mapId) {
                 return null;
             }
-
-            @Override
-            public int permissionLevel() {
-                return 0;
-            }
         };
 
         @Nullable
@@ -486,15 +476,8 @@ public class Item implements FeatureElement, ItemLike {
         @Nullable
         MapItemSavedData mapData(MapId mapId);
 
-        int permissionLevel();
-
-        static Item.TooltipContext of(@Nullable final Level level, @Nullable Player player) {
-            if (level == null) {
-                return EMPTY;
-            }
-
-            final int i = player != null ? player.getPermissionLevel() : 0;
-            return new Item.TooltipContext() {
+        static Item.TooltipContext of(@Nullable final Level level) {
+            return level == null ? EMPTY : new Item.TooltipContext() {
                 @Override
                 public HolderLookup.Provider registries() {
                     return level.registryAccess();
@@ -508,11 +491,6 @@ public class Item implements FeatureElement, ItemLike {
                 @Override
                 public MapItemSavedData mapData(MapId mapId) {
                     return level.getMapData(mapId);
-                }
-
-                @Override
-                public int permissionLevel() {
-                    return i;
                 }
             };
         }
@@ -533,11 +511,6 @@ public class Item implements FeatureElement, ItemLike {
                 @Override
                 public MapItemSavedData mapData(MapId mapId) {
                     return null;
-                }
-
-                @Override
-                public int permissionLevel() {
-                    return 0;
                 }
             };
         }

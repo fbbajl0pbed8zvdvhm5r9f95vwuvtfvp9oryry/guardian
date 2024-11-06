@@ -537,7 +537,14 @@ public class EnderDragon extends Mob implements Enemy {
             }
         }
 
-        this.move(MoverType.SELF, new Vec3(0.0, 0.1F, 0.0));
+        Vec3 vec3 = new Vec3(0.0, 0.1F, 0.0);
+        this.move(MoverType.SELF, vec3);
+
+        for (EnderDragonPart enderDragonPart : this.subEntities) {
+            enderDragonPart.setOldPosAndRot();
+            enderDragonPart.setPos(enderDragonPart.position().add(vec3));
+        }
+
         if (this.dragonDeathTime == 200 && this.level() instanceof ServerLevel serverLevel2) {
             if (serverLevel2.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
                 ExperienceOrb.award(serverLevel2, this.position(), Mth.floor(i * 0.2F));

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,7 +29,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 public class Squid extends AgeableWaterCreature {
     public float xBodyRot;
@@ -294,10 +294,10 @@ public class Squid extends AgeableWaterCreature {
         }
     }
 
-    class SquidRandomMovementGoal extends Goal {
+    static class SquidRandomMovementGoal extends Goal {
         private final Squid squid;
 
-        public SquidRandomMovementGoal(final Squid squid) {
+        public SquidRandomMovementGoal(Squid squid) {
             this.squid = squid;
         }
 

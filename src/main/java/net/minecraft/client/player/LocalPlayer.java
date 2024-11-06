@@ -199,27 +199,30 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Override
     public void tick() {
-        this.dropSpamThrottler.tick();
-        super.tick();
-        this.sendShiftKeyState();
-        if (!this.lastSentInput.equals(this.input.keyPresses)) {
-            this.connection.send(new ServerboundPlayerInputPacket(this.input.keyPresses));
-            this.lastSentInput = this.input.keyPresses;
-        }
-
-        if (this.isPassenger()) {
-            this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
-            Entity entity = this.getRootVehicle();
-            if (entity != this && entity.isControlledByLocalInstance()) {
-                this.connection.send(new ServerboundMoveVehiclePacket(entity));
-                this.sendIsSprintingIfNeeded();
+        this.tickClientLoadTimeout();
+        if (this.hasClientLoaded()) {
+            this.dropSpamThrottler.tick();
+            super.tick();
+            this.sendShiftKeyState();
+            if (!this.lastSentInput.equals(this.input.keyPresses)) {
+                this.connection.send(new ServerboundPlayerInputPacket(this.input.keyPresses));
+                this.lastSentInput = this.input.keyPresses;
             }
-        } else {
-            this.sendPosition();
-        }
 
-        for (AmbientSoundHandler ambientSoundHandler : this.ambientSoundHandlers) {
-            ambientSoundHandler.tick();
+            if (this.isPassenger()) {
+                this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
+                Entity entity = this.getRootVehicle();
+                if (entity != this && entity.isControlledByLocalInstance()) {
+                    this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
+                    this.sendIsSprintingIfNeeded();
+                }
+            } else {
+                this.sendPosition();
+            }
+
+            for (AmbientSoundHandler ambientSoundHandler : this.ambientSoundHandlers) {
+                ambientSoundHandler.tick();
+            }
         }
     }
 
@@ -680,6 +683,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
             this.input.leftImpulse *= f;
             this.input.forwardImpulse *= f;
+        } else if (this.isFallFlying() || this.isPassenger() || this.hasBlindness()) {
+            this.setSprinting(false);
         }
 
         boolean bl4 = false;
@@ -816,6 +821,10 @@ public class LocalPlayer extends AbstractClientPlayer {
             abilities.flying = false;
             this.onUpdateAbilities();
         }
+    }
+
+    private boolean hasBlindness() {
+        return this.hasEffect(MobEffects.BLINDNESS);
     }
 
     public Portal.Transition getActivePortalLocalTransition() {
@@ -1048,10 +1057,10 @@ public class LocalPlayer extends AbstractClientPlayer {
             && this.hasEnoughImpulseToStartSprinting()
             && this.hasEnoughFoodToStartSprinting()
             && !this.isUsingItem()
-            && !this.hasEffect(MobEffects.BLINDNESS)
+            && !this.hasBlindness()
             && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
             && !this.isFallFlying()
-            && !this.isMovingSlowly();
+            && (!this.isMovingSlowly() || this.isUnderWater());
     }
 
     private boolean vehicleCanSprint(Entity entity) {

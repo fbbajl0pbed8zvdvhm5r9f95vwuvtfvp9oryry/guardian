@@ -18,7 +18,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -237,12 +236,6 @@ public class TrialSpawnerData {
 
     public boolean isCooldownFinished(ServerLevel serverLevel) {
         return serverLevel.getGameTime() >= this.cooldownEndsAt;
-    }
-
-    public void setEntityId(TrialSpawner trialSpawner, RandomSource randomSource, EntityType<?> entityType) {
-        this.getOrCreateNextSpawnData(trialSpawner, randomSource)
-            .getEntityToSpawn()
-            .putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entityType).toString());
     }
 
     protected SpawnData getOrCreateNextSpawnData(TrialSpawner trialSpawner, RandomSource randomSource) {

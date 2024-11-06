@@ -23,23 +23,26 @@ public class LivingEntityEmissiveLayer<S extends LivingEntityRenderState, M exte
     private final LivingEntityEmissiveLayer.AlphaFunction<S> alphaFunction;
     private final LivingEntityEmissiveLayer.DrawSelector<S, M> drawSelector;
     private final Function<ResourceLocation, RenderType> bufferProvider;
+    private final boolean alwaysVisible;
 
     public LivingEntityEmissiveLayer(
         RenderLayerParent<S, M> renderLayerParent,
         ResourceLocation resourceLocation,
         LivingEntityEmissiveLayer.AlphaFunction<S> alphaFunction,
         LivingEntityEmissiveLayer.DrawSelector<S, M> drawSelector,
-        Function<ResourceLocation, RenderType> function
+        Function<ResourceLocation, RenderType> function,
+        boolean bl
     ) {
         super(renderLayerParent);
         this.texture = resourceLocation;
         this.alphaFunction = alphaFunction;
         this.drawSelector = drawSelector;
         this.bufferProvider = function;
+        this.alwaysVisible = bl;
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S livingEntityRenderState, float f, float g) {
-        if (!livingEntityRenderState.isInvisible) {
+        if (!livingEntityRenderState.isInvisible || this.alwaysVisible) {
             if (this.onlyDrawSelectedParts(livingEntityRenderState)) {
                 VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.bufferProvider.apply(this.texture));
                 float h = this.alphaFunction.apply(livingEntityRenderState, livingEntityRenderState.ageInTicks);

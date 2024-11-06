@@ -13,7 +13,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
@@ -22,33 +24,41 @@ public abstract class SimpleJsonResourceReloadListener<T> extends SimplePreparab
     private static final Logger LOGGER = LogUtils.getLogger();
     private final DynamicOps<JsonElement> ops;
     private final Codec<T> codec;
-    private final String directory;
+    private final FileToIdConverter lister;
 
-    protected SimpleJsonResourceReloadListener(HolderLookup.Provider provider, Codec<T> codec, String string) {
-        this(provider.createSerializationContext(JsonOps.INSTANCE), codec, string);
+    protected SimpleJsonResourceReloadListener(HolderLookup.Provider provider, Codec<T> codec, ResourceKey<? extends Registry<T>> resourceKey) {
+        this(provider.createSerializationContext(JsonOps.INSTANCE), codec, FileToIdConverter.registry(resourceKey));
     }
 
-    protected SimpleJsonResourceReloadListener(Codec<T> codec, String string) {
-        this(JsonOps.INSTANCE, codec, string);
+    protected SimpleJsonResourceReloadListener(Codec<T> codec, FileToIdConverter fileToIdConverter) {
+        this(JsonOps.INSTANCE, codec, fileToIdConverter);
     }
 
-    private SimpleJsonResourceReloadListener(DynamicOps<JsonElement> dynamicOps, Codec<T> codec, String string) {
+    private SimpleJsonResourceReloadListener(DynamicOps<JsonElement> dynamicOps, Codec<T> codec, FileToIdConverter fileToIdConverter) {
         this.ops = dynamicOps;
         this.codec = codec;
-        this.directory = string;
+        this.lister = fileToIdConverter;
     }
 
     protected Map<ResourceLocation, T> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Map<ResourceLocation, T> map = new HashMap<>();
-        scanDirectory(resourceManager, this.directory, this.ops, this.codec, map);
+        scanDirectory(resourceManager, this.lister, this.ops, this.codec, map);
         return map;
     }
 
     public static <T> void scanDirectory(
-        ResourceManager resourceManager, String string, DynamicOps<JsonElement> dynamicOps, Codec<T> codec, Map<ResourceLocation, T> map
+        ResourceManager resourceManager,
+        ResourceKey<? extends Registry<T>> resourceKey,
+        DynamicOps<JsonElement> dynamicOps,
+        Codec<T> codec,
+        Map<ResourceLocation, T> map
     ) {
-        FileToIdConverter fileToIdConverter = FileToIdConverter.json(string);
+        scanDirectory(resourceManager, FileToIdConverter.registry(resourceKey), dynamicOps, codec, map);
+    }
 
+    public static <T> void scanDirectory(
+        ResourceManager resourceManager, FileToIdConverter fileToIdConverter, DynamicOps<JsonElement> dynamicOps, Codec<T> codec, Map<ResourceLocation, T> map
+    ) {
         for (Entry<ResourceLocation, Resource> entry : fileToIdConverter.listMatchingResources(resourceManager).entrySet()) {
             ResourceLocation resourceLocation = entry.getKey();
             ResourceLocation resourceLocation2 = fileToIdConverter.fileToId(resourceLocation);

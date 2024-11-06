@@ -15,6 +15,37 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
+        Block[] blocks = new Block[]{
+            Blocks.DANDELION,
+            Blocks.OPEN_EYEBLOSSOM,
+            Blocks.POPPY,
+            Blocks.BLUE_ORCHID,
+            Blocks.ALLIUM,
+            Blocks.AZURE_BLUET,
+            Blocks.RED_TULIP,
+            Blocks.ORANGE_TULIP,
+            Blocks.WHITE_TULIP,
+            Blocks.PINK_TULIP,
+            Blocks.OXEYE_DAISY,
+            Blocks.CORNFLOWER,
+            Blocks.LILY_OF_THE_VALLEY,
+            Blocks.WITHER_ROSE,
+            Blocks.TORCHFLOWER
+        };
+        Block[] blocks2 = new Block[]{
+            Blocks.SUNFLOWER,
+            Blocks.LILAC,
+            Blocks.PEONY,
+            Blocks.ROSE_BUSH,
+            Blocks.PITCHER_PLANT,
+            Blocks.FLOWERING_AZALEA_LEAVES,
+            Blocks.FLOWERING_AZALEA,
+            Blocks.MANGROVE_PROPAGULE,
+            Blocks.CHERRY_LEAVES,
+            Blocks.PINK_PETALS,
+            Blocks.CHORUS_FLOWER,
+            Blocks.SPORE_BLOSSOM
+        };
         this.tag(BlockTags.WOOL)
             .add(
                 Blocks.WHITE_WOOL,
@@ -219,25 +250,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.CHERRY_LOG);
         this.tag(BlockTags.LOGS).addTag(BlockTags.LOGS_THAT_BURN).addTag(BlockTags.CRIMSON_STEMS).addTag(BlockTags.WARPED_STEMS);
         this.tag(BlockTags.ANVIL).add(Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL);
-        this.tag(BlockTags.SMALL_FLOWERS)
-            .add(
-                Blocks.DANDELION,
-                Blocks.OPEN_EYEBLOSSOM,
-                Blocks.CLOSED_EYEBLOSSOM,
-                Blocks.POPPY,
-                Blocks.BLUE_ORCHID,
-                Blocks.ALLIUM,
-                Blocks.AZURE_BLUET,
-                Blocks.RED_TULIP,
-                Blocks.ORANGE_TULIP,
-                Blocks.WHITE_TULIP,
-                Blocks.PINK_TULIP,
-                Blocks.OXEYE_DAISY,
-                Blocks.CORNFLOWER,
-                Blocks.LILY_OF_THE_VALLEY,
-                Blocks.WITHER_ROSE,
-                Blocks.TORCHFLOWER
-            );
+        this.tag(BlockTags.SMALL_FLOWERS).add(blocks).add(Blocks.CLOSED_EYEBLOSSOM);
         this.tag(BlockTags.DIRT)
             .add(
                 Blocks.DIRT,
@@ -416,7 +429,8 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.MUD_BRICK_STAIRS,
                 Blocks.TUFF_STAIRS,
                 Blocks.POLISHED_TUFF_STAIRS,
-                Blocks.TUFF_BRICK_STAIRS
+                Blocks.TUFF_BRICK_STAIRS,
+                Blocks.RESIN_BRICK_STAIRS
             );
         this.tag(BlockTags.SLABS)
             .addTag(BlockTags.WOODEN_SLABS)
@@ -469,7 +483,8 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.MUD_BRICK_SLAB,
                 Blocks.TUFF_SLAB,
                 Blocks.POLISHED_TUFF_SLAB,
-                Blocks.TUFF_BRICK_SLAB
+                Blocks.TUFF_BRICK_SLAB,
+                Blocks.RESIN_BRICK_SLAB
             );
         this.tag(BlockTags.WALLS)
             .add(
@@ -702,19 +717,8 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.REINFORCED_DEEPSLATE
             );
         this.tag(BlockTags.WITHER_SUMMON_BASE_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
-        this.tag(BlockTags.TALL_FLOWERS).add(Blocks.SUNFLOWER, Blocks.LILAC, Blocks.PEONY, Blocks.ROSE_BUSH, Blocks.PITCHER_PLANT);
-        this.tag(BlockTags.FLOWERS)
-            .addTag(BlockTags.SMALL_FLOWERS)
-            .addTag(BlockTags.TALL_FLOWERS)
-            .add(
-                Blocks.FLOWERING_AZALEA_LEAVES,
-                Blocks.FLOWERING_AZALEA,
-                Blocks.MANGROVE_PROPAGULE,
-                Blocks.CHERRY_LEAVES,
-                Blocks.PINK_PETALS,
-                Blocks.CHORUS_FLOWER,
-                Blocks.SPORE_BLOSSOM
-            );
+        this.tag(BlockTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).add(blocks2);
+        this.tag(BlockTags.BEE_ATTRACTIVE).add(blocks).add(blocks2);
         this.tag(BlockTags.BEEHIVES).add(Blocks.BEE_NEST, Blocks.BEEHIVE);
         this.tag(BlockTags.CROPS)
             .add(
@@ -1460,7 +1464,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.SWORD_EFFICIENT)
             .addTag(BlockTags.LEAVES)
             .addTag(BlockTags.SAPLINGS)
-            .addTag(BlockTags.SMALL_FLOWERS)
             .addTag(BlockTags.CROPS)
             .add(
                 Blocks.SHORT_GRASS,

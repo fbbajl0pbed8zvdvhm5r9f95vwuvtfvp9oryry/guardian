@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -117,7 +116,12 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
             }
 
             return InteractionResult.SUCCESS;
-        } else if (this.getVariant() == MushroomCow.Variant.BROWN && itemStack.is(ItemTags.SMALL_FLOWERS)) {
+        } else if (this.getVariant() == MushroomCow.Variant.BROWN) {
+            Optional<SuspiciousStewEffects> optional = this.getEffectsFromItemStack(itemStack);
+            if (optional.isEmpty()) {
+                return super.mobInteract(player, interactionHand);
+            }
+
             if (this.stewEffects != null) {
                 for (int i = 0; i < 2; i++) {
                     this.level()
@@ -132,11 +136,6 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
                         );
                 }
             } else {
-                Optional<SuspiciousStewEffects> optional = this.getEffectsFromItemStack(itemStack);
-                if (optional.isEmpty()) {
-                    return InteractionResult.PASS;
-                }
-
                 itemStack.consume(1, player);
 
                 for (int j = 0; j < 4; j++) {

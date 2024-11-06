@@ -268,7 +268,7 @@ public class NetherPortalBlock extends Block implements Portal {
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
         return ItemStack.EMPTY;
     }
 

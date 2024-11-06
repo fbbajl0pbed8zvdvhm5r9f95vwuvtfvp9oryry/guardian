@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 @FunctionalInterface
@@ -20,6 +21,7 @@ public interface BlockEntityRendererProvider<T extends BlockEntity> {
     class Context {
         private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
         private final BlockRenderDispatcher blockRenderDispatcher;
+        private final ItemModelResolver itemModelResolver;
         private final ItemRenderer itemRenderer;
         private final EntityRenderDispatcher entityRenderer;
         private final EntityModelSet modelSet;
@@ -28,6 +30,7 @@ public interface BlockEntityRendererProvider<T extends BlockEntity> {
         public Context(
             BlockEntityRenderDispatcher blockEntityRenderDispatcher,
             BlockRenderDispatcher blockRenderDispatcher,
+            ItemModelResolver itemModelResolver,
             ItemRenderer itemRenderer,
             EntityRenderDispatcher entityRenderDispatcher,
             EntityModelSet entityModelSet,
@@ -35,6 +38,7 @@ public interface BlockEntityRendererProvider<T extends BlockEntity> {
         ) {
             this.blockEntityRenderDispatcher = blockEntityRenderDispatcher;
             this.blockRenderDispatcher = blockRenderDispatcher;
+            this.itemModelResolver = itemModelResolver;
             this.itemRenderer = itemRenderer;
             this.entityRenderer = entityRenderDispatcher;
             this.modelSet = entityModelSet;
@@ -51,6 +55,10 @@ public interface BlockEntityRendererProvider<T extends BlockEntity> {
 
         public EntityRenderDispatcher getEntityRenderer() {
             return this.entityRenderer;
+        }
+
+        public ItemModelResolver getItemModelResolver() {
+            return this.itemModelResolver;
         }
 
         public ItemRenderer getItemRenderer() {

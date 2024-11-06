@@ -118,9 +118,8 @@ public class ClientChunkCache extends ChunkSource {
             levelChunk.replaceWithPacketData(friendlyByteBuf, compoundTag, consumer);
             this.storage.replace(k, levelChunk);
         } else {
-            this.storage.dropEmptySections(levelChunk);
             levelChunk.replaceWithPacketData(friendlyByteBuf, compoundTag, consumer);
-            this.storage.addEmptySections(levelChunk);
+            this.storage.refreshEmptySections(levelChunk);
         }
 
         this.level.onChunkLoaded(chunkPos);
@@ -240,7 +239,7 @@ public class ClientChunkCache extends ChunkSource {
             }
         }
 
-        void dropEmptySections(LevelChunk levelChunk) {
+        private void dropEmptySections(LevelChunk levelChunk) {
             LevelChunkSection[] levelChunkSections = levelChunk.getSections();
 
             for (int i = 0; i < levelChunkSections.length; i++) {
@@ -249,7 +248,7 @@ public class ClientChunkCache extends ChunkSource {
             }
         }
 
-        void addEmptySections(LevelChunk levelChunk) {
+        private void addEmptySections(LevelChunk levelChunk) {
             LevelChunkSection[] levelChunkSections = levelChunk.getSections();
 
             for (int i = 0; i < levelChunkSections.length; i++) {
@@ -257,6 +256,21 @@ public class ClientChunkCache extends ChunkSource {
                 if (levelChunkSection.hasOnlyAir()) {
                     ChunkPos chunkPos = levelChunk.getPos();
                     this.loadedEmptySections.add(SectionPos.asLong(chunkPos.x, levelChunk.getSectionYFromSectionIndex(i), chunkPos.z));
+                }
+            }
+        }
+
+        void refreshEmptySections(LevelChunk levelChunk) {
+            ChunkPos chunkPos = levelChunk.getPos();
+            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
+
+            for (int i = 0; i < levelChunkSections.length; i++) {
+                LevelChunkSection levelChunkSection = levelChunkSections[i];
+                long l = SectionPos.asLong(chunkPos.x, levelChunk.getSectionYFromSectionIndex(i), chunkPos.z);
+                if (levelChunkSection.hasOnlyAir()) {
+                    this.loadedEmptySections.add(l);
+                } else if (this.loadedEmptySections.remove(l)) {
+                    ClientChunkCache.this.level.onSectionBecomingNonEmpty(l);
                 }
             }
         }

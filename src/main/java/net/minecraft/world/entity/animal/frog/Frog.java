@@ -426,7 +426,6 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         @Override
         protected PathFinder createPathFinder(int i) {
             this.nodeEvaluator = new Frog.FrogNodeEvaluator(true);
-            this.nodeEvaluator.setCanPassDoors(true);
             return new PathFinder(this.nodeEvaluator, i);
         }
     }

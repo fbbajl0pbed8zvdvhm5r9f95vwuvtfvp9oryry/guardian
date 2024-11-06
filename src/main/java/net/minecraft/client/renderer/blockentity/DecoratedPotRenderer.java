@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -45,11 +46,15 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     private static final float WOBBLE_AMPLITUDE = 0.125F;
 
     public DecoratedPotRenderer(BlockEntityRendererProvider.Context context) {
-        ModelPart modelPart = context.bakeLayer(ModelLayers.DECORATED_POT_BASE);
+        this(context.getModelSet());
+    }
+
+    public DecoratedPotRenderer(EntityModelSet entityModelSet) {
+        ModelPart modelPart = entityModelSet.bakeLayer(ModelLayers.DECORATED_POT_BASE);
         this.neck = modelPart.getChild("neck");
         this.top = modelPart.getChild("top");
         this.bottom = modelPart.getChild("bottom");
-        ModelPart modelPart2 = context.bakeLayer(ModelLayers.DECORATED_POT_SIDES);
+        ModelPart modelPart2 = entityModelSet.bakeLayer(ModelLayers.DECORATED_POT_SIDES);
         this.frontSide = modelPart2.getChild("front");
         this.backSide = modelPart2.getChild("back");
         this.leftSide = modelPart2.getChild("left");
@@ -125,16 +130,23 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             }
         }
 
+        this.render(poseStack, multiBufferSource, i, j, decoratedPotBlockEntity.getDecorations());
+        poseStack.popPose();
+    }
+
+    public void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, PotDecorations potDecorations) {
+        this.render(poseStack, multiBufferSource, i, j, potDecorations);
+    }
+
+    private void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, PotDecorations potDecorations) {
         VertexConsumer vertexConsumer = Sheets.DECORATED_POT_BASE.buffer(multiBufferSource, RenderType::entitySolid);
         this.neck.render(poseStack, vertexConsumer, i, j);
         this.top.render(poseStack, vertexConsumer, i, j);
         this.bottom.render(poseStack, vertexConsumer, i, j);
-        PotDecorations potDecorations = decoratedPotBlockEntity.getDecorations();
         this.renderSide(this.frontSide, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.front()));
         this.renderSide(this.backSide, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.back()));
         this.renderSide(this.leftSide, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.left()));
         this.renderSide(this.rightSide, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.right()));
-        poseStack.popPose();
     }
 
     private void renderSide(ModelPart modelPart, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Material material) {

@@ -13,10 +13,10 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.EquipmentModel;
 import net.minecraft.world.item.equipment.Equippable;
 
 @Environment(EnvType.CLIENT)
@@ -33,17 +33,18 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S humanoidRenderState, float f, float g) {
-        ItemStack itemStack = humanoidRenderState.chestItem;
+        ItemStack itemStack = humanoidRenderState.chestEquipment;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-        if (equippable != null && !equippable.model().isEmpty()) {
+        if (equippable != null && !equippable.assetId().isEmpty()) {
             ResourceLocation resourceLocation = getPlayerElytraTexture(humanoidRenderState);
             ElytraModel elytraModel = humanoidRenderState.isBaby ? this.elytraBabyModel : this.elytraModel;
-            ResourceLocation resourceLocation2 = equippable.model().get();
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.0F, 0.125F);
             elytraModel.setupAnim(humanoidRenderState);
             this.equipmentRenderer
-                .renderLayers(EquipmentModel.LayerType.WINGS, resourceLocation2, elytraModel, itemStack, poseStack, multiBufferSource, i, resourceLocation);
+                .renderLayers(
+                    EquipmentClientInfo.LayerType.WINGS, equippable.assetId().get(), elytraModel, itemStack, poseStack, multiBufferSource, i, resourceLocation
+                );
             poseStack.popPose();
         }
     }

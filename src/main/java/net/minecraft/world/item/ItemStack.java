@@ -215,16 +215,16 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.components : DataComponentMap.EMPTY;
     }
 
-    public void clearComponents() {
-        this.components.clearPatch();
-    }
-
     public DataComponentMap getPrototype() {
         return !this.isEmpty() ? this.getItem().components() : DataComponentMap.EMPTY;
     }
 
     public DataComponentPatch getComponentsPatch() {
         return !this.isEmpty() ? this.components.asPatch() : DataComponentPatch.EMPTY;
+    }
+
+    public DataComponentMap immutableComponents() {
+        return !this.isEmpty() ? this.components.toImmutableMap() : DataComponentMap.EMPTY;
     }
 
     public ItemStack(ItemLike itemLike) {
@@ -802,8 +802,9 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public List<Component> getTooltipLines(Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
+        boolean bl = BlockItem.shouldPrintOpWarning(this, player);
         if (!tooltipFlag.isCreative() && this.has(DataComponents.HIDE_TOOLTIP)) {
-            return List.of();
+            return bl ? BlockItem.OP_NBT_WARNING : List.of();
         }
 
         List<Component> list = Lists.newArrayList();
@@ -858,6 +859,10 @@ public final class ItemStack implements DataComponentHolder {
 
         if (player != null && !this.getItem().isEnabled(player.level().enabledFeatures())) {
             list.add(DISABLED_ITEM_TOOLTIP);
+        }
+
+        if (bl) {
+            list.addAll(BlockItem.OP_NBT_WARNING);
         }
 
         return list;

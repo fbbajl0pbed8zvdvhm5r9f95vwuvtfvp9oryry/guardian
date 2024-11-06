@@ -6,13 +6,12 @@ import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
-import java.util.stream.Collectors;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import net.minecraft.SharedConstants;
+import net.minecraft.SuppressForbidden;
 import net.minecraft.Util;
-import net.minecraft.WorldVersion;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.data.advancements.packs.VanillaAdvancementProvider;
@@ -26,8 +25,6 @@ import net.minecraft.data.info.RegistryDumpReport;
 import net.minecraft.data.loot.packs.TradeRebalanceLootTableProvider;
 import net.minecraft.data.loot.packs.VanillaLootTableProvider;
 import net.minecraft.data.metadata.PackMetadataGenerator;
-import net.minecraft.data.models.EquipmentModelProvider;
-import net.minecraft.data.models.ModelProvider;
 import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
 import net.minecraft.data.registries.RegistriesDatapackGenerator;
 import net.minecraft.data.registries.TradeRebalanceRegistries;
@@ -65,39 +62,29 @@ import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 public class Main {
+    @SuppressForbidden(a = "System.out needed before bootstrap")
     @DontObfuscate
     public static void main(String[] strings) throws IOException {
         SharedConstants.tryDetectVersion();
         OptionParser optionParser = new OptionParser();
         OptionSpec<Void> optionSpec = optionParser.accepts("help", "Show the help menu").forHelp();
         OptionSpec<Void> optionSpec2 = optionParser.accepts("server", "Include server generators");
-        OptionSpec<Void> optionSpec3 = optionParser.accepts("client", "Include client generators");
-        OptionSpec<Void> optionSpec4 = optionParser.accepts("dev", "Include development tools");
-        OptionSpec<Void> optionSpec5 = optionParser.accepts("reports", "Include data reports");
-        OptionSpec<Void> optionSpec6 = optionParser.accepts("validate", "Validate inputs");
-        OptionSpec<Void> optionSpec7 = optionParser.accepts("all", "Include all generators");
-        OptionSpec<String> optionSpec8 = optionParser.accepts("output", "Output folder").withRequiredArg().defaultsTo("generated");
-        OptionSpec<String> optionSpec9 = optionParser.accepts("input", "Input folder").withRequiredArg();
+        OptionSpec<Void> optionSpec3 = optionParser.accepts("dev", "Include development tools");
+        OptionSpec<Void> optionSpec4 = optionParser.accepts("reports", "Include data reports");
+        optionParser.accepts("validate", "Validate inputs");
+        OptionSpec<Void> optionSpec5 = optionParser.accepts("all", "Include all generators");
+        OptionSpec<String> optionSpec6 = optionParser.accepts("output", "Output folder").withRequiredArg().defaultsTo("generated");
+        OptionSpec<String> optionSpec7 = optionParser.accepts("input", "Input folder").withRequiredArg();
         OptionSet optionSet = optionParser.parse(strings);
         if (!optionSet.has(optionSpec) && optionSet.hasOptions()) {
-            Path path = Paths.get(optionSpec8.value(optionSet));
-            boolean bl = optionSet.has(optionSpec7);
-            boolean bl2 = bl || optionSet.has(optionSpec3);
-            boolean bl3 = bl || optionSet.has(optionSpec2);
+            Path path = Paths.get(optionSpec6.value(optionSet));
+            boolean bl = optionSet.has(optionSpec5);
+            boolean bl2 = bl || optionSet.has(optionSpec2);
+            boolean bl3 = bl || optionSet.has(optionSpec3);
             boolean bl4 = bl || optionSet.has(optionSpec4);
-            boolean bl5 = bl || optionSet.has(optionSpec5);
-            boolean bl6 = bl || optionSet.has(optionSpec6);
-            DataGenerator dataGenerator = createStandardGenerator(
-                path,
-                optionSet.valuesOf(optionSpec9).stream().map(string -> Paths.get(string)).collect(Collectors.toList()),
-                bl2,
-                bl3,
-                bl4,
-                bl5,
-                bl6,
-                SharedConstants.getCurrentVersion(),
-                true
-            );
+            Collection<Path> collection = optionSet.valuesOf(optionSpec7).stream().map(string -> Paths.get(string)).toList();
+            DataGenerator dataGenerator = new DataGenerator(path, SharedConstants.getCurrentVersion(), true);
+            addServerProviders(dataGenerator, collection, bl2, bl3, bl4);
             dataGenerator.run();
         } else {
             optionParser.printHelpOn(System.out);
@@ -110,74 +97,67 @@ public class Main {
         return packOutput -> biFunction.apply(packOutput, completableFuture);
     }
 
-    public static DataGenerator createStandardGenerator(
-        Path path, Collection<Path> collection, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, WorldVersion worldVersion, boolean bl6
-    ) {
-        DataGenerator dataGenerator = new DataGenerator(path, worldVersion, bl6);
-        DataGenerator.PackGenerator packGenerator = dataGenerator.getVanillaPack(bl || bl2);
+    public static void addServerProviders(DataGenerator dataGenerator, Collection<Path> collection, boolean bl, boolean bl2, boolean bl3) {
+        DataGenerator.PackGenerator packGenerator = dataGenerator.getVanillaPack(bl);
         packGenerator.addProvider(packOutput -> new SnbtToNbt(packOutput, collection).addFilter(new StructureUpdater()));
         CompletableFuture<HolderLookup.Provider> completableFuture = CompletableFuture.supplyAsync(VanillaRegistries::createLookup, Util.backgroundExecutor());
         DataGenerator.PackGenerator packGenerator2 = dataGenerator.getVanillaPack(bl);
-        packGenerator2.addProvider(ModelProvider::new);
-        packGenerator2.addProvider(EquipmentModelProvider::new);
-        DataGenerator.PackGenerator packGenerator3 = dataGenerator.getVanillaPack(bl2);
-        packGenerator3.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(VanillaAdvancementProvider::create, completableFuture));
-        packGenerator3.addProvider(bindRegistries(VanillaLootTableProvider::create, completableFuture));
-        packGenerator3.addProvider(bindRegistries(VanillaRecipeProvider.Runner::new, completableFuture));
-        TagsProvider<Block> tagsProvider = packGenerator3.addProvider(bindRegistries(VanillaBlockTagsProvider::new, completableFuture));
-        TagsProvider<Item> tagsProvider2 = packGenerator3.addProvider(
+        packGenerator2.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(VanillaAdvancementProvider::create, completableFuture));
+        packGenerator2.addProvider(bindRegistries(VanillaLootTableProvider::create, completableFuture));
+        packGenerator2.addProvider(bindRegistries(VanillaRecipeProvider.Runner::new, completableFuture));
+        TagsProvider<Block> tagsProvider = packGenerator2.addProvider(bindRegistries(VanillaBlockTagsProvider::new, completableFuture));
+        TagsProvider<Item> tagsProvider2 = packGenerator2.addProvider(
             packOutput -> new VanillaItemTagsProvider(packOutput, completableFuture, tagsProvider.contentsGetter())
         );
-        TagsProvider<Biome> tagsProvider3 = packGenerator3.addProvider(bindRegistries(BiomeTagsProvider::new, completableFuture));
-        TagsProvider<BannerPattern> tagsProvider4 = packGenerator3.addProvider(bindRegistries(BannerPatternTagsProvider::new, completableFuture));
-        TagsProvider<Structure> tagsProvider5 = packGenerator3.addProvider(bindRegistries(StructureTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(CatVariantTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(DamageTypeTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(EntityTypeTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(FlatLevelGeneratorPresetTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(FluidTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(GameEventTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(InstrumentTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(PaintingVariantTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(PoiTypeTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(WorldPresetTagsProvider::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(VanillaEnchantmentTagsProvider::new, completableFuture));
-        packGenerator3 = dataGenerator.getVanillaPack(bl3);
-        packGenerator3.addProvider(packOutput -> new NbtToSnbt(packOutput, collection));
-        packGenerator3 = dataGenerator.getVanillaPack(bl4);
-        packGenerator3.addProvider(bindRegistries(BiomeParametersDumpReport::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(ItemListReport::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(BlockListReport::new, completableFuture));
-        packGenerator3.addProvider(bindRegistries(CommandsReport::new, completableFuture));
-        packGenerator3.addProvider(RegistryDumpReport::new);
-        packGenerator3.addProvider(PacketReport::new);
-        packGenerator3.addProvider(DatapackStructureReport::new);
+        TagsProvider<Biome> tagsProvider3 = packGenerator2.addProvider(bindRegistries(BiomeTagsProvider::new, completableFuture));
+        TagsProvider<BannerPattern> tagsProvider4 = packGenerator2.addProvider(bindRegistries(BannerPatternTagsProvider::new, completableFuture));
+        TagsProvider<Structure> tagsProvider5 = packGenerator2.addProvider(bindRegistries(StructureTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(CatVariantTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(DamageTypeTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(EntityTypeTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(FlatLevelGeneratorPresetTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(FluidTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(GameEventTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(InstrumentTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(PaintingVariantTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(PoiTypeTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(WorldPresetTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(VanillaEnchantmentTagsProvider::new, completableFuture));
+        packGenerator2 = dataGenerator.getVanillaPack(bl2);
+        packGenerator2.addProvider(packOutput -> new NbtToSnbt(packOutput, collection));
+        packGenerator2 = dataGenerator.getVanillaPack(bl3);
+        packGenerator2.addProvider(bindRegistries(BiomeParametersDumpReport::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(ItemListReport::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(BlockListReport::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(CommandsReport::new, completableFuture));
+        packGenerator2.addProvider(RegistryDumpReport::new);
+        packGenerator2.addProvider(PacketReport::new);
+        packGenerator2.addProvider(DatapackStructureReport::new);
         CompletableFuture<RegistrySetBuilder.PatchedRegistries> completableFuture2 = TradeRebalanceRegistries.createLookup(completableFuture);
         CompletableFuture<HolderLookup.Provider> completableFuture3 = completableFuture2.thenApply(RegistrySetBuilder.PatchedRegistries::patches);
-        DataGenerator.PackGenerator packGenerator6 = dataGenerator.getBuiltinDatapack(bl2, "trade_rebalance");
-        packGenerator6.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture3));
-        packGenerator6.addProvider(
+        DataGenerator.PackGenerator packGenerator5 = dataGenerator.getBuiltinDatapack(bl, "trade_rebalance");
+        packGenerator5.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture3));
+        packGenerator5.addProvider(
             packOutput -> PackMetadataGenerator.forFeaturePack(
                 packOutput, Component.translatable("dataPack.trade_rebalance.description"), FeatureFlagSet.of(FeatureFlags.TRADE_REBALANCE)
             )
         );
-        packGenerator6.addProvider(bindRegistries(TradeRebalanceLootTableProvider::create, completableFuture));
-        packGenerator6.addProvider(bindRegistries(TradeRebalanceStructureTagsProvider::new, completableFuture));
-        packGenerator6.addProvider(bindRegistries(TradeRebalanceEnchantmentTagsProvider::new, completableFuture));
-        packGenerator3 = dataGenerator.getBuiltinDatapack(bl2, "redstone_experiments");
-        packGenerator3.addProvider(
+        packGenerator5.addProvider(bindRegistries(TradeRebalanceLootTableProvider::create, completableFuture));
+        packGenerator5.addProvider(bindRegistries(TradeRebalanceStructureTagsProvider::new, completableFuture));
+        packGenerator5.addProvider(bindRegistries(TradeRebalanceEnchantmentTagsProvider::new, completableFuture));
+        packGenerator2 = dataGenerator.getBuiltinDatapack(bl, "redstone_experiments");
+        packGenerator2.addProvider(
             packOutput -> PackMetadataGenerator.forFeaturePack(
                 packOutput, Component.translatable("dataPack.redstone_experiments.description"), FeatureFlagSet.of(FeatureFlags.REDSTONE_EXPERIMENTS)
             )
         );
-        packGenerator3 = dataGenerator.getBuiltinDatapack(bl2, "minecart_improvements");
-        packGenerator3.addProvider(
+        packGenerator2 = dataGenerator.getBuiltinDatapack(bl, "minecart_improvements");
+        packGenerator2.addProvider(
             packOutput -> PackMetadataGenerator.forFeaturePack(
                 packOutput, Component.translatable("dataPack.minecart_improvements.description"), FeatureFlagSet.of(FeatureFlags.MINECART_IMPROVEMENTS)
             )
         );
-        return dataGenerator;
     }
 }
 

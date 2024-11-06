@@ -9,6 +9,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -42,6 +44,7 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -182,13 +185,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     protected boolean canReplaceCurrentItem(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
-        if (itemStack2.is(Items.NAUTILUS_SHELL)) {
-            return false;
-        } else if (itemStack2.is(Items.TRIDENT)) {
-            return itemStack.is(Items.TRIDENT) ? itemStack.getDamageValue() < itemStack2.getDamageValue() : false;
-        } else {
-            return itemStack.is(Items.TRIDENT) ? true : super.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
-        }
+        return itemStack2.is(Items.NAUTILUS_SHELL) ? false : super.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
     }
 
     @Override
@@ -279,6 +276,11 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
 
         this.playSound(SoundEvents.DROWNED_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+    }
+
+    @Override
+    public TagKey<Item> getPreferredWeaponType() {
+        return ItemTags.DROWNED_PREFERRED_WEAPON;
     }
 
     public void setSearchingForLand(boolean bl) {

@@ -74,7 +74,7 @@ public class ChatSelectionScreen extends Screen {
         }).bounds(this.width / 2 - 155 + 160, this.height - 32, 150, 20).build());
         this.updateConfirmSelectedButton();
         this.extendLog();
-        this.chatSelectionList.setScrollAmount(this.chatSelectionList.getMaxScroll());
+        this.chatSelectionList.setScrollAmount(this.chatSelectionList.maxScrollAmount());
     }
 
     private boolean canReport(LoggedChatMessage loggedChatMessage) {
@@ -127,9 +127,9 @@ public class ChatSelectionScreen extends Screen {
 
         @Override
         public void setScrollAmount(double d) {
-            double e = this.getScrollAmount();
+            double e = this.scrollAmount();
             super.setScrollAmount(d);
-            if (this.getMaxScroll() > 1.0E-5F && d <= 1.0E-5F && !Mth.equal(d, e)) {
+            if (this.maxScrollAmount() > 1.0E-5F && d <= 1.0E-5F && !Mth.equal(d, e)) {
                 ChatSelectionScreen.this.onReachedScrollTop();
             }
         }
@@ -247,7 +247,7 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public abstract class Entry extends ObjectSelectionList.Entry<ChatSelectionScreen.ChatSelectionList.Entry> {
+        public abstract static class Entry extends ObjectSelectionList.Entry<ChatSelectionScreen.ChatSelectionList.Entry> {
             @Override
             public Component getNarration() {
                 return CommonComponents.EMPTY;
@@ -428,7 +428,7 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
+        public static class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
             @Override
             public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             }

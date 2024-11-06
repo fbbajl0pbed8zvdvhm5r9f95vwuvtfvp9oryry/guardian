@@ -63,6 +63,14 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
     }
 
     @Override
+    public boolean isMouseOver(double d, double e) {
+        return d >= this.layout.getX()
+            && e >= this.layout.getY()
+            && d < this.layout.getX() + this.layout.getWidth()
+            && e < this.layout.getY() + this.layout.getHeight();
+    }
+
+    @Override
     public void setFocused(boolean bl) {
         super.setFocused(bl);
         if (this.getFocused() != null) {

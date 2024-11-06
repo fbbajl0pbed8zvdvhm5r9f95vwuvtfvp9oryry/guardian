@@ -58,6 +58,10 @@ public class CreateFlatWorldScreen extends Screen {
 
     public void setConfig(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
         this.generator = flatLevelGeneratorSettings;
+        if (this.list != null) {
+            this.list.resetRows();
+            this.updateButtonValidity();
+        }
     }
 
     @Override
@@ -130,8 +134,7 @@ public class CreateFlatWorldScreen extends Screen {
         private static final Component HEIGHT_TITLE = Component.translatable("createWorld.customize.flat.height").withStyle(ChatFormatting.UNDERLINE);
 
         public DetailsList() {
-            super(CreateFlatWorldScreen.this.minecraft, CreateFlatWorldScreen.this.width, CreateFlatWorldScreen.this.height - 103, 43, 24);
-            this.setRenderHeader(true, (int)(9.0 * 1.5));
+            super(CreateFlatWorldScreen.this.minecraft, CreateFlatWorldScreen.this.width, CreateFlatWorldScreen.this.height - 103, 43, 24, (int)(9.0 * 1.5));
 
             for (int i = 0; i < CreateFlatWorldScreen.this.generator.getLayersInfo().size(); i++) {
                 this.addEntry(new CreateFlatWorldScreen.DetailsList.Entry());

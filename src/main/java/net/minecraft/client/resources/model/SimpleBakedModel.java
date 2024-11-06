@@ -9,8 +9,11 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.BlockElement;
+import net.minecraft.client.renderer.block.model.BlockElementFace;
+import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -18,13 +21,14 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class SimpleBakedModel implements BakedModel {
-    protected final List<BakedQuad> unculledFaces;
-    protected final Map<Direction, List<BakedQuad>> culledFaces;
-    protected final boolean hasAmbientOcclusion;
-    protected final boolean isGui3d;
-    protected final boolean usesBlockLight;
-    protected final TextureAtlasSprite particleIcon;
-    protected final ItemTransforms transforms;
+    public static final String PARTICLE_TEXTURE_REFERENCE = "particle";
+    private final List<BakedQuad> unculledFaces;
+    private final Map<Direction, List<BakedQuad>> culledFaces;
+    private final boolean hasAmbientOcclusion;
+    private final boolean isGui3d;
+    private final boolean usesBlockLight;
+    private final TextureAtlasSprite particleIcon;
+    private final ItemTransforms transforms;
 
     public SimpleBakedModel(
         List<BakedQuad> list,
@@ -42,6 +46,58 @@ public class SimpleBakedModel implements BakedModel {
         this.usesBlockLight = bl2;
         this.particleIcon = textureAtlasSprite;
         this.transforms = itemTransforms;
+    }
+
+    public static BakedModel bakeElements(
+        List<BlockElement> list,
+        TextureSlots textureSlots,
+        SpriteGetter spriteGetter,
+        ModelState modelState,
+        boolean bl,
+        boolean bl2,
+        boolean bl3,
+        ItemTransforms itemTransforms
+    ) {
+        TextureAtlasSprite textureAtlasSprite = findSprite(spriteGetter, textureSlots, "particle");
+        SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(bl, bl2, bl3, itemTransforms).particle(textureAtlasSprite);
+
+        for (BlockElement blockElement : list) {
+            for (Direction direction : blockElement.faces.keySet()) {
+                BlockElementFace blockElementFace = blockElement.faces.get(direction);
+                TextureAtlasSprite textureAtlasSprite2 = findSprite(spriteGetter, textureSlots, blockElementFace.texture());
+                if (blockElementFace.cullForDirection() == null) {
+                    builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState));
+                } else {
+                    builder.addCulledFace(
+                        Direction.rotate(modelState.getRotation().getMatrix(), blockElementFace.cullForDirection()),
+                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, modelState)
+                    );
+                }
+            }
+        }
+
+        return builder.build();
+    }
+
+    private static BakedQuad bakeFace(
+        BlockElement blockElement, BlockElementFace blockElementFace, TextureAtlasSprite textureAtlasSprite, Direction direction, ModelState modelState
+    ) {
+        return FaceBakery.bakeQuad(
+            blockElement.from,
+            blockElement.to,
+            blockElementFace,
+            textureAtlasSprite,
+            direction,
+            modelState,
+            blockElement.rotation,
+            blockElement.shade,
+            blockElement.lightEmission
+        );
+    }
+
+    private static TextureAtlasSprite findSprite(SpriteGetter spriteGetter, TextureSlots textureSlots, String string) {
+        Material material = textureSlots.getMaterial(string);
+        return material != null ? spriteGetter.get(material) : spriteGetter.reportMissingReference(string);
     }
 
     @Override
@@ -65,11 +121,6 @@ public class SimpleBakedModel implements BakedModel {
     }
 
     @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
-
-    @Override
     public TextureAtlasSprite getParticleIcon() {
         return this.particleIcon;
     }
@@ -90,11 +141,7 @@ public class SimpleBakedModel implements BakedModel {
         private final boolean isGui3d;
         private final ItemTransforms transforms;
 
-        public Builder(BlockModel blockModel, boolean bl) {
-            this(blockModel.hasAmbientOcclusion(), blockModel.getGuiLight().lightLikeBlock(), bl, blockModel.getTransforms());
-        }
-
-        private Builder(boolean bl, boolean bl2, boolean bl3, ItemTransforms itemTransforms) {
+        public Builder(boolean bl, boolean bl2, boolean bl3, ItemTransforms itemTransforms) {
             this.hasAmbientOcclusion = bl;
             this.usesBlockLight = bl2;
             this.isGui3d = bl3;

@@ -29,17 +29,17 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     private final ChestModel singleModel;
     private final ChestModel doubleLeftModel;
     private final ChestModel doubleRightModel;
-    private boolean xmasTextures;
+    private final boolean xmasTextures = xmasTextures();
 
     public ChestRenderer(BlockEntityRendererProvider.Context context) {
-        Calendar calendar = Calendar.getInstance();
-        if (calendar.get(2) + 1 == 12 && calendar.get(5) >= 24 && calendar.get(5) <= 26) {
-            this.xmasTextures = true;
-        }
-
         this.singleModel = new ChestModel(context.bakeLayer(ModelLayers.CHEST));
         this.doubleLeftModel = new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_LEFT));
         this.doubleRightModel = new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_RIGHT));
+    }
+
+    public static boolean xmasTextures() {
+        Calendar calendar = Calendar.getInstance();
+        return calendar.get(2) + 1 == 12 && calendar.get(5) >= 24 && calendar.get(5) <= 26;
     }
 
     @Override

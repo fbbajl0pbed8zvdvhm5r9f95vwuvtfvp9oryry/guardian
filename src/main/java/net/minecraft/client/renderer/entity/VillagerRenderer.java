@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
+import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.Villager;
@@ -18,9 +19,9 @@ public class VillagerRenderer extends AgeableMobRenderer<Villager, VillagerRende
 
     public VillagerRenderer(EntityRendererProvider.Context context) {
         super(context, new VillagerModel(context.bakeLayer(ModelLayers.VILLAGER)), new VillagerModel(context.bakeLayer(ModelLayers.VILLAGER_BABY)), 0.5F);
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), CUSTOM_HEAD_TRANSFORMS, context.getItemRenderer()));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), CUSTOM_HEAD_TRANSFORMS));
         this.addLayer(new VillagerProfessionLayer<>(this, context.getResourceManager(), "villager"));
-        this.addLayer(new CrossedArmsItemLayer<>(this, context.getItemRenderer()));
+        this.addLayer(new CrossedArmsItemLayer<>(this));
     }
 
     public ResourceLocation getTextureLocation(VillagerRenderState villagerRenderState) {
@@ -38,6 +39,7 @@ public class VillagerRenderer extends AgeableMobRenderer<Villager, VillagerRende
 
     public void extractRenderState(Villager villager, VillagerRenderState villagerRenderState, float f) {
         super.extractRenderState(villager, villagerRenderState, f);
+        HoldingEntityRenderState.extractHoldingEntityRenderState(villager, villagerRenderState, this.itemModelResolver);
         villagerRenderState.isUnhappy = villager.getUnhappyCounter() > 0;
         villagerRenderState.villagerData = villager.getVillagerData();
     }

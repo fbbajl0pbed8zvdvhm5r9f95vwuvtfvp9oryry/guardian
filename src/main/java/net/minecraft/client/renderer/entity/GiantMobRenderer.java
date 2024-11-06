@@ -17,7 +17,7 @@ public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, Huma
 
     public GiantMobRenderer(EntityRendererProvider.Context context, float f) {
         super(context, new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT)), 0.5F * f);
-        this.addLayer(new ItemInHandLayer<>(this, context.getItemRenderer()));
+        this.addLayer(new ItemInHandLayer<>(this));
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
@@ -38,7 +38,7 @@ public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, Huma
 
     public void extractRenderState(Giant giant, ZombieRenderState zombieRenderState, float f) {
         super.extractRenderState(giant, zombieRenderState, f);
-        HumanoidMobRenderer.extractHumanoidRenderState(giant, zombieRenderState, f);
+        HumanoidMobRenderer.extractHumanoidRenderState(giant, zombieRenderState, f, this.itemModelResolver);
     }
 }
 

@@ -30,7 +30,6 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -226,24 +225,6 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
         return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(blockPos));
-    }
-
-    @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        ItemStack itemStack = super.getCloneItemStack(levelReader, blockPos, blockState);
-        levelReader.getBlockEntity(blockPos, BlockEntityType.SHULKER_BOX)
-            .ifPresent(shulkerBoxBlockEntity -> shulkerBoxBlockEntity.saveToItem(itemStack, levelReader.registryAccess()));
-        return itemStack;
-    }
-
-    @Nullable
-    public static DyeColor getColorFromItem(Item item) {
-        return getColorFromBlock(Block.byItem(item));
-    }
-
-    @Nullable
-    public static DyeColor getColorFromBlock(Block block) {
-        return block instanceof ShulkerBoxBlock ? ((ShulkerBoxBlock)block).getColor() : null;
     }
 
     public static Block getBlockByColor(@Nullable DyeColor dyeColor) {

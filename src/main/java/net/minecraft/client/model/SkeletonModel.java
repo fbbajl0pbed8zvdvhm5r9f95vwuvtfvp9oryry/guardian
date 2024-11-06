@@ -13,8 +13,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<S> {
@@ -44,16 +42,9 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
         );
     }
 
-    protected HumanoidModel.ArmPose getArmPose(S skeletonRenderState, HumanoidArm humanoidArm) {
-        return skeletonRenderState.getMainHandItem().is(Items.BOW) && skeletonRenderState.isAggressive && skeletonRenderState.mainArm == humanoidArm
-            ? HumanoidModel.ArmPose.BOW_AND_ARROW
-            : HumanoidModel.ArmPose.EMPTY;
-    }
-
     public void setupAnim(S skeletonRenderState) {
         super.setupAnim(skeletonRenderState);
-        ItemStack itemStack = skeletonRenderState.getMainHandItem();
-        if (skeletonRenderState.isAggressive && !itemStack.is(Items.BOW)) {
+        if (skeletonRenderState.isAggressive && !skeletonRenderState.isHoldingBow) {
             float f = skeletonRenderState.attackTime;
             float g = Mth.sin(f * (float) Math.PI);
             float h = Mth.sin((1.0F - (1.0F - f) * (1.0F - f)) * (float) Math.PI);

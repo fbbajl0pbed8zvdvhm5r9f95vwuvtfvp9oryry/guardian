@@ -37,10 +37,11 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class BlockItem extends Item {
-    private static final Component OP_NBT_WARNING_LINE_1 = Component.translatable("item.op_block_warning.line1")
-        .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
-    private static final Component OP_NBT_WARNING_LINE_2 = Component.translatable("item.op_block_warning.line2").withStyle(ChatFormatting.RED);
-    private static final Component OP_NBT_WARNING_LINE_3 = Component.translatable("item.op_block_warning.line3").withStyle(ChatFormatting.RED);
+    public static final List<Component> OP_NBT_WARNING = List.of(
+        Component.translatable("item.op_block_warning.line1").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+        Component.translatable("item.op_block_warning.line2").withStyle(ChatFormatting.RED),
+        Component.translatable("item.op_block_warning.line3").withStyle(ChatFormatting.RED)
+    );
     @Deprecated
     private final Block block;
 
@@ -205,15 +206,18 @@ public class BlockItem extends Item {
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
         super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
         this.getBlock().appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
-        CustomData customData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-        if (customData != null && tooltipContext.permissionLevel() >= 2) {
-            BlockEntityType<?> blockEntityType = getBlockEntityType(tooltipContext.registries(), customData);
-            if (blockEntityType != null && blockEntityType.onlyOpCanSetNbt()) {
-                list.add(OP_NBT_WARNING_LINE_1);
-                list.add(OP_NBT_WARNING_LINE_2);
-                list.add(OP_NBT_WARNING_LINE_3);
+    }
+
+    public static boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
+        if (player != null && player.getPermissionLevel() >= 2) {
+            CustomData customData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (customData != null) {
+                BlockEntityType<?> blockEntityType = getBlockEntityType(player.level().registryAccess(), customData);
+                return blockEntityType != null && blockEntityType.onlyOpCanSetNbt();
             }
         }
+
+        return false;
     }
 
     public Block getBlock() {

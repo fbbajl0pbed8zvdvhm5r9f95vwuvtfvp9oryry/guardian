@@ -176,7 +176,6 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(true);
-        flyingPathNavigation.setCanPassDoors(true);
         return flyingPathNavigation;
     }
 

@@ -24,10 +24,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
 
     private static <E> Codec<List<Holder<E>>> homogenousList(Codec<Holder<E>> codec, boolean bl) {
         Codec<List<Holder<E>>> codec2 = codec.listOf().validate(ExtraCodecs.ensureHomogenous(Holder::kind));
-        return bl
-            ? codec2
-            : Codec.either(codec2, codec)
-                .xmap(either -> either.map(list -> list, List::of), list -> list.size() == 1 ? Either.right(list.get(0)) : Either.left((List<Holder<E>>)list));
+        return bl ? codec2 : ExtraCodecs.compactListCodec(codec, codec2);
     }
 
     public static <E> Codec<HolderSet<E>> create(ResourceKey<? extends Registry<E>> resourceKey, Codec<Holder<E>> codec, boolean bl) {

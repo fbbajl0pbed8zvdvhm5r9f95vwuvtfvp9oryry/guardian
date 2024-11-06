@@ -145,14 +145,14 @@ public class HashCache {
         );
     }
 
-    class CacheUpdater implements CachedOutput {
+    static class CacheUpdater implements CachedOutput {
         private final String provider;
         private final HashCache.ProviderCache oldCache;
         private final HashCache.ProviderCacheBuilder newCache;
         private final AtomicInteger writes = new AtomicInteger();
         private volatile boolean closed;
 
-        CacheUpdater(final String string, final String string2, final HashCache.ProviderCache providerCache) {
+        CacheUpdater(String string, String string2, HashCache.ProviderCache providerCache) {
             this.provider = string;
             this.oldCache = providerCache;
             this.newCache = new HashCache.ProviderCacheBuilder(string2);

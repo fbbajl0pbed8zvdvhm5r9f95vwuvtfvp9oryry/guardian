@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
@@ -39,12 +40,19 @@ public interface DataProvider {
     String getName();
 
     static <T> CompletableFuture<?> saveAll(CachedOutput cachedOutput, Codec<T> codec, PackOutput.PathProvider pathProvider, Map<ResourceLocation, T> map) {
-        return CompletableFuture.allOf(
-            map.entrySet()
-                .stream()
-                .map(entry -> saveStable(cachedOutput, codec, entry.getValue(), pathProvider.json(entry.getKey())))
-                .toArray(CompletableFuture[]::new)
-        );
+        return saveAll(cachedOutput, codec, pathProvider::json, map);
+    }
+
+    static <T, E> CompletableFuture<?> saveAll(CachedOutput cachedOutput, Codec<E> codec, Function<T, Path> function, Map<T, E> map) {
+        return saveAll(cachedOutput, object -> codec.encodeStart(JsonOps.INSTANCE, (E)object).getOrThrow(), function, map);
+    }
+
+    static <T, E> CompletableFuture<?> saveAll(CachedOutput cachedOutput, Function<E, JsonElement> function, Function<T, Path> function2, Map<T, E> map) {
+        return CompletableFuture.allOf(map.entrySet().stream().map(entry -> {
+            Path path = function2.apply(entry.getKey());
+            JsonElement jsonElement = function.apply(entry.getValue());
+            return saveStable(cachedOutput, jsonElement, path);
+        }).toArray(CompletableFuture[]::new));
     }
 
     static <T> CompletableFuture<?> saveStable(CachedOutput cachedOutput, HolderLookup.Provider provider, Codec<T> codec, T object, Path path) {

@@ -2,6 +2,8 @@ package net.minecraft.resources;
 
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -16,6 +18,10 @@ public class FileToIdConverter {
 
     public static FileToIdConverter json(String string) {
         return new FileToIdConverter(string, ".json");
+    }
+
+    public static FileToIdConverter registry(ResourceKey<? extends Registry<?>> resourceKey) {
+        return json(Registries.elementsDirPath(resourceKey));
     }
 
     public ResourceLocation idToFile(ResourceLocation resourceLocation) {
