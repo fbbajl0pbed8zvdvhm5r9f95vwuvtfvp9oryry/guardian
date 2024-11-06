@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSkeletonRenderer<T extends AbstractSkeleton, S extends SkeletonRenderState> extends HumanoidMobRenderer<T, S, SkeletonModel<S>> {
@@ -37,6 +38,7 @@ public abstract class AbstractSkeletonRenderer<T extends AbstractSkeleton, S ext
         super.extractRenderState(abstractSkeleton, skeletonRenderState, f);
         skeletonRenderState.isAggressive = abstractSkeleton.isAggressive();
         skeletonRenderState.isShaking = abstractSkeleton.isShaking();
+        skeletonRenderState.isHoldingBow = abstractSkeleton.getMainHandItem().is(Items.BOW);
     }
 
     protected boolean isShaking(S skeletonRenderState) {

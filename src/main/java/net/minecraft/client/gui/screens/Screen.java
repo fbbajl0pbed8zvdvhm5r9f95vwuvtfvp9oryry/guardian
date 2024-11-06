@@ -241,7 +241,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public static List<Component> getTooltipFromItem(Minecraft minecraft, ItemStack itemStack) {
         return itemStack.getTooltipLines(
-            Item.TooltipContext.of(minecraft.level, minecraft.player),
+            Item.TooltipContext.of(minecraft.level),
             minecraft.player,
             minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
         );
@@ -519,8 +519,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
-        List<NarratableEntry> list = this.narratables
+        List<? extends NarratableEntry> list = this.narratables
             .stream()
+            .flatMap(narratableEntry -> narratableEntry.getNarratables().stream())
             .filter(NarratableEntry::isActive)
             .sorted(Comparator.comparingInt(TabOrderedElement::getTabOrderGroup))
             .toList();

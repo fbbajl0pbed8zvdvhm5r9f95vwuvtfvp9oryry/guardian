@@ -1,0 +1,68 @@
+package net.minecraft.client.renderer.special;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.block.SkullBlock;
+
+@Environment(EnvType.CLIENT)
+public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProfile> {
+    private final SkullBlock.Type skullType;
+    private final SkullModelBase model;
+
+    public SkullSpecialRenderer(SkullBlock.Type type, SkullModelBase skullModelBase) {
+        this.skullType = type;
+        this.model = skullModelBase;
+    }
+
+    @Nullable
+    public ResolvableProfile extractArgument(ItemStack itemStack) {
+        return itemStack.get(DataComponents.PROFILE);
+    }
+
+    public void render(
+        @Nullable ResolvableProfile resolvableProfile,
+        ItemDisplayContext itemDisplayContext,
+        PoseStack poseStack,
+        MultiBufferSource multiBufferSource,
+        int i,
+        int j,
+        boolean bl
+    ) {
+        RenderType renderType = SkullBlockRenderer.getRenderType(this.skullType, resolvableProfile);
+        SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, multiBufferSource, i, this.model, renderType);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Unbaked(SkullBlock.Type kind) implements SpecialModelRenderer.Unbaked {
+        public static final MapCodec<SkullSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(SkullBlock.Type.CODEC.fieldOf("kind").forGetter(SkullSpecialRenderer.Unbaked::kind))
+                .apply(instance, SkullSpecialRenderer.Unbaked::new)
+        );
+
+        @Override
+        public MapCodec<SkullSpecialRenderer.Unbaked> type() {
+            return MAP_CODEC;
+        }
+
+        @Nullable
+        @Override
+        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
+            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(entityModelSet, this.kind);
+            return skullModelBase != null ? new SkullSpecialRenderer(this.kind, skullModelBase) : null;
+        }
+    }
+}
+

@@ -1,0 +1,26 @@
+package net.minecraft.client.renderer.item.properties.conditional;
+
+import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.BundleItem;
+import net.minecraft.world.item.ItemStack;
+
+@Environment(EnvType.CLIENT)
+public record BundleHasSelectedItem() implements ConditionalItemModelProperty {
+    public static final MapCodec<BundleHasSelectedItem> MAP_CODEC = MapCodec.unit(new BundleHasSelectedItem());
+
+    @Override
+    public boolean get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i) {
+        return BundleItem.hasSelectedItem(itemStack);
+    }
+
+    @Override
+    public MapCodec<BundleHasSelectedItem> type() {
+        return MAP_CODEC;
+    }
+}
+

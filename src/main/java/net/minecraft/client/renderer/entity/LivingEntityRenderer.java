@@ -14,22 +14,26 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.scores.Team;
 
@@ -39,12 +43,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
     implements RenderLayerParent<S, M> {
     private static final float EYE_BED_OFFSET = 0.1F;
     protected M model;
-    protected final ItemRenderer itemRenderer;
+    protected final ItemModelResolver itemModelResolver;
     protected final List<RenderLayer<S, M>> layers = Lists.newArrayList();
 
     public LivingEntityRenderer(EntityRendererProvider.Context context, M entityModel, float f) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelResolver = context.getItemModelResolver();
         this.model = entityModel;
         this.shadowRadius = f;
     }
@@ -288,15 +292,20 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.isAutoSpinAttack = livingEntity.isAutoSpinAttack();
         livingEntityRenderState.hasRedOverlay = livingEntity.hurtTime > 0 || livingEntity.deathTime > 0;
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD);
-        livingEntityRenderState.headItem = itemStack.copy();
-        livingEntityRenderState.headItemModel = this.itemRenderer.resolveItemModel(itemStack, livingEntity, ItemDisplayContext.HEAD);
-        livingEntityRenderState.mainArm = livingEntity.getMainArm();
-        ItemStack itemStack2 = livingEntity.getItemHeldByArm(HumanoidArm.RIGHT);
-        ItemStack itemStack3 = livingEntity.getItemHeldByArm(HumanoidArm.LEFT);
-        livingEntityRenderState.rightHandItem = itemStack2.copy();
-        livingEntityRenderState.leftHandItem = itemStack3.copy();
-        livingEntityRenderState.rightHandItemModel = this.itemRenderer.resolveItemModel(itemStack2, livingEntity, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
-        livingEntityRenderState.leftHandItemModel = this.itemRenderer.resolveItemModel(itemStack3, livingEntity, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+        if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock abstractSkullBlock) {
+            livingEntityRenderState.wornHeadType = abstractSkullBlock.getType();
+            livingEntityRenderState.wornHeadProfile = itemStack.get(DataComponents.PROFILE);
+            livingEntityRenderState.headItem.clear();
+        } else {
+            livingEntityRenderState.wornHeadType = null;
+            livingEntityRenderState.wornHeadProfile = null;
+            if (!HumanoidArmorLayer.shouldRender(itemStack, EquipmentSlot.HEAD)) {
+                this.itemModelResolver.updateForLiving(livingEntityRenderState.headItem, itemStack, ItemDisplayContext.HEAD, false, livingEntity);
+            } else {
+                livingEntityRenderState.headItem.clear();
+            }
+        }
+
         livingEntityRenderState.deathTime = livingEntity.deathTime > 0 ? livingEntity.deathTime + f : 0.0F;
         Minecraft minecraft = Minecraft.getInstance();
         livingEntityRenderState.isInvisibleToPlayer = livingEntityRenderState.isInvisible && livingEntity.isInvisibleTo(minecraft.player);

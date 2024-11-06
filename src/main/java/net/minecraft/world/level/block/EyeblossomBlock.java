@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class EyeblossomBlock extends FlowerBlock {
@@ -60,7 +61,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (this.tryChangingState(blockState, serverLevel, blockPos, randomSource)) {
-            serverLevel.playSound((Player)null, blockPos, this.type.longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound((Player)null, blockPos, this.type.transform().longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         super.randomTick(blockState, serverLevel, blockPos, randomSource);
@@ -69,7 +70,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (this.tryChangingState(blockState, serverLevel, blockPos, randomSource)) {
-            serverLevel.playSound((Player)null, blockPos, this.type.shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound((Player)null, blockPos, this.type.transform().shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         super.tick(blockState, serverLevel, blockPos, randomSource);
@@ -84,12 +85,13 @@ public class EyeblossomBlock extends FlowerBlock {
             return false;
         }
 
-        BlockState blockState2 = this.type.oppositeState();
-        serverLevel.setBlock(blockPos, blockState2, 3);
-        this.type.spawnTransformParticle(serverLevel, blockPos, randomSource);
+        EyeblossomBlock.Type type = this.type.transform();
+        serverLevel.setBlock(blockPos, type.state(), 3);
+        serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
+        type.spawnTransformParticle(serverLevel, blockPos, randomSource);
         BlockPos.betweenClosed(blockPos.offset(-3, -2, -3), blockPos.offset(3, 2, 3)).forEach(blockPos2 -> {
-            BlockState blockState2x = serverLevel.getBlockState(blockPos2);
-            if (blockState2x == blockState) {
+            BlockState blockState2 = serverLevel.getBlockState(blockPos2);
+            if (blockState2 == blockState) {
                 double d = Math.sqrt(blockPos.distSqr(blockPos2));
                 int i = randomSource.nextIntBetweenInclusive((int)(d * 5.0), (int)(d * 10.0));
                 serverLevel.scheduleTick(blockPos2, blockState.getBlock(), i);
@@ -111,8 +113,8 @@ public class EyeblossomBlock extends FlowerBlock {
     }
 
     public enum Type {
-        OPEN(true, MobEffects.BLINDNESS, 7.0F, SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN, 6250335),
-        CLOSED(false, MobEffects.CONFUSION, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 16545810);
+        OPEN(true, MobEffects.BLINDNESS, 7.0F, SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN, 16545810),
+        CLOSED(false, MobEffects.CONFUSION, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 6250335);
 
         final boolean open;
         final Holder<MobEffect> effect;
@@ -132,6 +134,18 @@ public class EyeblossomBlock extends FlowerBlock {
 
         public BlockState oppositeState() {
             return this == OPEN ? Blocks.CLOSED_EYEBLOSSOM.defaultBlockState() : Blocks.OPEN_EYEBLOSSOM.defaultBlockState();
+        }
+
+        public Block block() {
+            return this.open ? Blocks.OPEN_EYEBLOSSOM : Blocks.CLOSED_EYEBLOSSOM;
+        }
+
+        public BlockState state() {
+            return this.block().defaultBlockState();
+        }
+
+        public EyeblossomBlock.Type transform() {
+            return fromBoolean(!this.open);
         }
 
         public boolean emitSounds() {

@@ -76,7 +76,7 @@ public class FishingHook extends Projectile {
         this(entityType, level, 0, 0);
     }
 
-    public FishingHook(Player player, Level level, int i, int j, ItemStack itemStack) {
+    public FishingHook(Player player, Level level, int i, int j) {
         this(EntityType.FISHING_BOBBER, level, i, j);
         this.setOwner(player);
         float f = player.getXRot();

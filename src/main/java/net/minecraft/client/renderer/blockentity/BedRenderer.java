@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -32,8 +33,12 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
     private final Model footModel;
 
     public BedRenderer(BlockEntityRendererProvider.Context context) {
-        this.headModel = new Model.Simple(context.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
-        this.footModel = new Model.Simple(context.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
+        this(context.getModelSet());
+    }
+
+    public BedRenderer(EntityModelSet entityModelSet) {
+        this.headModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
+        this.footModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
     }
 
     public static LayerDefinition createHeadLayer() {
@@ -71,9 +76,9 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
     }
 
     public void render(BedBlockEntity bedBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
-        Material material = Sheets.BED_TEXTURES[bedBlockEntity.getColor().getId()];
         Level level = bedBlockEntity.getLevel();
         if (level != null) {
+            Material material = Sheets.getBedMaterial(bedBlockEntity.getColor());
             BlockState blockState = bedBlockEntity.getBlockState();
             DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborCombineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
@@ -96,10 +101,12 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
                 j,
                 false
             );
-        } else {
-            this.renderPiece(poseStack, multiBufferSource, this.headModel, Direction.SOUTH, material, i, j, false);
-            this.renderPiece(poseStack, multiBufferSource, this.footModel, Direction.SOUTH, material, i, j, true);
         }
+    }
+
+    public void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Material material) {
+        this.renderPiece(poseStack, multiBufferSource, this.headModel, Direction.SOUTH, material, i, j, false);
+        this.renderPiece(poseStack, multiBufferSource, this.footModel, Direction.SOUTH, material, i, j, true);
     }
 
     private void renderPiece(

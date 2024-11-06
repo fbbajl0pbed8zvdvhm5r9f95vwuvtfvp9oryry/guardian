@@ -32,10 +32,10 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
         return levelReader.getBlockEntity(blockPos) instanceof BannerBlockEntity bannerBlockEntity
             ? bannerBlockEntity.getItem()
-            : super.getCloneItemStack(levelReader, blockPos, blockState);
+            : super.getCloneItemStack(levelReader, blockPos, blockState, bl);
     }
 
     public DyeColor getColor() {

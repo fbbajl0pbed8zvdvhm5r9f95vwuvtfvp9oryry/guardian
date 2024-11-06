@@ -77,6 +77,7 @@ import net.minecraft.util.datafix.fixes.ChunkToProtochunkFix;
 import net.minecraft.util.datafix.fixes.ColorlessShulkerEntityFix;
 import net.minecraft.util.datafix.fixes.ContainerBlockEntityLockPredicateFix;
 import net.minecraft.util.datafix.fixes.CriteriaRenameFix;
+import net.minecraft.util.datafix.fixes.CustomModelDataExpandFix;
 import net.minecraft.util.datafix.fixes.DecoratedPotFieldRenameFix;
 import net.minecraft.util.datafix.fixes.DropInvalidSignDataFix;
 import net.minecraft.util.datafix.fixes.DyeItemRenameFix;
@@ -119,6 +120,7 @@ import net.minecraft.util.datafix.fixes.EntityWolfColorFix;
 import net.minecraft.util.datafix.fixes.EntityZombieSplitFix;
 import net.minecraft.util.datafix.fixes.EntityZombieVillagerTypeFix;
 import net.minecraft.util.datafix.fixes.EntityZombifiedPiglinRenameFix;
+import net.minecraft.util.datafix.fixes.EquippableAssetRenameFix;
 import net.minecraft.util.datafix.fixes.FeatureFlagRemoveFix;
 import net.minecraft.util.datafix.fixes.FilteredBooksFix;
 import net.minecraft.util.datafix.fixes.FilteredSignsFix;
@@ -132,6 +134,8 @@ import net.minecraft.util.datafix.fixes.GossipUUIDFix;
 import net.minecraft.util.datafix.fixes.HeightmapRenamingFix;
 import net.minecraft.util.datafix.fixes.HorseBodyArmorItemFix;
 import net.minecraft.util.datafix.fixes.IglooMetadataRemovalFix;
+import net.minecraft.util.datafix.fixes.InvalidBlockEntityLockFix;
+import net.minecraft.util.datafix.fixes.InvalidLockComponentFix;
 import net.minecraft.util.datafix.fixes.ItemBannerColorFix;
 import net.minecraft.util.datafix.fixes.ItemCustomNameToComponentFix;
 import net.minecraft.util.datafix.fixes.ItemIdFix;
@@ -1416,6 +1420,12 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new EntitySalmonSizeFix(schema237));
         Schema schema238 = dataFixerBuilder.addSchema(4173, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new EntityFieldsRenameFix(schema238, "Rename TNT Minecart fuse", "minecraft:tnt_minecart", Map.of("TNTFuse", "fuse")));
+        Schema schema239 = dataFixerBuilder.addSchema(4175, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new EquippableAssetRenameFix(schema239));
+        dataFixerBuilder.addFixer(new CustomModelDataExpandFix(schema239));
+        Schema schema240 = dataFixerBuilder.addSchema(4176, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new InvalidBlockEntityLockFix(schema240));
+        dataFixerBuilder.addFixer(new InvalidLockComponentFix(schema240));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

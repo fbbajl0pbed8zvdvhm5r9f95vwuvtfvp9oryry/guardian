@@ -96,14 +96,10 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         return meshDefinition;
     }
 
-    protected HumanoidModel.ArmPose getArmPose(T humanoidRenderState, HumanoidArm humanoidArm) {
-        return HumanoidModel.ArmPose.EMPTY;
-    }
-
     public void setupAnim(T humanoidRenderState) {
         super.setupAnim(humanoidRenderState);
-        HumanoidModel.ArmPose armPose = this.getArmPose(humanoidRenderState, HumanoidArm.LEFT);
-        HumanoidModel.ArmPose armPose2 = this.getArmPose(humanoidRenderState, HumanoidArm.RIGHT);
+        HumanoidModel.ArmPose armPose = humanoidRenderState.leftArmPose;
+        HumanoidModel.ArmPose armPose2 = humanoidRenderState.rightArmPose;
         float f = humanoidRenderState.swimAmount;
         boolean bl = humanoidRenderState.isFallFlying;
         this.head.xRot = humanoidRenderState.xRot * (float) (Math.PI / 180.0);

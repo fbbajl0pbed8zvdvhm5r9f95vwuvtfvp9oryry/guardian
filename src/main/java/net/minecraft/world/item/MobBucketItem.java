@@ -12,9 +12,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.player.Player;
@@ -26,10 +26,10 @@ import net.minecraft.world.level.material.Fluid;
 
 public class MobBucketItem extends BucketItem {
     private static final MapCodec<TropicalFish.Variant> VARIANT_FIELD_CODEC = TropicalFish.Variant.CODEC.fieldOf("BucketVariantTag");
-    private final EntityType<?> type;
+    private final EntityType<? extends Mob> type;
     private final SoundEvent emptySound;
 
-    public MobBucketItem(EntityType<?> entityType, Fluid fluid, SoundEvent soundEvent, Item.Properties properties) {
+    public MobBucketItem(EntityType<? extends Mob> entityType, Fluid fluid, SoundEvent soundEvent, Item.Properties properties) {
         super(fluid, properties);
         this.type = entityType;
         this.emptySound = soundEvent;
@@ -49,16 +49,17 @@ public class MobBucketItem extends BucketItem {
     }
 
     private void spawn(ServerLevel serverLevel, ItemStack itemStack, BlockPos blockPos) {
-        Entity entity = this.type
+        Mob mob = this.type
             .create(serverLevel, EntityType.createDefaultStackConfig(serverLevel, itemStack, null), blockPos, EntitySpawnReason.BUCKET, true, false);
-        if (entity instanceof Bucketable bucketable) {
+        if (mob instanceof Bucketable bucketable) {
             CustomData customData = itemStack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
             bucketable.loadFromBucketTag(customData.copyTag());
             bucketable.setFromBucket(true);
         }
 
-        if (entity != null) {
-            serverLevel.addFreshEntityWithPassengers(entity);
+        if (mob != null) {
+            serverLevel.addFreshEntityWithPassengers(mob);
+            mob.playAmbientSound();
         }
     }
 

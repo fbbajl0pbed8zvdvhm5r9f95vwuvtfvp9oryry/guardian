@@ -30,12 +30,11 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
@@ -45,7 +44,6 @@ import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -102,7 +100,9 @@ public class CreateWorldScreen extends Screen {
     public static final ResourceLocation TAB_HEADER_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/tab_header_background.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     final WorldCreationUiState uiState;
-    private final TabManager tabManager = new TabManager(this::addRenderableWidget, guiEventListener -> this.removeWidget(guiEventListener));
+    private final TabManager tabManager = new TabManager(guiEventListener -> {
+        AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+    }, guiEventListener -> this.removeWidget(guiEventListener));
     private boolean recreated;
     private final DirectoryValidator packValidator;
     private final CreateWorldCallback createWorldCallback;
@@ -373,16 +373,6 @@ public class CreateWorldScreen extends Screen {
     protected void renderMenuBackground(GuiGraphics guiGraphics) {
         guiGraphics.blit(RenderType::guiTextured, TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
         this.renderMenuBackground(guiGraphics, 0, this.layout.getHeaderHeight(), this.width, this.height);
-    }
-
-    @Override
-    protected <T extends GuiEventListener & NarratableEntry> T addWidget(T guiEventListener) {
-        return super.addWidget(guiEventListener);
-    }
-
-    @Override
-    protected <T extends GuiEventListener & Renderable & NarratableEntry> T addRenderableWidget(T guiEventListener) {
-        return super.addRenderableWidget(guiEventListener);
     }
 
     @Nullable
@@ -826,7 +816,8 @@ public class CreateWorldScreen extends Screen {
                 .withInfo(GENERATE_STRUCTURES_INFO);
             builder.addSwitch(BONUS_CHEST, CreateWorldScreen.this.uiState::isBonusChest, CreateWorldScreen.this.uiState::setBonusChest)
                 .withIsActiveCondition(() -> !CreateWorldScreen.this.uiState.isHardcore() && !CreateWorldScreen.this.uiState.isDebug());
-            SwitchGrid switchGrid = builder.build(layoutElement -> rowHelper.addChild(layoutElement, 2));
+            SwitchGrid switchGrid = builder.build();
+            rowHelper.addChild(switchGrid.layout(), 2);
             CreateWorldScreen.this.uiState.addListener(worldCreationUiState -> switchGrid.refreshStates());
         }
 

@@ -132,7 +132,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     public boolean mouseClicked(double d, double e, int i) {
         if (this.active && this.visible) {
             if (this.isValidClickButton(i)) {
-                boolean bl = this.clicked(d, e);
+                boolean bl = this.isMouseOver(d, e);
                 if (bl) {
                     this.playDownSound(Minecraft.getInstance().getSoundManager());
                     this.onClick(d, e);
@@ -170,10 +170,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    protected boolean clicked(double d, double e) {
-        return this.active && this.visible && d >= this.getX() && e >= this.getY() && d < this.getX() + this.getWidth() && e < this.getY() + this.getHeight();
-    }
-
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
@@ -186,7 +182,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     @Override
     public boolean isMouseOver(double d, double e) {
-        return this.active && this.visible && d >= this.getX() && e >= this.getY() && d < this.getX() + this.width && e < this.getY() + this.height;
+        return this.active && this.visible && d >= this.getX() && e >= this.getY() && d < this.getRight() && e < this.getBottom();
     }
 
     public void playDownSound(SoundManager soundManager) {

@@ -165,10 +165,11 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer
     ) {
         if (serverLevel.getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
-            && explosion instanceof ServerExplosion serverExplosion) {
+            && explosion instanceof ServerExplosion serverExplosion
+            && explosion.getBlockInteraction().shouldAffectBlocklikeEntities()) {
             creakingHeartBlockEntity.removeProtector(serverExplosion.getDamageSource());
-            if (explosion.getIndirectSourceEntity() instanceof Player && explosion.getBlockInteraction().shouldAffectBlocklikeEntities()) {
-                this.tryAwardExperience(blockState, serverLevel, blockPos);
+            if (explosion.getIndirectSourceEntity() instanceof Player player && explosion.getBlockInteraction().shouldAffectBlocklikeEntities()) {
+                this.tryAwardExperience(player, blockState, serverLevel, blockPos);
             }
         }
 
@@ -179,14 +180,14 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (level.getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity) {
             creakingHeartBlockEntity.removeProtector(player.damageSources().playerAttack(player));
-            this.tryAwardExperience(blockState, level, blockPos);
+            this.tryAwardExperience(player, blockState, level, blockPos);
         }
 
         return super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
-    private void tryAwardExperience(BlockState blockState, Level level, BlockPos blockPos) {
-        if (blockState.getValue(NATURAL) && level instanceof ServerLevel serverLevel) {
+    private void tryAwardExperience(Player player, BlockState blockState, Level level, BlockPos blockPos) {
+        if (!player.isCreative() && !player.isSpectator() && blockState.getValue(NATURAL) && level instanceof ServerLevel serverLevel) {
             this.popExperience(serverLevel, blockPos, level.random.nextIntBetweenInclusive(20, 24));
         }
     }

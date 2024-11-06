@@ -36,18 +36,20 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     @Override
     default boolean mouseClicked(double d, double e, int i) {
-        for (GuiEventListener guiEventListener : this.children()) {
-            if (guiEventListener.mouseClicked(d, e, i)) {
-                this.setFocused(guiEventListener);
-                if (i == 0) {
-                    this.setDragging(true);
-                }
+        Optional<GuiEventListener> optional = this.getChildAt(d, e);
+        if (optional.isEmpty()) {
+            return false;
+        }
 
-                return true;
+        GuiEventListener guiEventListener = optional.get();
+        if (guiEventListener.mouseClicked(d, e, i)) {
+            this.setFocused(guiEventListener);
+            if (i == 0) {
+                this.setDragging(true);
             }
         }
 
-        return false;
+        return true;
     }
 
     @Override
@@ -166,7 +168,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         GuiEventListener guiEventListener = this.getFocused();
         if (guiEventListener == null) {
             ScreenDirection screenDirection = arrowNavigation.direction();
-            ScreenRectangle screenRectangle = this.getRectangle().getBorder(screenDirection.getOpposite());
+            ScreenRectangle screenRectangle = this.getBorderForArrowNavigation(screenDirection.getOpposite());
             return ComponentPath.path(this, this.nextFocusPathInDirection(screenRectangle, screenDirection, null, arrowNavigation));
         } else {
             ScreenRectangle screenRectangle2 = guiEventListener.getRectangle();

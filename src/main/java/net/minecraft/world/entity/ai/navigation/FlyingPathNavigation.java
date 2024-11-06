@@ -19,7 +19,6 @@ public class FlyingPathNavigation extends PathNavigation {
     @Override
     protected PathFinder createPathFinder(int i) {
         this.nodeEvaluator = new FlyNodeEvaluator();
-        this.nodeEvaluator.setCanPassDoors(true);
         return new PathFinder(this.nodeEvaluator, i);
     }
 
@@ -70,18 +69,6 @@ public class FlyingPathNavigation extends PathNavigation {
 
     public void setCanOpenDoors(boolean bl) {
         this.nodeEvaluator.setCanOpenDoors(bl);
-    }
-
-    public boolean canPassDoors() {
-        return this.nodeEvaluator.canPassDoors();
-    }
-
-    public void setCanPassDoors(boolean bl) {
-        this.nodeEvaluator.setCanPassDoors(bl);
-    }
-
-    public boolean canOpenDoors() {
-        return this.nodeEvaluator.canPassDoors();
     }
 
     @Override

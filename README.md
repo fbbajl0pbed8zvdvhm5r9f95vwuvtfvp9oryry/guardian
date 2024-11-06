@@ -1,7 +1,7 @@
 # Minecraft
 
-- Minecraft version: `24w44a`
-- Asset index: `https://piston-meta.mojang.com/v1/packages/3ef89baf71698bb15cd2e1a99222d4297592f3dc/19.json`
+- Minecraft version: `24w45a`
+- Asset index: `https://piston-meta.mojang.com/v1/packages/4fbfd5e5bebf593ffb27e836d97a3b54a19c7cbe/19.json`
 - Mapping type: `mojang`
 - Mapping version: `latest`
 - Decompiler: `org.vineflower:vineflower:1.12.0-40b4602f70`

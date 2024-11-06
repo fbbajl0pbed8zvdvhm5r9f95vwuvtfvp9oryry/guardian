@@ -165,8 +165,10 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     int i = this.level.getRandom().nextIntBetweenInclusive(2, 3);
 
                     for (int j = 0; j < i; j++) {
-                        this.spreadResin()
-                            .ifPresent(blockPos -> this.level.playSound((Player)null, blockPos, SoundEvents.RESIN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F));
+                        this.spreadResin().ifPresent(blockPos -> {
+                            this.level.playSound((Player)null, blockPos, SoundEvents.RESIN_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                            this.level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(this.level.getBlockState(blockPos)));
+                        });
                     }
 
                     this.emitter = 100;

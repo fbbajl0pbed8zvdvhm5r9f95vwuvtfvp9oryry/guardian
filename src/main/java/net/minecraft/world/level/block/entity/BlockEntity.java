@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -133,14 +132,6 @@ public abstract class BlockEntity {
 
     public static void addEntityType(CompoundTag compoundTag, BlockEntityType<?> blockEntityType) {
         compoundTag.putString("id", BlockEntityType.getKey(blockEntityType).toString());
-    }
-
-    public void saveToItem(ItemStack itemStack, HolderLookup.Provider provider) {
-        CompoundTag compoundTag = this.saveCustomOnly(provider);
-        this.removeComponentsFromTag(compoundTag);
-        itemStack.clearComponents();
-        BlockItem.setBlockEntityData(itemStack, this.getType(), compoundTag);
-        itemStack.applyComponents(this.collectComponents());
     }
 
     private void saveMetadata(CompoundTag compoundTag) {
@@ -258,6 +249,7 @@ public abstract class BlockEntity {
     public final void applyComponents(DataComponentMap dataComponentMap, DataComponentPatch dataComponentPatch) {
         final Set<DataComponentType<?>> set = new HashSet<>();
         set.add(DataComponents.BLOCK_ENTITY_DATA);
+        set.add(DataComponents.BLOCK_STATE);
         final DataComponentMap dataComponentMap2 = PatchedDataComponentMap.fromPatch(dataComponentMap, dataComponentPatch);
         this.applyImplicitComponents(new BlockEntity.DataComponentInput() {
             @Nullable

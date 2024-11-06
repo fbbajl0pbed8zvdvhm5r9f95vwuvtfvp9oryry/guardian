@@ -957,7 +957,7 @@ public class Blocks {
     );
     public static final Block ALLIUM = register(
         "allium",
-        properties -> new FlowerBlock(MobEffects.FIRE_RESISTANCE, 4.0F, properties),
+        properties -> new FlowerBlock(MobEffects.FIRE_RESISTANCE, 3.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -968,7 +968,7 @@ public class Blocks {
     );
     public static final Block AZURE_BLUET = register(
         "azure_bluet",
-        properties -> new FlowerBlock(MobEffects.BLINDNESS, 8.0F, properties),
+        properties -> new FlowerBlock(MobEffects.BLINDNESS, 11.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -979,7 +979,7 @@ public class Blocks {
     );
     public static final Block RED_TULIP = register(
         "red_tulip",
-        properties -> new FlowerBlock(MobEffects.WEAKNESS, 9.0F, properties),
+        properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -990,7 +990,7 @@ public class Blocks {
     );
     public static final Block ORANGE_TULIP = register(
         "orange_tulip",
-        properties -> new FlowerBlock(MobEffects.WEAKNESS, 9.0F, properties),
+        properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1001,7 +1001,7 @@ public class Blocks {
     );
     public static final Block WHITE_TULIP = register(
         "white_tulip",
-        properties -> new FlowerBlock(MobEffects.WEAKNESS, 9.0F, properties),
+        properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1012,7 +1012,7 @@ public class Blocks {
     );
     public static final Block PINK_TULIP = register(
         "pink_tulip",
-        properties -> new FlowerBlock(MobEffects.WEAKNESS, 9.0F, properties),
+        properties -> new FlowerBlock(MobEffects.WEAKNESS, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1023,7 +1023,7 @@ public class Blocks {
     );
     public static final Block OXEYE_DAISY = register(
         "oxeye_daisy",
-        properties -> new FlowerBlock(MobEffects.REGENERATION, 8.0F, properties),
+        properties -> new FlowerBlock(MobEffects.REGENERATION, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1034,7 +1034,7 @@ public class Blocks {
     );
     public static final Block CORNFLOWER = register(
         "cornflower",
-        properties -> new FlowerBlock(MobEffects.JUMP, 6.0F, properties),
+        properties -> new FlowerBlock(MobEffects.JUMP, 5.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1045,7 +1045,7 @@ public class Blocks {
     );
     public static final Block WITHER_ROSE = register(
         "wither_rose",
-        properties -> new WitherRoseBlock(MobEffects.WITHER, 8.0F, properties),
+        properties -> new WitherRoseBlock(MobEffects.WITHER, 7.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1056,7 +1056,7 @@ public class Blocks {
     );
     public static final Block LILY_OF_THE_VALLEY = register(
         "lily_of_the_valley",
-        properties -> new FlowerBlock(MobEffects.POISON, 12.0F, properties),
+        properties -> new FlowerBlock(MobEffects.POISON, 11.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -2342,6 +2342,7 @@ public class Blocks {
         MultifaceBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_ORANGE)
+            .replaceable()
             .noCollission()
             .sound(SoundType.RESIN)
             .ignitedByLava()
@@ -6749,7 +6750,7 @@ public class Blocks {
         "open_eyeblossom",
         properties -> new EyeblossomBlock(EyeblossomBlock.Type.OPEN, properties),
         BlockBehaviour.Properties.of()
-            .mapColor(PALE_OAK_LEAVES.defaultMapColor())
+            .mapColor(CREAKING_HEART.defaultMapColor())
             .noCollission()
             .instabreak()
             .sound(SoundType.GRASS)
@@ -6761,7 +6762,7 @@ public class Blocks {
         "closed_eyeblossom",
         properties -> new EyeblossomBlock(EyeblossomBlock.Type.CLOSED, properties),
         BlockBehaviour.Properties.of()
-            .mapColor(CREAKING_HEART.defaultMapColor())
+            .mapColor(PALE_OAK_LEAVES.defaultMapColor())
             .noCollission()
             .instabreak()
             .sound(SoundType.GRASS)

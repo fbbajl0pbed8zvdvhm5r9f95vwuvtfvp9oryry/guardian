@@ -33,7 +33,8 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 BIOLUMINESCENT_LAYER_TEXTURE,
                 (wardenRenderState, f) -> 1.0F,
                 WardenModel::getBioluminescentLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
@@ -42,7 +43,8 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 PULSATING_SPOTS_TEXTURE_1,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F) * 0.25F),
                 WardenModel::getPulsatingSpotsLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
@@ -51,7 +53,8 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 PULSATING_SPOTS_TEXTURE_2,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F + (float) Math.PI) * 0.25F),
                 WardenModel::getPulsatingSpotsLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
@@ -60,7 +63,8 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 TEXTURE,
                 (wardenRenderState, f) -> wardenRenderState.tendrilAnimation,
                 WardenModel::getTendrilsLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
@@ -69,7 +73,8 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 HEART_TEXTURE,
                 (wardenRenderState, f) -> wardenRenderState.heartAnimation,
                 WardenModel::getHeartLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
     }

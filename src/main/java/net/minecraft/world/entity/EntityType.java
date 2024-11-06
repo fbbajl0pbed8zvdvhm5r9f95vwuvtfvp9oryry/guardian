@@ -1179,6 +1179,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         T entity = this.create(serverLevel, consumer, blockPos, entitySpawnReason, bl, bl2);
         if (entity != null) {
             serverLevel.addFreshEntityWithPassengers(entity);
+            if (entity instanceof Mob mob) {
+                mob.playAmbientSound();
+            }
         }
 
         return entity;
@@ -1204,7 +1207,6 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             mob.yHeadRot = mob.getYRot();
             mob.yBodyRot = mob.getYRot();
             mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), entitySpawnReason, null);
-            mob.playAmbientSound();
         }
 
         if (consumer != null) {

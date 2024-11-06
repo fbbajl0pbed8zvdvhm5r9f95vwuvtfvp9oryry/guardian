@@ -19,8 +19,8 @@ import net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -157,11 +157,11 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
 
     @Environment(EnvType.CLIENT)
     public static class ItemDisplayRenderer extends DisplayRenderer<Display.ItemDisplay, Display.ItemDisplay.ItemRenderState, ItemDisplayEntityRenderState> {
-        private final ItemRenderer itemRenderer;
+        private final ItemModelResolver itemModelResolver;
 
         protected ItemDisplayRenderer(EntityRendererProvider.Context context) {
             super(context);
-            this.itemRenderer = context.getItemRenderer();
+            this.itemModelResolver = context.getItemModelResolver();
         }
 
         public ItemDisplayEntityRenderState createRenderState() {
@@ -172,33 +172,19 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             super.extractRenderState(itemDisplay, itemDisplayEntityRenderState, f);
             Display.ItemDisplay.ItemRenderState itemRenderState = itemDisplay.itemRenderState();
             if (itemRenderState != null) {
-                itemDisplayEntityRenderState.itemRenderState = itemRenderState;
-                itemDisplayEntityRenderState.itemModel = this.itemRenderer
-                    .getModel(itemDisplayEntityRenderState.itemRenderState.itemStack(), itemDisplay.level(), null, itemDisplay.getId());
+                this.itemModelResolver
+                    .updateForNonLiving(itemDisplayEntityRenderState.item, itemRenderState.itemStack(), itemRenderState.itemTransform(), itemDisplay);
             } else {
-                itemDisplayEntityRenderState.itemRenderState = null;
-                itemDisplayEntityRenderState.itemModel = null;
+                itemDisplayEntityRenderState.item.clear();
             }
         }
 
         public void renderInner(
             ItemDisplayEntityRenderState itemDisplayEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f
         ) {
-            Display.ItemDisplay.ItemRenderState itemRenderState = itemDisplayEntityRenderState.itemRenderState;
-            BakedModel bakedModel = itemDisplayEntityRenderState.itemModel;
-            if (itemRenderState != null && bakedModel != null) {
+            if (!itemDisplayEntityRenderState.item.isEmpty()) {
                 poseStack.mulPose(Axis.YP.rotation((float) Math.PI));
-                this.itemRenderer
-                    .render(
-                        itemRenderState.itemStack(),
-                        itemRenderState.itemTransform(),
-                        false,
-                        poseStack,
-                        multiBufferSource,
-                        i,
-                        OverlayTexture.NO_OVERLAY,
-                        bakedModel
-                    );
+                itemDisplayEntityRenderState.item.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
             }
         }
     }

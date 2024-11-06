@@ -12,7 +12,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
@@ -147,10 +146,6 @@ public class PlayerModel extends HumanoidModel<PlayerRenderState> {
 
     public ModelPart getRandomBodyPart(RandomSource randomSource) {
         return Util.getRandom(this.bodyParts, randomSource);
-    }
-
-    protected HumanoidModel.ArmPose getArmPose(PlayerRenderState playerRenderState, HumanoidArm humanoidArm) {
-        return PlayerRenderer.getArmPose(playerRenderState, humanoidArm);
     }
 }
 

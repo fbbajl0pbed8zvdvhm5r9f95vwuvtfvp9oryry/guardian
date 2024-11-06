@@ -7,11 +7,10 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BedBlockEntity extends BlockEntity {
-    private DyeColor color;
+    private final DyeColor color;
 
     public BedBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BED, blockPos, blockState);
-        this.color = ((BedBlock)blockState.getBlock()).getColor();
+        this(blockPos, blockState, ((BedBlock)blockState.getBlock()).getColor());
     }
 
     public BedBlockEntity(BlockPos blockPos, BlockState blockState, DyeColor dyeColor) {
@@ -25,10 +24,6 @@ public class BedBlockEntity extends BlockEntity {
 
     public DyeColor getColor() {
         return this.color;
-    }
-
-    public void setColor(DyeColor dyeColor) {
-        this.color = dyeColor;
     }
 }
 

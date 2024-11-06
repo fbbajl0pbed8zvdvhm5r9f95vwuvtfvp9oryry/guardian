@@ -5,19 +5,17 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.WitchModel;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.WitchRenderState;
-import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class WitchItemLayer extends CrossedArmsItemLayer<WitchRenderState, WitchModel> {
-    public WitchItemLayer(RenderLayerParent<WitchRenderState, WitchModel> renderLayerParent, ItemRenderer itemRenderer) {
-        super(renderLayerParent, itemRenderer);
+    public WitchItemLayer(RenderLayerParent<WitchRenderState, WitchModel> renderLayerParent) {
+        super(renderLayerParent);
     }
 
     protected void applyTranslation(WitchRenderState witchRenderState, PoseStack poseStack) {
-        if (witchRenderState.rightHandItem.is(Items.POTION)) {
+        if (witchRenderState.isHoldingPotion) {
             this.getParentModel().root().translateAndRotate(poseStack);
             this.getParentModel().getHead().translateAndRotate(poseStack);
             this.getParentModel().getNose().translateAndRotate(poseStack);

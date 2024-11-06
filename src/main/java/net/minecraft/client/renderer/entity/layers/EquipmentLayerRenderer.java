@@ -17,66 +17,67 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.EquipmentModelSet;
+import net.minecraft.client.resources.model.EquipmentAssetManager;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.equipment.EquipmentModel;
+import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.item.equipment.trim.TrimMaterial;
 
 @Environment(EnvType.CLIENT)
 public class EquipmentLayerRenderer {
     private static final int NO_LAYER_COLOR = 0;
-    private final EquipmentModelSet equipmentModels;
+    private final EquipmentAssetManager equipmentAssets;
     private final Function<EquipmentLayerRenderer.LayerTextureKey, ResourceLocation> layerTextureLookup;
     private final Function<EquipmentLayerRenderer.TrimSpriteKey, TextureAtlasSprite> trimSpriteLookup;
 
-    public EquipmentLayerRenderer(EquipmentModelSet equipmentModelSet, TextureAtlas textureAtlas) {
-        this.equipmentModels = equipmentModelSet;
+    public EquipmentLayerRenderer(EquipmentAssetManager equipmentAssetManager, TextureAtlas textureAtlas) {
+        this.equipmentAssets = equipmentAssetManager;
         this.layerTextureLookup = Util.memoize(layerTextureKey -> layerTextureKey.layer.getTextureLocation(layerTextureKey.layerType));
-        this.trimSpriteLookup = Util.memoize(trimSpriteKey -> {
-            ResourceLocation resourceLocation = trimSpriteKey.trim.getTexture(trimSpriteKey.layerType, trimSpriteKey.equipmentModelId);
-            return textureAtlas.getSprite(resourceLocation);
-        });
+        this.trimSpriteLookup = Util.memoize(trimSpriteKey -> textureAtlas.getSprite(trimSpriteKey.textureId()));
     }
 
     public void renderLayers(
-        EquipmentModel.LayerType layerType,
-        ResourceLocation resourceLocation,
+        EquipmentClientInfo.LayerType layerType,
+        ResourceKey<EquipmentAsset> resourceKey,
         Model model,
         ItemStack itemStack,
         PoseStack poseStack,
         MultiBufferSource multiBufferSource,
         int i
     ) {
-        this.renderLayers(layerType, resourceLocation, model, itemStack, poseStack, multiBufferSource, i, null);
+        this.renderLayers(layerType, resourceKey, model, itemStack, poseStack, multiBufferSource, i, null);
     }
 
     public void renderLayers(
-        EquipmentModel.LayerType layerType,
-        ResourceLocation resourceLocation,
+        EquipmentClientInfo.LayerType layerType,
+        ResourceKey<EquipmentAsset> resourceKey,
         Model model,
         ItemStack itemStack,
         PoseStack poseStack,
         MultiBufferSource multiBufferSource,
         int i,
-        @Nullable ResourceLocation resourceLocation2
+        @Nullable ResourceLocation resourceLocation
     ) {
-        List<EquipmentModel.Layer> list = this.equipmentModels.get(resourceLocation).getLayers(layerType);
+        List<EquipmentClientInfo.Layer> list = this.equipmentAssets.get(resourceKey).getLayers(layerType);
         if (!list.isEmpty()) {
             int j = itemStack.is(ItemTags.DYEABLE) ? DyedItemColor.getOrDefault(itemStack, 0) : 0;
             boolean bl = itemStack.hasFoil();
 
-            for (EquipmentModel.Layer layer : list) {
+            for (EquipmentClientInfo.Layer layer : list) {
                 int k = getColorForLayer(layer, j);
                 if (k != 0) {
-                    ResourceLocation resourceLocation3 = layer.usePlayerTexture() && resourceLocation2 != null
-                        ? resourceLocation2
+                    ResourceLocation resourceLocation2 = layer.usePlayerTexture() && resourceLocation != null
+                        ? resourceLocation
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
-                    VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(multiBufferSource, RenderType.armorCutoutNoCull(resourceLocation3), bl);
+                    VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(multiBufferSource, RenderType.armorCutoutNoCull(resourceLocation2), bl);
                     model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, k);
                     bl = false;
                 }
@@ -85,7 +86,7 @@ public class EquipmentLayerRenderer {
             ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);
             if (armorTrim != null) {
                 TextureAtlasSprite textureAtlasSprite = this.trimSpriteLookup
-                    .apply(new EquipmentLayerRenderer.TrimSpriteKey(armorTrim, layerType, resourceLocation));
+                    .apply(new EquipmentLayerRenderer.TrimSpriteKey(armorTrim, layerType, resourceKey));
                 VertexConsumer vertexConsumer2 = textureAtlasSprite.wrap(
                     multiBufferSource.getBuffer(Sheets.armorTrimsSheet(armorTrim.pattern().value().decal()))
                 );
@@ -94,8 +95,8 @@ public class EquipmentLayerRenderer {
         }
     }
 
-    private static int getColorForLayer(EquipmentModel.Layer layer, int i) {
-        Optional<EquipmentModel.Dyeable> optional = layer.dyeable();
+    private static int getColorForLayer(EquipmentClientInfo.Layer layer, int i) {
+        Optional<EquipmentClientInfo.Dyeable> optional = layer.dyeable();
         if (optional.isPresent()) {
             int j = optional.get().colorWhenUndyed().map(ARGB::opaque).orElse(0);
             return i != 0 ? i : j;
@@ -105,11 +106,21 @@ public class EquipmentLayerRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    record LayerTextureKey(EquipmentModel.LayerType layerType, EquipmentModel.Layer layer) {
+    record LayerTextureKey(EquipmentClientInfo.LayerType layerType, EquipmentClientInfo.Layer layer) {
     }
 
     @Environment(EnvType.CLIENT)
-    record TrimSpriteKey(ArmorTrim trim, EquipmentModel.LayerType layerType, ResourceLocation equipmentModelId) {
+    record TrimSpriteKey(ArmorTrim trim, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAssetId) {
+        private static String getColorPaletteSuffix(Holder<TrimMaterial> holder, ResourceKey<EquipmentAsset> resourceKey) {
+            String string = holder.value().overrideArmorAssets().get(resourceKey);
+            return string != null ? string : holder.value().assetName();
+        }
+
+        public ResourceLocation textureId() {
+            ResourceLocation resourceLocation = this.trim.pattern().value().assetId();
+            String string = getColorPaletteSuffix(this.trim.material(), this.equipmentAssetId);
+            return resourceLocation.withPath(string2 -> "trims/entity/" + this.layerType.getSerializedName() + "/" + string2 + "_" + string);
+        }
     }
 }
 

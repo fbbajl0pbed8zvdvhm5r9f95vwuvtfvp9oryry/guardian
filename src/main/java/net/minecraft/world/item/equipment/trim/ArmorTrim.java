@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
-import net.minecraft.world.item.equipment.EquipmentModel;
 
 public record ArmorTrim(Holder<TrimMaterial> material, Holder<TrimPattern> pattern, boolean showInTooltip) implements TooltipProvider {
     public static final Codec<ArmorTrim> CODEC = RecordCodecBuilder.create(
@@ -44,19 +43,8 @@ public record ArmorTrim(Holder<TrimMaterial> material, Holder<TrimPattern> patte
         this(holder, holder2, true);
     }
 
-    private static String getColorPaletteSuffix(Holder<TrimMaterial> holder, ResourceLocation resourceLocation) {
-        String string = holder.value().overrideArmorMaterials().get(resourceLocation);
-        return string != null ? string : holder.value().assetName();
-    }
-
     public boolean hasPatternAndMaterial(Holder<TrimPattern> holder, Holder<TrimMaterial> holder2) {
         return holder.equals(this.pattern) && holder2.equals(this.material);
-    }
-
-    public ResourceLocation getTexture(EquipmentModel.LayerType layerType, ResourceLocation resourceLocation) {
-        ResourceLocation resourceLocation2 = this.pattern.value().assetId();
-        String string = getColorPaletteSuffix(this.material, resourceLocation);
-        return resourceLocation2.withPath(string2 -> "trims/entity/" + layerType.getSerializedName() + "/" + string2 + "_" + string);
     }
 
     @Override

@@ -1,11 +1,10 @@
 package net.minecraft.client.renderer.blockentity;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -34,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity> {
-    private final Map<SkullBlock.Type, SkullModelBase> modelByType;
+    private final Function<SkullBlock.Type, SkullModelBase> modelByType;
     private static final Map<SkullBlock.Type, ResourceLocation> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(SkullBlock.Types.SKELETON, ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png"));
         hashMap.put(SkullBlock.Types.WITHER_SKELETON, ResourceLocation.withDefaultNamespace("textures/entity/skeleton/wither_skeleton.png"));
@@ -45,20 +44,26 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         hashMap.put(SkullBlock.Types.PLAYER, DefaultPlayerSkin.getDefaultTexture());
     });
 
-    public static Map<SkullBlock.Type, SkullModelBase> createSkullRenderers(EntityModelSet entityModelSet) {
-        Builder<SkullBlock.Type, SkullModelBase> builder = ImmutableMap.builder();
-        builder.put(SkullBlock.Types.SKELETON, new SkullModel(entityModelSet.bakeLayer(ModelLayers.SKELETON_SKULL)));
-        builder.put(SkullBlock.Types.WITHER_SKELETON, new SkullModel(entityModelSet.bakeLayer(ModelLayers.WITHER_SKELETON_SKULL)));
-        builder.put(SkullBlock.Types.PLAYER, new SkullModel(entityModelSet.bakeLayer(ModelLayers.PLAYER_HEAD)));
-        builder.put(SkullBlock.Types.ZOMBIE, new SkullModel(entityModelSet.bakeLayer(ModelLayers.ZOMBIE_HEAD)));
-        builder.put(SkullBlock.Types.CREEPER, new SkullModel(entityModelSet.bakeLayer(ModelLayers.CREEPER_HEAD)));
-        builder.put(SkullBlock.Types.DRAGON, new DragonHeadModel(entityModelSet.bakeLayer(ModelLayers.DRAGON_SKULL)));
-        builder.put(SkullBlock.Types.PIGLIN, new PiglinHeadModel(entityModelSet.bakeLayer(ModelLayers.PIGLIN_HEAD)));
-        return builder.build();
+    @Nullable
+    public static SkullModelBase createModel(EntityModelSet entityModelSet, SkullBlock.Type type) {
+        if (type instanceof SkullBlock.Types types) {
+            return switch (types) {
+                case SKELETON -> new SkullModel(entityModelSet.bakeLayer(ModelLayers.SKELETON_SKULL));
+                case WITHER_SKELETON -> new SkullModel(entityModelSet.bakeLayer(ModelLayers.WITHER_SKELETON_SKULL));
+                case PLAYER -> new SkullModel(entityModelSet.bakeLayer(ModelLayers.PLAYER_HEAD));
+                case ZOMBIE -> new SkullModel(entityModelSet.bakeLayer(ModelLayers.ZOMBIE_HEAD));
+                case CREEPER -> new SkullModel(entityModelSet.bakeLayer(ModelLayers.CREEPER_HEAD));
+                case DRAGON -> new DragonHeadModel(entityModelSet.bakeLayer(ModelLayers.DRAGON_SKULL));
+                case PIGLIN -> new PiglinHeadModel(entityModelSet.bakeLayer(ModelLayers.PIGLIN_HEAD));
+            };
+        } else {
+            return null;
+        }
     }
 
     public SkullBlockRenderer(BlockEntityRendererProvider.Context context) {
-        this.modelByType = createSkullRenderers(context.getModelSet());
+        EntityModelSet entityModelSet = context.getModelSet();
+        this.modelByType = Util.memoize(type -> createModel(entityModelSet, type));
     }
 
     public void render(SkullBlockEntity skullBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
@@ -69,7 +74,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         int k = bl ? RotationSegment.convertToSegment(direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
         float h = RotationSegment.convertToDegrees(k);
         SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
-        SkullModelBase skullModelBase = this.modelByType.get(type);
+        SkullModelBase skullModelBase = this.modelByType.apply(type);
         RenderType renderType = getRenderType(type, skullBlockEntity.getOwnerProfile());
         renderSkull(direction, h, g, poseStack, multiBufferSource, i, skullModelBase, renderType);
     }

@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -63,8 +64,12 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
 
     @Override
     public void setEntityId(EntityType<?> entityType, RandomSource randomSource) {
-        this.trialSpawner.getData().setEntityId(this.trialSpawner, randomSource, entityType);
-        this.setChanged();
+        if (this.level == null) {
+            Util.logAndPauseIfInIde("Expected non-null level");
+        } else {
+            this.trialSpawner.overrideEntityToSpawn(entityType, this.level);
+            this.setChanged();
+        }
     }
 
     public TrialSpawner getTrialSpawner() {

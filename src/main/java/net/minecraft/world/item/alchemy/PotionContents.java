@@ -39,7 +39,7 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
     implements ConsumableListener {
     public static final PotionContents EMPTY = new PotionContents(Optional.empty(), Optional.empty(), List.of(), Optional.empty());
     private static final Component NO_EFFECT = Component.translatable("effect.none").withStyle(ChatFormatting.GRAY);
-    private static final int BASE_POTION_COLOR = -13083194;
+    public static final int BASE_POTION_COLOR = -13083194;
     private static final Codec<PotionContents> FULL_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Potion.CODEC.optionalFieldOf("potion").forGetter(PotionContents::potion),
@@ -107,15 +107,11 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
     }
 
     public int getColor() {
-        return this.customColor.isPresent() ? this.customColor.get() : getColor(this.getAllEffects());
+        return this.getColorOr(-13083194);
     }
 
-    public static int getColor(Holder<Potion> holder) {
-        return getColor(holder.value().getEffects());
-    }
-
-    public static int getColor(Iterable<MobEffectInstance> iterable) {
-        return getColorOptional(iterable).orElse(-13083194);
+    public int getColorOr(int i) {
+        return this.customColor.isPresent() ? this.customColor.get() : getColorOptional(this.getAllEffects()).orElse(i);
     }
 
     public Component getName(String string) {

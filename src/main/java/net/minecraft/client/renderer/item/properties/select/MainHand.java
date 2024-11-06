@@ -1,0 +1,31 @@
+package net.minecraft.client.renderer.item.properties.select;
+
+import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+
+@Environment(EnvType.CLIENT)
+public record MainHand() implements SelectItemModelProperty<HumanoidArm> {
+    public static final SelectItemModelProperty.Type<MainHand, HumanoidArm> TYPE = SelectItemModelProperty.Type.create(
+        MapCodec.unit(new MainHand()), HumanoidArm.CODEC
+    );
+
+    @Nullable
+    public HumanoidArm get(
+        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+    ) {
+        return livingEntity == null ? null : livingEntity.getMainArm();
+    }
+
+    @Override
+    public SelectItemModelProperty.Type<MainHand, HumanoidArm> type() {
+        return TYPE;
+    }
+}
+

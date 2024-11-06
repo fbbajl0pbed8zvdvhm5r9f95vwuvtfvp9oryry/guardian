@@ -4,7 +4,7 @@ import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.common.ServerCommonPacketListener;
 import net.minecraft.network.protocol.ping.ServerPingPacketListener;
 
-public interface ServerGamePacketListener extends ServerCommonPacketListener, ServerPingPacketListener {
+public interface ServerGamePacketListener extends ServerPingPacketListener, ServerCommonPacketListener {
     @Override
     default ConnectionProtocol protocol() {
         return ConnectionProtocol.PLAY;
@@ -59,6 +59,8 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
     void handleMoveVehicle(ServerboundMoveVehiclePacket serverboundMoveVehiclePacket);
 
     void handleAcceptTeleportPacket(ServerboundAcceptTeleportationPacket serverboundAcceptTeleportationPacket);
+
+    void handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket serverboundPlayerLoadedPacket);
 
     void handleRecipeBookSeenRecipePacket(ServerboundRecipeBookSeenRecipePacket serverboundRecipeBookSeenRecipePacket);
 

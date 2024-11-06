@@ -104,15 +104,12 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return setLightOnStack(super.getCloneItemStack(levelReader, blockPos, blockState), blockState.getValue(LEVEL));
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return setLightOnStack(super.getCloneItemStack(levelReader, blockPos, blockState, bl), blockState.getValue(LEVEL));
     }
 
     public static ItemStack setLightOnStack(ItemStack itemStack, int i) {
-        if (i != 15) {
-            itemStack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(LEVEL, i));
-        }
-
+        itemStack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(LEVEL, i));
         return itemStack;
     }
 }

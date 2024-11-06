@@ -92,7 +92,6 @@ import net.minecraft.stats.ServerRecipeBook;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -210,7 +209,6 @@ public class ServerPlayer extends Player {
     private int lastSentFood = -99999999;
     private boolean lastFoodSaturationZero = true;
     private int lastSentExp = -99999999;
-    private int spawnInvulnerableTime = 60;
     private ChatVisiblity chatVisibility = ChatVisiblity.FULL;
     private ParticleStatus particleStatus = ParticleStatus.ALL;
     private boolean canChatColor = true;
@@ -657,15 +655,15 @@ public class ServerPlayer extends Player {
 
     @Override
     public void tick() {
+        this.tickClientLoadTimeout();
         this.gameMode.tick();
         this.wardenSpawnTracker.tick();
-        this.spawnInvulnerableTime--;
         if (this.invulnerableTime > 0) {
             this.invulnerableTime--;
         }
 
         this.containerMenu.broadcastChanges();
-        if (!this.level().isClientSide && !this.containerMenu.stillValid(this)) {
+        if (!this.containerMenu.stillValid(this)) {
             this.closeContainer();
             this.containerMenu = this.inventoryMenu;
         }
@@ -897,7 +895,7 @@ public class ServerPlayer extends Player {
         LivingEntity livingEntity = this.getKillCredit();
         if (livingEntity != null) {
             this.awardStat(Stats.ENTITY_KILLED_BY.get(livingEntity.getType()));
-            livingEntity.awardKillScore(this, this.deathScore, damageSource);
+            livingEntity.awardKillScore(this, damageSource);
             this.createWitherRose(livingEntity);
         }
 
@@ -910,6 +908,7 @@ public class ServerPlayer extends Player {
         this.setSharedFlagOnFire(false);
         this.getCombatTracker().recheckStatus();
         this.setLastDeathLocation(Optional.of(GlobalPos.of(this.level().dimension(), this.blockPosition())));
+        this.setClientLoaded(false);
     }
 
     private void tellNeutralMobsThatIDied() {
@@ -922,10 +921,9 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void awardKillScore(Entity entity, int i, DamageSource damageSource) {
+    public void awardKillScore(Entity entity, DamageSource damageSource) {
         if (entity != this) {
-            super.awardKillScore(entity, i, damageSource);
-            this.increaseScore(i);
+            super.awardKillScore(entity, damageSource);
             this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_ALL, this, ScoreAccess::increment);
             if (entity instanceof Player) {
                 this.awardStat(Stats.PLAYER_KILLS);
@@ -955,18 +953,13 @@ public class ServerPlayer extends Player {
         if (this.isInvulnerableTo(serverLevel, damageSource)) {
             return false;
         } else {
-            boolean bl = this.server.isDedicatedServer() && this.isPvpAllowed() && damageSource.is(DamageTypeTags.IS_FALL);
-            if (!bl && this.spawnInvulnerableTime > 0 && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            Entity entity = damageSource.getEntity();
+            if (entity instanceof Player player && !this.canHarmPlayer(player)) {
                 return false;
             } else {
-                Entity entity = damageSource.getEntity();
-                if (entity instanceof Player player && !this.canHarmPlayer(player)) {
-                    return false;
-                } else {
-                    return entity instanceof AbstractArrow abstractArrow && abstractArrow.getOwner() instanceof Player player2 && !this.canHarmPlayer(player2)
-                        ? false
-                        : super.hurtServer(serverLevel, damageSource, f);
-                }
+                return entity instanceof AbstractArrow abstractArrow && abstractArrow.getOwner() instanceof Player player2 && !this.canHarmPlayer(player2)
+                    ? false
+                    : super.hurtServer(serverLevel, damageSource, f);
             }
         }
     }
@@ -1221,7 +1214,9 @@ public class ServerPlayer extends Player {
 
     @Override
     public boolean isInvulnerableTo(ServerLevel serverLevel, DamageSource damageSource) {
-        return super.isInvulnerableTo(serverLevel, damageSource) || this.isChangingDimension() && !damageSource.is(DamageTypes.ENDER_PEARL);
+        return super.isInvulnerableTo(serverLevel, damageSource)
+            || this.isChangingDimension() && !damageSource.is(DamageTypes.ENDER_PEARL)
+            || !this.hasClientLoaded();
     }
 
     @Override

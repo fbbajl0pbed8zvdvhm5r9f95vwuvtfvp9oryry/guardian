@@ -1,21 +1,18 @@
 package net.minecraft.client.renderer.entity;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
 public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRenderState> {
@@ -23,12 +20,12 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
     private static final float FLAT_ITEM_BUNDLE_OFFSET_X = 0.0F;
     private static final float FLAT_ITEM_BUNDLE_OFFSET_Y = 0.0F;
     private static final float FLAT_ITEM_BUNDLE_OFFSET_Z = 0.09375F;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemModelResolver;
     private final RandomSource random = RandomSource.create();
 
     public ItemEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelResolver = context.getItemModelResolver();
         this.shadowRadius = 0.15F;
         this.shadowStrength = 0.75F;
     }
@@ -41,68 +38,34 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         super.extractRenderState(itemEntity, itemEntityRenderState, f);
         itemEntityRenderState.ageInTicks = itemEntity.getAge() + f;
         itemEntityRenderState.bobOffset = itemEntity.bobOffs;
-        ItemStack itemStack = itemEntity.getItem();
-        itemEntityRenderState.item = itemStack.copy();
-        itemEntityRenderState.itemModel = this.itemRenderer.getModel(itemStack, itemEntity.level(), null, itemEntity.getId());
+        itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
     }
 
     public void render(ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        BakedModel bakedModel = itemEntityRenderState.itemModel;
-        if (bakedModel != null) {
+        if (!itemEntityRenderState.item.isEmpty()) {
             poseStack.pushPose();
-            ItemStack itemStack = itemEntityRenderState.item;
-            this.random.setSeed(getSeedForItemStack(itemStack));
-            boolean bl = bakedModel.isGui3d();
             float f = 0.25F;
             float g = Mth.sin(itemEntityRenderState.ageInTicks / 10.0F + itemEntityRenderState.bobOffset) * 0.1F + 0.1F;
-            float h = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
+            float h = itemEntityRenderState.item.transform().scale.y();
             poseStack.translate(0.0F, g + 0.25F * h, 0.0F);
             float j = ItemEntity.getSpin(itemEntityRenderState.ageInTicks, itemEntityRenderState.bobOffset);
             poseStack.mulPose(Axis.YP.rotation(j));
-            renderMultipleFromCount(this.itemRenderer, poseStack, multiBufferSource, i, itemStack, bakedModel, bl, this.random);
+            renderMultipleFromCount(poseStack, multiBufferSource, i, itemEntityRenderState, this.random);
             poseStack.popPose();
             super.render(itemEntityRenderState, poseStack, multiBufferSource, i);
         }
     }
 
-    public static int getSeedForItemStack(ItemStack itemStack) {
-        return itemStack.isEmpty() ? 187 : Item.getId(itemStack.getItem()) + itemStack.getDamageValue();
-    }
-
-    @VisibleForTesting
-    static int getRenderedAmount(int i) {
-        if (i <= 1) {
-            return 1;
-        } else if (i <= 16) {
-            return 2;
-        } else if (i <= 32) {
-            return 3;
-        } else {
-            return i <= 48 ? 4 : 5;
-        }
-    }
-
     public static void renderMultipleFromCount(
-        ItemRenderer itemRenderer, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ItemStack itemStack, RandomSource randomSource, Level level
+        PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ItemClusterRenderState itemClusterRenderState, RandomSource randomSource
     ) {
-        BakedModel bakedModel = itemRenderer.getModel(itemStack, level, null, 0);
-        renderMultipleFromCount(itemRenderer, poseStack, multiBufferSource, i, itemStack, bakedModel, bakedModel.isGui3d(), randomSource);
-    }
-
-    public static void renderMultipleFromCount(
-        ItemRenderer itemRenderer,
-        PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        ItemStack itemStack,
-        BakedModel bakedModel,
-        boolean bl,
-        RandomSource randomSource
-    ) {
-        int j = getRenderedAmount(itemStack.getCount());
-        float f = bakedModel.getTransforms().ground.scale.x();
-        float g = bakedModel.getTransforms().ground.scale.y();
-        float h = bakedModel.getTransforms().ground.scale.z();
+        randomSource.setSeed(itemClusterRenderState.seed);
+        int j = itemClusterRenderState.count;
+        ItemStackRenderState itemStackRenderState = itemClusterRenderState.item;
+        boolean bl = itemStackRenderState.isGui3d();
+        float f = itemStackRenderState.transform().scale.x();
+        float g = itemStackRenderState.transform().scale.y();
+        float h = itemStackRenderState.transform().scale.z();
         if (!bl) {
             float k = -0.0F * (j - 1) * 0.5F * f;
             float l = -0.0F * (j - 1) * 0.5F * g;
@@ -125,7 +88,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                 }
             }
 
-            itemRenderer.render(itemStack, ItemDisplayContext.GROUND, false, poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY, bakedModel);
+            itemStackRenderState.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
             if (!bl) {
                 poseStack.translate(0.0F * f, 0.0F * g, 0.09375F * h);

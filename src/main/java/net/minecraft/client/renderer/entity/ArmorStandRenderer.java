@@ -38,9 +38,9 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
                 context.getEquipmentRenderer()
             )
         );
-        this.addLayer(new ItemInHandLayer<>(this, context.getItemRenderer()));
+        this.addLayer(new ItemInHandLayer<>(this));
         this.addLayer(new WingsLayer<>(this, context.getModelSet(), context.getEquipmentRenderer()));
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getItemRenderer()));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet()));
     }
 
     public ResourceLocation getTextureLocation(ArmorStandRenderState armorStandRenderState) {
@@ -53,7 +53,7 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
 
     public void extractRenderState(ArmorStand armorStand, ArmorStandRenderState armorStandRenderState, float f) {
         super.extractRenderState(armorStand, armorStandRenderState, f);
-        HumanoidMobRenderer.extractHumanoidRenderState(armorStand, armorStandRenderState, f);
+        HumanoidMobRenderer.extractHumanoidRenderState(armorStand, armorStandRenderState, f, this.itemModelResolver);
         armorStandRenderState.yRot = Mth.rotLerp(f, armorStand.yRotO, armorStand.getYRot());
         armorStandRenderState.isMarker = armorStand.isMarker();
         armorStandRenderState.isSmall = armorStand.isSmall();

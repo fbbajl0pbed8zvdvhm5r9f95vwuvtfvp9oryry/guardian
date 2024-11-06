@@ -7,5 +7,6 @@ import net.fabricmc.api.Environment;
 public class SkeletonRenderState extends HumanoidRenderState {
     public boolean isAggressive;
     public boolean isShaking;
+    public boolean isHoldingBow;
 }
 

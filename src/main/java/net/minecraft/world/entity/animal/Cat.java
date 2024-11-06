@@ -315,11 +315,9 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
             if (this.isTame()) {
                 cat.setOwnerUUID(this.getOwnerUUID());
                 cat.setTame(true, true);
-                if (this.random.nextBoolean()) {
-                    cat.setCollarColor(this.getCollarColor());
-                } else {
-                    cat.setCollarColor(cat2.getCollarColor());
-                }
+                DyeColor dyeColor = this.getCollarColor();
+                DyeColor dyeColor2 = cat2.getCollarColor();
+                cat.setCollarColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
             }
         }
 

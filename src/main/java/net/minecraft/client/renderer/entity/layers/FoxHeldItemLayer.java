@@ -6,27 +6,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.FoxModel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class FoxHeldItemLayer extends RenderLayer<FoxRenderState, FoxModel> {
-    private final ItemRenderer itemRenderer;
-
-    public FoxHeldItemLayer(RenderLayerParent<FoxRenderState, FoxModel> renderLayerParent, ItemRenderer itemRenderer) {
+    public FoxHeldItemLayer(RenderLayerParent<FoxRenderState, FoxModel> renderLayerParent) {
         super(renderLayerParent);
-        this.itemRenderer = itemRenderer;
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, FoxRenderState foxRenderState, float f, float g) {
-        BakedModel bakedModel = foxRenderState.getMainHandItemModel();
-        ItemStack itemStack = foxRenderState.getMainHandItem();
-        if (bakedModel != null && !itemStack.isEmpty()) {
+        ItemStackRenderState itemStackRenderState = foxRenderState.heldItem;
+        if (!itemStackRenderState.isEmpty()) {
             boolean bl = foxRenderState.isSleeping;
             boolean bl2 = foxRenderState.isBaby;
             poseStack.pushPose();
@@ -56,7 +49,7 @@ public class FoxHeldItemLayer extends RenderLayer<FoxRenderState, FoxModel> {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             }
 
-            this.itemRenderer.render(itemStack, ItemDisplayContext.GROUND, false, poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY, bakedModel);
+            itemStackRenderState.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

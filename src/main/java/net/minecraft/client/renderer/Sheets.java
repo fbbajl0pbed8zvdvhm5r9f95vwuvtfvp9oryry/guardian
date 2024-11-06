@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -48,26 +47,10 @@ public class Sheets {
     private static final RenderType SOLID_BLOCK_SHEET = RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS);
     private static final RenderType CUTOUT_BLOCK_SHEET = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
     private static final RenderType TRANSLUCENT_ITEM_CULL_BLOCK_SHEET = RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);
-    public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION = new Material(SHULKER_SHEET, ResourceLocation.withDefaultNamespace("entity/shulker/shulker"));
-    public static final List<Material> SHULKER_TEXTURE_LOCATION = Stream.of(
-            "white",
-            "orange",
-            "magenta",
-            "light_blue",
-            "yellow",
-            "lime",
-            "pink",
-            "gray",
-            "light_gray",
-            "cyan",
-            "purple",
-            "blue",
-            "brown",
-            "green",
-            "red",
-            "black"
-        )
-        .map(string -> new Material(SHULKER_SHEET, ResourceLocation.withDefaultNamespace("entity/shulker/shulker_" + string)))
+    public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION = createShulkerMaterial(ResourceLocation.withDefaultNamespace("shulker"));
+    public static final List<Material> SHULKER_TEXTURE_LOCATION = Arrays.stream(DyeColor.values())
+        .sorted(Comparator.comparingInt(DyeColor::getId))
+        .map(Sheets::createShulkerMaterial)
         .collect(ImmutableList.toImmutableList());
     public static final Map<WoodType, Material> SIGN_MATERIALS = WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
     public static final Map<WoodType, Material> HANGING_SIGN_MATERIALS = WoodType.values()
@@ -81,9 +64,9 @@ public class Sheets {
         .collect(Collectors.toMap(Holder.Reference::key, reference -> createDecoratedPotMaterial(reference.value().assetId())));
     public static final Material DECORATED_POT_BASE = createDecoratedPotMaterial(ResourceLocation.withDefaultNamespace("decorated_pot_base"));
     public static final Material DECORATED_POT_SIDE = createDecoratedPotMaterial(ResourceLocation.withDefaultNamespace("decorated_pot_side"));
-    public static final Material[] BED_TEXTURES = Arrays.stream(DyeColor.values())
+    private static final Material[] BED_TEXTURES = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
-        .map(dyeColor -> new Material(BED_SHEET, ResourceLocation.withDefaultNamespace("entity/bed/" + dyeColor.getName())))
+        .map(Sheets::createBedMaterial)
         .toArray(Material[]::new);
     public static final Material CHEST_TRAP_LOCATION = chestMaterial("trapped");
     public static final Material CHEST_TRAP_LOCATION_LEFT = chestMaterial("trapped_left");
@@ -140,6 +123,38 @@ public class Sheets {
         return TRANSLUCENT_ITEM_CULL_BLOCK_SHEET;
     }
 
+    public static Material getBedMaterial(DyeColor dyeColor) {
+        return BED_TEXTURES[dyeColor.getId()];
+    }
+
+    public static ResourceLocation colorToResourceMaterial(DyeColor dyeColor) {
+        return ResourceLocation.withDefaultNamespace(dyeColor.getName());
+    }
+
+    public static Material createBedMaterial(DyeColor dyeColor) {
+        return createBedMaterial(colorToResourceMaterial(dyeColor));
+    }
+
+    public static Material createBedMaterial(ResourceLocation resourceLocation) {
+        return new Material(BED_SHEET, resourceLocation.withPrefix("entity/bed/"));
+    }
+
+    public static Material getShulkerBoxMaterial(DyeColor dyeColor) {
+        return SHULKER_TEXTURE_LOCATION.get(dyeColor.getId());
+    }
+
+    public static ResourceLocation colorToShulkerMaterial(DyeColor dyeColor) {
+        return ResourceLocation.withDefaultNamespace("shulker_" + dyeColor.getName());
+    }
+
+    public static Material createShulkerMaterial(DyeColor dyeColor) {
+        return createShulkerMaterial(colorToShulkerMaterial(dyeColor));
+    }
+
+    public static Material createShulkerMaterial(ResourceLocation resourceLocation) {
+        return new Material(SHULKER_SHEET, resourceLocation.withPrefix("entity/shulker/"));
+    }
+
     private static Material createSignMaterial(WoodType woodType) {
         return new Material(SIGN_SHEET, ResourceLocation.withDefaultNamespace("entity/signs/" + woodType.name()));
     }
@@ -172,6 +187,10 @@ public class Sheets {
 
     private static Material chestMaterial(String string) {
         return new Material(CHEST_SHEET, ResourceLocation.withDefaultNamespace("entity/chest/" + string));
+    }
+
+    public static Material chestMaterial(ResourceLocation resourceLocation) {
+        return new Material(CHEST_SHEET, resourceLocation.withPrefix("entity/chest/"));
     }
 
     private static Material createDecoratedPotMaterial(ResourceLocation resourceLocation) {

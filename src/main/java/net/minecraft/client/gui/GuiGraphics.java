@@ -30,17 +30,16 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -62,6 +61,7 @@ public class GuiGraphics {
     private final MultiBufferSource.BufferSource bufferSource;
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
     private final GuiSpriteManager sprites;
+    private final ItemStackRenderState scratchItemStackRenderState = new ItemStackRenderState();
 
     private GuiGraphics(Minecraft minecraft, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource) {
         this.minecraft = minecraft;
@@ -643,40 +643,21 @@ public class GuiGraphics {
 
     private void renderItem(@Nullable LivingEntity livingEntity, @Nullable Level level, ItemStack itemStack, int i, int j, int k, int l) {
         if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.minecraft.getItemRenderer().getModel(itemStack, level, livingEntity, k);
+            this.minecraft
+                .getItemModelResolver()
+                .updateForTopItem(this.scratchItemStackRenderState, itemStack, ItemDisplayContext.GUI, false, level, livingEntity, k);
             this.pose.pushPose();
-            this.pose.translate(i + 8, j + 8, 150 + (bakedModel.isGui3d() ? l : 0));
+            this.pose.translate(i + 8, j + 8, 150 + (this.scratchItemStackRenderState.isGui3d() ? l : 0));
 
             try {
                 this.pose.scale(16.0F, -16.0F, 16.0F);
-                boolean bl = !bakedModel.usesBlockLight();
+                boolean bl = !this.scratchItemStackRenderState.usesBlockLight();
                 if (bl) {
                     this.flush();
                     Lighting.setupForFlatItems();
                 }
 
-                if (itemStack.is(ItemTags.BUNDLES)) {
-                    this.minecraft
-                        .getItemRenderer()
-                        .renderBundleItem(
-                            itemStack,
-                            ItemDisplayContext.GUI,
-                            false,
-                            this.pose,
-                            this.bufferSource,
-                            15728880,
-                            OverlayTexture.NO_OVERLAY,
-                            bakedModel,
-                            level,
-                            livingEntity,
-                            k
-                        );
-                } else {
-                    this.minecraft
-                        .getItemRenderer()
-                        .render(itemStack, ItemDisplayContext.GUI, false, this.pose, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY, bakedModel);
-                }
-
+                this.scratchItemStackRenderState.render(this.pose, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY);
                 this.flush();
                 if (bl) {
                     Lighting.setupFor3DItems();

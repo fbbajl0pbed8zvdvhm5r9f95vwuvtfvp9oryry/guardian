@@ -5,22 +5,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.state.ThrownItemRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityRenderer<T, ThrownItemRenderState> {
-    private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemModelResolver;
     private final float scale;
     private final boolean fullBright;
 
     public ThrownItemRenderer(EntityRendererProvider.Context context, float f, boolean bl) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        this.itemModelResolver = context.getItemModelResolver();
         this.scale = f;
         this.fullBright = bl;
     }
@@ -38,20 +38,7 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
         poseStack.pushPose();
         poseStack.scale(this.scale, this.scale, this.scale);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        if (thrownItemRenderState.itemModel != null) {
-            this.itemRenderer
-                .render(
-                    thrownItemRenderState.item,
-                    ItemDisplayContext.GROUND,
-                    false,
-                    poseStack,
-                    multiBufferSource,
-                    i,
-                    OverlayTexture.NO_OVERLAY,
-                    thrownItemRenderState.itemModel
-                );
-        }
-
+        thrownItemRenderState.item.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         super.render(thrownItemRenderState, poseStack, multiBufferSource, i);
     }
@@ -62,9 +49,7 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
 
     public void extractRenderState(T entity, ThrownItemRenderState thrownItemRenderState, float f) {
         super.extractRenderState(entity, thrownItemRenderState, f);
-        ItemStack itemStack = entity.getItem();
-        thrownItemRenderState.itemModel = !itemStack.isEmpty() ? this.itemRenderer.getModel(itemStack, entity.level(), null, entity.getId()) : null;
-        thrownItemRenderState.item = itemStack.copy();
+        this.itemModelResolver.updateForNonLiving(thrownItemRenderState.item, entity.getItem(), ItemDisplayContext.GROUND, entity);
     }
 }
 

@@ -102,8 +102,8 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return this.isEmpty() ? super.getCloneItemStack(levelReader, blockPos, blockState) : new ItemStack(this.potted);
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return this.isEmpty() ? super.getCloneItemStack(levelReader, blockPos, blockState, bl) : new ItemStack(this.potted);
     }
 
     private boolean isEmpty() {
@@ -147,7 +147,7 @@ public class FlowerPotBlock extends Block {
             boolean bl2 = CreakingHeartBlock.isNaturalNight(serverLevel);
             if (bl != bl2) {
                 serverLevel.setBlock(blockPos, this.opposite(blockState), 3);
-                EyeblossomBlock.Type type = EyeblossomBlock.Type.fromBoolean(bl);
+                EyeblossomBlock.Type type = EyeblossomBlock.Type.fromBoolean(bl).transform();
                 type.spawnTransformParticle(serverLevel, blockPos, randomSource);
                 serverLevel.playSound((Player)null, blockPos, type.longSwitchSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }

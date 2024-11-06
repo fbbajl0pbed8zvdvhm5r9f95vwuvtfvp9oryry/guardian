@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.world.entity.animal.Panda;
 
 @Environment(EnvType.CLIENT)
-public class PandaRenderState extends LivingEntityRenderState {
+public class PandaRenderState extends HoldingEntityRenderState {
     public Panda.Gene variant = Panda.Gene.NORMAL;
     public boolean isUnhappy;
     public boolean isSneezing;

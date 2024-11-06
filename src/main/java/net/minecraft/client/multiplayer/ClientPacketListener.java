@@ -240,6 +240,7 @@ import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -622,7 +623,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 entity.positionRider(this.minecraft.player);
                 this.minecraft.player.setOldPosAndRot();
                 if (entity.isControlledByOrIsLocalPlayer()) {
-                    this.connection.send(new ServerboundMoveVehiclePacket(entity));
+                    this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
                 }
             }
         }
@@ -2068,14 +2069,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(clientboundMoveVehiclePacket, this, this.minecraft);
         Entity entity = this.minecraft.player.getRootVehicle();
         if (entity != this.minecraft.player && entity.isControlledByLocalInstance()) {
-            Vec3 vec3 = new Vec3(clientboundMoveVehiclePacket.getX(), clientboundMoveVehiclePacket.getY(), clientboundMoveVehiclePacket.getZ());
+            Vec3 vec3 = clientboundMoveVehiclePacket.position();
             Vec3 vec32 = new Vec3(entity.lerpTargetX(), entity.lerpTargetY(), entity.lerpTargetZ());
             if (vec3.distanceTo(vec32) > 1.0E-5F) {
                 entity.cancelLerp();
-                entity.absMoveTo(vec3.x(), vec3.y(), vec3.z(), clientboundMoveVehiclePacket.getYRot(), clientboundMoveVehiclePacket.getXRot());
+                entity.absMoveTo(vec3.x(), vec3.y(), vec3.z(), clientboundMoveVehiclePacket.yRot(), clientboundMoveVehiclePacket.xRot());
             }
 
-            this.connection.send(new ServerboundMoveVehiclePacket(entity));
+            this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
         }
     }
 
@@ -2648,6 +2649,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.telemetryManager.tick();
         if (this.levelLoadStatusManager != null) {
             this.levelLoadStatusManager.tick();
+            if (this.levelLoadStatusManager.levelReady() && !this.minecraft.player.hasClientLoaded()) {
+                this.connection.send(new ServerboundPlayerLoadedPacket());
+                this.minecraft.player.setClientLoaded(true);
+            }
         }
     }
 

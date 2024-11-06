@@ -15,28 +15,30 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.client.resources.model.EquipmentModelSet;
+import net.minecraft.client.resources.model.EquipmentAssetManager;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.EquipmentModel;
 import net.minecraft.world.item.equipment.Equippable;
 
 @Environment(EnvType.CLIENT)
 public class CapeLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
     private final HumanoidModel<PlayerRenderState> model;
-    private final EquipmentModelSet equipmentModels;
+    private final EquipmentAssetManager equipmentAssets;
 
-    public CapeLayer(RenderLayerParent<PlayerRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet, EquipmentModelSet equipmentModelSet) {
+    public CapeLayer(
+        RenderLayerParent<PlayerRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet, EquipmentAssetManager equipmentAssetManager
+    ) {
         super(renderLayerParent);
         this.model = new PlayerCapeModel<>(entityModelSet.bakeLayer(ModelLayers.PLAYER_CAPE));
-        this.equipmentModels = equipmentModelSet;
+        this.equipmentAssets = equipmentAssetManager;
     }
 
-    private boolean hasLayer(ItemStack itemStack, EquipmentModel.LayerType layerType) {
+    private boolean hasLayer(ItemStack itemStack, EquipmentClientInfo.LayerType layerType) {
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-        if (equippable != null && !equippable.model().isEmpty()) {
-            EquipmentModel equipmentModel = this.equipmentModels.get(equippable.model().get());
-            return !equipmentModel.getLayers(layerType).isEmpty();
+        if (equippable != null && !equippable.assetId().isEmpty()) {
+            EquipmentClientInfo equipmentClientInfo = this.equipmentAssets.get(equippable.assetId().get());
+            return !equipmentClientInfo.getLayers(layerType).isEmpty();
         } else {
             return false;
         }
@@ -46,9 +48,9 @@ public class CapeLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
         if (!playerRenderState.isInvisible && playerRenderState.showCape) {
             PlayerSkin playerSkin = playerRenderState.skin;
             if (playerSkin.capeTexture() != null) {
-                if (!this.hasLayer(playerRenderState.chestItem, EquipmentModel.LayerType.WINGS)) {
+                if (!this.hasLayer(playerRenderState.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
                     poseStack.pushPose();
-                    if (this.hasLayer(playerRenderState.chestItem, EquipmentModel.LayerType.HUMANOID)) {
+                    if (this.hasLayer(playerRenderState.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
                         poseStack.translate(0.0F, -0.053125F, 0.06875F);
                     }
 

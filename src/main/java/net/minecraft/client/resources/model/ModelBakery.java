@@ -5,15 +5,16 @@ import com.mojang.math.Transformation;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.ItemModelGenerator;
+import net.minecraft.client.renderer.block.model.UnbakedBlockStateModel;
+import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -38,37 +39,55 @@ public class ModelBakery {
         .collect(Collectors.toList());
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderType::crumbling).collect(Collectors.toList());
     static final Logger LOGGER = LogUtils.getLogger();
-    static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
+    private final EntityModelSet entityModelSet;
     final Map<ModelBakery.BakedCacheKey, BakedModel> bakedCache = new HashMap<>();
-    private final Map<ModelResourceLocation, BakedModel> bakedTopLevelModels = new HashMap<>();
-    private final Map<ModelResourceLocation, UnbakedModel> topModels;
-    final Map<ResourceLocation, UnbakedModel> unbakedModels;
+    private final Map<ModelResourceLocation, UnbakedBlockStateModel> unbakedBlockStateModels;
+    private final Map<ResourceLocation, ItemModel.Unbaked> unbakedItemStackModels;
+    final Map<ResourceLocation, UnbakedModel> unbakedPlainModels;
     final UnbakedModel missingModel;
 
-    public ModelBakery(Map<ModelResourceLocation, UnbakedModel> map, Map<ResourceLocation, UnbakedModel> map2, UnbakedModel unbakedModel) {
-        this.topModels = map;
-        this.unbakedModels = map2;
+    public ModelBakery(
+        EntityModelSet entityModelSet,
+        Map<ModelResourceLocation, UnbakedBlockStateModel> map,
+        Map<ResourceLocation, ItemModel.Unbaked> map2,
+        Map<ResourceLocation, UnbakedModel> map3,
+        UnbakedModel unbakedModel
+    ) {
+        this.entityModelSet = entityModelSet;
+        this.unbakedBlockStateModels = map;
+        this.unbakedItemStackModels = map2;
+        this.unbakedPlainModels = map3;
         this.missingModel = unbakedModel;
     }
 
-    public void bakeModels(ModelBakery.TextureGetter textureGetter) {
-        this.topModels.forEach((modelResourceLocation, unbakedModel) -> {
-            BakedModel bakedModel = null;
-
+    public ModelBakery.BakingResult bakeModels(ModelBakery.TextureGetter textureGetter) {
+        BakedModel bakedModel = UnbakedModel.bakeWithTopModelValues(
+            this.missingModel, new ModelBakery.ModelBakerImpl(textureGetter, () -> "missing"), BlockModelRotation.X0_Y0
+        );
+        Map<ModelResourceLocation, BakedModel> map = new HashMap<>(this.unbakedBlockStateModels.size());
+        this.unbakedBlockStateModels.forEach((modelResourceLocation, unbakedBlockStateModel) -> {
             try {
-                bakedModel = new ModelBakery.ModelBakerImpl(textureGetter, modelResourceLocation).bakeUncached(unbakedModel, BlockModelRotation.X0_Y0);
+                BakedModel bakedModelx = unbakedBlockStateModel.bake(new ModelBakery.ModelBakerImpl(textureGetter, modelResourceLocation::toString));
+                map.put(modelResourceLocation, bakedModelx);
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake model: '{}': {}", modelResourceLocation, exception);
             }
+        });
+        ItemModel itemModel = new MissingItemModel(bakedModel);
+        Map<ResourceLocation, ItemModel> map2 = new HashMap<>(this.unbakedItemStackModels.size());
+        this.unbakedItemStackModels.forEach((resourceLocation, unbaked) -> {
+            ModelDebugName modelDebugName = () -> resourceLocation + "#inventory";
+            ModelBakery.ModelBakerImpl modelBakerImpl = new ModelBakery.ModelBakerImpl(textureGetter, modelDebugName);
+            ItemModel.BakingContext bakingContext = new ItemModel.BakingContext(modelBakerImpl, this.entityModelSet, itemModel);
 
-            if (bakedModel != null) {
-                this.bakedTopLevelModels.put(modelResourceLocation, bakedModel);
+            try {
+                ItemModel itemModel2 = unbaked.bake(bakingContext);
+                map2.put(resourceLocation, itemModel2);
+            } catch (Exception exception) {
+                LOGGER.warn("Unable to bake item model: '{}'", resourceLocation, exception);
             }
         });
-    }
-
-    public Map<ModelResourceLocation, BakedModel> getBakedTopLevelModels() {
-        return this.bakedTopLevelModels;
+        return new ModelBakery.BakingResult(bakedModel, map, itemModel, map2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -76,15 +95,31 @@ public class ModelBakery {
     }
 
     @Environment(EnvType.CLIENT)
-    class ModelBakerImpl implements ModelBaker {
-        private final Function<Material, TextureAtlasSprite> modelTextureGetter;
+    public record BakingResult(
+        BakedModel missingModel,
+        Map<ModelResourceLocation, BakedModel> blockStateModels,
+        ItemModel missingItemModel,
+        Map<ResourceLocation, ItemModel> itemStackModels
+    ) {
+    }
 
-        ModelBakerImpl(final ModelBakery.TextureGetter textureGetter, final ModelResourceLocation modelResourceLocation) {
-            this.modelTextureGetter = material -> textureGetter.get(modelResourceLocation, material);
+    @Environment(EnvType.CLIENT)
+    class ModelBakerImpl implements ModelBaker {
+        private final ModelDebugName rootName;
+        private final SpriteGetter modelTextureGetter;
+
+        ModelBakerImpl(final ModelBakery.TextureGetter textureGetter, final ModelDebugName modelDebugName) {
+            this.modelTextureGetter = textureGetter.bind(modelDebugName);
+            this.rootName = modelDebugName;
+        }
+
+        @Override
+        public SpriteGetter sprites() {
+            return this.modelTextureGetter;
         }
 
         private UnbakedModel getModel(ResourceLocation resourceLocation) {
-            UnbakedModel unbakedModel = ModelBakery.this.unbakedModels.get(resourceLocation);
+            UnbakedModel unbakedModel = ModelBakery.this.unbakedPlainModels.get(resourceLocation);
             if (unbakedModel == null) {
                 ModelBakery.LOGGER.warn("Requested a model that was not discovered previously: {}", resourceLocation);
                 return ModelBakery.this.missingModel;
@@ -102,22 +137,36 @@ public class ModelBakery {
             }
 
             UnbakedModel unbakedModel = this.getModel(resourceLocation);
-            BakedModel bakedModel2 = this.bakeUncached(unbakedModel, modelState);
+            BakedModel bakedModel2 = UnbakedModel.bakeWithTopModelValues(unbakedModel, this, modelState);
             ModelBakery.this.bakedCache.put(bakedCacheKey, bakedModel2);
             return bakedModel2;
         }
 
-        BakedModel bakeUncached(UnbakedModel unbakedModel, ModelState modelState) {
-            return unbakedModel instanceof BlockModel blockModel && blockModel.getRootModel() == SpecialModels.GENERATED_MARKER
-                ? ModelBakery.ITEM_MODEL_GENERATOR.generateBlockModel(this.modelTextureGetter, blockModel).bake(this.modelTextureGetter, modelState, false)
-                : unbakedModel.bake(this, this.modelTextureGetter, modelState);
+        @Override
+        public ModelDebugName rootName() {
+            return this.rootName;
         }
     }
 
-    @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface TextureGetter {
-        TextureAtlasSprite get(ModelResourceLocation modelResourceLocation, Material material);
+        TextureAtlasSprite get(ModelDebugName modelDebugName, Material material);
+
+        TextureAtlasSprite reportMissingReference(ModelDebugName modelDebugName, String string);
+
+        default SpriteGetter bind(final ModelDebugName modelDebugName) {
+            return new SpriteGetter() {
+                @Override
+                public TextureAtlasSprite get(Material material) {
+                    return TextureGetter.this.get(modelDebugName, material);
+                }
+
+                @Override
+                public TextureAtlasSprite reportMissingReference(String string) {
+                    return TextureGetter.this.reportMissingReference(modelDebugName, string);
+                }
+            };
+        }
     }
 }
 

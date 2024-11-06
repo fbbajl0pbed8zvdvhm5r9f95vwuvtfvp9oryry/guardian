@@ -404,7 +404,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     protected AABB makeBoundingBox() {
-        return this.dimensions.makeBoundingBox(this.position);
+        return this.makeBoundingBox(this.position);
+    }
+
+    private AABB makeBoundingBox(Vec3 vec3) {
+        return this.dimensions.makeBoundingBox(vec3);
     }
 
     protected void reapplyPosition() {
@@ -582,6 +586,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.checkSupportingBlock(bl, null);
     }
 
+    public void setOnGroundWithMovement(boolean bl, Vec3 vec3) {
+        this.setOnGroundWithMovement(bl, this.horizontalCollision, vec3);
+    }
+
     public void setOnGroundWithMovement(boolean bl, boolean bl2, Vec3 vec3) {
         this.onGround = bl;
         this.horizontalCollision = bl2;
@@ -660,15 +668,18 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             boolean bl = !Mth.equal(vec3.x, vec32.x);
             boolean bl2 = !Mth.equal(vec3.z, vec32.z);
             this.horizontalCollision = bl || bl2;
-            this.verticalCollision = vec3.y != vec32.y;
-            this.verticalCollisionBelow = this.verticalCollision && vec3.y < 0.0;
+            if (Math.abs(vec3.y) > 0.0 || this.isControlledByOrIsLocalPlayer()) {
+                this.verticalCollision = vec3.y != vec32.y;
+                this.verticalCollisionBelow = this.verticalCollision && vec3.y < 0.0;
+                this.setOnGroundWithMovement(this.verticalCollisionBelow, this.horizontalCollision, vec32);
+            }
+
             if (this.horizontalCollision) {
                 this.minorHorizontalCollision = this.isHorizontalCollisionMinor(vec32);
             } else {
                 this.minorHorizontalCollision = false;
             }
 
-            this.setOnGroundWithMovement(this.verticalCollisionBelow, this.horizontalCollision, vec32);
             BlockPos blockPos = this.getOnPosLegacy();
             BlockState blockState = this.level().getBlockState(blockPos);
             if (!this.level().isClientSide() || this.isControlledByLocalInstance()) {
@@ -1042,12 +1053,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     private void checkInsideBlocks(List<Entity.Movement> list, Set<BlockState> set) {
         if (this.isAffectedByBlocks()) {
-            AABB aABB = this.getBoundingBox().deflate(1.0E-5F);
             LongSet longSet = this.visitedBlocks;
 
             for (Entity.Movement movement : list) {
                 Vec3 vec3 = movement.from();
                 Vec3 vec32 = movement.to();
+                AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
 
                 for (BlockPos blockPos : BlockGetter.boxTraverseBlocks(vec3, vec32, aABB)) {
                     if (!this.isAlive()) {
@@ -1083,9 +1094,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     private boolean collidedWithShapeMovingFrom(Vec3 vec3, Vec3 vec32, BlockPos blockPos, VoxelShape voxelShape) {
-        AABB aABB = this.getBoundingBox().move(this.getBoundingBox().getCenter().scale(-1.0)).move(vec32);
-        Vec3 vec33 = vec3.subtract(aABB.getBottomCenter());
-        return this.getBoundingBox().collidedAlongVector(vec33, voxelShape.move(new Vec3(blockPos)).toAabbs());
+        AABB aABB = this.makeBoundingBox(vec3);
+        Vec3 vec33 = vec32.subtract(vec3);
+        return aABB.collidedAlongVector(vec33, voxelShape.move(new Vec3(blockPos)).toAabbs());
     }
 
     protected void onInsideBlock(BlockState blockState) {
@@ -1688,7 +1699,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return false;
     }
 
-    public void awardKillScore(Entity entity, int i, DamageSource damageSource) {
+    public void awardKillScore(Entity entity, DamageSource damageSource) {
         if (entity instanceof ServerPlayer) {
             CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger((ServerPlayer)entity, this, damageSource);
         }

@@ -10,6 +10,7 @@ import net.minecraft.Util;
 import net.minecraft.client.model.PandaModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.PandaHoldsItemLayer;
+import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.PandaRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -29,7 +30,7 @@ public class PandaRenderer extends AgeableMobRenderer<Panda, PandaRenderState, P
 
     public PandaRenderer(EntityRendererProvider.Context context) {
         super(context, new PandaModel(context.bakeLayer(ModelLayers.PANDA)), new PandaModel(context.bakeLayer(ModelLayers.PANDA_BABY)), 0.9F);
-        this.addLayer(new PandaHoldsItemLayer(this, context.getItemRenderer()));
+        this.addLayer(new PandaHoldsItemLayer(this));
     }
 
     public ResourceLocation getTextureLocation(PandaRenderState pandaRenderState) {
@@ -42,6 +43,7 @@ public class PandaRenderer extends AgeableMobRenderer<Panda, PandaRenderState, P
 
     public void extractRenderState(Panda panda, PandaRenderState pandaRenderState, float f) {
         super.extractRenderState(panda, pandaRenderState, f);
+        HoldingEntityRenderState.extractHoldingEntityRenderState(panda, pandaRenderState, this.itemModelResolver);
         pandaRenderState.variant = panda.getVariant();
         pandaRenderState.isUnhappy = panda.getUnhappyCounter() > 0;
         pandaRenderState.isSneezing = panda.isSneezing();

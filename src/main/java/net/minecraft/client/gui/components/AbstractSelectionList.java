@@ -5,6 +5,7 @@ import java.util.AbstractList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -27,19 +28,14 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerWidget {
-    protected static final int SCROLLBAR_WIDTH = 6;
-    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller");
-    private static final ResourceLocation SCROLLER_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("widget/scroller_background");
     private static final ResourceLocation MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_list_background.png");
     private static final ResourceLocation INWORLD_MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
     protected final Minecraft minecraft;
     protected final int itemHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
     protected boolean centerListVertically = true;
-    private double scrollAmount;
     private boolean renderHeader;
     protected int headerHeight;
-    private boolean scrolling;
     @Nullable
     private E selected;
     @Nullable
@@ -51,12 +47,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.itemHeight = l;
     }
 
-    protected void setRenderHeader(boolean bl, int i) {
-        this.renderHeader = bl;
-        this.headerHeight = i;
-        if (!bl) {
-            this.headerHeight = 0;
-        }
+    public AbstractSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
+        this(minecraft, i, j, k, l);
+        this.renderHeader = true;
+        this.headerHeight = m;
     }
 
     @Nullable
@@ -110,15 +104,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     protected void addEntryToTop(E entry) {
-        double d = this.getMaxScroll() - this.getScrollAmount();
+        double d = this.maxScrollAmount() - this.scrollAmount();
         this.children.add(0, entry);
-        this.setScrollAmount(this.getMaxScroll() - d);
+        this.setScrollAmount(this.maxScrollAmount() - d);
     }
 
     protected boolean removeEntryFromTop(E entry) {
-        double d = this.getMaxScroll() - this.getScrollAmount();
+        double d = this.maxScrollAmount() - this.scrollAmount();
         boolean bl = this.removeEntry(entry);
-        this.setScrollAmount(this.getMaxScroll() - d);
+        this.setScrollAmount(this.maxScrollAmount() - d);
         return bl;
     }
 
@@ -136,7 +130,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         int j = this.getX() + this.width / 2;
         int k = j - i;
         int l = j + i;
-        int m = Mth.floor(e - this.getY()) - this.headerHeight + (int)this.getScrollAmount() - 4;
+        int m = Mth.floor(e - this.getY()) - this.headerHeight + (int)this.scrollAmount() - 4;
         int n = m / this.itemHeight;
         return d >= k && d <= l && n >= 0 && m >= 0 && n < this.getItemCount() ? this.children().get(n) : null;
     }
@@ -148,15 +142,12 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     public void updateSizeAndPosition(int i, int j, int k) {
         this.setSize(i, j);
         this.setPosition(0, k);
-        this.clampScrollAmount();
+        this.refreshScrollAmount();
     }
 
-    protected int getMaxPosition() {
-        return this.getItemCount() * this.itemHeight + this.headerHeight;
-    }
-
-    protected boolean clickedHeader(int i, int j) {
-        return false;
+    @Override
+    protected int contentHeight() {
+        return this.getItemCount() * this.itemHeight + this.headerHeight + 4;
     }
 
     protected void renderHeader(GuiGraphics guiGraphics, int i, int j) {
@@ -172,31 +163,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.enableScissor(guiGraphics);
         if (this.renderHeader) {
             int k = this.getRowLeft();
-            int l = this.getY() + 4 - (int)this.getScrollAmount();
+            int l = this.getY() + 4 - (int)this.scrollAmount();
             this.renderHeader(guiGraphics, k, l);
         }
 
         this.renderListItems(guiGraphics, i, j, f);
         guiGraphics.disableScissor();
         this.renderListSeparators(guiGraphics);
-        if (this.scrollbarVisible()) {
-            int m = this.getScrollbarPosition();
-            int n = (int)((float)(this.height * this.height) / this.getMaxPosition());
-            n = Mth.clamp(n, 32, this.height - 8);
-            int o = (int)this.getScrollAmount() * (this.height - n) / this.getMaxScroll() + this.getY();
-            if (o < this.getY()) {
-                o = this.getY();
-            }
-
-            guiGraphics.blitSprite(RenderType::guiTextured, SCROLLER_BACKGROUND_SPRITE, m, this.getY(), 6, this.getHeight());
-            guiGraphics.blitSprite(RenderType::guiTextured, SCROLLER_SPRITE, m, o, 6, n);
-        }
-
+        this.renderScrollbar(guiGraphics);
         this.renderDecorations(guiGraphics, i, j);
-    }
-
-    protected boolean scrollbarVisible() {
-        return this.getMaxScroll() > 0;
     }
 
     protected void renderListSeparators(GuiGraphics guiGraphics) {
@@ -214,7 +189,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             this.getX(),
             this.getY(),
             this.getRight(),
-            this.getBottom() + (int)this.getScrollAmount(),
+            this.getBottom() + (int)this.scrollAmount(),
             this.getWidth(),
             this.getHeight(),
             32,
@@ -244,126 +219,38 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     private void scroll(int i) {
-        this.setScrollAmount(this.getScrollAmount() + i);
-    }
-
-    public double getScrollAmount() {
-        return this.scrollAmount;
-    }
-
-    public void setClampedScrollAmount(double d) {
-        this.scrollAmount = Mth.clamp(d, 0.0, this.getMaxScroll());
-    }
-
-    public void setScrollAmount(double d) {
-        this.setClampedScrollAmount(d);
-    }
-
-    public void clampScrollAmount() {
-        this.setClampedScrollAmount(this.getScrollAmount());
-    }
-
-    public int getMaxScroll() {
-        return Math.max(0, this.getMaxPosition() - (this.height - 4));
-    }
-
-    protected void updateScrollingState(double d, double e, int i) {
-        this.scrolling = i == 0 && d >= this.getScrollbarPosition() && d < this.getScrollbarPosition() + 6;
-    }
-
-    protected int getScrollbarPosition() {
-        return this.getDefaultScrollbarPosition();
-    }
-
-    protected int getDefaultScrollbarPosition() {
-        return this.getRealRowRight() + this.getListOutlinePadding();
-    }
-
-    private int getListOutlinePadding() {
-        return 10;
-    }
-
-    protected boolean isValidMouseClick(int i) {
-        return i == 0;
+        this.setScrollAmount(this.scrollAmount() + i);
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (!this.isValidMouseClick(i)) {
-            return false;
-        }
-
-        this.updateScrollingState(d, e, i);
-        if (!this.isMouseOver(d, e)) {
-            return false;
-        }
-
-        E entry = this.getEntryAtPosition(d, e);
-        if (entry != null) {
-            if (entry.mouseClicked(d, e, i)) {
-                E entry2 = this.getFocused();
-                if (entry2 != entry && entry2 instanceof ContainerEventHandler containerEventHandler) {
-                    containerEventHandler.setFocused(null);
-                }
-
-                this.setFocused(entry);
-                this.setDragging(true);
-                return true;
-            }
-        } else if (this.clickedHeader(
-            (int)(d - (this.getX() + this.width / 2 - this.getRowWidth() / 2)), (int)(e - this.getY()) + (int)this.getScrollAmount() - 4
-        )) {
-            return true;
-        }
-
-        return this.scrolling;
+    protected double scrollRate() {
+        return this.itemHeight / 2.0;
     }
 
     @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        return this.getFocused() != null ? this.getFocused().mouseReleased(d, e, i) : false;
+    protected int scrollBarX() {
+        return this.getRowRight() + 6 + 2;
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (super.mouseDragged(d, e, i, f, g)) {
-            return true;
-        }
-
-        if (i == 0 && this.scrolling) {
-            if (e < this.getY()) {
-                this.setScrollAmount(0.0);
-            } else if (e > this.getBottom()) {
-                this.setScrollAmount(this.getMaxScroll());
-            } else {
-                double h = Math.max(1, this.getMaxScroll());
-                int j = this.height;
-                int k = Mth.clamp((int)((float)(j * j) / this.getMaxPosition()), 32, j - 8);
-                double l = Math.max(1.0, h / (j - k));
-                this.setScrollAmount(this.getScrollAmount() + g * l);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public boolean mouseScrolled(double d, double e, double f, double g) {
-        this.setScrollAmount(this.getScrollAmount() - g * this.itemHeight / 2.0);
-        return true;
+    public Optional<GuiEventListener> getChildAt(double d, double e) {
+        return Optional.ofNullable(this.getEntryAtPosition(d, e));
     }
 
     @Override
     public void setFocused(@Nullable GuiEventListener guiEventListener) {
+        E entry = this.getFocused();
+        if (entry != guiEventListener && entry instanceof ContainerEventHandler containerEventHandler) {
+            containerEventHandler.setFocused(null);
+        }
+
         super.setFocused(guiEventListener);
         int i = this.children.indexOf(guiEventListener);
         if (i >= 0) {
-            E entry = this.children.get(i);
-            this.setSelected(entry);
+            E entry2 = this.children.get(i);
+            this.setSelected(entry2);
             if (this.minecraft.getLastInputType().isKeyboard()) {
-                this.ensureVisible(entry);
+                this.ensureVisible(entry2);
             }
         }
     }
@@ -404,11 +291,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return null;
     }
 
-    @Override
-    public boolean isMouseOver(double d, double e) {
-        return e >= this.getY() && e <= this.getBottom() && d >= this.getX() && d <= this.getRight();
-    }
-
     protected void renderListItems(GuiGraphics guiGraphics, int i, int j, float f) {
         int k = this.getRowLeft();
         int l = this.getRowWidth();
@@ -446,20 +328,12 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getX() + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
-    private int getRealRowLeft() {
-        return this.getX() + this.width / 2 - this.getRowWidth() / 2;
-    }
-
     public int getRowRight() {
         return this.getRowLeft() + this.getRowWidth();
     }
 
-    private int getRealRowRight() {
-        return this.getRealRowLeft() + this.getRowWidth();
-    }
-
     public int getRowTop(int i) {
-        return this.getY() + 4 - (int)this.getScrollAmount() + i * this.itemHeight + this.headerHeight;
+        return this.getY() + 4 - (int)this.scrollAmount() + i * this.itemHeight + this.headerHeight;
     }
 
     public int getRowBottom(int i) {

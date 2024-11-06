@@ -9,10 +9,9 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HorseRenderState;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.equipment.EquipmentModel;
 import net.minecraft.world.item.equipment.Equippable;
 
 @Environment(EnvType.CLIENT)
@@ -33,11 +32,11 @@ public class HorseArmorLayer extends RenderLayer<HorseRenderState, HorseModel> {
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, HorseRenderState horseRenderState, float f, float g) {
         ItemStack itemStack = horseRenderState.bodyArmorItem;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-        if (equippable != null && !equippable.model().isEmpty()) {
+        if (equippable != null && !equippable.assetId().isEmpty()) {
             HorseModel horseModel = horseRenderState.isBaby ? this.babyModel : this.adultModel;
-            ResourceLocation resourceLocation = equippable.model().get();
             horseModel.setupAnim(horseRenderState);
-            this.equipmentRenderer.renderLayers(EquipmentModel.LayerType.HORSE_BODY, resourceLocation, horseModel, itemStack, poseStack, multiBufferSource, i);
+            this.equipmentRenderer
+                .renderLayers(EquipmentClientInfo.LayerType.HORSE_BODY, equippable.assetId().get(), horseModel, itemStack, poseStack, multiBufferSource, i);
         }
     }
 }
