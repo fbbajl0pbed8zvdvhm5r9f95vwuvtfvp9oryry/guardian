@@ -107,7 +107,7 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
     }
 
     public List<ModelPart> getEmissiveParts(CreakingEntityRenderState state) {
-        return !state.active ? INACTIVE_EMISSIVE_PARTS : this.activeEmissiveParts;
+        return !state.glowingEyes ? INACTIVE_EMISSIVE_PARTS : this.activeEmissiveParts;
     }
 }
 

@@ -14,8 +14,11 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -54,6 +57,16 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     @Override
     SoundEvent getStepSound() {
         return SoundEvents.ENTITY_WITHER_SKELETON_STEP;
+    }
+
+    @Override
+    public TagKey<Item> getPreferredWeapons() {
+        return null;
+    }
+
+    @Override
+    public boolean canPickupItem(ItemStack stack) {
+        return !stack.isIn(ItemTags.WITHER_SKELETON_DISLIKED_WEAPONS) && super.canPickupItem(stack);
     }
 
     @Override

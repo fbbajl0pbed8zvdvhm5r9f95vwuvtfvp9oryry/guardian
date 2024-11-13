@@ -292,10 +292,10 @@ public class DesertTempleGenerator extends ShiftableStructurePiece {
             this.addBlock(world, Blocks.CUT_SANDSTONE.getDefaultState(), 10, -11, 13, chunkBox);
 
             for (Direction direction : Direction.Type.HORIZONTAL) {
-                if (!this.hasPlacedChest[direction.getHorizontal()]) {
+                if (!this.hasPlacedChest[direction.getHorizontalQuarterTurns()]) {
                     int p = direction.getOffsetX() * 2;
                     int q = direction.getOffsetZ() * 2;
-                    this.hasPlacedChest[direction.getHorizontal()] = this.addChest(
+                    this.hasPlacedChest[direction.getHorizontalQuarterTurns()] = this.addChest(
                         world, chunkBox, random, 10 + p, -11, 10 + q, LootTables.DESERT_PYRAMID_CHEST
                     );
                 }

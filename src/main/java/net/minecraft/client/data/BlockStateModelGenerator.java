@@ -64,7 +64,6 @@ import net.minecraft.client.render.item.model.special.DecoratedPotModelRenderer;
 import net.minecraft.client.render.item.model.special.HeadModelRenderer;
 import net.minecraft.client.render.item.model.special.ShulkerBoxModelRenderer;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
-import net.minecraft.client.render.item.property.bool.XmasProperty;
 import net.minecraft.client.render.item.tint.GrassTintSource;
 import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.data.family.BlockFamilies;
@@ -1722,7 +1721,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector.accept(createSingletonBlockState(block, this.uploadParticleModel(block, particleSource)));
     }
 
-    private void registerBuilltin(Block block) {
+    private void registerBuiltin(Block block) {
         this.registerBuiltinWithParticle(block, block);
     }
 
@@ -4425,7 +4424,7 @@ public class BlockStateModelGenerator {
     }
 
     private void registerShulkerBox(Block shulkerBox, @Nullable DyeColor dyeColor) {
-        this.registerBuilltin(shulkerBox);
+        this.registerBuiltin(shulkerBox);
         Item item = shulkerBox.asItem();
         Identifier identifier = Models.TEMPLATE_SHULKER_BOX.upload(item, TextureMap.particle(shulkerBox), this.modelCollector);
         ItemModel.Unbaked unbaked = dyeColor != null
@@ -4606,7 +4605,7 @@ public class BlockStateModelGenerator {
         ItemModel.Unbaked unbaked = ItemModels.special(identifier, new ChestModelRenderer.Unbaked(texture));
         if (christmas) {
             ItemModel.Unbaked unbaked2 = ItemModels.special(identifier, new ChestModelRenderer.Unbaked(ChestModelRenderer.CHRISTMAS_ID));
-            this.itemModelOutput.accept(item, ItemModels.condition(new XmasProperty(), unbaked2, unbaked));
+            this.itemModelOutput.accept(item, ItemModels.christmasSelect(unbaked2, unbaked));
         } else {
             this.itemModelOutput.accept(item, unbaked);
         }
@@ -4969,7 +4968,7 @@ public class BlockStateModelGenerator {
         this.registerShulkerBox(Blocks.GREEN_SHULKER_BOX, DyeColor.GREEN);
         this.registerShulkerBox(Blocks.RED_SHULKER_BOX, DyeColor.RED);
         this.registerShulkerBox(Blocks.BLACK_SHULKER_BOX, DyeColor.BLACK);
-        this.registerBuilltin(Blocks.CONDUIT);
+        this.registerBuiltin(Blocks.CONDUIT);
         this.registerSpecialItemModel(Blocks.CONDUIT, new ConduitModelRenderer.Unbaked());
         this.registerBuiltinWithParticle(Blocks.DECORATED_POT, Blocks.TERRACOTTA);
         this.registerSpecialItemModel(Blocks.DECORATED_POT, new DecoratedPotModelRenderer.Unbaked());

@@ -10,6 +10,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.item.consume.UseAction;
 import net.minecraft.item.tooltip.BundleTooltipData;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.screen.ScreenHandler;
@@ -127,12 +128,8 @@ public class BundleItem extends Item {
 
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        if (world.isClient) {
-            return ActionResult.CONSUME;
-        }
-
         user.setCurrentHand(hand);
-        return ActionResult.SUCCESS_SERVER;
+        return ActionResult.SUCCESS;
     }
 
     private void dropContentsOnUse(World world, PlayerEntity player, ItemStack stack) {
@@ -220,7 +217,7 @@ public class BundleItem extends Item {
 
     @Override
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
-        if (!world.isClient && user instanceof PlayerEntity playerEntity) {
+        if (user instanceof PlayerEntity playerEntity) {
             int i = this.getMaxUseTime(stack, user);
             boolean bl = remainingUseTicks == i;
             if (bl || remainingUseTicks < i - 10 && remainingUseTicks % 2 == 0) {
@@ -232,6 +229,11 @@ public class BundleItem extends Item {
     @Override
     public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return 200;
+    }
+
+    @Override
+    public UseAction getUseAction(ItemStack stack) {
+        return UseAction.BUNDLE;
     }
 
     @Override

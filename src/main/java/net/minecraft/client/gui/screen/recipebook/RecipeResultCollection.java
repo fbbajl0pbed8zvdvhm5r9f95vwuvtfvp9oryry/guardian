@@ -11,36 +11,16 @@ import net.minecraft.recipe.NetworkRecipeId;
 import net.minecraft.recipe.RecipeDisplayEntry;
 import net.minecraft.recipe.RecipeFinder;
 import net.minecraft.recipe.display.RecipeDisplay;
-import net.minecraft.recipe.display.SlotDisplay;
 
 @Environment(EnvType.CLIENT)
 public class RecipeResultCollection {
+    public static final RecipeResultCollection EMPTY = new RecipeResultCollection(List.of());
     private final List<RecipeDisplayEntry> entries;
-    private final boolean singleOutput;
     private final Set<NetworkRecipeId> craftableRecipes = new HashSet<>();
     private final Set<NetworkRecipeId> displayableRecipes = new HashSet<>();
 
     public RecipeResultCollection(List<RecipeDisplayEntry> entries) {
         this.entries = entries;
-        if (entries.size() <= 1) {
-            this.singleOutput = true;
-        } else {
-            this.singleOutput = shouldHaveSingleOutput(this.entries);
-        }
-    }
-
-    private static boolean shouldHaveSingleOutput(List<RecipeDisplayEntry> recipes) {
-        int i = recipes.size();
-        SlotDisplay slotDisplay = recipes.getFirst().display().result();
-
-        for (int j = 1; j < i; j++) {
-            SlotDisplay slotDisplay2 = recipes.get(j).display().result();
-            if (!slotDisplay2.equals(slotDisplay)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     public void populateRecipes(RecipeFinder finder, Predicate<RecipeDisplay> displayablePredicate) {
@@ -91,10 +71,6 @@ public class RecipeResultCollection {
         }
 
         return list;
-    }
-
-    public boolean hasSingleOutput() {
-        return this.singleOutput;
     }
 
     @Environment(EnvType.CLIENT)

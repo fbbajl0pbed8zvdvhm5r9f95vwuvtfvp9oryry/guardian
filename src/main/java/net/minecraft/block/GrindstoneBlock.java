@@ -101,11 +101,6 @@ public class GrindstoneBlock extends WallMountedBlock {
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(FACE, BlockFace.WALL));
     }
 
-    @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
     private VoxelShape getShape(BlockState state) {
         Direction direction = state.get(FACING);
         switch ((BlockFace)state.get(FACE)) {

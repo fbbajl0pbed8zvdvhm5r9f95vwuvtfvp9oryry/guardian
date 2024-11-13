@@ -8,13 +8,16 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.BundleItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public record BundleHasSelectedItemProperty() implements BooleanProperty {
     public static final MapCodec<BundleHasSelectedItemProperty> CODEC = MapCodec.unit(new BundleHasSelectedItemProperty());
 
     @Override
-    public boolean getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed) {
+    public boolean getValue(
+        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
+    ) {
         return BundleItem.hasSelectedStack(stack);
     }
 

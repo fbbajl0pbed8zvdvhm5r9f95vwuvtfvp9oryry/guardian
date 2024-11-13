@@ -70,11 +70,6 @@ public class SkullBlock extends AbstractSkullBlock {
         builder.add(ROTATION);
     }
 
-    @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.ENTITYBLOCK_ANIMATED;
-    }
-
     public interface SkullType extends StringIdentifiable {
         Map<String, SkullBlock.SkullType> TYPES = new Object2ObjectArrayMap<>();
         Codec<SkullBlock.SkullType> CODEC = Codec.stringResolver(StringIdentifiable::asString, TYPES::get);

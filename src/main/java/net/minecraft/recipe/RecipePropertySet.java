@@ -43,9 +43,7 @@ public class RecipePropertySet {
     }
 
     static RecipePropertySet of(Collection<Ingredient> ingredients) {
-        Set<RegistryEntry<Item>> set = ingredients.stream()
-            .flatMap(ingredient -> ingredient.getMatchingItems().stream())
-            .collect(Collectors.toUnmodifiableSet());
+        Set<RegistryEntry<Item>> set = ingredients.stream().flatMap(Ingredient::getMatchingItems).collect(Collectors.toUnmodifiableSet());
         return new RecipePropertySet(set);
     }
 }

@@ -169,11 +169,6 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
-    @Override
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (state.get(LIT)) {
             if (random.nextInt(10) == 0) {

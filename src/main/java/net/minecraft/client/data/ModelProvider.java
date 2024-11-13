@@ -64,11 +64,11 @@ public class ModelProvider implements DataProvider {
 
     @Environment(EnvType.CLIENT)
     static class BlockStateSuppliers implements Consumer<BlockStateSupplier> {
-        private final Map<Block, BlockStateSupplier> BLOCK_STATE_SUPPLIERS = new HashMap<>();
+        private final Map<Block, BlockStateSupplier> blockStateSuppliers = new HashMap<>();
 
         public void accept(BlockStateSupplier blockStateSupplier) {
             Block block = blockStateSupplier.getBlock();
-            BlockStateSupplier blockStateSupplier2 = this.BLOCK_STATE_SUPPLIERS.put(block, blockStateSupplier);
+            BlockStateSupplier blockStateSupplier2 = this.blockStateSuppliers.put(block, blockStateSupplier);
             if (blockStateSupplier2 != null) {
                 throw new IllegalStateException("Duplicate blockstate definition for " + block);
             }
@@ -76,7 +76,7 @@ public class ModelProvider implements DataProvider {
 
         public void validate() {
             Stream<RegistryEntry.Reference<Block>> stream = Registries.BLOCK.streamEntries().filter(entry -> true);
-            List<Identifier> list = stream.filter(entry -> !this.BLOCK_STATE_SUPPLIERS.containsKey(entry.value()))
+            List<Identifier> list = stream.filter(entry -> !this.blockStateSuppliers.containsKey(entry.value()))
                 .map(entryx -> entryx.registryKey().getValue())
                 .toList();
             if (!list.isEmpty()) {
@@ -86,15 +86,15 @@ public class ModelProvider implements DataProvider {
 
         public CompletableFuture<?> writeAllToPath(DataWriter writer, DataOutput.PathResolver pathResolver) {
             return ModelProvider.writeAllToPath(
-                writer, block -> pathResolver.resolveJson(block.getRegistryEntry().registryKey().getValue()), this.BLOCK_STATE_SUPPLIERS
+                writer, block -> pathResolver.resolveJson(block.getRegistryEntry().registryKey().getValue()), this.blockStateSuppliers
             );
         }
     }
 
     @Environment(EnvType.CLIENT)
     static class ItemAssets implements ItemModelOutput {
-        private final Map<Item, ItemAsset> ITEM_ASSETS = new HashMap<>();
-        private final Map<Item, Item> ALIASED_ASSETS = new HashMap<>();
+        private final Map<Item, ItemAsset> itemAssets = new HashMap<>();
+        private final Map<Item, Item> aliasedAssets = new HashMap<>();
 
         @Override
         public void accept(Item item, ItemModel.Unbaked model) {
@@ -102,7 +102,7 @@ public class ModelProvider implements DataProvider {
         }
 
         private void accept(Item item, ItemAsset asset) {
-            ItemAsset itemAsset = this.ITEM_ASSETS.put(item, asset);
+            ItemAsset itemAsset = this.itemAssets.put(item, asset);
             if (itemAsset != null) {
                 throw new IllegalStateException("Duplicate item model definition for " + item);
             }
@@ -110,20 +110,20 @@ public class ModelProvider implements DataProvider {
 
         @Override
         public void acceptAlias(Item base, Item alias) {
-            this.ALIASED_ASSETS.put(alias, base);
+            this.aliasedAssets.put(alias, base);
         }
 
         public void resolveAndValidate() {
             Registries.ITEM.forEach(item -> {
-                if (!this.ALIASED_ASSETS.containsKey(item)) {
-                    if (item instanceof BlockItem blockItem && !this.ITEM_ASSETS.containsKey(blockItem)) {
+                if (!this.aliasedAssets.containsKey(item)) {
+                    if (item instanceof BlockItem blockItem && !this.itemAssets.containsKey(blockItem)) {
                         Identifier identifier = ModelIds.getBlockModelId(blockItem.getBlock());
                         this.accept(blockItem, ItemModels.basic(identifier));
                     }
                 }
             });
-            this.ALIASED_ASSETS.forEach((base, alias) -> {
-                ItemAsset itemAsset = this.ITEM_ASSETS.get(alias);
+            this.aliasedAssets.forEach((base, alias) -> {
+                ItemAsset itemAsset = this.itemAssets.get(alias);
                 if (itemAsset == null) {
                     throw new IllegalStateException("Missing donor: " + alias + " -> " + base);
                 }
@@ -132,7 +132,7 @@ public class ModelProvider implements DataProvider {
             });
             List<Identifier> list = Registries.ITEM
                 .streamEntries()
-                .filter(entry -> !this.ITEM_ASSETS.containsKey(entry.value()))
+                .filter(entry -> !this.itemAssets.containsKey(entry.value()))
                 .map(entryx -> entryx.registryKey().getValue())
                 .toList();
             if (!list.isEmpty()) {
@@ -142,24 +142,24 @@ public class ModelProvider implements DataProvider {
 
         public CompletableFuture<?> writeAllToPath(DataWriter writer, DataOutput.PathResolver pathResolver) {
             return DataProvider.writeAllToPath(
-                writer, ItemAsset.CODEC, item -> pathResolver.resolveJson(item.getRegistryEntry().registryKey().getValue()), this.ITEM_ASSETS
+                writer, ItemAsset.CODEC, item -> pathResolver.resolveJson(item.getRegistryEntry().registryKey().getValue()), this.itemAssets
             );
         }
     }
 
     @Environment(EnvType.CLIENT)
     static class ModelSuppliers implements BiConsumer<Identifier, ModelSupplier> {
-        private final Map<Identifier, ModelSupplier> MODEL_SUPPLIERS = new HashMap<>();
+        private final Map<Identifier, ModelSupplier> modelSuppliers = new HashMap<>();
 
         public void accept(Identifier identifier, ModelSupplier modelSupplier) {
-            Supplier<JsonElement> supplier = this.MODEL_SUPPLIERS.put(identifier, modelSupplier);
+            Supplier<JsonElement> supplier = this.modelSuppliers.put(identifier, modelSupplier);
             if (supplier != null) {
                 throw new IllegalStateException("Duplicate model definition for " + identifier);
             }
         }
 
         public CompletableFuture<?> writeAllToPath(DataWriter writer, DataOutput.PathResolver pathResolver) {
-            return ModelProvider.writeAllToPath(writer, pathResolver::resolveJson, this.MODEL_SUPPLIERS);
+            return ModelProvider.writeAllToPath(writer, pathResolver::resolveJson, this.modelSuppliers);
         }
     }
 }

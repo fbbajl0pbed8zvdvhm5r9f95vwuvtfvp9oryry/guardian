@@ -110,6 +110,10 @@ public class StonecutterScreenHandler extends ScreenHandler {
 
     @Override
     public boolean onButtonClick(PlayerEntity player, int id) {
+        if (this.selectedRecipe.get() == id) {
+            return false;
+        }
+
         if (this.isInBounds(id)) {
             this.selectedRecipe.set(id);
             this.populateResult(id);

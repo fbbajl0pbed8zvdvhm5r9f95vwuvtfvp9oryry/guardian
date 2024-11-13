@@ -651,13 +651,13 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         if (currentStack.isEmpty()) {
             return true;
         } else if (slot.isArmorSlot()) {
-            return this.perfersNewArmor(newStack, currentStack, slot);
+            return this.prefersNewArmor(newStack, currentStack, slot);
         } else {
             return slot == EquipmentSlot.MAINHAND ? this.prefersNewWeapon(newStack, currentStack, slot) : false;
         }
     }
 
-    private boolean perfersNewArmor(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
+    private boolean prefersNewArmor(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
         if (EnchantmentHelper.hasAnyEnchantmentsWith(currentStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)) {
             return false;
         } else {
@@ -674,7 +674,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     private boolean prefersNewWeapon(ItemStack newStack, ItemStack currentStack, EquipmentSlot slot) {
-        TagKey<Item> tagKey = this.getPreferredWeapon();
+        TagKey<Item> tagKey = this.getPreferredWeapons();
         if (tagKey != null) {
             if (currentStack.isIn(tagKey) && !newStack.isIn(tagKey)) {
                 return false;
@@ -721,7 +721,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Nullable
-    public TagKey<Item> getPreferredWeapon() {
+    public TagKey<Item> getPreferredWeapons() {
         return null;
     }
 

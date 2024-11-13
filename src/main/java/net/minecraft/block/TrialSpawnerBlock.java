@@ -41,11 +41,6 @@ public class TrialSpawnerBlock extends BlockWithEntity {
         builder.add(TRIAL_SPAWNER_STATE, OMINOUS);
     }
 
-    @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
     @Nullable
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {

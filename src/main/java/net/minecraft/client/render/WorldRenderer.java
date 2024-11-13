@@ -271,10 +271,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.chunks = new BuiltChunkStorage(this.chunkBuilder, this.world, this.client.options.getClampedViewDistance(), this);
             this.chunkRenderingDataPreparer.setStorage(this.chunks);
             this.clear();
-            Entity entity = this.client.getCameraEntity();
-            if (entity != null) {
-                this.chunks.updateCameraPosition(ChunkSectionPos.from(entity));
-            }
+            Camera camera = this.client.gameRenderer.getCamera();
+            this.chunks.updateCameraPosition(ChunkSectionPos.from(camera.getPos()));
         }
     }
 
@@ -955,11 +953,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private void scheduleChunkTranslucencySort(
-        ChunkBuilder.BuiltChunk chunk, ChunkBuilder.NormalizedRelativePos relativePos, Vec3d cameraPos, boolean needsUpdate, boolean ingoreCameraAlignment
+        ChunkBuilder.BuiltChunk chunk, ChunkBuilder.NormalizedRelativePos relativePos, Vec3d cameraPos, boolean needsUpdate, boolean ignoreCameraAlignment
     ) {
         relativePos.with(cameraPos, chunk.getSectionPos());
         boolean bl = !relativePos.equals(chunk.relativePos.get());
-        boolean bl2 = needsUpdate && (relativePos.isOnCameraAxis() || ingoreCameraAlignment);
+        boolean bl2 = needsUpdate && (relativePos.isOnCameraAxis() || ignoreCameraAlignment);
         if ((bl2 || bl) && !chunk.isCurrentlySorting() && chunk.hasTranslucentLayer()) {
             chunk.scheduleSort(this.chunkBuilder);
         }

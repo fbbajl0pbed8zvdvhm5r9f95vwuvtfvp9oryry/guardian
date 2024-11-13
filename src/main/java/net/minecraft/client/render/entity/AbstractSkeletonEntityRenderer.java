@@ -3,11 +3,13 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SkeletonEntityModel;
 import net.minecraft.client.render.entity.state.SkeletonEntityRenderState;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
 import net.minecraft.item.Items;
+import net.minecraft.util.Arm;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSkeletonEntityRenderer<T extends AbstractSkeletonEntity, S extends SkeletonEntityRenderState>
@@ -41,6 +43,12 @@ public abstract class AbstractSkeletonEntityRenderer<T extends AbstractSkeletonE
 
     protected boolean isShaking(S skeletonEntityRenderState) {
         return skeletonEntityRenderState.shaking;
+    }
+
+    protected BipedEntityModel.ArmPose getArmPose(AbstractSkeletonEntity abstractSkeletonEntity, Arm arm) {
+        return abstractSkeletonEntity.getMainArm() == arm && abstractSkeletonEntity.isAttacking() && abstractSkeletonEntity.getMainHandStack().isOf(Items.BOW)
+            ? BipedEntityModel.ArmPose.BOW_AND_ARROW
+            : BipedEntityModel.ArmPose.EMPTY;
     }
 }
 

@@ -4,13 +4,14 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collection;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.metadata.ResourceMetadata;
-import net.minecraft.resource.metadata.ResourceMetadataReader;
+import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.slf4j.Logger;
@@ -20,7 +21,7 @@ import org.slf4j.Logger;
 public interface SpriteOpener {
     Logger LOGGER = LogUtils.getLogger();
 
-    static SpriteOpener create(Collection<ResourceMetadataReader<?>> metadatas) {
+    static SpriteOpener create(Collection<ResourceMetadataSerializer<?>> metadatas) {
         return (id, resource) -> {
             ResourceMetadata resourceMetadata;
             try {
@@ -38,24 +39,28 @@ public interface SpriteOpener {
                 return null;
             }
 
-            AnimationResourceMetadata animationResourceMetadata = resourceMetadata.decode(AnimationResourceMetadata.READER)
-                .orElse(AnimationResourceMetadata.EMPTY);
-            SpriteDimensions spriteDimensions = animationResourceMetadata.getSize(nativeImage.getWidth(), nativeImage.getHeight());
-            if (MathHelper.isMultipleOf(nativeImage.getWidth(), spriteDimensions.width())
-                && MathHelper.isMultipleOf(nativeImage.getHeight(), spriteDimensions.height())) {
-                return new SpriteContents(id, spriteDimensions, nativeImage, resourceMetadata);
+            Optional<AnimationResourceMetadata> optional = resourceMetadata.decode(AnimationResourceMetadata.SERIALIZER);
+            SpriteDimensions spriteDimensions;
+            if (optional.isPresent()) {
+                spriteDimensions = optional.get().getSize(nativeImage.getWidth(), nativeImage.getHeight());
+                if (!MathHelper.isMultipleOf(nativeImage.getWidth(), spriteDimensions.width())
+                    || !MathHelper.isMultipleOf(nativeImage.getHeight(), spriteDimensions.height())) {
+                    LOGGER.error(
+                        "Image {} size {},{} is not multiple of frame size {},{}",
+                        id,
+                        nativeImage.getWidth(),
+                        nativeImage.getHeight(),
+                        spriteDimensions.width(),
+                        spriteDimensions.height()
+                    );
+                    nativeImage.close();
+                    return null;
+                }
+            } else {
+                spriteDimensions = new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            LOGGER.error(
-                "Image {} size {},{} is not multiple of frame size {},{}",
-                id,
-                nativeImage.getWidth(),
-                nativeImage.getHeight(),
-                spriteDimensions.width(),
-                spriteDimensions.height()
-            );
-            nativeImage.close();
-            return null;
+            return new SpriteContents(id, spriteDimensions, nativeImage, resourceMetadata);
         };
     }
 

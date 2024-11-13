@@ -38,7 +38,7 @@ public class RecipeAlternativesWidget implements Drawable, Element {
     private boolean visible;
     private int buttonX;
     private int buttonY;
-    private RecipeResultCollection resultCollection;
+    private RecipeResultCollection resultCollection = RecipeResultCollection.EMPTY;
     @Nullable
     private NetworkRecipeId lastClickedRecipe;
     final CurrentIndexProvider currentIndexProvider;

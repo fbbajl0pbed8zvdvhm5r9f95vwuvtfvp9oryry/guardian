@@ -16,6 +16,6 @@ public record PackResourceMetadata(Text description, int packFormat, Optional<Ra
             )
             .apply(instance, PackResourceMetadata::new)
     );
-    public static final ResourceMetadataSerializer<PackResourceMetadata> SERIALIZER = ResourceMetadataSerializer.fromCodec("pack", CODEC);
+    public static final ResourceMetadataSerializer<PackResourceMetadata> SERIALIZER = new ResourceMetadataSerializer<>("pack", CODEC);
 }
 

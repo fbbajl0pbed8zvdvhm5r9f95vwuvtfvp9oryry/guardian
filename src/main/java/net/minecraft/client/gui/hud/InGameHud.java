@@ -129,7 +129,7 @@ public class InGameHud {
     private static final int field_54915 = 9;
     private static final int field_54916 = 8;
     private static final int field_54917 = 2;
-    private static final int field_54918 = 4;
+    private static final int SUBMERGED_IN_WATER_AIR_BUBBLE_DELAY = 1;
     private static final float field_54920 = 0.5F;
     private static final float field_54921 = 0.1F;
     private static final float field_54922 = 1.0F;
@@ -236,7 +236,9 @@ public class InGameHud {
                     ItemStack itemStack = this.client.player.getEquippedStack(equipmentSlot);
                     EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
                     if (equippableComponent != null && equippableComponent.slot() == equipmentSlot && equippableComponent.cameraOverlay().isPresent()) {
-                        this.renderOverlay(context, equippableComponent.cameraOverlay().get().withPath(string -> "textures/" + string + ".png"), 1.0F);
+                        this.renderOverlay(
+                            context, equippableComponent.cameraOverlay().get().withPath(overlayTexture -> "textures/" + overlayTexture + ".png"), 1.0F
+                        );
                     }
                 }
             }
@@ -960,7 +962,7 @@ public class InGameHud {
     }
 
     private static int getAirBubbleDelay(int air, boolean submergedInWater) {
-        return air != 0 && submergedInWater ? 4 : 0;
+        return air != 0 && submergedInWater ? 1 : 0;
     }
 
     private void playBurstSound(int bubble, PlayerEntity player, int burstBubbles) {

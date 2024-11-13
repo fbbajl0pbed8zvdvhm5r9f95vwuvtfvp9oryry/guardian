@@ -12,8 +12,8 @@ public class LoadedEntityModels {
     public static final LoadedEntityModels EMPTY = new LoadedEntityModels(Map.of());
     private final Map<EntityModelLayer, TexturedModelData> modelParts;
 
-    public LoadedEntityModels(Map<EntityModelLayer, TexturedModelData> modelarts) {
-        this.modelParts = modelarts;
+    public LoadedEntityModels(Map<EntityModelLayer, TexturedModelData> modelParts) {
+        this.modelParts = modelParts;
     }
 
     public ModelPart getModelPart(EntityModelLayer layer) {

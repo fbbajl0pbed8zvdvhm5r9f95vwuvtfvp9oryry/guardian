@@ -62,7 +62,8 @@ public class MapTextureManager implements AutoCloseable {
         MapTexture(final int id, final MapState state) {
             this.state = state;
             this.texture = new NativeImageBackedTexture(128, 128, true);
-            this.textureId = MapTextureManager.this.textureManager.registerDynamicTexture("map/" + id, this.texture);
+            this.textureId = Identifier.ofVanilla("map/" + id);
+            MapTextureManager.this.textureManager.registerTexture(this.textureId, this.texture);
         }
 
         void setState(MapState state) {

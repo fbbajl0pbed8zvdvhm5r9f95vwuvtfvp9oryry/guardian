@@ -6,11 +6,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.HangingSignBlock;
 import net.minecraft.block.WoodType;
-import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -19,8 +17,10 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.state.property.Properties;
@@ -29,7 +29,7 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class HangingSignBlockEntityRenderer extends SignBlockEntityRenderer {
+public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
     private static final String PLANK = "plank";
     private static final String V_CHAINS = "vChains";
     private static final String NORMAL_CHAINS = "normalChains";
@@ -53,60 +53,70 @@ public class HangingSignBlockEntityRenderer extends SignBlockEntityRenderer {
         this.models = stream.collect(
             ImmutableMap.toImmutableMap(
                 variant -> (HangingSignBlockEntityRenderer.Variant)variant,
-                variant -> new Model.SinglePartModel(
-                    context.getLayerModelPart(EntityModelLayers.createHangingSign(variant.woodType, variant.attachmentType)),
-                    RenderLayer::getEntityCutoutNoCull
-                )
+                variant -> createModel(context.getLoadedEntityModels(), variant.woodType, variant.attachmentType)
             )
         );
     }
 
+    public static Model createModel(LoadedEntityModels models, WoodType woodType, HangingSignBlockEntityRenderer.AttachmentType attachmentType) {
+        return new Model.SinglePartModel(models.getModelPart(EntityModelLayers.createHangingSign(woodType, attachmentType)), RenderLayer::getEntityCutoutNoCull);
+    }
+
     @Override
-    public float getSignScale() {
+    protected float getSignScale() {
         return 1.0F;
     }
 
     @Override
-    public float getTextScale() {
+    protected float getTextScale() {
         return 0.9F;
     }
 
-    @Override
-    public void render(SignBlockEntity signBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {
-        BlockState blockState = signBlockEntity.getCachedState();
-        AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
-        WoodType woodType = AbstractSignBlock.getWoodType(abstractSignBlock);
-        HangingSignBlockEntityRenderer.AttachmentType attachmentType = HangingSignBlockEntityRenderer.AttachmentType.from(blockState);
-        Model model = this.models.get(new HangingSignBlockEntityRenderer.Variant(woodType, attachmentType));
-        this.render(signBlockEntity, matrixStack, vertexConsumerProvider, i, j, blockState, abstractSignBlock, woodType, model);
-    }
-
-    @Override
-    void setAngles(MatrixStack matrices, float rotationDegrees, BlockState state) {
+    private static void setAngles(MatrixStack matrices, float blockRotationDegrees) {
         matrices.translate(0.5, 0.9375, 0.5);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(rotationDegrees));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(blockRotationDegrees));
         matrices.translate(0.0F, -0.3125F, 0.0F);
     }
 
     @Override
-    SpriteIdentifier getTextureId(WoodType signType) {
-        return TexturedRenderLayers.getHangingSignTextureId(signType);
+    protected void applyTransforms(MatrixStack matrices, float blockRotationDegrees, BlockState state) {
+        setAngles(matrices, blockRotationDegrees);
     }
 
     @Override
-    Vec3d getTextOffset() {
+    protected Model getModel(BlockState state, WoodType woodType) {
+        HangingSignBlockEntityRenderer.AttachmentType attachmentType = HangingSignBlockEntityRenderer.AttachmentType.from(state);
+        return this.models.get(new HangingSignBlockEntityRenderer.Variant(woodType, attachmentType));
+    }
+
+    @Override
+    protected SpriteIdentifier getTextureId(WoodType woodType) {
+        return TexturedRenderLayers.getHangingSignTextureId(woodType);
+    }
+
+    @Override
+    protected Vec3d getTextOffset() {
         return TEXT_OFFSET;
     }
 
-    public static TexturedModelData getTexturedModelData(HangingSignBlockEntityRenderer.AttachmentType attachementType) {
+    public static void renderAsItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Model model, SpriteIdentifier texture) {
+        matrices.push();
+        setAngles(matrices, 0.0F);
+        matrices.scale(1.0F, -1.0F, -1.0F);
+        VertexConsumer vertexConsumer = texture.getVertexConsumer(vertexConsumers, model::getLayer);
+        model.render(matrices, vertexConsumer, light, overlay);
+        matrices.pop();
+    }
+
+    public static TexturedModelData getTexturedModelData(HangingSignBlockEntityRenderer.AttachmentType attachmentType) {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild("board", ModelPartBuilder.create().uv(0, 12).cuboid(-7.0F, 0.0F, -1.0F, 14.0F, 10.0F, 2.0F), ModelTransform.NONE);
-        if (attachementType == HangingSignBlockEntityRenderer.AttachmentType.WALL) {
+        if (attachmentType == HangingSignBlockEntityRenderer.AttachmentType.WALL) {
             modelPartData.addChild("plank", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -6.0F, -2.0F, 16.0F, 2.0F, 4.0F), ModelTransform.NONE);
         }
 
-        if (attachementType == HangingSignBlockEntityRenderer.AttachmentType.WALL || attachementType == HangingSignBlockEntityRenderer.AttachmentType.CEILING) {
+        if (attachmentType == HangingSignBlockEntityRenderer.AttachmentType.WALL || attachmentType == HangingSignBlockEntityRenderer.AttachmentType.CEILING) {
             ModelPartData modelPartData2 = modelPartData.addChild("normalChains", ModelPartBuilder.create(), ModelTransform.NONE);
             modelPartData2.addChild(
                 "chainL1",
@@ -130,7 +140,7 @@ public class HangingSignBlockEntityRenderer extends SignBlockEntityRenderer {
             );
         }
 
-        if (attachementType == HangingSignBlockEntityRenderer.AttachmentType.CEILING_MIDDLE) {
+        if (attachmentType == HangingSignBlockEntityRenderer.AttachmentType.CEILING_MIDDLE) {
             modelPartData.addChild("vChains", ModelPartBuilder.create().uv(14, 6).cuboid(-6.0F, -6.0F, 0.0F, 12.0F, 6.0F, 0.0F), ModelTransform.NONE);
         }
 

@@ -36,7 +36,7 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
         Objects.requireNonNull(facing);
         Validate.isTrue(facing.getAxis().isHorizontal());
         this.facing = facing;
-        this.setYaw(this.facing.getHorizontal() * 90);
+        this.setYaw(this.facing.getHorizontalQuarterTurns() * 90);
         this.prevYaw = this.getYaw();
         this.updateAttachmentPosition();
     }

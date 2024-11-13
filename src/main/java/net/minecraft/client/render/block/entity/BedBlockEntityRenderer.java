@@ -124,7 +124,7 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         matrices.translate(0.0F, 0.5625F, isFoot ? -1.0F : 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
         matrices.translate(0.5F, 0.5F, 0.5F);
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F + direction.asRotation()));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F + direction.getPositiveHorizontalDegrees()));
         matrices.translate(-0.5F, -0.5F, -0.5F);
         VertexConsumer vertexConsumer = sprite.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
         model.render(matrices, vertexConsumer, light, overlay);

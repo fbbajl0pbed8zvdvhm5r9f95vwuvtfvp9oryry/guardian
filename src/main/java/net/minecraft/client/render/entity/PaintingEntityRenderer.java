@@ -31,7 +31,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
         PaintingVariant paintingVariant = paintingEntityRenderState.variant;
         if (paintingVariant != null) {
             matrixStack.push();
-            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - paintingEntityRenderState.facing.getHorizontal() * 90));
+            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - paintingEntityRenderState.facing.getHorizontalQuarterTurns() * 90));
             PaintingManager paintingManager = MinecraftClient.getInstance().getPaintingManager();
             Sprite sprite = paintingManager.getBackSprite();
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolidZOffsetForward(sprite.getAtlasId()));

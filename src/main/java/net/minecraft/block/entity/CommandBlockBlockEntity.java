@@ -49,7 +49,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
             return new ServerCommandSource(
                 this,
                 Vec3d.ofCenter(CommandBlockBlockEntity.this.pos),
-                new Vec2f(0.0F, direction.asRotation()),
+                new Vec2f(0.0F, direction.getPositiveHorizontalDegrees()),
                 this.getWorld(),
                 2,
                 this.getName().getString(),

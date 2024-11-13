@@ -21,7 +21,6 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PiglinHeadEntityModel;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
-import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.ProfileComponent;
@@ -104,13 +103,15 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
     }
 
     public static RenderLayer getRenderLayer(SkullBlock.SkullType type, @Nullable ProfileComponent profile) {
-        Identifier identifier = TEXTURES.get(type);
-        if (type == SkullBlock.Type.PLAYER && profile != null) {
-            PlayerSkinProvider playerSkinProvider = MinecraftClient.getInstance().getSkinProvider();
-            return RenderLayer.getEntityTranslucent(playerSkinProvider.getSkinTextures(profile.gameProfile()).texture());
-        } else {
-            return RenderLayer.getEntityCutoutNoCullZOffset(identifier);
-        }
+        return getRenderLayer(type, profile, null);
+    }
+
+    public static RenderLayer getRenderLayer(SkullBlock.SkullType type, @Nullable ProfileComponent profile, @Nullable Identifier texture) {
+        return type == SkullBlock.Type.PLAYER && profile != null
+            ? RenderLayer.getEntityTranslucent(
+                texture != null ? texture : MinecraftClient.getInstance().getSkinProvider().getSkinTextures(profile.gameProfile()).texture()
+            )
+            : RenderLayer.getEntityCutoutNoCullZOffset(texture != null ? texture : TEXTURES.get(type));
     }
 }
 

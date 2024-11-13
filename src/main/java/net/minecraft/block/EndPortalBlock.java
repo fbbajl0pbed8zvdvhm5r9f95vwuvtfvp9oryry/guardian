@@ -80,7 +80,7 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
         Set<PositionFlag> set;
         if (bl) {
             EndPlatformFeature.generate(serverWorld, BlockPos.ofFloored(vec3d).down(), true);
-            f = Direction.WEST.asRotation();
+            f = Direction.WEST.getPositiveHorizontalDegrees();
             set = PositionFlag.combine(PositionFlag.DELTA, Set.of(PositionFlag.X_ROT));
             if (entity instanceof ServerPlayerEntity) {
                 vec3d = vec3d.subtract(0.0, 1.0, 0.0);
@@ -116,6 +116,11 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
     @Override
     protected boolean canBucketPlace(BlockState state, Fluid fluid) {
         return false;
+    }
+
+    @Override
+    protected BlockRenderType getRenderType(BlockState state) {
+        return BlockRenderType.INVISIBLE;
     }
 }
 

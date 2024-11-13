@@ -1,14 +1,11 @@
 package net.minecraft.recipe;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
@@ -23,7 +20,7 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.entry.RegistryEntryListCodec;
 import net.minecraft.util.dynamic.Codecs;
 
-public final class Ingredient implements Predicate<ItemStack> {
+public final class Ingredient implements RecipeMatcher.RawIngredient<RegistryEntry<Item>>, Predicate<ItemStack> {
     public static final PacketCodec<RegistryByteBuf, Ingredient> PACKET_CODEC = PacketCodecs.registryEntryList(RegistryKeys.ITEM)
         .xmap(Ingredient::new, ingredient -> ingredient.entries);
     public static final PacketCodec<RegistryByteBuf, Optional<Ingredient>> OPTIONAL_PACKET_CODEC = PacketCodecs.registryEntryList(RegistryKeys.ITEM)
@@ -34,8 +31,6 @@ public final class Ingredient implements Predicate<ItemStack> {
     public static final Codec<RegistryEntryList<Item>> ENTRIES_CODEC = RegistryEntryListCodec.create(RegistryKeys.ITEM, Item.ENTRY_CODEC, false);
     public static final Codec<Ingredient> CODEC = Codecs.nonEmptyEntryList(ENTRIES_CODEC).xmap(Ingredient::new, ingredient -> ingredient.entries);
     private final RegistryEntryList<Item> entries;
-    @Nullable
-    private List<RegistryEntry<Item>> matchingItems;
 
     private Ingredient(RegistryEntryList<Item> entries) {
         entries.getStorage().ifRight(list -> {
@@ -54,24 +49,21 @@ public final class Ingredient implements Predicate<ItemStack> {
         return ingredient.<Boolean>map(ingredient2 -> ingredient2.test(stack)).orElseGet(stack::isEmpty);
     }
 
-    public List<RegistryEntry<Item>> getMatchingItems() {
-        if (this.matchingItems == null) {
-            this.matchingItems = ImmutableList.copyOf(this.entries);
-        }
+    @Deprecated
+    public Stream<RegistryEntry<Item>> getMatchingItems() {
+        return this.entries.stream();
+    }
 
-        return this.matchingItems;
+    public boolean isEmpty() {
+        return this.entries.size() == 0;
     }
 
     public boolean test(ItemStack itemStack) {
-        List<RegistryEntry<Item>> list = this.getMatchingItems();
+        return itemStack.isIn(this.entries);
+    }
 
-        for (int i = 0; i < list.size(); i++) {
-            if (itemStack.itemMatches(list.get(i))) {
-                return true;
-            }
-        }
-
-        return false;
+    public boolean acceptsItem(RegistryEntry<Item> registryEntry) {
+        return this.entries.contains(registryEntry);
     }
 
     @Override

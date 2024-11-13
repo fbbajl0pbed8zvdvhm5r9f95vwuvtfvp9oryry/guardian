@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.DynamicTexture;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -23,10 +22,6 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
         this.rootSlot = new GlyphAtlasTexture.Slot(0, 0, 256, 256);
         TextureUtil.prepareImage(hasColor ? NativeImage.InternalFormat.RGBA : NativeImage.InternalFormat.RED, this.getGlId(), 256, 256);
         this.textRenderLayers = textRenderLayers;
-    }
-
-    @Override
-    public void load(ResourceManager manager) {
     }
 
     @Override

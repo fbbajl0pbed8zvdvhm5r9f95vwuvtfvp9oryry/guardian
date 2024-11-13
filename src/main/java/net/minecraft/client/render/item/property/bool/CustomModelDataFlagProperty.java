@@ -10,6 +10,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.CustomModelDataComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ModelTransformationMode;
 import net.minecraft.util.dynamic.Codecs;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +21,9 @@ public record CustomModelDataFlagProperty(int index) implements BooleanProperty 
     );
 
     @Override
-    public boolean getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed) {
+    public boolean getValue(
+        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
+    ) {
         CustomModelDataComponent customModelDataComponent = stack.get(DataComponentTypes.CUSTOM_MODEL_DATA);
         return customModelDataComponent != null ? customModelDataComponent.getFlag(this.index) == Boolean.TRUE : false;
     }

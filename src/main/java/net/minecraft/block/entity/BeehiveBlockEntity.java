@@ -158,14 +158,15 @@ public class BeehiveBlockEntity extends BlockEntity {
         return CampfireBlock.isLitCampfireInRange(this.world, this.getPos());
     }
 
-    public void tryEnterHive(Entity entity) {
+    public void tryEnterHive(BeeEntity entity) {
         if (this.bees.size() < 3) {
             entity.stopRiding();
             entity.removeAllPassengers();
+            entity.detachLeash(true, true);
             this.addBee(BeehiveBlockEntity.BeeData.of(entity));
             if (this.world != null) {
-                if (entity instanceof BeeEntity beeEntity && beeEntity.hasFlower() && (!this.hasFlowerPos() || this.world.random.nextBoolean())) {
-                    this.flowerPos = beeEntity.getFlowerPos();
+                if (entity.hasFlower() && (!this.hasFlowerPos() || this.world.random.nextBoolean())) {
+                    this.flowerPos = entity.getFlowerPos();
                 }
 
                 BlockPos blockPos = this.getPos();

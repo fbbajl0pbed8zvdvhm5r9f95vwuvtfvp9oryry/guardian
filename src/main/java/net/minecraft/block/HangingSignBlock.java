@@ -95,7 +95,7 @@ public class HangingSignBlock extends AbstractSignBlock {
         BlockPos blockPos = ctx.getBlockPos().up();
         BlockState blockState = world.getBlockState(blockPos);
         boolean bl = blockState.isIn(BlockTags.ALL_HANGING_SIGNS);
-        Direction direction = Direction.fromRotation(ctx.getPlayerYaw());
+        Direction direction = Direction.fromHorizontalDegrees(ctx.getPlayerYaw());
         boolean bl2 = !Block.isFaceFullSquare(blockState.getCollisionShape(world, blockPos), Direction.DOWN) || ctx.shouldCancelInteraction();
         if (bl && !ctx.shouldCancelInteraction()) {
             if (blockState.contains(WallHangingSignBlock.FACING)) {

@@ -114,14 +114,14 @@ public class PaintingEntity extends AbstractDecorationEntity implements VariantH
     public void writeCustomDataToNbt(NbtCompound nbt) {
         VARIANT_ENTRY_CODEC.encodeStart(this.getRegistryManager().getOps(NbtOps.INSTANCE), this.getVariant())
             .ifSuccess(nbtElement -> nbt.copyFrom((NbtCompound)nbtElement));
-        nbt.putByte("facing", (byte)this.facing.getHorizontal());
+        nbt.putByte("facing", (byte)this.facing.getHorizontalQuarterTurns());
         super.writeCustomDataToNbt(nbt);
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         VARIANT_ENTRY_CODEC.parse(this.getRegistryManager().getOps(NbtOps.INSTANCE), nbt).ifSuccess(this::setVariant);
-        this.facing = Direction.fromHorizontal(nbt.getByte("facing"));
+        this.facing = Direction.fromHorizontalQuarterTurns(nbt.getByte("facing"));
         super.readCustomDataFromNbt(nbt);
         this.setFacing(this.facing);
     }

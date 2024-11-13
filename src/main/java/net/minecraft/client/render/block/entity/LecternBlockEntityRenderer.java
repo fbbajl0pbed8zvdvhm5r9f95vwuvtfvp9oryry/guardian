@@ -26,7 +26,7 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
         if (blockState.get(LecternBlock.HAS_BOOK)) {
             matrixStack.push();
             matrixStack.translate(0.5F, 1.0625F, 0.5F);
-            float g = blockState.get(LecternBlock.FACING).rotateYClockwise().asRotation();
+            float g = blockState.get(LecternBlock.FACING).rotateYClockwise().getPositiveHorizontalDegrees();
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-g));
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(67.5F));
             matrixStack.translate(0.0F, -0.125F, 0.0F);

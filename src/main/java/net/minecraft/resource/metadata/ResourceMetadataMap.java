@@ -4,26 +4,26 @@ import java.util.Map;
 
 public class ResourceMetadataMap {
     private static final ResourceMetadataMap EMPTY = new ResourceMetadataMap(Map.of());
-    private final Map<ResourceMetadataReader<?>, ?> values;
+    private final Map<ResourceMetadataSerializer<?>, ?> values;
 
-    private ResourceMetadataMap(Map<ResourceMetadataReader<?>, ?> values) {
+    private ResourceMetadataMap(Map<ResourceMetadataSerializer<?>, ?> values) {
         this.values = values;
     }
 
-    public <T> T get(ResourceMetadataReader<T> reader) {
-        return (T)this.values.get(reader);
+    public <T> T get(ResourceMetadataSerializer<T> serializer) {
+        return (T)this.values.get(serializer);
     }
 
     public static ResourceMetadataMap of() {
         return EMPTY;
     }
 
-    public static <T> ResourceMetadataMap of(ResourceMetadataReader<T> reader, T value) {
-        return new ResourceMetadataMap(Map.of(reader, value));
+    public static <T> ResourceMetadataMap of(ResourceMetadataSerializer<T> serializer, T value) {
+        return new ResourceMetadataMap(Map.of(serializer, value));
     }
 
-    public static <T1, T2> ResourceMetadataMap of(ResourceMetadataReader<T1> reader, T1 value, ResourceMetadataReader<T2> reader2, T2 value2) {
-        return new ResourceMetadataMap(Map.of(reader, value, reader2, (T1)value2));
+    public static <T1, T2> ResourceMetadataMap of(ResourceMetadataSerializer<T1> serializer, T1 value, ResourceMetadataSerializer<T2> serializer2, T2 value2) {
+        return new ResourceMetadataMap(Map.of(serializer, value, serializer2, (T1)value2));
     }
 }
 

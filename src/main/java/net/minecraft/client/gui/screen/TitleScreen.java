@@ -4,8 +4,6 @@ import com.mojang.authlib.minecraft.BanDetails;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -85,13 +83,11 @@ public class TitleScreen extends Screen {
         }
     }
 
-    public static CompletableFuture<Void> loadTexturesAsync(TextureManager textureManager, Executor executor) {
-        return CompletableFuture.allOf(
-            textureManager.loadTextureAsync(LogoDrawer.LOGO_TEXTURE, executor),
-            textureManager.loadTextureAsync(LogoDrawer.EDITION_TEXTURE, executor),
-            textureManager.loadTextureAsync(RotatingCubeMapRenderer.OVERLAY_TEXTURE, executor),
-            PANORAMA_RENDERER.loadTexturesAsync(textureManager, executor)
-        );
+    public static void registerTextures(TextureManager textureManager) {
+        textureManager.registerTexture(LogoDrawer.LOGO_TEXTURE);
+        textureManager.registerTexture(LogoDrawer.EDITION_TEXTURE);
+        textureManager.registerTexture(RotatingCubeMapRenderer.OVERLAY_TEXTURE);
+        PANORAMA_RENDERER.registerTextures(textureManager);
     }
 
     @Override

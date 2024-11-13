@@ -2,8 +2,8 @@ package net.minecraft.client.gui;
 
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+import java.util.List;
+import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -21,12 +21,10 @@ import org.joml.Matrix4fStack;
 @Environment(EnvType.CLIENT)
 public class CubeMapRenderer {
     private static final int FACES_COUNT = 6;
-    private final Identifier[] faces = new Identifier[6];
+    private final List<Identifier> faces;
 
     public CubeMapRenderer(Identifier faces) {
-        for (int i = 0; i < 6; i++) {
-            this.faces[i] = faces.withPath(faces.getPath() + "_" + i + ".png");
-        }
+        this.faces = IntStream.range(0, 6).mapToObj(face -> faces.withPath(faces.getPath() + "_" + face + ".png")).toList();
     }
 
     public void draw(MinecraftClient client, float x, float y, float alpha) {
@@ -54,7 +52,7 @@ public class CubeMapRenderer {
             matrix4fStack.rotateY(y * (float) (Math.PI / 180.0));
 
             for (int k = 0; k < 6; k++) {
-                RenderSystem.setShaderTexture(0, this.faces[k]);
+                RenderSystem.setShaderTexture(0, this.faces.get(k));
                 BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
                 int l = Math.round(255.0F * alpha) / (j + 1);
                 if (k == 0) {
@@ -114,14 +112,10 @@ public class CubeMapRenderer {
         RenderSystem.enableDepthTest();
     }
 
-    public CompletableFuture<Void> loadTexturesAsync(TextureManager textureManager, Executor executor) {
-        CompletableFuture<?>[] completableFutures = new CompletableFuture[6];
-
-        for (int i = 0; i < completableFutures.length; i++) {
-            completableFutures[i] = textureManager.loadTextureAsync(this.faces[i], executor);
+    public void registerTextures(TextureManager textureManager) {
+        for (Identifier identifier : this.faces) {
+            textureManager.registerTexture(identifier);
         }
-
-        return CompletableFuture.allOf(completableFutures);
     }
 }
 

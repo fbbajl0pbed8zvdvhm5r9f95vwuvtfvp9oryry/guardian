@@ -15,7 +15,6 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -43,10 +42,6 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public SpriteAtlasTexture(Identifier id) {
         this.id = id;
         this.maxTextureSize = RenderSystem.maxSupportedTextureSize();
-    }
-
-    @Override
-    public void load(ResourceManager manager) {
     }
 
     public void upload(SpriteLoader.StitchResult stitchResult) {

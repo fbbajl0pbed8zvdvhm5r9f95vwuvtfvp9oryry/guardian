@@ -60,7 +60,6 @@ import net.minecraft.entity.mob.SkeletonHorseEntity;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.mob.StrayEntity;
-import net.minecraft.entity.mob.TransientCreakingEntity;
 import net.minecraft.entity.mob.VexEntity;
 import net.minecraft.entity.mob.VindicatorEntity;
 import net.minecraft.entity.mob.WardenEntity;
@@ -368,16 +367,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     );
     public static final EntityType<CreakingEntity> CREAKING = register(
         "creaking", EntityType.Builder.create(CreakingEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 2.7F).eyeHeight(2.3F).maxTrackingRange(8)
-    );
-    public static final EntityType<TransientCreakingEntity> CREAKING_TRANSIENT = register(
-        "creaking_transient",
-        EntityType.Builder.create(TransientCreakingEntity::new, SpawnGroup.MONSTER)
-            .disableSaving()
-            .disableSummon()
-            .makeFireImmune()
-            .dimensions(0.9F, 2.7F)
-            .eyeHeight(2.3F)
-            .maxTrackingRange(8)
     );
     public static final EntityType<CreeperEntity> CREEPER = register(
         "creeper", EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8)

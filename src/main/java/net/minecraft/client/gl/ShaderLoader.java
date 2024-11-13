@@ -12,9 +12,8 @@ import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.io.IOException;
 import java.io.Reader;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -165,15 +164,15 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     protected void apply(ShaderLoader.Definitions definitions, ResourceManager resourceManager, Profiler profiler) {
         ShaderLoader.Cache cache = new ShaderLoader.Cache(definitions);
         Map<ShaderProgramKey, ShaderLoader.LoadException> map = new HashMap<>();
-        List<ShaderProgramKey> list = new ArrayList<>(ShaderProgramKeys.getAll());
+        Set<ShaderProgramKey> set = new HashSet<>(ShaderProgramKeys.getAll());
 
         for (PostEffectPipeline postEffectPipeline : definitions.postChains.values()) {
             for (PostEffectPipeline.Pass pass : postEffectPipeline.passes()) {
-                list.add(pass.getShaderProgramKey());
+                set.add(pass.getShaderProgramKey());
             }
         }
 
-        for (ShaderProgramKey shaderProgramKey : list) {
+        for (ShaderProgramKey shaderProgramKey : set) {
             try {
                 cache.shaderPrograms.put(shaderProgramKey, Optional.of(cache.loadProgram(shaderProgramKey)));
             } catch (ShaderLoader.LoadException loadException) {

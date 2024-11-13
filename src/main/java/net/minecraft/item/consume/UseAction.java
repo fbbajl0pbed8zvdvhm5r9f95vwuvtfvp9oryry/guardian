@@ -18,7 +18,8 @@ public enum UseAction implements StringIdentifiable {
     CROSSBOW(6, "crossbow"),
     SPYGLASS(7, "spyglass"),
     TOOT_HORN(8, "toot_horn"),
-    BRUSH(9, "brush");
+    BRUSH(9, "brush"),
+    BUNDLE(10, "bundle");
 
     private static final IntFunction<UseAction> BY_ID = ValueLists.createIdToValueFunction(UseAction::getId, values(), ValueLists.OutOfBoundsHandling.ZERO);
     public static final Codec<UseAction> CODEC = StringIdentifiable.createCodec(UseAction::values);

@@ -17,7 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
 import net.minecraft.client.texture.atlas.AtlasLoader;
 import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.metadata.ResourceMetadataReader;
+import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SpriteLoader {
-    public static final Set<ResourceMetadataReader<?>> METADATA_READERS = Set.of(AnimationResourceMetadata.READER);
+    public static final Set<ResourceMetadataSerializer<?>> METADATA_SERIALIZERS = Set.of(AnimationResourceMetadata.SERIALIZER);
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Identifier id;
     private final int maxTextureSize;
@@ -118,11 +118,11 @@ public class SpriteLoader {
     }
 
     public CompletableFuture<SpriteLoader.StitchResult> load(ResourceManager resourceManager, Identifier path, int mipLevel, Executor executor) {
-        return this.load(resourceManager, path, mipLevel, executor, METADATA_READERS);
+        return this.load(resourceManager, path, mipLevel, executor, METADATA_SERIALIZERS);
     }
 
     public CompletableFuture<SpriteLoader.StitchResult> load(
-        ResourceManager resourceManager, Identifier path, int mipLevel, Executor executor, Collection<ResourceMetadataReader<?>> metadatas
+        ResourceManager resourceManager, Identifier path, int mipLevel, Executor executor, Collection<ResourceMetadataSerializer<?>> metadatas
     ) {
         SpriteOpener spriteOpener = SpriteOpener.create(metadatas);
         return CompletableFuture.<List<Function<SpriteOpener, SpriteContents>>>supplyAsync(

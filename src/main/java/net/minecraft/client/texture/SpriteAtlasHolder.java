@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloader;
-import net.minecraft.resource.metadata.ResourceMetadataReader;
+import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
@@ -16,13 +16,13 @@ import net.minecraft.util.profiler.ScopedProfiler;
 public abstract class SpriteAtlasHolder implements ResourceReloader, AutoCloseable {
     private final SpriteAtlasTexture atlas;
     private final Identifier sourcePath;
-    private final Set<ResourceMetadataReader<?>> metadataReaders;
+    private final Set<ResourceMetadataSerializer<?>> metadataReaders;
 
     public SpriteAtlasHolder(TextureManager textureManager, Identifier atlasId, Identifier sourcePath) {
-        this(textureManager, atlasId, sourcePath, SpriteLoader.METADATA_READERS);
+        this(textureManager, atlasId, sourcePath, SpriteLoader.METADATA_SERIALIZERS);
     }
 
-    public SpriteAtlasHolder(TextureManager textureManager, Identifier atlasId, Identifier sourcePath, Set<ResourceMetadataReader<?>> metadataReaders) {
+    public SpriteAtlasHolder(TextureManager textureManager, Identifier atlasId, Identifier sourcePath, Set<ResourceMetadataSerializer<?>> metadataReaders) {
         this.sourcePath = sourcePath;
         this.atlas = new SpriteAtlasTexture(atlasId);
         textureManager.registerTexture(this.atlas.getId(), this.atlas);

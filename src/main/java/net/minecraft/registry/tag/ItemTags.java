@@ -139,7 +139,6 @@ public final class ItemTags {
     public static final TagKey<Item> SKULLS = of("skulls");
     public static final TagKey<Item> TRIMMABLE_ARMOR = of("trimmable_armor");
     public static final TagKey<Item> TRIM_MATERIALS = of("trim_materials");
-    public static final TagKey<Item> TRIM_TEMPLATES = of("trim_templates");
     public static final TagKey<Item> DECORATED_POT_SHERDS = of("decorated_pot_sherds");
     public static final TagKey<Item> DECORATED_POT_INGREDIENTS = of("decorated_pot_ingredients");
     public static final TagKey<Item> SWORDS = of("swords");
@@ -153,10 +152,11 @@ public final class ItemTags {
     public static final TagKey<Item> DYEABLE = of("dyeable");
     public static final TagKey<Item> FURNACE_MINECART_FUEL = of("furnace_minecart_fuel");
     public static final TagKey<Item> BUNDLES = of("bundles");
-    public static final TagKey<Item> SKELETON_PREFERRED_WEAPON = of("skeleton_preferred_weapon");
-    public static final TagKey<Item> DROWNED_PREFERRED_WEAPON = of("drowned_preferred_weapon");
-    public static final TagKey<Item> PIGLIN_PREFERRED_WEAPON = of("piglin_preferred_weapon");
-    public static final TagKey<Item> PILLAGER_PREFERRED_WEAPON = of("pillager_preferred_weapon");
+    public static final TagKey<Item> SKELETON_PREFERRED_WEAPONS = of("skeleton_preferred_weapons");
+    public static final TagKey<Item> DROWNED_PREFERRED_WEAPONS = of("drowned_preferred_weapons");
+    public static final TagKey<Item> PIGLIN_PREFERRED_WEAPONS = of("piglin_preferred_weapons");
+    public static final TagKey<Item> PILLAGER_PREFERRED_WEAPONS = of("pillager_preferred_weapons");
+    public static final TagKey<Item> WITHER_SKELETON_DISLIKED_WEAPONS = of("wither_skeleton_disliked_weapons");
     public static final TagKey<Item> FOOT_ARMOR_ENCHANTABLE = of("enchantable/foot_armor");
     public static final TagKey<Item> LEG_ARMOR_ENCHANTABLE = of("enchantable/leg_armor");
     public static final TagKey<Item> CHEST_ARMOR_ENCHANTABLE = of("enchantable/chest_armor");

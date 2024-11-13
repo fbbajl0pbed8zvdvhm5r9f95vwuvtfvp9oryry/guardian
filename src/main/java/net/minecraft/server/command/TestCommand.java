@@ -691,7 +691,7 @@ public class TestCommand {
                         if (structureBlockBlockEntity != null) {
                             Direction direction = structureBlockBlockEntity.getRotation().rotate(Direction.NORTH);
                             BlockPos blockPos2 = structureBlockBlockEntity.getPos().offset(direction, 2);
-                            int ix = (int)direction.getOpposite().asRotation();
+                            int ix = (int)direction.getOpposite().getPositiveHorizontalDegrees();
                             String string = String.format("/tp @s %d %d %d %d 0", blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), ix);
                             int j = blockPos.getX() - pos.getX();
                             int k = blockPos.getZ() - pos.getZ();

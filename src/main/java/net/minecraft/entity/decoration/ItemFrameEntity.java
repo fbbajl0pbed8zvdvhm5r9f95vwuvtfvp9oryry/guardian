@@ -76,7 +76,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         this.facing = facing;
         if (facing.getAxis().isHorizontal()) {
             this.setPitch(0.0F);
-            this.setYaw(this.facing.getHorizontal() * 90);
+            this.setYaw(this.facing.getHorizontalQuarterTurns() * 90);
         } else {
             this.setPitch(-90 * facing.getDirection().offset());
             this.setYaw(0.0F);
@@ -417,7 +417,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     public float getBodyYaw() {
         Direction direction = this.getHorizontalFacing();
         int i = direction.getAxis().isVertical() ? 90 * direction.getDirection().offset() : 0;
-        return MathHelper.wrapDegrees(180 + direction.getHorizontal() * 90 + this.getRotation() * 45 + i);
+        return MathHelper.wrapDegrees(180 + direction.getHorizontalQuarterTurns() * 90 + this.getRotation() * 45 + i);
     }
 }
 

@@ -82,7 +82,7 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
     ) {
         return hatLookUp.computeIfAbsent(key, k -> this.resourceManager.getResource(this.getTexture(keyType, registry.getId(key))).flatMap(resource -> {
             try {
-                return resource.getMetadata().decode(VillagerResourceMetadata.READER).map(VillagerResourceMetadata::getHatType);
+                return resource.getMetadata().decode(VillagerResourceMetadata.SERIALIZER).map(VillagerResourceMetadata::hatType);
             } catch (IOException iOException) {
                 return Optional.empty();
             }

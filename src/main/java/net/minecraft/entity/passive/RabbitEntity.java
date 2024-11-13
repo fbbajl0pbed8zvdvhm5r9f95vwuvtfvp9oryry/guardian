@@ -109,8 +109,8 @@ public class RabbitEntity extends AnimalEntity implements VariantHolder<RabbitEn
     @Override
     protected float getJumpVelocity() {
         float f = 0.3F;
-        if (this.horizontalCollision || this.moveControl.isMoving() && this.moveControl.getTargetY() > this.getY() + 0.5) {
-            f = 0.5F;
+        if (this.moveControl.getSpeed() <= 0.6) {
+            f = 0.2F;
         }
 
         Path path = this.navigation.getCurrentPath();
@@ -121,8 +121,8 @@ public class RabbitEntity extends AnimalEntity implements VariantHolder<RabbitEn
             }
         }
 
-        if (this.moveControl.getSpeed() <= 0.6) {
-            f = 0.2F;
+        if (this.horizontalCollision || this.jumping && this.moveControl.getTargetY() > this.getY() + 0.5) {
+            f = 0.5F;
         }
 
         return super.getJumpVelocity(f / 0.42F);
@@ -568,7 +568,7 @@ public class RabbitEntity extends AnimalEntity implements VariantHolder<RabbitEn
         public void tick() {
             if (this.rabbit.isOnGround() && !this.rabbit.jumping && !((RabbitEntity.RabbitJumpControl)this.rabbit.jumpControl).isActive()) {
                 this.rabbit.setSpeed(0.0);
-            } else if (this.isMoving()) {
+            } else if (this.isMoving() || this.state == MoveControl.State.JUMPING) {
                 this.rabbit.setSpeed(this.rabbitSpeed);
             }
 

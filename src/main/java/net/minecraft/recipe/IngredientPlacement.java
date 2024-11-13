@@ -1,85 +1,66 @@
 package net.minecraft.recipe;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.item.Item;
-import net.minecraft.registry.entry.RegistryEntry;
 
 public class IngredientPlacement {
-    public static final IngredientPlacement NONE = new IngredientPlacement(List.of(), List.of(), List.of());
+    public static final int field_55495 = -1;
+    public static final IngredientPlacement NONE = new IngredientPlacement(List.of(), IntList.of());
     private final List<Ingredient> ingredients;
-    private final List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> rawIngredients;
-    private final List<Optional<IngredientPlacement.PlacementSlot>> placementSlots;
+    private final IntList placementSlots;
 
-    private IngredientPlacement(
-        List<Ingredient> ingredients,
-        List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> rawIngredients,
-        List<Optional<IngredientPlacement.PlacementSlot>> placementSlots
-    ) {
+    private IngredientPlacement(List<Ingredient> ingredients, IntList placementSlots) {
         this.ingredients = ingredients;
-        this.rawIngredients = rawIngredients;
         this.placementSlots = placementSlots;
     }
 
-    public static RecipeMatcher.RawIngredient<RegistryEntry<Item>> sort(Ingredient ingredient) {
-        return RecipeFinder.sort(ingredient.getMatchingItems().stream());
-    }
-
     public static IngredientPlacement forSingleSlot(Ingredient ingredient) {
-        if (ingredient.getMatchingItems().isEmpty()) {
-            return NONE;
-        }
-
-        RecipeMatcher.RawIngredient<RegistryEntry<Item>> rawIngredient = sort(ingredient);
-        IngredientPlacement.PlacementSlot placementSlot = new IngredientPlacement.PlacementSlot(0);
-        return new IngredientPlacement(List.of(ingredient), List.of(rawIngredient), List.of(Optional.of(placementSlot)));
+        return ingredient.isEmpty() ? NONE : new IngredientPlacement(List.of(ingredient), IntList.of(0));
     }
 
     public static IngredientPlacement forMultipleSlots(List<Optional<Ingredient>> ingredients) {
         int i = ingredients.size();
         List<Ingredient> list = new ArrayList<>(i);
-        List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> list2 = new ArrayList<>(i);
-        List<Optional<IngredientPlacement.PlacementSlot>> list3 = new ArrayList<>(i);
+        IntList intList = new IntArrayList(i);
         int j = 0;
 
         for (Optional<Ingredient> optional : ingredients) {
             if (optional.isPresent()) {
                 Ingredient ingredient = optional.get();
-                if (ingredient.getMatchingItems().isEmpty()) {
+                if (ingredient.isEmpty()) {
                     return NONE;
                 }
 
                 list.add(ingredient);
-                list2.add(sort(ingredient));
-                list3.add(Optional.of(new IngredientPlacement.PlacementSlot(j++)));
+                intList.add(j++);
             } else {
-                list3.add(Optional.empty());
+                intList.add(-1);
             }
         }
 
-        return new IngredientPlacement(list, list2, list3);
+        return new IngredientPlacement(list, intList);
     }
 
     public static IngredientPlacement forShapeless(List<Ingredient> ingredients) {
         int i = ingredients.size();
-        List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> list = new ArrayList<>(i);
-        List<Optional<IngredientPlacement.PlacementSlot>> list2 = new ArrayList<>(i);
+        IntList intList = new IntArrayList(i);
 
         for (int j = 0; j < i; j++) {
             Ingredient ingredient = ingredients.get(j);
-            if (ingredient.getMatchingItems().isEmpty()) {
+            if (ingredient.isEmpty()) {
                 return NONE;
             }
 
-            list.add(sort(ingredient));
-            list2.add(Optional.of(new IngredientPlacement.PlacementSlot(j)));
+            intList.add(j);
         }
 
-        return new IngredientPlacement(ingredients, list, list2);
+        return new IngredientPlacement(ingredients, intList);
     }
 
-    public List<Optional<IngredientPlacement.PlacementSlot>> getPlacementSlots() {
+    public IntList getPlacementSlots() {
         return this.placementSlots;
     }
 
@@ -87,15 +68,8 @@ public class IngredientPlacement {
         return this.ingredients;
     }
 
-    public List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> getRawIngredients() {
-        return this.rawIngredients;
-    }
-
     public boolean hasNoPlacement() {
         return this.placementSlots.isEmpty();
-    }
-
-    public record PlacementSlot(int placerOutputPosition) {
     }
 }
 

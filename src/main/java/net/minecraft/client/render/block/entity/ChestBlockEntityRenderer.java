@@ -51,7 +51,7 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
         if (blockState.getBlock() instanceof AbstractChestBlock<?> abstractChestBlock) {
             boolean bl2 = chestType != ChestType.SINGLE;
             matrices.push();
-            float f = blockState.get(ChestBlock.FACING).asRotation();
+            float f = blockState.get(ChestBlock.FACING).getPositiveHorizontalDegrees();
             matrices.translate(0.5F, 0.5F, 0.5F);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-f));
             matrices.translate(-0.5F, -0.5F, -0.5F);

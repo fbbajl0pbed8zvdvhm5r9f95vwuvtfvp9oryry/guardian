@@ -65,6 +65,10 @@ public final class MergedComponentMap implements ComponentMap {
         return (T)(optional != null ? optional.orElse(null) : this.baseComponents.get(type));
     }
 
+    public boolean hasChanged(ComponentType<?> type) {
+        return this.changedComponents.containsKey(type);
+    }
+
     @Nullable
     public <T> T set(ComponentType<? super T> type, @Nullable T value) {
         this.onWrite();

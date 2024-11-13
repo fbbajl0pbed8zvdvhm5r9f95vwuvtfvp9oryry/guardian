@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
@@ -29,8 +30,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
-public class MultifaceBlock extends Block {
+public class MultifaceBlock extends Block implements Waterloggable {
     public static final MapCodec<MultifaceBlock> CODEC = createCodec(MultifaceBlock::new);
+    public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
     private static final float field_31194 = 1.0F;
     private static final VoxelShape UP_SHAPE = Block.createCuboidShape(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape DOWN_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
@@ -116,6 +118,8 @@ public class MultifaceBlock extends Block {
                 builder.add(getProperty(direction));
             }
         }
+
+        builder.add(WATERLOGGED);
     }
 
     @Override
@@ -129,13 +133,22 @@ public class MultifaceBlock extends Block {
         BlockState neighborState,
         Random random
     ) {
+        if (state.get(WATERLOGGED)) {
+            tickView.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+        }
+
         if (!hasAnyDirection(state)) {
-            return Blocks.AIR.getDefaultState();
+            return this.getFluidState(state).getBlockState();
         } else {
             return hasDirection(state, direction) && !canGrowOn(world, direction, neighborPos, neighborState)
                 ? disableDirection(state, getProperty(direction))
                 : state;
         }
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return state.get(WATERLOGGED) ? Fluids.WATER.getStill(false) : super.getFluidState(state);
     }
 
     @Override
@@ -162,7 +175,7 @@ public class MultifaceBlock extends Block {
 
     @Override
     protected boolean canReplace(BlockState state, ItemPlacementContext context) {
-        return isNotFullBlock(state);
+        return !context.getStack().isOf(this.asItem()) || isNotFullBlock(state);
     }
 
     @Nullable
@@ -196,7 +209,7 @@ public class MultifaceBlock extends Block {
         BlockState blockState;
         if (state.isOf(this)) {
             blockState = state;
-        } else if (this.isWaterlogged() && state.getFluidState().isEqualAndStill(Fluids.WATER)) {
+        } else if (state.getFluidState().isEqualAndStill(Fluids.WATER)) {
             blockState = this.getDefaultState().with(Properties.WATERLOGGED, true);
         } else {
             blockState = this.getDefaultState();
@@ -247,13 +260,9 @@ public class MultifaceBlock extends Block {
             || Block.isFaceFullSquare(state.getCollisionShape(world, pos), direction.getOpposite());
     }
 
-    private boolean isWaterlogged() {
-        return this.stateManager.getProperties().contains(Properties.WATERLOGGED);
-    }
-
     private static BlockState disableDirection(BlockState state, BooleanProperty direction) {
         BlockState blockState = state.with(direction, false);
-        return hasAnyDirection(blockState) ? blockState : Blocks.AIR.getDefaultState();
+        return hasAnyDirection(blockState) ? blockState : state.getFluidState().getBlockState();
     }
 
     public static BooleanProperty getProperty(Direction direction) {
@@ -261,7 +270,7 @@ public class MultifaceBlock extends Block {
     }
 
     private static BlockState withAllDirections(StateManager<Block, BlockState> stateManager) {
-        BlockState blockState = stateManager.getDefaultState();
+        BlockState blockState = stateManager.getDefaultState().with(WATERLOGGED, false);
 
         for (BooleanProperty booleanProperty : FACING_PROPERTIES.values()) {
             blockState = blockState.withIfExists(booleanProperty, false);

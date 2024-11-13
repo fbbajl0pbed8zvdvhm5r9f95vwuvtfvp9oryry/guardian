@@ -112,7 +112,6 @@ public class EntityRenderers {
         register(EntityType.COMMAND_BLOCK_MINECART, context -> new MinecartEntityRenderer(context, EntityModelLayers.COMMAND_BLOCK_MINECART));
         register(EntityType.COW, CowEntityRenderer::new);
         register(EntityType.CREAKING, CreakingEntityRenderer::new);
-        register(EntityType.CREAKING_TRANSIENT, CreakingEntityRenderer::new);
         register(EntityType.CREEPER, CreeperEntityRenderer::new);
         register(EntityType.DOLPHIN, DolphinEntityRenderer::new);
         register(EntityType.DONKEY, context -> new AbstractDonkeyEntityRenderer<>(context, EntityModelLayers.DONKEY, EntityModelLayers.DONKEY_BABY, false));

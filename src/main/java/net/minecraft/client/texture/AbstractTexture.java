@@ -4,12 +4,8 @@ import com.mojang.blaze3d.platform.GlConst;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.io.IOException;
-import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.ResourceManager;
-import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
@@ -61,18 +57,12 @@ public abstract class AbstractTexture implements AutoCloseable {
         return this.bilinear;
     }
 
-    public abstract void load(ResourceManager manager) throws IOException;
-
     public void bindTexture() {
         if (!RenderSystem.isOnRenderThreadOrInit()) {
             RenderSystem.recordRenderCall(() -> GlStateManager._bindTexture(this.getGlId()));
         } else {
             GlStateManager._bindTexture(this.getGlId());
         }
-    }
-
-    public void registerTexture(TextureManager textureManager, ResourceManager resourceManager, Identifier id, Executor executor) {
-        textureManager.registerTexture(id, this);
     }
 
     @Override

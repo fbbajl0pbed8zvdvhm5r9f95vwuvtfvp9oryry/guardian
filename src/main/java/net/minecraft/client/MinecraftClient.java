@@ -588,7 +588,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.textureManager);
         this.shaderLoader = new ShaderLoader(this.textureManager, this::onShaderResourceReloadFailure);
         this.resourceManager.registerReloader(this.shaderLoader);
-        this.skinProvider = new PlayerSkinProvider(this.textureManager, file.toPath().resolve("skins"), this.sessionService, this);
+        this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.sessionService, this);
         this.levelStorage = new LevelStorage(path.resolve("saves"), path.resolve("backups"), this.symlinkFinder, this.dataFixer);
         this.commandHistoryManager = new CommandHistoryManager(path);
         this.soundManager = new SoundManager(this.options);
@@ -712,7 +712,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.messageHandler = new MessageHandler(this);
         this.messageHandler.setChatDelay(this.options.getChatDelay().getValue());
         this.abuseReportContext = AbuseReportContext.create(ReporterEnvironment.ofIntegratedServer(), this.userApiService);
-        SplashOverlay.init(this);
+        TitleScreen.registerTextures(this.textureManager);
+        SplashOverlay.init(this.textureManager);
         this.setScreen(new MessageScreen(Text.translatable("gui.loadingMinecraft")));
         List<ResourcePack> list = this.resourcePackManager.createResourcePacks();
         this.resourceReloadLogger.reload(ResourceReloadLogger.ReloadReason.INITIAL, list);

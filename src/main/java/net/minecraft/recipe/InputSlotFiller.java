@@ -3,7 +3,6 @@ package net.minecraft.recipe;
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalInt;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -93,34 +92,40 @@ public class InputSlotFiller<R extends Recipe<?>> {
         int j = this.calculateCraftAmount(i, bl);
         List<RegistryEntry<Item>> list = new ArrayList<>();
         if (finder.isCraftable(recipe.value(), j, list::add)) {
-            OptionalInt optionalInt = list.stream().mapToInt(item -> item.value().getMaxCount()).min();
-            if (optionalInt.isPresent()) {
-                j = Math.min(j, optionalInt.getAsInt());
+            int k = clampToMaxCount(j, list);
+            if (k != j) {
+                list.clear();
+                if (!finder.isCraftable(recipe.value(), k, list::add)) {
+                    return;
+                }
             }
 
-            list.clear();
-            if (finder.isCraftable(recipe.value(), j, list::add)) {
-                this.returnInputs();
-                int k = j;
-                RecipeGridAligner.alignRecipeToGrid(
-                    this.width, this.height, recipe.value(), recipe.value().getIngredientPlacement().getPlacementSlots(), (slot, index, x, y) -> {
-                        if (!slot.isEmpty()) {
-                            Slot slot2 = this.inputSlots.get(index);
-                            int jx = slot.get().placerOutputPosition();
-                            int kx = k;
+            this.returnInputs();
+            RecipeGridAligner.alignRecipeToGrid(
+                this.width, this.height, recipe.value(), recipe.value().getIngredientPlacement().getPlacementSlots(), (slot, index, x, y) -> {
+                    if (slot != -1) {
+                        Slot slot2 = this.inputSlots.get(index);
+                        RegistryEntry<Item> registryEntry = list.get(slot);
+                        int jx = k;
 
-                            while (kx > 0) {
-                                RegistryEntry<Item> registryEntry = list.get(jx);
-                                kx = this.fillInputSlot(slot2, registryEntry, kx);
-                                if (kx == -1) {
-                                    return;
-                                }
+                        while (jx > 0) {
+                            jx = this.fillInputSlot(slot2, registryEntry, jx);
+                            if (jx == -1) {
+                                return;
                             }
                         }
                     }
-                );
-            }
+                }
+            );
         }
+    }
+
+    private static int clampToMaxCount(int count, List<RegistryEntry<Item>> entries) {
+        for (RegistryEntry<Item> registryEntry : entries) {
+            count = Math.min(count, registryEntry.value().getMaxCount());
+        }
+
+        return count;
     }
 
     private int calculateCraftAmount(int forCraftAll, boolean match) {

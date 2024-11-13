@@ -2672,7 +2672,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                     this.emitGameEvent(GameEvent.ENTITY_INTERACT, player);
                 }
 
-                return ActionResult.SUCCESS;
+                return ActionResult.SUCCESS.noIncrementStat();
             }
 
             ItemStack itemStack = player.getStackInHand(hand);
@@ -4457,7 +4457,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     }
 
     public Direction getHorizontalFacing() {
-        return Direction.fromRotation(this.getYaw());
+        return Direction.fromHorizontalDegrees(this.getYaw());
     }
 
     public Direction getMovementDirection() {

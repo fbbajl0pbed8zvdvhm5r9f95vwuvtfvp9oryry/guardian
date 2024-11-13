@@ -241,15 +241,15 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     }
 
     private static boolean craftRecipe(
-        DynamicRegistryManager dynamicRegisryManager,
+        DynamicRegistryManager dynamicRegistryManager,
         @Nullable RecipeEntry<? extends AbstractCookingRecipe> recipe,
         SingleStackRecipeInput input,
         DefaultedList<ItemStack> inventory,
         int maxCount
     ) {
-        if (recipe != null && canAcceptRecipeOutput(dynamicRegisryManager, recipe, input, inventory, maxCount)) {
+        if (recipe != null && canAcceptRecipeOutput(dynamicRegistryManager, recipe, input, inventory, maxCount)) {
             ItemStack itemStack = inventory.get(0);
-            ItemStack itemStack2 = recipe.value().craft(input, dynamicRegisryManager);
+            ItemStack itemStack2 = recipe.value().craft(input, dynamicRegistryManager);
             ItemStack itemStack3 = inventory.get(2);
             if (itemStack3.isEmpty()) {
                 inventory.set(2, itemStack2.copy());

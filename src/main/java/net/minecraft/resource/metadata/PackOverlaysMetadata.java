@@ -13,7 +13,7 @@ public record PackOverlaysMetadata(List<PackOverlaysMetadata.Entry> overlays) {
         instance -> instance.group(PackOverlaysMetadata.Entry.CODEC.listOf().fieldOf("entries").forGetter(PackOverlaysMetadata::overlays))
             .apply(instance, PackOverlaysMetadata::new)
     );
-    public static final ResourceMetadataSerializer<PackOverlaysMetadata> SERIALIZER = ResourceMetadataSerializer.fromCodec("overlays", CODEC);
+    public static final ResourceMetadataSerializer<PackOverlaysMetadata> SERIALIZER = new ResourceMetadataSerializer<>("overlays", CODEC);
 
     private static DataResult<String> validate(String directoryName) {
         return !DIRECTORY_NAME_PATTERN.matcher(directoryName).matches()

@@ -2,12 +2,9 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.SkeletonEntityRenderState;
 import net.minecraft.entity.mob.SkeletonEntity;
-import net.minecraft.item.Items;
-import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -24,12 +21,6 @@ public class SkeletonEntityRenderer extends AbstractSkeletonEntityRenderer<Skele
 
     public SkeletonEntityRenderState createRenderState() {
         return new SkeletonEntityRenderState();
-    }
-
-    protected BipedEntityModel.ArmPose getArmPose(SkeletonEntity skeletonEntity, Arm arm) {
-        return skeletonEntity.getMainArm() == arm && skeletonEntity.isAttacking() && skeletonEntity.getMainHandStack().isOf(Items.BOW)
-            ? BipedEntityModel.ArmPose.BOW_AND_ARROW
-            : BipedEntityModel.ArmPose.EMPTY;
     }
 }
 

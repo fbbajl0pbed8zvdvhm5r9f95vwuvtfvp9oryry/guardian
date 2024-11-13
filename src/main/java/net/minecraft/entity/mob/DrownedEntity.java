@@ -267,8 +267,8 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    public TagKey<Item> getPreferredWeapon() {
-        return ItemTags.DROWNED_PREFERRED_WEAPON;
+    public TagKey<Item> getPreferredWeapons() {
+        return ItemTags.DROWNED_PREFERRED_WEAPONS;
     }
 
     public void setTargetingUnderwater(boolean targetingUnderwater) {

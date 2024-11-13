@@ -157,11 +157,19 @@ public class TexturedRenderLayers {
     }
 
     private static SpriteIdentifier createSignTextureId(WoodType type) {
-        return new SpriteIdentifier(SIGNS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/signs/" + type.name()));
+        return createSignTextureId(Identifier.ofVanilla(type.name()));
+    }
+
+    public static SpriteIdentifier createSignTextureId(Identifier id) {
+        return new SpriteIdentifier(SIGNS_ATLAS_TEXTURE, id.withPrefixedPath("entity/signs/"));
     }
 
     private static SpriteIdentifier createHangingSignTextureId(WoodType type) {
-        return new SpriteIdentifier(SIGNS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/signs/hanging/" + type.name()));
+        return createHangingSignTextureId(Identifier.ofVanilla(type.name()));
+    }
+
+    public static SpriteIdentifier createHangingSignTextureId(Identifier id) {
+        return new SpriteIdentifier(SIGNS_ATLAS_TEXTURE, id.withPrefixedPath("entity/signs/hanging/"));
     }
 
     public static SpriteIdentifier getSignTextureId(WoodType signType) {

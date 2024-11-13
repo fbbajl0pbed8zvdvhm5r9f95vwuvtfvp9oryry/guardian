@@ -1586,7 +1586,6 @@ public class ItemGroups {
                     entries.add(Items.ANCIENT_DEBRIS);
                     entries.add(Items.QUARTZ);
                     entries.add(Items.AMETHYST_SHARD);
-                    entries.add(Items.RESIN_CLUMP);
                     entries.add(Items.IRON_NUGGET);
                     entries.add(Items.GOLD_NUGGET);
                     entries.add(Items.IRON_INGOT);
@@ -1606,6 +1605,7 @@ public class ItemGroups {
                     entries.add(Items.LEATHER);
                     entries.add(Items.RABBIT_HIDE);
                     entries.add(Items.HONEYCOMB);
+                    entries.add(Items.RESIN_CLUMP);
                     entries.add(Items.INK_SAC);
                     entries.add(Items.GLOW_INK_SAC);
                     entries.add(Items.TURTLE_SCUTE);

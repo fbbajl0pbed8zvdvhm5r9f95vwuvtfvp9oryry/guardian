@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
@@ -34,10 +33,6 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
     public NativeImageBackedTexture(int width, int height, boolean useStb) {
         this.image = new NativeImage(width, height, useStb);
         TextureUtil.prepareImage(this.getGlId(), this.image.getWidth(), this.image.getHeight());
-    }
-
-    @Override
-    public void load(ResourceManager manager) {
     }
 
     public void upload() {

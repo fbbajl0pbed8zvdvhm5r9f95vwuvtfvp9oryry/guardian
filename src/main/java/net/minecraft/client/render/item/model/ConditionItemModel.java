@@ -37,7 +37,8 @@ public class ConditionItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
-        (this.property.getValue(stack, world, user, seed) ? this.onTrue : this.onFalse).update(state, stack, resolver, transformationMode, world, user, seed);
+        (this.property.getValue(stack, world, user, seed, transformationMode) ? this.onTrue : this.onFalse)
+            .update(state, stack, resolver, transformationMode, world, user, seed);
     }
 
     @Environment(EnvType.CLIENT)

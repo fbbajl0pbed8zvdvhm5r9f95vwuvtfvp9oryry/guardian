@@ -38,7 +38,7 @@ public class FlowerbedBlock extends PlantBlock implements Fertilizable {
             VoxelShape voxelShape = VoxelShapes.empty();
 
             for (int i = 0; i < flowerAmount; i++) {
-                int j = Math.floorMod(i - facing.getHorizontal(), 4);
+                int j = Math.floorMod(i - facing.getHorizontalQuarterTurns(), 4);
                 voxelShape = VoxelShapes.union(voxelShape, voxelShapes[j]);
             }
 

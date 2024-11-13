@@ -116,5 +116,10 @@ public class EndGatewayBlock extends BlockWithEntity implements Portal {
             return null;
         }
     }
+
+    @Override
+    protected BlockRenderType getRenderType(BlockState state) {
+        return BlockRenderType.INVISIBLE;
+    }
 }
 

@@ -88,11 +88,6 @@ public class DaylightDetectorBlock extends BlockWithEntity {
     }
 
     @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
-    @Override
     protected boolean emitsRedstonePower(BlockState state) {
         return true;
     }

@@ -112,8 +112,8 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser, Inven
     }
 
     @Override
-    public TagKey<Item> getPreferredWeapon() {
-        return ItemTags.PILLAGER_PREFERRED_WEAPON;
+    public TagKey<Item> getPreferredWeapons() {
+        return ItemTags.PILLAGER_PREFERRED_WEAPONS;
     }
 
     @Override

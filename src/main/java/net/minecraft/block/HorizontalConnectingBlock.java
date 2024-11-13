@@ -102,7 +102,7 @@ public abstract class HorizontalConnectingBlock extends Block implements Waterlo
     }
 
     private static int getDirectionMask(Direction dir) {
-        return 1 << dir.getHorizontal();
+        return 1 << dir.getHorizontalQuarterTurns();
     }
 
     protected int getShapeIndex(BlockState state) {

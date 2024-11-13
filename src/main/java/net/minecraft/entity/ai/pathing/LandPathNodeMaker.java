@@ -131,7 +131,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
             PathNode pathNode = this.getPathNode(node.x + direction.getOffsetX(), node.y, node.z + direction.getOffsetZ(), j, d, direction, pathNodeType2);
-            this.successors[direction.getHorizontal()] = pathNode;
+            this.successors[direction.getHorizontalQuarterTurns()] = pathNode;
             if (this.isValidAdjacentSuccessor(pathNode, node)) {
                 successors[i++] = pathNode;
             }
@@ -139,7 +139,9 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
         for (Direction direction2 : Direction.Type.HORIZONTAL) {
             Direction direction3 = direction2.rotateYClockwise();
-            if (this.isValidDiagonalSuccessor(node, this.successors[direction2.getHorizontal()], this.successors[direction3.getHorizontal()])) {
+            if (this.isValidDiagonalSuccessor(
+                node, this.successors[direction2.getHorizontalQuarterTurns()], this.successors[direction3.getHorizontalQuarterTurns()]
+            )) {
                 PathNode pathNode2 = this.getPathNode(
                     node.x + direction2.getOffsetX() + direction3.getOffsetX(),
                     node.y,

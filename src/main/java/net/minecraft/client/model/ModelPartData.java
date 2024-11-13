@@ -1,6 +1,5 @@
 package net.minecraft.client.model;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.List;
@@ -53,10 +52,7 @@ public class ModelPartData {
                     Object2ObjectArrayMap::new
                 )
             );
-        List<ModelPart.Cuboid> list = this.cuboidData
-            .stream()
-            .map(modelCuboidData -> modelCuboidData.createCuboid(textureWidth, textureHeight))
-            .collect(ImmutableList.toImmutableList());
+        List<ModelPart.Cuboid> list = this.cuboidData.stream().map(modelCuboidData -> modelCuboidData.createCuboid(textureWidth, textureHeight)).toList();
         ModelPart modelPart = new ModelPart(list, object2ObjectArrayMap);
         modelPart.setDefaultTransform(this.rotationData);
         modelPart.setTransform(this.rotationData);

@@ -270,14 +270,16 @@ public class MapState extends PersistentState {
                 this.removeDecoration(getFrameDecorationKey(mapFrameMarker.getEntityId()));
             }
 
-            MapFrameMarker mapFrameMarker2 = new MapFrameMarker(blockPos, itemFrameEntity.getHorizontalFacing().getHorizontal() * 90, itemFrameEntity.getId());
+            MapFrameMarker mapFrameMarker2 = new MapFrameMarker(
+                blockPos, itemFrameEntity.getHorizontalFacing().getHorizontalQuarterTurns() * 90, itemFrameEntity.getId()
+            );
             this.addDecoration(
                 MapDecorationTypes.FRAME,
                 player.getWorld(),
                 getFrameDecorationKey(itemFrameEntity.getId()),
                 blockPos.getX(),
                 blockPos.getZ(),
-                itemFrameEntity.getHorizontalFacing().getHorizontal() * 90,
+                itemFrameEntity.getHorizontalFacing().getHorizontalQuarterTurns() * 90,
                 null
             );
             this.frames.put(mapFrameMarker2.getKey(), mapFrameMarker2);

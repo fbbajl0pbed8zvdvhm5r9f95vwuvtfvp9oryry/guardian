@@ -60,11 +60,6 @@ public class StructureBlock extends BlockWithEntity implements OperatorBlock {
     }
 
     @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
-    @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
         builder.add(MODE);
     }

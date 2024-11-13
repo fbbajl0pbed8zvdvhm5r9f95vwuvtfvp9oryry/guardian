@@ -19,6 +19,7 @@ import net.minecraft.client.render.item.property.bool.HasComponentProperty;
 import net.minecraft.client.render.item.property.bool.UsingItemProperty;
 import net.minecraft.client.render.item.property.numeric.NumericProperty;
 import net.minecraft.client.render.item.property.select.ItemBlockStateProperty;
+import net.minecraft.client.render.item.property.select.LocalTimeProperty;
 import net.minecraft.client.render.item.property.select.SelectProperty;
 import net.minecraft.client.render.item.tint.ConstantTintSource;
 import net.minecraft.client.render.item.tint.TintSource;
@@ -107,7 +108,7 @@ public class ItemModels {
     }
 
     public static BooleanProperty hasComponentProperty(ComponentType<?> component) {
-        return new HasComponentProperty(component);
+        return new HasComponentProperty(component, false);
     }
 
     public static <T extends Comparable<T>> ItemModel.Unbaked select(Property<T> property, ItemModel.Unbaked fallback, Map<T, ItemModel.Unbaked> valuesToModels) {
@@ -116,6 +117,12 @@ public class ItemModels {
             return new SelectItemModel.SwitchCase<>(List.of(string), entry.getValue());
         }).toList();
         return select(new ItemBlockStateProperty(property.getName()), fallback, list);
+    }
+
+    public static ItemModel.Unbaked christmasSelect(ItemModel.Unbaked regularModel, ItemModel.Unbaked christmasModel) {
+        return select(
+            LocalTimeProperty.create("MM-dd", "", Optional.empty()), christmasModel, List.of(switchCase(List.of("12-24", "12-25", "12-26"), regularModel))
+        );
     }
 }
 

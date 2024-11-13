@@ -80,7 +80,7 @@ public class Camera {
             this.moveBy(-this.clipToSpace(4.0F * f), 0.0F, 0.0F);
         } else if (focusedEntity instanceof LivingEntity && ((LivingEntity)focusedEntity).isSleeping()) {
             Direction direction = ((LivingEntity)focusedEntity).getSleepingDirection();
-            this.setRotation(direction != null ? direction.asRotation() - 180.0F : 0.0F, 0.0F);
+            this.setRotation(direction != null ? direction.getPositiveHorizontalDegrees() - 180.0F : 0.0F, 0.0F);
             this.moveBy(0.0F, 0.3F, 0.0F);
         }
     }

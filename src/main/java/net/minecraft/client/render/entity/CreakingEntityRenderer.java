@@ -8,7 +8,6 @@ import net.minecraft.client.render.entity.model.CreakingEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.CreakingEntityRenderState;
 import net.minecraft.entity.mob.CreakingEntity;
-import net.minecraft.entity.mob.TransientCreakingEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -17,7 +16,7 @@ public class CreakingEntityRenderer<T extends CreakingEntity> extends MobEntityR
     private static final Identifier EYES_TEXTURE = Identifier.ofVanilla("textures/entity/creaking/creaking_eyes.png");
 
     public CreakingEntityRenderer(EntityRendererFactory.Context context) {
-        super(context, new CreakingEntityModel(context.getPart(EntityModelLayers.CREAKING)), 0.7F);
+        super(context, new CreakingEntityModel(context.getPart(EntityModelLayers.CREAKING)), 0.6F);
         this.addFeature(
             new EmissiveFeatureRenderer<>(this, EYES_TEXTURE, (state, tickDelta) -> 1.0F, CreakingEntityModel::getEmissiveParts, RenderLayer::getEyes, true)
         );
@@ -36,12 +35,12 @@ public class CreakingEntityRenderer<T extends CreakingEntity> extends MobEntityR
         creakingEntityRenderState.attackAnimationState.copyFrom(creakingEntity.attackAnimationState);
         creakingEntityRenderState.invulnerableAnimationState.copyFrom(creakingEntity.invulnerableAnimationState);
         creakingEntityRenderState.crumblingAnimationState.copyFrom(creakingEntity.crumblingAnimationState);
-        if (creakingEntity instanceof TransientCreakingEntity transientCreakingEntity && creakingEntity.crumblingAnimationState.isRunning()) {
+        if (creakingEntity.isCrumbling()) {
             creakingEntityRenderState.deathTime = 0.0F;
             creakingEntityRenderState.hurt = false;
-            creakingEntityRenderState.active = transientCreakingEntity.method_65122();
+            creakingEntityRenderState.glowingEyes = creakingEntity.hasGlowingEyesWhileCrumbling();
         } else {
-            creakingEntityRenderState.active = creakingEntity.isActive();
+            creakingEntityRenderState.glowingEyes = creakingEntity.isActive();
         }
 
         creakingEntityRenderState.unrooted = creakingEntity.isUnrooted();

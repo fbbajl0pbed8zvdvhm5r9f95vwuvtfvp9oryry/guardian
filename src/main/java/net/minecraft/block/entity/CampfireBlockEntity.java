@@ -100,11 +100,11 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
             }
         }
 
-        int j = state.get(CampfireBlock.FACING).getHorizontal();
+        int j = state.get(CampfireBlock.FACING).getHorizontalQuarterTurns();
 
         for (int k = 0; k < campfire.itemsBeingCooked.size(); k++) {
             if (!campfire.itemsBeingCooked.get(k).isEmpty() && random.nextFloat() < 0.2F) {
-                Direction direction = Direction.fromHorizontal(Math.floorMod(k + j, 4));
+                Direction direction = Direction.fromHorizontalQuarterTurns(Math.floorMod(k + j, 4));
                 float f = 0.3125F;
                 double d = pos.getX() + 0.5 - direction.getOffsetX() * 0.3125F + direction.rotateYClockwise().getOffsetX() * 0.3125F;
                 double e = pos.getY() + 0.5;

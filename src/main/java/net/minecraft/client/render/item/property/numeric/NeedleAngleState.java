@@ -17,7 +17,7 @@ public abstract class NeedleAngleState {
         this.wobble = wobble;
     }
 
-    public float getAngle(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed) {
+    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed) {
         Entity entity = user != null ? user : stack.getHolder();
         if (entity == null) {
             return 0.0F;

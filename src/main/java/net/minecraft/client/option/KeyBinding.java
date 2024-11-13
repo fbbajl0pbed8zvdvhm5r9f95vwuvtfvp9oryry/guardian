@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -204,6 +205,11 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     public void setPressed(boolean pressed) {
         this.pressed = pressed;
+    }
+
+    @Nullable
+    public static KeyBinding byId(String id) {
+        return KEYS_BY_ID.get(id);
     }
 }
 

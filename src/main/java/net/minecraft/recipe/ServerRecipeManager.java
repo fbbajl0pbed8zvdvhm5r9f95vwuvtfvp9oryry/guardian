@@ -129,7 +129,7 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
     }
 
     private static boolean isEnabled(FeatureSet features, Ingredient ingredient) {
-        return ingredient.getMatchingItems().stream().allMatch(entry -> entry.value().isEnabled(features));
+        return ingredient.getMatchingItems().allMatch(entry -> entry.value().isEnabled(features));
     }
 
     public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeEntry<T>> getFirstMatch(

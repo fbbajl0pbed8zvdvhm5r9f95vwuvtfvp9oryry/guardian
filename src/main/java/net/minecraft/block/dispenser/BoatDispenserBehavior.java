@@ -46,7 +46,7 @@ public class BoatDispenserBehavior extends ItemDispenserBehavior {
         if (abstractBoatEntity != null) {
             abstractBoatEntity.initPosition(e, f + h, g);
             EntityType.<AbstractBoatEntity>copier(serverWorld, stack, null).accept(abstractBoatEntity);
-            abstractBoatEntity.setYaw(direction.asRotation());
+            abstractBoatEntity.setYaw(direction.getPositiveHorizontalDegrees());
             serverWorld.spawnEntity(abstractBoatEntity);
             stack.decrement(1);
         }

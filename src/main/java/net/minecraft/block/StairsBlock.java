@@ -108,7 +108,7 @@ public class StairsBlock extends Block implements Waterloggable {
     }
 
     private int getShapeIndexIndex(BlockState state) {
-        return state.get(SHAPE).ordinal() * 4 + state.get(FACING).getHorizontal();
+        return state.get(SHAPE).ordinal() * 4 + state.get(FACING).getHorizontalQuarterTurns();
     }
 
     @Override

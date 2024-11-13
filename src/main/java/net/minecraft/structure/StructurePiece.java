@@ -74,7 +74,7 @@ public abstract class StructurePiece {
             BlockBox.CODEC.parse(NbtOps.INSTANCE, nbt.get("BB")).getOrThrow(error -> new IllegalArgumentException("Invalid boundingbox: " + error))
         );
         int i = nbt.getInt("O");
-        this.setOrientation(i == -1 ? null : Direction.fromHorizontal(i));
+        this.setOrientation(i == -1 ? null : Direction.fromHorizontalQuarterTurns(i));
     }
 
     protected static BlockBox createBox(int x, int y, int z, Direction orientation, int width, int height, int depth) {
@@ -92,7 +92,7 @@ public abstract class StructurePiece {
         nbtCompound.putString("id", Registries.STRUCTURE_PIECE.getId(this.getType()).toString());
         BlockBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox).resultOrPartial(LOGGER::error).ifPresent(nbtElement -> nbtCompound.put("BB", nbtElement));
         Direction direction = this.getFacing();
-        nbtCompound.putInt("O", direction == null ? -1 : direction.getHorizontal());
+        nbtCompound.putInt("O", direction == null ? -1 : direction.getHorizontalQuarterTurns());
         nbtCompound.putInt("GD", this.chainLength);
         this.writeNbt(context, nbtCompound);
         return nbtCompound;

@@ -20,10 +20,10 @@ public class BooleanProperties {
         ID_MAPPER.put(Identifier.ofVanilla("fishing_rod/cast"), FishingRodCastProperty.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("has_component"), HasComponentProperty.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("bundle/has_selected_item"), BundleHasSelectedItemProperty.CODEC);
-        ID_MAPPER.put(Identifier.ofVanilla("xmas"), XmasProperty.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("selected"), SelectedProperty.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("carried"), CarriedProperty.CODEC);
-        ID_MAPPER.put(Identifier.ofVanilla("shift_down"), ShiftDownProperty.CODEC);
+        ID_MAPPER.put(Identifier.ofVanilla("extended_view"), ExtendedViewProperty.CODEC);
+        ID_MAPPER.put(Identifier.ofVanilla("keybind_down"), KeybindDownProperty.CODEC);
     }
 }
 

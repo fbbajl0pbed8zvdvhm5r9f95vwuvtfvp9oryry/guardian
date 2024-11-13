@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
@@ -14,12 +13,12 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.resource.metadata.TextureResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.ResourceTexture;
-import net.minecraft.resource.DefaultResourcePack;
-import net.minecraft.resource.InputSupplier;
+import net.minecraft.client.texture.ReloadableTexture;
+import net.minecraft.client.texture.TextureContents;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.resource.ResourceFactory;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReload;
-import net.minecraft.resource.ResourceType;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
@@ -54,8 +53,8 @@ public class SplashOverlay extends Overlay {
         this.reloading = reloading;
     }
 
-    public static void init(MinecraftClient client) {
-        client.getTextureManager().registerTexture(LOGO, new SplashOverlay.LogoTexture());
+    public static void init(TextureManager textureManager) {
+        textureManager.registerTexture(LOGO, new SplashOverlay.LogoTexture());
     }
 
     private static int withAlpha(int color, int alpha) {
@@ -135,15 +134,15 @@ public class SplashOverlay extends Overlay {
         }
     }
 
-    private void renderProgressBar(DrawContext drawContext, int minX, int minY, int maxX, int maxY, float opacity) {
+    private void renderProgressBar(DrawContext context, int minX, int minY, int maxX, int maxY, float opacity) {
         int i = MathHelper.ceil((maxX - minX - 2) * this.progress);
         int j = Math.round(opacity * 255.0F);
         int k = ColorHelper.getArgb(j, 255, 255, 255);
-        drawContext.fill(minX + 2, minY + 2, minX + i, maxY - 2, k);
-        drawContext.fill(minX + 1, minY, maxX - 1, minY + 1, k);
-        drawContext.fill(minX + 1, maxY, maxX - 1, maxY - 1, k);
-        drawContext.fill(minX, minY, minX + 1, maxY, k);
-        drawContext.fill(maxX, minY, maxX - 1, maxY, k);
+        context.fill(minX + 2, minY + 2, minX + i, maxY - 2, k);
+        context.fill(minX + 1, minY, maxX - 1, minY + 1, k);
+        context.fill(minX + 1, maxY, maxX - 1, maxY - 1, k);
+        context.fill(minX, minY, minX + 1, maxY, k);
+        context.fill(maxX, minY, maxX - 1, maxY, k);
     }
 
     @Override
@@ -152,23 +151,17 @@ public class SplashOverlay extends Overlay {
     }
 
     @Environment(EnvType.CLIENT)
-    static class LogoTexture extends ResourceTexture {
+    static class LogoTexture extends ReloadableTexture {
         public LogoTexture() {
             super(SplashOverlay.LOGO);
         }
 
         @Override
-        protected ResourceTexture.TextureData loadTextureData(ResourceManager resourceManager) {
-            DefaultResourcePack defaultResourcePack = MinecraftClient.getInstance().getDefaultResourcePack();
-            InputSupplier<InputStream> inputSupplier = defaultResourcePack.open(ResourceType.CLIENT_RESOURCES, SplashOverlay.LOGO);
-            if (inputSupplier == null) {
-                return new ResourceTexture.TextureData(new FileNotFoundException(SplashOverlay.LOGO.toString()));
-            }
+        public TextureContents loadContents(ResourceManager resourceManager) throws IOException {
+            ResourceFactory resourceFactory = MinecraftClient.getInstance().getDefaultResourcePack().getFactory();
 
-            try (InputStream inputStream = inputSupplier.get()) {
-                return new ResourceTexture.TextureData(new TextureResourceMetadata(true, true), NativeImage.read(inputStream));
-            } catch (IOException iOException) {
-                return new ResourceTexture.TextureData(iOException);
+            try (InputStream inputStream = resourceFactory.open(SplashOverlay.LOGO)) {
+                return new TextureContents(NativeImage.read(inputStream), new TextureResourceMetadata(true, true));
             }
         }
     }

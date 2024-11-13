@@ -95,9 +95,11 @@ public class ModelTextures {
                 textures.values.forEach((textureId, entryx) -> {
                     switch (entryx) {
                         case ModelTextures.SpriteEntry spriteEntry:
+                            object2ObjectMap2.remove(textureId);
                             object2ObjectMap.put(textureId, spriteEntry.material());
                             break;
                         case ModelTextures.TextureReferenceEntry textureReferenceEntry:
+                            object2ObjectMap.remove(textureId);
                             object2ObjectMap2.put(textureId, textureReferenceEntry);
                             break;
                         default:

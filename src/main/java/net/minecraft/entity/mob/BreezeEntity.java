@@ -129,13 +129,10 @@ public class BreezeEntity extends HostileEntity {
                 this.addLongJumpingParticles();
         }
 
+        this.idleAnimationState.startIfNotRunning(this.age);
         if (entityPose != EntityPose.SLIDING && this.slidingAnimationState.isRunning()) {
             this.slidingBackAnimationState.start(this.age);
             this.slidingAnimationState.stop();
-        }
-
-        if (entityPose == EntityPose.STANDING) {
-            this.idleAnimationState.startIfNotRunning(this.age);
         }
 
         this.ticksUntilWhirlSound = this.ticksUntilWhirlSound == 0 ? this.random.nextBetween(1, 80) : this.ticksUntilWhirlSound - 1;

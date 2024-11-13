@@ -2,6 +2,7 @@ package net.minecraft.client.network;
 
 import com.google.common.base.Suppliers;
 import com.mojang.authlib.GameProfile;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -42,11 +43,11 @@ public class PlayerListEntry {
     private static Supplier<SkinTextures> texturesSupplier(GameProfile profile) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         PlayerSkinProvider playerSkinProvider = minecraftClient.getSkinProvider();
-        CompletableFuture<SkinTextures> completableFuture = playerSkinProvider.fetchSkinTextures(profile);
+        CompletableFuture<Optional<SkinTextures>> completableFuture = playerSkinProvider.fetchSkinTextures(profile);
         boolean bl = !minecraftClient.uuidEquals(profile.getId());
         SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(profile);
         return () -> {
-            SkinTextures skinTextures2 = completableFuture.getNow(skinTextures);
+            SkinTextures skinTextures2 = completableFuture.getNow(Optional.empty()).orElse(skinTextures);
             return bl && !skinTextures2.secure() ? skinTextures : skinTextures2;
         };
     }

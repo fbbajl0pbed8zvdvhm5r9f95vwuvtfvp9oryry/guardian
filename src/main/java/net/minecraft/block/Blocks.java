@@ -1184,7 +1184,7 @@ public class Blocks {
         AbstractBlock.Settings.create()
             .mapColor(MapColor.ORANGE)
             .instrument(NoteBlockInstrument.BASEDRUM)
-            .strength(5.0F)
+            .strength(10.0F)
             .sounds(BlockSoundGroup.CREAKING_HEART)
     );
     public static final Block OAK_STAIRS = registerOldStairsBlock("oak_stairs", OAK_PLANKS);

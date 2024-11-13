@@ -32,7 +32,7 @@ public class RotationCalculator {
             return 0;
         }
 
-        int i = direction.getHorizontal();
+        int i = direction.getHorizontalQuarterTurns();
         return i << this.precision - 2;
     }
 

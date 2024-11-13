@@ -959,7 +959,7 @@ public class WoodlandMansionGenerator {
                 layout.update(i + direction.getOffsetX(), j + direction.getOffsetZ(), UNSET, CORRIDOR);
 
                 for (int k = 0; k < 8; k++) {
-                    Direction direction2 = Direction.fromHorizontal(this.random.nextInt(4));
+                    Direction direction2 = Direction.fromHorizontalQuarterTurns(this.random.nextInt(4));
                     if (direction2 != direction.getOpposite() && (direction2 != Direction.EAST || !this.random.nextBoolean())) {
                         int l = i + direction.getOffsetX();
                         int m = j + direction.getOffsetZ();

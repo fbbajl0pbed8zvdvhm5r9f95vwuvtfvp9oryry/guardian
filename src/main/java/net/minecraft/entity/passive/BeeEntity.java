@@ -689,7 +689,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         this.hivePos = pos;
     }
 
-    static boolean isAttractive(BlockState state) {
+    public static boolean isAttractive(BlockState state) {
         if (state.isIn(BlockTags.BEE_ATTRACTIVE)) {
             if (state.get(Properties.WATERLOGGED, false)) {
                 return false;

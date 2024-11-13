@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.resource.metadata.ResourceMetadataMap;
-import net.minecraft.resource.metadata.ResourceMetadataReader;
+import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.PathUtil;
 import org.slf4j.Logger;
@@ -120,11 +120,11 @@ public class DefaultResourcePack implements ResourcePack {
 
     @Nullable
     @Override
-    public <T> T parseMetadata(ResourceMetadataReader<T> metaReader) {
+    public <T> T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) {
         InputSupplier<InputStream> inputSupplier = this.openRoot("pack.mcmeta");
         if (inputSupplier != null) {
             try (InputStream inputStream = inputSupplier.get()) {
-                T object = AbstractFileResourcePack.parseMetadata(metaReader, inputStream);
+                T object = AbstractFileResourcePack.parseMetadata(metadataSerializer, inputStream);
                 if (object != null) {
                     return object;
                 }
@@ -132,7 +132,7 @@ public class DefaultResourcePack implements ResourcePack {
             }
         }
 
-        return this.metadata.get(metaReader);
+        return this.metadata.get(metadataSerializer);
     }
 
     @Override

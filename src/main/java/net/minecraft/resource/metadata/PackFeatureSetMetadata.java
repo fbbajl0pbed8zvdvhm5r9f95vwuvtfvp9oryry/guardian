@@ -9,6 +9,6 @@ public record PackFeatureSetMetadata(FeatureSet flags) {
     private static final Codec<PackFeatureSetMetadata> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(FeatureFlags.CODEC.fieldOf("enabled").forGetter(PackFeatureSetMetadata::flags)).apply(instance, PackFeatureSetMetadata::new)
     );
-    public static final ResourceMetadataSerializer<PackFeatureSetMetadata> SERIALIZER = ResourceMetadataSerializer.fromCodec("features", CODEC);
+    public static final ResourceMetadataSerializer<PackFeatureSetMetadata> SERIALIZER = new ResourceMetadataSerializer<>("features", CODEC);
 }
 

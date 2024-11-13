@@ -331,8 +331,8 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     }
 
     @Override
-    public TagKey<Item> getPreferredWeapon() {
-        return ItemTags.PIGLIN_PREFERRED_WEAPON;
+    public TagKey<Item> getPreferredWeapons() {
+        return ItemTags.PIGLIN_PREFERRED_WEAPONS;
     }
 
     private boolean isCharging() {

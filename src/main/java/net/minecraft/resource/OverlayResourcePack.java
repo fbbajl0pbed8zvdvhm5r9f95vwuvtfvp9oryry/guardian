@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.resource.metadata.ResourceMetadataReader;
+import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 
 public class OverlayResourcePack implements ResourcePack {
@@ -68,8 +68,8 @@ public class OverlayResourcePack implements ResourcePack {
 
     @Nullable
     @Override
-    public <T> T parseMetadata(ResourceMetadataReader<T> metaReader) throws IOException {
-        return this.base.parseMetadata(metaReader);
+    public <T> T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) throws IOException {
+        return this.base.parseMetadata(metadataSerializer);
     }
 
     @Override

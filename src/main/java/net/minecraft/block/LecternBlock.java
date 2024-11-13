@@ -87,11 +87,6 @@ public class LecternBlock extends BlockWithEntity {
     }
 
     @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
-    @Override
     protected VoxelShape getCullingShape(BlockState state) {
         return BASE_SHAPE;
     }

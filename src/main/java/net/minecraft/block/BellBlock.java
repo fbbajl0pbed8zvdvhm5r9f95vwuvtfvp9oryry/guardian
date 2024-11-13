@@ -176,11 +176,6 @@ public class BellBlock extends BlockWithEntity {
         return this.getShape(state);
     }
 
-    @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
     @Nullable
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {

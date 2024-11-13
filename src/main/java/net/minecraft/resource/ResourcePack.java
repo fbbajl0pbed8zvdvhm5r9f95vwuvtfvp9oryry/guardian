@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.registry.VersionedIdentifier;
-import net.minecraft.resource.metadata.ResourceMetadataReader;
+import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 
 /**
@@ -33,7 +33,7 @@ public interface ResourcePack extends AutoCloseable {
     Set<String> getNamespaces(ResourceType type);
 
     @Nullable
-    <T> T parseMetadata(ResourceMetadataReader<T> metaReader) throws IOException;
+    <T> T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer) throws IOException;
 
     ResourcePackInfo getInfo();
 

@@ -49,7 +49,7 @@ public enum Direction implements StringIdentifiable {
     public static final PacketCodec<ByteBuf, Direction> PACKET_CODEC = PacketCodecs.indexed(ID_TO_VALUE_FUNCTION, Direction::getId);
     private final int id;
     private final int idOpposite;
-    private final int idHorizontal;
+    private final int horizontalQuarterTurns;
     private final String name;
     private final Direction.Axis axis;
     private final Direction.AxisDirection direction;
@@ -59,20 +59,20 @@ public enum Direction implements StringIdentifiable {
     private static final Direction[] VALUES = Arrays.stream(ALL).sorted(Comparator.comparingInt(direction -> direction.id)).toArray(Direction[]::new);
     private static final Direction[] HORIZONTAL = Arrays.stream(ALL)
         .filter(direction -> direction.getAxis().isHorizontal())
-        .sorted(Comparator.comparingInt(direction -> direction.idHorizontal))
+        .sorted(Comparator.comparingInt(direction -> direction.horizontalQuarterTurns))
         .toArray(Direction[]::new);
 
     Direction(
         final int id,
         final int idOpposite,
-        final int idHorizontal,
+        final int horizontalQuarterTurns,
         final String name,
         final Direction.AxisDirection direction,
         final Direction.Axis axis,
         final Vec3i vector
     ) {
         this.id = id;
-        this.idHorizontal = idHorizontal;
+        this.horizontalQuarterTurns = horizontalQuarterTurns;
         this.idOpposite = idOpposite;
         this.name = name;
         this.axis = axis;
@@ -136,7 +136,7 @@ public enum Direction implements StringIdentifiable {
         return Stream.of(ALL);
     }
 
-    public static float getHorizontalDegrees(Direction direction) {
+    public static float getHorizontalDegreesOrThrow(Direction direction) {
         return switch (direction) {
             case NORTH -> 180.0F;
             case SOUTH -> 0.0F;
@@ -161,8 +161,8 @@ public enum Direction implements StringIdentifiable {
         return this.id;
     }
 
-    public int getHorizontal() {
-        return this.idHorizontal;
+    public int getHorizontalQuarterTurns() {
+        return this.horizontalQuarterTurns;
     }
 
     public Direction.AxisDirection getDirection() {
@@ -294,12 +294,12 @@ public enum Direction implements StringIdentifiable {
         return VALUES[MathHelper.abs(id % VALUES.length)];
     }
 
-    public static Direction fromHorizontal(int value) {
-        return HORIZONTAL[MathHelper.abs(value % HORIZONTAL.length)];
+    public static Direction fromHorizontalQuarterTurns(int quarterTurns) {
+        return HORIZONTAL[MathHelper.abs(quarterTurns % HORIZONTAL.length)];
     }
 
-    public static Direction fromRotation(double rotation) {
-        return fromHorizontal(MathHelper.floor(rotation / 90.0 + 0.5) & 3);
+    public static Direction fromHorizontalDegrees(double angle) {
+        return fromHorizontalQuarterTurns(MathHelper.floor(angle / 90.0 + 0.5) & 3);
     }
 
     public static Direction from(Direction.Axis axis, Direction.AxisDirection direction) {
@@ -310,8 +310,8 @@ public enum Direction implements StringIdentifiable {
         };
     }
 
-    public float asRotation() {
-        return (this.idHorizontal & 3) * 90;
+    public float getPositiveHorizontalDegrees() {
+        return (this.horizontalQuarterTurns & 3) * 90;
     }
 
     public static Direction random(Random random) {

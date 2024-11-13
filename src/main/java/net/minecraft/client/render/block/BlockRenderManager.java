@@ -89,19 +89,14 @@ public class BlockRenderManager implements SynchronousResourceReloader {
     public void renderBlockAsEntity(BlockState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         BlockRenderType blockRenderType = state.getRenderType();
         if (blockRenderType != BlockRenderType.INVISIBLE) {
-            switch (blockRenderType) {
-                case MODEL:
-                    BakedModel bakedModel = this.getModel(state);
-                    int i = this.blockColors.getColor(state, null, null, 0);
-                    float f = (i >> 16 & 0xFF) / 255.0F;
-                    float g = (i >> 8 & 0xFF) / 255.0F;
-                    float h = (i & 0xFF) / 255.0F;
-                    this.blockModelRenderer
-                        .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), state, bakedModel, f, g, h, light, overlay);
-                    break;
-                case ENTITYBLOCK_ANIMATED:
-                    this.blockEntityModelsGetter.get().render(state.getBlock(), ModelTransformationMode.NONE, matrices, vertexConsumers, light, overlay);
-            }
+            BakedModel bakedModel = this.getModel(state);
+            int i = this.blockColors.getColor(state, null, null, 0);
+            float f = (i >> 16 & 0xFF) / 255.0F;
+            float g = (i >> 8 & 0xFF) / 255.0F;
+            float h = (i & 0xFF) / 255.0F;
+            this.blockModelRenderer
+                .render(matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), state, bakedModel, f, g, h, light, overlay);
+            this.blockEntityModelsGetter.get().render(state.getBlock(), ModelTransformationMode.NONE, matrices, vertexConsumers, light, overlay);
         }
     }
 

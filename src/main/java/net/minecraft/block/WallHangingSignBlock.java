@@ -152,7 +152,7 @@ public class WallHangingSignBlock extends AbstractSignBlock {
 
     @Override
     public float getRotationDegrees(BlockState state) {
-        return state.get(FACING).asRotation();
+        return state.get(FACING).getPositiveHorizontalDegrees();
     }
 
     @Override

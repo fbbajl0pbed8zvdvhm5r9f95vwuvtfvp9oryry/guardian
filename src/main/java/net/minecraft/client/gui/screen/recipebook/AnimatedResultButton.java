@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screen.recipebook;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,8 +29,9 @@ public class AnimatedResultButton extends ClickableWidget {
     private static final float field_32414 = 15.0F;
     private static final int field_32415 = 25;
     private static final Text MORE_RECIPES_TEXT = Text.translatable("gui.recipebook.moreRecipes");
-    private RecipeResultCollection resultCollection;
+    private RecipeResultCollection resultCollection = RecipeResultCollection.EMPTY;
     private List<AnimatedResultButton.Result> results = List.of();
+    private boolean allResultsEqual;
     private final CurrentIndexProvider currentIndexProvider;
     private float bounce;
 
@@ -46,11 +48,30 @@ public class AnimatedResultButton extends ClickableWidget {
             filteringCraftable ? RecipeResultCollection.RecipeFilterMode.CRAFTABLE : RecipeResultCollection.RecipeFilterMode.ANY
         );
         this.results = list.stream().map(entry -> new AnimatedResultButton.Result(entry.id(), entry.getStacks(context))).toList();
+        this.allResultsEqual = areAllResultsEqual(this.results);
         List<NetworkRecipeId> list2 = list.stream().map(RecipeDisplayEntry::id).filter(results.getRecipeBook()::isHighlighted).toList();
         if (!list2.isEmpty()) {
             list2.forEach(results::onRecipeDisplayed);
             this.bounce = 15.0F;
         }
+    }
+
+    private static boolean areAllResultsEqual(List<AnimatedResultButton.Result> results) {
+        Iterator<ItemStack> iterator = results.stream().flatMap(result -> result.displayItems().stream()).iterator();
+        if (!iterator.hasNext()) {
+            return true;
+        }
+
+        ItemStack itemStack = iterator.next();
+
+        while (iterator.hasNext()) {
+            ItemStack itemStack2 = iterator.next();
+            if (!ItemStack.areItemsAndComponentsEqual(itemStack, itemStack2)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public RecipeResultCollection getResultCollection() {
@@ -85,7 +106,7 @@ public class AnimatedResultButton extends ClickableWidget {
         context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, this.getX(), this.getY(), this.width, this.height);
         ItemStack itemStack = this.getDisplayStack();
         int i = 4;
-        if (this.resultCollection.hasSingleOutput() && this.hasMultipleResults()) {
+        if (this.hasMultipleResults() && this.allResultsEqual) {
             context.drawItem(itemStack, this.getX() + i + 1, this.getY() + i + 1, 0, 10);
             i--;
         }

@@ -53,7 +53,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             bannerBlockModel = this.standingModel;
             bannerFlagBlockModel = this.standingFlagModel;
         } else {
-            g = -blockState.get(WallBannerBlock.FACING).asRotation();
+            g = -blockState.get(WallBannerBlock.FACING).getPositiveHorizontalDegrees();
             bannerBlockModel = this.wallModel;
             bannerFlagBlockModel = this.wallFlagModel;
         }

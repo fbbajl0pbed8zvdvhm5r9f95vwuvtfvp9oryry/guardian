@@ -23,7 +23,7 @@ public class CompassProperty implements NumericProperty {
 
     @Override
     public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity holder, int seed) {
-        return this.state.getAngle(stack, world, holder, seed);
+        return this.state.getValue(stack, world, holder, seed);
     }
 
     @Override

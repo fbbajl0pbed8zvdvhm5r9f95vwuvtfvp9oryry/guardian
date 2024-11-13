@@ -3,7 +3,6 @@ package net.minecraft.recipe;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -11,7 +10,6 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.book.RecipeBookCategory;
 import net.minecraft.recipe.display.RecipeDisplay;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.context.ContextParameterMap;
 
 /**
@@ -41,12 +39,7 @@ public record RecipeDisplayEntry(
     }
 
     public boolean isCraftable(RecipeFinder finder) {
-        if (this.craftingRequirements.isEmpty()) {
-            return false;
-        }
-
-        List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> list = this.craftingRequirements.get().stream().map(IngredientPlacement::sort).toList();
-        return finder.isCraftable(list, null);
+        return this.craftingRequirements.isEmpty() ? false : finder.isCraftable(this.craftingRequirements.get(), null);
     }
 }
 

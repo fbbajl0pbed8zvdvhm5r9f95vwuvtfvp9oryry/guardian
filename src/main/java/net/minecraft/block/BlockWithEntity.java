@@ -32,11 +32,6 @@ public abstract class BlockWithEntity extends Block implements BlockEntityProvid
     protected abstract MapCodec<? extends BlockWithEntity> getCodec();
 
     @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.INVISIBLE;
-    }
-
-    @Override
     protected boolean onSyncedBlockEvent(BlockState state, World world, BlockPos pos, int type, int data) {
         super.onSyncedBlockEvent(state, world, pos, type, data);
         BlockEntity blockEntity = world.getBlockEntity(pos);

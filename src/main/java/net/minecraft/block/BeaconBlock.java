@@ -51,10 +51,5 @@ public class BeaconBlock extends BlockWithEntity implements Stainable {
 
         return ActionResult.SUCCESS;
     }
-
-    @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
 }
 

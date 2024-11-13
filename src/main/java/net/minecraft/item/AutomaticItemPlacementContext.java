@@ -66,7 +66,7 @@ public class AutomaticItemPlacementContext extends ItemPlacementContext {
 
     @Override
     public float getPlayerYaw() {
-        return this.facing.getHorizontal() * 90;
+        return this.facing.getHorizontalQuarterTurns() * 90;
     }
 }
 

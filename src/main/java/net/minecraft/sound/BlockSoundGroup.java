@@ -1036,7 +1036,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_RESIN_BREAK,
         SoundEvents.BLOCK_RESIN_STEP,
         SoundEvents.BLOCK_RESIN_PLACE,
-        SoundEvents.BLOCK_RESIN_HIT,
+        SoundEvents.INTENTIONALLY_EMPTY,
         SoundEvents.BLOCK_RESIN_FALL
     );
     public static final BlockSoundGroup RESIN_BRICKS = new BlockSoundGroup(

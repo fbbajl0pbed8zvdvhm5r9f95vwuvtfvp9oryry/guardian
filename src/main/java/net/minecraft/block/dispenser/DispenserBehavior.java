@@ -105,21 +105,26 @@ public interface DispenserBehavior {
             DispenserBlock.registerBehavior(spawnEggItem, itemDispenserBehavior);
         }
 
-        DispenserBlock.registerBehavior(Items.ARMOR_STAND, new ItemDispenserBehavior() {
-            @Override
-            public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                Direction direction = pointer.state().get(DispenserBlock.FACING);
-                BlockPos blockPos = pointer.pos().offset(direction);
-                ServerWorld serverWorld = pointer.world();
-                Consumer<ArmorStandEntity> consumer = EntityType.copier(armorStand -> armorStand.setYaw(direction.asRotation()), serverWorld, stack, null);
-                ArmorStandEntity armorStandEntity = EntityType.ARMOR_STAND.spawn(serverWorld, consumer, blockPos, SpawnReason.DISPENSER, false, false);
-                if (armorStandEntity != null) {
-                    stack.decrement(1);
-                }
+        DispenserBlock.registerBehavior(
+            Items.ARMOR_STAND,
+            new ItemDispenserBehavior() {
+                @Override
+                public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+                    Direction direction = pointer.state().get(DispenserBlock.FACING);
+                    BlockPos blockPos = pointer.pos().offset(direction);
+                    ServerWorld serverWorld = pointer.world();
+                    Consumer<ArmorStandEntity> consumer = EntityType.copier(
+                        armorStand -> armorStand.setYaw(direction.getPositiveHorizontalDegrees()), serverWorld, stack, null
+                    );
+                    ArmorStandEntity armorStandEntity = EntityType.ARMOR_STAND.spawn(serverWorld, consumer, blockPos, SpawnReason.DISPENSER, false, false);
+                    if (armorStandEntity != null) {
+                        stack.decrement(1);
+                    }
 
-                return stack;
+                    return stack;
+                }
             }
-        });
+        );
         DispenserBlock.registerBehavior(
             Items.SADDLE,
             new FallibleItemDispenserBehavior() {

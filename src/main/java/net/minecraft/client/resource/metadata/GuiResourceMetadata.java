@@ -14,6 +14,6 @@ public record GuiResourceMetadata(Scaling scaling) {
         instance -> instance.group(Scaling.CODEC.optionalFieldOf("scaling", Scaling.STRETCH).forGetter(GuiResourceMetadata::scaling))
             .apply(instance, GuiResourceMetadata::new)
     );
-    public static final ResourceMetadataSerializer<GuiResourceMetadata> SERIALIZER = ResourceMetadataSerializer.fromCodec("gui", CODEC);
+    public static final ResourceMetadataSerializer<GuiResourceMetadata> SERIALIZER = new ResourceMetadataSerializer<>("gui", CODEC);
 }
 

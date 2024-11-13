@@ -285,6 +285,10 @@ public final class ItemStack implements ComponentHolder {
         return !this.isEmpty() ? this.components.immutableCopy() : ComponentMap.EMPTY;
     }
 
+    public boolean hasChangedComponent(ComponentType<?> type) {
+        return !this.isEmpty() && this.components.hasChanged(type);
+    }
+
     public ItemStack(ItemConvertible item) {
         this(item, 1);
     }

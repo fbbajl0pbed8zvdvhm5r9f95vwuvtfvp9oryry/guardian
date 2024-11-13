@@ -8,13 +8,16 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ModelTransformationMode;
 
 @Environment(EnvType.CLIENT)
 public record CarriedProperty() implements BooleanProperty {
     public static final MapCodec<CarriedProperty> CODEC = MapCodec.unit(new CarriedProperty());
 
     @Override
-    public boolean getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed) {
+    public boolean getValue(
+        ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed, ModelTransformationMode modelTransformationMode
+    ) {
         return user instanceof ClientPlayerEntity clientPlayerEntity && clientPlayerEntity.currentScreenHandler.getCursorStack() == stack;
     }
 

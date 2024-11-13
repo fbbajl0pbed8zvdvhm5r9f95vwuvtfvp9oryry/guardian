@@ -110,7 +110,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         matrixStack.push();
         Direction direction = decoratedPotBlockEntity.getHorizontalFacing();
         matrixStack.translate(0.5, 0.0, 0.5);
-        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - direction.asRotation()));
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - direction.getPositiveHorizontalDegrees()));
         matrixStack.translate(-0.5, 0.0, -0.5);
         DecoratedPotBlockEntity.WobbleType wobbleType = decoratedPotBlockEntity.lastWobbleType;
         if (wobbleType != null && decoratedPotBlockEntity.getWorld() != null) {

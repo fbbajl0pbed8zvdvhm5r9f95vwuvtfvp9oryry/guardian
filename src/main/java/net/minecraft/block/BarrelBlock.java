@@ -71,11 +71,6 @@ public class BarrelBlock extends BlockWithEntity {
     }
 
     @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
-    @Override
     protected boolean hasComparatorOutput(BlockState state) {
         return true;
     }

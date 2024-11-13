@@ -60,7 +60,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         float g;
         if (direction.getAxis().isHorizontal()) {
             f = 0.0F;
-            g = 180.0F - direction.asRotation();
+            g = 180.0F - direction.getPositiveHorizontalDegrees();
         } else {
             f = -90 * direction.getDirection().offset();
             g = 180.0F;

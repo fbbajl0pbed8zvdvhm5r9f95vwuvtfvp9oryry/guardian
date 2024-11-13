@@ -1,12 +1,15 @@
 package net.minecraft.recipe;
 
+import com.google.common.annotations.VisibleForTesting;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.objects.ObjectIterable;
+import it.unimi.dsi.fastutil.objects.Reference2IntMaps;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import it.unimi.dsi.fastutil.objects.Reference2IntMap.Entry;
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.Nullable;
 
 /**
@@ -15,10 +18,6 @@ import javax.annotation.Nullable;
  */
 public class RecipeMatcher<T> {
     public final Reference2IntOpenHashMap<T> available = new Reference2IntOpenHashMap<>();
-
-    boolean hasAny(T input) {
-        return this.available.getInt(input) > 0;
-    }
 
     boolean hasAtLeast(T input, int minimum) {
         return this.available.getInt(input) >= minimum;
@@ -45,11 +44,11 @@ public class RecipeMatcher<T> {
         this.available.addTo(input, count);
     }
 
-    public boolean match(List<RecipeMatcher.RawIngredient<T>> ingredients, int quantity, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
+    public boolean match(List<? extends RecipeMatcher.RawIngredient<T>> ingredients, int quantity, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
         return new RecipeMatcher.Matcher(ingredients).match(quantity, itemCallback);
     }
 
-    public int countCrafts(List<RecipeMatcher.RawIngredient<T>> ingredients, int max, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
+    public int countCrafts(List<? extends RecipeMatcher.RawIngredient<T>> ingredients, int max, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
         return new RecipeMatcher.Matcher(ingredients).countCrafts(max, itemCallback);
     }
 
@@ -61,23 +60,76 @@ public class RecipeMatcher<T> {
         this.addInput(input, count);
     }
 
+    List<T> createItemRequirementList(Iterable<? extends RecipeMatcher.RawIngredient<T>> ingredients) {
+        List<T> list = new ArrayList<>();
+
+        for (Entry<T> entry : Reference2IntMaps.fastIterable(this.available)) {
+            if (entry.getIntValue() > 0 && anyAccept(ingredients, entry.getKey())) {
+                list.add(entry.getKey());
+            }
+        }
+
+        return list;
+    }
+
+    private static <T> boolean anyAccept(Iterable<? extends RecipeMatcher.RawIngredient<T>> ingredients, T item) {
+        for (RecipeMatcher.RawIngredient<T> rawIngredient : ingredients) {
+            if (rawIngredient.acceptsItem(item)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @VisibleForTesting
+    public int getMaximumCrafts(List<? extends RecipeMatcher.RawIngredient<T>> ingredients) {
+        int i = Integer.MAX_VALUE;
+        ObjectIterable<Entry<T>> objectIterable = Reference2IntMaps.fastIterable(this.available);
+
+        label31:
+        for (RecipeMatcher.RawIngredient<T> rawIngredient : ingredients) {
+            int j = 0;
+
+            for (Entry<T> entry : objectIterable) {
+                int k = entry.getIntValue();
+                if (k > j) {
+                    if (rawIngredient.acceptsItem(entry.getKey())) {
+                        j = k;
+                    }
+
+                    if (j >= i) {
+                        continue label31;
+                    }
+                }
+            }
+
+            i = j;
+            if (i == 0) {
+                break;
+            }
+        }
+
+        return i;
+    }
+
     @FunctionalInterface
     public interface ItemCallback<T> {
         void accept(T item);
     }
 
     class Matcher {
-        private final List<RecipeMatcher.RawIngredient<T>> ingredients;
+        private final List<? extends RecipeMatcher.RawIngredient<T>> ingredients;
         private final int totalIngredients;
         private final List<T> requiredItems;
         private final int totalRequiredItems;
         private final BitSet bits;
         private final IntList ingredientItemLookup = new IntArrayList();
 
-        public Matcher(final List<RecipeMatcher.RawIngredient<T>> ingredients) {
+        public Matcher(final List<? extends RecipeMatcher.RawIngredient<T>> ingredients) {
             this.ingredients = ingredients;
-            this.totalIngredients = this.ingredients.size();
-            this.requiredItems = this.createItemRequirementList();
+            this.totalIngredients = ingredients.size();
+            this.requiredItems = RecipeMatcher.this.createItemRequirementList(ingredients);
             this.totalRequiredItems = this.requiredItems.size();
             this.bits = new BitSet(
                 this.getVisitedIngredientIndexCount()
@@ -91,10 +143,10 @@ public class RecipeMatcher<T> {
 
         private void initItemMatch() {
             for (int i = 0; i < this.totalIngredients; i++) {
-                List<T> list = this.ingredients.get(i).allowedItems();
+                RecipeMatcher.RawIngredient<T> rawIngredient = (RecipeMatcher.RawIngredient<T>)this.ingredients.get(i);
 
                 for (int j = 0; j < this.totalRequiredItems; j++) {
-                    if (list.contains(this.requiredItems.get(j))) {
+                    if (rawIngredient.acceptsItem(this.requiredItems.get(j))) {
                         this.setMatch(j, i);
                     }
                 }
@@ -155,17 +207,6 @@ public class RecipeMatcher<T> {
 
         private static boolean isItem(int index) {
             return (index & 1) == 0;
-        }
-
-        private List<T> createItemRequirementList() {
-            Set<T> set = new ReferenceOpenHashSet<>();
-
-            for (RecipeMatcher.RawIngredient<T> rawIngredient : this.ingredients) {
-                set.addAll(rawIngredient.allowedItems());
-            }
-
-            set.removeIf(item -> !RecipeMatcher.this.hasAny((T)item));
-            return List.copyOf(set);
         }
 
         @Nullable
@@ -357,7 +398,7 @@ public class RecipeMatcher<T> {
 
         public int countCrafts(int max, @Nullable RecipeMatcher.ItemCallback<T> itemCallback) {
             int i = 0;
-            int j = Math.min(max, this.getMaximumCrafts()) + 1;
+            int j = Math.min(max, RecipeMatcher.this.getMaximumCrafts(this.ingredients)) + 1;
 
             while (true) {
                 int k = (i + j) / 2;
@@ -376,32 +417,11 @@ public class RecipeMatcher<T> {
                 }
             }
         }
-
-        private int getMaximumCrafts() {
-            int i = Integer.MAX_VALUE;
-
-            for (RecipeMatcher.RawIngredient<T> rawIngredient : this.ingredients) {
-                int j = 0;
-
-                for (T object : rawIngredient.allowedItems()) {
-                    j = Math.max(j, RecipeMatcher.this.available.getInt(object));
-                }
-
-                if (i > 0) {
-                    i = Math.min(i, j);
-                }
-            }
-
-            return i;
-        }
     }
 
-    public record RawIngredient<T>(List<T> allowedItems) {
-        public RawIngredient {
-            if (allowedItems.isEmpty()) {
-                throw new IllegalArgumentException("Ingredients can't be empty");
-            }
-        }
+    @FunctionalInterface
+    public interface RawIngredient<T> {
+        boolean acceptsItem(T entry);
     }
 }
 

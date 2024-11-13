@@ -212,8 +212,8 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
     }
 
     @Override
-    public TagKey<Item> getPreferredWeapon() {
-        return ItemTags.SKELETON_PREFERRED_WEAPON;
+    public TagKey<Item> getPreferredWeapons() {
+        return ItemTags.SKELETON_PREFERRED_WEAPONS;
     }
 
     @Override

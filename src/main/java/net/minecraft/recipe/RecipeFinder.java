@@ -1,13 +1,10 @@
 package net.minecraft.recipe;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 
 public class RecipeFinder {
@@ -30,28 +27,23 @@ public class RecipeFinder {
         }
     }
 
-    public static RecipeMatcher.RawIngredient<RegistryEntry<Item>> sort(Stream<RegistryEntry<Item>> items) {
-        List<RegistryEntry<Item>> list = items.sorted(Comparator.comparingInt(item -> Registries.ITEM.getRawId(item.value()))).toList();
-        return new RecipeMatcher.RawIngredient<>(list);
-    }
-
     public boolean isCraftable(Recipe<?> recipe, @Nullable RecipeMatcher.ItemCallback<RegistryEntry<Item>> itemCallback) {
         return this.isCraftable(recipe, 1, itemCallback);
     }
 
     public boolean isCraftable(Recipe<?> recipe, int quantity, @Nullable RecipeMatcher.ItemCallback<RegistryEntry<Item>> itemCallback) {
         IngredientPlacement ingredientPlacement = recipe.getIngredientPlacement();
-        return ingredientPlacement.hasNoPlacement() ? false : this.isCraftable(ingredientPlacement.getRawIngredients(), quantity, itemCallback);
+        return ingredientPlacement.hasNoPlacement() ? false : this.isCraftable(ingredientPlacement.getIngredients(), quantity, itemCallback);
     }
 
     public boolean isCraftable(
-        List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> rawIngredients, @Nullable RecipeMatcher.ItemCallback<RegistryEntry<Item>> itemCallback
+        List<? extends RecipeMatcher.RawIngredient<RegistryEntry<Item>>> rawIngredients, @Nullable RecipeMatcher.ItemCallback<RegistryEntry<Item>> itemCallback
     ) {
         return this.isCraftable(rawIngredients, 1, itemCallback);
     }
 
     private boolean isCraftable(
-        List<RecipeMatcher.RawIngredient<RegistryEntry<Item>>> rawIngredients,
+        List<? extends RecipeMatcher.RawIngredient<RegistryEntry<Item>>> rawIngredients,
         int quantity,
         @Nullable RecipeMatcher.ItemCallback<RegistryEntry<Item>> itemCallback
     ) {
@@ -63,7 +55,7 @@ public class RecipeFinder {
     }
 
     public int countCrafts(Recipe<?> recipe, int max, @Nullable RecipeMatcher.ItemCallback<RegistryEntry<Item>> itemCallback) {
-        return this.recipeMatcher.countCrafts(recipe.getIngredientPlacement().getRawIngredients(), max, itemCallback);
+        return this.recipeMatcher.countCrafts(recipe.getIngredientPlacement().getIngredients(), max, itemCallback);
     }
 
     public void clear() {

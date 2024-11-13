@@ -1779,6 +1779,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
         this.getOrCreateTagBuilder(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(Blocks.HONEY_BLOCK).add(Blocks.SOUL_SAND).add(Blocks.MUD);
         this.getOrCreateTagBuilder(BlockTags.REPLACEABLE_BY_TREES)
             .addTag(BlockTags.LEAVES)
+            .addTag(BlockTags.SMALL_FLOWERS)
+            .add(Blocks.PALE_MOSS_CARPET)
             .add(
                 Blocks.SHORT_GRASS,
                 Blocks.FERN,

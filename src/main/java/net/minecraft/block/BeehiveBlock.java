@@ -257,11 +257,6 @@ public class BeehiveBlock extends BlockWithEntity {
         builder.add(HONEY_LEVEL, FACING);
     }
 
-    @Override
-    protected BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
-    }
-
     @Nullable
     @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {

@@ -46,6 +46,7 @@ import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -676,7 +677,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && (this.isSneaking() || !this.isSleeping() && !this.canChangeIntoPose(EntityPose.STANDING));
         this.input.tick();
         this.client.getTutorialManager().onMovement(this.input);
-        if (this.isUsingItem() && !this.hasVehicle()) {
+        if (this.isUsingItem() && !this.hasVehicle() && !this.isSubmergedInWater()) {
             this.setSprinting(false);
             this.input.movementSideways *= 0.2F;
             this.input.movementForward *= 0.2F;
@@ -686,7 +687,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
             this.input.movementSideways *= f;
             this.input.movementForward *= f;
-        } else if (this.isGliding() || this.hasVehicle() || this.isBlind()) {
+        } else if (this.isGliding() || this.hasVehicle() && !this.isRidingCamel() || this.isBlind()) {
             this.setSprinting(false);
         }
 
@@ -824,6 +825,10 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             playerAbilities.flying = false;
             this.sendAbilitiesUpdate();
         }
+    }
+
+    private boolean isRidingCamel() {
+        return this.getVehicle() != null && this.getVehicle().getType() == EntityType.CAMEL;
     }
 
     private boolean isBlind() {
