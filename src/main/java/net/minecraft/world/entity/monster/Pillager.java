@@ -114,7 +114,7 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
 
     @Override
     public TagKey<Item> getPreferredWeaponType() {
-        return ItemTags.PILLAGER_PREFERRED_WEAPON;
+        return ItemTags.PILLAGER_PREFERRED_WEAPONS;
     }
 
     @Override

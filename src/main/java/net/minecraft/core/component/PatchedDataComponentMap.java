@@ -62,6 +62,10 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return (T)(optional != null ? optional.orElse(null) : this.prototype.get(dataComponentType));
     }
 
+    public boolean hasNonDefault(DataComponentType<?> dataComponentType) {
+        return this.patch.containsKey(dataComponentType);
+    }
+
     @Nullable
     public <T> T set(DataComponentType<? super T> dataComponentType, @Nullable T object) {
         this.ensureMapOwnership();

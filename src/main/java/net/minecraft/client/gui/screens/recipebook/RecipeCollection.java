@@ -11,36 +11,16 @@ import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
-import net.minecraft.world.item.crafting.display.SlotDisplay;
 
 @Environment(EnvType.CLIENT)
 public class RecipeCollection {
+    public static final RecipeCollection EMPTY = new RecipeCollection(List.of());
     private final List<RecipeDisplayEntry> entries;
-    private final boolean singleResultItem;
     private final Set<RecipeDisplayId> craftable = new HashSet<>();
     private final Set<RecipeDisplayId> selected = new HashSet<>();
 
     public RecipeCollection(List<RecipeDisplayEntry> list) {
         this.entries = list;
-        if (list.size() <= 1) {
-            this.singleResultItem = true;
-        } else {
-            this.singleResultItem = allRecipesHaveSameResult(this.entries);
-        }
-    }
-
-    private static boolean allRecipesHaveSameResult(List<RecipeDisplayEntry> list) {
-        int i = list.size();
-        SlotDisplay slotDisplay = list.getFirst().display().result();
-
-        for (int j = 1; j < i; j++) {
-            SlotDisplay slotDisplay2 = list.get(j).display().result();
-            if (!slotDisplay2.equals(slotDisplay)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     public void selectRecipes(StackedItemContents stackedItemContents, Predicate<RecipeDisplay> predicate) {
@@ -91,10 +71,6 @@ public class RecipeCollection {
         }
 
         return list;
-    }
-
-    public boolean hasSingleResultItem() {
-        return this.singleResultItem;
     }
 
     @Environment(EnvType.CLIENT)

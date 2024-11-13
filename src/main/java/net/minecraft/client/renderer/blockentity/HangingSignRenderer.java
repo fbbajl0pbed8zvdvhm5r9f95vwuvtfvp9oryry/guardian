@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Arrays;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -21,15 +23,13 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
-import net.minecraft.world.level.block.SignBlock;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class HangingSignRenderer extends SignRenderer {
+public class HangingSignRenderer extends AbstractSignRenderer {
     private static final String PLANK = "plank";
     private static final String V_CHAINS = "vChains";
     private static final String NORMAL_CHAINS = "normalChains";
@@ -53,48 +53,59 @@ public class HangingSignRenderer extends SignRenderer {
         this.hangingSignModels = stream.collect(
             ImmutableMap.toImmutableMap(
                 modelKey -> (HangingSignRenderer.ModelKey)modelKey,
-                modelKey -> new Model.Simple(
-                    context.bakeLayer(ModelLayers.createHangingSignModelName(modelKey.woodType, modelKey.attachmentType)), RenderType::entityCutoutNoCull
-                )
+                modelKey -> createSignModel(context.getModelSet(), modelKey.woodType, modelKey.attachmentType)
             )
         );
     }
 
+    public static Model createSignModel(EntityModelSet entityModelSet, WoodType woodType, HangingSignRenderer.AttachmentType attachmentType) {
+        return new Model.Simple(entityModelSet.bakeLayer(ModelLayers.createHangingSignModelName(woodType, attachmentType)), RenderType::entityCutoutNoCull);
+    }
+
     @Override
-    public float getSignModelRenderScale() {
+    protected float getSignModelRenderScale() {
         return 1.0F;
     }
 
     @Override
-    public float getSignTextRenderScale() {
+    protected float getSignTextRenderScale() {
         return 0.9F;
     }
 
-    @Override
-    public void render(SignBlockEntity signBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
-        BlockState blockState = signBlockEntity.getBlockState();
-        SignBlock signBlock = (SignBlock)blockState.getBlock();
-        WoodType woodType = SignBlock.getWoodType(signBlock);
-        HangingSignRenderer.AttachmentType attachmentType = HangingSignRenderer.AttachmentType.byBlockState(blockState);
-        Model model = this.hangingSignModels.get(new HangingSignRenderer.ModelKey(woodType, attachmentType));
-        this.renderSignWithText(signBlockEntity, poseStack, multiBufferSource, i, j, blockState, signBlock, woodType, model);
-    }
-
-    @Override
-    void translateSign(PoseStack poseStack, float f, BlockState blockState) {
+    private static void translateBase(PoseStack poseStack, float f) {
         poseStack.translate(0.5, 0.9375, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(f));
         poseStack.translate(0.0F, -0.3125F, 0.0F);
     }
 
     @Override
-    Material getSignMaterial(WoodType woodType) {
+    protected void translateSign(PoseStack poseStack, float f, BlockState blockState) {
+        translateBase(poseStack, f);
+    }
+
+    @Override
+    protected Model getSignModel(BlockState blockState, WoodType woodType) {
+        HangingSignRenderer.AttachmentType attachmentType = HangingSignRenderer.AttachmentType.byBlockState(blockState);
+        return this.hangingSignModels.get(new HangingSignRenderer.ModelKey(woodType, attachmentType));
+    }
+
+    @Override
+    protected Material getSignMaterial(WoodType woodType) {
         return Sheets.getHangingSignMaterial(woodType);
     }
 
     @Override
-    Vec3 getTextOffset() {
+    protected Vec3 getTextOffset() {
         return TEXT_OFFSET;
+    }
+
+    public static void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Model model, Material material) {
+        poseStack.pushPose();
+        translateBase(poseStack, 0.0F);
+        poseStack.scale(1.0F, -1.0F, -1.0F);
+        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, model::renderType);
+        model.renderToBuffer(poseStack, vertexConsumer, i, j);
+        poseStack.popPose();
     }
 
     public static LayerDefinition createHangingSignLayer(HangingSignRenderer.AttachmentType attachmentType) {

@@ -271,10 +271,5 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     protected BlockState mirror(BlockState blockState, Mirror mirror) {
         return blockState.rotate(mirror.getRotation(blockState.getValue(HORIZONTAL_FACING)));
     }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
-    }
 }
 

@@ -35,7 +35,7 @@ public class ConditionalItemModel implements ItemModel {
         @Nullable LivingEntity livingEntity,
         int i
     ) {
-        (this.property.get(itemStack, clientLevel, livingEntity, i) ? this.onTrue : this.onFalse)
+        (this.property.get(itemStack, clientLevel, livingEntity, i, itemDisplayContext) ? this.onTrue : this.onFalse)
             .update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, livingEntity, i);
     }
 

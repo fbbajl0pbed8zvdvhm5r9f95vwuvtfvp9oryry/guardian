@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.special;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -21,10 +23,13 @@ import net.minecraft.world.level.block.SkullBlock;
 public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProfile> {
     private final SkullBlock.Type skullType;
     private final SkullModelBase model;
+    @Nullable
+    private final ResourceLocation textureOverride;
 
-    public SkullSpecialRenderer(SkullBlock.Type type, SkullModelBase skullModelBase) {
+    public SkullSpecialRenderer(SkullBlock.Type type, SkullModelBase skullModelBase, @Nullable ResourceLocation resourceLocation) {
         this.skullType = type;
         this.model = skullModelBase;
+        this.textureOverride = resourceLocation;
     }
 
     @Nullable
@@ -41,16 +46,23 @@ public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProf
         int j,
         boolean bl
     ) {
-        RenderType renderType = SkullBlockRenderer.getRenderType(this.skullType, resolvableProfile);
+        RenderType renderType = SkullBlockRenderer.getRenderType(this.skullType, resolvableProfile, this.textureOverride);
         SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, multiBufferSource, i, this.model, renderType);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(SkullBlock.Type kind) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(SkullBlock.Type kind, Optional<ResourceLocation> textureOverride) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<SkullSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(SkullBlock.Type.CODEC.fieldOf("kind").forGetter(SkullSpecialRenderer.Unbaked::kind))
+            instance -> instance.group(
+                    SkullBlock.Type.CODEC.fieldOf("kind").forGetter(SkullSpecialRenderer.Unbaked::kind),
+                    ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride)
+                )
                 .apply(instance, SkullSpecialRenderer.Unbaked::new)
         );
+
+        public Unbaked(SkullBlock.Type type) {
+            this(type, Optional.empty());
+        }
 
         @Override
         public MapCodec<SkullSpecialRenderer.Unbaked> type() {
@@ -61,7 +73,10 @@ public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProf
         @Override
         public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
             SkullModelBase skullModelBase = SkullBlockRenderer.createModel(entityModelSet, this.kind);
-            return skullModelBase != null ? new SkullSpecialRenderer(this.kind, skullModelBase) : null;
+            ResourceLocation resourceLocation = this.textureOverride
+                .<ResourceLocation>map(resourceLocationx -> resourceLocationx.withPath(string -> "textures/entity/" + string + ".png"))
+                .orElse(null);
+            return skullModelBase != null ? new SkullSpecialRenderer(this.kind, skullModelBase, resourceLocation) : null;
         }
     }
 }

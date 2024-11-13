@@ -102,11 +102,6 @@ public class GrindstoneBlock extends FaceAttachedHorizontalDirectionalBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(FACE, AttachFace.WALL));
     }
 
-    @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
     private VoxelShape getVoxelShape(BlockState blockState) {
         Direction direction = blockState.getValue(FACING);
         switch ((AttachFace)blockState.getValue(FACE)) {

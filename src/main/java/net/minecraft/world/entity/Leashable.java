@@ -129,7 +129,7 @@ public interface Leashable {
 
         if (leashData != null && leashData.leashHolder != null) {
             if (!entity.isAlive() || !leashData.leashHolder.isAlive()) {
-                dropLeash(entity, true, serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS));
+                entity.dropLeash(true, serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS));
             }
 
             Entity entity2 = entity.getLeashHolder();

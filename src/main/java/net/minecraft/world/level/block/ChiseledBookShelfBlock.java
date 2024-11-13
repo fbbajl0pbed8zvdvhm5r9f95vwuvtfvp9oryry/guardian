@@ -62,11 +62,6 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
     protected InteractionResult useItemOn(
         ItemStack itemStack,
         BlockState blockState,

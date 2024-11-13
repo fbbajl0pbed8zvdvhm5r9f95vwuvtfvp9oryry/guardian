@@ -137,11 +137,6 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
     protected BlockState rotate(BlockState blockState, Rotation rotation) {
         return RotatedPillarBlock.rotatePillar(blockState, rotation);
     }

@@ -113,29 +113,16 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     public void renderSingleBlock(BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         RenderShape renderShape = blockState.getRenderShape();
         if (renderShape != RenderShape.INVISIBLE) {
-            switch (renderShape) {
-                case MODEL:
-                    BakedModel bakedModel = this.getBlockModel(blockState);
-                    int k = this.blockColors.getColor(blockState, null, null, 0);
-                    float f = (k >> 16 & 0xFF) / 255.0F;
-                    float g = (k >> 8 & 0xFF) / 255.0F;
-                    float h = (k & 0xFF) / 255.0F;
-                    this.modelRenderer
-                        .renderModel(
-                            poseStack.last(),
-                            multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)),
-                            blockState,
-                            bakedModel,
-                            f,
-                            g,
-                            h,
-                            i,
-                            j
-                        );
-                    break;
-                case ENTITYBLOCK_ANIMATED:
-                    this.specialBlockModelRenderer.get().renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, multiBufferSource, i, j);
-            }
+            BakedModel bakedModel = this.getBlockModel(blockState);
+            int k = this.blockColors.getColor(blockState, null, null, 0);
+            float f = (k >> 16 & 0xFF) / 255.0F;
+            float g = (k >> 8 & 0xFF) / 255.0F;
+            float h = (k & 0xFF) / 255.0F;
+            this.modelRenderer
+                .renderModel(
+                    poseStack.last(), multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(blockState)), blockState, bakedModel, f, g, h, i, j
+                );
+            this.specialBlockModelRenderer.get().renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, multiBufferSource, i, j);
         }
     }
 

@@ -227,6 +227,10 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.components.toImmutableMap() : DataComponentMap.EMPTY;
     }
 
+    public boolean hasNonDefault(DataComponentType<?> dataComponentType) {
+        return !this.isEmpty() && this.components.hasNonDefault(dataComponentType);
+    }
+
     public ItemStack(ItemLike itemLike) {
         this(itemLike, 1);
     }

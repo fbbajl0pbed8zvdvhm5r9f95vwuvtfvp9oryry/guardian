@@ -11,7 +11,6 @@ import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class FontTexture extends AbstractTexture implements Dumpable {
@@ -25,10 +24,6 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         this.root = new FontTexture.Node(0, 0, 256, 256);
         TextureUtil.prepareImage(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.RED, this.getId(), 256, 256);
         this.renderTypes = glyphRenderTypes;
-    }
-
-    @Override
-    public void load(ResourceManager resourceManager) {
     }
 
     @Override

@@ -6,8 +6,6 @@ import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
 import java.io.IOException;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -86,13 +84,11 @@ public class TitleScreen extends Screen {
         }
     }
 
-    public static CompletableFuture<Void> preloadResources(TextureManager textureManager, Executor executor) {
-        return CompletableFuture.allOf(
-            textureManager.preload(LogoRenderer.MINECRAFT_LOGO, executor),
-            textureManager.preload(LogoRenderer.MINECRAFT_EDITION, executor),
-            textureManager.preload(PanoramaRenderer.PANORAMA_OVERLAY, executor),
-            CUBE_MAP.preload(textureManager, executor)
-        );
+    public static void registerTextures(TextureManager textureManager) {
+        textureManager.registerForNextReload(LogoRenderer.MINECRAFT_LOGO);
+        textureManager.registerForNextReload(LogoRenderer.MINECRAFT_EDITION);
+        textureManager.registerForNextReload(PanoramaRenderer.PANORAMA_OVERLAY);
+        CUBE_MAP.registerTextures(textureManager);
     }
 
     @Override

@@ -126,12 +126,8 @@ public class BundleItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        if (level.isClientSide) {
-            return InteractionResult.CONSUME;
-        }
-
         player.startUsingItem(interactionHand);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.SUCCESS;
     }
 
     private void dropContent(Level level, Player player, ItemStack itemStack) {
@@ -219,7 +215,7 @@ public class BundleItem extends Item {
 
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack itemStack, int i) {
-        if (!level.isClientSide && livingEntity instanceof Player player) {
+        if (livingEntity instanceof Player player) {
             int j = this.getUseDuration(itemStack, livingEntity);
             boolean bl = i == j;
             if (bl || i < j - 10 && i % 2 == 0) {
@@ -231,6 +227,11 @@ public class BundleItem extends Item {
     @Override
     public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
         return 200;
+    }
+
+    @Override
+    public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
+        return ItemUseAnimation.BUNDLE;
     }
 
     @Override

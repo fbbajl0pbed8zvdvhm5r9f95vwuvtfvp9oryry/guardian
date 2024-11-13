@@ -19,7 +19,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -43,10 +42,6 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     public TextureAtlas(ResourceLocation resourceLocation) {
         this.location = resourceLocation;
         this.maxSupportedTextureSize = RenderSystem.maxSupportedTextureSize();
-    }
-
-    @Override
-    public void load(ResourceManager resourceManager) {
     }
 
     public void upload(SpriteLoader.Preparations preparations) {

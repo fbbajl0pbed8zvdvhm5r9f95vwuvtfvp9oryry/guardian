@@ -280,10 +280,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.viewArea = new ViewArea(this.sectionRenderDispatcher, this.level, this.minecraft.options.getEffectiveRenderDistance(), this);
             this.sectionOcclusionGraph.waitAndReset(this.viewArea);
             this.clearVisibleSections();
-            Entity entity = this.minecraft.getCameraEntity();
-            if (entity != null) {
-                this.viewArea.repositionCamera(SectionPos.of(entity));
-            }
+            Camera camera = this.minecraft.gameRenderer.getMainCamera();
+            this.viewArea.repositionCamera(SectionPos.of(camera.getPosition()));
         }
     }
 

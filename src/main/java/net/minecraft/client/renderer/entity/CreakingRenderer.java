@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.CreakingRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.monster.creaking.Creaking;
-import net.minecraft.world.entity.monster.creaking.CreakingTransient;
 
 @Environment(EnvType.CLIENT)
 public class CreakingRenderer<T extends Creaking> extends MobRenderer<T, CreakingRenderState, CreakingModel> {
@@ -17,7 +16,7 @@ public class CreakingRenderer<T extends Creaking> extends MobRenderer<T, Creakin
     private static final ResourceLocation EYES_TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/creaking/creaking_eyes.png");
 
     public CreakingRenderer(EntityRendererProvider.Context context) {
-        super(context, new CreakingModel(context.bakeLayer(ModelLayers.CREAKING)), 0.7F);
+        super(context, new CreakingModel(context.bakeLayer(ModelLayers.CREAKING)), 0.6F);
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this, EYES_TEXTURE_LOCATION, (creakingRenderState, f) -> 1.0F, CreakingModel::getHeadModelParts, RenderType::eyes, true
@@ -38,10 +37,10 @@ public class CreakingRenderer<T extends Creaking> extends MobRenderer<T, Creakin
         creakingRenderState.attackAnimationState.copyFrom(creaking.attackAnimationState);
         creakingRenderState.invulnerabilityAnimationState.copyFrom(creaking.invulnerabilityAnimationState);
         creakingRenderState.deathAnimationState.copyFrom(creaking.deathAnimationState);
-        if (creaking instanceof CreakingTransient creakingTransient && creaking.deathAnimationState.isStarted()) {
+        if (creaking.isTearingDown()) {
             creakingRenderState.deathTime = 0.0F;
             creakingRenderState.hasRedOverlay = false;
-            creakingRenderState.eyesGlowing = creakingTransient.hasGlowingEyes();
+            creakingRenderState.eyesGlowing = creaking.hasGlowingEyes();
         } else {
             creakingRenderState.eyesGlowing = creaking.isActive();
         }

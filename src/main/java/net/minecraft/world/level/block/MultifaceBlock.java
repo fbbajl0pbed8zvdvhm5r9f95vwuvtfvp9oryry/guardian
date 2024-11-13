@@ -25,13 +25,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class MultifaceBlock extends Block {
+public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
     public static final MapCodec<MultifaceBlock> CODEC = simpleCodec(MultifaceBlock::new);
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final float AABB_OFFSET = 1.0F;
     private static final VoxelShape UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
@@ -117,6 +119,8 @@ public class MultifaceBlock extends Block {
                 builder.add(getFaceProperty(direction));
             }
         }
+
+        builder.add(WATERLOGGED);
     }
 
     @Override
@@ -130,13 +134,22 @@ public class MultifaceBlock extends Block {
         BlockState blockState2,
         RandomSource randomSource
     ) {
+        if (blockState.getValue(WATERLOGGED)) {
+            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        }
+
         if (!hasAnyFace(blockState)) {
-            return Blocks.AIR.defaultBlockState();
+            return this.getFluidState(blockState).createLegacyBlock();
         } else {
             return hasFace(blockState, direction) && !canAttachTo(levelReader, direction, blockPos2, blockState2)
                 ? removeFace(blockState, getFaceProperty(direction))
                 : blockState;
         }
+    }
+
+    @Override
+    protected FluidState getFluidState(BlockState blockState) {
+        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
     }
 
     @Override
@@ -163,7 +176,7 @@ public class MultifaceBlock extends Block {
 
     @Override
     protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return hasAnyVacantFace(blockState);
+        return !blockPlaceContext.getItemInHand().is(this.asItem()) || hasAnyVacantFace(blockState);
     }
 
     @Nullable
@@ -197,7 +210,7 @@ public class MultifaceBlock extends Block {
         BlockState blockState2;
         if (blockState.is(this)) {
             blockState2 = blockState;
-        } else if (this.isWaterloggable() && blockState.getFluidState().isSourceOfType(Fluids.WATER)) {
+        } else if (blockState.getFluidState().isSourceOfType(Fluids.WATER)) {
             blockState2 = this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
         } else {
             blockState2 = this.defaultBlockState();
@@ -248,13 +261,9 @@ public class MultifaceBlock extends Block {
             || Block.isFaceFull(blockState.getCollisionShape(blockGetter, blockPos), direction.getOpposite());
     }
 
-    private boolean isWaterloggable() {
-        return this.stateDefinition.getProperties().contains(BlockStateProperties.WATERLOGGED);
-    }
-
     private static BlockState removeFace(BlockState blockState, BooleanProperty booleanProperty) {
         BlockState blockState2 = blockState.setValue(booleanProperty, false);
-        return hasAnyFace(blockState2) ? blockState2 : Blocks.AIR.defaultBlockState();
+        return hasAnyFace(blockState2) ? blockState2 : blockState.getFluidState().createLegacyBlock();
     }
 
     public static BooleanProperty getFaceProperty(Direction direction) {
@@ -262,7 +271,7 @@ public class MultifaceBlock extends Block {
     }
 
     private static BlockState getDefaultMultifaceState(StateDefinition<Block, BlockState> stateDefinition) {
-        BlockState blockState = stateDefinition.any();
+        BlockState blockState = stateDefinition.any().setValue(WATERLOGGED, false);
 
         for (BooleanProperty booleanProperty : PROPERTY_BY_DIRECTION.values()) {
             blockState = blockState.trySetValue(booleanProperty, false);

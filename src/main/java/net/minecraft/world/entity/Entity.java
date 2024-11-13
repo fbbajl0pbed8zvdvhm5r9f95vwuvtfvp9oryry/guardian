@@ -2004,7 +2004,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                     this.gameEvent(GameEvent.ENTITY_INTERACT, player);
                 }
 
-                return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS.withoutItem();
             }
 
             ItemStack itemStack = player.getItemInHand(interactionHand);
