@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.item.properties.conditional.HasComponent;
 import net.minecraft.client.renderer.item.properties.conditional.IsUsingItem;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.renderer.item.properties.select.ItemBlockState;
+import net.minecraft.client.renderer.item.properties.select.LocalTime;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.component.DataComponentType;
@@ -119,7 +120,7 @@ public class ItemModelUtils {
     }
 
     public static ConditionalItemModelProperty hasComponent(DataComponentType<?> dataComponentType) {
-        return new HasComponent(dataComponentType);
+        return new HasComponent(dataComponentType, false);
     }
 
     public static <T extends Comparable<T>> ItemModel.Unbaked selectBlockItemProperty(
@@ -130,6 +131,10 @@ public class ItemModelUtils {
             return new SelectItemModel.SwitchCase<>(List.of(string), entry.getValue());
         }).toList();
         return select(new ItemBlockState(property.getName()), unbaked, list);
+    }
+
+    public static ItemModel.Unbaked isXmas(ItemModel.Unbaked unbaked, ItemModel.Unbaked unbaked2) {
+        return select(LocalTime.create("MM-dd", "", Optional.empty()), unbaked2, List.of(when(List.of("12-24", "12-25", "12-26"), unbaked)));
     }
 }
 

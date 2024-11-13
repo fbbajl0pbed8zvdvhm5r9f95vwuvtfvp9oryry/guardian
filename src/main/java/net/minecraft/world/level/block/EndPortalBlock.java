@@ -117,5 +117,10 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
     protected boolean canBeReplaced(BlockState blockState, Fluid fluid) {
         return false;
     }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState blockState) {
+        return RenderShape.INVISIBLE;
+    }
 }
 

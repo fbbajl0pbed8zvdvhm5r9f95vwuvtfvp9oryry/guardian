@@ -121,12 +121,28 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public static NativeImage read(byte[] bs) throws IOException {
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = memoryStack.malloc(bs.length);
-            byteBuffer.put(bs);
-            byteBuffer.rewind();
-            return read(byteBuffer);
+        MemoryStack memoryStack = MemoryStack.stackGet();
+        int i = memoryStack.getPointer();
+        if (i < bs.length) {
+            ByteBuffer byteBuffer = MemoryUtil.memAlloc(bs.length);
+
+            try {
+                return putAndRead(byteBuffer, bs);
+            } finally {
+                MemoryUtil.memFree(byteBuffer);
+            }
+        } else {
+            try (MemoryStack memoryStack2 = MemoryStack.stackPush()) {
+                ByteBuffer byteBuffer2 = memoryStack2.malloc(bs.length);
+                return putAndRead(byteBuffer2, bs);
+            }
         }
+    }
+
+    private static NativeImage putAndRead(ByteBuffer byteBuffer, byte[] bs) throws IOException {
+        byteBuffer.put(bs);
+        byteBuffer.rewind();
+        return read(byteBuffer);
     }
 
     public static NativeImage read(@Nullable NativeImage.Format format, ByteBuffer byteBuffer) throws IOException {

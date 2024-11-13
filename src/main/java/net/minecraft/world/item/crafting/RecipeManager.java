@@ -132,7 +132,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
     }
 
     private static boolean isIngredientEnabled(FeatureFlagSet featureFlagSet, Ingredient ingredient) {
-        return ingredient.items().stream().allMatch(holder -> holder.value().isEnabled(featureFlagSet));
+        return ingredient.items().allMatch(holder -> holder.value().isEnabled(featureFlagSet));
     }
 
     public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(

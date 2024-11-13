@@ -3,7 +3,6 @@ package net.minecraft.recipebook;
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.OptionalInt;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.StackedItemContents;
@@ -96,34 +95,40 @@ public class ServerPlaceRecipe<R extends Recipe<?>> {
         int j = this.calculateAmountToCraft(i, bl);
         List<Holder<Item>> list = new ArrayList<>();
         if (stackedItemContents.canCraft(recipeHolder.value(), j, list::add)) {
-            OptionalInt optionalInt = list.stream().mapToInt(holder -> holder.value().getDefaultMaxStackSize()).min();
-            if (optionalInt.isPresent()) {
-                j = Math.min(j, optionalInt.getAsInt());
+            int k = clampToMaxStackSize(j, list);
+            if (k != j) {
+                list.clear();
+                if (!stackedItemContents.canCraft(recipeHolder.value(), k, list::add)) {
+                    return;
+                }
             }
 
-            list.clear();
-            if (stackedItemContents.canCraft(recipeHolder.value(), j, list::add)) {
-                this.clearGrid();
-                int k = j;
-                PlaceRecipeHelper.placeRecipe(
-                    this.gridWidth, this.gridHeight, recipeHolder.value(), recipeHolder.value().placementInfo().slotInfo(), (optional, jx, kx, l) -> {
-                        if (!optional.isEmpty()) {
-                            Slot slot = this.inputGridSlots.get(jx);
-                            int m = optional.get().placerOutputPosition();
-                            int n = k;
+            this.clearGrid();
+            PlaceRecipeHelper.placeRecipe(
+                this.gridWidth, this.gridHeight, recipeHolder.value(), recipeHolder.value().placementInfo().slotsToIngredientIndex(), (integer, jx, kx, l) -> {
+                    if (integer != -1) {
+                        Slot slot = this.inputGridSlots.get(jx);
+                        Holder<Item> holder = list.get(integer);
+                        int m = k;
 
-                            while (n > 0) {
-                                Holder<Item> holder = list.get(m);
-                                n = this.moveItemToGrid(slot, holder, n);
-                                if (n == -1) {
-                                    return;
-                                }
+                        while (m > 0) {
+                            m = this.moveItemToGrid(slot, holder, m);
+                            if (m == -1) {
+                                return;
                             }
                         }
                     }
-                );
-            }
+                }
+            );
         }
+    }
+
+    private static int clampToMaxStackSize(int i, List<Holder<Item>> list) {
+        for (Holder<Item> holder : list) {
+            i = Math.min(i, holder.value().getDefaultMaxStackSize());
+        }
+
+        return i;
     }
 
     private int calculateAmountToCraft(int i, boolean bl) {

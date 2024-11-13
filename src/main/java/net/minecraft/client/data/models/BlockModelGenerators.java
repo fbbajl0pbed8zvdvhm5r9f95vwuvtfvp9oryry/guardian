@@ -42,7 +42,6 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.renderer.item.ItemModel;
-import net.minecraft.client.renderer.item.properties.conditional.IsXmas;
 import net.minecraft.client.renderer.special.BannerSpecialRenderer;
 import net.minecraft.client.renderer.special.BedSpecialRenderer;
 import net.minecraft.client.renderer.special.ChestSpecialRenderer;
@@ -4829,7 +4828,7 @@ public class BlockModelGenerators {
             ItemModel.Unbaked unbaked2 = ItemModelUtils.specialModel(
                 resourceLocation2, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.GIFT_CHEST_TEXTURE)
             );
-            this.itemModelOutput.accept(item, ItemModelUtils.conditional(new IsXmas(), unbaked2, unbaked));
+            this.itemModelOutput.accept(item, ItemModelUtils.isXmas(unbaked2, unbaked));
         } else {
             this.itemModelOutput.accept(item, unbaked);
         }

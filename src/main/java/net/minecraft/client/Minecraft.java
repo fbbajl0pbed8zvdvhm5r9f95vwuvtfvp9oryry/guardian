@@ -500,7 +500,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.textureManager);
         this.shaderManager = new ShaderManager(this.textureManager, this::triggerResourcePackRecovery);
         this.resourceManager.registerReloadListener(this.shaderManager);
-        this.skinManager = new SkinManager(this.textureManager, file.toPath().resolve("skins"), this.minecraftSessionService, this);
+        this.skinManager = new SkinManager(file.toPath().resolve("skins"), this.minecraftSessionService, this);
         this.levelSource = new LevelStorageSource(path.resolve("saves"), path.resolve("backups"), this.directoryValidator, this.fixerUpper);
         this.commandHistory = new CommandHistory(path);
         this.soundManager = new SoundManager(this.options);
@@ -617,7 +617,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.chatListener = new ChatListener(this);
         this.chatListener.setMessageDelay(this.options.chatDelay().get());
         this.reportingContext = ReportingContext.create(ReportEnvironment.local(), this.userApiService);
-        LoadingOverlay.registerTextures(this);
+        TitleScreen.registerTextures(this.textureManager);
+        LoadingOverlay.registerTextures(this.textureManager);
         this.setScreen(new GenericMessageScreen(Component.translatable("gui.loadingMinecraft")));
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
         this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, list);

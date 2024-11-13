@@ -102,7 +102,11 @@ public class EyeblossomBlock extends FlowerBlock {
 
     @Override
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
-        if (!level.isClientSide() && level.getDifficulty() != Difficulty.PEACEFUL && entity instanceof Bee bee && !bee.hasEffect(MobEffects.POISON)) {
+        if (!level.isClientSide()
+            && level.getDifficulty() != Difficulty.PEACEFUL
+            && entity instanceof Bee bee
+            && Bee.attractsBees(blockState)
+            && !bee.hasEffect(MobEffects.POISON)) {
             bee.addEffect(this.getBeeInteractionEffect());
         }
     }
@@ -113,7 +117,7 @@ public class EyeblossomBlock extends FlowerBlock {
     }
 
     public enum Type {
-        OPEN(true, MobEffects.BLINDNESS, 7.0F, SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN, 16545810),
+        OPEN(true, MobEffects.BLINDNESS, 11.0F, SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN, 16545810),
         CLOSED(false, MobEffects.CONFUSION, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 6250335);
 
         final boolean open;
@@ -130,10 +134,6 @@ public class EyeblossomBlock extends FlowerBlock {
             this.longSwitchSound = soundEvent;
             this.shortSwitchSound = soundEvent2;
             this.particleColor = i;
-        }
-
-        public BlockState oppositeState() {
-            return this == OPEN ? Blocks.CLOSED_EYEBLOSSOM.defaultBlockState() : Blocks.OPEN_EYEBLOSSOM.defaultBlockState();
         }
 
         public Block block() {

@@ -133,7 +133,7 @@ public class Gui {
     private static final int AIR_BUBBLE_SIZE = 9;
     private static final int AIR_BUBBLE_SEPERATION = 8;
     private static final int AIR_BUBBLE_POPPING_DURATION = 2;
-    private static final int EMPTY_AIR_BUBBLE_DELAY_DURATION = 4;
+    private static final int EMPTY_AIR_BUBBLE_DELAY_DURATION = 1;
     private static final float AIR_BUBBLE_POP_SOUND_VOLUME_BASE = 0.5F;
     private static final float AIR_BUBBLE_POP_SOUND_VOLUME_INCREMENT = 0.1F;
     private static final float AIR_BUBBLE_POP_SOUND_PITCH_BASE = 1.0F;
@@ -938,7 +938,7 @@ public class Gui {
     }
 
     private static int getEmptyBubbleDelayDuration(int i, boolean bl) {
-        return i != 0 && bl ? 4 : 0;
+        return i != 0 && bl ? 1 : 0;
     }
 
     private void playAirBubblePoppedSound(int i, Player player, int j) {

@@ -62,6 +62,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
@@ -673,7 +674,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
         this.input.tick();
         this.minecraft.getTutorial().onInput(this.input);
-        if (this.isUsingItem() && !this.isPassenger()) {
+        if (this.isUsingItem() && !this.isPassenger() && !this.isUnderWater()) {
             this.setSprinting(false);
             this.input.leftImpulse *= 0.2F;
             this.input.forwardImpulse *= 0.2F;
@@ -683,7 +684,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
             this.input.leftImpulse *= f;
             this.input.forwardImpulse *= f;
-        } else if (this.isFallFlying() || this.isPassenger() || this.hasBlindness()) {
+        } else if (this.isFallFlying() || this.isPassenger() && !this.isRidingCamel() || this.hasBlindness()) {
             this.setSprinting(false);
         }
 
@@ -821,6 +822,10 @@ public class LocalPlayer extends AbstractClientPlayer {
             abilities.flying = false;
             this.onUpdateAbilities();
         }
+    }
+
+    private boolean isRidingCamel() {
+        return this.getVehicle() != null && this.getVehicle().getType() == EntityType.CAMEL;
     }
 
     private boolean hasBlindness() {

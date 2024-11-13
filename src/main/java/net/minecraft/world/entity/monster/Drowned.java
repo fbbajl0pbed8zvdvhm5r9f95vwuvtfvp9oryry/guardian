@@ -280,7 +280,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     public TagKey<Item> getPreferredWeaponType() {
-        return ItemTags.DROWNED_PREFERRED_WEAPON;
+        return ItemTags.DROWNED_PREFERRED_WEAPONS;
     }
 
     public void setSearchingForLand(boolean bl) {

@@ -124,9 +124,11 @@ public class TextureSlots {
                 data.values.forEach((string, slotContents) -> {
                     switch (slotContents) {
                         case TextureSlots.Value value:
+                            object2ObjectMap2.remove(string);
                             object2ObjectMap.put(string, value.material());
                             break;
                         case TextureSlots.Reference reference:
+                            object2ObjectMap.remove(string);
                             object2ObjectMap2.put(string, reference);
                             break;
                         default:

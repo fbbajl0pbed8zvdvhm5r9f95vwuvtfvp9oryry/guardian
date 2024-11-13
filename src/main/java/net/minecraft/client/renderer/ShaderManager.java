@@ -14,9 +14,8 @@ import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.io.IOException;
 import java.io.Reader;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -167,15 +166,15 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     protected void apply(ShaderManager.Configs configs, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(configs);
         Map<ShaderProgram, ShaderManager.CompilationException> map = new HashMap<>();
-        List<ShaderProgram> list = new ArrayList<>(CoreShaders.getProgramsToPreload());
+        Set<ShaderProgram> set = new HashSet<>(CoreShaders.getProgramsToPreload());
 
         for (PostChainConfig postChainConfig : configs.postChains.values()) {
             for (PostChainConfig.Pass pass : postChainConfig.passes()) {
-                list.add(pass.program());
+                set.add(pass.program());
             }
         }
 
-        for (ShaderProgram shaderProgram : list) {
+        for (ShaderProgram shaderProgram : set) {
             try {
                 compilationCache.programs.put(shaderProgram, Optional.of(compilationCache.compileProgram(shaderProgram)));
             } catch (ShaderManager.CompilationException compilationException) {

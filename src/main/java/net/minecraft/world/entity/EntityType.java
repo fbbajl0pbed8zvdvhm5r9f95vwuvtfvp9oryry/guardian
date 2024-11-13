@@ -117,7 +117,6 @@ import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.creaking.Creaking;
-import net.minecraft.world.entity.monster.creaking.CreakingTransient;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
@@ -343,16 +342,6 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Creaking> CREAKING = register(
         "creaking", EntityType.Builder.of(Creaking::new, MobCategory.MONSTER).sized(0.9F, 2.7F).eyeHeight(2.3F).clientTrackingRange(8)
-    );
-    public static final EntityType<CreakingTransient> CREAKING_TRANSIENT = register(
-        "creaking_transient",
-        EntityType.Builder.of(CreakingTransient::new, MobCategory.MONSTER)
-            .noSave()
-            .noSummon()
-            .fireImmune()
-            .sized(0.9F, 2.7F)
-            .eyeHeight(2.3F)
-            .clientTrackingRange(8)
     );
     public static final EntityType<Creeper> CREEPER = register(
         "creeper", EntityType.Builder.of(Creeper::new, MobCategory.MONSTER).sized(0.6F, 1.7F).clientTrackingRange(8)

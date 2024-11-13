@@ -670,7 +670,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.hivePos = blockPos;
     }
 
-    static boolean attractsBees(BlockState blockState) {
+    public static boolean attractsBees(BlockState blockState) {
         if (blockState.is(BlockTags.BEE_ATTRACTIVE)) {
             if (blockState.getValueOrElse(BlockStateProperties.WATERLOGGED, false)) {
                 return false;

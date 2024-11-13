@@ -17,6 +17,6 @@ public record PackMetadataSection(Component description, int packFormat, Optiona
             )
             .apply(instance, PackMetadataSection::new)
     );
-    public static final MetadataSectionType<PackMetadataSection> TYPE = MetadataSectionType.fromCodec("pack", CODEC);
+    public static final MetadataSectionType<PackMetadataSection> TYPE = new MetadataSectionType<>("pack", CODEC);
 }
 

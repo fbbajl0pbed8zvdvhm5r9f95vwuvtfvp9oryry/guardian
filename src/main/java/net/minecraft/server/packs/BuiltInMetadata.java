@@ -1,32 +1,30 @@
 package net.minecraft.server.packs;
 
 import java.util.Map;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 
 public class BuiltInMetadata {
     private static final BuiltInMetadata EMPTY = new BuiltInMetadata(Map.of());
-    private final Map<MetadataSectionSerializer<?>, ?> values;
+    private final Map<MetadataSectionType<?>, ?> values;
 
-    private BuiltInMetadata(Map<MetadataSectionSerializer<?>, ?> map) {
+    private BuiltInMetadata(Map<MetadataSectionType<?>, ?> map) {
         this.values = map;
     }
 
-    public <T> T get(MetadataSectionSerializer<T> metadataSectionSerializer) {
-        return (T)this.values.get(metadataSectionSerializer);
+    public <T> T get(MetadataSectionType<T> metadataSectionType) {
+        return (T)this.values.get(metadataSectionType);
     }
 
     public static BuiltInMetadata of() {
         return EMPTY;
     }
 
-    public static <T> BuiltInMetadata of(MetadataSectionSerializer<T> metadataSectionSerializer, T object) {
-        return new BuiltInMetadata(Map.of(metadataSectionSerializer, object));
+    public static <T> BuiltInMetadata of(MetadataSectionType<T> metadataSectionType, T object) {
+        return new BuiltInMetadata(Map.of(metadataSectionType, object));
     }
 
-    public static <T1, T2> BuiltInMetadata of(
-        MetadataSectionSerializer<T1> metadataSectionSerializer, T1 object, MetadataSectionSerializer<T2> metadataSectionSerializer2, T2 object2
-    ) {
-        return new BuiltInMetadata(Map.of(metadataSectionSerializer, object, metadataSectionSerializer2, (T1)object2));
+    public static <T1, T2> BuiltInMetadata of(MetadataSectionType<T1> metadataSectionType, T1 object, MetadataSectionType<T2> metadataSectionType2, T2 object2) {
+        return new BuiltInMetadata(Map.of(metadataSectionType, object, metadataSectionType2, (T1)object2));
     }
 }
 

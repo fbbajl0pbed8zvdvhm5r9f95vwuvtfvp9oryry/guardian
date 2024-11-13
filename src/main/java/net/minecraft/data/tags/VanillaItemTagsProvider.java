@@ -2,6 +2,7 @@ package net.minecraft.data.tags;
 
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -295,10 +296,11 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
             .addTag(ItemTags.HOES)
             .add(Items.TRIDENT)
             .add(Items.MACE);
-        this.tag(ItemTags.SKELETON_PREFERRED_WEAPON).add(Items.BOW);
-        this.tag(ItemTags.DROWNED_PREFERRED_WEAPON).add(Items.TRIDENT);
-        this.tag(ItemTags.PIGLIN_PREFERRED_WEAPON).add(Items.CROSSBOW);
-        this.tag(ItemTags.PILLAGER_PREFERRED_WEAPON).add(Items.CROSSBOW);
+        this.tag(ItemTags.SKELETON_PREFERRED_WEAPONS).add(Items.BOW);
+        this.tag(ItemTags.DROWNED_PREFERRED_WEAPONS).add(Items.TRIDENT);
+        this.tag(ItemTags.PIGLIN_PREFERRED_WEAPONS).add(Items.CROSSBOW);
+        this.tag(ItemTags.PILLAGER_PREFERRED_WEAPONS).add(Items.CROSSBOW);
+        this.tag(ItemTags.WITHER_SKELETON_DISLIKED_WEAPONS).add(Items.BOW).add(Items.CROSSBOW);
         this.tag(ItemTags.DECORATED_POT_SHERDS)
             .add(
                 Items.ANGLER_POTTERY_SHERD,
@@ -360,37 +362,9 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
                 Items.PIGLIN_HEAD
             );
         this.tag(ItemTags.TRIMMABLE_ARMOR).addTag(ItemTags.FOOT_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.HEAD_ARMOR);
-        this.tag(ItemTags.TRIM_MATERIALS)
-            .add(Items.IRON_INGOT)
-            .add(Items.COPPER_INGOT)
-            .add(Items.GOLD_INGOT)
-            .add(Items.LAPIS_LAZULI)
-            .add(Items.EMERALD)
-            .add(Items.DIAMOND)
-            .add(Items.NETHERITE_INGOT)
-            .add(Items.REDSTONE)
-            .add(Items.QUARTZ)
-            .add(Items.AMETHYST_SHARD)
-            .add(Items.RESIN_CLUMP);
-        this.tag(ItemTags.TRIM_TEMPLATES)
-            .add(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE)
-            .add(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE);
+        provider.lookupOrThrow(Registries.TRIM_MATERIAL)
+            .listElements()
+            .forEach(reference -> this.tag(ItemTags.TRIM_MATERIALS).add(reference.value().ingredient().value()));
         this.tag(ItemTags.BOOKSHELF_BOOKS).add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);
         this.tag(ItemTags.NOTE_BLOCK_TOP_INSTRUMENTS)
             .add(

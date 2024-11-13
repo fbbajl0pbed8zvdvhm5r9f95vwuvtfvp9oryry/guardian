@@ -2,6 +2,7 @@ package net.minecraft.client.multiplayer;
 
 import com.google.common.base.Suppliers;
 import com.mojang.authlib.GameProfile;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -42,11 +43,11 @@ public class PlayerInfo {
     private static Supplier<PlayerSkin> createSkinLookup(GameProfile gameProfile) {
         Minecraft minecraft = Minecraft.getInstance();
         SkinManager skinManager = minecraft.getSkinManager();
-        CompletableFuture<PlayerSkin> completableFuture = skinManager.getOrLoad(gameProfile);
+        CompletableFuture<Optional<PlayerSkin>> completableFuture = skinManager.getOrLoad(gameProfile);
         boolean bl = !minecraft.isLocalPlayer(gameProfile.getId());
         PlayerSkin playerSkin = DefaultPlayerSkin.get(gameProfile);
         return () -> {
-            PlayerSkin playerSkin2 = completableFuture.getNow(playerSkin);
+            PlayerSkin playerSkin2 = completableFuture.getNow(Optional.empty()).orElse(playerSkin);
             return bl && !playerSkin2.secure() ? playerSkin : playerSkin2;
         };
     }

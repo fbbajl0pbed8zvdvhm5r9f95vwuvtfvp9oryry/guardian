@@ -338,7 +338,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     public TagKey<Item> getPreferredWeaponType() {
-        return ItemTags.PIGLIN_PREFERRED_WEAPON;
+        return ItemTags.PIGLIN_PREFERRED_WEAPONS;
     }
 
     private boolean isChargingCrossbow() {

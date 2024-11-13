@@ -179,11 +179,6 @@ public class BellBlock extends BaseEntityBlock {
         return this.getVoxelShape(blockState);
     }
 
-    @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {

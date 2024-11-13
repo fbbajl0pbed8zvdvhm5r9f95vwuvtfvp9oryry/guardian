@@ -1191,7 +1191,7 @@ public class Blocks {
     public static final Block CREAKING_HEART = register(
         "creaking_heart",
         CreakingHeartBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.BASEDRUM).strength(5.0F).sound(SoundType.CREAKING_HEART)
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.BASEDRUM).strength(10.0F).sound(SoundType.CREAKING_HEART)
     );
     public static final Block OAK_STAIRS = registerLegacyStair("oak_stairs", OAK_PLANKS);
     public static final Block CHEST = register(

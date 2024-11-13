@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.texture;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -16,6 +15,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
@@ -40,9 +40,9 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         this.width = frameSize.width();
         this.height = frameSize.height();
         this.metadata = resourceMetadata;
-        AnimationMetadataSection animationMetadataSection = resourceMetadata.getSection(AnimationMetadataSection.SERIALIZER)
-            .orElse(AnimationMetadataSection.EMPTY);
-        this.animatedTexture = this.createAnimatedTexture(frameSize, nativeImage.getWidth(), nativeImage.getHeight(), animationMetadataSection);
+        this.animatedTexture = resourceMetadata.getSection(AnimationMetadataSection.TYPE)
+            .map(animationMetadataSection -> this.createAnimatedTexture(frameSize, nativeImage.getWidth(), nativeImage.getHeight(), animationMetadataSection))
+            .orElse(null);
         this.originalImage = nativeImage;
         this.byMipLevel = new NativeImage[]{this.originalImage};
     }
@@ -80,26 +80,35 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         int k = i / frameSize.width();
         int l = j / frameSize.height();
         int m = k * l;
-        List<SpriteContents.FrameInfo> list = new ArrayList<>();
-        animationMetadataSection.forEachFrame((ix, jx) -> list.add(new SpriteContents.FrameInfo(ix, jx)));
-        if (list.isEmpty()) {
-            for (int n = 0; n < m; n++) {
-                list.add(new SpriteContents.FrameInfo(n, animationMetadataSection.getDefaultFrameTime()));
+        int n = animationMetadataSection.defaultFrameTime();
+        List<SpriteContents.FrameInfo> list;
+        if (animationMetadataSection.frames().isEmpty()) {
+            list = new ArrayList<>(m);
+
+            for (int o = 0; o < m; o++) {
+                list.add(new SpriteContents.FrameInfo(o, n));
             }
         } else {
-            int o = 0;
+            List<AnimationFrame> list2 = animationMetadataSection.frames().get();
+            list = new ArrayList<>(list2.size());
+
+            for (AnimationFrame animationFrame : list2) {
+                list.add(new SpriteContents.FrameInfo(animationFrame.index(), animationFrame.timeOr(n)));
+            }
+
+            int p = 0;
             IntSet intSet = new IntOpenHashSet();
 
-            for (Iterator<SpriteContents.FrameInfo> iterator = list.iterator(); iterator.hasNext(); o++) {
+            for (Iterator<SpriteContents.FrameInfo> iterator = list.iterator(); iterator.hasNext(); p++) {
                 SpriteContents.FrameInfo frameInfo = iterator.next();
                 boolean bl = true;
                 if (frameInfo.time <= 0) {
-                    LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", this.name, o, frameInfo.time);
+                    LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", this.name, p, frameInfo.time);
                     bl = false;
                 }
 
                 if (frameInfo.index < 0 || frameInfo.index >= m) {
-                    LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", this.name, o, frameInfo.index);
+                    LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", this.name, p, frameInfo.index);
                     bl = false;
                 }
 
@@ -116,7 +125,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             }
         }
 
-        return list.size() <= 1 ? null : new SpriteContents.AnimatedTexture(ImmutableList.copyOf(list), k, animationMetadataSection.isInterpolatedFrames());
+        return list.size() <= 1 ? null : new SpriteContents.AnimatedTexture(List.copyOf(list), k, animationMetadataSection.interpolatedFrames());
     }
 
     void upload(int i, int j, int k, int l, NativeImage[] nativeImages) {
@@ -224,14 +233,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    static class FrameInfo {
-        final int index;
-        final int time;
-
-        FrameInfo(int i, int j) {
-            this.index = i;
-            this.time = j;
-        }
+    record FrameInfo(int index, int time) {
     }
 
     @Environment(EnvType.CLIENT)

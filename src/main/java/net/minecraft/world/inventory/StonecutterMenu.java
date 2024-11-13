@@ -108,6 +108,10 @@ public class StonecutterMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int i) {
+        if (this.selectedRecipeIndex.get() == i) {
+            return false;
+        }
+
         if (this.isValidRecipeIndex(i)) {
             this.selectedRecipeIndex.set(i);
             this.setupResultSlot(i);

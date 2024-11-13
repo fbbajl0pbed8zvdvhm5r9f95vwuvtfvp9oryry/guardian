@@ -60,11 +60,6 @@ public class BrushableBlock extends BaseEntityBlock implements Fallable {
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         level.scheduleTick(blockPos, this, 2);
     }

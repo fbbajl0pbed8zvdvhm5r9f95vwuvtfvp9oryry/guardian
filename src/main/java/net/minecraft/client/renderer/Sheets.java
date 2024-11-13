@@ -156,11 +156,19 @@ public class Sheets {
     }
 
     private static Material createSignMaterial(WoodType woodType) {
-        return new Material(SIGN_SHEET, ResourceLocation.withDefaultNamespace("entity/signs/" + woodType.name()));
+        return createSignMaterial(ResourceLocation.withDefaultNamespace(woodType.name()));
+    }
+
+    public static Material createSignMaterial(ResourceLocation resourceLocation) {
+        return new Material(SIGN_SHEET, resourceLocation.withPrefix("entity/signs/"));
     }
 
     private static Material createHangingSignMaterial(WoodType woodType) {
-        return new Material(SIGN_SHEET, ResourceLocation.withDefaultNamespace("entity/signs/hanging/" + woodType.name()));
+        return createHangingSignMaterial(ResourceLocation.withDefaultNamespace(woodType.name()));
+    }
+
+    public static Material createHangingSignMaterial(ResourceLocation resourceLocation) {
+        return new Material(SIGN_SHEET, resourceLocation.withPrefix("entity/signs/hanging/"));
     }
 
     public static Material getSignMaterial(WoodType woodType) {

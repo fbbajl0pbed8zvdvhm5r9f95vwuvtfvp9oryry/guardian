@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerDataHolderRenderState;
-import net.minecraft.client.resources.metadata.animation.VillagerMetaDataSection;
+import net.minecraft.client.resources.metadata.animation.VillagerMetadataSection;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -36,8 +36,8 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
         int2ObjectOpenHashMap.put(4, ResourceLocation.withDefaultNamespace("emerald"));
         int2ObjectOpenHashMap.put(5, ResourceLocation.withDefaultNamespace("diamond"));
     });
-    private final Object2ObjectMap<VillagerType, VillagerMetaDataSection.Hat> typeHatCache = new Object2ObjectOpenHashMap<>();
-    private final Object2ObjectMap<VillagerProfession, VillagerMetaDataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<VillagerType, VillagerMetadataSection.Hat> typeHatCache = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<VillagerProfession, VillagerMetadataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
     private final String path;
 
@@ -52,11 +52,11 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
             VillagerData villagerData = livingEntityRenderState.getVillagerData();
             VillagerType villagerType = villagerData.getType();
             VillagerProfession villagerProfession = villagerData.getProfession();
-            VillagerMetaDataSection.Hat hat = this.getHatData(this.typeHatCache, "type", BuiltInRegistries.VILLAGER_TYPE, villagerType);
-            VillagerMetaDataSection.Hat hat2 = this.getHatData(this.professionHatCache, "profession", BuiltInRegistries.VILLAGER_PROFESSION, villagerProfession);
+            VillagerMetadataSection.Hat hat = this.getHatData(this.typeHatCache, "type", BuiltInRegistries.VILLAGER_TYPE, villagerType);
+            VillagerMetadataSection.Hat hat2 = this.getHatData(this.professionHatCache, "profession", BuiltInRegistries.VILLAGER_PROFESSION, villagerProfession);
             M entityModel = this.getParentModel();
             entityModel.hatVisible(
-                hat2 == VillagerMetaDataSection.Hat.NONE || hat2 == VillagerMetaDataSection.Hat.PARTIAL && hat != VillagerMetaDataSection.Hat.FULL
+                hat2 == VillagerMetadataSection.Hat.NONE || hat2 == VillagerMetadataSection.Hat.PARTIAL && hat != VillagerMetadataSection.Hat.FULL
             );
             ResourceLocation resourceLocation = this.getResourceLocation("type", BuiltInRegistries.VILLAGER_TYPE.getKey(villagerType));
             renderColoredCutoutModel(entityModel, resourceLocation, poseStack, multiBufferSource, i, livingEntityRenderState, -1);
@@ -78,17 +78,17 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
         return resourceLocation.withPath(string2 -> "textures/entity/" + this.path + "/" + string + "/" + string2 + ".png");
     }
 
-    public <K> VillagerMetaDataSection.Hat getHatData(
-        Object2ObjectMap<K, VillagerMetaDataSection.Hat> object2ObjectMap, String string, DefaultedRegistry<K> defaultedRegistry, K object
+    public <K> VillagerMetadataSection.Hat getHatData(
+        Object2ObjectMap<K, VillagerMetadataSection.Hat> object2ObjectMap, String string, DefaultedRegistry<K> defaultedRegistry, K object
     ) {
         return object2ObjectMap.computeIfAbsent(
             object, object2 -> this.resourceManager.getResource(this.getResourceLocation(string, defaultedRegistry.getKey(object))).flatMap(resource -> {
                 try {
-                    return resource.metadata().getSection(VillagerMetaDataSection.SERIALIZER).map(VillagerMetaDataSection::getHat);
+                    return resource.metadata().getSection(VillagerMetadataSection.TYPE).map(VillagerMetadataSection::hat);
                 } catch (IOException iOException) {
                     return Optional.empty();
                 }
-            }).orElse(VillagerMetaDataSection.Hat.NONE)
+            }).orElse(VillagerMetadataSection.Hat.NONE)
         );
     }
 }

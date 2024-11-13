@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.Profiler;
@@ -20,14 +20,14 @@ import net.minecraft.util.profiling.Zone;
 public abstract class TextureAtlasHolder implements PreparableReloadListener, AutoCloseable {
     private final TextureAtlas textureAtlas;
     private final ResourceLocation atlasInfoLocation;
-    private final Set<MetadataSectionSerializer<?>> metadataSections;
+    private final Set<MetadataSectionType<?>> metadataSections;
 
     public TextureAtlasHolder(TextureManager textureManager, ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
         this(textureManager, resourceLocation, resourceLocation2, SpriteLoader.DEFAULT_METADATA_SECTIONS);
     }
 
     public TextureAtlasHolder(
-        TextureManager textureManager, ResourceLocation resourceLocation, ResourceLocation resourceLocation2, Set<MetadataSectionSerializer<?>> set
+        TextureManager textureManager, ResourceLocation resourceLocation, ResourceLocation resourceLocation2, Set<MetadataSectionType<?>> set
     ) {
         this.atlasInfoLocation = resourceLocation2;
         this.textureAtlas = new TextureAtlas(resourceLocation);

@@ -1586,7 +1586,6 @@ public class CreativeModeTabs {
                     output.accept(Items.ANCIENT_DEBRIS);
                     output.accept(Items.QUARTZ);
                     output.accept(Items.AMETHYST_SHARD);
-                    output.accept(Items.RESIN_CLUMP);
                     output.accept(Items.IRON_NUGGET);
                     output.accept(Items.GOLD_NUGGET);
                     output.accept(Items.IRON_INGOT);
@@ -1606,6 +1605,7 @@ public class CreativeModeTabs {
                     output.accept(Items.LEATHER);
                     output.accept(Items.RABBIT_HIDE);
                     output.accept(Items.HONEYCOMB);
+                    output.accept(Items.RESIN_CLUMP);
                     output.accept(Items.INK_SAC);
                     output.accept(Items.GLOW_INK_SAC);
                     output.accept(Items.TURTLE_SCUTE);

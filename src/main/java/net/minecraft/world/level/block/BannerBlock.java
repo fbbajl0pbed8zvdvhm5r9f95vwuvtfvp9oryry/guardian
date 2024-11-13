@@ -90,10 +90,5 @@ public class BannerBlock extends AbstractBannerBlock {
     public static Block byColor(DyeColor dyeColor) {
         return BY_COLOR.getOrDefault(dyeColor, Blocks.WHITE_BANNER);
     }
-
-    @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
-    }
 }
 

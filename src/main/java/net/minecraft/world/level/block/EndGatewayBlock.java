@@ -116,5 +116,10 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
             return null;
         }
     }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState blockState) {
+        return RenderShape.INVISIBLE;
+    }
 }
 

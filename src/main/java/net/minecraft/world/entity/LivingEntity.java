@@ -1225,7 +1225,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return bl3;
     }
 
-    private void resolveMobResponsibleForDamage(DamageSource damageSource) {
+    protected void resolveMobResponsibleForDamage(DamageSource damageSource) {
         if (damageSource.getEntity() instanceof LivingEntity livingEntity
             && !damageSource.is(DamageTypeTags.NO_ANGER)
             && (!damageSource.is(DamageTypes.WIND_CHARGE) || !this.getType().is(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {

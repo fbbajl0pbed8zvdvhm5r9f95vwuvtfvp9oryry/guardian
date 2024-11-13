@@ -1,14 +1,11 @@
 package net.minecraft.world.item.crafting;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -17,13 +14,14 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.HolderSetCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.ItemLike;
 
-public final class Ingredient implements Predicate<ItemStack> {
+public final class Ingredient implements StackedContents.IngredientInfo<Holder<Item>>, Predicate<ItemStack> {
     public static final StreamCodec<RegistryFriendlyByteBuf, Ingredient> CONTENTS_STREAM_CODEC = ByteBufCodecs.holderSet(Registries.ITEM)
         .map(Ingredient::new, ingredient -> ingredient.values);
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Ingredient>> OPTIONAL_CONTENTS_STREAM_CODEC = ByteBufCodecs.holderSet(Registries.ITEM)
@@ -35,8 +33,6 @@ public final class Ingredient implements Predicate<ItemStack> {
     public static final Codec<Ingredient> CODEC = ExtraCodecs.nonEmptyHolderSet(NON_AIR_HOLDER_SET_CODEC)
         .xmap(Ingredient::new, ingredient -> ingredient.values);
     private final HolderSet<Item> values;
-    @Nullable
-    private List<Holder<Item>> items;
 
     private Ingredient(HolderSet<Item> holderSet) {
         holderSet.unwrap().ifRight(list -> {
@@ -55,24 +51,21 @@ public final class Ingredient implements Predicate<ItemStack> {
         return optional.<Boolean>map(ingredient -> ingredient.test(itemStack)).orElseGet(itemStack::isEmpty);
     }
 
-    public List<Holder<Item>> items() {
-        if (this.items == null) {
-            this.items = ImmutableList.copyOf(this.values);
-        }
+    @Deprecated
+    public Stream<Holder<Item>> items() {
+        return this.values.stream();
+    }
 
-        return this.items;
+    public boolean isEmpty() {
+        return this.values.size() == 0;
     }
 
     public boolean test(ItemStack itemStack) {
-        List<Holder<Item>> list = this.items();
+        return itemStack.is(this.values);
+    }
 
-        for (int i = 0; i < list.size(); i++) {
-            if (itemStack.is(list.get(i))) {
-                return true;
-            }
-        }
-
-        return false;
+    public boolean acceptsItem(Holder<Item> holder) {
+        return this.values.contains(holder);
     }
 
     @Override

@@ -45,11 +45,6 @@ public class BrewingStandBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
     public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new BrewingStandBlockEntity(blockPos, blockState);
     }

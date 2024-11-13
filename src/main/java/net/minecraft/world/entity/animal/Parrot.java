@@ -77,6 +77,7 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
         hashMap.put(EntityType.BOGGED, SoundEvents.PARROT_IMITATE_BOGGED);
         hashMap.put(EntityType.BREEZE, SoundEvents.PARROT_IMITATE_BREEZE);
         hashMap.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+        hashMap.put(EntityType.CREAKING, SoundEvents.PARROT_IMITATE_CREAKING);
         hashMap.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
         hashMap.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
         hashMap.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
@@ -107,8 +108,6 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
         hashMap.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
         hashMap.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
         hashMap.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
-        hashMap.put(EntityType.CREAKING, SoundEvents.PARROT_IMITATE_CREAKING);
-        hashMap.put(EntityType.CREAKING_TRANSIENT, SoundEvents.PARROT_IMITATE_CREAKING);
         hashMap.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
         hashMap.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
     });

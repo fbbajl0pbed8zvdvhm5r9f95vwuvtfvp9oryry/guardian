@@ -91,11 +91,6 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
     protected boolean isSignalSource(BlockState blockState) {
         return true;
     }

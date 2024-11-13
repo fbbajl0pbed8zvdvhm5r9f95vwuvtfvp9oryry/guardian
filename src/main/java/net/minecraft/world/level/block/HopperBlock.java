@@ -150,11 +150,6 @@ public class HopperBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
-        return RenderShape.MODEL;
-    }
-
-    @Override
     protected boolean hasAnalogOutputSignal(BlockState blockState) {
         return true;
     }

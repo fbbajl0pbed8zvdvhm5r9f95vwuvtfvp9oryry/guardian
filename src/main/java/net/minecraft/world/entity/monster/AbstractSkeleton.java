@@ -216,7 +216,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
 
     @Override
     public TagKey<Item> getPreferredWeaponType() {
-        return ItemTags.SKELETON_PREFERRED_WEAPON;
+        return ItemTags.SKELETON_PREFERRED_WEAPONS;
     }
 
     @Override

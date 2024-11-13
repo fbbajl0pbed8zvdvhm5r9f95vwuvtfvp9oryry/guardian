@@ -2,6 +2,7 @@ package net.minecraft.data.metadata;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -27,7 +28,11 @@ public class PackMetadataGenerator implements DataProvider {
     }
 
     public <T> PackMetadataGenerator add(MetadataSectionType<T> metadataSectionType, T object) {
-        this.elements.put(metadataSectionType.getMetadataSectionName(), () -> metadataSectionType.toJson(object));
+        this.elements
+            .put(
+                metadataSectionType.name(),
+                () -> metadataSectionType.codec().encodeStart(JsonOps.INSTANCE, object).getOrThrow(IllegalArgumentException::new).getAsJsonObject()
+            );
         return this;
     }
 

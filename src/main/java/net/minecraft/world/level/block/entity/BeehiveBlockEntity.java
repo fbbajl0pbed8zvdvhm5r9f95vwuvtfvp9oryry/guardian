@@ -159,22 +159,23 @@ public class BeehiveBlockEntity extends BlockEntity {
         return CampfireBlock.isSmokeyPos(this.level, this.getBlockPos());
     }
 
-    public void addOccupant(Entity entity) {
+    public void addOccupant(Bee bee) {
         if (this.stored.size() < 3) {
-            entity.stopRiding();
-            entity.ejectPassengers();
-            this.storeBee(BeehiveBlockEntity.Occupant.of(entity));
+            bee.stopRiding();
+            bee.ejectPassengers();
+            bee.dropLeash(true, true);
+            this.storeBee(BeehiveBlockEntity.Occupant.of(bee));
             if (this.level != null) {
-                if (entity instanceof Bee bee && bee.hasSavedFlowerPos() && (!this.hasSavedFlowerPos() || this.level.random.nextBoolean())) {
+                if (bee.hasSavedFlowerPos() && (!this.hasSavedFlowerPos() || this.level.random.nextBoolean())) {
                     this.savedFlowerPos = bee.getSavedFlowerPos();
                 }
 
                 BlockPos blockPos = this.getBlockPos();
                 this.level.playSound(null, blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1.0F, 1.0F);
-                this.level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, this.getBlockState()));
+                this.level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(bee, this.getBlockState()));
             }
 
-            entity.discard();
+            bee.discard();
             super.setChanged();
         }
     }

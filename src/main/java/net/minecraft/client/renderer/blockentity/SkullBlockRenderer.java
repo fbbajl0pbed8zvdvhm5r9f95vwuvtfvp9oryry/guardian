@@ -20,7 +20,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.SkinManager;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -105,13 +104,17 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
     }
 
     public static RenderType getRenderType(SkullBlock.Type type, @Nullable ResolvableProfile resolvableProfile) {
-        ResourceLocation resourceLocation = SKIN_BY_TYPE.get(type);
-        if (type == SkullBlock.Types.PLAYER && resolvableProfile != null) {
-            SkinManager skinManager = Minecraft.getInstance().getSkinManager();
-            return RenderType.entityTranslucent(skinManager.getInsecureSkin(resolvableProfile.gameProfile()).texture());
-        } else {
-            return RenderType.entityCutoutNoCullZOffset(resourceLocation);
-        }
+        return getRenderType(type, resolvableProfile, null);
+    }
+
+    public static RenderType getRenderType(SkullBlock.Type type, @Nullable ResolvableProfile resolvableProfile, @Nullable ResourceLocation resourceLocation) {
+        return type == SkullBlock.Types.PLAYER && resolvableProfile != null
+            ? RenderType.entityTranslucent(
+                resourceLocation != null
+                    ? resourceLocation
+                    : Minecraft.getInstance().getSkinManager().getInsecureSkin(resolvableProfile.gameProfile()).texture()
+            )
+            : RenderType.entityCutoutNoCullZOffset(resourceLocation != null ? resourceLocation : SKIN_BY_TYPE.get(type));
     }
 }
 
