@@ -5,6 +5,7 @@ import com.google.common.base.MoreObjects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.MapRenderState;
@@ -111,7 +112,7 @@ public class HeldItemRenderer {
     private static final float field_32733 = 0.2F;
     private static final float field_32734 = 0.1F;
     private final MinecraftClient client;
-    private final MapRenderState field_53067 = new MapRenderState();
+    private final MapRenderState mapRenderState = new MapRenderState();
     private ItemStack mainHand = ItemStack.EMPTY;
     private ItemStack offHand = ItemStack.EMPTY;
     private float equipProgressMainHand;
@@ -120,11 +121,13 @@ public class HeldItemRenderer {
     private float prevEquipProgressOffHand;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final ItemRenderer itemRenderer;
+    private final ItemModelManager itemModelManager;
 
-    public HeldItemRenderer(MinecraftClient client, EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
+    public HeldItemRenderer(MinecraftClient client, EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer, ItemModelManager itemModelManager) {
         this.client = client;
         this.entityRenderDispatcher = entityRenderDispatcher;
         this.itemRenderer = itemRenderer;
+        this.itemModelManager = itemModelManager;
     }
 
     public void renderItem(
@@ -244,8 +247,8 @@ public class HeldItemRenderer {
         vertexConsumer.vertex(matrix4f, -7.0F, -7.0F, 0.0F).color(Colors.WHITE).texture(0.0F, 0.0F).light(swingProgress);
         if (mapState != null) {
             MapRenderer mapRenderer = this.client.getMapRenderer();
-            mapRenderer.update(mapIdComponent, mapState, this.field_53067);
-            mapRenderer.draw(this.field_53067, matrices, vertexConsumers, false, swingProgress);
+            mapRenderer.update(mapIdComponent, mapState, this.mapRenderState);
+            mapRenderer.draw(this.mapRenderState, matrices, vertexConsumers, false, swingProgress);
         }
     }
 
@@ -573,17 +576,21 @@ public class HeldItemRenderer {
         this.applySwingOffset(matrices, arm, swingProgress);
     }
 
+    private boolean shouldSkipHandAnimationOnSwap(ItemStack from, ItemStack to) {
+        return ItemStack.areEqual(from, to) ? true : !this.itemModelManager.hasHandAnimationOnSwap(to);
+    }
+
     public void updateHeldItems() {
         this.prevEquipProgressMainHand = this.equipProgressMainHand;
         this.prevEquipProgressOffHand = this.equipProgressOffHand;
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         ItemStack itemStack = clientPlayerEntity.getMainHandStack();
         ItemStack itemStack2 = clientPlayerEntity.getOffHandStack();
-        if (ItemStack.areEqual(this.mainHand, itemStack)) {
+        if (this.shouldSkipHandAnimationOnSwap(this.mainHand, itemStack)) {
             this.mainHand = itemStack;
         }
 
-        if (ItemStack.areEqual(this.offHand, itemStack2)) {
+        if (this.shouldSkipHandAnimationOnSwap(this.offHand, itemStack2)) {
             this.offHand = itemStack2;
         }
 
@@ -592,10 +599,10 @@ public class HeldItemRenderer {
             this.equipProgressOffHand = MathHelper.clamp(this.equipProgressOffHand - 0.4F, 0.0F, 1.0F);
         } else {
             float f = clientPlayerEntity.getAttackCooldownProgress(1.0F);
-            this.equipProgressMainHand = this.equipProgressMainHand
-                + MathHelper.clamp((this.mainHand == itemStack ? f * f * f : 0.0F) - this.equipProgressMainHand, -0.4F, 0.4F);
-            this.equipProgressOffHand = this.equipProgressOffHand
-                + MathHelper.clamp((this.offHand == itemStack2 ? 1 : 0) - this.equipProgressOffHand, -0.4F, 0.4F);
+            float g = this.mainHand != itemStack ? 0.0F : f * f * f;
+            float h = this.offHand != itemStack2 ? 0.0F : 1.0F;
+            this.equipProgressMainHand = this.equipProgressMainHand + MathHelper.clamp(g - this.equipProgressMainHand, -0.4F, 0.4F);
+            this.equipProgressOffHand = this.equipProgressOffHand + MathHelper.clamp(h - this.equipProgressOffHand, -0.4F, 0.4F);
         }
 
         if (this.equipProgressMainHand < 0.1F) {

@@ -46,9 +46,9 @@ import net.minecraft.network.encryption.PacketDecryptor;
 import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.handler.DecoderHandler;
 import net.minecraft.network.handler.EncoderHandler;
+import net.minecraft.network.handler.LocalBufPacker;
+import net.minecraft.network.handler.LocalBufUnpacker;
 import net.minecraft.network.handler.NetworkStateTransitions;
-import net.minecraft.network.handler.NoopInboundHandler;
-import net.minecraft.network.handler.NoopOutboundHandler;
 import net.minecraft.network.handler.PacketBundleHandler;
 import net.minecraft.network.handler.PacketBundler;
 import net.minecraft.network.handler.PacketDeflater;
@@ -558,14 +558,14 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     private static ChannelOutboundHandler getPrepender(boolean local) {
-        return local ? new NoopOutboundHandler() : new SizePrepender();
+        return local ? new LocalBufPacker() : new SizePrepender();
     }
 
     private static ChannelInboundHandler getSplitter(@Nullable PacketSizeLogger packetSizeLogger, boolean local) {
         if (!local) {
             return new SplitterHandler(packetSizeLogger);
         } else {
-            return packetSizeLogger != null ? new PacketSizeLogHandler(packetSizeLogger) : new NoopInboundHandler();
+            return packetSizeLogger != null ? new PacketSizeLogHandler(packetSizeLogger) : new LocalBufUnpacker();
         }
     }
 

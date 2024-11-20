@@ -2,9 +2,12 @@ package net.minecraft.client.render.item.tint;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.dynamic.Codecs;
 
@@ -15,7 +18,7 @@ public record DyeTintSource(int defaultColor) implements TintSource {
     );
 
     @Override
-    public int getTint(ItemStack stack) {
+    public int getTint(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user) {
         return DyedColorComponent.getColor(stack, this.defaultColor);
     }
 

@@ -72,7 +72,7 @@ public enum EntityConversionType {
 
             Entity entity2 = oldEntity.getLeashHolder();
             if (entity2 != null) {
-                oldEntity.detachLeash(true, true);
+                oldEntity.detachLeash();
             }
 
             this.copyData(oldEntity, newEntity, context);

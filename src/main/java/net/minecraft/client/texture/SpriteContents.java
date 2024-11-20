@@ -128,10 +128,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
 
     void upload(int x, int y, int unpackSkipPixels, int unpackSkipRows, NativeImage[] images) {
         for (int i = 0; i < this.mipmapLevelsImages.length; i++) {
-            images[i]
-                .upload(
-                    i, x >> i, y >> i, unpackSkipPixels >> i, unpackSkipRows >> i, this.width >> i, this.height >> i, this.mipmapLevelsImages.length > 1, false
-                );
+            images[i].upload(i, x >> i, y >> i, unpackSkipPixels >> i, unpackSkipRows >> i, this.width >> i, this.height >> i, false);
         }
     }
 

@@ -42,16 +42,25 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
 
     public void registerTexture(Identifier id, ReloadableTexture texture) {
         try {
-            texture.reload(loadTexture(this.resourceContainer, id, texture));
+            texture.reload(this.loadTexture(id, texture));
         } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.create(throwable, "Registering texture");
-            CrashReportSection crashReportSection = crashReport.addElement("Resource location being registered");
+            CrashReport crashReport = CrashReport.create(throwable, "Uploading texture");
+            CrashReportSection crashReportSection = crashReport.addElement("Uploaded texture");
             crashReportSection.add("Resource location", texture.getId());
             crashReportSection.add("Texture id", id);
             throw new CrashException(crashReport);
         }
 
         this.registerTexture(id, (AbstractTexture)texture);
+    }
+
+    private TextureContents loadTexture(Identifier id, ReloadableTexture texture) {
+        try {
+            return loadTexture(this.resourceContainer, id, texture);
+        } catch (Exception exception) {
+            LOGGER.error("Failed to load texture {} into slot {}", texture.getId(), id, exception);
+            return TextureContents.createMissing();
+        }
     }
 
     public void registerTexture(Identifier id) {

@@ -109,7 +109,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                                     if (playerEntity != null) {
                                         CreakingEntity creakingEntity2 = spawnCreakingPuppet(serverWorld, blockEntity);
                                         if (creakingEntity2 != null) {
-                                            blockEntity.creakingPuppet = Either.left(creakingEntity2);
+                                            blockEntity.setCreakingPuppet(creakingEntity2);
                                             creakingEntity2.playSound(SoundEvents.ENTITY_CREAKING_SPAWN);
                                             world.playSound(
                                                 (PlayerEntity)null,
@@ -134,10 +134,6 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                             return;
                         }
 
-                        if (creakingEntity.isRemoved()) {
-                            blockEntity.creakingPuppet = null;
-                        }
-
                         if (!CreakingHeartBlock.shouldBeEnabled(state, world, pos) && blockEntity.creakingPuppet == null) {
                             world.setBlockState(pos, state.with(CreakingHeartBlock.ACTIVE, false), Block.NOTIFY_ALL);
                         }
@@ -151,23 +147,44 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         return this.getCreakingPuppet().map(creaking -> Math.sqrt(creaking.squaredDistanceTo(Vec3d.ofBottomCenter(this.getPos())))).orElse(0.0);
     }
 
+    private void clearCreakingPuppet() {
+        this.creakingPuppet = null;
+        this.markDirty();
+    }
+
+    public void setCreakingPuppet(CreakingEntity creakingPuppet) {
+        this.creakingPuppet = Either.left(creakingPuppet);
+        this.markDirty();
+    }
+
+    public void setCreakingPuppetFromUuid(UUID creakingPuppetUuid) {
+        this.creakingPuppet = Either.right(creakingPuppetUuid);
+        this.ticks = 0L;
+        this.markDirty();
+    }
+
     private Optional<CreakingEntity> getCreakingPuppet() {
         if (this.creakingPuppet == null) {
             return DEFAULT_CREAKING_PUPPET;
         }
 
         if (this.creakingPuppet.left().isPresent()) {
-            return Optional.of(this.creakingPuppet.left().get());
+            CreakingEntity creakingEntity = this.creakingPuppet.left().get();
+            if (!creakingEntity.isRemoved()) {
+                return Optional.of(creakingEntity);
+            }
+
+            this.setCreakingPuppetFromUuid(creakingEntity.getUuid());
         }
 
         if (this.world instanceof ServerWorld serverWorld && this.creakingPuppet.right().isPresent()) {
             UUID uUID = this.creakingPuppet.right().get();
-            if (serverWorld.getEntity(uUID) instanceof CreakingEntity creakingEntity) {
-                this.creakingPuppet = Either.left(creakingEntity);
-                return Optional.of(creakingEntity);
+            if (serverWorld.getEntity(uUID) instanceof CreakingEntity creakingEntity2) {
+                this.setCreakingPuppet(creakingEntity2);
+                return Optional.of(creakingEntity2);
             } else {
                 if (this.ticks >= 30L) {
-                    this.creakingPuppet = null;
+                    this.clearCreakingPuppet();
                 }
 
                 return DEFAULT_CREAKING_PUPPET;
@@ -190,7 +207,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         CreakingEntity creakingEntity = optional.get();
         world.emitGameEvent(creakingEntity, GameEvent.ENTITY_PLACE, creakingEntity.getPos());
         world.sendEntityStatus(creakingEntity, EntityStatuses.ADD_DEATH_PARTICLES);
-        creakingEntity.setHomePos(blockPos);
+        creakingEntity.initHomePos(blockPos);
         return creakingEntity;
     }
 
@@ -292,7 +309,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                 creakingEntity.setHealth(0.0F);
             }
 
-            this.creakingPuppet = null;
+            this.clearCreakingPuppet();
         }
     }
 
@@ -318,9 +335,9 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         if (nbt.contains("creaking")) {
-            this.creakingPuppet = Either.right(nbt.getUuid("creaking"));
+            this.setCreakingPuppetFromUuid(nbt.getUuid("creaking"));
         } else {
-            this.creakingPuppet = null;
+            this.clearCreakingPuppet();
         }
     }
 

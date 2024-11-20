@@ -196,7 +196,7 @@ public class TrueTypeFont implements Font {
                     FT_Face fT_Face = TrueTypeFont.this.getInfo();
                     NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, TtfGlyph.this.width, TtfGlyph.this.height, false);
                     if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
-                        nativeImage.upload(0, x, y, 0, 0, TtfGlyph.this.width, TtfGlyph.this.height, false, true);
+                        nativeImage.upload(0, x, y, 0, 0, TtfGlyph.this.width, TtfGlyph.this.height, true);
                     } else {
                         nativeImage.close();
                     }

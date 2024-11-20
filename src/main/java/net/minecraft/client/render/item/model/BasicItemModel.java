@@ -51,7 +51,7 @@ public class BasicItemModel implements ItemModel {
         int[] is = layerRenderState.initTints(i);
 
         for (int j = 0; j < i; j++) {
-            is[j] = this.tints.get(j).getTint(stack);
+            is[j] = this.tints.get(j).getTint(stack, world, user);
         }
 
         RenderLayer renderLayer = RenderLayers.getItemLayer(stack);

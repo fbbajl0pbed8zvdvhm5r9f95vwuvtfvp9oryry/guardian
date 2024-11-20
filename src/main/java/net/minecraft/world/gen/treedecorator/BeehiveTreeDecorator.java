@@ -37,29 +37,31 @@ public class BeehiveTreeDecorator extends TreeDecorator {
 
     @Override
     public void generate(TreeDecorator.Generator generator) {
-        Random random = generator.getRandom();
-        if (!(random.nextFloat() >= this.probability)) {
-            List<BlockPos> list = generator.getLeavesPositions();
-            List<BlockPos> list2 = generator.getLogPositions();
-            int i = !list.isEmpty()
-                ? Math.max(list.get(0).getY() - 1, list2.get(0).getY() + 1)
-                : Math.min(list2.get(0).getY() + 1 + random.nextInt(3), list2.get(list2.size() - 1).getY());
-            List<BlockPos> list3 = list2.stream()
-                .filter(pos -> pos.getY() == i)
-                .flatMap(pos -> Stream.of(GENERATE_DIRECTIONS).map(pos::offset))
-                .collect(Collectors.toList());
-            if (!list3.isEmpty()) {
-                Util.shuffle(list3, random);
-                Optional<BlockPos> optional = list3.stream().filter(pos -> generator.isAir(pos) && generator.isAir(pos.offset(BEE_NEST_FACE))).findFirst();
-                if (!optional.isEmpty()) {
-                    generator.replace(optional.get(), Blocks.BEE_NEST.getDefaultState().with(BeehiveBlock.FACING, BEE_NEST_FACE));
-                    generator.getWorld().getBlockEntity(optional.get(), BlockEntityType.BEEHIVE).ifPresent(blockEntity -> {
-                        int ix = 2 + random.nextInt(2);
+        List<BlockPos> list = generator.getLeavesPositions();
+        List<BlockPos> list2 = generator.getLogPositions();
+        if (!list2.isEmpty()) {
+            Random random = generator.getRandom();
+            if (!(random.nextFloat() >= this.probability)) {
+                int i = !list.isEmpty()
+                    ? Math.max(list.getFirst().getY() - 1, list2.getFirst().getY() + 1)
+                    : Math.min(list2.getFirst().getY() + 1 + random.nextInt(3), list2.getLast().getY());
+                List<BlockPos> list3 = list2.stream()
+                    .filter(pos -> pos.getY() == i)
+                    .flatMap(pos -> Stream.of(GENERATE_DIRECTIONS).map(pos::offset))
+                    .collect(Collectors.toList());
+                if (!list3.isEmpty()) {
+                    Util.shuffle(list3, random);
+                    Optional<BlockPos> optional = list3.stream().filter(pos -> generator.isAir(pos) && generator.isAir(pos.offset(BEE_NEST_FACE))).findFirst();
+                    if (!optional.isEmpty()) {
+                        generator.replace(optional.get(), Blocks.BEE_NEST.getDefaultState().with(BeehiveBlock.FACING, BEE_NEST_FACE));
+                        generator.getWorld().getBlockEntity(optional.get(), BlockEntityType.BEEHIVE).ifPresent(blockEntity -> {
+                            int ix = 2 + random.nextInt(2);
 
-                        for (int j = 0; j < ix; j++) {
-                            blockEntity.addBee(BeehiveBlockEntity.BeeData.create(random.nextInt(599)));
-                        }
-                    });
+                            for (int j = 0; j < ix; j++) {
+                                blockEntity.addBee(BeehiveBlockEntity.BeeData.create(random.nextInt(599)));
+                            }
+                        });
+                    }
                 }
             }
         }

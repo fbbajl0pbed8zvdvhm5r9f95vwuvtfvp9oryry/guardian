@@ -579,6 +579,10 @@ public class Item implements ToggleableFeature, ItemConvertible {
         return this.requiredFeatures;
     }
 
+    public boolean shouldShowOperatorBlockWarnings(ItemStack stack, @Nullable PlayerEntity player) {
+        return false;
+    }
+
     /**
      * Item settings configure behaviors common to all items, such as the stack's max
      * count. An instance of this must be passed to the constructor

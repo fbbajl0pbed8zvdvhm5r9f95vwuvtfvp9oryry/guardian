@@ -451,9 +451,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         nbt.putBoolean("LeftHanded", this.isLeftHanded());
         if (this.lootTable.isPresent()) {
             nbt.putString("DeathLootTable", this.lootTable.get().getValue().toString());
-            if (this.lootTableSeed != 0L) {
-                nbt.putLong("DeathLootTableSeed", this.lootTableSeed);
-            }
+        }
+
+        if (this.lootTableSeed != 0L) {
+            nbt.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
 
         if (this.isAiDisabled()) {
@@ -464,10 +465,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        if (nbt.contains("CanPickUpLoot", NbtElement.NUMBER_TYPE)) {
-            this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot"));
-        }
-
+        this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot"));
         this.persistent = nbt.getBoolean("PersistenceRequired");
         if (nbt.contains("ArmorItems", NbtElement.LIST_TYPE)) {
             NbtList nbtList = nbt.getList("ArmorItems", NbtElement.COMPOUND_TYPE);
@@ -476,6 +474,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
                 NbtCompound nbtCompound = nbtList.getCompound(i);
                 this.armorItems.set(i, ItemStack.fromNbtOrEmpty(this.getRegistryManager(), nbtCompound));
             }
+        } else {
+            this.armorItems.replaceAll(stack -> ItemStack.EMPTY);
         }
 
         if (nbt.contains("ArmorDropChances", NbtElement.LIST_TYPE)) {
@@ -484,6 +484,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             for (int j = 0; j < nbtList2.size(); j++) {
                 this.armorDropChances[j] = nbtList2.getFloat(j);
             }
+        } else {
+            Arrays.fill(this.armorDropChances, 0.0F);
         }
 
         if (nbt.contains("HandItems", NbtElement.LIST_TYPE)) {
@@ -493,6 +495,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
                 NbtCompound nbtCompound2 = nbtList3.getCompound(k);
                 this.handItems.set(k, ItemStack.fromNbtOrEmpty(this.getRegistryManager(), nbtCompound2));
             }
+        } else {
+            this.handItems.replaceAll(stack -> ItemStack.EMPTY);
         }
 
         if (nbt.contains("HandDropChances", NbtElement.LIST_TYPE)) {
@@ -501,6 +505,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             for (int l = 0; l < nbtList4.size(); l++) {
                 this.handDropChances[l] = nbtList4.getFloat(l);
             }
+        } else {
+            Arrays.fill(this.handDropChances, 0.0F);
         }
 
         if (nbt.contains("body_armor_item", NbtElement.COMPOUND_TYPE)) {
@@ -510,13 +516,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             this.bodyArmor = ItemStack.EMPTY;
         }
 
-        this.leashData = this.readLeashDataFromNbt(nbt);
+        this.readLeashDataFromNbt(nbt);
         this.setLeftHanded(nbt.getBoolean("LeftHanded"));
         if (nbt.contains("DeathLootTable", NbtElement.STRING_TYPE)) {
             this.lootTable = Optional.of(RegistryKey.of(RegistryKeys.LOOT_TABLE, Identifier.of(nbt.getString("DeathLootTable"))));
-            this.lootTableSeed = nbt.getLong("DeathLootTableSeed");
+        } else {
+            this.lootTable = Optional.empty();
         }
 
+        this.lootTableSeed = nbt.getLong("DeathLootTableSeed");
         this.setAiDisabled(nbt.getBoolean("NoAI"));
     }
 
@@ -1376,16 +1384,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    public void detachLeash(boolean sendPacket, boolean dropItem) {
-        Leashable.super.detachLeash(sendPacket, dropItem);
+    public void onLeashRemoved() {
         if (this.getLeashData() == null) {
             this.clearPositionTarget();
         }
     }
 
     @Override
-    public void detachLeash() {
-        Leashable.super.detachLeash();
+    public void breakLongLeash() {
+        Leashable.super.breakLongLeash();
         this.goalSelector.disableControl(Goal.Control.MOVE);
     }
 
@@ -1398,7 +1405,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     public boolean startRiding(Entity entity, boolean force) {
         boolean bl = super.startRiding(entity, force);
         if (bl && this.isLeashed()) {
-            this.detachLeash(true, true);
+            this.detachLeash();
         }
 
         return bl;

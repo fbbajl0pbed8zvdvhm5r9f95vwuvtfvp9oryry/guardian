@@ -13,9 +13,9 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 
 @Environment(EnvType.CLIENT)
-public record HolderTypeProperty() implements SelectProperty<RegistryKey<EntityType<?>>> {
-    public static final SelectProperty.Type<HolderTypeProperty, RegistryKey<EntityType<?>>> TYPE = SelectProperty.Type.create(
-        MapCodec.unit(new HolderTypeProperty()), RegistryKey.createCodec(RegistryKeys.ENTITY_TYPE)
+public record ContextEntityTypeProperty() implements SelectProperty<RegistryKey<EntityType<?>>> {
+    public static final SelectProperty.Type<ContextEntityTypeProperty, RegistryKey<EntityType<?>>> TYPE = SelectProperty.Type.create(
+        MapCodec.unit(new ContextEntityTypeProperty()), RegistryKey.createCodec(RegistryKeys.ENTITY_TYPE)
     );
 
     @Nullable
@@ -26,7 +26,7 @@ public record HolderTypeProperty() implements SelectProperty<RegistryKey<EntityT
     }
 
     @Override
-    public SelectProperty.Type<HolderTypeProperty, RegistryKey<EntityType<?>>> getType() {
+    public SelectProperty.Type<ContextEntityTypeProperty, RegistryKey<EntityType<?>>> getType() {
         return TYPE;
     }
 }

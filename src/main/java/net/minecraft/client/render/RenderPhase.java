@@ -3,6 +3,7 @@ package net.minecraft.client.render;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -18,7 +19,6 @@ import net.minecraft.client.texture.TextureManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
-import org.apache.commons.lang3.tuple.Triple;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
@@ -517,8 +517,8 @@ public abstract class RenderPhase {
             super(() -> {
                 TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(id);
-                abstractTexture.setFilter(bilinear.asBoolean(abstractTexture.isBilinear()), mipmap);
-                RenderSystem.setShaderTexture(0, id);
+                abstractTexture.setFilter(bilinear, mipmap);
+                RenderSystem.setShaderTexture(0, abstractTexture.getGlId());
             }, () -> {});
             this.id = Optional.of(id);
             this.blur = bilinear;
@@ -555,17 +555,17 @@ public abstract class RenderPhase {
     protected static class Textures extends RenderPhase.TextureBase {
         private final Optional<Identifier> id;
 
-        Textures(ImmutableList<Triple<Identifier, Boolean, Boolean>> textures) {
+        Textures(List<RenderPhase.Textures.TextureEntry> textures) {
             super(() -> {
-                int i = 0;
-
-                for (Triple<Identifier, Boolean, Boolean> triple : textures) {
+                for (int i = 0; i < textures.size(); i++) {
+                    RenderPhase.Textures.TextureEntry textureEntry = textures.get(i);
                     TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
-                    textureManager.getTexture(triple.getLeft()).setFilter(triple.getMiddle(), triple.getRight());
-                    RenderSystem.setShaderTexture(i++, triple.getLeft());
+                    AbstractTexture abstractTexture = textureManager.getTexture(textureEntry.id);
+                    abstractTexture.setFilter(textureEntry.blur, textureEntry.mipmap);
+                    RenderSystem.setShaderTexture(i, abstractTexture.getGlId());
                 }
             }, () -> {});
-            this.id = textures.stream().findFirst().map(Triple::getLeft);
+            this.id = textures.isEmpty() ? Optional.empty() : Optional.of(textures.getFirst().id);
         }
 
         @Override
@@ -579,16 +579,20 @@ public abstract class RenderPhase {
 
         @Environment(EnvType.CLIENT)
         public static final class Builder {
-            private final ImmutableList.Builder<Triple<Identifier, Boolean, Boolean>> textures = new ImmutableList.Builder<>();
+            private final ImmutableList.Builder<RenderPhase.Textures.TextureEntry> textures = new ImmutableList.Builder<>();
 
             public RenderPhase.Textures.Builder add(Identifier id, boolean blur, boolean mipmap) {
-                this.textures.add(Triple.of(id, blur, mipmap));
+                this.textures.add(new RenderPhase.Textures.TextureEntry(id, blur, mipmap));
                 return this;
             }
 
             public RenderPhase.Textures build() {
                 return new RenderPhase.Textures(this.textures.build());
             }
+        }
+
+        @Environment(EnvType.CLIENT)
+        record TextureEntry(Identifier id, boolean blur, boolean mipmap) {
         }
     }
 

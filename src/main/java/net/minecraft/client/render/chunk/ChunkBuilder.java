@@ -419,15 +419,6 @@ public class ChunkBuilder {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                 }
 
-                if (!BuiltChunk.this.shouldBuild()) {
-                    this.cancel();
-                    return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
-                if (this.cancelled.get()) {
-                    return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
                 ChunkRendererRegion chunkRendererRegion = this.region;
                 this.region = null;
                 if (chunkRendererRegion == null) {

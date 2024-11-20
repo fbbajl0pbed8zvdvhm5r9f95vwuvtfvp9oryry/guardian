@@ -85,6 +85,9 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             } catch (Throwable throwable) {
                 this.setTamed(false, true);
             }
+        } else {
+            this.setOwnerUuid(null);
+            this.setTamed(false, true);
         }
 
         this.sitting = nbt.getBoolean("Sitting");
@@ -100,7 +103,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     public boolean beforeLeashTick(Entity leashHolder, float distance) {
         if (this.isInSittingPose()) {
             if (distance > 10.0F) {
-                this.detachLeash(true, true);
+                this.detachLeash();
             }
 
             return false;

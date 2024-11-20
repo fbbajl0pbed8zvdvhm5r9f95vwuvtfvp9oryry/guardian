@@ -751,7 +751,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     @Override
     protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.leashData = this.readLeashDataFromNbt(nbt);
+        this.readLeashDataFromNbt(nbt);
     }
 
     @Override
@@ -769,7 +769,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     @Override
     public void remove(Entity.RemovalReason reason) {
         if (!this.getWorld().isClient && reason.shouldDestroy() && this.isLeashed()) {
-            this.detachLeash(true, true);
+            this.detachLeash();
         }
 
         super.remove(reason);

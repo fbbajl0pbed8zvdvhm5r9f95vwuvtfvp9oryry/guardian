@@ -24,7 +24,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.model.ItemAssetsLoader;
+import net.minecraft.client.item.ItemAsset;
+import net.minecraft.client.item.ItemAssetsLoader;
 import net.minecraft.client.model.ModelNameSupplier;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.BlockModels;
@@ -75,6 +76,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
     );
     private Map<ModelIdentifier, BakedModel> bakedBlockModels = Map.of();
     private Map<Identifier, ItemModel> bakedItemModels = Map.of();
+    private Map<Identifier, ItemAsset.Properties> itemProperties = Map.of();
     private final SpriteAtlasManager atlasManager;
     private final BlockModels blockModelCache;
     private final BlockColors colorMap;
@@ -102,6 +104,10 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
 
     public ItemModel getItemModel(Identifier id) {
         return this.bakedItemModels.getOrDefault(id, this.missingItemModel);
+    }
+
+    public ItemAsset.Properties getItemProperties(Identifier id) {
+        return this.itemProperties.getOrDefault(id, ItemAsset.Properties.DEFAULT);
     }
 
     public BlockModels getBlockModels() {
@@ -146,7 +152,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                     ModelBaker modelBaker = new ModelBaker(
                         completableFuture.join(),
                         completableFuture4.join().getModels(),
-                        completableFuture5.join().models(),
+                        completableFuture5.join().contents(),
                         referencedModelsCollector.getResolvedModels(),
                         unbakedModel
                     );
@@ -189,7 +195,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
     ) {
         ReferencedModelsCollector referencedModelsCollector = new ReferencedModelsCollector(models, missingModel);
         blockStates.streamModels().forEach(referencedModelsCollector::add);
-        itemAssets.models().values().forEach(referencedModelsCollector::add);
+        itemAssets.contents().values().forEach(asset -> referencedModelsCollector.add(asset.model()));
         referencedModelsCollector.addGenerated();
         referencedModelsCollector.resolveAll();
         return referencedModelsCollector;
@@ -284,6 +290,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
         ModelBaker.BakedModels bakedModels = bakingResult.bakedModels;
         this.bakedBlockModels = bakedModels.blockStateModels();
         this.bakedItemModels = bakedModels.itemStackModels();
+        this.itemProperties = bakedModels.itemProperties();
         this.modelGroups = bakingResult.modelGroups;
         this.missingBlockModel = bakedModels.missingModel();
         this.missingItemModel = bakedModels.missingItemModel();

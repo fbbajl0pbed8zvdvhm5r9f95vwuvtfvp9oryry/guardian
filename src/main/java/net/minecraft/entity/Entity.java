@@ -645,11 +645,11 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         this.setBoundingBox(this.calculateBoundingBox());
     }
 
-    protected Box calculateBoundingBox() {
+    protected final Box calculateBoundingBox() {
         return this.calculateDefaultBoundingBox(this.pos);
     }
 
-    private Box calculateDefaultBoundingBox(Vec3d pos) {
+    protected Box calculateDefaultBoundingBox(Vec3d pos) {
         return this.dimensions.getBoxAt(pos);
     }
 
@@ -2464,6 +2464,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                     } catch (Exception exception) {
                         LOGGER.warn("Failed to parse entity custom name {}", string, exception);
                     }
+                } else {
+                    this.dataTracker.set(CUSTOM_NAME, Optional.empty());
                 }
 
                 this.setCustomNameVisible(nbt.getBoolean("CustomNameVisible"));
@@ -2668,7 +2670,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         if (this.isAlive() && this instanceof Leashable leashable) {
             if (leashable.getLeashHolder() == player) {
                 if (!this.getWorld().isClient()) {
-                    leashable.detachLeash(true, !player.isInCreativeMode());
+                    if (player.isInCreativeMode()) {
+                        leashable.detachLeashWithoutDrop();
+                    } else {
+                        leashable.detachLeash();
+                    }
+
                     this.emitGameEvent(GameEvent.ENTITY_INTERACT, player);
                 }
 
@@ -4087,7 +4094,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     protected void removeFromDimension() {
         this.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
         if (this instanceof Leashable leashable) {
-            leashable.detachLeash(true, false);
+            leashable.detachLeashWithoutDrop();
         }
     }
 
@@ -4620,18 +4627,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             default:
                 return f;
         }
-    }
-
-    /**
-     * {@return whether {@link EntityType#loadFromEntityNbt} should reject entity
-     * NBTs unless called by an operator}
-     * 
-     * <p>This is {@code false} by default, and should be overridden if the entity
-     * provides functionality that is usually restricted to operators (such as {@link
-     * net.minecraft.entity.vehicle.CommandBlockMinecartEntity}).
-     */
-    public boolean entityDataRequiresOperator() {
-        return false;
     }
 
     public ProjectileDeflection getProjectileDeflection(ProjectileEntity projectile) {

@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
-import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -19,7 +18,8 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
@@ -36,7 +36,6 @@ import net.minecraft.world.event.GameEvent;
 
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<? extends MobEntity>, SpawnEggItem> SPAWN_EGGS = Maps.newIdentityHashMap();
-    private static final MapCodec<EntityType<?>> ENTITY_TYPE_MAP_CODEC = Registries.ENTITY_TYPE.getCodec().fieldOf("id");
     private final EntityType<?> type;
 
     public SpawnEggItem(EntityType<? extends MobEntity> type, Item.Settings settings) {
@@ -56,7 +55,7 @@ public class SpawnEggItem extends Item {
             Direction direction = context.getSide();
             BlockState blockState = world.getBlockState(blockPos);
             if (world.getBlockEntity(blockPos) instanceof Spawner spawner) {
-                EntityType<?> entityType = this.getEntityType(itemStack);
+                EntityType<?> entityType = this.getEntityType(world.getRegistryManager(), itemStack);
                 spawner.setEntityType(entityType, world.getRandom());
                 world.updateListeners(blockPos, blockState, blockState, Block.NOTIFY_ALL);
                 world.emitGameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
@@ -70,7 +69,7 @@ public class SpawnEggItem extends Item {
                     blockPos2 = blockPos.offset(direction);
                 }
 
-                EntityType<?> entityType2 = this.getEntityType(itemStack);
+                EntityType<?> entityType2 = this.getEntityType(world.getRegistryManager(), itemStack);
                 if (entityType2.spawnFromItemStack(
                         (ServerWorld)world,
                         itemStack,
@@ -98,34 +97,34 @@ public class SpawnEggItem extends Item {
             return ActionResult.PASS;
         }
 
-        if (world.isClient) {
-            return ActionResult.SUCCESS;
-        }
-
-        BlockHitResult blockHitResult2 = blockHitResult;
-        BlockPos blockPos = blockHitResult2.getBlockPos();
-        if (!(world.getBlockState(blockPos).getBlock() instanceof FluidBlock)) {
-            return ActionResult.PASS;
-        }
-
-        if (world.canPlayerModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult2.getSide(), itemStack)) {
-            EntityType<?> entityType = this.getEntityType(itemStack);
-            Entity entity = entityType.spawnFromItemStack((ServerWorld)world, itemStack, user, blockPos, SpawnReason.SPAWN_ITEM_USE, false, false);
-            if (entity == null) {
+        if (world instanceof ServerWorld serverWorld) {
+            BlockHitResult blockHitResult2 = blockHitResult;
+            BlockPos blockPos = blockHitResult2.getBlockPos();
+            if (!(world.getBlockState(blockPos).getBlock() instanceof FluidBlock)) {
                 return ActionResult.PASS;
             }
 
-            itemStack.decrementUnlessCreative(1, user);
-            user.incrementStat(Stats.USED.getOrCreateStat(this));
-            world.emitGameEvent(user, GameEvent.ENTITY_PLACE, entity.getPos());
-            return ActionResult.SUCCESS;
+            if (world.canPlayerModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult2.getSide(), itemStack)) {
+                EntityType<?> entityType = this.getEntityType(serverWorld.getRegistryManager(), itemStack);
+                Entity entity = entityType.spawnFromItemStack(serverWorld, itemStack, user, blockPos, SpawnReason.SPAWN_ITEM_USE, false, false);
+                if (entity == null) {
+                    return ActionResult.PASS;
+                }
+
+                itemStack.decrementUnlessCreative(1, user);
+                user.incrementStat(Stats.USED.getOrCreateStat(this));
+                world.emitGameEvent(user, GameEvent.ENTITY_PLACE, entity.getPos());
+                return ActionResult.SUCCESS;
+            } else {
+                return ActionResult.FAIL;
+            }
         } else {
-            return ActionResult.FAIL;
+            return ActionResult.SUCCESS;
         }
     }
 
-    public boolean isOfSameEntityType(ItemStack stack, EntityType<?> type) {
-        return Objects.equals(this.getEntityType(stack), type);
+    public boolean isOfSameEntityType(RegistryWrapper.WrapperLookup registries, ItemStack stack, EntityType<?> type) {
+        return Objects.equals(this.getEntityType(registries, stack), type);
     }
 
     @Nullable
@@ -137,9 +136,16 @@ public class SpawnEggItem extends Item {
         return Iterables.unmodifiableIterable(SPAWN_EGGS.values());
     }
 
-    public EntityType<?> getEntityType(ItemStack stack) {
+    public EntityType<?> getEntityType(RegistryWrapper.WrapperLookup registries, ItemStack stack) {
         NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.ENTITY_DATA, NbtComponent.DEFAULT);
-        return !nbtComponent.isEmpty() ? nbtComponent.get(ENTITY_TYPE_MAP_CODEC).result().orElse(this.type) : this.type;
+        if (!nbtComponent.isEmpty()) {
+            EntityType<?> entityType = nbtComponent.getRegistryValueOfId(registries, RegistryKeys.ENTITY_TYPE);
+            if (entityType != null) {
+                return entityType;
+            }
+        }
+
+        return this.type;
     }
 
     @Override
@@ -150,7 +156,7 @@ public class SpawnEggItem extends Item {
     public Optional<MobEntity> spawnBaby(
         PlayerEntity user, MobEntity entity, EntityType<? extends MobEntity> entityType, ServerWorld world, Vec3d pos, ItemStack stack
     ) {
-        if (!this.isOfSameEntityType(stack, entityType)) {
+        if (!this.isOfSameEntityType(world.getRegistryManager(), stack, entityType)) {
             return Optional.empty();
         }
 
@@ -175,6 +181,19 @@ public class SpawnEggItem extends Item {
         mobEntity.setCustomName(stack.get(DataComponentTypes.CUSTOM_NAME));
         stack.decrementUnlessCreative(1, user);
         return Optional.of(mobEntity);
+    }
+
+    @Override
+    public boolean shouldShowOperatorBlockWarnings(ItemStack stack, @Nullable PlayerEntity player) {
+        if (player != null && player.getPermissionLevel() >= 2) {
+            NbtComponent nbtComponent = stack.get(DataComponentTypes.ENTITY_DATA);
+            if (nbtComponent != null) {
+                EntityType<?> entityType = nbtComponent.getRegistryValueOfId(player.getWorld().getRegistryManager(), RegistryKeys.ENTITY_TYPE);
+                return entityType != null && entityType.canPotentiallyExecuteCommands();
+            }
+        }
+
+        return false;
     }
 }
 

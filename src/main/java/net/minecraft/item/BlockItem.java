@@ -18,10 +18,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
@@ -29,8 +26,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
@@ -40,11 +35,6 @@ import net.minecraft.world.event.GameEvent;
  * block in the world.
  */
 public class BlockItem extends Item {
-    public static final List<Text> OPERATOR_BLOCK_WARNINGS = List.of(
-        Text.translatable("item.op_block_warning.line1").formatted(Formatting.RED, Formatting.BOLD),
-        Text.translatable("item.op_block_warning.line2").formatted(Formatting.RED),
-        Text.translatable("item.op_block_warning.line3").formatted(Formatting.RED)
-    );
     @Deprecated
     private final Block block;
 
@@ -176,7 +166,7 @@ public class BlockItem extends Item {
 
         NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.DEFAULT);
         if (!nbtComponent.isEmpty()) {
-            BlockEntityType<?> blockEntityType = getBlockEntityId(world.getRegistryManager(), nbtComponent);
+            BlockEntityType<?> blockEntityType = nbtComponent.getRegistryValueOfId(world.getRegistryManager(), RegistryKeys.BLOCK_ENTITY_TYPE);
             if (blockEntityType == null) {
                 return false;
             }
@@ -199,28 +189,18 @@ public class BlockItem extends Item {
         return false;
     }
 
-    @Nullable
-    private static BlockEntityType<?> getBlockEntityId(RegistryWrapper.WrapperLookup registries, NbtComponent nbt) {
-        Identifier identifier = nbt.getId();
-        return identifier == null
-            ? null
-            : registries.getOptional(RegistryKeys.BLOCK_ENTITY_TYPE)
-                .flatMap(registry -> registry.getOptional(RegistryKey.of(RegistryKeys.BLOCK_ENTITY_TYPE, identifier)))
-                .map(RegistryEntry::value)
-                .orElse(null);
-    }
-
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
         super.appendTooltip(stack, context, tooltip, type);
         this.getBlock().appendTooltip(stack, context, tooltip, type);
     }
 
-    public static boolean shouldShowOperatorBlockWarnings(ItemStack stack, @Nullable PlayerEntity player) {
+    @Override
+    public boolean shouldShowOperatorBlockWarnings(ItemStack stack, @Nullable PlayerEntity player) {
         if (player != null && player.getPermissionLevel() >= 2) {
             NbtComponent nbtComponent = stack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
             if (nbtComponent != null) {
-                BlockEntityType<?> blockEntityType = getBlockEntityId(player.getWorld().getRegistryManager(), nbtComponent);
+                BlockEntityType<?> blockEntityType = nbtComponent.getRegistryValueOfId(player.getWorld().getRegistryManager(), RegistryKeys.BLOCK_ENTITY_TYPE);
                 return blockEntityType != null && blockEntityType.canPotentiallyExecuteCommands();
             }
         }

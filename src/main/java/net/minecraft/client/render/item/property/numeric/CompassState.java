@@ -11,7 +11,6 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LodestoneTrackerComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.CompassItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
@@ -101,6 +100,13 @@ public class CompassState extends NeedleAngleState {
 
     @Environment(EnvType.CLIENT)
     public enum Target implements StringIdentifiable {
+        NONE("none") {
+            @Nullable
+            @Override
+            public GlobalPos getPosition(ClientWorld world, ItemStack stack, Entity holder) {
+                return null;
+            }
+        },
         LODESTONE("lodestone") {
             @Nullable
             @Override
@@ -110,10 +116,9 @@ public class CompassState extends NeedleAngleState {
             }
         },
         SPAWN("spawn") {
-            @Nullable
             @Override
             public GlobalPos getPosition(ClientWorld world, ItemStack stack, Entity holder) {
-                return CompassItem.createSpawnPos(world);
+                return GlobalPos.create(world.getRegistryKey(), world.getSpawnPos());
             }
         },
         RECOVERY("recovery") {

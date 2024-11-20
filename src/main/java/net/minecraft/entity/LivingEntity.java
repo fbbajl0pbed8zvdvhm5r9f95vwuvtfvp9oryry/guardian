@@ -442,6 +442,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
                         this.serverDamage(this.getDamageSources().drown(), 2.0F);
                     }
+                } else if (this.getAir() < this.getMaxAir()) {
+                    this.setAir(this.getNextAirOnLand(this.getAir()));
                 }
 
                 if (!this.getWorld().isClient && this.hasVehicle() && this.getVehicle() != null && this.getVehicle().shouldDismountUnderwater()) {
@@ -1690,6 +1692,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     public Map<Enchantment, Set<EnchantmentLocationBasedEffect>> getLocationBasedEnchantmentEffects(EquipmentSlot slot) {
         return this.locationBasedEnchantmentEffects.computeIfAbsent(slot, equipmentSlot -> new Reference2ObjectArrayMap<>());
+    }
+
+    public boolean canBeNameTagged() {
+        return true;
     }
 
     public LivingEntity.FallSounds getFallSounds() {

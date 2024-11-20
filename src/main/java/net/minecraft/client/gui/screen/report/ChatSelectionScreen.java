@@ -246,6 +246,11 @@ public class ChatSelectionScreen extends Screen {
             public boolean isHighlightedOnHover() {
                 return this.canSelect();
             }
+
+            @Override
+            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+                return this.canSelect();
+            }
         }
 
         @Environment(EnvType.CLIENT)

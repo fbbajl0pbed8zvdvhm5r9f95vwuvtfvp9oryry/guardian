@@ -98,11 +98,6 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
         }
     }
 
-    @Override
-    public boolean entityDataRequiresOperator() {
-        return true;
-    }
-
     public class CommandExecutor extends CommandBlockExecutor {
         @Override
         public ServerWorld getWorld() {

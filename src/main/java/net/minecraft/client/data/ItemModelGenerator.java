@@ -128,7 +128,10 @@ public class ItemModelGenerator {
                 ItemModels.condition(
                     ItemModels.hasComponentProperty(DataComponentTypes.LODESTONE_TRACKER),
                     ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.LODESTONE), 32.0F, list),
-                    ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.SPAWN), 32.0F, list)
+                    ItemModels.overworldSelect(
+                        ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.SPAWN), 32.0F, list),
+                        ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.NONE), 32.0F, list)
+                    )
                 )
             );
     }
@@ -151,7 +154,14 @@ public class ItemModelGenerator {
         }
 
         list.add(ItemModels.rangeDispatchEntry(unbaked, 63.5F));
-        this.output.accept(clock, ItemModels.rangeDispatch(new TimeProperty(true, true), 64.0F, list));
+        this.output
+            .accept(
+                clock,
+                ItemModels.overworldSelect(
+                    ItemModels.rangeDispatch(new TimeProperty(true, TimeProperty.Source.DAYTIME), 64.0F, list),
+                    ItemModels.rangeDispatch(new TimeProperty(true, TimeProperty.Source.RANDOM), 64.0F, list)
+                )
+            );
     }
 
     private Identifier uploadTwoLayers(Item item, Identifier layer0, Identifier layer1) {

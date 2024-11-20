@@ -23,9 +23,11 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class ItemModelManager {
     private final Function<Identifier, ItemModel> modelGetter;
+    private final Function<Identifier, ItemAsset.Properties> propertiesGetter;
 
     public ItemModelManager(BakedModelManager bakedModelManager) {
         this.modelGetter = bakedModelManager::getItemModel;
+        this.propertiesGetter = bakedModelManager::getItemProperties;
     }
 
     public void updateForLivingEntity(
@@ -80,6 +82,11 @@ public class ItemModelManager {
                 .apply(identifier)
                 .update(renderState, stack, this, transformationMode, world instanceof ClientWorld clientWorld ? clientWorld : null, entity, seed);
         }
+    }
+
+    public boolean hasHandAnimationOnSwap(ItemStack stack) {
+        Identifier identifier = stack.get(DataComponentTypes.ITEM_MODEL);
+        return identifier == null ? true : this.propertiesGetter.apply(identifier).handAnimationOnSwap();
     }
 }
 

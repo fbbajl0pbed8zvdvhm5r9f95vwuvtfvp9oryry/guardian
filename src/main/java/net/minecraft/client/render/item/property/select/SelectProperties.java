@@ -19,7 +19,8 @@ public class SelectProperties {
         ID_MAPPER.put(Identifier.ofVanilla("block_state"), ItemBlockStateProperty.TYPE);
         ID_MAPPER.put(Identifier.ofVanilla("display_context"), DisplayContextProperty.TYPE);
         ID_MAPPER.put(Identifier.ofVanilla("local_time"), LocalTimeProperty.TYPE);
-        ID_MAPPER.put(Identifier.ofVanilla("holder_type"), HolderTypeProperty.TYPE);
+        ID_MAPPER.put(Identifier.ofVanilla("context_entity_type"), ContextEntityTypeProperty.TYPE);
+        ID_MAPPER.put(Identifier.ofVanilla("context_dimension"), ContextDimensionProperty.TYPE);
     }
 }
 

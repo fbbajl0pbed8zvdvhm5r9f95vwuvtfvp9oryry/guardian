@@ -1,4 +1,4 @@
-package net.minecraft.client.model;
+package net.minecraft.client.item;
 
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
@@ -13,8 +13,6 @@ import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.item.ItemAsset;
-import net.minecraft.client.render.item.model.ItemModel;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
@@ -33,25 +31,24 @@ public class ItemAssetsLoader {
                 resources -> {
                     List<CompletableFuture<ItemAssetsLoader.Definition>> list = new ArrayList<>(resources.size());
                     resources.forEach(
-                        (path, resource) -> list.add(
+                        (id, resource) -> list.add(
                             CompletableFuture.supplyAsync(
                                 () -> {
-                                    Identifier identifier2 = FINDER.toResourceId(path);
+                                    Identifier identifier2 = FINDER.toResourceId(id);
 
                                     try (Reader reader = resource.getReader()) {
-                                        ItemModel.Unbaked unbaked = ItemAsset.CODEC
+                                        ItemAsset itemAsset = ItemAsset.CODEC
                                             .parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
                                             .ifError(
-                                                message -> LOGGER.error(
-                                                    "Couldn't parse item model '{}' from pack '{}': {}", identifier2, resource.getPackId(), message.message()
+                                                error -> LOGGER.error(
+                                                    "Couldn't parse item model '{}' from pack '{}': {}", identifier2, resource.getPackId(), error.message()
                                                 )
                                             )
                                             .result()
-                                            .map(ItemAsset::model)
                                             .orElse(null);
-                                        return new ItemAssetsLoader.Definition(identifier2, unbaked);
+                                        return new ItemAssetsLoader.Definition(identifier2, itemAsset);
                                     } catch (Exception exception) {
-                                        LOGGER.error("Failed to open item model {} from pack '{}'", path, resource.getPackId(), exception);
+                                        LOGGER.error("Failed to open item model {} from pack '{}'", id, resource.getPackId(), exception);
                                         return new ItemAssetsLoader.Definition(identifier2, null);
                                     }
                                 },
@@ -60,11 +57,11 @@ public class ItemAssetsLoader {
                         )
                     );
                     return Util.combineSafe(list).thenApply(definitions -> {
-                        Map<Identifier, ItemModel.Unbaked> map = new HashMap<>();
+                        Map<Identifier, ItemAsset> map = new HashMap<>();
 
                         for (ItemAssetsLoader.Definition definition : definitions) {
-                            if (definition.model != null) {
-                                map.put(definition.id, definition.model);
+                            if (definition.clientItemInfo != null) {
+                                map.put(definition.id, definition.clientItemInfo);
                             }
                         }
 
@@ -75,11 +72,11 @@ public class ItemAssetsLoader {
     }
 
     @Environment(EnvType.CLIENT)
-    record Definition(Identifier id, @Nullable ItemModel.Unbaked model) {
+    record Definition(Identifier id, @Nullable ItemAsset clientItemInfo) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Result(Map<Identifier, ItemModel.Unbaked> models) {
+    public record Result(Map<Identifier, ItemAsset> contents) {
     }
 }
 

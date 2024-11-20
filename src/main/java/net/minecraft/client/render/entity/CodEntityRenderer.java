@@ -29,8 +29,8 @@ public class CodEntityRenderer extends MobEntityRenderer<CodEntity, LivingEntity
     }
 
     @Override
-    protected void setupTransforms(LivingEntityRenderState state, MatrixStack matrices, float animationProgress, float bodyYaw) {
-        super.setupTransforms(state, matrices, animationProgress, bodyYaw);
+    protected void setupTransforms(LivingEntityRenderState state, MatrixStack matrices, float bodyYaw, float baseHeight) {
+        super.setupTransforms(state, matrices, bodyYaw, baseHeight);
         float f = 4.3F * MathHelper.sin(0.6F * state.age);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f));
         if (!state.touchingWater) {

@@ -51,6 +51,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         this.height = stitchResult.height();
         this.mipLevel = stitchResult.mipLevel();
         this.clear();
+        this.setFilter(false, this.mipLevel > 1);
         this.sprites = Map.copyOf(stitchResult.regions());
         this.missingSprite = this.sprites.get(MissingSprite.getMissingSpriteId());
         if (this.missingSprite == null) {
@@ -158,10 +159,6 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
     int getHeight() {
         return this.height;
-    }
-
-    public void applyTextureFilter(SpriteLoader.StitchResult data) {
-        this.setFilter(false, data.mipLevel() > 0);
     }
 }
 

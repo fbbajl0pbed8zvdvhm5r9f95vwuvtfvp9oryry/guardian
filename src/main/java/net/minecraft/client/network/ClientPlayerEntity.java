@@ -677,8 +677,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && (this.isSneaking() || !this.isSleeping() && !this.canChangeIntoPose(EntityPose.STANDING));
         this.input.tick();
         this.client.getTutorialManager().onMovement(this.input);
-        if (this.isUsingItem() && !this.hasVehicle() && !this.isSubmergedInWater()) {
-            this.setSprinting(false);
+        if (this.isUsingItem() && !this.hasVehicle()) {
+            if (!this.isSubmergedInWater()) {
+                this.setSprinting(false);
+            }
+
             this.input.movementSideways *= 0.2F;
             this.input.movementForward *= 0.2F;
             this.ticksLeftToDoubleTapSprint = 0;

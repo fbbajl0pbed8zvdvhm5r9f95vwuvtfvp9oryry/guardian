@@ -29,6 +29,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.slf4j.Logger;
 
@@ -213,8 +214,8 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     }
 
     @Override
-    protected Box calculateBoundingBox() {
-        return this.getDimensions().getBoxAt(this.getPos());
+    protected Box calculateDefaultBoundingBox(Vec3d pos) {
+        return this.getDimensions().getBoxAt(pos);
     }
 
     record Interaction(UUID player, long timestamp) {

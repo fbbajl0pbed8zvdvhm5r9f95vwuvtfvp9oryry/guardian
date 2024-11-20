@@ -55,7 +55,7 @@ public class BundleTooltipSubmenuHandler implements TooltipSubmenuHandler {
 
     @Override
     public void onMouseClick(Slot slot, SlotActionType actionType) {
-        if (actionType == SlotActionType.QUICK_MOVE || actionType == SlotActionType.SWAP || actionType == SlotActionType.PICKUP) {
+        if (actionType == SlotActionType.QUICK_MOVE || actionType == SlotActionType.SWAP) {
             this.reset(slot.getStack(), slot.id);
         }
     }

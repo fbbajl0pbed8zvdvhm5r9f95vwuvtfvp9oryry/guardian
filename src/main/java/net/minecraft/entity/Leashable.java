@@ -45,8 +45,17 @@ public interface Leashable {
         detachLeash((Entity & Leashable)this, false, false);
     }
 
+    default void readLeashDataFromNbt(NbtCompound nbt) {
+        Leashable.LeashData leashData = readLeashData(nbt);
+        if (this.getLeashData() != null && leashData == null) {
+            this.detachLeashWithoutDrop();
+        }
+
+        this.setLeashData(leashData);
+    }
+
     @Nullable
-    default Leashable.LeashData readLeashDataFromNbt(NbtCompound nbt) {
+    private static Leashable.LeashData readLeashData(NbtCompound nbt) {
         if (nbt.contains("leash", NbtElement.COMPOUND_TYPE)) {
             return new Leashable.LeashData(Either.left(nbt.getCompound("leash").getUuid("UUID")));
         }
@@ -102,14 +111,22 @@ public interface Leashable {
         }
     }
 
-    default void detachLeash(boolean sendPacket, boolean dropItem) {
-        detachLeash((Entity & Leashable)this, sendPacket, dropItem);
+    default void detachLeash() {
+        detachLeash((Entity & Leashable)this, true, true);
+    }
+
+    default void detachLeashWithoutDrop() {
+        detachLeash((Entity & Leashable)this, true, false);
+    }
+
+    default void onLeashRemoved() {
     }
 
     private static <E extends Entity & Leashable> void detachLeash(E entity, boolean sendPacket, boolean dropItem) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData != null && leashData.leashHolder != null) {
             entity.setLeashData(null);
+            entity.onLeashRemoved();
             if (entity.getWorld() instanceof ServerWorld serverWorld) {
                 if (dropItem) {
                     entity.dropItem(serverWorld, Items.LEAD);
@@ -130,7 +147,11 @@ public interface Leashable {
 
         if (leashData != null && leashData.leashHolder != null) {
             if (!entity.isAlive() || !leashData.leashHolder.isAlive()) {
-                entity.detachLeash(true, world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS));
+                if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                    entity.detachLeash();
+                } else {
+                    entity.detachLeashWithoutDrop();
+                }
             }
 
             Entity entity2 = entity.getLeashHolder();
@@ -141,7 +162,7 @@ public interface Leashable {
                 }
 
                 if (f > 10.0) {
-                    entity.detachLeash();
+                    entity.breakLongLeash();
                 } else if (f > 6.0) {
                     entity.applyLeashElasticity(entity2, f);
                     entity.limitFallDistance();
@@ -164,8 +185,8 @@ public interface Leashable {
         return true;
     }
 
-    default void detachLeash() {
-        this.detachLeash(true, true);
+    default void breakLongLeash() {
+        this.detachLeash();
     }
 
     default void onShortLeashTick(Entity entity) {

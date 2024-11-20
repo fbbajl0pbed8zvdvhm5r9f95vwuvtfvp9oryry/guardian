@@ -79,6 +79,10 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
         if (nbt.contains("RecordItem", NbtElement.COMPOUND_TYPE)) {
             this.recordStack = ItemStack.fromNbt(registries, nbt.getCompound("RecordItem")).orElse(ItemStack.EMPTY);
         } else {
+            if (!this.recordStack.isEmpty()) {
+                this.manager.stopPlaying(this.world, this.getCachedState());
+            }
+
             this.recordStack = ItemStack.EMPTY;
         }
 

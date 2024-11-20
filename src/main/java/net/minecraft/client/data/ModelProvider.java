@@ -98,7 +98,7 @@ public class ModelProvider implements DataProvider {
 
         @Override
         public void accept(Item item, ItemModel.Unbaked model) {
-            this.accept(item, new ItemAsset(model));
+            this.accept(item, new ItemAsset(model, ItemAsset.Properties.DEFAULT));
         }
 
         private void accept(Item item, ItemAsset asset) {

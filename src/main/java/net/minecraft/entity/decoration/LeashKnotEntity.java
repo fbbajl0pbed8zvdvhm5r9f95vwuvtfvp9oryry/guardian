@@ -93,7 +93,7 @@ public class LeashKnotEntity extends BlockAttachedEntity {
             if (player.getAbilities().creativeMode) {
                 for (Leashable leashable2 : list) {
                     if (leashable2.isLeashed() && leashable2.getLeashHolder() == this) {
-                        leashable2.detachLeash(true, false);
+                        leashable2.detachLeashWithoutDrop();
                         bl2 = true;
                     }
                 }

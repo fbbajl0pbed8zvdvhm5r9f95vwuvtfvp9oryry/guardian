@@ -73,10 +73,5 @@ public class SpawnerMinecartEntity extends AbstractMinecartEntity {
     public MobSpawnerLogic getLogic() {
         return this.logic;
     }
-
-    @Override
-    public boolean entityDataRequiresOperator() {
-        return true;
-    }
 }
 

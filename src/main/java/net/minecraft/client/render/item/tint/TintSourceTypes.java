@@ -20,6 +20,7 @@ public class TintSourceTypes {
         ID_MAPPER.put(Identifier.ofVanilla("firework"), FireworkTintSource.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("potion"), PotionTintSource.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("map_color"), MapColorTintSource.CODEC);
+        ID_MAPPER.put(Identifier.ofVanilla("team"), TeamTintSource.CODEC);
     }
 }
 

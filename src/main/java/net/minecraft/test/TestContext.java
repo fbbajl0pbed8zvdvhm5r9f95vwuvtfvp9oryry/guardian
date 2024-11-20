@@ -146,7 +146,7 @@ public class TestContext {
         entity.kill(this.getWorld());
     }
 
-    public <E extends Entity> E expectEntityAtOrigin(EntityType<E> type) {
+    public <E extends Entity> E expectEntityInWorld(EntityType<E> type) {
         return this.expectEntity(type, 0, 0, 0, 2.147483647E9);
     }
 

@@ -47,11 +47,11 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
     }
 
     @Override
-    protected Box calculateBoundingBox() {
+    protected Box calculateDefaultBoundingBox(Vec3d pos) {
         float f = this.getType().getDimensions().width() / 2.0F;
         float g = this.getType().getDimensions().height();
         float h = 0.15F;
-        return new Box(this.getPos().x - f, this.getPos().y - 0.15F, this.getPos().z - f, this.getPos().x + f, this.getPos().y - 0.15F + g, this.getPos().z + f);
+        return new Box(pos.x - f, pos.y - 0.15F, pos.z - f, pos.x + f, pos.y - 0.15F + g, pos.z + f);
     }
 
     @Override

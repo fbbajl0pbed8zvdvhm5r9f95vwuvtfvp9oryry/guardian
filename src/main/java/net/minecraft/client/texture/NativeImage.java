@@ -177,17 +177,6 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    private static void setTextureFilter(boolean blur, boolean mipmap) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (blur) {
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, mipmap ? GlConst.GL_LINEAR_MIPMAP_LINEAR : GlConst.GL_LINEAR);
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_LINEAR);
-        } else {
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, mipmap ? GlConst.GL_NEAREST_MIPMAP_LINEAR : GlConst.GL_NEAREST);
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, GlConst.GL_NEAREST);
-        }
-    }
-
     private void checkAllocated() {
         if (this.pointer == 0L) {
             throw new IllegalStateException("Image is not allocated.");
@@ -365,52 +354,21 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void upload(int level, int offsetX, int offsetY, boolean close) {
-        this.upload(level, offsetX, offsetY, 0, 0, this.width, this.height, false, close);
+        this.upload(level, offsetX, offsetY, 0, 0, this.width, this.height, close);
     }
 
-    public void upload(int level, int offsetX, int offsetY, int unpackSkipPixels, int unpackSkipRows, int width, int height, boolean mipmap, boolean close) {
-        this.upload(level, offsetX, offsetY, unpackSkipPixels, unpackSkipRows, width, height, false, false, mipmap, close);
-    }
-
-    public void upload(
-        int level,
-        int offsetX,
-        int offsetY,
-        int unpackSkipPixels,
-        int unpackSkipRows,
-        int width,
-        int height,
-        boolean blur,
-        boolean clamp,
-        boolean mipmap,
-        boolean close
-    ) {
+    public void upload(int level, int offsetX, int offsetY, int unpackSkipPixels, int unpackSkipRows, int width, int height, boolean blur) {
         if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(
-                () -> this.uploadInternal(level, offsetX, offsetY, unpackSkipPixels, unpackSkipRows, width, height, blur, clamp, mipmap, close)
-            );
+            RenderSystem.recordRenderCall(() -> this.uploadInternal(level, offsetX, offsetY, unpackSkipPixels, unpackSkipRows, width, height, blur));
         } else {
-            this.uploadInternal(level, offsetX, offsetY, unpackSkipPixels, unpackSkipRows, width, height, blur, clamp, mipmap, close);
+            this.uploadInternal(level, offsetX, offsetY, unpackSkipPixels, unpackSkipRows, width, height, blur);
         }
     }
 
-    private void uploadInternal(
-        int level,
-        int offsetX,
-        int offsetY,
-        int unpackSkipPixels,
-        int unpackSkipRows,
-        int width,
-        int height,
-        boolean blur,
-        boolean clamp,
-        boolean mipmap,
-        boolean close
-    ) {
+    private void uploadInternal(int level, int offsetX, int offsetY, int unpackSkipPixels, int unpackSkipRows, int width, int height, boolean blur) {
         try {
             RenderSystem.assertOnRenderThreadOrInit();
             this.checkAllocated();
-            setTextureFilter(blur, mipmap);
             if (width == this.getWidth()) {
                 GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, 0);
             } else {
@@ -423,12 +381,8 @@ public final class NativeImage implements AutoCloseable {
             GlStateManager._texSubImage2D(
                 GlConst.GL_TEXTURE_2D, level, offsetX, offsetY, width, height, this.format.toGl(), GlConst.GL_UNSIGNED_BYTE, this.pointer
             );
-            if (clamp) {
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_S, GlConst.GL_CLAMP_TO_EDGE);
-                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_T, GlConst.GL_CLAMP_TO_EDGE);
-            }
         } finally {
-            if (close) {
+            if (blur) {
                 this.close();
             }
         }

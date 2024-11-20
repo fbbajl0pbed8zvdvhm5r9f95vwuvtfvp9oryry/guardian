@@ -140,6 +140,11 @@ import org.slf4j.Logger;
  * </div>
  */
 public final class ItemStack implements ComponentHolder {
+    private static final List<Text> OPERATOR_WARNINGS = List.of(
+        Text.translatable("item.op_warning.line1").formatted(Formatting.RED, Formatting.BOLD),
+        Text.translatable("item.op_warning.line2").formatted(Formatting.RED),
+        Text.translatable("item.op_warning.line3").formatted(Formatting.RED)
+    );
     public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
             instance -> instance.group(
@@ -1112,9 +1117,9 @@ public final class ItemStack implements ComponentHolder {
     }
 
     public List<Text> getTooltip(Item.TooltipContext context, @Nullable PlayerEntity player, TooltipType type) {
-        boolean bl = BlockItem.shouldShowOperatorBlockWarnings(this, player);
+        boolean bl = this.getItem().shouldShowOperatorBlockWarnings(this, player);
         if (!type.isCreative() && this.contains(DataComponentTypes.HIDE_TOOLTIP)) {
-            return bl ? BlockItem.OPERATOR_BLOCK_WARNINGS : List.of();
+            return bl ? OPERATOR_WARNINGS : List.of();
         }
 
         List<Text> list = Lists.newArrayList();
@@ -1172,7 +1177,7 @@ public final class ItemStack implements ComponentHolder {
         }
 
         if (bl) {
-            list.addAll(BlockItem.OPERATOR_BLOCK_WARNINGS);
+            list.addAll(OPERATOR_WARNINGS);
         }
 
         return list;

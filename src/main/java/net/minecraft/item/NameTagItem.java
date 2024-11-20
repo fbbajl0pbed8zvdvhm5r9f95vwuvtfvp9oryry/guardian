@@ -16,7 +16,7 @@ public class NameTagItem extends Item {
     @Override
     public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
         Text text = stack.get(DataComponentTypes.CUSTOM_NAME);
-        if (text != null && entity.getType().isSaveable()) {
+        if (text != null && entity.getType().isSaveable() && entity.canBeNameTagged()) {
             if (!user.getWorld().isClient && entity.isAlive()) {
                 entity.setCustomName(text);
                 if (entity instanceof MobEntity mobEntity) {

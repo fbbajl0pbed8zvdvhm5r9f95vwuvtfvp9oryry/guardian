@@ -15,8 +15,8 @@ public abstract class AgeableMobEntityRenderer<T extends MobEntity, S extends Li
     private final M adultModel;
     private final M babyModel;
 
-    public AgeableMobEntityRenderer(EntityRendererFactory.Context context, M model, M babyModel, float scale) {
-        super(context, model, scale);
+    public AgeableMobEntityRenderer(EntityRendererFactory.Context context, M model, M babyModel, float shadowRadius) {
+        super(context, model, shadowRadius);
         this.adultModel = model;
         this.babyModel = babyModel;
     }

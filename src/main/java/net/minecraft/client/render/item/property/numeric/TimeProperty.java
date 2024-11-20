@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
@@ -15,32 +16,26 @@ public class TimeProperty extends NeedleAngleState implements NumericProperty {
     public static final MapCodec<TimeProperty> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.BOOL.optionalFieldOf("wobble", true).forGetter(NeedleAngleState::hasWobble),
-                Codec.BOOL.optionalFieldOf("natural_only", true).forGetter(property -> property.naturalOnly)
+                TimeProperty.Source.CODEC.fieldOf("source").forGetter(property -> property.source)
             )
             .apply(instance, TimeProperty::new)
     );
-    private final boolean naturalOnly;
+    private final TimeProperty.Source source;
     private final Random random = Random.create();
     private final NeedleAngleState.Angler angler;
 
-    public TimeProperty(boolean wobble, boolean naturalOnly) {
+    public TimeProperty(boolean wobble, TimeProperty.Source source) {
         super(wobble);
-        this.naturalOnly = naturalOnly;
+        this.source = source;
         this.angler = this.createAngler(0.9F);
     }
 
     @Override
     protected float getAngle(ItemStack stack, ClientWorld world, int seed, Entity user) {
-        float g;
-        if (this.naturalOnly && !world.getDimension().natural()) {
-            g = this.random.nextFloat();
-        } else {
-            g = world.getSkyAngle(1.0F);
-        }
-
+        float f = this.source.getAngle(world, stack, user, this.random);
         long l = world.getTime();
         if (this.angler.shouldUpdate(l)) {
-            this.angler.update(l, g);
+            this.angler.update(l, f);
         }
 
         return this.angler.getAngle();
@@ -49,6 +44,42 @@ public class TimeProperty extends NeedleAngleState implements NumericProperty {
     @Override
     public MapCodec<TimeProperty> getCodec() {
         return CODEC;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Source implements StringIdentifiable {
+        RANDOM("random") {
+            @Override
+            public float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random) {
+                return random.nextFloat();
+            }
+        },
+        DAYTIME("daytime") {
+            @Override
+            public float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random) {
+                return world.getSkyAngle(1.0F);
+            }
+        },
+        MOON_PHASE("moon_phase") {
+            @Override
+            public float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random) {
+                return world.getMoonPhase() / 8.0F;
+            }
+        };
+
+        public static final Codec<TimeProperty.Source> CODEC = StringIdentifiable.createCodec(TimeProperty.Source::values);
+        private final String name;
+
+        Source(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        abstract float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random);
     }
 }
 

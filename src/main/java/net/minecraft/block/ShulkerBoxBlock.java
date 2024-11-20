@@ -111,7 +111,7 @@ public class ShulkerBoxBlock extends BlockWithEntity {
             return true;
         }
 
-        Box box = ShulkerEntity.calculateBoundingBox(1.0F, state.get(FACING), 0.0F, 0.5F).offset(pos).contract(1.0E-6);
+        Box box = ShulkerEntity.calculateBoundingBox(1.0F, state.get(FACING), 0.0F, 0.5F, pos.toBottomCenterPos()).contract(1.0E-6);
         return world.isSpaceEmpty(box);
     }
 
@@ -200,9 +200,8 @@ public class ShulkerBoxBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        return blockEntity instanceof ShulkerBoxBlockEntity
-            ? VoxelShapes.cuboid(((ShulkerBoxBlockEntity)blockEntity).getBoundingBox(state))
+        return world.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity
+            ? VoxelShapes.cuboid(shulkerBoxBlockEntity.getBoundingBox(state))
             : VoxelShapes.fullCube();
     }
 

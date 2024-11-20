@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LodestoneTrackerComponent;
@@ -21,11 +20,6 @@ public class CompassItem extends Item {
 
     public CompassItem(Item.Settings settings) {
         super(settings);
-    }
-
-    @Nullable
-    public static GlobalPos createSpawnPos(World world) {
-        return world.getDimension().natural() ? GlobalPos.create(world.getRegistryKey(), world.getSpawnPos()) : null;
     }
 
     @Override

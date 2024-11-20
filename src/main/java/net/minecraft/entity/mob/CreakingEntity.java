@@ -2,6 +2,7 @@ package net.minecraft.entity.mob;
 
 import com.mojang.serialization.Dynamic;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -55,6 +56,9 @@ public class CreakingEntity extends HostileEntity {
     private static final TrackedData<Boolean> UNROOTED = DataTracker.registerData(CreakingEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> ACTIVE = DataTracker.registerData(CreakingEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> CRUMBLING = DataTracker.registerData(CreakingEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Optional<BlockPos>> HOME_POS = DataTracker.registerData(
+        CreakingEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_POS
+    );
     private static final int field_54573 = 15;
     private static final int field_54574 = 1;
     private static final float field_54575 = 3.0F;
@@ -75,8 +79,6 @@ public class CreakingEntity extends HostileEntity {
     private int invulnerableAnimationTimer;
     private boolean glowingEyesWhileCrumbling;
     private int nextEyeFlickerTime;
-    @Nullable
-    BlockPos homePos;
     private int playerIntersectionTimer;
 
     public CreakingEntity(EntityType<? extends CreakingEntity> entityType, World world) {
@@ -89,8 +91,8 @@ public class CreakingEntity extends HostileEntity {
         this.experiencePoints = 0;
     }
 
-    public void setHomePos(BlockPos homePos) {
-        this.homePos = homePos;
+    public void initHomePos(BlockPos homePos) {
+        this.setHomePos(homePos);
         this.setPathfindingPenalty(PathNodeType.DAMAGE_OTHER, 8.0F);
         this.setPathfindingPenalty(PathNodeType.POWDER_SNOW, 8.0F);
         this.setPathfindingPenalty(PathNodeType.LAVA, 8.0F);
@@ -99,7 +101,7 @@ public class CreakingEntity extends HostileEntity {
     }
 
     public boolean isTransient() {
-        return this.homePos != null;
+        return this.getHomePos() != null;
     }
 
     @Override
@@ -123,6 +125,7 @@ public class CreakingEntity extends HostileEntity {
         builder.add(UNROOTED, true);
         builder.add(ACTIVE, false);
         builder.add(CRUMBLING, false);
+        builder.add(HOME_POS, Optional.empty());
     }
 
     public static DefaultAttributeContainer.Builder createCreakingAttributes() {
@@ -151,7 +154,8 @@ public class CreakingEntity extends HostileEntity {
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
-        if (this.homePos == null || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        BlockPos blockPos = this.getHomePos();
+        if (blockPos == null || source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.damage(world, source, amount);
         }
 
@@ -164,7 +168,7 @@ public class CreakingEntity extends HostileEntity {
 
             this.invulnerableAnimationTimer = 8;
             this.getWorld().sendEntityStatus(this, EntityStatuses.INVULNERABLE_CREAKING_HIT);
-            if (this.getWorld().getBlockEntity(this.homePos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+            if (this.getWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
                 && creakingHeartBlockEntity.isPuppet(this)) {
                 if (playerEntity != null) {
                     creakingHeartBlockEntity.onPuppetDamage();
@@ -241,11 +245,14 @@ public class CreakingEntity extends HostileEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient && this.homePos != null) {
-            boolean bl = this.getWorld().getBlockEntity(this.homePos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
-                && creakingHeartBlockEntity.isPuppet(this);
-            if (!bl) {
-                this.setHealth(0.0F);
+        if (!this.getWorld().isClient) {
+            BlockPos blockPos = this.getHomePos();
+            if (blockPos != null) {
+                boolean bl = this.getWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+                    && creakingHeartBlockEntity.isPuppet(this);
+                if (!bl) {
+                    this.setHealth(0.0F);
+                }
             }
         }
 
@@ -332,6 +339,11 @@ public class CreakingEntity extends HostileEntity {
     }
 
     @Override
+    public boolean canBeNameTagged() {
+        return !this.isTransient() && super.canBeNameTagged();
+    }
+
+    @Override
     protected boolean canAddPassenger(Entity passenger) {
         return !this.isTransient() && super.canAddPassenger(passenger);
     }
@@ -382,16 +394,26 @@ public class CreakingEntity extends HostileEntity {
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         if (nbt.contains("home_pos")) {
-            this.setHomePos(NbtHelper.toBlockPos(nbt, "home_pos").orElseThrow());
+            this.initHomePos(NbtHelper.toBlockPos(nbt, "home_pos").orElseThrow());
         }
     }
 
     @Override
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
-        if (this.homePos != null) {
-            nbt.put("home_pos", NbtHelper.fromBlockPos(this.homePos));
+        BlockPos blockPos = this.getHomePos();
+        if (blockPos != null) {
+            nbt.put("home_pos", NbtHelper.fromBlockPos(blockPos));
         }
+    }
+
+    public void setHomePos(BlockPos pos) {
+        this.dataTracker.set(HOME_POS, Optional.of(pos));
+    }
+
+    @Nullable
+    public BlockPos getHomePos() {
+        return this.dataTracker.get(HOME_POS).orElse(null);
     }
 
     public void setCrumbling() {
@@ -558,7 +580,7 @@ public class CreakingEntity extends HostileEntity {
 
         @Override
         public PathNodeType getDefaultNodeType(PathContext context, int x, int y, int z) {
-            BlockPos blockPos = CreakingEntity.this.homePos;
+            BlockPos blockPos = CreakingEntity.this.getHomePos();
             if (blockPos == null) {
                 return super.getDefaultNodeType(context, x, y, z);
             }

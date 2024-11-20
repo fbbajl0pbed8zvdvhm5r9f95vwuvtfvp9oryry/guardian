@@ -6,12 +6,49 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.TriState;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
     public static final int DEFAULT_ID = -1;
     protected int glId = -1;
     protected boolean bilinear;
+    private int wrapS = 10497;
+    private int wrapT = 10497;
+    private int minFilter = 9986;
+    private int magFilter = 9729;
+
+    public void setClamp(boolean clamp) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        int i;
+        int j;
+        if (clamp) {
+            i = 33071;
+            j = 33071;
+        } else {
+            i = 10497;
+            j = 10497;
+        }
+
+        boolean bl = this.wrapS != i;
+        boolean bl2 = this.wrapT != j;
+        if (bl || bl2) {
+            this.bindTexture();
+            if (bl) {
+                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_S, i);
+                this.wrapS = i;
+            }
+
+            if (bl2) {
+                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_WRAP_T, j);
+                this.wrapT = j;
+            }
+        }
+    }
+
+    public void setFilter(TriState bilinear, boolean mipmap) {
+        this.setFilter(bilinear.asBoolean(this.bilinear), mipmap);
+    }
 
     public void setFilter(boolean bilinear, boolean mipmap) {
         RenderSystem.assertOnRenderThreadOrInit();
@@ -25,9 +62,20 @@ public abstract class AbstractTexture implements AutoCloseable {
             j = GlConst.GL_NEAREST;
         }
 
-        this.bindTexture();
-        GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, i);
-        GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, j);
+        boolean bl = this.minFilter != i;
+        boolean bl2 = this.magFilter != j;
+        if (bl2 || bl) {
+            this.bindTexture();
+            if (bl) {
+                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MIN_FILTER, i);
+                this.minFilter = i;
+            }
+
+            if (bl2) {
+                GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_MAG_FILTER, j);
+                this.magFilter = j;
+            }
+        }
     }
 
     public int getGlId() {
@@ -51,10 +99,6 @@ public abstract class AbstractTexture implements AutoCloseable {
             TextureUtil.releaseTextureId(this.glId);
             this.glId = -1;
         }
-    }
-
-    public boolean isBilinear() {
-        return this.bilinear;
     }
 
     public void bindTexture() {

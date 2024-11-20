@@ -196,11 +196,10 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
     }
 
     @Override
-    protected Box calculateBoundingBox() {
+    protected Box calculateDefaultBoundingBox(Vec3d pos) {
         float f = getExtraLength(this.openProgress);
         Direction direction = this.getAttachedFace().getOpposite();
-        float g = this.getWidth() / 2.0F;
-        return calculateBoundingBox(this.getScale(), direction, f).offset(this.getX() - g, this.getY(), this.getZ() - g);
+        return calculateBoundingBox(this.getScale(), direction, f, pos);
     }
 
     private static float getExtraLength(float openProgress) {
@@ -233,7 +232,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
             for (Entity entity : this.getWorld()
                 .getOtherEntities(
                     this,
-                    calculateBoundingBox(this.getScale(), direction, g, f).offset(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
+                    calculateBoundingBox(this.getScale(), direction, g, f, this.getPos()),
                     EntityPredicates.EXCEPT_SPECTATOR.and(entityx -> !entityx.isConnectedThroughVehicle(this))
                 )) {
                 if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
@@ -243,16 +242,17 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
         }
     }
 
-    public static Box calculateBoundingBox(float scale, Direction facing, float extraLength) {
-        return calculateBoundingBox(scale, facing, -1.0F, extraLength);
+    public static Box calculateBoundingBox(float scale, Direction facing, float extraLength, Vec3d pos) {
+        return calculateBoundingBox(scale, facing, -1.0F, extraLength, pos);
     }
 
-    public static Box calculateBoundingBox(float scale, Direction facing, float prevExtraLength, float extraLength) {
-        Box box = new Box(0.0, 0.0, 0.0, scale, scale, scale);
+    public static Box calculateBoundingBox(float scale, Direction facing, float prevExtraLength, float extraLength, Vec3d pos) {
+        Box box = new Box(-scale * 0.5, 0.0, -scale * 0.5, scale * 0.5, scale, scale * 0.5);
         double d = Math.max(prevExtraLength, extraLength);
         double e = Math.min(prevExtraLength, extraLength);
-        return box.stretch(facing.getOffsetX() * d * scale, facing.getOffsetY() * d * scale, facing.getOffsetZ() * d * scale)
+        Box box2 = box.stretch(facing.getOffsetX() * d * scale, facing.getOffsetY() * d * scale, facing.getOffsetZ() * d * scale)
             .shrink(-facing.getOffsetX() * (1.0 + e) * scale, -facing.getOffsetY() * (1.0 + e) * scale, -facing.getOffsetZ() * (1.0 + e) * scale);
+        return box2.offset(pos.x, pos.y, pos.z);
     }
 
     @Override
@@ -350,7 +350,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
             return false;
         }
 
-        Box box = calculateBoundingBox(this.getScale(), direction2, 1.0F).offset(pos).contract(1.0E-6);
+        Box box = calculateBoundingBox(this.getScale(), direction2, 1.0F, pos.toBottomCenterPos()).contract(1.0E-6);
         return this.getWorld().isSpaceEmpty(this, box);
     }
 

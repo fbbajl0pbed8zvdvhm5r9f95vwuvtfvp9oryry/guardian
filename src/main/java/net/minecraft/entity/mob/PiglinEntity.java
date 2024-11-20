@@ -332,7 +332,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
 
     @Override
     public TagKey<Item> getPreferredWeapons() {
-        return ItemTags.PIGLIN_PREFERRED_WEAPONS;
+        return this.isBaby() ? null : ItemTags.PIGLIN_PREFERRED_WEAPONS;
     }
 
     private boolean isCharging() {
@@ -424,16 +424,13 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         if (EnchantmentHelper.hasAnyEnchantmentsWith(currentStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)) {
             return false;
         } else {
-            boolean bl = PiglinBrain.isGoldenItem(newStack) || newStack.isOf(Items.CROSSBOW);
-            boolean bl2 = PiglinBrain.isGoldenItem(currentStack) || currentStack.isOf(Items.CROSSBOW);
+            TagKey<Item> tagKey = this.getPreferredWeapons();
+            boolean bl = PiglinBrain.isGoldenItem(newStack) || tagKey != null && newStack.isIn(tagKey);
+            boolean bl2 = PiglinBrain.isGoldenItem(currentStack) || tagKey != null && currentStack.isIn(tagKey);
             if (bl && !bl2) {
                 return true;
-            } else if (!bl && bl2) {
-                return false;
             } else {
-                return this.isAdult() && !newStack.isOf(Items.CROSSBOW) && currentStack.isOf(Items.CROSSBOW)
-                    ? false
-                    : super.prefersNewEquipment(newStack, currentStack, slot);
+                return !bl && bl2 ? false : super.prefersNewEquipment(newStack, currentStack, slot);
             }
         }
     }

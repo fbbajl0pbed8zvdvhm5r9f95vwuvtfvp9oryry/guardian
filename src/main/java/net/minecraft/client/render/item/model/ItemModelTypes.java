@@ -13,6 +13,7 @@ public class ItemModelTypes {
     public static final Codec<ItemModel.Unbaked> CODEC = ID_MAPPER.getCodec(Identifier.CODEC).dispatch(ItemModel.Unbaked::getCodec, codec -> codec);
 
     public static void bootstrap() {
+        ID_MAPPER.put(Identifier.ofVanilla("empty"), EmptyItemModel.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("model"), BasicItemModel.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("range_dispatch"), RangeDispatchItemModel.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("special"), SpecialItemModel.Unbaked.CODEC);

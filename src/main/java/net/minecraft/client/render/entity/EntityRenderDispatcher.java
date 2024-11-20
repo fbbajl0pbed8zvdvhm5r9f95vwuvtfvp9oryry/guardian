@@ -104,7 +104,7 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
         this.textureManager = textureManager;
         this.itemModelManager = itemModelManager;
         this.mapRenderer = mapRenderer;
-        this.heldItemRenderer = new HeldItemRenderer(client, this, itemRenderer);
+        this.heldItemRenderer = new HeldItemRenderer(client, this, itemRenderer, itemModelManager);
         this.blockRenderManager = blockRenderManager;
         this.textRenderer = textRenderer;
         this.gameOptions = gameOptions;

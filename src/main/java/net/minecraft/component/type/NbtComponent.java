@@ -23,7 +23,10 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
@@ -87,6 +90,17 @@ public final class NbtComponent {
     @Nullable
     public Identifier getId() {
         return !this.nbt.contains("id", NbtElement.STRING_TYPE) ? null : Identifier.tryParse(this.nbt.getString("id"));
+    }
+
+    @Nullable
+    public <T> T getRegistryValueOfId(RegistryWrapper.WrapperLookup registries, RegistryKey<? extends Registry<T>> registryRef) {
+        Identifier identifier = this.getId();
+        return identifier == null
+            ? null
+            : registries.getOptional(registryRef)
+                .flatMap(registry -> registry.getOptional(RegistryKey.of(registryRef, identifier)))
+                .map(RegistryEntry::value)
+                .orElse(null);
     }
 
     public void applyToEntity(Entity entity) {

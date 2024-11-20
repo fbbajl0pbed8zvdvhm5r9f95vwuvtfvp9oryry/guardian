@@ -1192,7 +1192,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (KeyCodes.isToggle(keyCode)) {
                 this.showPopup();
-                return true;
+                return false;
             } else {
                 return super.keyPressed(keyCode, scanCode, modifiers);
             }

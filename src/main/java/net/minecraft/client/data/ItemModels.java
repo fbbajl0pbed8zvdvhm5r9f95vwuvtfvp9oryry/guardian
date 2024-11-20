@@ -18,6 +18,7 @@ import net.minecraft.client.render.item.property.bool.BooleanProperty;
 import net.minecraft.client.render.item.property.bool.HasComponentProperty;
 import net.minecraft.client.render.item.property.bool.UsingItemProperty;
 import net.minecraft.client.render.item.property.numeric.NumericProperty;
+import net.minecraft.client.render.item.property.select.ContextDimensionProperty;
 import net.minecraft.client.render.item.property.select.ItemBlockStateProperty;
 import net.minecraft.client.render.item.property.select.LocalTimeProperty;
 import net.minecraft.client.render.item.property.select.SelectProperty;
@@ -26,6 +27,7 @@ import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.component.ComponentType;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemModels {
@@ -109,6 +111,10 @@ public class ItemModels {
 
     public static BooleanProperty hasComponentProperty(ComponentType<?> component) {
         return new HasComponentProperty(component, false);
+    }
+
+    public static ItemModel.Unbaked overworldSelect(ItemModel.Unbaked overworldModel, ItemModel.Unbaked fallback) {
+        return select(new ContextDimensionProperty(), fallback, switchCase(World.OVERWORLD, overworldModel));
     }
 
     public static <T extends Comparable<T>> ItemModel.Unbaked select(Property<T> property, ItemModel.Unbaked fallback, Map<T, ItemModel.Unbaked> valuesToModels) {

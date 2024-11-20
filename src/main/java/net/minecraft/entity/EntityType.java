@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.Spliterator;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -1251,6 +1252,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .maxTrackingRange(4)
             .trackingTickInterval(5)
     );
+    private static final Set<EntityType<?>> POTENTIALLY_EXECUTES_COMMANDS = Set.of(FALLING_BLOCK, COMMAND_BLOCK_MINECART, SPAWNER_MINECART);
     private final EntityType.EntityFactory<T> factory;
     private final SpawnGroup spawnGroup;
     private final ImmutableSet<Block> canSpawnInside;
@@ -1418,10 +1420,13 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     public static void loadFromEntityNbt(World world, @Nullable PlayerEntity player, @Nullable Entity entity, NbtComponent nbt) {
         MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer != null && entity != null) {
-            if (world.isClient
-                || !entity.entityDataRequiresOperator()
-                || player != null && minecraftServer.getPlayerManager().isOperator(player.getGameProfile())) {
-                nbt.applyToEntity(entity);
+            EntityType<?> entityType = nbt.getRegistryValueOfId(minecraftServer.getRegistryManager(), RegistryKeys.ENTITY_TYPE);
+            if (entity.getType() == entityType) {
+                if (world.isClient
+                    || !entity.getType().canPotentiallyExecuteCommands()
+                    || player != null && minecraftServer.getPlayerManager().isOperator(player.getGameProfile())) {
+                    nbt.applyToEntity(entity);
+                }
             }
         }
     }
@@ -1648,6 +1653,10 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
 
     private static EntityType.EntityFactory<ChestRaftEntity> getChestRaftFactory(Supplier<Item> itemSupplier) {
         return (type, world) -> new ChestRaftEntity(type, world, itemSupplier);
+    }
+
+    public boolean canPotentiallyExecuteCommands() {
+        return POTENTIALLY_EXECUTES_COMMANDS.contains(this);
     }
 
     public static class Builder<T extends Entity> {

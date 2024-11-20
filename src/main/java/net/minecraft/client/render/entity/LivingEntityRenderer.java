@@ -173,13 +173,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         return state.shaking;
     }
 
-    protected void setupTransforms(S state, MatrixStack matrices, float animationProgress, float bodyYaw) {
+    protected void setupTransforms(S state, MatrixStack matrices, float bodyYaw, float baseHeight) {
         if (this.isShaking(state)) {
-            animationProgress += (float)(Math.cos(MathHelper.floor(state.age) * 3.25F) * Math.PI * 0.4F);
+            bodyYaw += (float)(Math.cos(MathHelper.floor(state.age) * 3.25F) * Math.PI * 0.4F);
         }
 
         if (!state.isInPose(EntityPose.SLEEPING)) {
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - animationProgress));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - bodyYaw));
         }
 
         if (state.deathTime > 0.0F) {
@@ -195,12 +195,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * -75.0F));
         } else if (state.isInPose(EntityPose.SLEEPING)) {
             Direction direction = state.sleepingDirection;
-            float g = direction != null ? getYaw(direction) : animationProgress;
+            float g = direction != null ? getYaw(direction) : bodyYaw;
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(this.method_3919()));
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(270.0F));
         } else if (state.flipUpsideDown) {
-            matrices.translate(0.0F, (state.height + 0.1F) / bodyYaw, 0.0F);
+            matrices.translate(0.0F, (state.height + 0.1F) / baseHeight, 0.0F);
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
         }
     }

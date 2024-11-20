@@ -82,9 +82,7 @@ public class BitmapFont implements Font {
                     @Override
                     public void upload(int x, int y) {
                         BitmapFontGlyph.this.image
-                            .upload(
-                                0, x, y, BitmapFontGlyph.this.x, BitmapFontGlyph.this.y, BitmapFontGlyph.this.width, BitmapFontGlyph.this.height, false, false
-                            );
+                            .upload(0, x, y, BitmapFontGlyph.this.x, BitmapFontGlyph.this.y, BitmapFontGlyph.this.width, BitmapFontGlyph.this.height, false);
                     }
 
                     @Override

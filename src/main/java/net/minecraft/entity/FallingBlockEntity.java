@@ -349,11 +349,6 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean entityDataRequiresOperator() {
-        return true;
-    }
-
-    @Override
     public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
         return new EntitySpawnS2CPacket(this, entityTrackerEntry, Block.getRawIdFromState(this.getBlockState()));
     }

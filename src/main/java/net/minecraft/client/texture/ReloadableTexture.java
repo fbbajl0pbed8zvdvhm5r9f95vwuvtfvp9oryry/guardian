@@ -34,7 +34,9 @@ public abstract class ReloadableTexture extends AbstractTexture {
 
     private void load(NativeImage image, boolean blur, boolean clamp) {
         TextureUtil.prepareImage(this.getGlId(), 0, image.getWidth(), image.getHeight());
-        image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), blur, clamp, false, true);
+        this.setFilter(blur, false);
+        this.setClamp(clamp);
+        image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), true);
     }
 
     public abstract TextureContents loadContents(ResourceManager resourceManager) throws IOException;

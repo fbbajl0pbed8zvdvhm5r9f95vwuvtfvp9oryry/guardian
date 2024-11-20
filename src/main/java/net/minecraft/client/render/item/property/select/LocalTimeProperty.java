@@ -7,6 +7,7 @@ import com.ibm.icu.util.TimeZone;
 import com.ibm.icu.util.ULocale;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Date;
 import java.util.Optional;
@@ -28,37 +29,45 @@ public class LocalTimeProperty implements SelectProperty<String> {
         TimeZone timeZone2 = TimeZone.getTimeZone(timeZone);
         return timeZone2.equals(TimeZone.UNKNOWN_ZONE) ? DataResult.error(() -> "Unknown timezone: " + timeZone) : DataResult.success(timeZone2);
     }, TimeZone::getID);
-    public static final SelectProperty.Type<LocalTimeProperty, String> TYPE = SelectProperty.Type.create(
-        RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Codec.STRING.fieldOf("pattern").forGetter(property -> property.pattern),
-                    Codec.STRING.optionalFieldOf("locale", "").forGetter(property -> property.locale),
-                    TIME_ZONE_CODEC.optionalFieldOf("time_zone").forGetter(property -> property.timeZone)
-                )
-                .apply(instance, LocalTimeProperty::create)
-        ),
-        Codec.STRING
+    private static final MapCodec<LocalTimeProperty.Data> DATA_CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                Codec.STRING.fieldOf("pattern").forGetter(data -> data.format),
+                Codec.STRING.optionalFieldOf("locale", "").forGetter(data -> data.localeId),
+                TIME_ZONE_CODEC.optionalFieldOf("time_zone").forGetter(data -> data.timeZone)
+            )
+            .apply(instance, LocalTimeProperty.Data::new)
     );
-    private final String pattern;
-    private final String locale;
-    private final Optional<TimeZone> timeZone;
+    public static final SelectProperty.Type<LocalTimeProperty, String> TYPE = SelectProperty.Type.create(
+        DATA_CODEC.flatXmap(LocalTimeProperty::validate, property -> DataResult.success(property.data)), Codec.STRING
+    );
+    private final LocalTimeProperty.Data data;
     private final DateFormat dateFormat;
     private long nextUpdateTime;
     private String currentTimeFormatted = "";
 
-    private LocalTimeProperty(String pattern, Optional<TimeZone> timeZone, String locale, DateFormat dateFormat) {
-        this.pattern = pattern;
-        this.timeZone = timeZone;
-        this.locale = locale;
+    private LocalTimeProperty(LocalTimeProperty.Data data, DateFormat dateFormat) {
+        this.data = data;
         this.dateFormat = dateFormat;
     }
 
     public static LocalTimeProperty create(String pattern, String locale, Optional<TimeZone> timeZone) {
-        ULocale uLocale = new ULocale(locale);
-        Calendar calendar = timeZone.<Calendar>map(timeZonex -> Calendar.getInstance(timeZonex, uLocale)).orElseGet(() -> Calendar.getInstance(uLocale));
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(pattern, uLocale);
+        return validate(new LocalTimeProperty.Data(pattern, locale, timeZone))
+            .getOrThrow(format -> new IllegalStateException("Failed to validate format: " + format));
+    }
+
+    private static DataResult<LocalTimeProperty> validate(LocalTimeProperty.Data data) {
+        ULocale uLocale = new ULocale(data.localeId);
+        Calendar calendar = data.timeZone.<Calendar>map(timeZone -> Calendar.getInstance(timeZone, uLocale)).orElseGet(() -> Calendar.getInstance(uLocale));
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(data.format, uLocale);
         simpleDateFormat.setCalendar(calendar);
-        return new LocalTimeProperty(pattern, timeZone, locale, simpleDateFormat);
+
+        try {
+            simpleDateFormat.format(new Date());
+        } catch (Exception exception) {
+            return DataResult.error(() -> "Invalid time format '" + simpleDateFormat + "': " + exception.getMessage());
+        }
+
+        return DataResult.success(new LocalTimeProperty(data, simpleDateFormat));
     }
 
     @Nullable
@@ -81,6 +90,10 @@ public class LocalTimeProperty implements SelectProperty<String> {
     @Override
     public SelectProperty.Type<LocalTimeProperty, String> getType() {
         return TYPE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Data(String format, String localeId, Optional<TimeZone> timeZone) {
     }
 }
 

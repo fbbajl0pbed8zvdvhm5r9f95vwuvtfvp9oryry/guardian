@@ -1,5 +1,6 @@
 package net.minecraft.client.render.item.model.special;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -25,11 +26,13 @@ public class HeadModelRenderer implements SpecialModelRenderer<ProfileComponent>
     private final SkullBlockEntityModel model;
     @Nullable
     private final Identifier texture;
+    private final float animation;
 
-    public HeadModelRenderer(SkullBlock.SkullType kind, SkullBlockEntityModel model, @Nullable Identifier texture) {
+    public HeadModelRenderer(SkullBlock.SkullType kind, SkullBlockEntityModel model, @Nullable Identifier texture, float animation) {
         this.kind = kind;
         this.model = model;
         this.texture = texture;
+        this.animation = animation;
     }
 
     @Nullable
@@ -47,21 +50,22 @@ public class HeadModelRenderer implements SpecialModelRenderer<ProfileComponent>
         boolean bl
     ) {
         RenderLayer renderLayer = SkullBlockEntityRenderer.getRenderLayer(this.kind, profileComponent, this.texture);
-        SkullBlockEntityRenderer.renderSkull(null, 180.0F, 0.0F, matrixStack, vertexConsumerProvider, i, this.model, renderLayer);
+        SkullBlockEntityRenderer.renderSkull(null, 180.0F, this.animation, matrixStack, vertexConsumerProvider, i, this.model, renderLayer);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(SkullBlock.SkullType kind, Optional<Identifier> textureOverride) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(SkullBlock.SkullType kind, Optional<Identifier> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<HeadModelRenderer.Unbaked> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     SkullBlock.SkullType.CODEC.fieldOf("kind").forGetter(HeadModelRenderer.Unbaked::kind),
-                    Identifier.CODEC.optionalFieldOf("texture").forGetter(HeadModelRenderer.Unbaked::textureOverride)
+                    Identifier.CODEC.optionalFieldOf("texture").forGetter(HeadModelRenderer.Unbaked::textureOverride),
+                    Codec.FLOAT.optionalFieldOf("animation", 0.0F).forGetter(HeadModelRenderer.Unbaked::animation)
                 )
                 .apply(instance, HeadModelRenderer.Unbaked::new)
         );
 
         public Unbaked(SkullBlock.SkullType kind) {
-            this(kind, Optional.empty());
+            this(kind, Optional.empty(), 0.0F);
         }
 
         @Override
@@ -74,7 +78,7 @@ public class HeadModelRenderer implements SpecialModelRenderer<ProfileComponent>
         public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
             SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(entityModels, this.kind);
             Identifier identifier = this.textureOverride.<Identifier>map(id -> id.withPath(texture -> "textures/entity/" + texture + ".png")).orElse(null);
-            return skullBlockEntityModel != null ? new HeadModelRenderer(this.kind, skullBlockEntityModel, identifier) : null;
+            return skullBlockEntityModel != null ? new HeadModelRenderer(this.kind, skullBlockEntityModel, identifier, this.animation) : null;
         }
     }
 }

@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.model.ModelNameSupplier;
 import net.minecraft.client.model.SpriteGetter;
 import net.minecraft.client.render.RenderLayer;
@@ -55,20 +56,20 @@ public class ModelBaker {
     private final LoadedEntityModels entityModels;
     final Map<ModelBaker.BakedModelCacheKey, BakedModel> bakedModelCache = new HashMap<>();
     private final Map<ModelIdentifier, GroupableModel> blockModels;
-    private final Map<Identifier, ItemModel.Unbaked> itemModels;
+    private final Map<Identifier, ItemAsset> itemAssets;
     final Map<Identifier, UnbakedModel> allModels;
     final UnbakedModel missingModel;
 
     public ModelBaker(
         LoadedEntityModels entityModels,
         Map<ModelIdentifier, GroupableModel> blockModels,
-        Map<Identifier, ItemModel.Unbaked> itemModels,
+        Map<Identifier, ItemAsset> itemModels,
         Map<Identifier, UnbakedModel> allModels,
         UnbakedModel missingModel
     ) {
         this.entityModels = entityModels;
         this.blockModels = blockModels;
-        this.itemModels = itemModels;
+        this.itemAssets = itemModels;
         this.allModels = allModels;
         this.missingModel = missingModel;
     }
@@ -85,20 +86,24 @@ public class ModelBaker {
             }
         });
         ItemModel itemModel = new MissingItemModel(bakedModel);
-        Map<Identifier, ItemModel> map2 = new HashMap<>(this.itemModels.size());
-        this.itemModels.forEach((id, model) -> {
+        Map<Identifier, ItemModel> map2 = new HashMap<>(this.itemAssets.size());
+        Map<Identifier, ItemAsset.Properties> map3 = new HashMap<>(this.itemAssets.size());
+        this.itemAssets.forEach((id, item) -> {
             ModelNameSupplier modelNameSupplier = () -> id + "#inventory";
             ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter, modelNameSupplier);
             ItemModel.BakeContext bakeContext = new ItemModel.BakeContext(bakerImpl, this.entityModels, itemModel);
 
             try {
-                ItemModel itemModel2 = model.bake(bakeContext);
+                ItemModel itemModel2 = item.model().bake(bakeContext);
                 map2.put(id, itemModel2);
+                if (!item.properties().equals(ItemAsset.Properties.DEFAULT)) {
+                    map3.put(id, item.properties());
+                }
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake item model: '{}'", id, exception);
             }
         });
-        return new ModelBaker.BakedModels(bakedModel, map, itemModel, map2);
+        return new ModelBaker.BakedModels(bakedModel, map, itemModel, map2, map3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -107,7 +112,11 @@ public class ModelBaker {
 
     @Environment(EnvType.CLIENT)
     public record BakedModels(
-        BakedModel missingModel, Map<ModelIdentifier, BakedModel> blockStateModels, ItemModel missingItemModel, Map<Identifier, ItemModel> itemStackModels
+        BakedModel missingModel,
+        Map<ModelIdentifier, BakedModel> blockStateModels,
+        ItemModel missingItemModel,
+        Map<Identifier, ItemModel> itemStackModels,
+        Map<Identifier, ItemAsset.Properties> itemProperties
     ) {
     }
 
