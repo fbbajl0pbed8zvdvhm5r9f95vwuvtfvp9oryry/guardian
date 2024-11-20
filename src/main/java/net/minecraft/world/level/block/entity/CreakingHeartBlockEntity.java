@@ -108,7 +108,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                                     if (player != null) {
                                         Creaking creaking2 = spawnProtector(serverLevel, creakingHeartBlockEntity);
                                         if (creaking2 != null) {
-                                            creakingHeartBlockEntity.creakingInfo = Either.left(creaking2);
+                                            creakingHeartBlockEntity.setCreakingInfo(creaking2);
                                             creaking2.makeSound(SoundEvents.CREAKING_SPAWN);
                                             level.playSound(
                                                 (Player)null,
@@ -133,10 +133,6 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                             return;
                         }
 
-                        if (creaking.isRemoved()) {
-                            creakingHeartBlockEntity.creakingInfo = null;
-                        }
-
                         if (!CreakingHeartBlock.hasRequiredLogs(blockState, level, blockPos) && creakingHeartBlockEntity.creakingInfo == null) {
                             level.setBlock(blockPos, blockState.setValue(CreakingHeartBlock.ACTIVE, false), 3);
                         }
@@ -150,23 +146,44 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         return this.getCreakingProtector().map(creaking -> Math.sqrt(creaking.distanceToSqr(Vec3.atBottomCenterOf(this.getBlockPos())))).orElse(0.0);
     }
 
+    private void clearCreakingInfo() {
+        this.creakingInfo = null;
+        this.setChanged();
+    }
+
+    public void setCreakingInfo(Creaking creaking) {
+        this.creakingInfo = Either.left(creaking);
+        this.setChanged();
+    }
+
+    public void setCreakingInfo(UUID uUID) {
+        this.creakingInfo = Either.right(uUID);
+        this.ticksExisted = 0L;
+        this.setChanged();
+    }
+
     private Optional<Creaking> getCreakingProtector() {
         if (this.creakingInfo == null) {
             return NO_CREAKING;
         }
 
         if (this.creakingInfo.left().isPresent()) {
-            return Optional.of(this.creakingInfo.left().get());
+            Creaking creaking = this.creakingInfo.left().get();
+            if (!creaking.isRemoved()) {
+                return Optional.of(creaking);
+            }
+
+            this.setCreakingInfo(creaking.getUUID());
         }
 
         if (this.level instanceof ServerLevel serverLevel && this.creakingInfo.right().isPresent()) {
             UUID uUID = this.creakingInfo.right().get();
-            if (serverLevel.getEntity(uUID) instanceof Creaking creaking) {
-                this.creakingInfo = Either.left(creaking);
-                return Optional.of(creaking);
+            if (serverLevel.getEntity(uUID) instanceof Creaking creaking2) {
+                this.setCreakingInfo(creaking2);
+                return Optional.of(creaking2);
             } else {
                 if (this.ticksExisted >= 30L) {
-                    this.creakingInfo = null;
+                    this.clearCreakingInfo();
                 }
 
                 return NO_CREAKING;
@@ -291,7 +308,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                 creaking.setHealth(0.0F);
             }
 
-            this.creakingInfo = null;
+            this.clearCreakingInfo();
         }
     }
 
@@ -317,9 +334,9 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag, provider);
         if (compoundTag.contains("creaking")) {
-            this.creakingInfo = Either.right(compoundTag.getUUID("creaking"));
+            this.setCreakingInfo(compoundTag.getUUID("creaking"));
         } else {
-            this.creakingInfo = null;
+            this.clearCreakingInfo();
         }
     }
 

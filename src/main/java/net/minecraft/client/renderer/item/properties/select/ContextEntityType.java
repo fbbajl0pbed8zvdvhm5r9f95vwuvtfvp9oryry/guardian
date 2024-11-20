@@ -13,9 +13,9 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public record HolderType() implements SelectItemModelProperty<ResourceKey<EntityType<?>>> {
-    public static final SelectItemModelProperty.Type<HolderType, ResourceKey<EntityType<?>>> TYPE = SelectItemModelProperty.Type.create(
-        MapCodec.unit(new HolderType()), ResourceKey.codec(Registries.ENTITY_TYPE)
+public record ContextEntityType() implements SelectItemModelProperty<ResourceKey<EntityType<?>>> {
+    public static final SelectItemModelProperty.Type<ContextEntityType, ResourceKey<EntityType<?>>> TYPE = SelectItemModelProperty.Type.create(
+        MapCodec.unit(new ContextEntityType()), ResourceKey.codec(Registries.ENTITY_TYPE)
     );
 
     @Nullable
@@ -26,7 +26,7 @@ public record HolderType() implements SelectItemModelProperty<ResourceKey<Entity
     }
 
     @Override
-    public SelectItemModelProperty.Type<HolderType, ResourceKey<EntityType<?>>> type() {
+    public SelectItemModelProperty.Type<ContextEntityType, ResourceKey<EntityType<?>>> type() {
         return TYPE;
     }
 }

@@ -78,6 +78,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             } catch (Throwable throwable) {
                 this.setTame(false, true);
             }
+        } else {
+            this.setOwnerUUID(null);
+            this.setTame(false, true);
         }
 
         this.orderedToSit = compoundTag.getBoolean("Sitting");
@@ -93,7 +96,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     public boolean handleLeashAtDistance(Entity entity, float f) {
         if (this.isInSittingPose()) {
             if (f > 10.0F) {
-                this.dropLeash(true, true);
+                this.dropLeash();
             }
 
             return false;

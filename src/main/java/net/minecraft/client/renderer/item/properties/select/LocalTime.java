@@ -7,6 +7,7 @@ import com.ibm.icu.util.TimeZone;
 import com.ibm.icu.util.ULocale;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Date;
 import java.util.Optional;
@@ -28,37 +29,44 @@ public class LocalTime implements SelectItemModelProperty<String> {
         TimeZone timeZone = TimeZone.getTimeZone(string);
         return timeZone.equals(TimeZone.UNKNOWN_ZONE) ? DataResult.error(() -> "Unknown timezone: " + string) : DataResult.success(timeZone);
     }, TimeZone::getID);
-    public static final SelectItemModelProperty.Type<LocalTime, String> TYPE = SelectItemModelProperty.Type.create(
-        RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Codec.STRING.fieldOf("pattern").forGetter(localTime -> localTime.format),
-                    Codec.STRING.optionalFieldOf("locale", "").forGetter(localTime -> localTime.localeId),
-                    TIME_ZONE_CODEC.optionalFieldOf("time_zone").forGetter(localTime -> localTime.timeZone)
-                )
-                .apply(instance, LocalTime::create)
-        ),
-        Codec.STRING
+    private static final MapCodec<LocalTime.Data> DATA_MAP_CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                Codec.STRING.fieldOf("pattern").forGetter(data -> data.format),
+                Codec.STRING.optionalFieldOf("locale", "").forGetter(data -> data.localeId),
+                TIME_ZONE_CODEC.optionalFieldOf("time_zone").forGetter(data -> data.timeZone)
+            )
+            .apply(instance, LocalTime.Data::new)
     );
-    private final String format;
-    private final String localeId;
-    private final Optional<TimeZone> timeZone;
+    public static final SelectItemModelProperty.Type<LocalTime, String> TYPE = SelectItemModelProperty.Type.create(
+        DATA_MAP_CODEC.flatXmap(LocalTime::create, localTime -> DataResult.success(localTime.data)), Codec.STRING
+    );
+    private final LocalTime.Data data;
     private final DateFormat parsedFormat;
     private long nextUpdateTimeMs;
     private String lastResult = "";
 
-    private LocalTime(String string, Optional<TimeZone> optional, String string2, DateFormat dateFormat) {
-        this.format = string;
-        this.timeZone = optional;
-        this.localeId = string2;
+    private LocalTime(LocalTime.Data data, DateFormat dateFormat) {
+        this.data = data;
         this.parsedFormat = dateFormat;
     }
 
     public static LocalTime create(String string, String string2, Optional<TimeZone> optional) {
-        ULocale uLocale = new ULocale(string2);
-        Calendar calendar = optional.<Calendar>map(timeZone -> Calendar.getInstance(timeZone, uLocale)).orElseGet(() -> Calendar.getInstance(uLocale));
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(string, uLocale);
+        return create(new LocalTime.Data(string, string2, optional)).getOrThrow(stringx -> new IllegalStateException("Failed to validate format: " + stringx));
+    }
+
+    private static DataResult<LocalTime> create(LocalTime.Data data) {
+        ULocale uLocale = new ULocale(data.localeId);
+        Calendar calendar = data.timeZone.<Calendar>map(timeZone -> Calendar.getInstance(timeZone, uLocale)).orElseGet(() -> Calendar.getInstance(uLocale));
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(data.format, uLocale);
         simpleDateFormat.setCalendar(calendar);
-        return new LocalTime(string, optional, string2, simpleDateFormat);
+
+        try {
+            simpleDateFormat.format(new Date());
+        } catch (Exception exception) {
+            return DataResult.error(() -> "Invalid time format '" + simpleDateFormat + "': " + exception.getMessage());
+        }
+
+        return DataResult.success(new LocalTime(data, simpleDateFormat));
     }
 
     @Nullable
@@ -79,6 +87,10 @@ public class LocalTime implements SelectItemModelProperty<String> {
     @Override
     public SelectItemModelProperty.Type<LocalTime, String> type() {
         return TYPE;
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Data(String format, String localeId, Optional<TimeZone> timeZone) {
     }
 }
 

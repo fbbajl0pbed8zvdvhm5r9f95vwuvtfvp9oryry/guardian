@@ -44,8 +44,17 @@ public interface Leashable {
         dropLeash((Entity & Leashable)this, false, false);
     }
 
+    default void readLeashData(CompoundTag compoundTag) {
+        Leashable.LeashData leashData = readLeashDataInternal(compoundTag);
+        if (this.getLeashData() != null && leashData == null) {
+            this.removeLeash();
+        }
+
+        this.setLeashData(leashData);
+    }
+
     @Nullable
-    default Leashable.LeashData readLeashData(CompoundTag compoundTag) {
+    private static Leashable.LeashData readLeashDataInternal(CompoundTag compoundTag) {
         if (compoundTag.contains("leash", 10)) {
             return new Leashable.LeashData(Either.left(compoundTag.getCompound("leash").getUUID("UUID")));
         }
@@ -101,14 +110,22 @@ public interface Leashable {
         }
     }
 
-    default void dropLeash(boolean bl, boolean bl2) {
-        dropLeash((Entity & Leashable)this, bl, bl2);
+    default void dropLeash() {
+        dropLeash((Entity & Leashable)this, true, true);
+    }
+
+    default void removeLeash() {
+        dropLeash((Entity & Leashable)this, true, false);
+    }
+
+    default void onLeashRemoved() {
     }
 
     private static <E extends Entity & Leashable> void dropLeash(E entity, boolean bl, boolean bl2) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData != null && leashData.leashHolder != null) {
             entity.setLeashData(null);
+            entity.onLeashRemoved();
             if (entity.level() instanceof ServerLevel serverLevel) {
                 if (bl2) {
                     entity.spawnAtLocation(serverLevel, Items.LEAD);
@@ -129,7 +146,11 @@ public interface Leashable {
 
         if (leashData != null && leashData.leashHolder != null) {
             if (!entity.isAlive() || !leashData.leashHolder.isAlive()) {
-                entity.dropLeash(true, serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS));
+                if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                    entity.dropLeash();
+                } else {
+                    entity.removeLeash();
+                }
             }
 
             Entity entity2 = entity.getLeashHolder();
@@ -156,7 +177,7 @@ public interface Leashable {
     }
 
     default void leashTooFarBehaviour() {
-        this.dropLeash(true, true);
+        this.dropLeash();
     }
 
     default void closeRangeLeashBehaviour(Entity entity) {

@@ -316,6 +316,10 @@ public class Item implements FeatureElement, ItemLike {
         return this.requiredFeatures;
     }
 
+    public boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
+        return false;
+    }
+
     public static class Properties {
         private static final DependantName<Item, String> BLOCK_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("block", resourceKey.location());
         private static final DependantName<Item, String> ITEM_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("item", resourceKey.location());

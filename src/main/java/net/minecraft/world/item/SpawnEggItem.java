@@ -2,15 +2,15 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
-import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +36,6 @@ import net.minecraft.world.phys.Vec3;
 
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<? extends Mob>, SpawnEggItem> BY_ID = Maps.newIdentityHashMap();
-    private static final MapCodec<EntityType<?>> ENTITY_TYPE_FIELD_CODEC = BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("id");
     private final EntityType<?> defaultType;
 
     public SpawnEggItem(EntityType<? extends Mob> entityType, Item.Properties properties) {
@@ -56,7 +55,7 @@ public class SpawnEggItem extends Item {
             Direction direction = useOnContext.getClickedFace();
             BlockState blockState = level.getBlockState(blockPos);
             if (level.getBlockEntity(blockPos) instanceof Spawner spawner) {
-                EntityType<?> entityType = this.getType(itemStack);
+                EntityType<?> entityType = this.getType(level.registryAccess(), itemStack);
                 spawner.setEntityId(entityType, level.getRandom());
                 level.sendBlockUpdated(blockPos, blockState, blockState, 3);
                 level.gameEvent(useOnContext.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
@@ -70,7 +69,7 @@ public class SpawnEggItem extends Item {
                     blockPos2 = blockPos.relative(direction);
                 }
 
-                EntityType<?> entityType2 = this.getType(itemStack);
+                EntityType<?> entityType2 = this.getType(level.registryAccess(), itemStack);
                 if (entityType2.spawn(
                         (ServerLevel)level,
                         itemStack,
@@ -98,34 +97,34 @@ public class SpawnEggItem extends Item {
             return InteractionResult.PASS;
         }
 
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-
-        BlockHitResult blockHitResult2 = blockHitResult;
-        BlockPos blockPos = blockHitResult2.getBlockPos();
-        if (!(level.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
-            return InteractionResult.PASS;
-        }
-
-        if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, blockHitResult2.getDirection(), itemStack)) {
-            EntityType<?> entityType = this.getType(itemStack);
-            Entity entity = entityType.spawn((ServerLevel)level, itemStack, player, blockPos, EntitySpawnReason.SPAWN_ITEM_USE, false, false);
-            if (entity == null) {
+        if (level instanceof ServerLevel serverLevel) {
+            BlockHitResult blockHitResult2 = blockHitResult;
+            BlockPos blockPos = blockHitResult2.getBlockPos();
+            if (!(level.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
                 return InteractionResult.PASS;
             }
 
-            itemStack.consume(1, player);
-            player.awardStat(Stats.ITEM_USED.get(this));
-            level.gameEvent(player, GameEvent.ENTITY_PLACE, entity.position());
-            return InteractionResult.SUCCESS;
+            if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, blockHitResult2.getDirection(), itemStack)) {
+                EntityType<?> entityType = this.getType(serverLevel.registryAccess(), itemStack);
+                Entity entity = entityType.spawn(serverLevel, itemStack, player, blockPos, EntitySpawnReason.SPAWN_ITEM_USE, false, false);
+                if (entity == null) {
+                    return InteractionResult.PASS;
+                }
+
+                itemStack.consume(1, player);
+                player.awardStat(Stats.ITEM_USED.get(this));
+                level.gameEvent(player, GameEvent.ENTITY_PLACE, entity.position());
+                return InteractionResult.SUCCESS;
+            } else {
+                return InteractionResult.FAIL;
+            }
         } else {
-            return InteractionResult.FAIL;
+            return InteractionResult.SUCCESS;
         }
     }
 
-    public boolean spawnsEntity(ItemStack itemStack, EntityType<?> entityType) {
-        return Objects.equals(this.getType(itemStack), entityType);
+    public boolean spawnsEntity(HolderLookup.Provider provider, ItemStack itemStack, EntityType<?> entityType) {
+        return Objects.equals(this.getType(provider, itemStack), entityType);
     }
 
     @Nullable
@@ -137,9 +136,16 @@ public class SpawnEggItem extends Item {
         return Iterables.unmodifiableIterable(BY_ID.values());
     }
 
-    public EntityType<?> getType(ItemStack itemStack) {
+    public EntityType<?> getType(HolderLookup.Provider provider, ItemStack itemStack) {
         CustomData customData = itemStack.getOrDefault(DataComponents.ENTITY_DATA, CustomData.EMPTY);
-        return !customData.isEmpty() ? customData.read(ENTITY_TYPE_FIELD_CODEC).result().orElse(this.defaultType) : this.defaultType;
+        if (!customData.isEmpty()) {
+            EntityType<?> entityType = customData.parseEntityType(provider, Registries.ENTITY_TYPE);
+            if (entityType != null) {
+                return entityType;
+            }
+        }
+
+        return this.defaultType;
     }
 
     @Override
@@ -150,7 +156,7 @@ public class SpawnEggItem extends Item {
     public Optional<Mob> spawnOffspringFromSpawnEgg(
         Player player, Mob mob, EntityType<? extends Mob> entityType, ServerLevel serverLevel, Vec3 vec3, ItemStack itemStack
     ) {
-        if (!this.spawnsEntity(itemStack, entityType)) {
+        if (!this.spawnsEntity(serverLevel.registryAccess(), itemStack, entityType)) {
             return Optional.empty();
         }
 
@@ -175,6 +181,19 @@ public class SpawnEggItem extends Item {
         mob2.setCustomName(itemStack.get(DataComponents.CUSTOM_NAME));
         itemStack.consume(1, player);
         return Optional.of(mob2);
+    }
+
+    @Override
+    public boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
+        if (player != null && player.getPermissionLevel() >= 2) {
+            CustomData customData = itemStack.get(DataComponents.ENTITY_DATA);
+            if (customData != null) {
+                EntityType<?> entityType = customData.parseEntityType(player.level().registryAccess(), Registries.ENTITY_TYPE);
+                return entityType != null && entityType.onlyOpCanSetNbt();
+            }
+        }
+
+        return false;
     }
 }
 

@@ -43,16 +43,25 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
 
     public void registerAndLoad(ResourceLocation resourceLocation, ReloadableTexture reloadableTexture) {
         try {
-            reloadableTexture.apply(loadContents(this.resourceManager, resourceLocation, reloadableTexture));
+            reloadableTexture.apply(this.loadContentsSafe(resourceLocation, reloadableTexture));
         } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Registering texture");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Resource location being registered");
+            CrashReport crashReport = CrashReport.forThrowable(throwable, "Uploading texture");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Uploaded texture");
             crashReportCategory.setDetail("Resource location", reloadableTexture.resourceId());
             crashReportCategory.setDetail("Texture id", resourceLocation);
             throw new ReportedException(crashReport);
         }
 
         this.register(resourceLocation, reloadableTexture);
+    }
+
+    private TextureContents loadContentsSafe(ResourceLocation resourceLocation, ReloadableTexture reloadableTexture) {
+        try {
+            return loadContents(this.resourceManager, resourceLocation, reloadableTexture);
+        } catch (Exception exception) {
+            LOGGER.error("Failed to load texture {} into slot {}", reloadableTexture.resourceId(), resourceLocation, exception);
+            return TextureContents.createMissing();
+        }
     }
 
     public void registerForNextReload(ResourceLocation resourceLocation) {

@@ -102,7 +102,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         this.textureManager = textureManager;
         this.itemModelResolver = itemModelResolver;
         this.mapRenderer = mapRenderer;
-        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemRenderer);
+        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemRenderer, itemModelResolver);
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.font = font;
         this.options = options;

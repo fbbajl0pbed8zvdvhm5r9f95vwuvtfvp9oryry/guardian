@@ -96,6 +96,11 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
 public final class ItemStack implements DataComponentHolder {
+    private static final List<Component> OP_NBT_WARNING = List.of(
+        Component.translatable("item.op_warning.line1").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+        Component.translatable("item.op_warning.line2").withStyle(ChatFormatting.RED),
+        Component.translatable("item.op_warning.line3").withStyle(ChatFormatting.RED)
+    );
     public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
             instance -> instance.group(
@@ -806,9 +811,9 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public List<Component> getTooltipLines(Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
-        boolean bl = BlockItem.shouldPrintOpWarning(this, player);
+        boolean bl = this.getItem().shouldPrintOpWarning(this, player);
         if (!tooltipFlag.isCreative() && this.has(DataComponents.HIDE_TOOLTIP)) {
-            return bl ? BlockItem.OP_NBT_WARNING : List.of();
+            return bl ? OP_NBT_WARNING : List.of();
         }
 
         List<Component> list = Lists.newArrayList();
@@ -866,7 +871,7 @@ public final class ItemStack implements DataComponentHolder {
         }
 
         if (bl) {
-            list.addAll(BlockItem.OP_NBT_WARNING);
+            list.addAll(OP_NBT_WARNING);
         }
 
         return list;

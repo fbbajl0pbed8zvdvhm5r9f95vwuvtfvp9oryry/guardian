@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.Spliterator;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -1051,6 +1052,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .clientTrackingRange(4)
             .updateInterval(5)
     );
+    private static final Set<EntityType<?>> OP_ONLY_CUSTOM_DATA = Set.of(FALLING_BLOCK, COMMAND_BLOCK_MINECART, SPAWNER_MINECART);
     private final EntityType.EntityFactory<T> factory;
     private final MobCategory category;
     private final ImmutableSet<Block> immuneTo;
@@ -1218,8 +1220,13 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     public static void updateCustomEntityTag(Level level, @Nullable Player player, @Nullable Entity entity, CustomData customData) {
         MinecraftServer minecraftServer = level.getServer();
         if (minecraftServer != null && entity != null) {
-            if (level.isClientSide || !entity.onlyOpCanSetNbt() || player != null && minecraftServer.getPlayerList().isOp(player.getGameProfile())) {
-                customData.loadInto(entity);
+            EntityType<?> entityType = customData.parseEntityType(minecraftServer.registryAccess(), Registries.ENTITY_TYPE);
+            if (entity.getType() == entityType) {
+                if (level.isClientSide
+                    || !entity.getType().onlyOpCanSetNbt()
+                    || player != null && minecraftServer.getPlayerList().isOp(player.getGameProfile())) {
+                    customData.loadInto(entity);
+                }
             }
         }
     }
@@ -1436,6 +1443,10 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
     private static EntityType.EntityFactory<ChestRaft> chestRaftFactory(Supplier<Item> supplier) {
         return (entityType, level) -> new ChestRaft(entityType, level, supplier);
+    }
+
+    public boolean onlyOpCanSetNbt() {
+        return OP_ONLY_CUSTOM_DATA.contains(this);
     }
 
     public static class Builder<T extends Entity> {

@@ -15,7 +15,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.phys.Vec3;
@@ -99,6 +98,13 @@ public class CompassAngleState extends NeedleDirectionHelper {
 
     @Environment(EnvType.CLIENT)
     public enum CompassTarget implements StringRepresentable {
+        NONE("none") {
+            @Nullable
+            @Override
+            public GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, Entity entity) {
+                return null;
+            }
+        },
         LODESTONE("lodestone") {
             @Nullable
             @Override
@@ -108,10 +114,9 @@ public class CompassAngleState extends NeedleDirectionHelper {
             }
         },
         SPAWN("spawn") {
-            @Nullable
             @Override
             public GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, Entity entity) {
-                return CompassItem.getSpawnPosition(clientLevel);
+                return GlobalPos.of(clientLevel.dimension(), clientLevel.getSharedSpawnPos());
             }
         },
         RECOVERY("recovery") {

@@ -404,9 +404,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         compoundTag.putBoolean("LeftHanded", this.isLeftHanded());
         if (this.lootTable.isPresent()) {
             compoundTag.putString("DeathLootTable", this.lootTable.get().location().toString());
-            if (this.lootTableSeed != 0L) {
-                compoundTag.putLong("DeathLootTableSeed", this.lootTableSeed);
-            }
+        }
+
+        if (this.lootTableSeed != 0L) {
+            compoundTag.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
 
         if (this.isNoAi()) {
@@ -417,10 +418,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("CanPickUpLoot", 99)) {
-            this.setCanPickUpLoot(compoundTag.getBoolean("CanPickUpLoot"));
-        }
-
+        this.setCanPickUpLoot(compoundTag.getBoolean("CanPickUpLoot"));
         this.persistenceRequired = compoundTag.getBoolean("PersistenceRequired");
         if (compoundTag.contains("ArmorItems", 9)) {
             ListTag listTag = compoundTag.getList("ArmorItems", 10);
@@ -429,6 +427,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 CompoundTag compoundTag2 = listTag.getCompound(i);
                 this.armorItems.set(i, ItemStack.parseOptional(this.registryAccess(), compoundTag2));
             }
+        } else {
+            this.armorItems.replaceAll(itemStack -> ItemStack.EMPTY);
         }
 
         if (compoundTag.contains("ArmorDropChances", 9)) {
@@ -437,6 +437,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             for (int j = 0; j < listTag2.size(); j++) {
                 this.armorDropChances[j] = listTag2.getFloat(j);
             }
+        } else {
+            Arrays.fill(this.armorDropChances, 0.0F);
         }
 
         if (compoundTag.contains("HandItems", 9)) {
@@ -446,6 +448,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 CompoundTag compoundTag3 = listTag3.getCompound(k);
                 this.handItems.set(k, ItemStack.parseOptional(this.registryAccess(), compoundTag3));
             }
+        } else {
+            this.handItems.replaceAll(itemStack -> ItemStack.EMPTY);
         }
 
         if (compoundTag.contains("HandDropChances", 9)) {
@@ -454,6 +458,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             for (int l = 0; l < listTag4.size(); l++) {
                 this.handDropChances[l] = listTag4.getFloat(l);
             }
+        } else {
+            Arrays.fill(this.handDropChances, 0.0F);
         }
 
         if (compoundTag.contains("body_armor_item", 10)) {
@@ -463,13 +469,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             this.bodyArmorItem = ItemStack.EMPTY;
         }
 
-        this.leashData = this.readLeashData(compoundTag);
+        this.readLeashData(compoundTag);
         this.setLeftHanded(compoundTag.getBoolean("LeftHanded"));
         if (compoundTag.contains("DeathLootTable", 8)) {
             this.lootTable = Optional.of(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(compoundTag.getString("DeathLootTable"))));
-            this.lootTableSeed = compoundTag.getLong("DeathLootTableSeed");
+        } else {
+            this.lootTable = Optional.empty();
         }
 
+        this.lootTableSeed = compoundTag.getLong("DeathLootTableSeed");
         this.setNoAi(compoundTag.getBoolean("NoAI"));
     }
 
@@ -1301,8 +1309,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public void dropLeash(boolean bl, boolean bl2) {
-        Leashable.super.dropLeash(bl, bl2);
+    public void onLeashRemoved() {
         if (this.getLeashData() == null) {
             this.clearRestriction();
         }
@@ -1323,7 +1330,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
         if (bl2 && this.isLeashed()) {
-            this.dropLeash(true, true);
+            this.dropLeash();
         }
 
         return bl2;

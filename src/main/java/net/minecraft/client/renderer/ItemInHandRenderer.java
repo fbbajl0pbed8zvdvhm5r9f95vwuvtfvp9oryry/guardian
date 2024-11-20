@@ -13,6 +13,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
@@ -119,11 +120,15 @@ public class ItemInHandRenderer {
     private float oOffHandHeight;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemModelResolver;
 
-    public ItemInHandRenderer(Minecraft minecraft, EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
+    public ItemInHandRenderer(
+        Minecraft minecraft, EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer, ItemModelResolver itemModelResolver
+    ) {
         this.minecraft = minecraft;
         this.entityRenderDispatcher = entityRenderDispatcher;
         this.itemRenderer = itemRenderer;
+        this.itemModelResolver = itemModelResolver;
     }
 
     public void renderItem(
@@ -574,17 +579,21 @@ public class ItemInHandRenderer {
         this.applyItemArmAttackTransform(poseStack, humanoidArm, f);
     }
 
+    private boolean shouldInstantlyReplaceVisibleItem(ItemStack itemStack, ItemStack itemStack2) {
+        return ItemStack.matches(itemStack, itemStack2) ? true : !this.itemModelResolver.shouldPlaySwapAnimation(itemStack2);
+    }
+
     public void tick() {
         this.oMainHandHeight = this.mainHandHeight;
         this.oOffHandHeight = this.offHandHeight;
         LocalPlayer localPlayer = this.minecraft.player;
         ItemStack itemStack = localPlayer.getMainHandItem();
         ItemStack itemStack2 = localPlayer.getOffhandItem();
-        if (ItemStack.matches(this.mainHandItem, itemStack)) {
+        if (this.shouldInstantlyReplaceVisibleItem(this.mainHandItem, itemStack)) {
             this.mainHandItem = itemStack;
         }
 
-        if (ItemStack.matches(this.offHandItem, itemStack2)) {
+        if (this.shouldInstantlyReplaceVisibleItem(this.offHandItem, itemStack2)) {
             this.offHandItem = itemStack2;
         }
 
@@ -593,8 +602,10 @@ public class ItemInHandRenderer {
             this.offHandHeight = Mth.clamp(this.offHandHeight - 0.4F, 0.0F, 1.0F);
         } else {
             float f = localPlayer.getAttackStrengthScale(1.0F);
-            this.mainHandHeight = this.mainHandHeight + Mth.clamp((this.mainHandItem == itemStack ? f * f * f : 0.0F) - this.mainHandHeight, -0.4F, 0.4F);
-            this.offHandHeight = this.offHandHeight + Mth.clamp((this.offHandItem == itemStack2 ? 1 : 0) - this.offHandHeight, -0.4F, 0.4F);
+            float g = this.mainHandItem != itemStack ? 0.0F : f * f * f;
+            float h = this.offHandItem != itemStack2 ? 0.0F : 1.0F;
+            this.mainHandHeight = this.mainHandHeight + Mth.clamp(g - this.mainHandHeight, -0.4F, 0.4F);
+            this.offHandHeight = this.offHandHeight + Mth.clamp(h - this.offHandHeight, -0.4F, 0.4F);
         }
 
         if (this.mainHandHeight < 0.1F) {

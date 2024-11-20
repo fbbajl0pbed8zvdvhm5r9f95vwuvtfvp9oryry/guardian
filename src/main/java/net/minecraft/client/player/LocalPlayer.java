@@ -674,8 +674,11 @@ public class LocalPlayer extends AbstractClientPlayer {
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
         this.input.tick();
         this.minecraft.getTutorial().onInput(this.input);
-        if (this.isUsingItem() && !this.isPassenger() && !this.isUnderWater()) {
-            this.setSprinting(false);
+        if (this.isUsingItem() && !this.isPassenger()) {
+            if (!this.isUnderWater()) {
+                this.setSprinting(false);
+            }
+
             this.input.leftImpulse *= 0.2F;
             this.input.forwardImpulse *= 0.2F;
             this.sprintTriggerTime = 0;

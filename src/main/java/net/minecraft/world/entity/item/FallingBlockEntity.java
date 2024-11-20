@@ -347,11 +347,6 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean onlyOpCanSetNbt() {
-        return true;
-    }
-
-    @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
         return new ClientboundAddEntityPacket(this, serverEntity, Block.getId(this.getBlockState()));
     }

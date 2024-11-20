@@ -13,6 +13,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.UnbakedBlockStateModel;
+import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -42,20 +43,20 @@ public class ModelBakery {
     private final EntityModelSet entityModelSet;
     final Map<ModelBakery.BakedCacheKey, BakedModel> bakedCache = new HashMap<>();
     private final Map<ModelResourceLocation, UnbakedBlockStateModel> unbakedBlockStateModels;
-    private final Map<ResourceLocation, ItemModel.Unbaked> unbakedItemStackModels;
+    private final Map<ResourceLocation, ClientItem> clientInfos;
     final Map<ResourceLocation, UnbakedModel> unbakedPlainModels;
     final UnbakedModel missingModel;
 
     public ModelBakery(
         EntityModelSet entityModelSet,
         Map<ModelResourceLocation, UnbakedBlockStateModel> map,
-        Map<ResourceLocation, ItemModel.Unbaked> map2,
+        Map<ResourceLocation, ClientItem> map2,
         Map<ResourceLocation, UnbakedModel> map3,
         UnbakedModel unbakedModel
     ) {
         this.entityModelSet = entityModelSet;
         this.unbakedBlockStateModels = map;
-        this.unbakedItemStackModels = map2;
+        this.clientInfos = map2;
         this.unbakedPlainModels = map3;
         this.missingModel = unbakedModel;
     }
@@ -74,20 +75,24 @@ public class ModelBakery {
             }
         });
         ItemModel itemModel = new MissingItemModel(bakedModel);
-        Map<ResourceLocation, ItemModel> map2 = new HashMap<>(this.unbakedItemStackModels.size());
-        this.unbakedItemStackModels.forEach((resourceLocation, unbaked) -> {
+        Map<ResourceLocation, ItemModel> map2 = new HashMap<>(this.clientInfos.size());
+        Map<ResourceLocation, ClientItem.Properties> map3 = new HashMap<>(this.clientInfos.size());
+        this.clientInfos.forEach((resourceLocation, clientItem) -> {
             ModelDebugName modelDebugName = () -> resourceLocation + "#inventory";
             ModelBakery.ModelBakerImpl modelBakerImpl = new ModelBakery.ModelBakerImpl(textureGetter, modelDebugName);
             ItemModel.BakingContext bakingContext = new ItemModel.BakingContext(modelBakerImpl, this.entityModelSet, itemModel);
 
             try {
-                ItemModel itemModel2 = unbaked.bake(bakingContext);
+                ItemModel itemModel2 = clientItem.model().bake(bakingContext);
                 map2.put(resourceLocation, itemModel2);
+                if (!clientItem.properties().equals(ClientItem.Properties.DEFAULT)) {
+                    map3.put(resourceLocation, clientItem.properties());
+                }
             } catch (Exception exception) {
                 LOGGER.warn("Unable to bake item model: '{}'", resourceLocation, exception);
             }
         });
-        return new ModelBakery.BakingResult(bakedModel, map, itemModel, map2);
+        return new ModelBakery.BakingResult(bakedModel, map, itemModel, map2, map3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -99,7 +104,8 @@ public class ModelBakery {
         BakedModel missingModel,
         Map<ModelResourceLocation, BakedModel> blockStateModels,
         ItemModel missingItemModel,
-        Map<ResourceLocation, ItemModel> itemStackModels
+        Map<ResourceLocation, ItemModel> itemStackModels,
+        Map<ResourceLocation, ClientItem.Properties> itemProperties
     ) {
     }
 

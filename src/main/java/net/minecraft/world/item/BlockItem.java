@@ -3,17 +3,12 @@ package net.minecraft.world.item;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -37,11 +32,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class BlockItem extends Item {
-    public static final List<Component> OP_NBT_WARNING = List.of(
-        Component.translatable("item.op_block_warning.line1").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
-        Component.translatable("item.op_block_warning.line2").withStyle(ChatFormatting.RED),
-        Component.translatable("item.op_block_warning.line3").withStyle(ChatFormatting.RED)
-    );
     @Deprecated
     private final Block block;
 
@@ -168,7 +158,7 @@ public class BlockItem extends Item {
 
         CustomData customData = itemStack.getOrDefault(DataComponents.BLOCK_ENTITY_DATA, CustomData.EMPTY);
         if (!customData.isEmpty()) {
-            BlockEntityType<?> blockEntityType = getBlockEntityType(level.registryAccess(), customData);
+            BlockEntityType<?> blockEntityType = customData.parseEntityType(level.registryAccess(), Registries.BLOCK_ENTITY_TYPE);
             if (blockEntityType == null) {
                 return false;
             }
@@ -191,28 +181,18 @@ public class BlockItem extends Item {
         return false;
     }
 
-    @Nullable
-    private static BlockEntityType<?> getBlockEntityType(HolderLookup.Provider provider, CustomData customData) {
-        ResourceLocation resourceLocation = customData.parseEntityId();
-        return resourceLocation == null
-            ? null
-            : provider.lookup(Registries.BLOCK_ENTITY_TYPE)
-                .flatMap(registryLookup -> registryLookup.get(ResourceKey.create(Registries.BLOCK_ENTITY_TYPE, resourceLocation)))
-                .map(Holder::value)
-                .orElse(null);
-    }
-
     @Override
     public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
         super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
         this.getBlock().appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
     }
 
-    public static boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
+    @Override
+    public boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
         if (player != null && player.getPermissionLevel() >= 2) {
             CustomData customData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
             if (customData != null) {
-                BlockEntityType<?> blockEntityType = getBlockEntityType(player.level().registryAccess(), customData);
+                BlockEntityType<?> blockEntityType = customData.parseEntityType(player.level().registryAccess(), Registries.BLOCK_ENTITY_TYPE);
                 return blockEntityType != null && blockEntityType.onlyOpCanSetNbt();
             }
         }

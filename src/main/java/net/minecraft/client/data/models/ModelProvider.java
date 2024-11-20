@@ -100,7 +100,7 @@ public class ModelProvider implements DataProvider {
 
         @Override
         public void accept(Item item, ItemModel.Unbaked unbaked) {
-            this.register(item, new ClientItem(unbaked));
+            this.register(item, new ClientItem(unbaked, ClientItem.Properties.DEFAULT));
         }
 
         private void register(Item item, ClientItem clientItem) {

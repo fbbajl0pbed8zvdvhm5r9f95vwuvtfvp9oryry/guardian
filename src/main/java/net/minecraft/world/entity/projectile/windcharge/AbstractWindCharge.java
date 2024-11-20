@@ -48,18 +48,11 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
     }
 
     @Override
-    protected AABB makeBoundingBox() {
+    protected AABB makeBoundingBox(Vec3 vec3) {
         float f = this.getType().getDimensions().width() / 2.0F;
         float g = this.getType().getDimensions().height();
         float h = 0.15F;
-        return new AABB(
-            this.position().x - f,
-            this.position().y - 0.15F,
-            this.position().z - f,
-            this.position().x + f,
-            this.position().y - 0.15F + g,
-            this.position().z + f
-        );
+        return new AABB(vec3.x - f, vec3.y - 0.15F, vec3.z - f, vec3.x + f, vec3.y - 0.15F + g, vec3.z + f);
     }
 
     @Override

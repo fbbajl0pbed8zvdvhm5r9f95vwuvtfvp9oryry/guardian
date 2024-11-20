@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -25,11 +26,13 @@ public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProf
     private final SkullModelBase model;
     @Nullable
     private final ResourceLocation textureOverride;
+    private final float animation;
 
-    public SkullSpecialRenderer(SkullBlock.Type type, SkullModelBase skullModelBase, @Nullable ResourceLocation resourceLocation) {
+    public SkullSpecialRenderer(SkullBlock.Type type, SkullModelBase skullModelBase, @Nullable ResourceLocation resourceLocation, float f) {
         this.skullType = type;
         this.model = skullModelBase;
         this.textureOverride = resourceLocation;
+        this.animation = f;
     }
 
     @Nullable
@@ -47,21 +50,22 @@ public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProf
         boolean bl
     ) {
         RenderType renderType = SkullBlockRenderer.getRenderType(this.skullType, resolvableProfile, this.textureOverride);
-        SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, multiBufferSource, i, this.model, renderType);
+        SkullBlockRenderer.renderSkull(null, 180.0F, this.animation, poseStack, multiBufferSource, i, this.model, renderType);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(SkullBlock.Type kind, Optional<ResourceLocation> textureOverride) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(SkullBlock.Type kind, Optional<ResourceLocation> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<SkullSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     SkullBlock.Type.CODEC.fieldOf("kind").forGetter(SkullSpecialRenderer.Unbaked::kind),
-                    ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride)
+                    ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride),
+                    Codec.FLOAT.optionalFieldOf("animation", 0.0F).forGetter(SkullSpecialRenderer.Unbaked::animation)
                 )
                 .apply(instance, SkullSpecialRenderer.Unbaked::new)
         );
 
         public Unbaked(SkullBlock.Type type) {
-            this(type, Optional.empty());
+            this(type, Optional.empty(), 0.0F);
         }
 
         @Override
@@ -76,7 +80,7 @@ public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProf
             ResourceLocation resourceLocation = this.textureOverride
                 .<ResourceLocation>map(resourceLocationx -> resourceLocationx.withPath(string -> "textures/entity/" + string + ".png"))
                 .orElse(null);
-            return skullModelBase != null ? new SkullSpecialRenderer(this.kind, skullModelBase, resourceLocation) : null;
+            return skullModelBase != null ? new SkullSpecialRenderer(this.kind, skullModelBase, resourceLocation, this.animation) : null;
         }
     }
 }

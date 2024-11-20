@@ -737,7 +737,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public boolean keyPressed(int i, int j, int k) {
             if (CommonInputs.selected(i)) {
                 this.addSnapshotRealm();
-                return true;
+                return false;
             } else {
                 return super.keyPressed(i, j, k);
             }

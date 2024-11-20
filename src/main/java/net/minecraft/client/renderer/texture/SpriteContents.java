@@ -130,7 +130,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
 
     void upload(int i, int j, int k, int l, NativeImage[] nativeImages) {
         for (int m = 0; m < this.byMipLevel.length; m++) {
-            nativeImages[m].upload(m, i >> m, j >> m, k >> m, l >> m, this.width >> m, this.height >> m, this.byMipLevel.length > 1, false);
+            nativeImages[m].upload(m, i >> m, j >> m, k >> m, l >> m, this.width >> m, this.height >> m, false);
         }
     }
 

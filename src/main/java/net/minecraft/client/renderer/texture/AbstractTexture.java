@@ -5,12 +5,49 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.TriState;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
     public static final int NOT_ASSIGNED = -1;
     protected int id = -1;
     protected boolean defaultBlur;
+    private int wrapS = 10497;
+    private int wrapT = 10497;
+    private int minFilter = 9986;
+    private int magFilter = 9729;
+
+    public void setClamp(boolean bl) {
+        RenderSystem.assertOnRenderThreadOrInit();
+        int i;
+        int j;
+        if (bl) {
+            i = 33071;
+            j = 33071;
+        } else {
+            i = 10497;
+            j = 10497;
+        }
+
+        boolean bl2 = this.wrapS != i;
+        boolean bl3 = this.wrapT != j;
+        if (bl2 || bl3) {
+            this.bind();
+            if (bl2) {
+                GlStateManager._texParameter(3553, 10242, i);
+                this.wrapS = i;
+            }
+
+            if (bl3) {
+                GlStateManager._texParameter(3553, 10243, j);
+                this.wrapT = j;
+            }
+        }
+    }
+
+    public void setFilter(TriState triState, boolean bl) {
+        this.setFilter(triState.toBoolean(this.defaultBlur), bl);
+    }
 
     public void setFilter(boolean bl, boolean bl2) {
         RenderSystem.assertOnRenderThreadOrInit();
@@ -24,9 +61,20 @@ public abstract class AbstractTexture implements AutoCloseable {
             j = 9728;
         }
 
-        this.bind();
-        GlStateManager._texParameter(3553, 10241, i);
-        GlStateManager._texParameter(3553, 10240, j);
+        boolean bl3 = this.minFilter != i;
+        boolean bl4 = this.magFilter != j;
+        if (bl4 || bl3) {
+            this.bind();
+            if (bl3) {
+                GlStateManager._texParameter(3553, 10241, i);
+                this.minFilter = i;
+            }
+
+            if (bl4) {
+                GlStateManager._texParameter(3553, 10240, j);
+                this.magFilter = j;
+            }
+        }
     }
 
     public int getId() {
@@ -50,10 +98,6 @@ public abstract class AbstractTexture implements AutoCloseable {
             TextureUtil.releaseTextureId(this.id);
             this.id = -1;
         }
-    }
-
-    public boolean getDefaultBlur() {
-        return this.defaultBlur;
     }
 
     public void bind() {
