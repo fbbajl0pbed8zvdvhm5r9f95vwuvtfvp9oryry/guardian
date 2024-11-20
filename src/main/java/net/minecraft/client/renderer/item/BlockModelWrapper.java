@@ -49,7 +49,7 @@ public class BlockModelWrapper implements ItemModel {
         int[] is = layerRenderState.prepareTintLayers(j);
 
         for (int k = 0; k < j; k++) {
-            is[k] = this.tints.get(k).calculate(itemStack);
+            is[k] = this.tints.get(k).calculate(itemStack, clientLevel, livingEntity);
         }
 
         RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack);

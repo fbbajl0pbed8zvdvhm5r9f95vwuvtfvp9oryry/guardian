@@ -15,7 +15,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.item.ClientItem;
-import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -23,23 +22,23 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ItemStackModelLoader {
+public class ClientItemInfoLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final FileToIdConverter ITEM_MODEL_LISTER = FileToIdConverter.json("items");
+    private static final FileToIdConverter LISTER = FileToIdConverter.json("items");
 
-    public static CompletableFuture<ItemStackModelLoader.LoadedModels> loadItemStackModels(ResourceManager resourceManager, Executor executor) {
-        return CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(() -> ITEM_MODEL_LISTER.listMatchingResources(resourceManager), executor)
+    public static CompletableFuture<ClientItemInfoLoader.LoadedClientInfos> scheduleLoad(ResourceManager resourceManager, Executor executor) {
+        return CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(() -> LISTER.listMatchingResources(resourceManager), executor)
             .thenCompose(
                 map -> {
-                    List<CompletableFuture<ItemStackModelLoader.PendingLoad>> list = new ArrayList<>(map.size());
+                    List<CompletableFuture<ClientItemInfoLoader.PendingLoad>> list = new ArrayList<>(map.size());
                     map.forEach(
                         (resourceLocation, resource) -> list.add(
                             CompletableFuture.supplyAsync(
                                 () -> {
-                                    ResourceLocation resourceLocation2 = ITEM_MODEL_LISTER.fileToId(resourceLocation);
+                                    ResourceLocation resourceLocation2 = LISTER.fileToId(resourceLocation);
 
                                     try (Reader reader = resource.openAsReader()) {
-                                        ItemModel.Unbaked unbaked = ClientItem.CODEC
+                                        ClientItem clientItem = ClientItem.CODEC
                                             .parse(JsonOps.INSTANCE, JsonParser.parseReader(reader))
                                             .ifError(
                                                 error -> LOGGER.error(
@@ -50,12 +49,11 @@ public class ItemStackModelLoader {
                                                 )
                                             )
                                             .result()
-                                            .map(ClientItem::model)
                                             .orElse(null);
-                                        return new ItemStackModelLoader.PendingLoad(resourceLocation2, unbaked);
+                                        return new ClientItemInfoLoader.PendingLoad(resourceLocation2, clientItem);
                                     } catch (Exception exception) {
                                         LOGGER.error("Failed to open item model {} from pack '{}'", resourceLocation, resource.sourcePackId(), exception);
-                                        return new ItemStackModelLoader.PendingLoad(resourceLocation2, null);
+                                        return new ClientItemInfoLoader.PendingLoad(resourceLocation2, null);
                                     }
                                 },
                                 executor
@@ -63,26 +61,26 @@ public class ItemStackModelLoader {
                         )
                     );
                     return Util.sequence(list).thenApply(listx -> {
-                        Map<ResourceLocation, ItemModel.Unbaked> mapx = new HashMap<>();
+                        Map<ResourceLocation, ClientItem> mapx = new HashMap<>();
 
-                        for (ItemStackModelLoader.PendingLoad pendingLoad : listx) {
-                            if (pendingLoad.model != null) {
-                                mapx.put(pendingLoad.id, pendingLoad.model);
+                        for (ClientItemInfoLoader.PendingLoad pendingLoad : listx) {
+                            if (pendingLoad.clientItemInfo != null) {
+                                mapx.put(pendingLoad.id, pendingLoad.clientItemInfo);
                             }
                         }
 
-                        return new ItemStackModelLoader.LoadedModels(mapx);
+                        return new ClientItemInfoLoader.LoadedClientInfos(mapx);
                     });
                 }
             );
     }
 
     @Environment(EnvType.CLIENT)
-    public record LoadedModels(Map<ResourceLocation, ItemModel.Unbaked> models) {
+    public record LoadedClientInfos(Map<ResourceLocation, ClientItem> contents) {
     }
 
     @Environment(EnvType.CLIENT)
-    record PendingLoad(ResourceLocation id, @Nullable ItemModel.Unbaked model) {
+    record PendingLoad(ResourceLocation id, @Nullable ClientItem clientItemInfo) {
     }
 }
 

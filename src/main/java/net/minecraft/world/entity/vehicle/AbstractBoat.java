@@ -739,7 +739,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.leashData = this.readLeashData(compoundTag);
+        this.readLeashData(compoundTag);
     }
 
     @Override
@@ -757,7 +757,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     @Override
     public void remove(Entity.RemovalReason removalReason) {
         if (!this.level().isClientSide && removalReason.shouldDestroy() && this.isLeashed()) {
-            this.dropLeash(true, true);
+            this.dropLeash();
         }
 
         super.remove(removalReason);

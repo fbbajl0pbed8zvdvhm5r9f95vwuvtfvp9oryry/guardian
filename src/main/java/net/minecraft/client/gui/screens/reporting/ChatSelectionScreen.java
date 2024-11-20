@@ -264,6 +264,11 @@ public class ChatSelectionScreen extends Screen {
             public boolean canReport() {
                 return this.canSelect();
             }
+
+            @Override
+            public boolean mouseClicked(double d, double e, int i) {
+                return this.canSelect();
+            }
         }
 
         @Environment(EnvType.CLIENT)

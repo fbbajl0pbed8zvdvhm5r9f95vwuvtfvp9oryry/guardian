@@ -2,9 +2,12 @@ package net.minecraft.client.color.item;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GrassColor;
 
@@ -23,7 +26,7 @@ public record GrassColorSource(float temperature, float downfall) implements Ite
     }
 
     @Override
-    public int calculate(ItemStack itemStack) {
+    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
         return GrassColor.get(this.temperature, this.downfall);
     }
 

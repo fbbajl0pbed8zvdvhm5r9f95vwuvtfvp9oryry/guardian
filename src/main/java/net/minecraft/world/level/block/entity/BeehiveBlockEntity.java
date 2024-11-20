@@ -163,7 +163,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         if (this.stored.size() < 3) {
             bee.stopRiding();
             bee.ejectPassengers();
-            bee.dropLeash(true, true);
+            bee.dropLeash();
             this.storeBee(BeehiveBlockEntity.Occupant.of(bee));
             if (this.level != null) {
                 if (bee.hasSavedFlowerPos() && (!this.hasSavedFlowerPos() || this.level.random.nextBoolean())) {

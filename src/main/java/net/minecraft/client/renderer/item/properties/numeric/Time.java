@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,32 +16,26 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
     public static final MapCodec<Time> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.BOOL.optionalFieldOf("wobble", true).forGetter(NeedleDirectionHelper::wobble),
-                Codec.BOOL.optionalFieldOf("natural_only", true).forGetter(time -> time.naturalOnly)
+                Time.TimeSource.CODEC.fieldOf("source").forGetter(time -> time.source)
             )
             .apply(instance, Time::new)
     );
-    private final boolean naturalOnly;
+    private final Time.TimeSource source;
     private final RandomSource randomSource = RandomSource.create();
     private final NeedleDirectionHelper.Wobbler wobbler;
 
-    public Time(boolean bl, boolean bl2) {
+    public Time(boolean bl, Time.TimeSource timeSource) {
         super(bl);
-        this.naturalOnly = bl2;
+        this.source = timeSource;
         this.wobbler = this.newWobbler(0.9F);
     }
 
     @Override
     protected float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, Entity entity) {
-        float g;
-        if (this.naturalOnly && !clientLevel.dimensionType().natural()) {
-            g = this.randomSource.nextFloat();
-        } else {
-            g = clientLevel.getTimeOfDay(1.0F);
-        }
-
+        float f = this.source.get(clientLevel, itemStack, entity, this.randomSource);
         long l = clientLevel.getGameTime();
         if (this.wobbler.shouldUpdate(l)) {
-            this.wobbler.update(l, g);
+            this.wobbler.update(l, f);
         }
 
         return this.wobbler.rotation();
@@ -49,6 +44,42 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
     @Override
     public MapCodec<Time> type() {
         return MAP_CODEC;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum TimeSource implements StringRepresentable {
+        RANDOM("random") {
+            @Override
+            public float get(ClientLevel clientLevel, ItemStack itemStack, Entity entity, RandomSource randomSource) {
+                return randomSource.nextFloat();
+            }
+        },
+        DAYTIME("daytime") {
+            @Override
+            public float get(ClientLevel clientLevel, ItemStack itemStack, Entity entity, RandomSource randomSource) {
+                return clientLevel.getTimeOfDay(1.0F);
+            }
+        },
+        MOON_PHASE("moon_phase") {
+            @Override
+            public float get(ClientLevel clientLevel, ItemStack itemStack, Entity entity, RandomSource randomSource) {
+                return clientLevel.getMoonPhase() / 8.0F;
+            }
+        };
+
+        public static final Codec<Time.TimeSource> CODEC = StringRepresentable.fromEnum(Time.TimeSource::values);
+        private final String name;
+
+        TimeSource(final String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+
+        abstract float get(ClientLevel clientLevel, ItemStack itemStack, Entity entity, RandomSource randomSource);
     }
 }
 

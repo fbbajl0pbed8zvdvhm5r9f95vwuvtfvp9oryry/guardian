@@ -23,6 +23,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         this.colored = bl;
         this.root = new FontTexture.Node(0, 0, 256, 256);
         TextureUtil.prepareImage(bl ? NativeImage.InternalGlFormat.RGBA : NativeImage.InternalGlFormat.RED, this.getId(), 256, 256);
+        this.setFilter(false, false);
         this.renderTypes = glyphRenderTypes;
     }
 

@@ -2,11 +2,14 @@ package net.minecraft.client.color.item;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 
@@ -21,7 +24,7 @@ public record CustomModelDataSource(int index, int defaultColor) implements Item
     );
 
     @Override
-    public int calculate(ItemStack itemStack) {
+    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
         CustomModelData customModelData = itemStack.get(DataComponents.CUSTOM_MODEL_DATA);
         if (customModelData != null) {
             Integer integer = customModelData.getColor(this.index);

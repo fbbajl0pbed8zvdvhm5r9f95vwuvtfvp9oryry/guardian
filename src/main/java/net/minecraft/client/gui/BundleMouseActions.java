@@ -55,7 +55,7 @@ public class BundleMouseActions implements ItemSlotMouseAction {
 
     @Override
     public void onSlotClicked(Slot slot, ClickType clickType) {
-        if (clickType == ClickType.QUICK_MOVE || clickType == ClickType.SWAP || clickType == ClickType.PICKUP) {
+        if (clickType == ClickType.QUICK_MOVE || clickType == ClickType.SWAP) {
             this.unselectedBundleItem(slot.getItem(), slot.index);
         }
     }

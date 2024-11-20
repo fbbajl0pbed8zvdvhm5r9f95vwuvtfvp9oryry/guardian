@@ -516,14 +516,14 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     private static ChannelOutboundHandler createFrameEncoder(boolean bl) {
-        return bl ? new NoOpFrameEncoder() : new Varint21LengthFieldPrepender();
+        return bl ? new LocalFrameEncoder() : new Varint21LengthFieldPrepender();
     }
 
     private static ChannelInboundHandler createFrameDecoder(@Nullable BandwidthDebugMonitor bandwidthDebugMonitor, boolean bl) {
         if (!bl) {
             return new Varint21FrameDecoder(bandwidthDebugMonitor);
         } else {
-            return bandwidthDebugMonitor != null ? new MonitorFrameDecoder(bandwidthDebugMonitor) : new NoOpFrameDecoder();
+            return bandwidthDebugMonitor != null ? new MonitoredLocalFrameDecoder(bandwidthDebugMonitor) : new LocalFrameDecoder();
         }
     }
 

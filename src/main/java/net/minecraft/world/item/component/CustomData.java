@@ -12,7 +12,9 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -21,6 +23,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -87,6 +90,17 @@ public final class CustomData {
     @Nullable
     public ResourceLocation parseEntityId() {
         return !this.tag.contains("id", 8) ? null : ResourceLocation.tryParse(this.tag.getString("id"));
+    }
+
+    @Nullable
+    public <T> T parseEntityType(HolderLookup.Provider provider, ResourceKey<? extends Registry<T>> resourceKey) {
+        ResourceLocation resourceLocation = this.parseEntityId();
+        return resourceLocation == null
+            ? null
+            : provider.lookup(resourceKey)
+                .flatMap(registryLookup -> registryLookup.get(ResourceKey.create(resourceKey, resourceLocation)))
+                .map(Holder::value)
+                .orElse(null);
     }
 
     public void loadInto(Entity entity) {

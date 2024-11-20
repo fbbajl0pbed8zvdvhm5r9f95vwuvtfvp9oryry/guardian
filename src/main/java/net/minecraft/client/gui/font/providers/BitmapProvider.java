@@ -209,7 +209,7 @@ public class BitmapProvider implements GlyphProvider {
 
                 @Override
                 public void upload(int i, int j) {
-                    Glyph.this.image.upload(0, i, j, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false, false);
+                    Glyph.this.image.upload(0, i, j, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false);
                 }
 
                 @Override

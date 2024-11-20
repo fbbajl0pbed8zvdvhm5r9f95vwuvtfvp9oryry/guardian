@@ -338,7 +338,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     public TagKey<Item> getPreferredWeaponType() {
-        return ItemTags.PIGLIN_PREFERRED_WEAPONS;
+        return this.isBaby() ? null : ItemTags.PIGLIN_PREFERRED_WEAPONS;
     }
 
     private boolean isChargingCrossbow() {
@@ -427,16 +427,13 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         if (EnchantmentHelper.has(itemStack2, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
             return false;
         } else {
-            boolean bl = PiglinAi.isLovedItem(itemStack) || itemStack.is(Items.CROSSBOW);
-            boolean bl2 = PiglinAi.isLovedItem(itemStack2) || itemStack2.is(Items.CROSSBOW);
+            TagKey<Item> tagKey = this.getPreferredWeaponType();
+            boolean bl = PiglinAi.isLovedItem(itemStack) || tagKey != null && itemStack.is(tagKey);
+            boolean bl2 = PiglinAi.isLovedItem(itemStack2) || tagKey != null && itemStack2.is(tagKey);
             if (bl && !bl2) {
                 return true;
-            } else if (!bl && bl2) {
-                return false;
             } else {
-                return this.isAdult() && !itemStack.is(Items.CROSSBOW) && itemStack2.is(Items.CROSSBOW)
-                    ? false
-                    : super.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
+                return !bl && bl2 ? false : super.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
             }
         }
     }

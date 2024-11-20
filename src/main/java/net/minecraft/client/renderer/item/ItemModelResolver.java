@@ -21,9 +21,11 @@ import net.minecraft.world.level.block.AbstractSkullBlock;
 @Environment(EnvType.CLIENT)
 public class ItemModelResolver {
     private final Function<ResourceLocation, ItemModel> modelGetter;
+    private final Function<ResourceLocation, ClientItem.Properties> clientProperties;
 
     public ItemModelResolver(ModelManager modelManager) {
         this.modelGetter = modelManager::getItemModel;
+        this.clientProperties = modelManager::getItemProperties;
     }
 
     public void updateForLiving(
@@ -83,6 +85,11 @@ public class ItemModelResolver {
                     itemStackRenderState, itemStack, this, itemDisplayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, livingEntity, i
                 );
         }
+    }
+
+    public boolean shouldPlaySwapAnimation(ItemStack itemStack) {
+        ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
+        return resourceLocation == null ? true : this.clientProperties.apply(resourceLocation).handAnimationOnSwap();
     }
 }
 

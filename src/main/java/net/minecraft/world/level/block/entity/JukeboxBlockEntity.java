@@ -74,6 +74,10 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         if (compoundTag.contains("RecordItem", 10)) {
             this.item = ItemStack.parse(provider, compoundTag.getCompound("RecordItem")).orElse(ItemStack.EMPTY);
         } else {
+            if (!this.item.isEmpty()) {
+                this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
+            }
+
             this.item = ItemStack.EMPTY;
         }
 

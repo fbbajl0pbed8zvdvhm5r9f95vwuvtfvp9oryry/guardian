@@ -19,12 +19,14 @@ import net.minecraft.client.renderer.item.properties.conditional.ConditionalItem
 import net.minecraft.client.renderer.item.properties.conditional.HasComponent;
 import net.minecraft.client.renderer.item.properties.conditional.IsUsingItem;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.client.renderer.item.properties.select.ContextDimension;
 import net.minecraft.client.renderer.item.properties.select.ItemBlockState;
 import net.minecraft.client.renderer.item.properties.select.LocalTime;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.Property;
 
 @Environment(EnvType.CLIENT)
@@ -121,6 +123,10 @@ public class ItemModelUtils {
 
     public static ConditionalItemModelProperty hasComponent(DataComponentType<?> dataComponentType) {
         return new HasComponent(dataComponentType, false);
+    }
+
+    public static ItemModel.Unbaked inOverworld(ItemModel.Unbaked unbaked, ItemModel.Unbaked unbaked2) {
+        return select(new ContextDimension(), unbaked2, when(Level.OVERWORLD, unbaked));
     }
 
     public static <T extends Comparable<T>> ItemModel.Unbaked selectBlockItemProperty(

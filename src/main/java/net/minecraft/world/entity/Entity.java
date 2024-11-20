@@ -403,11 +403,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.setBoundingBox(this.makeBoundingBox());
     }
 
-    protected AABB makeBoundingBox() {
+    protected final AABB makeBoundingBox() {
         return this.makeBoundingBox(this.position);
     }
 
-    private AABB makeBoundingBox(Vec3 vec3) {
+    protected AABB makeBoundingBox(Vec3 vec3) {
         return this.dimensions.makeBoundingBox(vec3);
     }
 
@@ -1875,6 +1875,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                     } catch (Exception exception) {
                         LOGGER.warn("Failed to parse entity custom name {}", string, exception);
                     }
+                } else {
+                    this.entityData.set(DATA_CUSTOM_NAME, Optional.empty());
                 }
 
                 this.setCustomNameVisible(compoundTag.getBoolean("CustomNameVisible"));
@@ -2000,7 +2002,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         if (this.isAlive() && this instanceof Leashable leashable) {
             if (leashable.getLeashHolder() == player) {
                 if (!this.level().isClientSide()) {
-                    leashable.dropLeash(true, !player.hasInfiniteMaterials());
+                    if (player.hasInfiniteMaterials()) {
+                        leashable.removeLeash();
+                    } else {
+                        leashable.dropLeash();
+                    }
+
                     this.gameEvent(GameEvent.ENTITY_INTERACT, player);
                 }
 
@@ -2781,7 +2788,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     protected void removeAfterChangingDimensions() {
         this.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
         if (this instanceof Leashable leashable) {
-            leashable.dropLeash(true, false);
+            leashable.removeLeash();
         }
     }
 
@@ -3089,10 +3096,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             default:
                 return f;
         }
-    }
-
-    public boolean onlyOpCanSetNbt() {
-        return false;
     }
 
     public ProjectileDeflection deflection(Projectile projectile) {

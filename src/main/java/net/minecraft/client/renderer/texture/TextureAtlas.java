@@ -51,6 +51,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         this.height = preparations.height();
         this.mipLevel = preparations.mipLevel();
         this.clearTextureData();
+        this.setFilter(false, this.mipLevel > 1);
         this.texturesByName = Map.copyOf(preparations.regions());
         this.missingSprite = this.texturesByName.get(MissingTextureAtlasSprite.getLocation());
         if (this.missingSprite == null) {
@@ -158,10 +159,6 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
 
     int getHeight() {
         return this.height;
-    }
-
-    public void updateFilter(SpriteLoader.Preparations preparations) {
-        this.setFilter(false, preparations.mipLevel() > 0);
     }
 }
 

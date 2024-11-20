@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SpecialBlockModelRenderer;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -71,6 +72,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     );
     private Map<ModelResourceLocation, BakedModel> bakedBlockStateModels = Map.of();
     private Map<ResourceLocation, ItemModel> bakedItemStackModels = Map.of();
+    private Map<ResourceLocation, ClientItem.Properties> itemProperties = Map.of();
     private final AtlasSet atlases;
     private final BlockModelShaper blockModelShaper;
     private final BlockColors blockColors;
@@ -100,6 +102,10 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         return this.bakedItemStackModels.getOrDefault(resourceLocation, this.missingItemModel);
     }
 
+    public ClientItem.Properties getItemProperties(ResourceLocation resourceLocation) {
+        return this.itemProperties.getOrDefault(resourceLocation, ClientItem.Properties.DEFAULT);
+    }
+
     public BlockModelShaper getBlockModelShaper() {
         return this.blockModelShaper;
     }
@@ -115,7 +121,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         CompletableFuture<BlockStateModelLoader.LoadedModels> completableFuture4 = BlockStateModelLoader.loadBlockStates(
             unbakedModel, resourceManager, executor
         );
-        CompletableFuture<ItemStackModelLoader.LoadedModels> completableFuture5 = ItemStackModelLoader.loadItemStackModels(resourceManager, executor);
+        CompletableFuture<ClientItemInfoLoader.LoadedClientInfos> completableFuture5 = ClientItemInfoLoader.scheduleLoad(resourceManager, executor);
         CompletableFuture<ModelDiscovery> completableFuture6 = CompletableFuture.allOf(completableFuture3, completableFuture4, completableFuture5)
             .thenApplyAsync(
                 void_ -> discoverModelDependencies(unbakedModel, completableFuture3.join(), completableFuture4.join(), completableFuture5.join()), executor
@@ -149,7 +155,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                     ModelBakery modelBakery = new ModelBakery(
                         completableFuture.join(),
                         completableFuture4.join().plainModels(),
-                        completableFuture5.join().models(),
+                        completableFuture5.join().contents(),
                         modelDiscovery.getReferencedModels(),
                         unbakedModel
                     );
@@ -191,11 +197,11 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         UnbakedModel unbakedModel,
         Map<ResourceLocation, UnbakedModel> map,
         BlockStateModelLoader.LoadedModels loadedModels,
-        ItemStackModelLoader.LoadedModels loadedModels2
+        ClientItemInfoLoader.LoadedClientInfos loadedClientInfos
     ) {
         ModelDiscovery modelDiscovery = new ModelDiscovery(map, unbakedModel);
         loadedModels.forResolving().forEach(modelDiscovery::addRoot);
-        loadedModels2.models().values().forEach(modelDiscovery::addRoot);
+        loadedClientInfos.contents().values().forEach(clientItem -> modelDiscovery.addRoot(clientItem.model()));
         modelDiscovery.registerSpecialModels();
         modelDiscovery.discoverDependencies();
         return modelDiscovery;
@@ -290,6 +296,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         ModelBakery.BakingResult bakingResult = reloadState.bakedModels;
         this.bakedBlockStateModels = bakingResult.blockStateModels();
         this.bakedItemStackModels = bakingResult.itemStackModels();
+        this.itemProperties = bakingResult.itemProperties();
         this.modelGroups = reloadState.modelGroups;
         this.missingModel = bakingResult.missingModel();
         this.missingItemModel = bakingResult.missingItemModel();

@@ -183,17 +183,6 @@ public final class NativeImage implements AutoCloseable {
         return var9;
     }
 
-    private static void setFilter(boolean bl, boolean bl2) {
-        RenderSystem.assertOnRenderThreadOrInit();
-        if (bl) {
-            GlStateManager._texParameter(3553, 10241, bl2 ? 9987 : 9729);
-            GlStateManager._texParameter(3553, 10240, 9729);
-        } else {
-            GlStateManager._texParameter(3553, 10241, bl2 ? 9986 : 9728);
-            GlStateManager._texParameter(3553, 10240, 9728);
-        }
-    }
-
     private void checkAllocated() {
         if (this.pixels == 0L) {
             throw new IllegalStateException("Image is not allocated.");
@@ -352,26 +341,21 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void upload(int i, int j, int k, boolean bl) {
-        this.upload(i, j, k, 0, 0, this.width, this.height, false, bl);
+        this.upload(i, j, k, 0, 0, this.width, this.height, bl);
     }
 
-    public void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl, boolean bl2) {
-        this.upload(i, j, k, l, m, n, o, false, false, bl, bl2);
-    }
-
-    public void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    public void upload(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
         if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> this._upload(i, j, k, l, m, n, o, bl, bl2, bl3, bl4));
+            RenderSystem.recordRenderCall(() -> this._upload(i, j, k, l, m, n, o, bl));
         } else {
-            this._upload(i, j, k, l, m, n, o, bl, bl2, bl3, bl4);
+            this._upload(i, j, k, l, m, n, o, bl);
         }
     }
 
-    private void _upload(int i, int j, int k, int l, int m, int n, int o, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    private void _upload(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
         try {
             RenderSystem.assertOnRenderThreadOrInit();
             this.checkAllocated();
-            setFilter(bl, bl3);
             if (n == this.getWidth()) {
                 GlStateManager._pixelStore(3314, 0);
             } else {
@@ -382,12 +366,8 @@ public final class NativeImage implements AutoCloseable {
             GlStateManager._pixelStore(3315, m);
             this.format.setUnpackPixelStoreState();
             GlStateManager._texSubImage2D(3553, i, j, k, n, o, this.format.glFormat(), 5121, this.pixels);
-            if (bl2) {
-                GlStateManager._texParameter(3553, 10242, 33071);
-                GlStateManager._texParameter(3553, 10243, 33071);
-            }
         } finally {
-            if (bl4) {
+            if (bl) {
                 this.close();
             }
         }

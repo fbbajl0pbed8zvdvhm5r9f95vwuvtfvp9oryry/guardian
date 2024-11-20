@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.TriState;
-import org.apache.commons.lang3.tuple.Triple;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
@@ -566,17 +566,17 @@ public abstract class RenderStateShard {
     protected static class MultiTextureStateShard extends RenderStateShard.EmptyTextureStateShard {
         private final Optional<ResourceLocation> cutoutTexture;
 
-        MultiTextureStateShard(ImmutableList<Triple<ResourceLocation, Boolean, Boolean>> immutableList) {
+        MultiTextureStateShard(List<RenderStateShard.MultiTextureStateShard.Entry> list) {
             super(() -> {
-                int i = 0;
-
-                for (Triple<ResourceLocation, Boolean, Boolean> triple : immutableList) {
+                for (int i = 0; i < list.size(); i++) {
+                    RenderStateShard.MultiTextureStateShard.Entry entry = list.get(i);
                     TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                    textureManager.getTexture(triple.getLeft()).setFilter(triple.getMiddle(), triple.getRight());
-                    RenderSystem.setShaderTexture(i++, triple.getLeft());
+                    AbstractTexture abstractTexture = textureManager.getTexture(entry.id);
+                    abstractTexture.setFilter(entry.blur, entry.mipmap);
+                    RenderSystem.setShaderTexture(i, abstractTexture.getId());
                 }
             }, () -> {});
-            this.cutoutTexture = immutableList.stream().findFirst().map(Triple::getLeft);
+            this.cutoutTexture = list.isEmpty() ? Optional.empty() : Optional.of(list.getFirst().id);
         }
 
         @Override
@@ -590,16 +590,20 @@ public abstract class RenderStateShard {
 
         @Environment(EnvType.CLIENT)
         public static final class Builder {
-            private final ImmutableList.Builder<Triple<ResourceLocation, Boolean, Boolean>> builder = new ImmutableList.Builder<>();
+            private final ImmutableList.Builder<RenderStateShard.MultiTextureStateShard.Entry> builder = new ImmutableList.Builder<>();
 
             public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation resourceLocation, boolean bl, boolean bl2) {
-                this.builder.add(Triple.of(resourceLocation, bl, bl2));
+                this.builder.add(new RenderStateShard.MultiTextureStateShard.Entry(resourceLocation, bl, bl2));
                 return this;
             }
 
             public RenderStateShard.MultiTextureStateShard build() {
                 return new RenderStateShard.MultiTextureStateShard(this.builder.build());
             }
+        }
+
+        @Environment(EnvType.CLIENT)
+        record Entry(ResourceLocation id, boolean blur, boolean mipmap) {
         }
     }
 
@@ -662,8 +666,8 @@ public abstract class RenderStateShard {
             super(() -> {
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
-                abstractTexture.setFilter(triState.toBoolean(abstractTexture.getDefaultBlur()), bl);
-                RenderSystem.setShaderTexture(0, resourceLocation);
+                abstractTexture.setFilter(triState, bl);
+                RenderSystem.setShaderTexture(0, abstractTexture.getId());
             }, () -> {});
             this.texture = Optional.of(resourceLocation);
             this.blur = triState;

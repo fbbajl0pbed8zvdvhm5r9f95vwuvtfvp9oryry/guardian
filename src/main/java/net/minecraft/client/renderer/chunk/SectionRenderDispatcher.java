@@ -483,15 +483,6 @@ public class SectionRenderDispatcher {
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                 }
 
-                if (!RenderSection.this.hasAllNeighbors()) {
-                    this.cancel();
-                    return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                }
-
-                if (this.isCancelled.get()) {
-                    return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                }
-
                 RenderChunkRegion renderChunkRegion = this.region;
                 this.region = null;
                 if (renderChunkRegion == null) {

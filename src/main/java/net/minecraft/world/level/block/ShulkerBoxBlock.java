@@ -114,7 +114,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
             return true;
         }
 
-        AABB aABB = Shulker.getProgressDeltaAabb(1.0F, blockState.getValue(FACING), 0.0F, 0.5F).move(blockPos).deflate(1.0E-6);
+        AABB aABB = Shulker.getProgressDeltaAabb(1.0F, blockState.getValue(FACING), 0.0F, 0.5F, blockPos.getBottomCenter()).deflate(1.0E-6);
         return level.noCollision(aABB);
     }
 
@@ -203,8 +203,9 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
-        return blockEntity instanceof ShulkerBoxBlockEntity ? Shapes.create(((ShulkerBoxBlockEntity)blockEntity).getBoundingBox(blockState)) : Shapes.block();
+        return blockGetter.getBlockEntity(blockPos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity
+            ? Shapes.create(shulkerBoxBlockEntity.getBoundingBox(blockState))
+            : Shapes.block();
     }
 
     @Override
