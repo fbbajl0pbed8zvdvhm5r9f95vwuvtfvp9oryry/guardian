@@ -157,25 +157,25 @@ public class ServerPlaceRecipe<R extends Recipe<?>> {
     }
 
     private int moveItemToGrid(Slot slot, Holder<Item> holder, int i) {
-        int j = this.inventory.findSlotMatchingCraftingIngredient(holder);
+        ItemStack itemStack = slot.getItem();
+        int j = this.inventory.findSlotMatchingCraftingIngredient(holder, itemStack);
         if (j == -1) {
             return -1;
         }
 
-        ItemStack itemStack = this.inventory.getItem(j);
-        int k;
-        if (i < itemStack.getCount()) {
-            this.inventory.removeItem(j, i);
-            k = i;
+        ItemStack itemStack2 = this.inventory.getItem(j);
+        ItemStack itemStack3;
+        if (i < itemStack2.getCount()) {
+            itemStack3 = this.inventory.removeItem(j, i);
         } else {
-            this.inventory.removeItemNoUpdate(j);
-            k = itemStack.getCount();
+            itemStack3 = this.inventory.removeItemNoUpdate(j);
         }
 
-        if (slot.getItem().isEmpty()) {
-            slot.set(itemStack.copyWithCount(k));
+        int k = itemStack3.getCount();
+        if (itemStack.isEmpty()) {
+            slot.set(itemStack3);
         } else {
-            slot.getItem().grow(k);
+            itemStack.grow(k);
         }
 
         return i - k;

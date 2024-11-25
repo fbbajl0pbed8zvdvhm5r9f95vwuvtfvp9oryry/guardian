@@ -1,5 +1,6 @@
 package net.minecraft.data.tags;
 
+import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -364,6 +365,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.TRIMMABLE_ARMOR).addTag(ItemTags.FOOT_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.HEAD_ARMOR);
         provider.lookupOrThrow(Registries.TRIM_MATERIAL)
             .listElements()
+            .sorted(Comparator.comparing(reference -> reference.key().location()))
             .forEach(reference -> this.tag(ItemTags.TRIM_MATERIALS).add(reference.value().ingredient().value()));
         this.tag(ItemTags.BOOKSHELF_BOOKS).add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);
         this.tag(ItemTags.NOTE_BLOCK_TOP_INSTRUMENTS)

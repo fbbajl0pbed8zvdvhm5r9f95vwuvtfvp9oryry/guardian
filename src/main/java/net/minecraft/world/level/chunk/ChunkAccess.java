@@ -309,7 +309,10 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
     }
 
     public void setBlockEntityNbt(CompoundTag compoundTag) {
-        this.pendingBlockEntities.put(BlockEntity.getPosFromTag(compoundTag), compoundTag);
+        BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag);
+        if (!this.blockEntities.containsKey(blockPos)) {
+            this.pendingBlockEntities.put(blockPos, compoundTag);
+        }
     }
 
     @Nullable

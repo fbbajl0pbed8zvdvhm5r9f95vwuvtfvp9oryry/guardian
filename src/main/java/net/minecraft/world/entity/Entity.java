@@ -682,7 +682,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
             BlockPos blockPos = this.getOnPosLegacy();
             BlockState blockState = this.level().getBlockState(blockPos);
-            if (!this.level().isClientSide() || this.isControlledByLocalInstance()) {
+            if ((!this.level().isClientSide() || this.isControlledByLocalInstance()) && !moverType.equals(MoverType.PLAYER)) {
                 this.checkFallDamage(vec32.y, this.onGround(), blockState, blockPos);
             }
 
@@ -1227,6 +1227,15 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public boolean dampensVibrations() {
         return false;
+    }
+
+    public void doCheckFallDamage(double d, double e, double f, boolean bl) {
+        if (!this.touchingUnloadedChunk()) {
+            this.checkSupportingBlock(bl, new Vec3(d, e, f));
+            BlockPos blockPos = this.getOnPosLegacy();
+            BlockState blockState = this.level().getBlockState(blockPos);
+            this.checkFallDamage(e, bl, blockState, blockPos);
+        }
     }
 
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {

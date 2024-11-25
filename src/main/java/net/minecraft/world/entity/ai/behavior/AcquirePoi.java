@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -13,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -27,9 +29,19 @@ public class AcquirePoi {
     public static final int SCAN_RANGE = 48;
 
     public static BehaviorControl<PathfinderMob> create(
+        Predicate<Holder<PoiType>> predicate,
+        MemoryModuleType<GlobalPos> memoryModuleType,
+        boolean bl,
+        Optional<Byte> optional,
+        BiPredicate<ServerLevel, BlockPos> biPredicate
+    ) {
+        return create(predicate, memoryModuleType, memoryModuleType, bl, optional, biPredicate);
+    }
+
+    public static BehaviorControl<PathfinderMob> create(
         Predicate<Holder<PoiType>> predicate, MemoryModuleType<GlobalPos> memoryModuleType, boolean bl, Optional<Byte> optional
     ) {
-        return create(predicate, memoryModuleType, memoryModuleType, bl, optional);
+        return create(predicate, memoryModuleType, memoryModuleType, bl, optional, (serverLevel, blockPos) -> true);
     }
 
     public static BehaviorControl<PathfinderMob> create(
@@ -37,7 +49,8 @@ public class AcquirePoi {
         MemoryModuleType<GlobalPos> memoryModuleType,
         MemoryModuleType<GlobalPos> memoryModuleType2,
         boolean bl,
-        Optional<Byte> optional
+        Optional<Byte> optional,
+        BiPredicate<ServerLevel, BlockPos> biPredicate
     ) {
         int i = 5;
         int j = 20;
@@ -81,6 +94,7 @@ public class AcquirePoi {
                                 predicate, predicate2, pathfinderMob.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE
                             )
                             .limit(5L)
+                            .filter(pairx -> biPredicate.test(serverLevel, (BlockPos)pairx.getSecond()))
                             .collect(Collectors.toSet());
                         Path path = findPathToPois(pathfinderMob, set);
                         if (path != null && path.canReach()) {

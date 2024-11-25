@@ -1621,8 +1621,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
             double f = vec32.length();
             vec32 = vec32.normalize();
             double g = vec3.dot(vec32);
-            if (g > 1.0 - d / (bl ? f : 1.0)) {
-                return livingEntity.hasLineOfSight(this, bl2 ? ClipContext.Block.VISUAL : ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e);
+            if (g > 1.0 - d / (bl ? f : 1.0)
+                && livingEntity.hasLineOfSight(this, bl2 ? ClipContext.Block.VISUAL : ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, e)) {
+                return true;
             }
         }
 

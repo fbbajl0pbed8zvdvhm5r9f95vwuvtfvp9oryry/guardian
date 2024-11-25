@@ -7897,7 +7897,7 @@
         {pos: [8, 3, 9], state: "minecraft:comparator{mode:compare,powered:false,facing:west}", nbt: {OutputSignal: 0, id: "minecraft:comparator"}},
         {pos: [8, 3, 10], state: "minecraft:comparator{mode:compare,powered:false,facing:east}", nbt: {OutputSignal: 0, id: "minecraft:comparator"}},
         {pos: [8, 3, 14], state: "minecraft:comparator{mode:compare,powered:true,facing:east}", nbt: {OutputSignal: 7, id: "minecraft:comparator"}},
-        {pos: [9, 3, 14], state: "minecraft:furnace{lit:false,facing:north}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 200s, Items: [{Slot: 1b, count: 1, id: "minecraft:wooden_shovel"}, {Slot: 2b, count: 24, id: "minecraft:deepslate"}], RecipesUsed: {"minecraft:deepslate": 24}, id: "minecraft:furnace"}},
+        {pos: [9, 3, 14], state: "minecraft:furnace{lit:false,facing:north}", nbt: {Items: [{Slot: 1b, count: 1, id: "minecraft:wooden_shovel"}, {Slot: 2b, count: 24, id: "minecraft:deepslate"}], RecipesUsed: {"minecraft:deepslate": 24}, cooking_time_spent: 0s, cooking_total_time: 200s, id: "minecraft:furnace", lit_time_remaining: 0s, lit_total_time: 0s}},
         {pos: [15, 3, 14], state: "minecraft:lectern{has_book:false,powered:false,facing:north}", nbt: {id: "minecraft:lectern"}},
         {pos: [15, 3, 15], state: "minecraft:comparator{mode:compare,powered:false,facing:north}", nbt: {OutputSignal: 0, id: "minecraft:comparator"}},
         {pos: [9, 8, 20], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [{Slot: 13b, count: 1, id: "minecraft:golden_apple"}], id: "minecraft:chest"}},

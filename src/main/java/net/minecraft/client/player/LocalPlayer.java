@@ -674,21 +674,20 @@ public class LocalPlayer extends AbstractClientPlayer {
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
         this.input.tick();
         this.minecraft.getTutorial().onInput(this.input);
-        if (this.isUsingItem() && !this.isPassenger()) {
-            if (!this.isUnderWater()) {
-                this.setSprinting(false);
-            }
+        if (this.shouldStopSprinting()) {
+            this.setSprinting(false);
+        }
 
+        if (this.isUsingItem() && !this.isPassenger()) {
             this.input.leftImpulse *= 0.2F;
             this.input.forwardImpulse *= 0.2F;
             this.sprintTriggerTime = 0;
-        } else if (this.isMovingSlowly()) {
-            this.setSprinting(false);
+        }
+
+        if (this.isMovingSlowly()) {
             float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
             this.input.leftImpulse *= f;
             this.input.forwardImpulse *= f;
-        } else if (this.isFallFlying() || this.isPassenger() && !this.isRidingCamel() || this.hasBlindness()) {
-            this.setSprinting(false);
         }
 
         boolean bl4 = false;
@@ -825,6 +824,14 @@ public class LocalPlayer extends AbstractClientPlayer {
             abilities.flying = false;
             this.onUpdateAbilities();
         }
+    }
+
+    private boolean shouldStopSprinting() {
+        return this.isFallFlying()
+            || this.hasBlindness()
+            || this.isMovingSlowly()
+            || this.isPassenger() && !this.isRidingCamel()
+            || this.isUsingItem() && !this.isPassenger() && !this.isUnderWater();
     }
 
     private boolean isRidingCamel() {

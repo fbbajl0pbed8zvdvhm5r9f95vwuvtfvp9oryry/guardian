@@ -53,22 +53,21 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     public static final int NUM_DATA_VALUES = 4;
     public static final int BURN_TIME_STANDARD = 200;
     public static final int BURN_COOL_SPEED = 2;
-    public static final int UNKNOWN_LIT_DURATION = 0;
     protected NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
-    int litTime;
-    int litDuration = 0;
-    int cookingProgress;
+    int litTimeRemaining;
+    int litTotalTime;
+    int cookingTimer;
     int cookingTotalTime;
     protected final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int i) {
             switch (i) {
                 case 0:
-                    return AbstractFurnaceBlockEntity.this.litTime;
+                    return AbstractFurnaceBlockEntity.this.litTimeRemaining;
                 case 1:
-                    return AbstractFurnaceBlockEntity.this.litDuration;
+                    return AbstractFurnaceBlockEntity.this.litTotalTime;
                 case 2:
-                    return AbstractFurnaceBlockEntity.this.cookingProgress;
+                    return AbstractFurnaceBlockEntity.this.cookingTimer;
                 case 3:
                     return AbstractFurnaceBlockEntity.this.cookingTotalTime;
                 default:
@@ -80,13 +79,13 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         public void set(int i, int j) {
             switch (i) {
                 case 0:
-                    AbstractFurnaceBlockEntity.this.litTime = j;
+                    AbstractFurnaceBlockEntity.this.litTimeRemaining = j;
                     break;
                 case 1:
-                    AbstractFurnaceBlockEntity.this.litDuration = j;
+                    AbstractFurnaceBlockEntity.this.litTotalTime = j;
                     break;
                 case 2:
-                    AbstractFurnaceBlockEntity.this.cookingProgress = j;
+                    AbstractFurnaceBlockEntity.this.cookingTimer = j;
                     break;
                 case 3:
                     AbstractFurnaceBlockEntity.this.cookingTotalTime = j;
@@ -109,7 +108,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     private boolean isLit() {
-        return this.litTime > 0;
+        return this.litTimeRemaining > 0;
     }
 
     @Override
@@ -117,10 +116,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         super.loadAdditional(compoundTag, provider);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(compoundTag, this.items, provider);
-        this.litTime = compoundTag.getShort("BurnTime");
-        this.cookingProgress = compoundTag.getShort("CookTime");
-        this.cookingTotalTime = compoundTag.getShort("CookTimeTotal");
-        this.litDuration = 0;
+        this.cookingTimer = compoundTag.getShort("cooking_time_spent");
+        this.cookingTotalTime = compoundTag.getShort("cooking_total_time");
+        this.litTimeRemaining = compoundTag.getShort("lit_time_remaining");
+        this.litTotalTime = compoundTag.getShort("lit_total_time");
         CompoundTag compoundTag2 = compoundTag.getCompound("RecipesUsed");
 
         for (String string : compoundTag2.getAllKeys()) {
@@ -131,9 +130,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     @Override
     protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.saveAdditional(compoundTag, provider);
-        compoundTag.putShort("BurnTime", (short)this.litTime);
-        compoundTag.putShort("CookTime", (short)this.cookingProgress);
-        compoundTag.putShort("CookTimeTotal", (short)this.cookingTotalTime);
+        compoundTag.putShort("cooking_time_spent", (short)this.cookingTimer);
+        compoundTag.putShort("cooking_total_time", (short)this.cookingTotalTime);
+        compoundTag.putShort("lit_time_remaining", (short)this.litTimeRemaining);
+        compoundTag.putShort("lit_total_time", (short)this.litTotalTime);
         ContainerHelper.saveAllItems(compoundTag, this.items, provider);
         CompoundTag compoundTag2 = new CompoundTag();
         this.recipesUsed.forEach((resourceKey, integer) -> compoundTag2.putInt(resourceKey.location().toString(), integer));
@@ -144,17 +144,13 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         boolean bl = abstractFurnaceBlockEntity.isLit();
         boolean bl2 = false;
         if (abstractFurnaceBlockEntity.isLit()) {
-            abstractFurnaceBlockEntity.litTime--;
+            abstractFurnaceBlockEntity.litTimeRemaining--;
         }
 
         ItemStack itemStack = abstractFurnaceBlockEntity.items.get(1);
         ItemStack itemStack2 = abstractFurnaceBlockEntity.items.get(0);
         boolean bl3 = !itemStack2.isEmpty();
         boolean bl4 = !itemStack.isEmpty();
-        if (abstractFurnaceBlockEntity.litDuration == 0) {
-            abstractFurnaceBlockEntity.litDuration = abstractFurnaceBlockEntity.getBurnDuration(serverLevel.fuelValues(), itemStack);
-        }
-
         if (abstractFurnaceBlockEntity.isLit() || bl4 && bl3) {
             SingleRecipeInput singleRecipeInput = new SingleRecipeInput(itemStack2);
             RecipeHolder<? extends AbstractCookingRecipe> recipeHolder;
@@ -167,8 +163,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             int i = abstractFurnaceBlockEntity.getMaxStackSize();
             if (!abstractFurnaceBlockEntity.isLit()
                 && canBurn(serverLevel.registryAccess(), recipeHolder, singleRecipeInput, abstractFurnaceBlockEntity.items, i)) {
-                abstractFurnaceBlockEntity.litTime = abstractFurnaceBlockEntity.getBurnDuration(serverLevel.fuelValues(), itemStack);
-                abstractFurnaceBlockEntity.litDuration = abstractFurnaceBlockEntity.litTime;
+                abstractFurnaceBlockEntity.litTimeRemaining = abstractFurnaceBlockEntity.getBurnDuration(serverLevel.fuelValues(), itemStack);
+                abstractFurnaceBlockEntity.litTotalTime = abstractFurnaceBlockEntity.litTimeRemaining;
                 if (abstractFurnaceBlockEntity.isLit()) {
                     bl2 = true;
                     if (bl4) {
@@ -183,9 +179,9 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
 
             if (abstractFurnaceBlockEntity.isLit()
                 && canBurn(serverLevel.registryAccess(), recipeHolder, singleRecipeInput, abstractFurnaceBlockEntity.items, i)) {
-                abstractFurnaceBlockEntity.cookingProgress++;
-                if (abstractFurnaceBlockEntity.cookingProgress == abstractFurnaceBlockEntity.cookingTotalTime) {
-                    abstractFurnaceBlockEntity.cookingProgress = 0;
+                abstractFurnaceBlockEntity.cookingTimer++;
+                if (abstractFurnaceBlockEntity.cookingTimer == abstractFurnaceBlockEntity.cookingTotalTime) {
+                    abstractFurnaceBlockEntity.cookingTimer = 0;
                     abstractFurnaceBlockEntity.cookingTotalTime = getTotalCookTime(serverLevel, abstractFurnaceBlockEntity);
                     if (burn(serverLevel.registryAccess(), recipeHolder, singleRecipeInput, abstractFurnaceBlockEntity.items, i)) {
                         abstractFurnaceBlockEntity.setRecipeUsed(recipeHolder);
@@ -194,12 +190,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                     bl2 = true;
                 }
             } else {
-                abstractFurnaceBlockEntity.cookingProgress = 0;
+                abstractFurnaceBlockEntity.cookingTimer = 0;
             }
-        } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
-            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp(
-                abstractFurnaceBlockEntity.cookingProgress - 2, 0, abstractFurnaceBlockEntity.cookingTotalTime
-            );
+        } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingTimer > 0) {
+            abstractFurnaceBlockEntity.cookingTimer = Mth.clamp(abstractFurnaceBlockEntity.cookingTimer - 2, 0, abstractFurnaceBlockEntity.cookingTotalTime);
         }
 
         if (bl != abstractFurnaceBlockEntity.isLit()) {
@@ -323,7 +317,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         itemStack.limitSize(this.getMaxStackSize(itemStack));
         if (i == 0 && !bl && this.level instanceof ServerLevel serverLevel) {
             this.cookingTotalTime = getTotalCookTime(serverLevel, this);
-            this.cookingProgress = 0;
+            this.cookingTimer = 0;
             this.setChanged();
         }
     }
