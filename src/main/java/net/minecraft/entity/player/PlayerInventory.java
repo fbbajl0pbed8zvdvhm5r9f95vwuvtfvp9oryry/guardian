@@ -124,10 +124,13 @@ public class PlayerInventory implements Inventory, Nameable {
         return !stack.isDamaged() && !stack.hasEnchantments() && !stack.contains(DataComponentTypes.CUSTOM_NAME);
     }
 
-    public int getMatchingSlot(RegistryEntry<Item> item) {
+    public int getMatchingSlot(RegistryEntry<Item> item, ItemStack stack) {
         for (int i = 0; i < this.main.size(); i++) {
             ItemStack itemStack = this.main.get(i);
-            if (!itemStack.isEmpty() && itemStack.itemMatches(item) && usableWhenFillingSlot(itemStack)) {
+            if (!itemStack.isEmpty()
+                && itemStack.itemMatches(item)
+                && usableWhenFillingSlot(itemStack)
+                && (stack.isEmpty() || ItemStack.areItemsAndComponentsEqual(stack, itemStack))) {
                 return i;
             }
         }

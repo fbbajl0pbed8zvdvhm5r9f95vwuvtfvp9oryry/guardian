@@ -464,6 +464,7 @@ public class ServerPlayNetworkHandler
                 Vec3d vec3d = new Vec3d(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
                 this.handleMovement(vec3d);
                 entity.setMovement(packet.onGround(), vec3d);
+                entity.handleFall(vec3d.x, vec3d.y, vec3d.z, packet.onGround());
                 this.player.increaseTravelMotionStats(vec3d.x, vec3d.y, vec3d.z);
                 this.vehicleFloating = q >= -0.03125 && !bl2 && !this.server.isFlightEnabled() && !entity.hasNoGravity() && this.isEntityOnAir(entity);
                 this.updatedRiddenX = entity.getX();
@@ -1002,7 +1003,7 @@ public class ServerPlayNetworkHandler
                                 this.player.getServerWorld().getChunkManager().updatePosition(this.player);
                                 Vec3d vec3d = new Vec3d(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
                                 this.player.setMovement(packet.isOnGround(), packet.horizontalCollision(), vec3d);
-                                this.player.handleFall(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, packet.isOnGround());
+                                this.player.handleFall(vec3d.x, vec3d.y, vec3d.z, packet.isOnGround());
                                 this.player.queueBlockCollisionCheck(new Vec3d(i, j, k), this.player.getPos());
                                 this.handleMovement(vec3d);
                                 if (bl2) {

@@ -164,6 +164,7 @@ public class ProtoChunk extends Chunk {
 
     @Override
     public void setBlockEntity(BlockEntity blockEntity) {
+        this.blockEntityNbts.remove(blockEntity.getPos());
         this.blockEntities.put(blockEntity.getPos(), blockEntity);
     }
 

@@ -414,8 +414,15 @@ public class Enchantments {
                         BlockStateProvider.of(Blocks.FROSTED_ICE),
                         Optional.of(GameEvent.BLOCK_PLACE)
                     ),
-                    EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().onGround(true))
+                    AllOfLootCondition.builder(
+                        EntityPropertiesLootCondition.builder(
+                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().onGround(true))
+                        ),
+                        InvertedLootCondition.builder(
+                            EntityPropertiesLootCondition.builder(
+                                LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().vehicle(EntityPredicate.Builder.create())
+                            )
+                        )
                     )
                 )
         );

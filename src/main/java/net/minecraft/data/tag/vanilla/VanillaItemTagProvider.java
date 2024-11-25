@@ -1,5 +1,6 @@
 package net.minecraft.data.tag.vanilla;
 
+import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.block.Block;
 import net.minecraft.data.DataOutput;
@@ -372,6 +373,7 @@ public class VanillaItemTagProvider extends ItemTagProvider {
             .addTag(ItemTags.HEAD_ARMOR);
         registries.getOrThrow(RegistryKeys.TRIM_MATERIAL)
             .streamEntries()
+            .sorted(Comparator.comparing(reference -> reference.registryKey().getValue()))
             .forEach(reference -> this.getOrCreateTagBuilder(ItemTags.TRIM_MATERIALS).add(reference.value().ingredient().value()));
         this.getOrCreateTagBuilder(ItemTags.BOOKSHELF_BOOKS)
             .add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);

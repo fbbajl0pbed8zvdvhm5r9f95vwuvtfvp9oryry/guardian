@@ -5,6 +5,8 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
+import net.minecraft.block.BedBlock;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnGroup;
@@ -12,7 +14,9 @@ import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.raid.Raid;
 import net.minecraft.world.poi.PointOfInterestTypes;
@@ -41,14 +45,25 @@ public class VillagerTaskListProvider {
             Pair.of(
                 6,
                 FindPointOfInterestTask.create(
-                    profession.acquirableWorkstation(), MemoryModuleType.JOB_SITE, MemoryModuleType.POTENTIAL_JOB_SITE, true, Optional.empty()
+                    profession.acquirableWorkstation(),
+                    MemoryModuleType.JOB_SITE,
+                    MemoryModuleType.POTENTIAL_JOB_SITE,
+                    true,
+                    Optional.empty(),
+                    (world, pos) -> true
                 )
             ),
             Pair.of(7, new WalkTowardsJobSiteTask(speed)),
             Pair.of(8, TakeJobSiteTask.create(speed)),
             Pair.of(
                 10,
-                FindPointOfInterestTask.create(poiType -> poiType.matchesKey(PointOfInterestTypes.HOME), MemoryModuleType.HOME, false, Optional.of((byte)14))
+                FindPointOfInterestTask.create(
+                    poiType -> poiType.matchesKey(PointOfInterestTypes.HOME),
+                    MemoryModuleType.HOME,
+                    false,
+                    Optional.of((byte)14),
+                    VillagerTaskListProvider::isUnoccupiedBedAt
+                )
             ),
             Pair.of(
                 10,
@@ -59,6 +74,11 @@ public class VillagerTaskListProvider {
             Pair.of(10, UpdateJobSiteTask.create()),
             Pair.of(10, LoseJobOnSiteLossTask.create())
         );
+    }
+
+    private static boolean isUnoccupiedBedAt(ServerWorld world, BlockPos pos) {
+        BlockState blockState = world.getBlockState(pos);
+        return blockState.isIn(BlockTags.BEDS) && !blockState.get(BedBlock.OCCUPIED);
     }
 
     public static ImmutableList<Pair<Integer, ? extends Task<? super VillagerEntity>>> createWorkTasks(VillagerProfession profession, float speed) {

@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -15,6 +16,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.DebugInfoSender;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.random.Random;
@@ -29,9 +31,19 @@ public class FindPointOfInterestTask {
         Predicate<RegistryEntry<PointOfInterestType>> poiPredicate,
         MemoryModuleType<GlobalPos> poiPosModule,
         boolean onlyRunIfChild,
+        Optional<Byte> entityStatus,
+        BiPredicate<ServerWorld, BlockPos> worldPosBiPredicate
+    ) {
+        return create(poiPredicate, poiPosModule, poiPosModule, onlyRunIfChild, entityStatus, worldPosBiPredicate);
+    }
+
+    public static Task<PathAwareEntity> create(
+        Predicate<RegistryEntry<PointOfInterestType>> poiPredicate,
+        MemoryModuleType<GlobalPos> poiPosModule,
+        boolean onlyRunIfChild,
         Optional<Byte> entityStatus
     ) {
-        return create(poiPredicate, poiPosModule, poiPosModule, onlyRunIfChild, entityStatus);
+        return create(poiPredicate, poiPosModule, poiPosModule, onlyRunIfChild, entityStatus, (world, pos) -> true);
     }
 
     public static Task<PathAwareEntity> create(
@@ -39,7 +51,8 @@ public class FindPointOfInterestTask {
         MemoryModuleType<GlobalPos> poiPosModule,
         MemoryModuleType<GlobalPos> potentialPoiPosModule,
         boolean onlyRunIfChild,
-        Optional<Byte> entityStatus
+        Optional<Byte> entityStatus,
+        BiPredicate<ServerWorld, BlockPos> worldPosBiPredicate
     ) {
         int i = 5;
         int j = 20;
@@ -83,6 +96,7 @@ public class FindPointOfInterestTask {
                                 poiPredicate, predicate2, entity.getBlockPos(), 48, PointOfInterestStorage.OccupationStatus.HAS_SPACE
                             )
                             .limit(5L)
+                            .filter(pairx -> worldPosBiPredicate.test(world, (BlockPos)pairx.getSecond()))
                             .collect(Collectors.toSet());
                         Path path = findPathToPoi(entity, set);
                         if (path != null && path.reachesTarget()) {

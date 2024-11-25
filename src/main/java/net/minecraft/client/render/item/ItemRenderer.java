@@ -116,8 +116,8 @@ public class ItemRenderer {
             float g;
             float h;
             float j;
-            if (bakedQuad.hasColor()) {
-                int i = getTint(tints, bakedQuad.getColorIndex());
+            if (bakedQuad.hasTint()) {
+                int i = getTint(tints, bakedQuad.getTintIndex());
                 f = ColorHelper.getAlpha(i) / 255.0F;
                 g = ColorHelper.getRed(i) / 255.0F;
                 h = ColorHelper.getGreen(i) / 255.0F;

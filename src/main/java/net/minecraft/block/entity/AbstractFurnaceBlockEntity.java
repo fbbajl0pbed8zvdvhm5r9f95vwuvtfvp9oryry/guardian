@@ -56,24 +56,23 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     public static final int PROPERTY_COUNT = 4;
     public static final int DEFAULT_COOK_TIME = 200;
     public static final int field_31295 = 2;
-    public static final int field_52634 = 0;
     protected DefaultedList<ItemStack> inventory = DefaultedList.ofSize(3, ItemStack.EMPTY);
-    int burnTime;
-    int fuelTime = 0;
-    int cookTime;
-    int cookTimeTotal;
+    int litTimeRemaining;
+    int litTotalTime;
+    int cookingTimeSpent;
+    int cookingTotalTime;
     protected final PropertyDelegate propertyDelegate = new PropertyDelegate() {
         @Override
         public int get(int index) {
             switch (index) {
                 case 0:
-                    return AbstractFurnaceBlockEntity.this.burnTime;
+                    return AbstractFurnaceBlockEntity.this.litTimeRemaining;
                 case 1:
-                    return AbstractFurnaceBlockEntity.this.fuelTime;
+                    return AbstractFurnaceBlockEntity.this.litTotalTime;
                 case 2:
-                    return AbstractFurnaceBlockEntity.this.cookTime;
+                    return AbstractFurnaceBlockEntity.this.cookingTimeSpent;
                 case 3:
-                    return AbstractFurnaceBlockEntity.this.cookTimeTotal;
+                    return AbstractFurnaceBlockEntity.this.cookingTotalTime;
                 default:
                     return 0;
             }
@@ -83,16 +82,16 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         public void set(int index, int value) {
             switch (index) {
                 case 0:
-                    AbstractFurnaceBlockEntity.this.burnTime = value;
+                    AbstractFurnaceBlockEntity.this.litTimeRemaining = value;
                     break;
                 case 1:
-                    AbstractFurnaceBlockEntity.this.fuelTime = value;
+                    AbstractFurnaceBlockEntity.this.litTotalTime = value;
                     break;
                 case 2:
-                    AbstractFurnaceBlockEntity.this.cookTime = value;
+                    AbstractFurnaceBlockEntity.this.cookingTimeSpent = value;
                     break;
                 case 3:
-                    AbstractFurnaceBlockEntity.this.cookTimeTotal = value;
+                    AbstractFurnaceBlockEntity.this.cookingTotalTime = value;
             }
         }
 
@@ -112,7 +111,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     }
 
     private boolean isBurning() {
-        return this.burnTime > 0;
+        return this.litTimeRemaining > 0;
     }
 
     @Override
@@ -120,10 +119,10 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         super.readNbt(nbt, registries);
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
         Inventories.readNbt(nbt, this.inventory, registries);
-        this.burnTime = nbt.getShort("BurnTime");
-        this.cookTime = nbt.getShort("CookTime");
-        this.cookTimeTotal = nbt.getShort("CookTimeTotal");
-        this.fuelTime = 0;
+        this.cookingTimeSpent = nbt.getShort("cooking_time_spent");
+        this.cookingTotalTime = nbt.getShort("cooking_total_time");
+        this.litTimeRemaining = nbt.getShort("lit_time_remaining");
+        this.litTotalTime = nbt.getShort("lit_total_time");
         NbtCompound nbtCompound = nbt.getCompound("RecipesUsed");
 
         for (String string : nbtCompound.getKeys()) {
@@ -134,9 +133,10 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     @Override
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
-        nbt.putShort("BurnTime", (short)this.burnTime);
-        nbt.putShort("CookTime", (short)this.cookTime);
-        nbt.putShort("CookTimeTotal", (short)this.cookTimeTotal);
+        nbt.putShort("cooking_time_spent", (short)this.cookingTimeSpent);
+        nbt.putShort("cooking_total_time", (short)this.cookingTotalTime);
+        nbt.putShort("lit_time_remaining", (short)this.litTimeRemaining);
+        nbt.putShort("lit_total_time", (short)this.litTotalTime);
         Inventories.writeNbt(nbt, this.inventory, registries);
         NbtCompound nbtCompound = new NbtCompound();
         this.recipesUsed.forEach((recipeKey, count) -> nbtCompound.putInt(recipeKey.getValue().toString(), count));
@@ -147,17 +147,13 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         boolean bl = blockEntity.isBurning();
         boolean bl2 = false;
         if (blockEntity.isBurning()) {
-            blockEntity.burnTime--;
+            blockEntity.litTimeRemaining--;
         }
 
         ItemStack itemStack = blockEntity.inventory.get(1);
         ItemStack itemStack2 = blockEntity.inventory.get(0);
         boolean bl3 = !itemStack2.isEmpty();
         boolean bl4 = !itemStack.isEmpty();
-        if (blockEntity.fuelTime == 0) {
-            blockEntity.fuelTime = blockEntity.getFuelTime(world.getFuelRegistry(), itemStack);
-        }
-
         if (blockEntity.isBurning() || bl4 && bl3) {
             SingleStackRecipeInput singleStackRecipeInput = new SingleStackRecipeInput(itemStack2);
             RecipeEntry<? extends AbstractCookingRecipe> recipeEntry;
@@ -169,8 +165,8 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
 
             int i = blockEntity.getMaxCountPerStack();
             if (!blockEntity.isBurning() && canAcceptRecipeOutput(world.getRegistryManager(), recipeEntry, singleStackRecipeInput, blockEntity.inventory, i)) {
-                blockEntity.burnTime = blockEntity.getFuelTime(world.getFuelRegistry(), itemStack);
-                blockEntity.fuelTime = blockEntity.burnTime;
+                blockEntity.litTimeRemaining = blockEntity.getFuelTime(world.getFuelRegistry(), itemStack);
+                blockEntity.litTotalTime = blockEntity.litTimeRemaining;
                 if (blockEntity.isBurning()) {
                     bl2 = true;
                     if (bl4) {
@@ -184,10 +180,10 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
             }
 
             if (blockEntity.isBurning() && canAcceptRecipeOutput(world.getRegistryManager(), recipeEntry, singleStackRecipeInput, blockEntity.inventory, i)) {
-                blockEntity.cookTime++;
-                if (blockEntity.cookTime == blockEntity.cookTimeTotal) {
-                    blockEntity.cookTime = 0;
-                    blockEntity.cookTimeTotal = getCookTime(world, blockEntity);
+                blockEntity.cookingTimeSpent++;
+                if (blockEntity.cookingTimeSpent == blockEntity.cookingTotalTime) {
+                    blockEntity.cookingTimeSpent = 0;
+                    blockEntity.cookingTotalTime = getCookTime(world, blockEntity);
                     if (craftRecipe(world.getRegistryManager(), recipeEntry, singleStackRecipeInput, blockEntity.inventory, i)) {
                         blockEntity.setLastRecipe(recipeEntry);
                     }
@@ -195,10 +191,10 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
                     bl2 = true;
                 }
             } else {
-                blockEntity.cookTime = 0;
+                blockEntity.cookingTimeSpent = 0;
             }
-        } else if (!blockEntity.isBurning() && blockEntity.cookTime > 0) {
-            blockEntity.cookTime = MathHelper.clamp(blockEntity.cookTime - 2, 0, blockEntity.cookTimeTotal);
+        } else if (!blockEntity.isBurning() && blockEntity.cookingTimeSpent > 0) {
+            blockEntity.cookingTimeSpent = MathHelper.clamp(blockEntity.cookingTimeSpent - 2, 0, blockEntity.cookingTotalTime);
         }
 
         if (bl != blockEntity.isBurning()) {
@@ -318,8 +314,8 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
         this.inventory.set(slot, stack);
         stack.capCount(this.getMaxCount(stack));
         if (slot == 0 && !bl && this.world instanceof ServerWorld serverWorld) {
-            this.cookTimeTotal = getCookTime(serverWorld, this);
-            this.cookTime = 0;
+            this.cookingTotalTime = getCookTime(serverWorld, this);
+            this.cookingTimeSpent = 0;
             this.markDirty();
         }
     }

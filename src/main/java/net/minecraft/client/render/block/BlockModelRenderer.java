@@ -193,8 +193,8 @@ public class BlockModelRenderer {
         float f;
         float g;
         float h;
-        if (quad.hasColor()) {
-            int i = this.colors.getColor(state, world, pos, quad.getColorIndex());
+        if (quad.hasTint()) {
+            int i = this.colors.getColor(state, world, pos, quad.getTintIndex());
             f = (i >> 16 & 0xFF) / 255.0F;
             g = (i >> 8 & 0xFF) / 255.0F;
             h = (i & 0xFF) / 255.0F;
@@ -337,7 +337,7 @@ public class BlockModelRenderer {
             float f;
             float g;
             float h;
-            if (bakedQuad.hasColor()) {
+            if (bakedQuad.hasTint()) {
                 f = MathHelper.clamp(red, 0.0F, 1.0F);
                 g = MathHelper.clamp(green, 0.0F, 1.0F);
                 h = MathHelper.clamp(blue, 0.0F, 1.0F);

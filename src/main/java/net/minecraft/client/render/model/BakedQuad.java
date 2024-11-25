@@ -8,15 +8,15 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public class BakedQuad {
     protected final int[] vertexData;
-    protected final int colorIndex;
+    protected final int tintIndex;
     protected final Direction face;
     protected final Sprite sprite;
     private final boolean shade;
     private final int lightEmission;
 
-    public BakedQuad(int[] vertexData, int colorIndex, Direction face, Sprite sprite, boolean shade, int lightEmission) {
+    public BakedQuad(int[] vertexData, int tintIndex, Direction face, Sprite sprite, boolean shade, int lightEmission) {
         this.vertexData = vertexData;
-        this.colorIndex = colorIndex;
+        this.tintIndex = tintIndex;
         this.face = face;
         this.sprite = sprite;
         this.shade = shade;
@@ -31,12 +31,12 @@ public class BakedQuad {
         return this.vertexData;
     }
 
-    public boolean hasColor() {
-        return this.colorIndex != -1;
+    public boolean hasTint() {
+        return this.tintIndex != -1;
     }
 
-    public int getColorIndex() {
-        return this.colorIndex;
+    public int getTintIndex() {
+        return this.tintIndex;
     }
 
     public Direction getFace() {

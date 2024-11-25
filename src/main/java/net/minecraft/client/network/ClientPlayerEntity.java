@@ -677,21 +677,20 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             && (this.isSneaking() || !this.isSleeping() && !this.canChangeIntoPose(EntityPose.STANDING));
         this.input.tick();
         this.client.getTutorialManager().onMovement(this.input);
-        if (this.isUsingItem() && !this.hasVehicle()) {
-            if (!this.isSubmergedInWater()) {
-                this.setSprinting(false);
-            }
+        if (this.shouldStopSprinting()) {
+            this.setSprinting(false);
+        }
 
+        if (this.isUsingItem() && !this.hasVehicle()) {
             this.input.movementSideways *= 0.2F;
             this.input.movementForward *= 0.2F;
             this.ticksLeftToDoubleTapSprint = 0;
-        } else if (this.shouldSlowDown()) {
-            this.setSprinting(false);
+        }
+
+        if (this.shouldSlowDown()) {
             float f = (float)this.getAttributeValue(EntityAttributes.SNEAKING_SPEED);
             this.input.movementSideways *= f;
             this.input.movementForward *= f;
-        } else if (this.isGliding() || this.hasVehicle() && !this.isRidingCamel() || this.isBlind()) {
-            this.setSprinting(false);
         }
 
         boolean bl4 = false;
@@ -828,6 +827,14 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             playerAbilities.flying = false;
             this.sendAbilitiesUpdate();
         }
+    }
+
+    private boolean shouldStopSprinting() {
+        return this.isGliding()
+            || this.isBlind()
+            || this.shouldSlowDown()
+            || this.hasVehicle() && !this.isRidingCamel()
+            || this.isUsingItem() && !this.hasVehicle() && !this.isSubmergedInWater();
     }
 
     private boolean isRidingCamel() {

@@ -154,25 +154,25 @@ public class InputSlotFiller<R extends Recipe<?>> {
     }
 
     private int fillInputSlot(Slot slot, RegistryEntry<Item> item, int count) {
-        int i = this.inventory.getMatchingSlot(item);
+        ItemStack itemStack = slot.getStack();
+        int i = this.inventory.getMatchingSlot(item, itemStack);
         if (i == -1) {
             return -1;
         }
 
-        ItemStack itemStack = this.inventory.getStack(i);
-        int j;
-        if (count < itemStack.getCount()) {
-            this.inventory.removeStack(i, count);
-            j = count;
+        ItemStack itemStack2 = this.inventory.getStack(i);
+        ItemStack itemStack3;
+        if (count < itemStack2.getCount()) {
+            itemStack3 = this.inventory.removeStack(i, count);
         } else {
-            this.inventory.removeStack(i);
-            j = itemStack.getCount();
+            itemStack3 = this.inventory.removeStack(i);
         }
 
-        if (slot.getStack().isEmpty()) {
-            slot.setStackNoCallbacks(itemStack.copyWithCount(j));
+        int j = itemStack3.getCount();
+        if (itemStack.isEmpty()) {
+            slot.setStackNoCallbacks(itemStack3);
         } else {
-            slot.getStack().increment(j);
+            itemStack.increment(j);
         }
 
         return count - j;

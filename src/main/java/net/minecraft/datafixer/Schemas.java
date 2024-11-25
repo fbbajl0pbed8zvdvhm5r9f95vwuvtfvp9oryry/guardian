@@ -44,6 +44,7 @@ import net.minecraft.datafixer.fix.BlendingDataRemoveFromNetherEndFix;
 import net.minecraft.datafixer.fix.BlockEntityBannerColorFix;
 import net.minecraft.datafixer.fix.BlockEntityBlockStateFix;
 import net.minecraft.datafixer.fix.BlockEntityCustomNameToTextFix;
+import net.minecraft.datafixer.fix.BlockEntityFurnaceBurnTimeFix;
 import net.minecraft.datafixer.fix.BlockEntityIdFix;
 import net.minecraft.datafixer.fix.BlockEntityJukeboxFix;
 import net.minecraft.datafixer.fix.BlockEntityKeepPackedFix;
@@ -1401,6 +1402,12 @@ public class Schemas {
         Schema schema240 = builder.addSchema(4176, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new BlockEntityLockToComponentFix(schema240));
         builder.addFixer(new InvalidLockComponentPredicateFix(schema240));
+        Schema schema241 = builder.addSchema(4180, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new RemoveFeatureTogglesFix(schema241, "Remove Winter Drop toggle", Set.of("minecraft:winter_drop")));
+        Schema schema242 = builder.addSchema(4181, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema242, "minecraft:furnace"));
+        builder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema242, "minecraft:smoker"));
+        builder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema242, "minecraft:blast_furnace"));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

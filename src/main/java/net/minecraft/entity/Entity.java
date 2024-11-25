@@ -990,7 +990,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
             BlockPos blockPos = this.getLandingPos();
             BlockState blockState = this.getWorld().getBlockState(blockPos);
-            if (!this.getWorld().isClient() || this.isLogicalSideForUpdatingMovement()) {
+            if ((!this.getWorld().isClient() || this.isLogicalSideForUpdatingMovement()) && !type.equals(MovementType.PLAYER)) {
                 this.fall(vec3d.y, this.isOnGround(), blockState, blockPos);
             }
 
@@ -1649,6 +1649,15 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      */
     public boolean occludeVibrationSignals() {
         return false;
+    }
+
+    public void handleFall(double xDifference, double yDifference, double zDifference, boolean onGround) {
+        if (!this.isRegionUnloaded()) {
+            this.updateSupportingBlockPos(onGround, new Vec3d(xDifference, yDifference, zDifference));
+            BlockPos blockPos = this.getLandingPos();
+            BlockState blockState = this.getWorld().getBlockState(blockPos);
+            this.fall(yDifference, onGround, blockState, blockPos);
+        }
     }
 
     /**

@@ -1746,10 +1746,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
             double f = vec3d2.length();
             vec3d2 = vec3d2.normalize();
             double g = vec3d.dotProduct(vec3d2);
-            if (g > 1.0 - d / (bl ? f : 1.0)) {
-                return entity.canSee(
-                    this, visualShape ? RaycastContext.ShapeType.VISUAL : RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e
-                );
+            if (g > 1.0 - d / (bl ? f : 1.0)
+                && entity.canSee(this, visualShape ? RaycastContext.ShapeType.VISUAL : RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, e)
+                )
+             {
+                return true;
             }
         }
 
