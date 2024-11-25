@@ -446,7 +446,7 @@ public class Creaking extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.CREAKING_SWAY;
+        return this.isHeartBound() ? SoundEvents.CREAKING_SWAY : super.getHurtSound(damageSource);
     }
 
     @Override

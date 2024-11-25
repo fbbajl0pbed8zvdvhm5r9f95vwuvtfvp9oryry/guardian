@@ -102,10 +102,13 @@ public class Inventory implements Container, Nameable {
         return !itemStack.isDamaged() && !itemStack.isEnchanted() && !itemStack.has(DataComponents.CUSTOM_NAME);
     }
 
-    public int findSlotMatchingCraftingIngredient(Holder<Item> holder) {
+    public int findSlotMatchingCraftingIngredient(Holder<Item> holder, ItemStack itemStack) {
         for (int i = 0; i < this.items.size(); i++) {
-            ItemStack itemStack = this.items.get(i);
-            if (!itemStack.isEmpty() && itemStack.is(holder) && isUsableForCrafting(itemStack)) {
+            ItemStack itemStack2 = this.items.get(i);
+            if (!itemStack2.isEmpty()
+                && itemStack2.is(holder)
+                && isUsableForCrafting(itemStack2)
+                && (itemStack.isEmpty() || ItemStack.isSameItemSameComponents(itemStack, itemStack2))) {
                 return i;
             }
         }

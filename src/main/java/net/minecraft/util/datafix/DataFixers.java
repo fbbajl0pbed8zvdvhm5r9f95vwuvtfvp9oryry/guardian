@@ -43,6 +43,7 @@ import net.minecraft.util.datafix.fixes.BlendingDataRemoveFromNetherEndFix;
 import net.minecraft.util.datafix.fixes.BlockEntityBannerColorFix;
 import net.minecraft.util.datafix.fixes.BlockEntityBlockStateFix;
 import net.minecraft.util.datafix.fixes.BlockEntityCustomNameToComponentFix;
+import net.minecraft.util.datafix.fixes.BlockEntityFurnaceBurnTimeFix;
 import net.minecraft.util.datafix.fixes.BlockEntityIdFix;
 import net.minecraft.util.datafix.fixes.BlockEntityJukeboxFix;
 import net.minecraft.util.datafix.fixes.BlockEntityKeepPacked;
@@ -1426,6 +1427,12 @@ public class DataFixers {
         Schema schema240 = dataFixerBuilder.addSchema(4176, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new InvalidBlockEntityLockFix(schema240));
         dataFixerBuilder.addFixer(new InvalidLockComponentFix(schema240));
+        Schema schema241 = dataFixerBuilder.addSchema(4180, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new FeatureFlagRemoveFix(schema241, "Remove Winter Drop toggle", Set.of("minecraft:winter_drop")));
+        Schema schema242 = dataFixerBuilder.addSchema(4181, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema242, "minecraft:furnace"));
+        dataFixerBuilder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema242, "minecraft:smoker"));
+        dataFixerBuilder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema242, "minecraft:blast_furnace"));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

@@ -1221,28 +1221,20 @@ public class ServerPlayer extends Player {
 
     @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+        if (this.spawnExtraParticlesOnFall && bl && this.fallDistance > 0.0F) {
+            Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
+            int i = (int)Mth.clamp(50.0F * this.fallDistance, 0.0F, 200.0F);
+            this.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y, vec3.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
+            this.spawnExtraParticlesOnFall = false;
+        }
+
+        super.checkFallDamage(d, bl, blockState, blockPos);
     }
 
     @Override
     protected void onChangedBlock(ServerLevel serverLevel, BlockPos blockPos) {
         if (!this.isSpectator()) {
             super.onChangedBlock(serverLevel, blockPos);
-        }
-    }
-
-    public void doCheckFallDamage(double d, double e, double f, boolean bl) {
-        if (!this.touchingUnloadedChunk()) {
-            this.checkSupportingBlock(bl, new Vec3(d, e, f));
-            BlockPos blockPos = this.getOnPosLegacy();
-            BlockState blockState = this.level().getBlockState(blockPos);
-            if (this.spawnExtraParticlesOnFall && bl && this.fallDistance > 0.0F) {
-                Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
-                int i = (int)Mth.clamp(50.0F * this.fallDistance, 0.0F, 200.0F);
-                this.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y, vec3.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
-                this.spawnExtraParticlesOnFall = false;
-            }
-
-            super.checkFallDamage(e, bl, blockState, blockPos);
         }
     }
 

@@ -461,6 +461,7 @@ public class ServerGamePacketListenerImpl
                 Vec3 vec3 = new Vec3(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
                 this.handlePlayerKnownMovement(vec3);
                 entity.setOnGroundWithMovement(serverboundMoveVehiclePacket.onGround(), vec3);
+                entity.doCheckFallDamage(vec3.x, vec3.y, vec3.z, serverboundMoveVehiclePacket.onGround());
                 this.player.checkMovementStatistics(vec3.x, vec3.y, vec3.z);
                 this.clientVehicleIsFloating = q >= -0.03125 && !bl2 && !this.server.isFlightAllowed() && !entity.isNoGravity() && this.noBlocksAround(entity);
                 this.vehicleLastGoodX = entity.getX();
@@ -1017,10 +1018,7 @@ public class ServerGamePacketListenerImpl
                                 Vec3 vec3 = new Vec3(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
                                 this.player
                                     .setOnGroundWithMovement(serverboundMovePlayerPacket.isOnGround(), serverboundMovePlayerPacket.horizontalCollision(), vec3);
-                                this.player
-                                    .doCheckFallDamage(
-                                        this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, serverboundMovePlayerPacket.isOnGround()
-                                    );
+                                this.player.doCheckFallDamage(vec3.x, vec3.y, vec3.z, serverboundMovePlayerPacket.isOnGround());
                                 this.player.recordMovementThroughBlocks(new Vec3(i, j, k), this.player.position());
                                 this.handlePlayerKnownMovement(vec3);
                                 if (bl2) {
