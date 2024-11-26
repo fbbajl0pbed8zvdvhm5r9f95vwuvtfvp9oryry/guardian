@@ -1220,6 +1220,13 @@ public class ServerPlayer extends Player {
     }
 
     @Override
+    protected void onChangedBlock(ServerLevel serverLevel, BlockPos blockPos) {
+        if (!this.isSpectator()) {
+            super.onChangedBlock(serverLevel, blockPos);
+        }
+    }
+
+    @Override
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
         if (this.spawnExtraParticlesOnFall && bl && this.fallDistance > 0.0F) {
             Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
@@ -1229,13 +1236,6 @@ public class ServerPlayer extends Player {
         }
 
         super.checkFallDamage(d, bl, blockState, blockPos);
-    }
-
-    @Override
-    protected void onChangedBlock(ServerLevel serverLevel, BlockPos blockPos) {
-        if (!this.isSpectator()) {
-            super.onChangedBlock(serverLevel, blockPos);
-        }
     }
 
     @Override

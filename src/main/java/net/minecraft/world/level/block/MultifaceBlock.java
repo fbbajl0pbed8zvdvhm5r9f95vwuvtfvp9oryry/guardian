@@ -263,7 +263,7 @@ public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
 
     private static BlockState removeFace(BlockState blockState, BooleanProperty booleanProperty) {
         BlockState blockState2 = blockState.setValue(booleanProperty, false);
-        return hasAnyFace(blockState2) ? blockState2 : blockState.getFluidState().createLegacyBlock();
+        return hasAnyFace(blockState2) ? blockState2 : Blocks.AIR.defaultBlockState();
     }
 
     public static BooleanProperty getFaceProperty(Direction direction) {
