@@ -735,9 +735,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             setValuesFromPositionPacket(clientboundPlayerPositionPacket.change(), clientboundPlayerPositionPacket.relatives(), player, false);
         }
 
+        this.connection.send(new ServerboundAcceptTeleportationPacket(clientboundPlayerPositionPacket.id()));
         this.connection
             .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), false, false));
-        this.connection.send(new ServerboundAcceptTeleportationPacket(clientboundPlayerPositionPacket.id()));
     }
 
     private static boolean setValuesFromPositionPacket(PositionMoveRotation positionMoveRotation, Set<Relative> set, Entity entity, boolean bl) {
