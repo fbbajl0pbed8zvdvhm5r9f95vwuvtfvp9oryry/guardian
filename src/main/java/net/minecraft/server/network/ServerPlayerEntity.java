@@ -1220,6 +1220,13 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
+    protected void applyMovementEffects(ServerWorld world, BlockPos pos) {
+        if (!this.isSpectator()) {
+            super.applyMovementEffects(world, pos);
+        }
+    }
+
+    @Override
     protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
         if (this.spawnExtraParticlesOnFall && onGround && this.fallDistance > 0.0F) {
             Vec3d vec3d = landedPosition.toCenterPos().add(0.0, 0.5, 0.0);
@@ -1230,13 +1237,6 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
 
         super.fall(heightDifference, onGround, state, landedPosition);
-    }
-
-    @Override
-    protected void applyMovementEffects(ServerWorld world, BlockPos pos) {
-        if (!this.isSpectator()) {
-            super.applyMovementEffects(world, pos);
-        }
     }
 
     @Override

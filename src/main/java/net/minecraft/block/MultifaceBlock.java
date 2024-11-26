@@ -262,7 +262,7 @@ public class MultifaceBlock extends Block implements Waterloggable {
 
     private static BlockState disableDirection(BlockState state, BooleanProperty direction) {
         BlockState blockState = state.with(direction, false);
-        return hasAnyDirection(blockState) ? blockState : state.getFluidState().getBlockState();
+        return hasAnyDirection(blockState) ? blockState : Blocks.AIR.getDefaultState();
     }
 
     public static BooleanProperty getProperty(Direction direction) {

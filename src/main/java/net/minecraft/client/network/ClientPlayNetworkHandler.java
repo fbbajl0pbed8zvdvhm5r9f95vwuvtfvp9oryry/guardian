@@ -728,13 +728,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             setPosition(packet.change(), packet.relatives(), playerEntity, false);
         }
 
+        this.connection.send(new TeleportConfirmC2SPacket(packet.teleportId()));
         this.connection
             .send(
                 new PlayerMoveC2SPacket.Full(
                     playerEntity.getX(), playerEntity.getY(), playerEntity.getZ(), playerEntity.getYaw(), playerEntity.getPitch(), false, false
                 )
             );
-        this.connection.send(new TeleportConfirmC2SPacket(packet.teleportId()));
     }
 
     private static boolean setPosition(PlayerPosition pos, Set<PositionFlag> flags, Entity entity, boolean bl) {
