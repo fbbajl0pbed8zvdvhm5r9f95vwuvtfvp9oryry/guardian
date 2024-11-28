@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
@@ -33,7 +34,11 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
         int i
     ) {
         if (!itemStackRenderState.isEmpty()) {
-            if (playerRenderState.attackTime < 1.0E-5F && playerRenderState.mainArm == humanoidArm && !playerRenderState.heldOnHead.isEmpty()) {
+            InteractionHand interactionHand = humanoidArm == playerRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+            if (playerRenderState.isUsingItem
+                && playerRenderState.useItemHand == interactionHand
+                && playerRenderState.attackTime < 1.0E-5F
+                && !playerRenderState.heldOnHead.isEmpty()) {
                 this.renderItemHeldToEye(playerRenderState.heldOnHead, humanoidArm, poseStack, multiBufferSource, i);
             } else {
                 super.renderArmWithItem(playerRenderState, itemStackRenderState, humanoidArm, poseStack, multiBufferSource, i);
