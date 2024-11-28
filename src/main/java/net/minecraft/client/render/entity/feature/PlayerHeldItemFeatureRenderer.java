@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -28,8 +29,10 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
         S playerEntityRenderState, ItemRenderState itemRenderState, Arm arm, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
     ) {
         if (!itemRenderState.isEmpty()) {
-            if (playerEntityRenderState.handSwingProgress < 1.0E-5F
-                && playerEntityRenderState.mainArm == arm
+            Hand hand = arm == playerEntityRenderState.mainArm ? Hand.MAIN_HAND : Hand.OFF_HAND;
+            if (playerEntityRenderState.isUsingItem
+                && playerEntityRenderState.activeHand == hand
+                && playerEntityRenderState.handSwingProgress < 1.0E-5F
                 && !playerEntityRenderState.spyglassState.isEmpty()) {
                 this.renderSpyglass(playerEntityRenderState.spyglassState, arm, matrixStack, vertexConsumerProvider, i);
             } else {

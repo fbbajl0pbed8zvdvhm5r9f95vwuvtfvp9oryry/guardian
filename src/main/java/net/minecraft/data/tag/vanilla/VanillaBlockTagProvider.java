@@ -1078,7 +1078,6 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.NETHER_GOLD_ORE,
                 Blocks.LAPIS_ORE,
                 Blocks.DEEPSLATE_LAPIS_ORE,
-                Blocks.RESIN_BRICKS,
                 Blocks.LAPIS_BLOCK,
                 Blocks.DISPENSER,
                 Blocks.SANDSTONE,

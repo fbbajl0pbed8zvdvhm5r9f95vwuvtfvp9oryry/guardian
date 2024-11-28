@@ -197,12 +197,13 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         playerEntityRenderState.rightShoulderParrotVariant = getShoulderParrotVariant(abstractClientPlayerEntity, false);
         playerEntityRenderState.id = abstractClientPlayerEntity.getId();
         playerEntityRenderState.name = abstractClientPlayerEntity.getGameProfile().getName();
-        ItemStack itemStack = abstractClientPlayerEntity.getActiveItem();
-        if (itemStack.isOf(Items.SPYGLASS)) {
-            this.itemModelResolver
-                .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ModelTransformationMode.HEAD, false, abstractClientPlayerEntity);
-        } else {
-            playerEntityRenderState.spyglassState.clear();
+        playerEntityRenderState.spyglassState.clear();
+        if (playerEntityRenderState.isUsingItem) {
+            ItemStack itemStack = abstractClientPlayerEntity.getStackInHand(playerEntityRenderState.activeHand);
+            if (itemStack.isOf(Items.SPYGLASS)) {
+                this.itemModelResolver
+                    .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ModelTransformationMode.HEAD, false, abstractClientPlayerEntity);
+            }
         }
     }
 
