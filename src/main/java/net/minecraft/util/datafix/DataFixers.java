@@ -86,6 +86,7 @@ import net.minecraft.util.datafix.fixes.EffectDurationFix;
 import net.minecraft.util.datafix.fixes.EmptyItemInHotbarFix;
 import net.minecraft.util.datafix.fixes.EmptyItemInVillagerTradeFix;
 import net.minecraft.util.datafix.fixes.EntityArmorStandSilentFix;
+import net.minecraft.util.datafix.fixes.EntityAttributeBaseValueFix;
 import net.minecraft.util.datafix.fixes.EntityBlockStateFix;
 import net.minecraft.util.datafix.fixes.EntityBrushableBlockFieldsRenameFix;
 import net.minecraft.util.datafix.fixes.EntityCatSplitFix;
@@ -1433,6 +1434,29 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema241, "minecraft:blast_furnace"));
         Schema schema242 = dataFixerBuilder.addSchema(4185, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataFix(schema242));
+        Schema schema243 = dataFixerBuilder.addSchema(4187, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(
+            new EntityAttributeBaseValueFix(
+                schema243, "Villager follow range fix undo", "minecraft:villager", "minecraft:follow_range", d -> d == 48.0 ? 16.0 : d
+            )
+        );
+        dataFixerBuilder.addFixer(
+            new EntityAttributeBaseValueFix(schema243, "Bee follow range fix", "minecraft:bee", "minecraft:follow_range", d -> d == 48.0 ? 16.0 : d)
+        );
+        dataFixerBuilder.addFixer(
+            new EntityAttributeBaseValueFix(schema243, "Allay follow range fix", "minecraft:allay", "minecraft:follow_range", d -> d == 48.0 ? 16.0 : d)
+        );
+        dataFixerBuilder.addFixer(
+            new EntityAttributeBaseValueFix(schema243, "Llama follow range fix", "minecraft:llama", "minecraft:follow_range", d -> d == 40.0 ? 16.0 : d)
+        );
+        dataFixerBuilder.addFixer(
+            new EntityAttributeBaseValueFix(
+                schema243, "Piglin Brute follow range fix", "minecraft:piglin_brute", "minecraft:follow_range", d -> d == 16.0 ? 12.0 : d
+            )
+        );
+        dataFixerBuilder.addFixer(
+            new EntityAttributeBaseValueFix(schema243, "Warden follow range fix", "minecraft:warden", "minecraft:follow_range", d -> d == 16.0 ? 24.0 : d)
+        );
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

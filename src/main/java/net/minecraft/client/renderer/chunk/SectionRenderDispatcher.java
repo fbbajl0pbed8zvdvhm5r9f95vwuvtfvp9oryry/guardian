@@ -563,15 +563,6 @@ public class SectionRenderDispatcher {
                     return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
                 }
 
-                if (!RenderSection.this.hasAllNeighbors()) {
-                    this.isCancelled.set(true);
-                    return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                }
-
-                if (this.isCancelled.get()) {
-                    return CompletableFuture.completedFuture(SectionRenderDispatcher.SectionTaskResult.CANCELLED);
-                }
-
                 MeshData.SortState sortState = this.compiledSection.transparencyState;
                 if (sortState != null && !this.compiledSection.isEmpty(RenderType.translucent())) {
                     VertexSorting vertexSorting = RenderSection.this.createVertexSorting();

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import com.google.common.collect.Iterables;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -9,9 +10,12 @@ import java.io.InputStream;
 import java.io.PushbackInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
@@ -23,6 +27,7 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.FastBufferedInputStream;
+import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.slf4j.Logger;
@@ -130,12 +135,35 @@ public class DimensionDataStorage implements AutoCloseable {
             return CompletableFuture.completedFuture(null);
         }
 
-        this.pendingWriteFuture = this.pendingWriteFuture
-            .thenCompose(
-                object -> CompletableFuture.allOf(
-                    map.entrySet().stream().map(entry -> tryWriteAsync(entry.getKey(), entry.getValue())).toArray(CompletableFuture[]::new)
-                )
-            );
+        int i = Util.maxAllowedExecutorThreads();
+        int j = map.size();
+        if (j > i) {
+            this.pendingWriteFuture = this.pendingWriteFuture.thenCompose(object -> {
+                List<CompletableFuture<?>> list = new ArrayList<>(i);
+                int k = Mth.positiveCeilDiv(j, i);
+
+                for (List<Entry<Path, CompoundTag>> list2 : Iterables.partition(map.entrySet(), k)) {
+                    list.add(CompletableFuture.runAsync(() -> {
+                        for (Entry<Path, CompoundTag> entry : list2) {
+                            tryWrite(entry.getKey(), entry.getValue());
+                        }
+                    }, Util.ioPool()));
+                }
+
+                return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
+            });
+        } else {
+            this.pendingWriteFuture = this.pendingWriteFuture
+                .thenCompose(
+                    object -> CompletableFuture.allOf(
+                        map.entrySet()
+                            .stream()
+                            .map(entry -> CompletableFuture.runAsync(() -> tryWrite(entry.getKey(), entry.getValue()), Util.ioPool()))
+                            .toArray(CompletableFuture[]::new)
+                    )
+                );
+        }
+
         return this.pendingWriteFuture;
     }
 
@@ -149,14 +177,12 @@ public class DimensionDataStorage implements AutoCloseable {
         return map;
     }
 
-    private static CompletableFuture<Void> tryWriteAsync(Path path, CompoundTag compoundTag) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                NbtIo.writeCompressed(compoundTag, path);
-            } catch (IOException iOException) {
-                LOGGER.error("Could not save data to {}", path.getFileName(), iOException);
-            }
-        }, Util.ioPool());
+    private static void tryWrite(Path path, CompoundTag compoundTag) {
+        try {
+            NbtIo.writeCompressed(compoundTag, path);
+        } catch (IOException iOException) {
+            LOGGER.error("Could not save data to {}", path.getFileName(), iOException);
+        }
     }
 
     public void saveAndJoin() {
