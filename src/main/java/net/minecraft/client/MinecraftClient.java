@@ -1337,7 +1337,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         profiler.push("blit");
         this.framebuffer.endWrite();
-        this.framebuffer.draw(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
+        if (!this.window.hasZeroWidthOrHeight()) {
+            this.framebuffer.draw(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
+        }
+
         this.renderTime = Util.getMeasuringTimeNano() - l;
         if (bl2) {
             GlTimer.getInstance().ifPresent(glTimer -> this.currentGlTimerQuery = glTimer.endProfile());

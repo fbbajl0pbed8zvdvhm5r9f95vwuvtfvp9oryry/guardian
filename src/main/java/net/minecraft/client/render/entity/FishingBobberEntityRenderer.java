@@ -82,8 +82,8 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         }
     }
 
-    private static float percentage(int value, int max) {
-        return (float)value / max;
+    private static float percentage(int value, int denominator) {
+        return (float)value / denominator;
     }
 
     private static void vertex(VertexConsumer buffer, MatrixStack.Entry matrix, int light, float x, int y, int u, int v) {

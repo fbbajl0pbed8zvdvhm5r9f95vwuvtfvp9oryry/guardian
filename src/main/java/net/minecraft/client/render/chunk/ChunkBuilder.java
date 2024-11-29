@@ -498,15 +498,6 @@ public class ChunkBuilder {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                 }
 
-                if (!BuiltChunk.this.shouldBuild()) {
-                    this.cancelled.set(true);
-                    return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
-                if (this.cancelled.get()) {
-                    return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
                 BuiltBuffer.SortState sortState = this.data.transparentSortingData;
                 if (sortState != null && !this.data.isEmpty(RenderLayer.getTranslucent())) {
                     VertexSorter vertexSorter = BuiltChunk.this.getVertexSorter();

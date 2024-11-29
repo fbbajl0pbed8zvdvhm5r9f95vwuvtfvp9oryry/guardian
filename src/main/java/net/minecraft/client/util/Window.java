@@ -65,6 +65,7 @@ public final class Window implements AutoCloseable {
     private boolean fullscreenVideoModeDirty;
     private boolean vsync;
     private boolean minimized;
+    private boolean zeroWidthOrHeight;
 
     public Window(WindowEventHandler eventHandler, MonitorTracker monitorTracker, WindowSettings settings, @Nullable String fullscreenVideoMode, String title) {
         this.monitorTracker = monitorTracker;
@@ -247,6 +248,7 @@ public final class Window implements AutoCloseable {
             int i = this.getFramebufferWidth();
             int j = this.getFramebufferHeight();
             if (width != 0 && height != 0) {
+                this.zeroWidthOrHeight = false;
                 this.framebufferWidth = width;
                 this.framebufferHeight = height;
                 if (this.getFramebufferWidth() != i || this.getFramebufferHeight() != j) {
@@ -260,6 +262,8 @@ public final class Window implements AutoCloseable {
                         throw new CrashException(crashReport);
                     }
                 }
+            } else {
+                this.zeroWidthOrHeight = true;
             }
         }
     }
@@ -485,6 +489,10 @@ public final class Window implements AutoCloseable {
         if (gLFWWindowCloseCallback != null) {
             gLFWWindowCloseCallback.free();
         }
+    }
+
+    public boolean hasZeroWidthOrHeight() {
+        return this.zeroWidthOrHeight;
     }
 
     @Environment(EnvType.CLIENT)

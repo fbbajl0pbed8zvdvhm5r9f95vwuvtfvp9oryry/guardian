@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import com.google.common.collect.Iterables;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
@@ -9,9 +10,12 @@ import java.io.InputStream;
 import java.io.PushbackInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
@@ -24,6 +28,7 @@ import net.minecraft.nbt.NbtSizeTracker;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.MathHelper;
 import org.slf4j.Logger;
 
 public class PersistentStateManager implements AutoCloseable {
@@ -131,10 +136,35 @@ public class PersistentStateManager implements AutoCloseable {
             return CompletableFuture.completedFuture(null);
         }
 
-        this.savingFuture = this.savingFuture
-            .thenCompose(
-                v -> CompletableFuture.allOf(map.entrySet().stream().map(entry -> save(entry.getKey(), entry.getValue())).toArray(CompletableFuture[]::new))
-            );
+        int i = Util.getAvailableBackgroundThreads();
+        int j = map.size();
+        if (j > i) {
+            this.savingFuture = this.savingFuture.thenCompose(object -> {
+                List<CompletableFuture<?>> list = new ArrayList<>(i);
+                int k = MathHelper.ceilDiv(j, i);
+
+                for (List<Entry<Path, NbtCompound>> list2 : Iterables.partition(map.entrySet(), k)) {
+                    list.add(CompletableFuture.runAsync(() -> {
+                        for (Entry<Path, NbtCompound> entry : list2) {
+                            save(entry.getKey(), entry.getValue());
+                        }
+                    }, Util.getIoWorkerExecutor()));
+                }
+
+                return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
+            });
+        } else {
+            this.savingFuture = this.savingFuture
+                .thenCompose(
+                    v -> CompletableFuture.allOf(
+                        map.entrySet()
+                            .stream()
+                            .map(entry -> CompletableFuture.runAsync(() -> save(entry.getKey(), entry.getValue()), Util.getIoWorkerExecutor()))
+                            .toArray(CompletableFuture[]::new)
+                    )
+                );
+        }
+
         return this.savingFuture;
     }
 
@@ -145,14 +175,12 @@ public class PersistentStateManager implements AutoCloseable {
         return map;
     }
 
-    private static CompletableFuture<Void> save(Path path, NbtCompound nbt) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                NbtIo.writeCompressed(nbt, path);
-            } catch (IOException iOException) {
-                LOGGER.error("Could not save data to {}", path.getFileName(), iOException);
-            }
-        }, Util.getIoWorkerExecutor());
+    private static void save(Path path, NbtCompound nbt) {
+        try {
+            NbtIo.writeCompressed(nbt, path);
+        } catch (IOException iOException) {
+            LOGGER.error("Could not save data to {}", path.getFileName(), iOException);
+        }
     }
 
     public void save() {

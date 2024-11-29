@@ -200,7 +200,7 @@ public class Util {
     }
 
     private static NameableExecutor createWorker(String name) {
-        int i = MathHelper.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, getMaxBackgroundThreads());
+        int i = getAvailableBackgroundThreads();
         ExecutorService executorService;
         if (i <= 0) {
             executorService = MoreExecutors.newDirectExecutorService();
@@ -232,6 +232,10 @@ public class Util {
         }
 
         return new NameableExecutor(executorService);
+    }
+
+    public static int getAvailableBackgroundThreads() {
+        return MathHelper.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, getMaxBackgroundThreads());
     }
 
     private static int getMaxBackgroundThreads() {

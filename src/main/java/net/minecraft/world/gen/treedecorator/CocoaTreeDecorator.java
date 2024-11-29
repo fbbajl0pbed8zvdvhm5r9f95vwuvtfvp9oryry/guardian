@@ -9,13 +9,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 
-public class CocoaBeansTreeDecorator extends TreeDecorator {
-    public static final MapCodec<CocoaBeansTreeDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
+public class CocoaTreeDecorator extends TreeDecorator {
+    public static final MapCodec<CocoaTreeDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
         .fieldOf("probability")
-        .xmap(CocoaBeansTreeDecorator::new, decorator -> decorator.probability);
+        .xmap(CocoaTreeDecorator::new, decorator -> decorator.probability);
     private final float probability;
 
-    public CocoaBeansTreeDecorator(float probability) {
+    public CocoaTreeDecorator(float probability) {
         this.probability = probability;
     }
 

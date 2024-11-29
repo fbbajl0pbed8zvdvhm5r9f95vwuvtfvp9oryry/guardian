@@ -80,6 +80,7 @@ import net.minecraft.datafixer.fix.DropInvalidSignDatafixDataFix;
 import net.minecraft.datafixer.fix.EmptyItemInHotbarFix;
 import net.minecraft.datafixer.fix.EmptyItemInVillagerTradeFix;
 import net.minecraft.datafixer.fix.EntityArmorStandSilentFix;
+import net.minecraft.datafixer.fix.EntityAttributeBaseFix;
 import net.minecraft.datafixer.fix.EntityBlockStateFix;
 import net.minecraft.datafixer.fix.EntityBrushableBlockFieldsRenameFix;
 import net.minecraft.datafixer.fix.EntityCatSplitFix;
@@ -1408,6 +1409,45 @@ public class Schemas {
         builder.addFixer(new BlockEntityFurnaceBurnTimeFix(schema241, "minecraft:blast_furnace"));
         Schema schema242 = builder.addSchema(4185, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new BlendingDataFix(schema242));
+        Schema schema243 = builder.addSchema(4187, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(
+            new EntityAttributeBaseFix(
+                schema243,
+                "Villager follow range fix undo",
+                "minecraft:villager",
+                "minecraft:follow_range",
+                followRange -> followRange == 48.0 ? 16.0 : followRange
+            )
+        );
+        builder.addFixer(
+            new EntityAttributeBaseFix(
+                schema243, "Bee follow range fix", "minecraft:bee", "minecraft:follow_range", followRange -> followRange == 48.0 ? 16.0 : followRange
+            )
+        );
+        builder.addFixer(
+            new EntityAttributeBaseFix(
+                schema243, "Allay follow range fix", "minecraft:allay", "minecraft:follow_range", followRange -> followRange == 48.0 ? 16.0 : followRange
+            )
+        );
+        builder.addFixer(
+            new EntityAttributeBaseFix(
+                schema243, "Llama follow range fix", "minecraft:llama", "minecraft:follow_range", followRange -> followRange == 40.0 ? 16.0 : followRange
+            )
+        );
+        builder.addFixer(
+            new EntityAttributeBaseFix(
+                schema243,
+                "Piglin Brute follow range fix",
+                "minecraft:piglin_brute",
+                "minecraft:follow_range",
+                followRange -> followRange == 16.0 ? 12.0 : followRange
+            )
+        );
+        builder.addFixer(
+            new EntityAttributeBaseFix(
+                schema243, "Warden follow range fix", "minecraft:warden", "minecraft:follow_range", followRange -> followRange == 16.0 ? 24.0 : followRange
+            )
+        );
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {
