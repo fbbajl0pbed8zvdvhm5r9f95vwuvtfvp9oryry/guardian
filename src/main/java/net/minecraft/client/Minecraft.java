@@ -1230,7 +1230,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         profilerFiller.push("blit");
         this.mainRenderTarget.unbindWrite();
-        this.mainRenderTarget.blitToScreen(this.window.getWidth(), this.window.getHeight());
+        if (!this.window.isMinimized()) {
+            this.mainRenderTarget.blitToScreen(this.window.getWidth(), this.window.getHeight());
+        }
+
         this.frameTimeNs = Util.getNanos() - l;
         if (bl3) {
             TimerQuery.getInstance().ifPresent(timerQuery -> this.currentFrameProfile = timerQuery.endProfile());

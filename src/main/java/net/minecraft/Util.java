@@ -148,7 +148,7 @@ public class Util {
     }
 
     private static TracingExecutor makeExecutor(String string) {
-        int i = Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, getMaxThreads());
+        int i = maxAllowedExecutorThreads();
         ExecutorService executorService;
         if (i <= 0) {
             executorService = MoreExecutors.newDirectExecutorService();
@@ -180,6 +180,10 @@ public class Util {
         }
 
         return new TracingExecutor(executorService);
+    }
+
+    public static int maxAllowedExecutorThreads() {
+        return Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, getMaxThreads());
     }
 
     private static int getMaxThreads() {
