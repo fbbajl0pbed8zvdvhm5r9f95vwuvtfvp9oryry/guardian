@@ -92,7 +92,6 @@ import net.minecraft.stats.ServerRecipeBook;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -213,7 +212,6 @@ public class ServerPlayer extends Player {
     private int lastSentFood = -99999999;
     private boolean lastFoodSaturationZero = true;
     private int lastSentExp = -99999999;
-    private int spawnInvulnerableTime = 60;
     private ChatVisiblity chatVisibility = ChatVisiblity.FULL;
     private ParticleStatus particleStatus = ParticleStatus.ALL;
     private boolean canChatColor = true;
@@ -676,15 +674,15 @@ public class ServerPlayer extends Player {
      */
     @Override
     public void tick() {
+        this.tickClientLoadTimeout();
         this.gameMode.tick();
         this.wardenSpawnTracker.tick();
-        this.spawnInvulnerableTime--;
         if (this.invulnerableTime > 0) {
             this.invulnerableTime--;
         }
 
         this.containerMenu.broadcastChanges();
-        if (!this.level().isClientSide && !this.containerMenu.stillValid(this)) {
+        if (!this.containerMenu.stillValid(this)) {
             this.closeContainer();
             this.containerMenu = this.inventoryMenu;
         }
@@ -919,7 +917,7 @@ public class ServerPlayer extends Player {
         LivingEntity livingEntity = this.getKillCredit();
         if (livingEntity != null) {
             this.awardStat(Stats.ENTITY_KILLED_BY.get(livingEntity.getType()));
-            livingEntity.awardKillScore(this, this.deathScore, cause);
+            livingEntity.awardKillScore(this, cause);
             this.createWitherRose(livingEntity);
         }
 
@@ -932,6 +930,7 @@ public class ServerPlayer extends Player {
         this.setSharedFlagOnFire(false);
         this.getCombatTracker().recheckStatus();
         this.setLastDeathLocation(Optional.of(GlobalPos.of(this.level().dimension(), this.blockPosition())));
+        this.setClientLoaded(false);
     }
 
     private void tellNeutralMobsThatIDied() {
@@ -944,21 +943,20 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void awardKillScore(Entity killed, int scoreValue, DamageSource damageSource) {
-        if (killed != this) {
-            super.awardKillScore(killed, scoreValue, damageSource);
-            this.increaseScore(scoreValue);
+    public void awardKillScore(Entity entity, DamageSource damageSource) {
+        if (entity != this) {
+            super.awardKillScore(entity, damageSource);
             this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_ALL, this, ScoreAccess::increment);
-            if (killed instanceof Player) {
+            if (entity instanceof Player) {
                 this.awardStat(Stats.PLAYER_KILLS);
                 this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_PLAYERS, this, ScoreAccess::increment);
             } else {
                 this.awardStat(Stats.MOB_KILLS);
             }
 
-            this.handleTeamKill(this, killed, ObjectiveCriteria.TEAM_KILL);
-            this.handleTeamKill(killed, this, ObjectiveCriteria.KILLED_BY_TEAM);
-            CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(this, killed, damageSource);
+            this.handleTeamKill(this, entity, ObjectiveCriteria.TEAM_KILL);
+            this.handleTeamKill(entity, this, ObjectiveCriteria.KILLED_BY_TEAM);
+            CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(this, entity, damageSource);
         }
     }
 
@@ -977,18 +975,13 @@ public class ServerPlayer extends Player {
         if (this.isInvulnerableTo(level, damageSource)) {
             return false;
         } else {
-            boolean bl = this.server.isDedicatedServer() && this.isPvpAllowed() && damageSource.is(DamageTypeTags.IS_FALL);
-            if (!bl && this.spawnInvulnerableTime > 0 && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            Entity entity = damageSource.getEntity();
+            if (entity instanceof Player player && !this.canHarmPlayer(player)) {
                 return false;
             } else {
-                Entity entity = damageSource.getEntity();
-                if (entity instanceof Player player && !this.canHarmPlayer(player)) {
-                    return false;
-                } else {
-                    return entity instanceof AbstractArrow abstractArrow && abstractArrow.getOwner() instanceof Player player2 && !this.canHarmPlayer(player2)
-                        ? false
-                        : super.hurtServer(level, damageSource, amount);
-                }
+                return entity instanceof AbstractArrow abstractArrow && abstractArrow.getOwner() instanceof Player player2 && !this.canHarmPlayer(player2)
+                    ? false
+                    : super.hurtServer(level, damageSource, amount);
             }
         }
     }
@@ -1249,11 +1242,9 @@ public class ServerPlayer extends Player {
 
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource damageSource) {
-        return super.isInvulnerableTo(level, damageSource) || this.isChangingDimension() && !damageSource.is(DamageTypes.ENDER_PEARL);
-    }
-
-    @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+        return super.isInvulnerableTo(level, damageSource)
+            || this.isChangingDimension() && !damageSource.is(DamageTypes.ENDER_PEARL)
+            || !this.hasClientLoaded();
     }
 
     @Override
@@ -1263,20 +1254,16 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void doCheckFallDamage(double movementX, double movementY, double movementZ, boolean onGround) {
-        if (!this.touchingUnloadedChunk()) {
-            this.checkSupportingBlock(onGround, new Vec3(movementX, movementY, movementZ));
-            BlockPos blockPos = this.getOnPosLegacy();
-            BlockState blockState = this.level().getBlockState(blockPos);
-            if (this.spawnExtraParticlesOnFall && onGround && this.fallDistance > 0.0F) {
-                Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
-                int i = (int)Mth.clamp(50.0F * this.fallDistance, 0.0F, 200.0F);
-                this.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y, vec3.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
-                this.spawnExtraParticlesOnFall = false;
-            }
-
-            super.checkFallDamage(movementY, onGround, blockState, blockPos);
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+        if (this.spawnExtraParticlesOnFall && onGround && this.fallDistance > 0.0F) {
+            Vec3 vec3 = pos.getCenter().add(0.0, 0.5, 0.0);
+            int i = (int)Mth.clamp(50.0F * this.fallDistance, 0.0F, 200.0F);
+            this.serverLevel().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), vec3.x, vec3.y, vec3.z, i, 0.3F, 0.3F, 0.3F, 0.15F);
+            this.spawnExtraParticlesOnFall = false;
         }
+
+        super.checkFallDamage(y, onGround, state, pos);
     }
 
     @Override
@@ -1386,9 +1373,6 @@ public class ServerPlayer extends Player {
         this.containerMenu = this.inventoryMenu;
     }
 
-    /**
-     * Handles updating while riding another entity
-     */
     @Override
     public void rideTick() {
         double d = this.getX();
@@ -1508,9 +1492,6 @@ public class ServerPlayer extends Player {
         return this.recipeBook.removeRecipes(recipes, this);
     }
 
-    /**
-     * Causes this entity to do an upwards motion (jumping).
-     */
     @Override
     public void jumpFromGround() {
         super.jumpFromGround();
@@ -1671,8 +1652,6 @@ public class ServerPlayer extends Player {
 
     @Override
     public boolean teleportTo(ServerLevel level, double x, double y, double z, Set<Relative> relativeMovements, float yaw, float pitch, boolean setCamera) {
-        ChunkPos chunkPos = new ChunkPos(BlockPos.containing(x, y, z));
-        level.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkPos, 1, this.getId());
         if (this.isSleeping()) {
             this.stopSleepInBed(true, true);
         }
@@ -1703,9 +1682,6 @@ public class ServerPlayer extends Player {
         this.serverLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 4));
     }
 
-    /**
-     * Called when the entity hit is dealt extra melee damage due to an enchantment.
-     */
     @Override
     public void magicCrit(Entity entityHit) {
         this.serverLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 5));
@@ -1875,7 +1851,7 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return this.server.getProfilePermissions(this.getGameProfile());
     }
 
@@ -2047,9 +2023,6 @@ public class ServerPlayer extends Player {
             );
     }
 
-    /**
-     * Creates and drops the provided item. Depending on the dropAround, it will drop the item around the player, instead of dropping the item from where the player is pointing at. Likewise, if includeThrowerName is true, the dropped item entity will have the thrower set as the player.
-     */
     @Override
     public ItemEntity drop(ItemStack droppedItem, boolean dropAround, boolean traceItem) {
         ItemEntity itemEntity = this.createItemStackToDrop(droppedItem, dropAround, traceItem);
@@ -2228,9 +2201,6 @@ public class ServerPlayer extends Player {
         }
     }
 
-    /**
-     * Dismounts this entity from the entity it is riding.
-     */
     @Override
     public void stopRiding() {
         Entity entity = this.getVehicle();

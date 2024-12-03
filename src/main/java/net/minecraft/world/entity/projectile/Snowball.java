@@ -34,14 +34,9 @@ public class Snowball extends ThrowableItemProjectile {
 
     private ParticleOptions getParticle() {
         ItemStack itemStack = this.getItem();
-        return !itemStack.isEmpty() && !itemStack.is(this.getDefaultItem())
-            ? new ItemParticleOption(ParticleTypes.ITEM, itemStack)
-            : ParticleTypes.ITEM_SNOWBALL;
+        return itemStack.isEmpty() ? ParticleTypes.ITEM_SNOWBALL : new ItemParticleOption(ParticleTypes.ITEM, itemStack);
     }
 
-    /**
-     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 3) {

@@ -266,9 +266,6 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         return this.entityData.get(DATA_SHOT_AT_ANGLE);
     }
 
-    /**
-     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 17 && this.level().isClientSide) {

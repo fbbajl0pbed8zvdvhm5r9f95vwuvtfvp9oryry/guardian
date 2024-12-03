@@ -91,13 +91,13 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
         return this;
     }
 
-    public ShapelessRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
-        this.criteria.put(name, criterion);
+    public ShapelessRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
+        this.criteria.put(string, criterion);
         return this;
     }
 
-    public ShapelessRecipeBuilder group(@Nullable String groupName) {
-        this.group = groupName;
+    public ShapelessRecipeBuilder group(@Nullable String string) {
+        this.group = string;
         return this;
     }
 

@@ -44,17 +44,11 @@ public class SetItemDamageFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_DAMAGE;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.damage.getReferencedContextParams();
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isDamageableItem()) {

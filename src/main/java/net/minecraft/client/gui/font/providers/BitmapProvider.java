@@ -124,10 +124,10 @@ public class BitmapProvider implements GlyphProvider {
             return Either.left(this::load);
         }
 
-        private GlyphProvider load(ResourceManager resoureManager) throws IOException {
+        private GlyphProvider load(ResourceManager resourceManager) throws IOException {
             ResourceLocation resourceLocation = this.file.withPrefix("textures/");
 
-            try (InputStream inputStream = resoureManager.open(resourceLocation)) {
+            try (InputStream inputStream = resourceManager.open(resourceLocation)) {
                 NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
@@ -206,7 +206,7 @@ public class BitmapProvider implements GlyphProvider {
 
                 @Override
                 public void upload(int xOffset, int yOffset) {
-                    Glyph.this.image.upload(0, xOffset, yOffset, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false, false);
+                    Glyph.this.image.upload(0, xOffset, yOffset, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false);
                 }
 
                 @Override

@@ -81,6 +81,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             } catch (Throwable throwable) {
                 this.setTame(false, true);
             }
+        } else {
+            this.setOwnerUUID(null);
+            this.setTame(false, true);
         }
 
         this.orderedToSit = compound.getBoolean("Sitting");
@@ -96,7 +99,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     public boolean handleLeashAtDistance(Entity leashHolder, float distance) {
         if (this.isInSittingPose()) {
             if (distance > 10.0F) {
-                this.dropLeash(true, true);
+                this.dropLeash();
             }
 
             return false;
@@ -122,9 +125,6 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 7) {
@@ -317,9 +317,6 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             super(TamableAnimal.this, speedModifier);
         }
 
-        /**
-         * Called every tick to update a goal that is in progress.
-         */
         @Override
         public void tick() {
             if (!TamableAnimal.this.unableToMoveToOwner() && TamableAnimal.this.shouldTryTeleportToOwner()) {

@@ -237,10 +237,13 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return level.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity
-            ? decoratedPotBlockEntity.getPotAsItem()
-            : super.getCloneItemStack(level, pos, state);
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        if (level.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
+            PotDecorations potDecorations = decoratedPotBlockEntity.getDecorations();
+            return DecoratedPotBlockEntity.createDecoratedPotItem(potDecorations);
+        } else {
+            return super.getCloneItemStack(level, pos, state, includeData);
+        }
     }
 
     @Override

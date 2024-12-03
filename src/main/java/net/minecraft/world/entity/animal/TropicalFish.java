@@ -133,11 +133,11 @@ public class TropicalFish extends AbstractSchoolingFish implements VariantHolder
         return getPattern(this.getPackedVariant());
     }
 
-    public void setVariant(TropicalFish.Pattern variant) {
+    public void setVariant(TropicalFish.Pattern pattern) {
         int i = this.getPackedVariant();
         DyeColor dyeColor = getBaseColor(i);
         DyeColor dyeColor2 = getPatternColor(i);
-        this.setPackedVariant(packVariant(variant, dyeColor, dyeColor2));
+        this.setPackedVariant(packVariant(pattern, dyeColor, dyeColor2));
     }
 
     @Override

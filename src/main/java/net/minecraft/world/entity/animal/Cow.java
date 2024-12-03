@@ -50,9 +50,6 @@ public class Cow extends Animal {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
-    /**
-     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
-     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.COW_FOOD);
@@ -104,8 +101,8 @@ public class Cow extends Animal {
     }
 
     @Nullable
-    public Cow getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.COW.create(level, EntitySpawnReason.BREEDING);
+    public Cow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.COW.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     @Override

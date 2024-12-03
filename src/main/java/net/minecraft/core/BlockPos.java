@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Queue;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -124,8 +125,8 @@ public class BlockPos extends Vec3i {
         return packedPos & -16L;
     }
 
-    public BlockPos offset(int dx, int dy, int dz) {
-        return dx == 0 && dy == 0 && dz == 0 ? this : new BlockPos(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
+    public BlockPos offset(int i, int j, int k) {
+        return i == 0 && j == 0 && k == 0 ? this : new BlockPos(this.getX() + i, this.getY() + j, this.getZ() + k);
     }
 
     public Vec3 getCenter() {
@@ -136,56 +137,44 @@ public class BlockPos extends Vec3i {
         return Vec3.atBottomCenterOf(this);
     }
 
-    public BlockPos offset(Vec3i vector) {
-        return this.offset(vector.getX(), vector.getY(), vector.getZ());
+    public BlockPos offset(Vec3i vec3i) {
+        return this.offset(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
     public BlockPos subtract(Vec3i vector) {
         return this.offset(-vector.getX(), -vector.getY(), -vector.getZ());
     }
 
-    public BlockPos multiply(int scalar) {
-        if (scalar == 1) {
+    public BlockPos multiply(int i) {
+        if (i == 1) {
             return this;
         } else {
-            return scalar == 0 ? ZERO : new BlockPos(this.getX() * scalar, this.getY() * scalar, this.getZ() * scalar);
+            return i == 0 ? ZERO : new BlockPos(this.getX() * i, this.getY() * i, this.getZ() * i);
         }
     }
 
-    /**
-     * Offset this vector 1 unit up
-     */
     public BlockPos above() {
         return this.relative(Direction.UP);
     }
 
-    /**
-     * Offset this vector upwards by the given distance.
-     */
-    public BlockPos above(int distance) {
-        return this.relative(Direction.UP, distance);
+    public BlockPos above(int i) {
+        return this.relative(Direction.UP, i);
     }
 
-    /**
-     * Offset this vector 1 unit down
-     */
     public BlockPos below() {
         return this.relative(Direction.DOWN);
     }
 
-    /**
-     * Offset this vector downwards by the given distance.
-     */
-    public BlockPos below(int distance) {
-        return this.relative(Direction.DOWN, distance);
+    public BlockPos below(int i) {
+        return this.relative(Direction.DOWN, i);
     }
 
     public BlockPos north() {
         return this.relative(Direction.NORTH);
     }
 
-    public BlockPos north(int distance) {
-        return this.relative(Direction.NORTH, distance);
+    public BlockPos north(int i) {
+        return this.relative(Direction.NORTH, i);
     }
 
     public BlockPos south() {
@@ -200,42 +189,37 @@ public class BlockPos extends Vec3i {
         return this.relative(Direction.WEST);
     }
 
-    public BlockPos west(int distance) {
-        return this.relative(Direction.WEST, distance);
+    public BlockPos west(int i) {
+        return this.relative(Direction.WEST, i);
     }
 
     public BlockPos east() {
         return this.relative(Direction.EAST);
     }
 
-    public BlockPos east(int distance) {
-        return this.relative(Direction.EAST, distance);
+    public BlockPos east(int i) {
+        return this.relative(Direction.EAST, i);
     }
 
     public BlockPos relative(Direction direction) {
         return new BlockPos(this.getX() + direction.getStepX(), this.getY() + direction.getStepY(), this.getZ() + direction.getStepZ());
     }
 
-    /**
-     * Offsets this Vector by the given distance in the specified direction.
-     */
-    public BlockPos relative(Direction direction, int distance) {
-        return distance == 0
+    public BlockPos relative(Direction direction, int i) {
+        return i == 0
             ? this
-            : new BlockPos(
-                this.getX() + direction.getStepX() * distance, this.getY() + direction.getStepY() * distance, this.getZ() + direction.getStepZ() * distance
-            );
+            : new BlockPos(this.getX() + direction.getStepX() * i, this.getY() + direction.getStepY() * i, this.getZ() + direction.getStepZ() * i);
     }
 
-    public BlockPos relative(Direction.Axis axis, int amount) {
-        if (amount == 0) {
+    public BlockPos relative(Direction.Axis axis, int i) {
+        if (i == 0) {
             return this;
         }
 
-        int i = axis == Direction.Axis.X ? amount : 0;
-        int j = axis == Direction.Axis.Y ? amount : 0;
-        int k = axis == Direction.Axis.Z ? amount : 0;
-        return new BlockPos(this.getX() + i, this.getY() + j, this.getZ() + k);
+        int j = axis == Direction.Axis.X ? i : 0;
+        int k = axis == Direction.Axis.Y ? i : 0;
+        int l = axis == Direction.Axis.Z ? i : 0;
+        return new BlockPos(this.getX() + j, this.getY() + k, this.getZ() + l);
     }
 
     public BlockPos rotate(Rotation rotation) {
@@ -252,9 +236,6 @@ public class BlockPos extends Vec3i {
         }
     }
 
-    /**
-     * Calculate the cross product of this and the given Vector
-     */
     public BlockPos cross(Vec3i vector) {
         return new BlockPos(
             this.getY() * vector.getZ() - this.getZ() * vector.getY(),
@@ -508,7 +489,11 @@ public class BlockPos extends Vec3i {
     }
 
     public static int breadthFirstTraversal(
-        BlockPos startPos, int depth, int visitLimit, BiConsumer<BlockPos, Consumer<BlockPos>> action, Predicate<BlockPos> predicate
+        BlockPos startPos,
+        int radius,
+        int maxBlocks,
+        BiConsumer<BlockPos, Consumer<BlockPos>> childrenGetter,
+        Function<BlockPos, BlockPos.TraversalNodeStatus> action
     ) {
         Queue<Pair<BlockPos, Integer>> queue = new ArrayDeque<>();
         LongSet longSet = new LongOpenHashSet();
@@ -520,13 +505,20 @@ public class BlockPos extends Vec3i {
             BlockPos blockPos = pair.getLeft();
             int j = pair.getRight();
             long l = blockPos.asLong();
-            if (longSet.add(l) && predicate.test(blockPos)) {
-                if (++i >= visitLimit) {
-                    return i;
-                }
+            if (longSet.add(l)) {
+                BlockPos.TraversalNodeStatus traversalNodeStatus = action.apply(blockPos);
+                if (traversalNodeStatus != BlockPos.TraversalNodeStatus.SKIP) {
+                    if (traversalNodeStatus == BlockPos.TraversalNodeStatus.STOP) {
+                        break;
+                    }
 
-                if (j < depth) {
-                    action.accept(blockPos, blockPosx -> queue.add(Pair.of(blockPosx, j + 1)));
+                    if (++i >= maxBlocks) {
+                        return i;
+                    }
+
+                    if (j < radius) {
+                        childrenGetter.accept(blockPos, blockPosx -> queue.add(Pair.of(blockPosx, j + 1)));
+                    }
                 }
             }
         }
@@ -539,8 +531,8 @@ public class BlockPos extends Vec3i {
             this(0, 0, 0);
         }
 
-        public MutableBlockPos(int x, int y, int z) {
-            super(x, y, z);
+        public MutableBlockPos(int i, int j, int k) {
+            super(i, j, k);
         }
 
         public MutableBlockPos(double x, double y, double z) {
@@ -548,26 +540,23 @@ public class BlockPos extends Vec3i {
         }
 
         @Override
-        public BlockPos offset(int dx, int dy, int dz) {
-            return super.offset(dx, dy, dz).immutable();
+        public BlockPos offset(int i, int j, int k) {
+            return super.offset(i, j, k).immutable();
         }
 
         @Override
-        public BlockPos multiply(int scalar) {
-            return super.multiply(scalar).immutable();
-        }
-
-        /**
-         * Offsets this Vector by the given distance in the specified direction.
-         */
-        @Override
-        public BlockPos relative(Direction direction, int distance) {
-            return super.relative(direction, distance).immutable();
+        public BlockPos multiply(int i) {
+            return super.multiply(i).immutable();
         }
 
         @Override
-        public BlockPos relative(Direction.Axis axis, int amount) {
-            return super.relative(axis, amount).immutable();
+        public BlockPos relative(Direction direction, int i) {
+            return super.relative(direction, i).immutable();
+        }
+
+        @Override
+        public BlockPos relative(Direction.Axis axis, int i) {
+            return super.relative(axis, i).immutable();
         }
 
         @Override
@@ -639,31 +628,31 @@ public class BlockPos extends Vec3i {
             }
         }
 
-        public BlockPos.MutableBlockPos setX(int x) {
-            super.setX(x);
+        public BlockPos.MutableBlockPos setX(int i) {
+            super.setX(i);
             return this;
         }
 
-        public BlockPos.MutableBlockPos setY(int y) {
-            super.setY(y);
+        public BlockPos.MutableBlockPos setY(int i) {
+            super.setY(i);
             return this;
         }
 
-        public BlockPos.MutableBlockPos setZ(int z) {
-            super.setZ(z);
+        public BlockPos.MutableBlockPos setZ(int i) {
+            super.setZ(i);
             return this;
         }
 
-        /**
-         * Returns a version of this BlockPos that is guaranteed to be immutable.
-         * 
-         * <p>When storing a BlockPos given to you for an extended period of time, make sure you
-         * use this in case the value is changed internally.</p>
-         */
         @Override
         public BlockPos immutable() {
             return new BlockPos(this);
         }
+    }
+
+    public enum TraversalNodeStatus {
+        ACCEPT,
+        SKIP,
+        STOP;
     }
 }
 

@@ -13,6 +13,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
@@ -45,6 +47,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -339,6 +342,11 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return this.random.nextFloat() < 0.5 ? new ItemStack(Items.CROSSBOW) : new ItemStack(Items.GOLDEN_SWORD);
     }
 
+    @Override
+    public TagKey<Item> getPreferredWeaponType() {
+        return this.isBaby() ? null : ItemTags.PIGLIN_PREFERRED_WEAPONS;
+    }
+
     private boolean isChargingCrossbow() {
         return this.entityData.get(DATA_IS_CHARGING_CROSSBOW);
     }
@@ -428,16 +436,13 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         if (EnchantmentHelper.has(currentItem, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
             return false;
         } else {
-            boolean bl = PiglinAi.isLovedItem(newItem) || newItem.is(Items.CROSSBOW);
-            boolean bl2 = PiglinAi.isLovedItem(currentItem) || currentItem.is(Items.CROSSBOW);
+            TagKey<Item> tagKey = this.getPreferredWeaponType();
+            boolean bl = PiglinAi.isLovedItem(newItem) || tagKey != null && newItem.is(tagKey);
+            boolean bl2 = PiglinAi.isLovedItem(currentItem) || tagKey != null && currentItem.is(tagKey);
             if (bl && !bl2) {
                 return true;
-            } else if (!bl && bl2) {
-                return false;
             } else {
-                return this.isAdult() && !newItem.is(Items.CROSSBOW) && currentItem.is(Items.CROSSBOW)
-                    ? false
-                    : super.canReplaceCurrentItem(newItem, currentItem, slot);
+                return !bl && bl2 ? false : super.canReplaceCurrentItem(newItem, currentItem, slot);
             }
         }
     }

@@ -139,9 +139,6 @@ public abstract class CrossCollisionBlock extends Block implements SimpleWaterlo
         return false;
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         switch (rot) {
@@ -165,9 +162,6 @@ public abstract class CrossCollisionBlock extends Block implements SimpleWaterlo
         }
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         switch (mirror) {

@@ -11,8 +11,8 @@ import org.apache.commons.lang3.ArrayUtils;
 public class LongArrayTag extends CollectionTag<LongTag> {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<LongArrayTag> TYPE = new TagType.VariableSize<LongArrayTag>() {
-        public LongArrayTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            return new LongArrayTag(readAccounted(input, accounter));
+        public LongArrayTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            return new LongArrayTag(readAccounted(dataInput, nbtAccounter));
         }
 
         @Override
@@ -102,9 +102,6 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         return this.getAsString();
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     public LongArrayTag copy() {
         long[] ls = new long[this.data.length];
         System.arraycopy(this.data, 0, ls, 0, this.data.length);
@@ -139,14 +136,14 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         return LongTag.valueOf(this.data[index]);
     }
 
-    public LongTag set(int index, LongTag tag) {
-        long l = this.data[index];
-        this.data[index] = tag.getAsLong();
+    public LongTag set(int i, LongTag longTag) {
+        long l = this.data[i];
+        this.data[i] = longTag.getAsLong();
         return LongTag.valueOf(l);
     }
 
-    public void add(int index, LongTag tag) {
-        this.data = ArrayUtils.add(this.data, index, tag.getAsLong());
+    public void add(int i, LongTag longTag) {
+        this.data = ArrayUtils.add(this.data, i, longTag.getAsLong());
     }
 
     @Override
@@ -169,9 +166,9 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         }
     }
 
-    public LongTag remove(int index) {
-        long l = this.data[index];
-        this.data = ArrayUtils.remove(this.data, index);
+    public LongTag remove(int i) {
+        long l = this.data[i];
+        this.data = ArrayUtils.remove(this.data, i);
         return LongTag.valueOf(l);
     }
 

@@ -211,14 +211,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -293,15 +285,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
         }
 
-        /**
-         * Called when a mouse button is clicked within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param mouseX the X coordinate of the mouse.
-         * @param mouseY the Y coordinate of the mouse.
-         * @param button the button that was clicked.
-         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.template;
@@ -353,11 +336,11 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
             int k = left + 45 + 20;
             int l = top + 5;
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.name, k, l, -1, false);
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, left + width - j - 5, l, 7105644, false);
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.author, k, l + 9 + 5, -6250336, false);
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.name, k, l, -1);
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, left + width - j - 5, l, 7105644);
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.author, k, l + 9 + 5, -6250336);
             if (!this.template.recommendedPlayers.isBlank()) {
-                guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, k, top + height - 9 / 2 - 5, 5000268, false);
+                guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, k, top + height - 9 / 2 - 5, 5000268);
             }
         }
 
@@ -404,9 +387,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
         }
 
-        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry selected) {
-            super.setSelected(selected);
-            RealmsSelectWorldTemplateScreen.this.selectedTemplate = selected == null ? null : selected.template;
+        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry entry) {
+            super.setSelected(entry);
+            RealmsSelectWorldTemplateScreen.this.selectedTemplate = entry == null ? null : entry.template;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
         }
 

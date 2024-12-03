@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,7 +29,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 public class Squid extends AgeableWaterCreature {
     public float xBodyRot;
@@ -108,9 +108,6 @@ public class Squid extends AgeableWaterCreature {
         return 0.08;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -215,9 +212,6 @@ public class Squid extends AgeableWaterCreature {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 19) {
@@ -309,10 +303,10 @@ public class Squid extends AgeableWaterCreature {
         }
     }
 
-    class SquidRandomMovementGoal extends Goal {
+    static class SquidRandomMovementGoal extends Goal {
         private final Squid squid;
 
-        public SquidRandomMovementGoal(final Squid squid) {
+        public SquidRandomMovementGoal(Squid squid) {
             this.squid = squid;
         }
 

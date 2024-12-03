@@ -67,17 +67,11 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
             this.sculkSpreader = SculkSpreader.createLevelSpreader();
         }
 
-        /**
-         * Gets the position of the listener itself.
-         */
         @Override
         public PositionSource getListenerSource() {
             return this.positionSource;
         }
 
-        /**
-         * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
-         */
         @Override
         public int getListenerRadius() {
             return 8;

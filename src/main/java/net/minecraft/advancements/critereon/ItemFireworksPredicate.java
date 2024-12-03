@@ -29,8 +29,10 @@ public record ItemFireworksPredicate(
         return DataComponents.FIREWORKS;
     }
 
-    public boolean matches(ItemStack stack, Fireworks value) {
-        return this.explosions.isPresent() && !this.explosions.get().test(value.explosions()) ? false : this.flightDuration.matches(value.flightDuration());
+    public boolean matches(ItemStack itemStack, Fireworks fireworks) {
+        return this.explosions.isPresent() && !this.explosions.get().test(fireworks.explosions())
+            ? false
+            : this.flightDuration.matches(fireworks.flightDuration());
     }
 }
 

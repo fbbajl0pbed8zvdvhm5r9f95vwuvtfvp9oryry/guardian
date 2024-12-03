@@ -1,5 +1,7 @@
 package net.minecraft.util;
 
+import com.google.common.collect.BiMap;
+import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
@@ -119,23 +121,23 @@ public class ExtraCodecs {
             UnsignedBytes::toInt,
             value -> value > 255 ? DataResult.error(() -> "Unsigned byte was too large: " + value + " > 255") : DataResult.success(value.byteValue())
         );
-    public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, value -> "Value must be non-negative: " + value);
-    public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, value -> "Value must be positive: " + value);
+    public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, integer -> "Value must be non-negative: " + integer);
+    public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, integer -> "Value must be positive: " + integer);
     public static final Codec<Float> NON_NEGATIVE_FLOAT = floatRangeMinInclusiveWithMessage(
-        0.0F, Float.MAX_VALUE, value -> "Value must be non-negative: " + value
+        0.0F, Float.MAX_VALUE, float_ -> "Value must be non-negative: " + float_
     );
-    public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, value -> "Value must be positive: " + value);
-    public static final Codec<Pattern> PATTERN = Codec.STRING.comapFlatMap(pattern -> {
+    public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, float_ -> "Value must be positive: " + float_);
+    public static final Codec<Pattern> PATTERN = Codec.STRING.comapFlatMap(value -> {
         try {
-            return DataResult.success(Pattern.compile(pattern));
+            return DataResult.success(Pattern.compile(value));
         } catch (PatternSyntaxException patternSyntaxException) {
-            return DataResult.error(() -> "Invalid regex pattern '" + pattern + "': " + patternSyntaxException.getMessage());
+            return DataResult.error(() -> "Invalid regex pattern '" + value + "': " + patternSyntaxException.getMessage());
         }
     }, Pattern::pattern);
     public static final Codec<Instant> INSTANT_ISO8601 = temporalCodec(DateTimeFormatter.ISO_INSTANT).xmap(Instant::from, Function.identity());
-    public static final Codec<byte[]> BASE64_STRING = Codec.STRING.comapFlatMap(data -> {
+    public static final Codec<byte[]> BASE64_STRING = Codec.STRING.comapFlatMap(value -> {
         try {
-            return DataResult.success(Base64.getDecoder().decode(data));
+            return DataResult.success(Base64.getDecoder().decode(value));
         } catch (IllegalArgumentException illegalArgumentException) {
             return DataResult.error(() -> "Malformed base64 string");
         }
@@ -146,15 +148,14 @@ public class ExtraCodecs {
         .comapFlatMap(
             value -> value.startsWith("#")
                 ? ResourceLocation.read(value.substring(1)).map(location -> new ExtraCodecs.TagOrElementLocation(location, true))
-                : ResourceLocation.read(value).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, false)),
+                : ResourceLocation.read(value).map(location -> new ExtraCodecs.TagOrElementLocation(location, false)),
             ExtraCodecs.TagOrElementLocation::decoratedId
         );
-    public static final Function<Optional<Long>, OptionalLong> toOptionalLong = optional -> optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
-    public static final Function<OptionalLong, Optional<Long>> fromOptionalLong = optionalLong -> optionalLong.isPresent()
-        ? Optional.of(optionalLong.getAsLong())
+    public static final Function<Optional<Long>, OptionalLong> toOptionalLong = value -> value.map(OptionalLong::of).orElseGet(OptionalLong::empty);
+    public static final Function<OptionalLong, Optional<Long>> fromOptionalLong = value -> value.isPresent()
+        ? Optional.of(value.getAsLong())
         : Optional.empty();
-    public static final Codec<BitSet> BIT_SET = Codec.LONG_STREAM
-        .xmap(longStream -> BitSet.valueOf(longStream.toArray()), bitSet -> Arrays.stream(bitSet.toLongArray()));
+    public static final Codec<BitSet> BIT_SET = Codec.LONG_STREAM.xmap(value -> BitSet.valueOf(value.toArray()), bitSet -> Arrays.stream(bitSet.toLongArray()));
     private static final Codec<Property> PROPERTY = RecordCodecBuilder.create(
         instance -> instance.group(
                 Codec.STRING.fieldOf("name").forGetter(Property::name),
@@ -179,9 +180,9 @@ public class ExtraCodecs {
         }, propertyMap -> Either.right(propertyMap.values().stream().toList()));
     public static final Codec<String> PLAYER_NAME = Codec.string(0, 16)
         .validate(
-            value -> StringUtil.isValidPlayerName(value)
-                ? DataResult.success(value)
-                : DataResult.error(() -> "Player name contained disallowed characters: '" + value + "'")
+            name -> StringUtil.isValidPlayerName(name)
+                ? DataResult.success(name)
+                : DataResult.error(() -> "Player name contained disallowed characters: '" + name + "'")
         );
     private static final MapCodec<GameProfile> GAME_PROFILE_WITHOUT_PROPERTIES = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
@@ -201,19 +202,19 @@ public class ExtraCodecs {
     );
     public static final Codec<String> NON_EMPTY_STRING = Codec.STRING
         .validate(value -> value.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(value));
-    public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(string -> {
-        int[] is = string.codePoints().toArray();
-        return is.length != 1 ? DataResult.error(() -> "Expected one codepoint, got: " + string) : DataResult.success(is[0]);
+    public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(value -> {
+        int[] is = value.codePoints().toArray();
+        return is.length != 1 ? DataResult.error(() -> "Expected one codepoint, got: " + value) : DataResult.success(is[0]);
     }, Character::toString);
     public static final Codec<String> RESOURCE_PATH_CODEC = Codec.STRING
         .validate(
-            string -> !ResourceLocation.isValidPath(string)
-                ? DataResult.error(() -> "Invalid string to use as a resource path element: " + string)
-                : DataResult.success(string)
+            value -> !ResourceLocation.isValidPath(value)
+                ? DataResult.error(() -> "Invalid string to use as a resource path element: " + value)
+                : DataResult.success(value)
         );
 
     public static <T> Codec<T> converter(DynamicOps<T> ops) {
-        return Codec.PASSTHROUGH.xmap(dynamic -> dynamic.convert(ops).getValue(), object -> new Dynamic<>(ops, (T)object));
+        return Codec.PASSTHROUGH.xmap(dynamic -> dynamic.convert(ops).getValue(), value -> new Dynamic<>(ops, (T)value));
     }
 
     public static <P, I> Codec<I> intervalCodec(
@@ -271,6 +272,16 @@ public class ExtraCodecs {
                     return j == notFoundValue ? DataResult.error(() -> "Element with unknown id: " + object) : DataResult.success(j);
                 }
             );
+    }
+
+    public static <I, E> Codec<E> idResolverCodec(Codec<I> idCodec, Function<I, E> idToValue, Function<E, I> valueToId) {
+        return idCodec.flatXmap(object -> {
+            E object2 = idToValue.apply((I)object);
+            return object2 == null ? DataResult.error(() -> "Unknown element id: " + object) : DataResult.success(object2);
+        }, object -> {
+            I object2 = valueToId.apply((E)object);
+            return object2 == null ? DataResult.error(() -> "Element with unknown id: " + object) : DataResult.success(object2);
+        });
     }
 
     public static <E> Codec<E> orCompressed(final Codec<E> first, final Codec<E> second) {
@@ -343,51 +354,56 @@ public class ExtraCodecs {
         return new ExtraCodecs.StrictUnboundedMapCodec<>(key, value);
     }
 
+    public static <E> Codec<List<E>> compactListCodec(Codec<E> elementCodec) {
+        return compactListCodec(elementCodec, elementCodec.listOf());
+    }
+
+    public static <E> Codec<List<E>> compactListCodec(Codec<E> elementCodec, Codec<List<E>> listCodec) {
+        return Codec.either(listCodec, elementCodec)
+            .xmap(either -> either.map(list -> list, List::of), list -> list.size() == 1 ? Either.right(list.getFirst()) : Either.left((List<E>)list));
+    }
+
     private static Codec<Integer> intRangeWithMessage(int min, int max, Function<Integer, String> errorMessage) {
         return Codec.INT
             .validate(
-                integer -> integer.compareTo(min) >= 0 && integer.compareTo(max) <= 0
-                    ? DataResult.success(integer)
-                    : DataResult.error(() -> errorMessage.apply(integer))
+                value -> value.compareTo(min) >= 0 && value.compareTo(max) <= 0 ? DataResult.success(value) : DataResult.error(() -> errorMessage.apply(value))
             );
     }
 
     public static Codec<Integer> intRange(int min, int max) {
-        return intRangeWithMessage(min, max, integer -> "Value must be within range [" + min + ";" + max + "]: " + integer);
+        return intRangeWithMessage(min, max, value -> "Value must be within range [" + min + ";" + max + "]: " + value);
     }
 
     private static Codec<Float> floatRangeMinInclusiveWithMessage(float min, float max, Function<Float, String> errorMessage) {
         return Codec.FLOAT
             .validate(
-                float_ -> float_.compareTo(min) >= 0 && float_.compareTo(max) <= 0
-                    ? DataResult.success(float_)
-                    : DataResult.error(() -> errorMessage.apply(float_))
+                value -> value.compareTo(min) >= 0 && value.compareTo(max) <= 0 ? DataResult.success(value) : DataResult.error(() -> errorMessage.apply(value))
             );
     }
 
     private static Codec<Float> floatRangeMinExclusiveWithMessage(float min, float max, Function<Float, String> errorMessage) {
         return Codec.FLOAT
             .validate(
-                float_ -> float_.compareTo(min) > 0 && float_.compareTo(max) <= 0
-                    ? DataResult.success(float_)
-                    : DataResult.error(() -> errorMessage.apply(float_))
+                value -> value.compareTo(min) > 0 && value.compareTo(max) <= 0 ? DataResult.success(value) : DataResult.error(() -> errorMessage.apply(value))
             );
     }
 
+    public static Codec<Float> floatRange(float min, float max) {
+        return floatRangeMinInclusiveWithMessage(min, max, value -> "Value must be within range [" + min + ";" + max + "]: " + value);
+    }
+
     public static <T> Codec<List<T>> nonEmptyList(Codec<List<T>> codec) {
-        return codec.validate(list -> list.isEmpty() ? DataResult.error(() -> "List must have contents") : DataResult.success(list));
+        return codec.validate(value -> value.isEmpty() ? DataResult.error(() -> "List must have contents") : DataResult.success(value));
     }
 
     public static <T> Codec<HolderSet<T>> nonEmptyHolderSet(Codec<HolderSet<T>> codec) {
         return codec.validate(
-            holderSet -> holderSet.unwrap().right().filter(List::isEmpty).isPresent()
-                ? DataResult.error(() -> "List must have contents")
-                : DataResult.success(holderSet)
+            value -> value.unwrap().right().filter(List::isEmpty).isPresent() ? DataResult.error(() -> "List must have contents") : DataResult.success(value)
         );
     }
 
     public static <M extends Map<?, ?>> Codec<M> nonEmptyMap(Codec<M> mapCodec) {
-        return mapCodec.validate(map -> map.isEmpty() ? DataResult.error(() -> "Map must have contents") : DataResult.success(map));
+        return mapCodec.validate(value -> value.isEmpty() ? DataResult.error(() -> "Map must have contents") : DataResult.success(value));
     }
 
     public static <E> MapCodec<E> retrieveContext(final Function<DynamicOps<?>, DataResult<E>> retriever) {
@@ -449,9 +465,9 @@ public class ExtraCodecs {
     }
 
     public static Codec<TemporalAccessor> temporalCodec(DateTimeFormatter dateTimeFormatter) {
-        return Codec.STRING.comapFlatMap(string -> {
+        return Codec.STRING.comapFlatMap(value -> {
             try {
-                return DataResult.success(dateTimeFormatter.parse(string));
+                return DataResult.success(dateTimeFormatter.parse(value));
             } catch (Exception exception) {
                 return DataResult.error(exception::getMessage);
             }
@@ -533,6 +549,21 @@ public class ExtraCodecs {
                 return input.isEmpty() ? DataResult.success(ops.emptyMap()) : codec.encode(input.get(), ops, value);
             }
         };
+    }
+
+    public static class LateBoundIdMapper<I, V> {
+        private final BiMap<I, V> idToValue = HashBiMap.create();
+
+        public Codec<V> codec(Codec<I> idCodec) {
+            BiMap<V, I> biMap = this.idToValue.inverse();
+            return ExtraCodecs.idResolverCodec(idCodec, this.idToValue::get, biMap::get);
+        }
+
+        public ExtraCodecs.LateBoundIdMapper<I, V> put(I id, V value) {
+            Objects.requireNonNull(value, () -> "Value for " + id + " is null");
+            this.idToValue.put(id, value);
+            return this;
+        }
     }
 
     public record StrictUnboundedMapCodec<K, V>(Codec<K> keyCodec, Codec<V> elementCodec) implements Codec<Map<K, V>>, BaseMapCodec<K, V> {

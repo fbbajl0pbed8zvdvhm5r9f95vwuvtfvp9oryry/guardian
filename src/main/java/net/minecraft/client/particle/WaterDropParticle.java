@@ -9,8 +9,8 @@ import net.minecraft.core.particles.SimpleParticleType;
 
 @Environment(EnvType.CLIENT)
 public class WaterDropParticle extends TextureSheetParticle {
-    protected WaterDropParticle(ClientLevel level, double x, double y, double z) {
-        super(level, x, y, z, 0.0, 0.0, 0.0);
+    protected WaterDropParticle(ClientLevel clientLevel, double d, double e, double f) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
         this.xd *= 0.3F;
         this.yd = Math.random() * 0.2F + 0.1F;
         this.zd *= 0.3F;

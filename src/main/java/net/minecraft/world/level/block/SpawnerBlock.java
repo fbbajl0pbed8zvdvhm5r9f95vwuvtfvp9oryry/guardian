@@ -43,9 +43,6 @@ public class SpawnerBlock extends BaseEntityBlock {
         );
     }
 
-    /**
-     * Perform side-effects from block dropping, such as creating silverfish
-     */
     @Override
     protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
         super.spawnAfterBreak(state, level, pos, stack, dropExperience);
@@ -53,14 +50,6 @@ public class SpawnerBlock extends BaseEntityBlock {
             int i = 15 + level.random.nextInt(15) + level.random.nextInt(15);
             this.popExperience(level, pos, i);
         }
-    }
-
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     */
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
     }
 
     @Override

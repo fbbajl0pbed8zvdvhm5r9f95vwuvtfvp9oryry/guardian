@@ -233,16 +233,6 @@ public class RedStoneWireBlock extends Block {
             && !state.getValue(WEST).isConnected();
     }
 
-    /**
-     * Updates the shapes of indirect neighbors of this block. This method is analogous to
-     * {@link net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase#updateNeighbourShapes}
-     * but where that method affects the 6 direct neighbors of this block, this method affects
-     * the indirect neighbors, if any.
-     * 
-     * <p>
-     * Currently the only implementation of this method is {@link net.minecraft.world.level.block.RedStoneWireBlock#updateIndirectNeighbourShapes}
-     * where it is used to validate diagonal connections of redstone wire blocks.
-     */
     @Override
     protected void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -391,25 +381,11 @@ public class RedStoneWireBlock extends Block {
         return level.enabledFeatures().contains(FeatureFlags.REDSTONE_EXPERIMENTS);
     }
 
-    /**
-     * Returns the direct signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return !this.shouldSignal ? 0 : blockState.getSignal(blockAccess, pos, side);
     }
 
-    /**
-     * Returns the signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         if (this.shouldSignal && side != Direction.DOWN) {
@@ -442,9 +418,6 @@ public class RedStoneWireBlock extends Block {
         }
     }
 
-    /**
-     * Returns whether this block is capable of emitting redstone signals.
-     */
     @Override
     protected boolean isSignalSource(BlockState state) {
         return this.shouldSignal;
@@ -468,9 +441,6 @@ public class RedStoneWireBlock extends Block {
         }
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int i = state.getValue(POWER);
@@ -491,9 +461,6 @@ public class RedStoneWireBlock extends Block {
         }
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         switch (rotation) {
@@ -517,9 +484,6 @@ public class RedStoneWireBlock extends Block {
         }
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         switch (mirror) {

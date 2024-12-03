@@ -2,13 +2,14 @@ package net.minecraft.server.packs;
 
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.JsonOps;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import javax.annotation.Nullable;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
@@ -23,37 +24,34 @@ public abstract class AbstractPackResources implements PackResources {
 
     @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) throws IOException {
+    public <T> T getMetadataSection(MetadataSectionType<T> type) throws IOException {
         IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
         if (ioSupplier == null) {
             return null;
         }
 
         try (InputStream inputStream = ioSupplier.get()) {
-            return getMetadataFromStream(deserializer, inputStream);
+            return getMetadataFromStream(type, inputStream);
         }
     }
 
     @Nullable
-    public static <T> T getMetadataFromStream(MetadataSectionSerializer<T> deserializer, InputStream inputStream) {
+    public static <T> T getMetadataFromStream(MetadataSectionType<T> type, InputStream stream) {
         JsonObject jsonObject;
-        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             jsonObject = GsonHelper.parse(bufferedReader);
         } catch (Exception exception) {
-            LOGGER.error("Couldn't load {} metadata", deserializer.getMetadataSectionName(), exception);
+            LOGGER.error("Couldn't load {} metadata", type.name(), exception);
             return null;
         }
 
-        if (!jsonObject.has(deserializer.getMetadataSectionName())) {
-            return null;
-        }
-
-        try {
-            return deserializer.fromJson(GsonHelper.getAsJsonObject(jsonObject, deserializer.getMetadataSectionName()));
-        } catch (Exception exception2) {
-            LOGGER.error("Couldn't load {} metadata", deserializer.getMetadataSectionName(), exception2);
-            return null;
-        }
+        return !jsonObject.has(type.name())
+            ? null
+            : type.codec()
+                .parse(JsonOps.INSTANCE, jsonObject.get(type.name()))
+                .ifError(error -> LOGGER.error("Couldn't load {} metadata: {}", type.name(), error))
+                .result()
+                .orElse(null);
     }
 
     @Override

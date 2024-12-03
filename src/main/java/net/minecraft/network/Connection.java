@@ -552,14 +552,14 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     private static ChannelOutboundHandler createFrameEncoder(boolean memoryOnly) {
-        return memoryOnly ? new NoOpFrameEncoder() : new Varint21LengthFieldPrepender();
+        return memoryOnly ? new LocalFrameEncoder() : new Varint21LengthFieldPrepender();
     }
 
     private static ChannelInboundHandler createFrameDecoder(@Nullable BandwidthDebugMonitor bandwithDebugMonitor, boolean memoryOnly) {
         if (!memoryOnly) {
             return new Varint21FrameDecoder(bandwithDebugMonitor);
         } else {
-            return bandwithDebugMonitor != null ? new MonitorFrameDecoder(bandwithDebugMonitor) : new NoOpFrameDecoder();
+            return bandwithDebugMonitor != null ? new MonitoredLocalFrameDecoder(bandwithDebugMonitor) : new LocalFrameDecoder();
         }
     }
 

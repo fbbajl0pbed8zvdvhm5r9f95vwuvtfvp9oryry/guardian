@@ -115,9 +115,6 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         super.doPush(entity);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -229,9 +226,6 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         return Crackiness.GOLEM.byFraction(this.getHealth() / this.getMaxHealth());
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {

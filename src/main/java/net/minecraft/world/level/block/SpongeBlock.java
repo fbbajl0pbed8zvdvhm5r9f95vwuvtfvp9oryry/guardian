@@ -60,34 +60,34 @@ public class SpongeBlock extends Block {
                         queueAdder.accept(validPos.relative(direction));
                     }
                 },
-                currentPos -> {
-                    if (currentPos.equals(pos)) {
-                        return true;
+                blockPos2 -> {
+                    if (blockPos2.equals(pos)) {
+                        return BlockPos.TraversalNodeStatus.ACCEPT;
                     } else {
-                        BlockState blockState = level.getBlockState(currentPos);
-                        FluidState fluidState = level.getFluidState(currentPos);
+                        BlockState blockState = level.getBlockState(blockPos2);
+                        FluidState fluidState = level.getFluidState(blockPos2);
                         if (!fluidState.is(FluidTags.WATER)) {
-                            return false;
+                            return BlockPos.TraversalNodeStatus.SKIP;
                         } else if (blockState.getBlock() instanceof BucketPickup bucketPickup
-                            && !bucketPickup.pickupBlock(null, level, currentPos, blockState).isEmpty()) {
-                            return true;
+                            && !bucketPickup.pickupBlock(null, level, blockPos2, blockState).isEmpty()) {
+                            return BlockPos.TraversalNodeStatus.ACCEPT;
                         } else {
                             if (blockState.getBlock() instanceof LiquidBlock) {
-                                level.setBlock(currentPos, Blocks.AIR.defaultBlockState(), 3);
+                                level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 3);
                             } else {
                                 if (!blockState.is(Blocks.KELP)
                                     && !blockState.is(Blocks.KELP_PLANT)
                                     && !blockState.is(Blocks.SEAGRASS)
                                     && !blockState.is(Blocks.TALL_SEAGRASS)) {
-                                    return false;
+                                    return BlockPos.TraversalNodeStatus.SKIP;
                                 }
 
-                                BlockEntity blockEntity = blockState.hasBlockEntity() ? level.getBlockEntity(currentPos) : null;
-                                dropResources(blockState, level, currentPos, blockEntity);
-                                level.setBlock(currentPos, Blocks.AIR.defaultBlockState(), 3);
+                                BlockEntity blockEntity = blockState.hasBlockEntity() ? level.getBlockEntity(blockPos2) : null;
+                                dropResources(blockState, level, blockPos2, blockEntity);
+                                level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 3);
                             }
 
-                            return true;
+                            return BlockPos.TraversalNodeStatus.ACCEPT;
                         }
                     }
                 }

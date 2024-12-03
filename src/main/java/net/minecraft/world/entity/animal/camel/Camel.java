@@ -89,9 +89,6 @@ public class Camel extends AbstractHorse {
         compound.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK));
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
@@ -159,9 +156,6 @@ public class Camel extends AbstractHorse {
         super.customServerAiStep(level);
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         super.tick();
@@ -345,9 +339,6 @@ public class Camel extends AbstractHorse {
         }
     }
 
-    /**
-     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
-     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.CAMEL_FOOD);
@@ -444,17 +435,14 @@ public class Camel extends AbstractHorse {
         return false;
     }
 
-    /**
-     * Returns {@code true} if the mob is currently able to mate with the specified mob.
-     */
     @Override
     public boolean canMate(Animal otherAnimal) {
         return otherAnimal != this && otherAnimal instanceof Camel camel && this.canParent() && camel.canParent();
     }
 
     @Nullable
-    public Camel getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.CAMEL.create(level, EntitySpawnReason.BREEDING);
+    public Camel getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.CAMEL.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     @Nullable
@@ -639,9 +627,6 @@ public class Camel extends AbstractHorse {
             super(camel);
         }
 
-        /**
-         * Update the Head and Body rendering angles
-         */
         @Override
         public void clientTick() {
             if (!Camel.this.refuseToMove()) {

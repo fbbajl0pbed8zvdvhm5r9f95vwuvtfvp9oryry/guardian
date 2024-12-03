@@ -109,9 +109,6 @@ public class Witch extends Raider implements RangedAttackMob {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 26.0).add(Attributes.MOVEMENT_SPEED, 0.25);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (!this.level().isClientSide && this.isAlive()) {

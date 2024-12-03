@@ -48,9 +48,6 @@ public abstract class TagsProvider<T> implements DataProvider {
         this.lookupProvider = lookupProvider;
     }
 
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
     @Override
     public final String getName() {
         return "Tags for " + this.registryKey.location();

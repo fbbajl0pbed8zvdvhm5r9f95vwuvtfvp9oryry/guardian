@@ -215,19 +215,11 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
-        guiGraphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, -1, false);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, -1);
         this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 

@@ -106,7 +106,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(Blocks.CAKE);
     }
 
@@ -131,9 +131,6 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         return level.getBlockState(pos.below()).isSolid();
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return CakeBlock.FULL_CAKE_SIGNAL;

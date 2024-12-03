@@ -106,8 +106,8 @@ public class StatsScreen extends Screen {
         }
 
         this.layout = headerAndFooterLayout;
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(listener -> {
+            AbstractWidget var10000 = this.addRenderableWidget(listener);
         });
         this.repositionElements();
     }
@@ -232,11 +232,10 @@ public class StatsScreen extends Screen {
         protected int sortOrder;
 
         public ItemStatisticsList(final Minecraft minecraft) {
-            super(minecraft, StatsScreen.this.width, StatsScreen.this.height - 33 - 58, 33, 22);
+            super(minecraft, StatsScreen.this.width, StatsScreen.this.height - 33 - 58, 33, 22, 22);
             this.blockColumns = Lists.newArrayList();
             this.blockColumns.add(Stats.BLOCK_MINED);
             this.itemColumns = Lists.newArrayList(Stats.ITEM_BROKEN, Stats.ITEM_CRAFTED, Stats.ITEM_USED, Stats.ITEM_PICKED_UP, Stats.ITEM_DROPPED);
-            this.setRenderHeader(true, 22);
             Set<Item> set = Sets.newIdentityHashSet();
 
             for (Item item : BuiltInRegistries.ITEM) {
@@ -302,11 +301,16 @@ public class StatsScreen extends Screen {
         }
 
         @Override
-        public int getRowWidth() {
-            return 280;
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            boolean bl = super.mouseClicked(mouseX, mouseY, button);
+            return !bl
+                    && this.clickedHeader(
+                        (int)(mouseX - (this.getX() + this.width / 2.0 - this.getRowWidth() / 2.0)), (int)(mouseY - this.getY()) + (int)this.scrollAmount() - 4
+                    )
+                ? true
+                : bl;
         }
 
-        @Override
         protected boolean clickedHeader(int x, int y) {
             this.headerPressed = -1;
 
@@ -323,8 +327,13 @@ public class StatsScreen extends Screen {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 return true;
             } else {
-                return super.clickedHeader(x, y);
+                return false;
             }
+        }
+
+        @Override
+        public int getRowWidth() {
+            return 280;
         }
 
         private StatType<?> getColumn(int index) {

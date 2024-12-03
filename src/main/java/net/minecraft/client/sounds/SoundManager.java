@@ -271,6 +271,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.stop(sound);
     }
 
+    public void setVolume(SoundInstance sound, float volume) {
+        this.soundEngine.setVolume(sound, volume);
+    }
+
     /**
      * Checks if the specified sound is active (playing or scheduled to be played).
      * @return {@code true} if the sound is active, {@code false} otherwise

@@ -24,74 +24,72 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
     public StructureBlockRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    public void render(
-        StructureBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
+    public void render(StructureBlockEntity structureBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         if (Minecraft.getInstance().player.canUseGameMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
-            BlockPos blockPos = blockEntity.getStructurePos();
-            Vec3i vec3i = blockEntity.getStructureSize();
+            BlockPos blockPos = structureBlockEntity.getStructurePos();
+            Vec3i vec3i = structureBlockEntity.getStructureSize();
             if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
-                if (blockEntity.getMode() == StructureMode.SAVE || blockEntity.getMode() == StructureMode.LOAD) {
+                if (structureBlockEntity.getMode() == StructureMode.SAVE || structureBlockEntity.getMode() == StructureMode.LOAD) {
                     double d = blockPos.getX();
                     double e = blockPos.getZ();
-                    double f = blockPos.getY();
-                    double g = f + vec3i.getY();
-                    double h;
-                    double i;
-                    switch (blockEntity.getMirror()) {
+                    double g = blockPos.getY();
+                    double h = g + vec3i.getY();
+                    double k;
+                    double l;
+                    switch (structureBlockEntity.getMirror()) {
                         case LEFT_RIGHT:
-                            h = vec3i.getX();
-                            i = -vec3i.getZ();
+                            k = vec3i.getX();
+                            l = -vec3i.getZ();
                             break;
                         case FRONT_BACK:
-                            h = -vec3i.getX();
-                            i = vec3i.getZ();
+                            k = -vec3i.getX();
+                            l = vec3i.getZ();
                             break;
                         default:
-                            h = vec3i.getX();
-                            i = vec3i.getZ();
+                            k = vec3i.getX();
+                            l = vec3i.getZ();
                     }
 
-                    double z;
-                    double ab;
-                    double bb;
                     double cb;
-                    switch (blockEntity.getRotation()) {
+                    double db;
+                    double eb;
+                    double fb;
+                    switch (structureBlockEntity.getRotation()) {
                         case CLOCKWISE_90:
-                            z = i < 0.0 ? d : d + 1.0;
-                            ab = h < 0.0 ? e + 1.0 : e;
-                            bb = z - i;
-                            cb = ab + h;
+                            cb = l < 0.0 ? d : d + 1.0;
+                            db = k < 0.0 ? e + 1.0 : e;
+                            eb = cb - l;
+                            fb = db + k;
                             break;
                         case CLOCKWISE_180:
-                            z = h < 0.0 ? d : d + 1.0;
-                            ab = i < 0.0 ? e : e + 1.0;
-                            bb = z - h;
-                            cb = ab - i;
+                            cb = k < 0.0 ? d : d + 1.0;
+                            db = l < 0.0 ? e : e + 1.0;
+                            eb = cb - k;
+                            fb = db - l;
                             break;
                         case COUNTERCLOCKWISE_90:
-                            z = i < 0.0 ? d + 1.0 : d;
-                            ab = h < 0.0 ? e : e + 1.0;
-                            bb = z + i;
-                            cb = ab - h;
+                            cb = l < 0.0 ? d + 1.0 : d;
+                            db = k < 0.0 ? e : e + 1.0;
+                            eb = cb + l;
+                            fb = db - k;
                             break;
                         default:
-                            z = h < 0.0 ? d + 1.0 : d;
-                            ab = i < 0.0 ? e + 1.0 : e;
-                            bb = z + h;
-                            cb = ab + i;
+                            cb = k < 0.0 ? d + 1.0 : d;
+                            db = l < 0.0 ? e + 1.0 : e;
+                            eb = cb + k;
+                            fb = db + l;
                     }
 
-                    float db = 1.0F;
-                    float eb = 0.9F;
-                    float fb = 0.5F;
-                    if (blockEntity.getMode() == StructureMode.SAVE || blockEntity.getShowBoundingBox()) {
-                        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
-                        ShapeRenderer.renderLineBox(poseStack, vertexConsumer, z, f, ab, bb, g, cb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
+                    float gb = 1.0F;
+                    float hb = 0.9F;
+                    float ib = 0.5F;
+                    if (structureBlockEntity.getMode() == StructureMode.SAVE || structureBlockEntity.getShowBoundingBox()) {
+                        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
+                        ShapeRenderer.renderLineBox(poseStack, vertexConsumer, cb, g, db, eb, h, fb, 0.9F, 0.9F, 0.9F, 1.0F, 0.5F, 0.5F, 0.5F);
                     }
 
-                    if (blockEntity.getMode() == StructureMode.SAVE && blockEntity.getShowAir()) {
-                        this.renderInvisibleBlocks(blockEntity, bufferSource, poseStack);
+                    if (structureBlockEntity.getMode() == StructureMode.SAVE && structureBlockEntity.getShowAir()) {
+                        this.renderInvisibleBlocks(structureBlockEntity, multiBufferSource, poseStack);
                     }
                 }
             }
@@ -159,7 +157,7 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
         }
     }
 
-    public boolean shouldRenderOffScreen(StructureBlockEntity blockEntity) {
+    public boolean shouldRenderOffScreen(StructureBlockEntity structureBlockEntity) {
         return true;
     }
 

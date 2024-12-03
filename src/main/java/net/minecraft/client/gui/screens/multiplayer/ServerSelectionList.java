@@ -92,15 +92,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         this.screen.onSelectedChange();
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         ServerSelectionList.Entry entry = this.getSelected();
@@ -167,11 +158,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 ServerSelectionList.SCANNING_LABEL,
                 this.minecraft.screen.width / 2 - this.minecraft.font.width(ServerSelectionList.SCANNING_LABEL) / 2,
                 i,
-                16777215,
-                false
+                -1
             );
             String string = LoadingDotsText.get(Util.getMillis());
-            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, i + 9, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, i + 9, -8355712);
         }
 
         @Override
@@ -200,24 +190,15 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, left + 32 + 3, top + 1, 16777215, false);
-            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), left + 32 + 3, top + 12, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, left + 32 + 3, top + 1, -1);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), left + 32 + 3, top + 12, -8355712);
             if (this.minecraft.options.hideServerAddress) {
-                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, left + 32 + 3, top + 12 + 11, 3158064, false);
+                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, left + 32 + 3, top + 12 + 11, 3158064);
             } else {
-                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), left + 32 + 3, top + 12 + 11, 3158064, false);
+                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), left + 32 + 3, top + 12 + 11, 3158064);
             }
         }
 
-        /**
-         * Called when a mouse button is clicked within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param mouseX the X coordinate of the mouse.
-         * @param mouseY the Y coordinate of the mouse.
-         * @param button the button that was clicked.
-         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             this.screen.setSelected(this);
@@ -312,11 +293,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                     );
             }
 
-            guiGraphics.drawString(this.minecraft.font, this.serverData.name, left + 32 + 3, top + 1, 16777215, false);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.name, left + 32 + 3, top + 1, -1);
             List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, width - 32 - 2);
 
             for (int i = 0; i < Math.min(list.size(), 2); i++) {
-                guiGraphics.drawString(this.minecraft.font, list.get(i), left + 32 + 3, top + 12 + 9 * i, -8355712, false);
+                guiGraphics.drawString(this.minecraft.font, list.get(i), left + 32 + 3, top + 12 + 9 * i, -8355712);
             }
 
             this.drawIcon(guiGraphics, left, top, this.icon.textureLocation());
@@ -354,7 +335,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 : this.serverData.status;
             int l = this.minecraft.font.width(component);
             int m = k - l - 5;
-            guiGraphics.drawString(this.minecraft.font, component, m, top + 1, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, component, m, top + 1, -8355712);
             if (this.statusIconTooltip != null && mouseX >= k && mouseX <= k + 10 && mouseY >= top && mouseY <= top + 8) {
                 this.screen.setTooltipForNextRenderPass(this.statusIconTooltip);
             } else if (this.onlinePlayersTooltip != null && mouseX >= m && mouseX <= m + l && mouseY >= top && mouseY <= top - 1 + 9) {
@@ -453,15 +434,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             return true;
         }
 
-        /**
-         * Called when a keyboard key is pressed within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param keyCode the key code of the pressed key.
-         * @param scanCode the scan code of the pressed key.
-         * @param modifiers the keyboard modifiers.
-         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (Screen.hasShiftDown()) {
@@ -488,15 +460,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             ServerSelectionList.this.ensureVisible(entry);
         }
 
-        /**
-         * Called when a mouse button is clicked within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param mouseX the X coordinate of the mouse.
-         * @param mouseY the Y coordinate of the mouse.
-         * @param button the button that was clicked.
-         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             double d = mouseX - ServerSelectionList.this.getRowLeft();

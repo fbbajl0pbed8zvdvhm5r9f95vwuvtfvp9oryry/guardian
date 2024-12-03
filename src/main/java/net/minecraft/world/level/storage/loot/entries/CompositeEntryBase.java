@@ -36,11 +36,6 @@ public abstract class CompositeEntryBase extends LootPoolEntryContainer {
 
     protected abstract ComposableEntryContainer compose(List<? extends ComposableEntryContainer> children);
 
-    /**
-     * Expand this loot pool entry container by calling {@code entryConsumer} with any applicable entries
-     * 
-     * @return whether this loot pool entry container successfully expanded or not
-     */
     @Override
     public final boolean expand(LootContext lootContext, Consumer<LootPoolEntry> entryConsumer) {
         return !this.canRun(lootContext) ? false : this.composedChildren.expand(lootContext, entryConsumer);

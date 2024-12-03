@@ -250,8 +250,8 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Nullable
-    public Pig getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.PIG.create(level, EntitySpawnReason.BREEDING);
+    public Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.PIG.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     /**

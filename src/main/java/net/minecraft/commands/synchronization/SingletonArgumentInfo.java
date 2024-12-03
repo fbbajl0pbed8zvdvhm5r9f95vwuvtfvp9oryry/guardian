@@ -22,17 +22,17 @@ public class SingletonArgumentInfo<A extends ArgumentType<?>> implements Argumen
         return new SingletonArgumentInfo<>(argumentType);
     }
 
-    public void serializeToNetwork(SingletonArgumentInfo<A>.Template template, FriendlyByteBuf buffer) {
+    public void serializeToNetwork(SingletonArgumentInfo<A>.Template template, FriendlyByteBuf friendlyByteBuf) {
     }
 
-    public void serializeToJson(SingletonArgumentInfo<A>.Template template, JsonObject json) {
+    public void serializeToJson(SingletonArgumentInfo<A>.Template template, JsonObject jsonObject) {
     }
 
-    public SingletonArgumentInfo<A>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+    public SingletonArgumentInfo<A>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
         return this.template;
     }
 
-    public SingletonArgumentInfo<A>.Template unpack(A argument) {
+    public SingletonArgumentInfo<A>.Template unpack(A argumentType) {
         return this.template;
     }
 

@@ -19,8 +19,8 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance).apply(instance, DarkOakTrunkPlacer::new)
     );
 
-    public DarkOakTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
-        super(baseHeight, heightRandA, heightRandB);
+    public DarkOakTrunkPlacer(int i, int j, int k) {
+        super(i, j, k);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
                         this.placeLog(level, blockSetter, random, new BlockPos(k + s, p - v - 1, m + t), config);
                     }
 
-                    list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(n + s, p, o + t), 0, false));
+                    list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(k + s, p, m + t), 0, false));
                 }
             }
         }

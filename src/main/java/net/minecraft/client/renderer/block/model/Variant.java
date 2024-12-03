@@ -8,7 +8,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.math.Transformation;
 import java.lang.reflect.Type;
-import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.BlockModelRotation;
@@ -17,23 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 @Environment(EnvType.CLIENT)
-public class Variant implements ModelState {
-    private final ResourceLocation modelLocation;
-    private final Transformation rotation;
-    private final boolean uvLock;
-    private final int weight;
-
-    public Variant(ResourceLocation modelLocation, Transformation rotation, boolean uvLock, int weight) {
-        this.modelLocation = modelLocation;
-        this.rotation = rotation;
-        this.uvLock = uvLock;
-        this.weight = weight;
-    }
-
-    public ResourceLocation getModelLocation() {
-        return this.modelLocation;
-    }
-
+public record Variant(ResourceLocation modelLocation, Transformation rotation, boolean uvLock, int weight) implements ModelState {
     @Override
     public Transformation getRotation() {
         return this.rotation;
@@ -42,37 +25,6 @@ public class Variant implements ModelState {
     @Override
     public boolean isUvLocked() {
         return this.uvLock;
-    }
-
-    public int getWeight() {
-        return this.weight;
-    }
-
-    @Override
-    public String toString() {
-        return "Variant{modelLocation=" + this.modelLocation + ", rotation=" + this.rotation + ", uvLock=" + this.uvLock + ", weight=" + this.weight + "}";
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else {
-            return !(other instanceof Variant variant)
-                ? false
-                : this.modelLocation.equals(variant.modelLocation)
-                    && Objects.equals(this.rotation, variant.rotation)
-                    && this.uvLock == variant.uvLock
-                    && this.weight == variant.weight;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        int i = this.modelLocation.hashCode();
-        i = 31 * i + this.rotation.hashCode();
-        i = 31 * i + Boolean.valueOf(this.uvLock).hashCode();
-        return 31 * i + this.weight;
     }
 
     @Environment(EnvType.CLIENT)

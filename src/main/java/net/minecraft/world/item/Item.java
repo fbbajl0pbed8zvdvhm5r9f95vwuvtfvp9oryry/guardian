@@ -351,9 +351,13 @@ public class Item implements FeatureElement, ItemLike {
         return this.requiredFeatures;
     }
 
+    public boolean shouldPrintOpWarning(ItemStack stack, @Nullable Player player) {
+        return false;
+    }
+
     public static class Properties {
-        private static final DependantName<Item, String> BLOCK_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("block", resourceKey.location());
-        private static final DependantName<Item, String> ITEM_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("item", resourceKey.location());
+        private static final DependantName<Item, String> BLOCK_DESCRIPTION_ID = key -> Util.makeDescriptionId("block", key.location());
+        private static final DependantName<Item, String> ITEM_DESCRIPTION_ID = key -> Util.makeDescriptionId("item", key.location());
         private final DataComponentMap.Builder components = DataComponentMap.builder().addAll(DataComponents.COMMON_ITEM_COMPONENTS);
         @Nullable
         Item craftingRemainingItem;
@@ -455,11 +459,6 @@ public class Item implements FeatureElement, ItemLike {
 
         protected String effectiveDescriptionId() {
             return this.descriptionId.get(Objects.requireNonNull(this.id, "Item id not set"));
-        }
-
-        public Item.Properties overrideModel(ResourceLocation model) {
-            this.model = DependantName.fixed(model);
-            return this;
         }
 
         public ResourceLocation effectiveModel() {

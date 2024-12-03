@@ -19,10 +19,14 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.profiling.jfr.JvmProfiler;
+import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -77,6 +81,8 @@ public abstract class Structure {
     }
 
     public StructureStart generate(
+        Holder<Structure> structure,
+        ResourceKey<Level> level,
         RegistryAccess registryAccess,
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
@@ -88,6 +94,7 @@ public abstract class Structure {
         LevelHeightAccessor heightAccessor,
         Predicate<Holder<Biome>> validBiome
     ) {
+        ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onStructureGenerate(chunkPos, level, structure);
         Structure.GenerationContext generationContext = new Structure.GenerationContext(
             registryAccess, chunkGenerator, biomeSource, randomState, structureTemplateManager, seed, chunkPos, heightAccessor, validBiome
         );
@@ -96,8 +103,16 @@ public abstract class Structure {
             StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();
             StructureStart structureStart = new StructureStart(this, chunkPos, references, structurePiecesBuilder.build());
             if (structureStart.isValid()) {
+                if (profiledDuration != null) {
+                    profiledDuration.finish(true);
+                }
+
                 return structureStart;
             }
+        }
+
+        if (profiledDuration != null) {
+            profiledDuration.finish(false);
         }
 
         return StructureStart.INVALID_START;
@@ -249,7 +264,7 @@ public abstract class Structure {
                 StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
                 consumer.accept(structurePiecesBuilder);
                 return structurePiecesBuilder;
-            }, structurePiecesBuilder -> (StructurePiecesBuilder)structurePiecesBuilder);
+            }, builder -> (StructurePiecesBuilder)builder);
         }
     }
 

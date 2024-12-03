@@ -11,7 +11,10 @@ import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -20,6 +23,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -28,15 +33,14 @@ import org.slf4j.Logger;
 public final class CustomData {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final CustomData EMPTY = new CustomData(new CompoundTag());
+    private static final String TYPE_TAG = "id";
     public static final Codec<CustomData> CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.AS_CODEC)
         .xmap(CustomData::new, customData -> customData.tag);
     public static final Codec<CustomData> CODEC_WITH_ID = CODEC.validate(
-        customData -> customData.getUnsafe().contains("id", 8)
-            ? DataResult.success(customData)
-            : DataResult.error(() -> "Missing id for entity in: " + customData)
+        data -> data.getUnsafe().contains("id", 8) ? DataResult.success(data) : DataResult.error(() -> "Missing id for entity in: " + data)
     );
     @Deprecated
-    public static final StreamCodec<ByteBuf, CustomData> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(CustomData::new, customData -> customData.tag);
+    public static final StreamCodec<ByteBuf, CustomData> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(CustomData::new, data -> data.tag);
     private final CompoundTag tag;
 
     private CustomData(CompoundTag tag) {
@@ -48,8 +52,8 @@ public final class CustomData {
     }
 
     public static Predicate<ItemStack> itemMatcher(DataComponentType<CustomData> componentType, CompoundTag tag) {
-        return itemStack -> {
-            CustomData customData = itemStack.getOrDefault(componentType, EMPTY);
+        return stack -> {
+            CustomData customData = stack.getOrDefault(componentType, EMPTY);
             return customData.matchedBy(tag);
         };
     }
@@ -79,6 +83,22 @@ public final class CustomData {
         CompoundTag compoundTag = this.tag.copy();
         updater.accept(compoundTag);
         return new CustomData(compoundTag);
+    }
+
+    @Nullable
+    public ResourceLocation parseEntityId() {
+        return !this.tag.contains("id", 8) ? null : ResourceLocation.tryParse(this.tag.getString("id"));
+    }
+
+    @Nullable
+    public <T> T parseEntityType(HolderLookup.Provider registries, ResourceKey<? extends Registry<T>> registryKey) {
+        ResourceLocation resourceLocation = this.parseEntityId();
+        return resourceLocation == null
+            ? null
+            : registries.lookup(registryKey)
+                .flatMap(registryLookup -> registryLookup.get(ResourceKey.create(registryKey, resourceLocation)))
+                .map(Holder::value)
+                .orElse(null);
     }
 
     public void loadInto(Entity entity) {

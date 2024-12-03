@@ -93,9 +93,6 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
         }
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return state.getValue(LEVEL);

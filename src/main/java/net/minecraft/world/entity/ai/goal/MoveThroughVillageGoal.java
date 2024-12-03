@@ -90,10 +90,9 @@ public class MoveThroughVillageGoal extends Goal {
 
         this.poiPos = optional.get().immutable();
         GroundPathNavigation groundPathNavigation = (GroundPathNavigation)this.mob.getNavigation();
-        boolean bl = groundPathNavigation.canOpenDoors();
         groundPathNavigation.setCanOpenDoors(this.canDealWithDoors.getAsBoolean());
         this.path = groundPathNavigation.createPath(this.poiPos, 0);
-        groundPathNavigation.setCanOpenDoors(bl);
+        groundPathNavigation.setCanOpenDoors(true);
         if (this.path == null) {
             Vec3 vec32 = DefaultRandomPos.getPosTowards(this.mob, 10, 7, Vec3.atBottomCenterOf(this.poiPos), (float) (Math.PI / 2));
             if (vec32 == null) {
@@ -102,7 +101,7 @@ public class MoveThroughVillageGoal extends Goal {
 
             groundPathNavigation.setCanOpenDoors(this.canDealWithDoors.getAsBoolean());
             this.path = this.mob.getNavigation().createPath(vec32.x, vec32.y, vec32.z, 0);
-            groundPathNavigation.setCanOpenDoors(bl);
+            groundPathNavigation.setCanOpenDoors(true);
             if (this.path == null) {
                 return false;
             }

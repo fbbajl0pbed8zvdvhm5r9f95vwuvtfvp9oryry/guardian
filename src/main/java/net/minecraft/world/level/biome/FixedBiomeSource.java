@@ -35,10 +35,6 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
         return this.biome;
     }
 
-    /**
-     * Gets the biome at the given quart positions.
-     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
-     */
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z) {
         return this.biome;

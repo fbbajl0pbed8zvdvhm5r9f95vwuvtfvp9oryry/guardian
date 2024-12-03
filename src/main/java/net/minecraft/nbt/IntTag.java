@@ -7,8 +7,8 @@ import java.io.IOException;
 public class IntTag extends NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 12;
     public static final TagType<IntTag> TYPE = new TagType.StaticSize<IntTag>() {
-        public IntTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            return IntTag.valueOf(readAccounted(input, accounter));
+        public IntTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            return IntTag.valueOf(readAccounted(dataInput, nbtAccounter));
         }
 
         @Override
@@ -71,9 +71,6 @@ public class IntTag extends NumericTag {
         return TYPE;
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     public IntTag copy() {
         return this;
     }

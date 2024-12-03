@@ -11,12 +11,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.VillagerHeadModel;
+import net.minecraft.client.model.VillagerLikeModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerDataHolderRenderState;
-import net.minecraft.client.resources.metadata.animation.VillagerMetaDataSection;
+import net.minecraft.client.resources.metadata.animation.VillagerMetadataSection;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -27,7 +27,7 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
 
 @Environment(EnvType.CLIENT)
-public class VillagerProfessionLayer<S extends LivingEntityRenderState & VillagerDataHolderRenderState, M extends EntityModel<S> & VillagerHeadModel>
+public class VillagerProfessionLayer<S extends LivingEntityRenderState & VillagerDataHolderRenderState, M extends EntityModel<S> & VillagerLikeModel>
     extends RenderLayer<S, M> {
     private static final Int2ObjectMap<ResourceLocation> LEVEL_LOCATIONS = Util.make(new Int2ObjectOpenHashMap<>(), map -> {
         map.put(1, ResourceLocation.withDefaultNamespace("stone"));
@@ -36,8 +36,8 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
         map.put(4, ResourceLocation.withDefaultNamespace("emerald"));
         map.put(5, ResourceLocation.withDefaultNamespace("diamond"));
     });
-    private final Object2ObjectMap<VillagerType, VillagerMetaDataSection.Hat> typeHatCache = new Object2ObjectOpenHashMap<>();
-    private final Object2ObjectMap<VillagerProfession, VillagerMetaDataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<VillagerType, VillagerMetadataSection.Hat> typeHatCache = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<VillagerProfession, VillagerMetadataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
     private final String path;
 
@@ -47,48 +47,48 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
         this.path = path;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, S renderState, float yRot, float xRot) {
-        if (!renderState.isInvisible) {
-            VillagerData villagerData = renderState.getVillagerData();
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S livingEntityRenderState, float f, float g) {
+        if (!livingEntityRenderState.isInvisible) {
+            VillagerData villagerData = livingEntityRenderState.getVillagerData();
             VillagerType villagerType = villagerData.getType();
             VillagerProfession villagerProfession = villagerData.getProfession();
-            VillagerMetaDataSection.Hat hat = this.getHatData(this.typeHatCache, "type", BuiltInRegistries.VILLAGER_TYPE, villagerType);
-            VillagerMetaDataSection.Hat hat2 = this.getHatData(this.professionHatCache, "profession", BuiltInRegistries.VILLAGER_PROFESSION, villagerProfession);
+            VillagerMetadataSection.Hat hat = this.getHatData(this.typeHatCache, "type", BuiltInRegistries.VILLAGER_TYPE, villagerType);
+            VillagerMetadataSection.Hat hat2 = this.getHatData(this.professionHatCache, "profession", BuiltInRegistries.VILLAGER_PROFESSION, villagerProfession);
             M entityModel = this.getParentModel();
             entityModel.hatVisible(
-                hat2 == VillagerMetaDataSection.Hat.NONE || hat2 == VillagerMetaDataSection.Hat.PARTIAL && hat != VillagerMetaDataSection.Hat.FULL
+                hat2 == VillagerMetadataSection.Hat.NONE || hat2 == VillagerMetadataSection.Hat.PARTIAL && hat != VillagerMetadataSection.Hat.FULL
             );
             ResourceLocation resourceLocation = this.getResourceLocation("type", BuiltInRegistries.VILLAGER_TYPE.getKey(villagerType));
-            renderColoredCutoutModel(entityModel, resourceLocation, poseStack, bufferSource, packedLight, renderState, -1);
+            renderColoredCutoutModel(entityModel, resourceLocation, poseStack, multiBufferSource, i, livingEntityRenderState, -1);
             entityModel.hatVisible(true);
-            if (villagerProfession != VillagerProfession.NONE && !renderState.isBaby) {
+            if (villagerProfession != VillagerProfession.NONE && !livingEntityRenderState.isBaby) {
                 ResourceLocation resourceLocation2 = this.getResourceLocation("profession", BuiltInRegistries.VILLAGER_PROFESSION.getKey(villagerProfession));
-                renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, bufferSource, packedLight, renderState, -1);
+                renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, multiBufferSource, i, livingEntityRenderState, -1);
                 if (villagerProfession != VillagerProfession.NITWIT) {
                     ResourceLocation resourceLocation3 = this.getResourceLocation(
                         "profession_level", LEVEL_LOCATIONS.get(Mth.clamp(villagerData.getLevel(), 1, LEVEL_LOCATIONS.size()))
                     );
-                    renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, bufferSource, packedLight, renderState, -1);
+                    renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, multiBufferSource, i, livingEntityRenderState, -1);
                 }
             }
         }
     }
 
     private ResourceLocation getResourceLocation(String folder, ResourceLocation location) {
-        return location.withPath(string2 -> "textures/entity/" + this.path + "/" + folder + "/" + string2 + ".png");
+        return location.withPath(name -> "textures/entity/" + this.path + "/" + folder + "/" + name + ".png");
     }
 
-    public <K> VillagerMetaDataSection.Hat getHatData(
-        Object2ObjectMap<K, VillagerMetaDataSection.Hat> cache, String folder, DefaultedRegistry<K> villagerTypeRegistry, K key
+    public <K> VillagerMetadataSection.Hat getHatData(
+        Object2ObjectMap<K, VillagerMetadataSection.Hat> cache, String folder, DefaultedRegistry<K> registry, K key
     ) {
         return cache.computeIfAbsent(
-            key, object2 -> this.resourceManager.getResource(this.getResourceLocation(folder, villagerTypeRegistry.getKey(key))).flatMap(resource -> {
+            key, object2 -> this.resourceManager.getResource(this.getResourceLocation(folder, registry.getKey(key))).flatMap(resource -> {
                 try {
-                    return resource.metadata().getSection(VillagerMetaDataSection.SERIALIZER).map(VillagerMetaDataSection::getHat);
+                    return resource.metadata().getSection(VillagerMetadataSection.TYPE).map(VillagerMetadataSection::hat);
                 } catch (IOException iOException) {
                     return Optional.empty();
                 }
-            }).orElse(VillagerMetaDataSection.Hat.NONE)
+            }).orElse(VillagerMetadataSection.Hat.NONE)
         );
     }
 }

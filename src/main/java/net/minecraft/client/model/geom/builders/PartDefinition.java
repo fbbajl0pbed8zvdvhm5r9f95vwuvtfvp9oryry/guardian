@@ -1,6 +1,5 @@
 package net.minecraft.client.model.geom.builders;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
 import java.util.List;
@@ -30,13 +29,13 @@ public class PartDefinition {
         return this.addOrReplaceChild(name, partDefinition);
     }
 
-    public PartDefinition addOrReplaceChild(String name, PartDefinition chuld) {
-        PartDefinition partDefinition = this.children.put(name, chuld);
+    public PartDefinition addOrReplaceChild(String name, PartDefinition child) {
+        PartDefinition partDefinition = this.children.put(name, child);
         if (partDefinition != null) {
-            chuld.children.putAll(partDefinition.children);
+            child.children.putAll(partDefinition.children);
         }
 
-        return chuld;
+        return child;
     }
 
     public PartDefinition clearChild(String name) {
@@ -55,7 +54,7 @@ public class PartDefinition {
                     Object2ObjectArrayMap::new
                 )
             );
-        List<ModelPart.Cube> list = this.cubes.stream().map(cube -> cube.bake(texWidth, texHeight)).collect(ImmutableList.toImmutableList());
+        List<ModelPart.Cube> list = this.cubes.stream().map(cube -> cube.bake(texWidth, texHeight)).toList();
         ModelPart modelPart = new ModelPart(list, object2ObjectArrayMap);
         modelPart.setInitialPose(this.partPose);
         modelPart.loadPose(this.partPose);

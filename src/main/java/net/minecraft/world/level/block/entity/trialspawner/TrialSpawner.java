@@ -52,8 +52,8 @@ public final class TrialSpawner {
     private static final int MAX_MOB_TRACKING_DISTANCE = 47;
     private static final int MAX_MOB_TRACKING_DISTANCE_SQR = Mth.square(47);
     private static final float SPAWNING_AMBIENT_SOUND_CHANCE = 0.02F;
-    private final Holder<TrialSpawnerConfig> normalConfig;
-    private final Holder<TrialSpawnerConfig> ominousConfig;
+    private Holder<TrialSpawnerConfig> normalConfig;
+    private Holder<TrialSpawnerConfig> ominousConfig;
     private final TrialSpawnerData data;
     private final int requiredPlayerRange;
     private final int targetCooldownLength;
@@ -360,6 +360,13 @@ public final class TrialSpawner {
             level.addParticle(ParticleTypes.SMALL_FLAME, d, e, f, g, h, j * 0.25);
             level.addParticle(ParticleTypes.SMOKE, d, e, f, g, h, j);
         }
+    }
+
+    public void overrideEntityToSpawn(EntityType<?> entityType, Level level) {
+        this.data.reset();
+        this.normalConfig = Holder.direct(this.normalConfig.value().withSpawning(entityType));
+        this.ominousConfig = Holder.direct(this.ominousConfig.value().withSpawning(entityType));
+        this.setState(level, TrialSpawnerState.INACTIVE);
     }
 
     @Deprecated(forRemoval = true)

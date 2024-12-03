@@ -46,8 +46,8 @@ public class SignBlockEntity extends BlockEntity {
         this(BlockEntityType.SIGN, pos, blockState);
     }
 
-    public SignBlockEntity(BlockEntityType type, BlockPos pos, BlockState blockState) {
-        super(type, pos, blockState);
+    public SignBlockEntity(BlockEntityType blockEntityType, BlockPos blockPos, BlockState blockState) {
+        super(blockEntityType, blockPos, blockState);
     }
 
     protected SignText createDefaultSignText() {
@@ -228,11 +228,6 @@ public class SignBlockEntity extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveCustomOnly(registries);
-    }
-
-    @Override
-    public boolean onlyOpCanSetNbt() {
-        return true;
     }
 
     public void setAllowedPlayerEditor(@Nullable UUID playWhoMayEdit) {

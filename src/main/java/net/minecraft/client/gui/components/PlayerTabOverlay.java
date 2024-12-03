@@ -29,7 +29,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
@@ -210,8 +209,7 @@ public class PlayerTabOverlay {
                 if (bl) {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
-                    boolean bl3 = player != null && player.isModelPartShown(PlayerModelPart.HAT);
-                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().texture(), cb, db, 8, bl3, bl2, -1);
+                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().texture(), cb, db, 8, playerInfo2.showHat(), bl2, -1);
                     cb += 9;
                 }
 

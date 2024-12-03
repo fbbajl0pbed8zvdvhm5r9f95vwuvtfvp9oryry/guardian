@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.EnderDragonPart;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.BlockItem;
@@ -110,6 +113,7 @@ public class ClientLevel extends Level {
     private final TickRateManager tickRateManager;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
+    final List<EnderDragonPart> dragonParts = Lists.newArrayList();
     private final Map<MapId, MapItemSavedData> mapData = Maps.newHashMap();
     private static final int CLOUD_COLOR = -1;
     private int skyFlashTime;
@@ -307,7 +311,6 @@ public class ClientLevel extends Level {
     public void onChunkLoaded(ChunkPos chunkPos) {
         this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(chunkPos.x, chunkPos.z));
         this.entityStorage.startTicking(chunkPos);
-        this.levelRenderer.onChunkLoaded(chunkPos);
     }
 
     public void onSectionBecomingNonEmpty(long sectionPos) {
@@ -638,8 +641,10 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public void addParticle(ParticleOptions particleData, boolean forceAlwaysRender, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-        this.levelRenderer.addParticle(particleData, particleData.getType().getOverrideLimiter() || forceAlwaysRender, x, y, z, xSpeed, ySpeed, zSpeed);
+    public void addParticle(
+        ParticleOptions particle, boolean overrideLimiter, boolean alwaysShow, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        this.levelRenderer.addParticle(particle, particle.getType().getOverrideLimiter() || overrideLimiter, alwaysShow, x, y, z, xSpeed, ySpeed, zSpeed);
     }
 
     @Override
@@ -657,6 +662,10 @@ public class ClientLevel extends Level {
     @Override
     public List<AbstractClientPlayer> players() {
         return this.players;
+    }
+
+    public List<EnderDragonPart> dragonParts() {
+        return this.dragonParts;
     }
 
     @Override
@@ -833,9 +842,6 @@ public class ClientLevel extends Level {
         return this.entityStorage.getEntityGetter();
     }
 
-    /**
-     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
-     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[C] W: " + this.chunkSource.gatherStats() + " E: " + this.entityStorage.gatherStats();
@@ -1027,14 +1033,28 @@ public class ClientLevel extends Level {
         }
 
         public void onTrackingStart(Entity entity) {
-            if (entity instanceof AbstractClientPlayer) {
-                ClientLevel.this.players.add((AbstractClientPlayer)entity);
+            switch (entity) {
+                case AbstractClientPlayer abstractClientPlayer:
+                    ClientLevel.this.players.add(abstractClientPlayer);
+                    break;
+                case EnderDragon enderDragon:
+                    ClientLevel.this.dragonParts.addAll(Arrays.asList(enderDragon.getSubEntities()));
+                    break;
+                default:
             }
         }
 
         public void onTrackingEnd(Entity entity) {
             entity.unRide();
-            ClientLevel.this.players.remove(entity);
+            switch (entity) {
+                case AbstractClientPlayer abstractClientPlayer:
+                    ClientLevel.this.players.remove(abstractClientPlayer);
+                    break;
+                case EnderDragon enderDragon:
+                    ClientLevel.this.dragonParts.removeAll(Arrays.asList(enderDragon.getSubEntities()));
+                    break;
+                default:
+            }
         }
 
         public void onSectionChange(Entity entity) {

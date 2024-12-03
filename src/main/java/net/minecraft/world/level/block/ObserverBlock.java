@@ -37,17 +37,11 @@ public class ObserverBlock extends DirectionalBlock {
         builder.add(FACING, POWERED);
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
@@ -97,33 +91,16 @@ public class ObserverBlock extends DirectionalBlock {
         level.updateNeighborsAtExceptFromFacing(blockPos, this, direction, orientation);
     }
 
-    /**
-     * Returns whether this block is capable of emitting redstone signals.
-     */
     @Override
     protected boolean isSignalSource(BlockState state) {
         return true;
     }
 
-    /**
-     * Returns the direct signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return blockState.getSignal(blockAccess, pos, side);
     }
 
-    /**
-     * Returns the signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return blockState.getValue(POWERED) && blockState.getValue(FACING) == side ? 15 : 0;

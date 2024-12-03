@@ -124,20 +124,20 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceKeyArgument<T>, ResourceKeyArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceKeyArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
-            buffer.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(ResourceKeyArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
+            friendlyByteBuf.writeResourceKey(template.registryKey);
         }
 
-        public ResourceKeyArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
-            return new ResourceKeyArgument.Info.Template(buffer.readRegistryKey());
+        public ResourceKeyArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
+            return new ResourceKeyArgument.Info.Template(friendlyByteBuf.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceKeyArgument.Info<T>.Template template, JsonObject json) {
-            json.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(ResourceKeyArgument.Info<T>.Template template, JsonObject jsonObject) {
+            jsonObject.addProperty("registry", template.registryKey.location().toString());
         }
 
-        public ResourceKeyArgument.Info<T>.Template unpack(ResourceKeyArgument<T> argument) {
-            return new ResourceKeyArgument.Info.Template(argument.registryKey);
+        public ResourceKeyArgument.Info<T>.Template unpack(ResourceKeyArgument<T> resourceKeyArgument) {
+            return new ResourceKeyArgument.Info.Template(resourceKeyArgument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceKeyArgument<T>> {
@@ -147,7 +147,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
                 this.registryKey = registryKey;
             }
 
-            public ResourceKeyArgument<T> instantiate(CommandBuildContext context) {
+            public ResourceKeyArgument<T> instantiate(CommandBuildContext commandBuildContext) {
                 return new ResourceKeyArgument<>(this.registryKey);
             }
 

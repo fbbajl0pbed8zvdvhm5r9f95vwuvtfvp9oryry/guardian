@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -32,6 +31,8 @@ import net.minecraft.util.TimeUtil;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -65,6 +66,7 @@ import net.minecraft.world.entity.ai.util.HoverRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -74,6 +76,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
@@ -167,7 +170,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.goalSelector.addGoal(0, new Bee.BeeAttackGoal(this, 1.4F, true));
         this.goalSelector.addGoal(1, new Bee.BeeEnterHiveGoal());
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, itemStack -> itemStack.is(ItemTags.BEE_FOOD), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, stack -> stack.is(ItemTags.BEE_FOOD), false));
         this.goalSelector.addGoal(3, new Bee.ValidateHiveGoal());
         this.goalSelector.addGoal(3, new Bee.ValidateFlowerGoal());
         this.beePollinateGoal = new Bee.BeePollinateGoal();
@@ -575,9 +578,26 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         };
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(false);
-        flyingPathNavigation.setCanPassDoors(true);
         flyingPathNavigation.setRequiredPathLength(48.0F);
         return flyingPathNavigation;
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (this.isFood(itemStack) && itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof FlowerBlock flowerBlock) {
+            MobEffectInstance mobEffectInstance = flowerBlock.getBeeInteractionEffect();
+            if (mobEffectInstance != null) {
+                this.usePlayerItem(player, hand, itemStack);
+                if (!this.level().isClientSide) {
+                    this.addEffect(mobEffectInstance);
+                }
+
+                return InteractionResult.SUCCESS;
+            }
+        }
+
+        return super.mobInteract(player, hand);
     }
 
     /**
@@ -616,8 +636,8 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     @Nullable
-    public Bee getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.BEE.create(level, EntitySpawnReason.BREEDING);
+    public Bee getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.BEE.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -665,6 +685,18 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
     public void setHivePos(BlockPos hivePos) {
         this.hivePos = hivePos;
+    }
+
+    public static boolean attractsBees(BlockState state) {
+        if (state.is(BlockTags.BEE_ATTRACTIVE)) {
+            if (state.getValueOrElse(BlockStateProperties.WATERLOGGED, false)) {
+                return false;
+            } else {
+                return state.is(Blocks.SUNFLOWER) ? state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER : true;
+            }
+        } else {
+            return false;
+        }
     }
 
     abstract class BaseBeeGoal extends Goal {
@@ -1085,7 +1117,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         private List<BlockPos> findNearbyHivesWithSpace() {
             BlockPos blockPos = Bee.this.blockPosition();
             PoiManager poiManager = ((ServerLevel)Bee.this.level()).getPoiManager();
-            Stream<PoiRecord> stream = poiManager.getInRange(holder -> holder.is(PoiTypeTags.BEE_HOME), blockPos, 20, PoiManager.Occupancy.ANY);
+            Stream<PoiRecord> stream = poiManager.getInRange(poiRecord -> poiRecord.is(PoiTypeTags.BEE_HOME), blockPos, 20, PoiManager.Occupancy.ANY);
             return stream.map(PoiRecord::getPos)
                 .filter(Bee.this::doesHiveHaveSpace)
                 .sorted(Comparator.comparingDouble(pos -> pos.distSqr(blockPos)))
@@ -1116,15 +1148,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
     class BeePollinateGoal extends Bee.BaseBeeGoal {
         private static final int MIN_POLLINATION_TICKS = 400;
-        private final Predicate<BlockState> VALID_POLLINATION_BLOCKS = state -> {
-            if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {
-                return false;
-            } else if (state.is(BlockTags.FLOWERS)) {
-                return state.is(Blocks.SUNFLOWER) ? state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER : true;
-            } else {
-                return false;
-            }
-        };
         private static final double ARRIVAL_THRESHOLD = 0.1;
         private static final int POSITION_CHANGE_CHANCE = 25;
         private static final float SPEED_MODIFIER = 0.35F;
@@ -1291,7 +1314,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
                 long l = this.unreachableFlowerCache.getOrDefault(blockPos.asLong(), Long.MIN_VALUE);
                 if (Bee.this.level().getGameTime() < l) {
                     long2LongOpenHashMap.put(blockPos.asLong(), l);
-                } else if (this.VALID_POLLINATION_BLOCKS.test(Bee.this.level().getBlockState(blockPos))) {
+                } else if (Bee.attractsBees(Bee.this.level().getBlockState(blockPos))) {
                     Path path = Bee.this.navigation.createPath(blockPos, 1);
                     if (path != null && path.canReach()) {
                         return Optional.of(blockPos);
@@ -1363,9 +1386,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         private final int validateFlowerCooldown = Mth.nextInt(Bee.this.random, 20, 40);
         private long lastValidateTick = -1L;
 
-        /**
-         * Called when the goal is about to start executing
-         */
         @Override
         public void start() {
             if (Bee.this.savedFlowerPos != null && Bee.this.level().isLoaded(Bee.this.savedFlowerPos) && !this.isFlower(Bee.this.savedFlowerPos)) {
@@ -1386,7 +1406,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         }
 
         private boolean isFlower(BlockPos pos) {
-            return Bee.this.level().getBlockState(pos).is(BlockTags.FLOWERS);
+            return Bee.attractsBees(Bee.this.level().getBlockState(pos));
         }
     }
 

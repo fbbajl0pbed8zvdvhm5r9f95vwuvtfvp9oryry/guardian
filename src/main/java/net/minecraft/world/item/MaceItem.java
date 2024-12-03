@@ -59,9 +59,6 @@ public class MaceItem extends Item {
         return !player.isCreative();
     }
 
-    /**
-     * Current implementations of this method in child classes do not use the entry argument beside ev. They just raise the damage on the stack.
-     */
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (canSmashAttack(attacker)) {

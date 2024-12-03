@@ -408,8 +408,15 @@ public class Enchantments {
                         BlockStateProvider.simple(Blocks.FROSTED_ICE),
                         Optional.of(GameEvent.BLOCK_PLACE)
                     ),
-                    LootItemEntityPropertyCondition.hasProperties(
-                        LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnGround(true))
+                    AllOfCondition.allOf(
+                        LootItemEntityPropertyCondition.hasProperties(
+                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnGround(true))
+                        ),
+                        InvertedLootItemCondition.invert(
+                            LootItemEntityPropertyCondition.hasProperties(
+                                LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().vehicle(EntityPredicate.Builder.entity())
+                            )
+                        )
                     )
                 )
         );
@@ -848,7 +855,7 @@ public class Enchantments {
                 )
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE,
-                    new AddValue(LevelBasedValue.perLevel(0.5F)),
+                    new AddValue(LevelBasedValue.perLevel(1.0F, 0.5F)),
                     LootItemEntityPropertyCondition.hasProperties(
                         LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(holderGetter5, EntityTypeTags.ARROWS).build()
                     )

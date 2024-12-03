@@ -84,15 +84,6 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         this.tickBook();
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int i = (this.width - this.imageWidth) / 2;
@@ -133,7 +124,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                 if ((k < l + 1 || this.minecraft.player.experienceLevel < o) && !this.minecraft.player.getAbilities().instabuild) {
                     guiGraphics.blitSprite(RenderType::guiTextured, ENCHANTMENT_SLOT_DISABLED_SPRITE, m, j + 14 + 19 * l, 108, 19);
                     guiGraphics.blitSprite(RenderType::guiTextured, DISABLED_LEVEL_SPRITES[l], m + 1, j + 15 + 19 * l, 16, 16);
-                    guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, (q & 16711422) >> 1);
+                    guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, (q & 16711422) >> 1, false);
                     q = 4226832;
                 } else {
                     int r = mouseX - (i + 60);
@@ -146,7 +137,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                     }
 
                     guiGraphics.blitSprite(RenderType::guiTextured, ENABLED_LEVEL_SPRITES[l], m + 1, j + 15 + 19 * l, 16, 16);
-                    guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, q);
+                    guiGraphics.drawWordWrap(this.font, formattedText, n, j + 16 + 19 * l, p, q, false);
                     q = 8453920;
                 }
 
@@ -181,14 +172,6 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         Lighting.setupFor3DItems();
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         float f = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);

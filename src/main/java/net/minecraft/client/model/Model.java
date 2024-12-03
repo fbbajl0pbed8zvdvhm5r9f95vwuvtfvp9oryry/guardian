@@ -47,7 +47,7 @@ public abstract class Model {
     public Optional<ModelPart> getAnyDescendantWithName(String name) {
         return name.equals("root")
             ? Optional.of(this.root())
-            : this.root().getAllParts().filter(modelPart -> modelPart.hasChild(name)).findFirst().map(modelPart -> modelPart.getChild(name));
+            : this.root().getAllParts().filter(part -> part.hasChild(name)).findFirst().map(part -> part.getChild(name));
     }
 
     public final List<ModelPart> allParts() {

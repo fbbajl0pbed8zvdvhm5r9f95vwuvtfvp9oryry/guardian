@@ -29,11 +29,8 @@ public record ClientboundStoreCookiePacket(ResourceLocation key, byte[] payload)
         return CommonPacketTypes.CLIENTBOUND_STORE_COOKIE;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ClientCommonPacketListener handler) {
-        handler.handleStoreCookie(this);
+    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
+        clientCommonPacketListener.handleStoreCookie(this);
     }
 }
 

@@ -79,60 +79,58 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
         return LayerDefinition.create(meshDefinition, 32, 16);
     }
 
-    public void render(
-        ConduitBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
-        float f = blockEntity.tickCount + partialTick;
-        if (!blockEntity.isActive()) {
-            float g = blockEntity.getActiveRotation(0.0F);
-            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(bufferSource, RenderType::entitySolid);
+    public void render(ConduitBlockEntity conduitBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        float g = conduitBlockEntity.tickCount + f;
+        if (!conduitBlockEntity.isActive()) {
+            float h = conduitBlockEntity.getActiveRotation(0.0F);
+            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(multiBufferSource, RenderType::entitySolid);
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            poseStack.mulPose(new Quaternionf().rotationY(g * (float) (Math.PI / 180.0)));
-            this.shell.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+            poseStack.mulPose(new Quaternionf().rotationY(h * (float) (Math.PI / 180.0)));
+            this.shell.render(poseStack, vertexConsumer, i, j);
             poseStack.popPose();
         } else {
-            float h = blockEntity.getActiveRotation(partialTick) * (180.0F / (float)Math.PI);
-            float i = Mth.sin(f * 0.1F) / 2.0F + 0.5F;
-            i = i * i + i;
+            float k = conduitBlockEntity.getActiveRotation(f) * (180.0F / (float)Math.PI);
+            float l = Mth.sin(g * 0.1F) / 2.0F + 0.5F;
+            l = l * l + l;
             poseStack.pushPose();
-            poseStack.translate(0.5F, 0.3F + i * 0.2F, 0.5F);
+            poseStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
-            poseStack.mulPose(new Quaternionf().rotationAxis(h * (float) (Math.PI / 180.0), vector3f));
-            this.cage.render(poseStack, ACTIVE_SHELL_TEXTURE.buffer(bufferSource, RenderType::entityCutoutNoCull), packedLight, packedOverlay);
+            poseStack.mulPose(new Quaternionf().rotationAxis(k * (float) (Math.PI / 180.0), vector3f));
+            this.cage.render(poseStack, ACTIVE_SHELL_TEXTURE.buffer(multiBufferSource, RenderType::entityCutoutNoCull), i, j);
             poseStack.popPose();
-            int j = blockEntity.tickCount / 66 % 3;
+            int m = conduitBlockEntity.tickCount / 66 % 3;
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
-            if (j == 1) {
+            if (m == 1) {
                 poseStack.mulPose(new Quaternionf().rotationX((float) (Math.PI / 2)));
-            } else if (j == 2) {
+            } else if (m == 2) {
                 poseStack.mulPose(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            VertexConsumer vertexConsumer2 = (j == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(bufferSource, RenderType::entityCutoutNoCull);
-            this.wind.render(poseStack, vertexConsumer2, packedLight, packedOverlay);
+            VertexConsumer vertexConsumer2 = (m == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(multiBufferSource, RenderType::entityCutoutNoCull);
+            this.wind.render(poseStack, vertexConsumer2, i, j);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
             poseStack.scale(0.875F, 0.875F, 0.875F);
             poseStack.mulPose(new Quaternionf().rotationXYZ((float) Math.PI, 0.0F, (float) Math.PI));
-            this.wind.render(poseStack, vertexConsumer2, packedLight, packedOverlay);
+            this.wind.render(poseStack, vertexConsumer2, i, j);
             poseStack.popPose();
             Camera camera = this.renderer.camera;
             poseStack.pushPose();
-            poseStack.translate(0.5F, 0.3F + i * 0.2F, 0.5F);
+            poseStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            float k = -camera.getYRot();
-            poseStack.mulPose(new Quaternionf().rotationYXZ(k * (float) (Math.PI / 180.0), camera.getXRot() * (float) (Math.PI / 180.0), (float) Math.PI));
-            float l = 1.3333334F;
+            float n = -camera.getYRot();
+            poseStack.mulPose(new Quaternionf().rotationYXZ(n * (float) (Math.PI / 180.0), camera.getXRot() * (float) (Math.PI / 180.0), (float) Math.PI));
+            float o = 1.3333334F;
             poseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             this.eye
                 .render(
                     poseStack,
-                    (blockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(bufferSource, RenderType::entityCutoutNoCull),
-                    packedLight,
-                    packedOverlay
+                    (conduitBlockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(multiBufferSource, RenderType::entityCutoutNoCull),
+                    i,
+                    j
                 );
             poseStack.popPose();
         }

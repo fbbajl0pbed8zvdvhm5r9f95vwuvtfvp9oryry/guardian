@@ -299,9 +299,6 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         builder.add(UP, NORTH_WALL, EAST_WALL, WEST_WALL, SOUTH_WALL, WATERLOGGED);
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         switch (rotation) {
@@ -325,9 +322,6 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         switch (mirror) {

@@ -349,7 +349,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.forceDifficulty();
         this.prepareLevels(chunkProgressListener);
         if (profiledDuration != null) {
-            profiledDuration.finish();
+            profiledDuration.finish(true);
         }
 
         if (bl) {
@@ -835,9 +835,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         MinecraftServer.fatalException.compareAndSet(null, fatalException);
     }
 
-    /**
-     * Drive the executor until the given BooleanSupplier returns true
-     */
     @Override
     public void managedBlock(BooleanSupplier isDone) {
         super.managedBlock(() -> throwIfFatalException() && isDone.getAsBoolean());

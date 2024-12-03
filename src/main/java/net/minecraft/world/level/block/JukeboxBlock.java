@@ -39,9 +39,6 @@ public class JukeboxBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(HAS_RECORD, false));
     }
 
-    /**
-     * Called by BlockItem after this block has been placed.
-     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
@@ -90,21 +87,11 @@ public class JukeboxBlock extends BaseEntityBlock {
         return new JukeboxBlockEntity(pos, state);
     }
 
-    /**
-     * Returns whether this block is capable of emitting redstone signals.
-     */
     @Override
     public boolean isSignalSource(BlockState state) {
         return true;
     }
 
-    /**
-     * Returns the signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity && jukeboxBlockEntity.getSongPlayer().isPlaying() ? 15 : 0;
@@ -115,20 +102,9 @@ public class JukeboxBlock extends BaseEntityBlock {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity ? jukeboxBlockEntity.getComparatorOutput() : 0;
-    }
-
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     */
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
     }
 
     @Override

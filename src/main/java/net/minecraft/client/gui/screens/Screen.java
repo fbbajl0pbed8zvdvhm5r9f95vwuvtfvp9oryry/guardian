@@ -115,14 +115,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
@@ -132,15 +124,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256 && this.shouldCloseOnEsc()) {
@@ -348,9 +331,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.setInitialFocus();
     }
 
-    /**
-     * {@return a List containing all GUI element children of this GUI element}
-     */
     @Override
     public List<? extends GuiEventListener> children() {
         return this.children;
@@ -470,14 +450,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    /**
-     * Checks if the given mouse coordinates are over the GUI element.
-     * <p>
-     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return true;
@@ -551,8 +523,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
-        List<NarratableEntry> list = this.narratables
+        List<? extends NarratableEntry> list = this.narratables
             .stream()
+            .flatMap(narratableEntry -> narratableEntry.getNarratables().stream())
             .filter(NarratableEntry::isActive)
             .sorted(Comparator.comparingInt(TabOrderedElement::getTabOrderGroup))
             .toList();
@@ -643,9 +616,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return false;
     }
 
-    /**
-     * {@return the {@link ScreenRectangle} occupied by the GUI element}
-     */
     @Override
     public ScreenRectangle getRectangle() {
         return new ScreenRectangle(0, 0, this.width, this.height);

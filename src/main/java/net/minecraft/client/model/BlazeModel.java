@@ -66,37 +66,37 @@ public class BlazeModel extends EntityModel<LivingEntityRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    public void setupAnim(LivingEntityRenderState renderState) {
-        super.setupAnim(renderState);
-        float f = renderState.ageInTicks * (float) Math.PI * -0.1F;
+    public void setupAnim(LivingEntityRenderState livingEntityRenderState) {
+        super.setupAnim(livingEntityRenderState);
+        float f = livingEntityRenderState.ageInTicks * (float) Math.PI * -0.1F;
 
         for (int i = 0; i < 4; i++) {
-            this.upperBodyParts[i].y = -2.0F + Mth.cos((i * 2 + renderState.ageInTicks) * 0.25F);
+            this.upperBodyParts[i].y = -2.0F + Mth.cos((i * 2 + livingEntityRenderState.ageInTicks) * 0.25F);
             this.upperBodyParts[i].x = Mth.cos(f) * 9.0F;
             this.upperBodyParts[i].z = Mth.sin(f) * 9.0F;
             f += (float) (Math.PI / 2);
         }
 
-        f = (float) (Math.PI / 4) + renderState.ageInTicks * (float) Math.PI * 0.03F;
+        f = (float) (Math.PI / 4) + livingEntityRenderState.ageInTicks * (float) Math.PI * 0.03F;
 
         for (int j = 4; j < 8; j++) {
-            this.upperBodyParts[j].y = 2.0F + Mth.cos((j * 2 + renderState.ageInTicks) * 0.25F);
+            this.upperBodyParts[j].y = 2.0F + Mth.cos((j * 2 + livingEntityRenderState.ageInTicks) * 0.25F);
             this.upperBodyParts[j].x = Mth.cos(f) * 7.0F;
             this.upperBodyParts[j].z = Mth.sin(f) * 7.0F;
             f += (float) (Math.PI / 2);
         }
 
-        f = 0.47123894F + renderState.ageInTicks * (float) Math.PI * -0.05F;
+        f = 0.47123894F + livingEntityRenderState.ageInTicks * (float) Math.PI * -0.05F;
 
         for (int k = 8; k < 12; k++) {
-            this.upperBodyParts[k].y = 11.0F + Mth.cos((k * 1.5F + renderState.ageInTicks) * 0.5F);
+            this.upperBodyParts[k].y = 11.0F + Mth.cos((k * 1.5F + livingEntityRenderState.ageInTicks) * 0.5F);
             this.upperBodyParts[k].x = Mth.cos(f) * 5.0F;
             this.upperBodyParts[k].z = Mth.sin(f) * 5.0F;
             f += (float) (Math.PI / 2);
         }
 
-        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = livingEntityRenderState.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = livingEntityRenderState.xRot * (float) (Math.PI / 180.0);
     }
 }
 

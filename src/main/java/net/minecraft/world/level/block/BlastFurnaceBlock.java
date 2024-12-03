@@ -42,11 +42,6 @@ public class BlastFurnaceBlock extends AbstractFurnaceBlock {
         return createFurnaceTicker(level, blockEntityType, BlockEntityType.BLAST_FURNACE);
     }
 
-    /**
-     * Called to open this furnace's container.
-     * 
-     * @see #use
-     */
     @Override
     protected void openContainer(Level level, BlockPos pos, Player player) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
@@ -56,9 +51,6 @@ public class BlastFurnaceBlock extends AbstractFurnaceBlock {
         }
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {

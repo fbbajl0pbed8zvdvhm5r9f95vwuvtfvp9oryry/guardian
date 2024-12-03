@@ -52,9 +52,6 @@ public abstract class BaseFireBlock extends Block {
         return DOWN_AABB;
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(24) == 0) {

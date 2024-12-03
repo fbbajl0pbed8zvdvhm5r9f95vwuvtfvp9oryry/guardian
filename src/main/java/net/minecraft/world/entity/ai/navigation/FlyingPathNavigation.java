@@ -19,13 +19,9 @@ public class FlyingPathNavigation extends PathNavigation {
     @Override
     protected PathFinder createPathFinder(int maxVisitedNodes) {
         this.nodeEvaluator = new FlyNodeEvaluator();
-        this.nodeEvaluator.setCanPassDoors(true);
         return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
-    /**
-     * Checks if the specified entity can safely walk to the specified location.
-     */
     @Override
     protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
         return isClearForMovementBetween(this.mob, posVec31, posVec32, true);
@@ -79,18 +75,6 @@ public class FlyingPathNavigation extends PathNavigation {
 
     public void setCanOpenDoors(boolean canOpenDoors) {
         this.nodeEvaluator.setCanOpenDoors(canOpenDoors);
-    }
-
-    public boolean canPassDoors() {
-        return this.nodeEvaluator.canPassDoors();
-    }
-
-    public void setCanPassDoors(boolean canEnterDoors) {
-        this.nodeEvaluator.setCanPassDoors(canEnterDoors);
-    }
-
-    public boolean canOpenDoors() {
-        return this.nodeEvaluator.canPassDoors();
     }
 
     @Override

@@ -24,7 +24,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nonnull;
@@ -227,7 +226,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected float animStep;
     protected float animStepO;
     protected float rotOffs;
-    protected int deathScore;
     /**
      * Damage taken in the last hit. Mobs are resistant to damage less than this for a short time after taking damage.
      */
@@ -448,6 +446,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
                         this.hurt(this.damageSources().drown(), 2.0F);
                     }
+                } else if (this.getAirSupply() < this.getMaxAirSupply()) {
+                    this.setAirSupply(this.increaseAirSupply(this.getAirSupply()));
                 }
 
                 if (!this.level().isClientSide && this.isPassenger() && this.getVehicle() != null && this.getVehicle().dismountsUnderwater()) {
@@ -1209,27 +1209,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
             this.hurtTime = this.hurtDuration;
         }
 
-        Entity entity2 = damageSource.getEntity();
-        if (entity2 != null) {
-            if (entity2 instanceof LivingEntity livingEntity2
-                && !damageSource.is(DamageTypeTags.NO_ANGER)
-                && (!damageSource.is(DamageTypes.WIND_CHARGE) || !this.getType().is(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
-                this.setLastHurtByMob(livingEntity2);
-            }
-
-            if (entity2 instanceof Player player) {
-                this.lastHurtByPlayerTime = 100;
-                this.lastHurtByPlayer = player;
-            } else if (entity2 instanceof Wolf wolf && wolf.isTame()) {
-                this.lastHurtByPlayerTime = 100;
-                if (wolf.getOwner() instanceof Player player2) {
-                    this.lastHurtByPlayer = player2;
-                } else {
-                    this.lastHurtByPlayer = null;
-                }
-            }
-        }
-
+        this.resolveMobResponsibleForDamage(damageSource);
+        this.resolvePlayerResponsibleForDamage(damageSource);
         if (bl2) {
             if (bl) {
                 level.broadcastEntityEvent(this, (byte)29);
@@ -1289,11 +1270,40 @@ public abstract class LivingEntity extends Entity implements Attackable {
             }
         }
 
-        if (entity2 instanceof ServerPlayer serverPlayer2) {
+        if (damageSource.getEntity() instanceof ServerPlayer serverPlayer2) {
             CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(serverPlayer2, this, damageSource, f, amount, bl);
         }
 
         return bl3;
+    }
+
+    protected void resolveMobResponsibleForDamage(DamageSource damageSource) {
+        if (damageSource.getEntity() instanceof LivingEntity livingEntity
+            && !damageSource.is(DamageTypeTags.NO_ANGER)
+            && (!damageSource.is(DamageTypes.WIND_CHARGE) || !this.getType().is(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
+            this.setLastHurtByMob(livingEntity);
+        }
+    }
+
+    @Nullable
+    protected Player resolvePlayerResponsibleForDamage(DamageSource damageSource) {
+        Entity entity = damageSource.getEntity();
+        if (entity instanceof Player player) {
+            this.lastHurtByPlayerTime = 100;
+            this.lastHurtByPlayer = player;
+            return player;
+        } else if (entity instanceof Wolf wolf && wolf.isTame()) {
+            this.lastHurtByPlayerTime = 100;
+            if (wolf.getOwner() instanceof Player player2) {
+                this.lastHurtByPlayer = player2;
+            } else {
+                this.lastHurtByPlayer = null;
+            }
+
+            return this.lastHurtByPlayer;
+        } else {
+            return null;
+        }
     }
 
     protected void blockUsingShield(LivingEntity attacker) {
@@ -1410,8 +1420,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         if (!this.isRemoved() && !this.dead) {
             Entity entity = damageSource.getEntity();
             LivingEntity livingEntity = this.getKillCredit();
-            if (this.deathScore >= 0 && livingEntity != null) {
-                livingEntity.awardKillScore(this, this.deathScore, damageSource);
+            if (livingEntity != null) {
+                livingEntity.awardKillScore(this, damageSource);
             }
 
             if (this.isSleeping()) {
@@ -1618,6 +1628,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return this.activeLocationDependentEnchantments.computeIfAbsent(slot, equipmentSlot -> new Reference2ObjectArrayMap<>());
     }
 
+    public boolean canBeNameTagged() {
+        return true;
+    }
+
     public LivingEntity.Fallsounds getFallSounds() {
         return new LivingEntity.Fallsounds(SoundEvents.GENERIC_SMALL_FALL, SoundEvents.GENERIC_BIG_FALL);
     }
@@ -1664,31 +1678,23 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return !this.isRemoved() && this.getHealth() > 0.0F;
     }
 
-    public boolean isLookingAtMe(
-        LivingEntity entity, double tolerance, boolean scaleByDistance, boolean visual, Predicate<LivingEntity> filter, DoubleSupplier... yValues
-    ) {
-        if (!filter.test(entity)) {
-            return false;
-        }
-
+    public boolean isLookingAtMe(LivingEntity entity, double tolerance, boolean scaleByDistance, boolean visual, double... yValues) {
         Vec3 vec3 = entity.getViewVector(1.0F).normalize();
 
-        for (DoubleSupplier doubleSupplier : yValues) {
-            Vec3 vec32 = new Vec3(this.getX() - entity.getX(), doubleSupplier.getAsDouble() - entity.getEyeY(), this.getZ() - entity.getZ());
-            double d = vec32.length();
+        for (double d : yValues) {
+            Vec3 vec32 = new Vec3(this.getX() - entity.getX(), d - entity.getEyeY(), this.getZ() - entity.getZ());
+            double e = vec32.length();
             vec32 = vec32.normalize();
-            double e = vec3.dot(vec32);
-            if (e > 1.0 - tolerance / (scaleByDistance ? d : 1.0)) {
-                return entity.hasLineOfSight(this, visual ? ClipContext.Block.VISUAL : ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, doubleSupplier);
+            double f = vec3.dot(vec32);
+            if (f > 1.0 - tolerance / (scaleByDistance ? e : 1.0)
+                && entity.hasLineOfSight(this, visual ? ClipContext.Block.VISUAL : ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, d)) {
+                return true;
             }
         }
 
         return false;
     }
 
-    /**
-     * The maximum height from where the entity is allowed to jump (used in pathfinder)
-     */
     @Override
     public int getMaxFallDistance() {
         return this.getComfortableFallDistance(0.0F);
@@ -2099,7 +2105,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     public boolean isHolding(Item item) {
-        return this.isHolding(itemStack -> itemStack.is(item));
+        return this.isHolding(stack -> stack.is(item));
     }
 
     public boolean isHolding(Predicate<ItemStack> predicate) {
@@ -2968,10 +2974,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             if (i % 10 == 0) {
                 int j = i / 10;
                 if (j % 2 == 0) {
-                    List<EquipmentSlot> list = EquipmentSlot.VALUES
-                        .stream()
-                        .filter(equipmentSlotx -> canGlideUsing(this.getItemBySlot(equipmentSlotx), equipmentSlotx))
-                        .toList();
+                    List<EquipmentSlot> list = EquipmentSlot.VALUES.stream().filter(slot -> canGlideUsing(this.getItemBySlot(slot), slot)).toList();
                     EquipmentSlot equipmentSlot = Util.getRandom(list, this.random);
                     this.getItemBySlot(equipmentSlot).hurtAndBreak(1, this, equipmentSlot);
                 }
@@ -3152,19 +3155,17 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     public boolean hasLineOfSight(Entity entity) {
-        return this.hasLineOfSight(entity, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity::getEyeY);
+        return this.hasLineOfSight(entity, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity.getEyeY());
     }
 
-    public boolean hasLineOfSight(Entity entity, ClipContext.Block blockClipContext, ClipContext.Fluid fluidClipContext, DoubleSupplier eyeY) {
+    public boolean hasLineOfSight(Entity entity, ClipContext.Block block, ClipContext.Fluid fluid, double y) {
         if (entity.level() != this.level()) {
             return false;
         }
 
         Vec3 vec3 = new Vec3(this.getX(), this.getEyeY(), this.getZ());
-        Vec3 vec32 = new Vec3(entity.getX(), eyeY.getAsDouble(), entity.getZ());
-        return vec32.distanceTo(vec3) > 128.0
-            ? false
-            : this.level().clip(new ClipContext(vec3, vec32, blockClipContext, fluidClipContext, this)).getType() == HitResult.Type.MISS;
+        Vec3 vec32 = new Vec3(entity.getX(), y, entity.getZ());
+        return vec32.distanceTo(vec3) > 128.0 ? false : this.level().clip(new ClipContext(vec3, vec32, block, fluid, this)).getType() == HitResult.Type.MISS;
     }
 
     /**
@@ -3613,7 +3614,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     private boolean checkBedExists() {
-        return this.getSleepingPos().map(blockPos -> this.level().getBlockState(blockPos).getBlock() instanceof BedBlock).orElse(false);
+        return this.getSleepingPos().map(pos -> this.level().getBlockState(pos).getBlock() instanceof BedBlock).orElse(false);
     }
 
     public void stopSleeping() {
@@ -3728,7 +3729,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     private static SlotAccess createEquipmentSlotAccess(LivingEntity entity, EquipmentSlot slot) {
         return slot != EquipmentSlot.HEAD && slot != EquipmentSlot.MAINHAND && slot != EquipmentSlot.OFFHAND
-            ? SlotAccess.forEquipmentSlot(entity, slot, itemStack -> itemStack.isEmpty() || entity.getEquipmentSlotForItem(itemStack) == slot)
+            ? SlotAccess.forEquipmentSlot(entity, slot, stack -> stack.isEmpty() || entity.getEquipmentSlotForItem(stack) == slot)
             : SlotAccess.forEquipmentSlot(entity, slot);
     }
 

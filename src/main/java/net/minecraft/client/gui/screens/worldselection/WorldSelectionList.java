@@ -124,15 +124,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         this.pendingLevels = this.loadLevels();
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (CommonInputs.selected(keyCode)) {
@@ -223,7 +214,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
     }
 
     private void notifyListUpdated() {
-        this.clampScrollAmount();
+        this.refreshScrollAmount();
         this.screen.triggerImmediateNarration(true);
     }
 
@@ -236,9 +227,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         return 270;
     }
 
-    public void setSelected(@Nullable WorldSelectionList.Entry selected) {
-        super.setSelected(selected);
-        this.screen.updateButtonStatus(selected instanceof WorldSelectionList.WorldListEntry worldListEntry ? worldListEntry.summary : null);
+    public void setSelected(@Nullable WorldSelectionList.Entry entry) {
+        super.setSelected(entry);
+        this.screen.updateButtonStatus(entry instanceof WorldSelectionList.WorldListEntry worldListEntry ? worldListEntry.summary : null);
     }
 
     public Optional<WorldSelectionList.WorldListEntry> getSelectedOpt() {
@@ -281,11 +272,11 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         ) {
             int i = (this.minecraft.screen.width - this.minecraft.font.width(LOADING_LABEL)) / 2;
             int j = top + (height - 9) / 2;
-            guiGraphics.drawString(this.minecraft.font, LOADING_LABEL, i, j, 16777215, false);
+            guiGraphics.drawString(this.minecraft.font, LOADING_LABEL, i, j, -1);
             String string = LoadingDotsText.get(Util.getMillis());
             int k = (this.minecraft.screen.width - this.minecraft.font.width(string)) / 2;
             int l = j + 9;
-            guiGraphics.drawString(this.minecraft.font, string, k, l, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, string, k, l, -8355712);
         }
 
         @Override
@@ -377,9 +368,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             }
 
             Component component = this.summary.getInfo();
-            guiGraphics.drawString(this.minecraft.font, string, left + 32 + 3, top + 1, 16777215, false);
-            guiGraphics.drawString(this.minecraft.font, string2, left + 32 + 3, top + 9 + 3, -8355712, false);
-            guiGraphics.drawString(this.minecraft.font, component, left + 32 + 3, top + 9 + 9 + 3, -8355712, false);
+            guiGraphics.drawString(this.minecraft.font, string, left + 32 + 3, top + 1, -1);
+            guiGraphics.drawString(this.minecraft.font, string2, left + 32 + 3, top + 9 + 3, -8355712);
+            guiGraphics.drawString(this.minecraft.font, component, left + 32 + 3, top + 9 + 9 + 3, -8355712);
             guiGraphics.blit(RenderType::guiTextured, this.icon.textureLocation(), left, top, 0.0F, 0.0F, 32, 32, 32, 32);
             if (this.minecraft.options.touchscreen().get() || hovering) {
                 guiGraphics.fill(left, top, left + 32, top + 32, -1601138544);
@@ -440,15 +431,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             }
         }
 
-        /**
-         * Called when a mouse button is clicked within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param mouseX the X coordinate of the mouse.
-         * @param mouseY the Y coordinate of the mouse.
-         * @param button the button that was clicked.
-         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (!this.summary.primaryActionActive()) {

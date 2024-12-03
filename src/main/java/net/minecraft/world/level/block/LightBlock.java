@@ -70,9 +70,6 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
         return state.getFluidState().isEmpty();
     }
 
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;
@@ -107,15 +104,12 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return setLightOnStack(super.getCloneItemStack(level, pos, state), state.getValue(LEVEL));
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return setLightOnStack(super.getCloneItemStack(level, pos, state, includeData), state.getValue(LEVEL));
     }
 
     public static ItemStack setLightOnStack(ItemStack stack, int light) {
-        if (light != 15) {
-            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(LEVEL, light));
-        }
-
+        stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(LEVEL, light));
         return stack;
     }
 }

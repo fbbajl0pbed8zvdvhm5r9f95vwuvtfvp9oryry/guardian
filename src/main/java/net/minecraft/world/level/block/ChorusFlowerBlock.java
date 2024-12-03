@@ -65,9 +65,6 @@ public class ChorusFlowerBlock extends Block {
         return BLOCK_SUPPORT_SHAPE;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos blockPos = pos.above();

@@ -40,9 +40,6 @@ public class OminousItemSpawner extends Entity {
         return ominousItemSpawner;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         super.tick();
@@ -112,9 +109,6 @@ public class OminousItemSpawner extends Entity {
         builder.define(DATA_ITEM, ItemStack.EMPTY);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         ItemStack itemStack = tag.contains("item", 10)
@@ -153,9 +147,6 @@ public class OminousItemSpawner extends Entity {
         return PushReaction.IGNORE;
     }
 
-    /**
-     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
-     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return true;

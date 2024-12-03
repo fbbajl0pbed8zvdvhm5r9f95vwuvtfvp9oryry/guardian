@@ -8,6 +8,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -93,9 +95,6 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
 
     abstract SoundEvent getStepSound();
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         boolean bl = this.isSunBurnTick();
@@ -219,6 +218,11 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     @Override
     public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
         return projectileWeapon == Items.BOW;
+    }
+
+    @Override
+    public TagKey<Item> getPreferredWeaponType() {
+        return ItemTags.SKELETON_PREFERRED_WEAPONS;
     }
 
     /**

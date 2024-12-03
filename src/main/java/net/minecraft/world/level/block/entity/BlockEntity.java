@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -138,14 +137,6 @@ public abstract class BlockEntity {
         tag.putString("id", BlockEntityType.getKey(entityType).toString());
     }
 
-    public void saveToItem(ItemStack stack, HolderLookup.Provider registries) {
-        CompoundTag compoundTag = this.saveCustomOnly(registries);
-        this.removeComponentsFromTag(compoundTag);
-        stack.clearComponents();
-        BlockItem.setBlockEntityData(stack, this.getType(), compoundTag);
-        stack.applyComponents(this.collectComponents());
-    }
-
     private void saveMetadata(CompoundTag tag) {
         this.saveId(tag);
         tag.putInt("x", this.worldPosition.getX());
@@ -247,10 +238,6 @@ public abstract class BlockEntity {
         return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName();
     }
 
-    public boolean onlyOpCanSetNbt() {
-        return false;
-    }
-
     public BlockEntityType<?> getType() {
         return this.type;
     }
@@ -271,6 +258,7 @@ public abstract class BlockEntity {
     public final void applyComponents(DataComponentMap components, DataComponentPatch patch) {
         final Set<DataComponentType<?>> set = new HashSet<>();
         set.add(DataComponents.BLOCK_ENTITY_DATA);
+        set.add(DataComponents.BLOCK_STATE);
         final DataComponentMap dataComponentMap = PatchedDataComponentMap.fromPatch(components, patch);
         this.applyImplicitComponents(new BlockEntity.DataComponentInput() {
             @Nullable

@@ -30,17 +30,16 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -62,6 +61,7 @@ public class GuiGraphics {
     private final MultiBufferSource.BufferSource bufferSource;
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
     private final GuiSpriteManager sprites;
+    private final ItemStackRenderState scratchItemStackRenderState = new ItemStackRenderState();
 
     private GuiGraphics(Minecraft minecraft, PoseStack pose, MultiBufferSource.BufferSource bufferSource) {
         this.minecraft = minecraft;
@@ -173,7 +173,8 @@ public class GuiGraphics {
      * @param maxY the maximum y-coordinate of the scissor region.
      */
     public void enableScissor(int minX, int minY, int maxX, int maxY) {
-        this.applyScissor(this.scissorStack.push(new ScreenRectangle(minX, minY, maxX - minX, maxY - minY)));
+        ScreenRectangle screenRectangle = new ScreenRectangle(minX, minY, maxX - minX, maxY - minY).transformAxisAligned(this.pose.last().pose());
+        this.applyScissor(this.scissorStack.push(screenRectangle));
     }
 
     /**
@@ -504,8 +505,12 @@ public class GuiGraphics {
      * @param color the color of the text.
      */
     public void drawWordWrap(Font font, FormattedText text, int x, int y, int lineWidth, int color) {
+        this.drawWordWrap(font, text, x, y, lineWidth, color, true);
+    }
+
+    public void drawWordWrap(Font font, FormattedText text, int x, int y, int lineWidth, int color, boolean dropShadow) {
         for (FormattedCharSequence formattedCharSequence : font.split(text, lineWidth)) {
-            this.drawString(font, formattedCharSequence, x, y, color, false);
+            this.drawString(font, formattedCharSequence, x, y, color, dropShadow);
             y += 9;
         }
     }
@@ -573,7 +578,9 @@ public class GuiGraphics {
         if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
             this.blitSprite(renderTypeGetter, textureAtlasSprite, textureWidth, textureHeight, uPosition, vPosition, x, y, uWidth, vHeight, -1);
         } else {
-            this.blitSprite(renderTypeGetter, textureAtlasSprite, x, y, uWidth, vHeight);
+            this.enableScissor(x, y, x + uWidth, y + vHeight);
+            this.blitSprite(renderTypeGetter, sprite, x - uPosition, y - vPosition, textureWidth, textureHeight, -1);
+            this.disableScissor();
         }
     }
 
@@ -773,7 +780,7 @@ public class GuiGraphics {
                 sprite,
                 x + blitOffset - j,
                 y + k,
-                i,
+                j,
                 width - l - k,
                 nineSlice.width() - j,
                 k,
@@ -1047,40 +1054,19 @@ public class GuiGraphics {
      */
     private void renderItem(@Nullable LivingEntity entity, @Nullable Level level, ItemStack stack, int x, int y, int seed, int guiOffset) {
         if (!stack.isEmpty()) {
-            BakedModel bakedModel = this.minecraft.getItemRenderer().getModel(stack, level, entity, seed);
+            this.minecraft.getItemModelResolver().updateForTopItem(this.scratchItemStackRenderState, stack, ItemDisplayContext.GUI, false, level, entity, seed);
             this.pose.pushPose();
-            this.pose.translate(x + 8, y + 8, 150 + (bakedModel.isGui3d() ? guiOffset : 0));
+            this.pose.translate(x + 8, y + 8, 150 + (this.scratchItemStackRenderState.isGui3d() ? guiOffset : 0));
 
             try {
                 this.pose.scale(16.0F, -16.0F, 16.0F);
-                boolean bl = !bakedModel.usesBlockLight();
+                boolean bl = !this.scratchItemStackRenderState.usesBlockLight();
                 if (bl) {
                     this.flush();
                     Lighting.setupForFlatItems();
                 }
 
-                if (stack.is(ItemTags.BUNDLES)) {
-                    this.minecraft
-                        .getItemRenderer()
-                        .renderBundleItem(
-                            stack,
-                            ItemDisplayContext.GUI,
-                            false,
-                            this.pose,
-                            this.bufferSource,
-                            15728880,
-                            OverlayTexture.NO_OVERLAY,
-                            bakedModel,
-                            level,
-                            entity,
-                            seed
-                        );
-                } else {
-                    this.minecraft
-                        .getItemRenderer()
-                        .render(stack, ItemDisplayContext.GUI, false, this.pose, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY, bakedModel);
-                }
-
+                this.scratchItemStackRenderState.render(this.pose, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY);
                 this.flush();
                 if (bl) {
                     Lighting.setupFor3DItems();
@@ -1163,7 +1149,7 @@ public class GuiGraphics {
             .map(Component::getVisualOrderText)
             .map(ClientTooltipComponent::create)
             .collect(Util.toMutableList());
-        visualTooltipComponent.ifPresent(tooltipComponent -> list.add(list.isEmpty() ? 0 : 1, ClientTooltipComponent.create(tooltipComponent)));
+        visualTooltipComponent.ifPresent(component -> list.add(list.isEmpty() ? 0 : 1, ClientTooltipComponent.create(component)));
         this.renderTooltipInternal(font, list, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, sprite);
     }
 

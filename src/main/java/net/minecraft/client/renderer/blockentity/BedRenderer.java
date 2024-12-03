@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -32,8 +33,12 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
     private final Model footModel;
 
     public BedRenderer(BlockEntityRendererProvider.Context context) {
-        this.headModel = new Model.Simple(context.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
-        this.footModel = new Model.Simple(context.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
+        this(context.getModelSet());
+    }
+
+    public BedRenderer(EntityModelSet modelSet) {
+        this.headModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
+        this.footModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
     }
 
     public static LayerDefinition createHeadLayer() {
@@ -70,11 +75,11 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void render(BedBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        Material material = Sheets.BED_TEXTURES[blockEntity.getColor().getId()];
-        Level level = blockEntity.getLevel();
+    public void render(BedBlockEntity bedBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        Level level = bedBlockEntity.getLevel();
         if (level != null) {
-            BlockState blockState = blockEntity.getBlockState();
+            Material material = Sheets.getBedMaterial(bedBlockEntity.getColor());
+            BlockState blockState = bedBlockEntity.getBlockState();
             DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborCombineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
                 BedBlock::getBlockType,
@@ -82,24 +87,26 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
                 ChestBlock.FACING,
                 blockState,
                 level,
-                blockEntity.getBlockPos(),
+                bedBlockEntity.getBlockPos(),
                 (levelAccessor, pos) -> false
             );
-            int i = neighborCombineResult.apply(new BrightnessCombiner<>()).get(packedLight);
+            int k = neighborCombineResult.apply(new BrightnessCombiner<>()).get(i);
             this.renderPiece(
                 poseStack,
-                bufferSource,
+                multiBufferSource,
                 blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headModel : this.footModel,
                 blockState.getValue(BedBlock.FACING),
                 material,
-                i,
-                packedOverlay,
+                k,
+                j,
                 false
             );
-        } else {
-            this.renderPiece(poseStack, bufferSource, this.headModel, Direction.SOUTH, material, packedLight, packedOverlay, false);
-            this.renderPiece(poseStack, bufferSource, this.footModel, Direction.SOUTH, material, packedLight, packedOverlay, true);
         }
+    }
+
+    public void renderInHand(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Material material) {
+        this.renderPiece(poseStack, bufferSource, this.headModel, Direction.SOUTH, material, packedLight, packedOverlay, false);
+        this.renderPiece(poseStack, bufferSource, this.footModel, Direction.SOUTH, material, packedLight, packedOverlay, true);
     }
 
     private void renderPiece(

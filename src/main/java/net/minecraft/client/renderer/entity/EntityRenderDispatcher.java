@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,11 +28,12 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.client.resources.model.EquipmentModelSet;
+import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -73,14 +75,14 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     public Camera camera;
     private Quaternionf cameraOrientation;
     public Entity crosshairPickEntity;
-    private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemModelResolver;
     private final MapRenderer mapRenderer;
     private final BlockRenderDispatcher blockRenderDispatcher;
     private final ItemInHandRenderer itemInHandRenderer;
     private final Font font;
     public final Options options;
-    private final EntityModelSet entityModels;
-    private final EquipmentModelSet equipmentModels;
+    private final Supplier<EntityModelSet> entityModels;
+    private final EquipmentAssetManager equipmentAssets;
     private boolean shouldRenderShadow = true;
     private boolean renderHitBoxes;
 
@@ -91,23 +93,24 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     public EntityRenderDispatcher(
         Minecraft minecraft,
         TextureManager textureManager,
+        ItemModelResolver itemModelResolver,
         ItemRenderer itemRenderer,
         MapRenderer mapRenderer,
         BlockRenderDispatcher blockRenderDispatcher,
         Font font,
         Options options,
-        EntityModelSet entityModels,
-        EquipmentModelSet equipmentModels
+        Supplier<EntityModelSet> entityModels,
+        EquipmentAssetManager equipmentModels
     ) {
         this.textureManager = textureManager;
-        this.itemRenderer = itemRenderer;
+        this.itemModelResolver = itemModelResolver;
         this.mapRenderer = mapRenderer;
-        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemRenderer);
+        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemRenderer, itemModelResolver);
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.font = font;
         this.options = options;
         this.entityModels = entityModels;
-        this.equipmentModels = equipmentModels;
+        this.equipmentAssets = equipmentModels;
     }
 
     public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(T entity) {
@@ -187,7 +190,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 float g = renderer.getShadowRadius(entityRenderState);
                 if (g > 0.0F) {
                     double h = entityRenderState.distanceToCameraSq;
-                    float i = (float)((1.0 - h / 256.0) * renderer.shadowStrength);
+                    float i = (float)((1.0 - h / 256.0) * renderer.getShadowStrength(entityRenderState));
                     if (i > 0.0F) {
                         renderShadow(poseStack, bufferSource, entityRenderState, i, partialTick, this.level, Math.min(g, 32.0F));
                     }
@@ -454,7 +457,14 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {
         EntityRendererProvider.Context context = new EntityRendererProvider.Context(
-            this, this.itemRenderer, this.mapRenderer, this.blockRenderDispatcher, resourceManager, this.entityModels, this.equipmentModels, this.font
+            this,
+            this.itemModelResolver,
+            this.mapRenderer,
+            this.blockRenderDispatcher,
+            resourceManager,
+            this.entityModels.get(),
+            this.equipmentAssets,
+            this.font
         );
         this.renderers = EntityRenderers.createEntityRenderers(context);
         this.playerRenderers = EntityRenderers.createPlayerRenderers(context);

@@ -54,14 +54,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.height;
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public final void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
@@ -138,20 +130,11 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.active && this.visible) {
             if (this.isValidClickButton(button)) {
-                boolean bl = this.clicked(mouseX, mouseY);
+                boolean bl = this.isMouseOver(mouseX, mouseY);
                 if (bl) {
                     this.playDownSound(Minecraft.getInstance().getSoundManager());
                     this.onClick(mouseX, mouseY);
@@ -165,15 +148,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    /**
-     * Called when a mouse button is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was released.
-     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.isValidClickButton(button)) {
@@ -188,17 +162,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return button == 0;
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (this.isValidClickButton(button)) {
@@ -209,22 +172,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    protected boolean clicked(double mouseX, double mouseY) {
-        return this.active
-            && this.visible
-            && mouseX >= this.getX()
-            && mouseY >= this.getY()
-            && mouseX < this.getX() + this.getWidth()
-            && mouseY < this.getY() + this.getHeight();
-    }
-
-    /**
-     * Retrieves the next focus path based on the given focus navigation event.
-     * <p>
-     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
-     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
@@ -235,22 +182,9 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    /**
-     * Checks if the given mouse coordinates are over the GUI element.
-     * <p>
-     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.active
-            && this.visible
-            && mouseX >= this.getX()
-            && mouseY >= this.getY()
-            && mouseX < this.getX() + this.width
-            && mouseY < this.getY() + this.height;
+        return this.active && this.visible && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getRight() && mouseY < this.getBottom();
     }
 
     public void playDownSound(SoundManager handler) {
@@ -286,9 +220,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.message;
     }
 
-    /**
-     * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
-     */
     @Override
     public boolean isFocused() {
         return this.focused;
@@ -302,27 +233,16 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.isHovered() || this.isFocused();
     }
 
-    /**
-     * {@return {@code true} if the element is active, {@code false} otherwise}
-     */
     @Override
     public boolean isActive() {
         return this.visible && this.active;
     }
 
-    /**
-     * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
-     */
     @Override
     public void setFocused(boolean focused) {
         this.focused = focused;
     }
 
-    /**
-     * {@return the narration priority}
-     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         if (this.isFocused()) {
@@ -332,11 +252,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    /**
-     * Updates the narration output with the current narration information.
-     * 
-     * @param narrationElementOutput the output to update with narration information.
-     */
     @Override
     public final void updateNarration(NarrationElementOutput narrationElementOutput) {
         this.updateWidgetNarration(narrationElementOutput);
@@ -394,9 +309,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         this.height = height;
     }
 
-    /**
-     * {@return the {@link ScreenRectangle} occupied by the GUI element}
-     */
     @Override
     public ScreenRectangle getRectangle() {
         return LayoutElement.super.getRectangle();
@@ -407,12 +319,6 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         this.setPosition(x, y);
     }
 
-    /**
-     * Returns the tab order group of the GUI component.
-     * Tab order group determines the order in which the components are traversed when using keyboard navigation.
-     * <p>
-     * @return The tab order group of the GUI component.
-     */
     @Override
     public int getTabOrderGroup() {
         return this.tabOrderGroup;

@@ -23,8 +23,8 @@ public abstract class RealmsScreen extends Screen {
     protected static final int HARDCORE_HEART_SIZE = 8;
     private final List<RealmsLabel> labels = Lists.newArrayList();
 
-    public RealmsScreen(Component title) {
-        super(title);
+    public RealmsScreen(Component component) {
+        super(component);
     }
 
     protected static int row(int position) {

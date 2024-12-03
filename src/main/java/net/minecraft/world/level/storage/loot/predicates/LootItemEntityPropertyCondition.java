@@ -28,9 +28,6 @@ public record LootItemEntityPropertyCondition(Optional<EntityPredicate> predicat
         return LootItemConditions.ENTITY_PROPERTIES;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ORIGIN, this.entityTarget.getParam());

@@ -45,7 +45,7 @@ public class RecipePropertySet {
     }
 
     static RecipePropertySet create(Collection<Ingredient> ingredients) {
-        Set<Holder<Item>> set = ingredients.stream().flatMap(ingredient -> ingredient.items().stream()).collect(Collectors.toUnmodifiableSet());
+        Set<Holder<Item>> set = ingredients.stream().flatMap(Ingredient::items).collect(Collectors.toUnmodifiableSet());
         return new RecipePropertySet(set);
     }
 }

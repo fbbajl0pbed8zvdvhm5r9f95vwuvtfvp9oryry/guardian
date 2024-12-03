@@ -24,43 +24,51 @@ public enum Rotation implements StringRepresentable {
     }
 
     public Rotation getRotated(Rotation rotation) {
-        switch (rotation) {
-            case CLOCKWISE_180:
+        return switch (rotation) {
+            case CLOCKWISE_90 -> {
                 switch (this) {
                     case NONE:
-                        return CLOCKWISE_180;
+                        yield CLOCKWISE_90;
                     case CLOCKWISE_90:
-                        return COUNTERCLOCKWISE_90;
+                        yield CLOCKWISE_180;
                     case CLOCKWISE_180:
-                        return NONE;
+                        yield COUNTERCLOCKWISE_90;
                     case COUNTERCLOCKWISE_90:
-                        return CLOCKWISE_90;
+                        yield NONE;
+                    default:
+                        throw new MatchException(null, null);
                 }
-            case COUNTERCLOCKWISE_90:
+            }
+            case CLOCKWISE_180 -> {
                 switch (this) {
                     case NONE:
-                        return COUNTERCLOCKWISE_90;
+                        yield CLOCKWISE_180;
                     case CLOCKWISE_90:
-                        return NONE;
+                        yield COUNTERCLOCKWISE_90;
                     case CLOCKWISE_180:
-                        return CLOCKWISE_90;
+                        yield NONE;
                     case COUNTERCLOCKWISE_90:
-                        return CLOCKWISE_180;
+                        yield CLOCKWISE_90;
+                    default:
+                        throw new MatchException(null, null);
                 }
-            case CLOCKWISE_90:
+            }
+            case COUNTERCLOCKWISE_90 -> {
                 switch (this) {
                     case NONE:
-                        return CLOCKWISE_90;
+                        yield COUNTERCLOCKWISE_90;
                     case CLOCKWISE_90:
-                        return CLOCKWISE_180;
+                        yield NONE;
                     case CLOCKWISE_180:
-                        return COUNTERCLOCKWISE_90;
+                        yield CLOCKWISE_90;
                     case COUNTERCLOCKWISE_90:
-                        return NONE;
+                        yield CLOCKWISE_180;
+                    default:
+                        throw new MatchException(null, null);
                 }
-            default:
-                return this;
-        }
+            }
+            default -> this;
+        };
     }
 
     public OctahedralGroup rotation() {
@@ -72,29 +80,21 @@ public enum Rotation implements StringRepresentable {
             return facing;
         }
 
-        switch (this) {
-            case CLOCKWISE_90:
-                return facing.getClockWise();
-            case CLOCKWISE_180:
-                return facing.getOpposite();
-            case COUNTERCLOCKWISE_90:
-                return facing.getCounterClockWise();
-            default:
-                return facing;
-        }
+        return switch (this) {
+            case CLOCKWISE_90 -> facing.getClockWise();
+            case CLOCKWISE_180 -> facing.getOpposite();
+            case COUNTERCLOCKWISE_90 -> facing.getCounterClockWise();
+            default -> facing;
+        };
     }
 
     public int rotate(int rotation, int positionCount) {
-        switch (this) {
-            case CLOCKWISE_90:
-                return (rotation + positionCount / 4) % positionCount;
-            case CLOCKWISE_180:
-                return (rotation + positionCount / 2) % positionCount;
-            case COUNTERCLOCKWISE_90:
-                return (rotation + positionCount * 3 / 4) % positionCount;
-            default:
-                return rotation;
-        }
+        return switch (this) {
+            case CLOCKWISE_90 -> (rotation + positionCount / 4) % positionCount;
+            case CLOCKWISE_180 -> (rotation + positionCount / 2) % positionCount;
+            case COUNTERCLOCKWISE_90 -> (rotation + positionCount * 3 / 4) % positionCount;
+            default -> rotation;
+        };
     }
 
     /**

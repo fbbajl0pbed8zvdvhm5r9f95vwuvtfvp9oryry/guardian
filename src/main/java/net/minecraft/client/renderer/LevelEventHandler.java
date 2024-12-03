@@ -532,7 +532,7 @@ public class LevelEventHandler {
                 ParticleUtils.spawnSmashAttackParticles(this.level, pos, data);
                 break;
             case 3000:
-                this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, true, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 this.level
                     .playLocalSound(
                         pos,
@@ -624,9 +624,7 @@ public class LevelEventHandler {
             case 3007:
                 for (int qb = 0; qb < 10; qb++) {
                     this.level
-                        .addParticle(
-                            new ShriekParticleOption(qb * 5), false, pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP_Y, pos.getZ() + 0.5, 0.0, 0.0, 0.0
-                        );
+                        .addParticle(new ShriekParticleOption(qb * 5), pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP_Y, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 }
 
                 BlockState blockState3 = this.level.getBlockState(pos);

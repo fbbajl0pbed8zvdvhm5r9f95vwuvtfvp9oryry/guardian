@@ -450,6 +450,10 @@ public abstract class BlockBehaviour implements FeatureElement {
         return this.soundType;
     }
 
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        return new ItemStack(this.asItem());
+    }
+
     public abstract Item asItem();
 
     protected abstract Block asBlock();
@@ -959,6 +963,10 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.cache != null ? this.cache.isCollisionShapeFullBlock : this.getBlock().isCollisionShapeFullBlock(this.asState(), level, pos);
         }
 
+        public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, boolean includeData) {
+            return this.getBlock().getCloneItemStack(level, pos, this.asState(), includeData);
+        }
+
         protected abstract BlockState asState();
 
         public boolean requiresCorrectToolForDrops() {
@@ -1035,7 +1043,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         Function<BlockState, MapColor> mapColor = state -> MapColor.NONE;
         boolean hasCollision = true;
         SoundType soundType = SoundType.STONE;
-        ToIntFunction<BlockState> lightEmission = blockState -> 0;
+        ToIntFunction<BlockState> lightEmission = state -> 0;
         float explosionResistance;
         float destroyTime;
         boolean requiresCorrectToolForDrops;
@@ -1301,17 +1309,17 @@ public abstract class BlockBehaviour implements FeatureElement {
         public BlockBehaviour.Properties offsetType(BlockBehaviour.OffsetType offsetType) {
             this.offsetFunction = switch (offsetType) {
                 case NONE -> null;
-                case XZ -> (blockState, blockPos) -> {
-                    Block block = blockState.getBlock();
-                    long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
+                case XZ -> (state, pos) -> {
+                    Block block = state.getBlock();
+                    long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
                     float f = block.getMaxHorizontalOffset();
                     double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
                     double e = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
                     return new Vec3(d, 0.0, e);
                 };
-                case XYZ -> (blockState, blockPos) -> {
-                    Block block = blockState.getBlock();
-                    long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
+                case XYZ -> (state, pos) -> {
+                    Block block = state.getBlock();
+                    long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
                     double d = ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset();
                     float f = block.getMaxHorizontalOffset();
                     double e = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);

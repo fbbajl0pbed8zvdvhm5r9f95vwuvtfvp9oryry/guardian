@@ -412,8 +412,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.setBoundingBox(this.makeBoundingBox());
     }
 
-    protected AABB makeBoundingBox() {
-        return this.dimensions.makeBoundingBox(this.position);
+    protected final AABB makeBoundingBox() {
+        return this.makeBoundingBox(this.position);
+    }
+
+    protected AABB makeBoundingBox(Vec3 position) {
+        return this.dimensions.makeBoundingBox(position);
     }
 
     /**
@@ -615,6 +619,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.checkSupportingBlock(onGround, null);
     }
 
+    public void setOnGroundWithMovement(boolean onGround, Vec3 movement) {
+        this.setOnGroundWithMovement(onGround, this.horizontalCollision, movement);
+    }
+
     public void setOnGroundWithMovement(boolean onGround, boolean horizontalCollision, Vec3 movement) {
         this.onGround = onGround;
         this.horizontalCollision = horizontalCollision;
@@ -693,18 +701,21 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             boolean bl = !Mth.equal(movement.x, vec3.x);
             boolean bl2 = !Mth.equal(movement.z, vec3.z);
             this.horizontalCollision = bl || bl2;
-            this.verticalCollision = movement.y != vec3.y;
-            this.verticalCollisionBelow = this.verticalCollision && movement.y < 0.0;
+            if (Math.abs(movement.y) > 0.0 || this.isControlledByOrIsLocalPlayer()) {
+                this.verticalCollision = movement.y != vec3.y;
+                this.verticalCollisionBelow = this.verticalCollision && movement.y < 0.0;
+                this.setOnGroundWithMovement(this.verticalCollisionBelow, this.horizontalCollision, vec3);
+            }
+
             if (this.horizontalCollision) {
                 this.minorHorizontalCollision = this.isHorizontalCollisionMinor(vec3);
             } else {
                 this.minorHorizontalCollision = false;
             }
 
-            this.setOnGroundWithMovement(this.verticalCollisionBelow, this.horizontalCollision, vec3);
             BlockPos blockPos = this.getOnPosLegacy();
             BlockState blockState = this.level().getBlockState(blockPos);
-            if (!this.level().isClientSide() || this.isControlledByLocalInstance()) {
+            if ((!this.level().isClientSide() || this.isControlledByLocalInstance()) && !this.isControlledByClient()) {
                 this.checkFallDamage(vec3.y, this.onGround(), blockState, blockPos);
             }
 
@@ -783,9 +794,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             }
 
             this.movementThisTick.add(new Entity.Movement(oldPosition, position));
-            this.checkInsideBlocks(this.movementThisTick, this.blocksInside);
-            boolean bl = Iterables.any(this.blocksInside, state -> state.is(BlockTags.FIRE) || state.is(Blocks.LAVA));
+            List<Entity.Movement> list = List.copyOf(this.movementThisTick);
             this.movementThisTick.clear();
+            this.checkInsideBlocks(list, this.blocksInside);
+            boolean bl = Iterables.any(this.blocksInside, state -> state.is(BlockTags.FIRE) || state.is(Blocks.LAVA));
             this.blocksInside.clear();
             if (!bl && this.isAlive()) {
                 if (this.remainingFireTicks <= 0) {
@@ -1079,12 +1091,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     private void checkInsideBlocks(List<Entity.Movement> movements, Set<BlockState> blocksInside) {
         if (this.isAffectedByBlocks()) {
-            AABB aABB = this.getBoundingBox().deflate(1.0E-5F);
             LongSet longSet = this.visitedBlocks;
 
             for (Entity.Movement movement : movements) {
                 Vec3 vec3 = movement.from();
                 Vec3 vec32 = movement.to();
+                AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
 
                 for (BlockPos blockPos : BlockGetter.boxTraverseBlocks(vec3, vec32, aABB)) {
                     if (!this.isAlive()) {
@@ -1120,9 +1132,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     private boolean collidedWithShapeMovingFrom(Vec3 oldPosition, Vec3 position, BlockPos pos, VoxelShape shape) {
-        AABB aABB = this.getBoundingBox().move(this.getBoundingBox().getCenter().scale(-1.0)).move(position);
-        Vec3 vec3 = oldPosition.subtract(aABB.getBottomCenter());
-        return this.getBoundingBox().collidedAlongVector(vec3, shape.move(new Vec3(pos)).toAabbs());
+        AABB aABB = this.makeBoundingBox(oldPosition);
+        Vec3 vec3 = position.subtract(oldPosition);
+        return aABB.collidedAlongVector(vec3, shape.move(new Vec3(pos)).toAabbs());
     }
 
     protected void onInsideBlock(BlockState state) {
@@ -1259,6 +1271,15 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public boolean dampensVibrations() {
         return false;
+    }
+
+    public final void doCheckFallDamage(double x, double y, double z, boolean onGround) {
+        if (!this.touchingUnloadedChunk()) {
+            this.checkSupportingBlock(onGround, new Vec3(x, y, z));
+            BlockPos blockPos = this.getOnPosLegacy();
+            BlockState blockState = this.level().getBlockState(blockPos);
+            this.checkFallDamage(y, onGround, blockState, blockPos);
+        }
     }
 
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
@@ -1791,9 +1812,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return false;
     }
 
-    public void awardKillScore(Entity killed, int scoreValue, DamageSource source) {
-        if (killed instanceof ServerPlayer) {
-            CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger((ServerPlayer)killed, this, source);
+    public void awardKillScore(Entity entity, DamageSource damageSource) {
+        if (entity instanceof ServerPlayer) {
+            CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger((ServerPlayer)entity, this, damageSource);
         }
     }
 
@@ -1989,6 +2010,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                     } catch (Exception exception) {
                         LOGGER.warn("Failed to parse entity custom name {}", string, exception);
                     }
+                } else {
+                    this.entityData.set(DATA_CUSTOM_NAME, Optional.empty());
                 }
 
                 this.setCustomNameVisible(compound.getBoolean("CustomNameVisible"));
@@ -2130,11 +2153,16 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         if (this.isAlive() && this instanceof Leashable leashable) {
             if (leashable.getLeashHolder() == player) {
                 if (!this.level().isClientSide()) {
-                    leashable.dropLeash(true, !player.hasInfiniteMaterials());
+                    if (player.hasInfiniteMaterials()) {
+                        leashable.removeLeash();
+                    } else {
+                        leashable.dropLeash();
+                    }
+
                     this.gameEvent(GameEvent.ENTITY_INTERACT, player);
                 }
 
-                return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS.withoutItem();
             }
 
             ItemStack itemStack = player.getItemInHand(hand);
@@ -2991,7 +3019,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     protected void removeAfterChangingDimensions() {
         this.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
         if (this instanceof Leashable leashable) {
-            leashable.dropLeash(true, false);
+            leashable.removeLeash();
         }
     }
 
@@ -3344,13 +3372,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             default:
                 return f;
         }
-    }
-
-    /**
-     * Checks if players can use this entity to access operator (permission level 2) commands either directly or indirectly, such as give or setblock. A similar method exists for entities at {@link net.minecraft.world.entity.Entity#onlyOpCanSetNbt()}.<p>For example, {@link net.minecraft.world.entity.vehicle.MinecartCommandBlock#onlyOpCanSetNbt() command block minecarts} and {@link net.minecraft.world.entity.vehicle.MinecartSpawner#onlyOpCanSetNbt() mob spawner minecarts} (spawning command block minecarts or drops) are considered accessible.</p>@return true if this entity offers ways for unauthorized players to use restricted commands
-     */
-    public boolean onlyOpCanSetNbt() {
-        return false;
     }
 
     public ProjectileDeflection deflection(Projectile projectile) {
@@ -3713,7 +3734,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     /**
-     * Directly updates the {@link #posX}, {@link posY}, and {@link posZ} fields, without performing any collision checks, updating the bounding box position, or sending any packets. In general, this is not what you want and {@link #setPosition} is better, as that handles the bounding box.
+     * Directly updates the {@link position}, {@link blockPosition} and {@link chunkPosition} fields, without performing any collision checks, updating the bounding box position, or sending any packets. In general, this is not what you want and {@link #setPos} is better, as that handles the bounding box.
      */
     public final void setPosRaw(double x, double y, double z) {
         if (this.position.x != x || this.position.y != y || this.position.z != z) {

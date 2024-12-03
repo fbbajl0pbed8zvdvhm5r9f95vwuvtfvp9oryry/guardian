@@ -7,8 +7,8 @@ import java.io.IOException;
 public class LongTag extends NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 16;
     public static final TagType<LongTag> TYPE = new TagType.StaticSize<LongTag>() {
-        public LongTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            return LongTag.valueOf(readAccounted(input, accounter));
+        public LongTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            return LongTag.valueOf(readAccounted(dataInput, nbtAccounter));
         }
 
         @Override
@@ -71,9 +71,6 @@ public class LongTag extends NumericTag {
         return TYPE;
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     public LongTag copy() {
         return this;
     }

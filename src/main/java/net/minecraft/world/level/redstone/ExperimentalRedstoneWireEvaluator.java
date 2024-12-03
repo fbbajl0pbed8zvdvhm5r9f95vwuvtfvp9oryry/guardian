@@ -20,8 +20,8 @@ public class ExperimentalRedstoneWireEvaluator extends RedstoneWireEvaluator {
     private final Deque<BlockPos> wiresToTurnOn = new ArrayDeque<>();
     private final Object2IntMap<BlockPos> updatedWires = new Object2IntLinkedOpenHashMap<>();
 
-    public ExperimentalRedstoneWireEvaluator(RedStoneWireBlock wireBlock) {
-        super(wireBlock);
+    public ExperimentalRedstoneWireEvaluator(RedStoneWireBlock redStoneWireBlock) {
+        super(redStoneWireBlock);
     }
 
     @Override

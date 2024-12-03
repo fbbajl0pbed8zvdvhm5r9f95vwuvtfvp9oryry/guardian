@@ -12,7 +12,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HangingMossBlock;
-import net.minecraft.world.level.block.MossyCarpetBlock;
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableObject;
 
@@ -56,7 +55,7 @@ public class PaleMossDecorator extends TreeDecorator {
             if (randomSource.nextFloat() < this.groundProbability) {
                 worldGenLevel.registryAccess()
                     .lookup(Registries.CONFIGURED_FEATURE)
-                    .flatMap(registry -> registry.get(VegetationFeatures.PALE_MOSS_PATCH_BONEMEAL))
+                    .flatMap(registry -> registry.get(VegetationFeatures.PALE_MOSS_PATCH))
                     .ifPresent(
                         reference -> reference.value()
                             .place(worldGenLevel, worldGenLevel.getLevel().getChunkSource().getGenerator(), randomSource, blockPos.above())
@@ -68,13 +67,6 @@ public class PaleMossDecorator extends TreeDecorator {
                     BlockPos blockPosx = pos.below();
                     if (context.isAir(blockPosx)) {
                         addMossHanger(blockPosx, context);
-                    }
-                }
-
-                if (randomSource.nextFloat() < this.trunkProbability) {
-                    BlockPos blockPos2 = pos.above();
-                    if (context.isAir(blockPos2)) {
-                        MossyCarpetBlock.placeAt((WorldGenLevel)context.level(), blockPos2, context.random(), 3);
                     }
                 }
             });

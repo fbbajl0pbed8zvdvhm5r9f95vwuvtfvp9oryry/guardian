@@ -57,9 +57,6 @@ public abstract class AbstractClientPlayer extends Player {
         return this.playerInfo;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         this.walkDistO = this.walkDist;

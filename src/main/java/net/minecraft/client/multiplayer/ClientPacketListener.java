@@ -240,6 +240,7 @@ import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundConfigurationAcknowledgedPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -644,7 +645,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 entity.positionRider(this.minecraft.player);
                 this.minecraft.player.setOldPosAndRot();
                 if (entity.isControlledByOrIsLocalPlayer()) {
-                    this.connection.send(new ServerboundMoveVehiclePacket(entity));
+                    this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
                 }
             }
         }
@@ -672,8 +673,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleSetHeldSlot(ClientboundSetHeldSlotPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        if (Inventory.isHotbarSlot(packet.getSlot())) {
-            this.minecraft.player.getInventory().selected = packet.getSlot();
+        if (Inventory.isHotbarSlot(packet.slot())) {
+            this.minecraft.player.getInventory().selected = packet.slot();
         }
     }
 
@@ -753,9 +754,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             setValuesFromPositionPacket(packet.change(), packet.relatives(), player, false);
         }
 
+        this.connection.send(new ServerboundAcceptTeleportationPacket(packet.id()));
         this.connection
             .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), false, false));
-        this.connection.send(new ServerboundAcceptTeleportationPacket(packet.id()));
     }
 
     private static boolean setValuesFromPositionPacket(PositionMoveRotation positionMoveRotation, Set<Relative> relatives, Entity entity, boolean lerp) {
@@ -816,6 +817,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             LevelChunk levelChunk = this.level.getChunkSource().getChunk(i, j, false);
             if (levelChunk != null) {
                 this.enableChunkLight(levelChunk, i, j);
+                this.minecraft.levelRenderer.onChunkReadyToRender(levelChunk.getPos());
             }
         });
     }
@@ -963,9 +965,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     );
             }
 
-            this.minecraft
-                .particleEngine
-                .add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.minecraft.renderBuffers(), this.level, entity, livingEntity));
+            this.minecraft.particleEngine.add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.level, entity, livingEntity));
             if (entity instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getItem();
                 if (!itemStack.isEmpty()) {
@@ -1848,7 +1848,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleTitlesClear(ClientboundClearTitlesPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
-        this.minecraft.gui.clear();
+        this.minecraft.gui.clearTitles();
         if (packet.shouldResetTimes()) {
             this.minecraft.gui.resetTitleTimes();
         }
@@ -1970,6 +1970,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             case UPDATE_DISPLAY_NAME:
                 playerInfo.setTabListDisplayName(entry.displayName());
                 break;
+            case UPDATE_HAT:
+                playerInfo.setShowHat(entry.showHat());
+                break;
             case UPDATE_LIST_ORDER:
                 playerInfo.setTabListOrder(entry.listOrder());
         }
@@ -2063,14 +2066,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Entity entity = this.minecraft.player.getRootVehicle();
         if (entity != this.minecraft.player && entity.isControlledByLocalInstance()) {
-            Vec3 vec3 = new Vec3(packet.getX(), packet.getY(), packet.getZ());
+            Vec3 vec3 = packet.position();
             Vec3 vec32 = new Vec3(entity.lerpTargetX(), entity.lerpTargetY(), entity.lerpTargetZ());
             if (vec3.distanceTo(vec32) > 1.0E-5F) {
                 entity.cancelLerp();
-                entity.absMoveTo(vec3.x(), vec3.y(), vec3.z(), packet.getYRot(), packet.getXRot());
+                entity.absMoveTo(vec3.x(), vec3.y(), vec3.z(), packet.yRot(), packet.xRot());
             }
 
-            this.connection.send(new ServerboundMoveVehiclePacket(entity));
+            this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
         }
     }
 
@@ -2303,7 +2306,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             double f = packet.getMaxSpeed() * packet.getZDist();
 
             try {
-                this.level.addParticle(packet.getParticle(), packet.isOverrideLimiter(), packet.getX(), packet.getY(), packet.getZ(), d, e, f);
+                this.level
+                    .addParticle(packet.getParticle(), packet.isOverrideLimiter(), packet.alwaysShow(), packet.getX(), packet.getY(), packet.getZ(), d, e, f);
             } catch (Throwable throwable) {
                 LOGGER.warn("Could not spawn particle effect {}", packet.getParticle());
             }
@@ -2317,7 +2321,18 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 double m = this.random.nextGaussian() * packet.getMaxSpeed();
 
                 try {
-                    this.level.addParticle(packet.getParticle(), packet.isOverrideLimiter(), packet.getX() + g, packet.getY() + h, packet.getZ() + j, k, l, m);
+                    this.level
+                        .addParticle(
+                            packet.getParticle(),
+                            packet.isOverrideLimiter(),
+                            packet.alwaysShow(),
+                            packet.getX() + g,
+                            packet.getY() + h,
+                            packet.getZ() + j,
+                            k,
+                            l,
+                            m
+                        );
                 } catch (Throwable throwable2) {
                     LOGGER.warn("Could not spawn particle effect {}", packet.getParticle());
                     return;
@@ -2636,6 +2651,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.telemetryManager.tick();
         if (this.levelLoadStatusManager != null) {
             this.levelLoadStatusManager.tick();
+            if (this.levelLoadStatusManager.levelReady() && !this.minecraft.player.hasClientLoaded()) {
+                this.connection.send(new ServerboundPlayerLoadedPacket());
+                this.minecraft.player.setClientLoaded(true);
+            }
         }
     }
 

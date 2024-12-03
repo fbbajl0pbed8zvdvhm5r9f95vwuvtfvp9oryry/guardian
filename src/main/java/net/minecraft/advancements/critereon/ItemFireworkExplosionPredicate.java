@@ -19,8 +19,8 @@ public record ItemFireworkExplosionPredicate(ItemFireworkExplosionPredicate.Fire
         return DataComponents.FIREWORK_EXPLOSION;
     }
 
-    public boolean matches(ItemStack stack, FireworkExplosion value) {
-        return this.predicate.test(value);
+    public boolean matches(ItemStack itemStack, FireworkExplosion fireworkExplosion) {
+        return this.predicate.test(fireworkExplosion);
     }
 
     public record FireworkPredicate(Optional<FireworkExplosion.Shape> shape, Optional<Boolean> twinkle, Optional<Boolean> trail)

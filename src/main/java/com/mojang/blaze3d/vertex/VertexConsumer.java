@@ -82,7 +82,7 @@ public interface VertexConsumer {
         float alpha,
         int[] lightmap,
         int packedOverlay,
-        boolean readAlpha
+        boolean readExistingColor
     ) {
         int[] is = quad.getVertices();
         Vec3i vec3i = quad.getDirection().getUnitVec3i();
@@ -106,7 +106,7 @@ public interface VertexConsumer {
                 float q;
                 float r;
                 float s;
-                if (readAlpha) {
+                if (readExistingColor) {
                     float n = byteBuffer.get(12) & 0xFF;
                     float o = byteBuffer.get(13) & 0xFF;
                     float p = byteBuffer.get(14) & 0xFF;

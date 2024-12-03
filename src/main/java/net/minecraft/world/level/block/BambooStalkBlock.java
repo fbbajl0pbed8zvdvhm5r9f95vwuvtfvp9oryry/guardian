@@ -125,9 +125,6 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
         return state.getValue(STAGE) == 0;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(STAGE) == 0) {
@@ -197,9 +194,6 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
         }
     }
 
-    /**
-     * Get the hardness of this Block relative to the ability of the given player
-     */
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         return player.getMainHandItem().getItem() instanceof SwordItem ? 1.0F : super.getDestroyProgress(state, player, level, pos);

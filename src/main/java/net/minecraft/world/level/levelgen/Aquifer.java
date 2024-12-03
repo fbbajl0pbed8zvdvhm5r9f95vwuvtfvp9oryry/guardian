@@ -68,10 +68,6 @@ public interface Aquifer {
         Aquifer.FluidStatus computeFluid(int x, int y, int z);
     }
 
-    /**
-     * @param fluidLevel The y height of the aquifer.
-     * @param fluidType The fluid state the aquifer is filled with.
-     */
     record FluidStatus(int fluidLevel, BlockState fluidType) {
         public BlockState at(int y) {
             return y < this.fluidLevel ? this.fluidType : Blocks.AIR.defaultBlockState();
@@ -294,10 +290,6 @@ public interface Aquifer {
             }
         }
 
-        /**
-         * Returns {@code true} if there should be a fluid update scheduled - due to a fluid block being placed in a possibly unsteady position - at the last position passed into {@link #computeState}.
-         * This <strong>must</strong> be invoked only after {@link #computeState}, and will be using the same parameters as that method.
-         */
         @Override
         public boolean shouldScheduleFluidUpdate() {
             return this.shouldScheduleFluidUpdate;

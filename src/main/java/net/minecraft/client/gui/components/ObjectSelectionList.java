@@ -19,14 +19,25 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
         super(minecraft, i, j, k, l);
     }
 
+    public ObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
+        super(minecraft, i, j, k, l, m);
+    }
+
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
         if (this.getItemCount() == 0) {
             return null;
-        } else if (this.isFocused() && event instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
+        }
+
+        if (this.isFocused() && event instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
             E entry = this.nextEntry(arrowNavigation.direction());
-            return entry != null ? ComponentPath.path(this, ComponentPath.leaf(entry)) : null;
+            if (entry != null) {
+                return ComponentPath.path(this, ComponentPath.leaf(entry));
+            }
+
+            this.setSelected(null);
+            return null;
         } else if (!this.isFocused()) {
             E entry2 = this.getSelected();
             if (entry2 == null) {

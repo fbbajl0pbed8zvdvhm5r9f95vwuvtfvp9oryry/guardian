@@ -107,14 +107,6 @@ public class MinecartCommandBlock extends AbstractMinecart {
         }
     }
 
-    /**
-     * Checks if players can use this entity to access operator (permission level 2) commands either directly or indirectly, such as give or setblock. A similar method exists for entities at {@link net.minecraft.world.entity.Entity#onlyOpCanSetNbt()}.<p>For example, {@link net.minecraft.world.entity.vehicle.MinecartCommandBlock#onlyOpCanSetNbt() command block minecarts} and {@link net.minecraft.world.entity.vehicle.MinecartSpawner#onlyOpCanSetNbt() mob spawner minecarts} (spawning command block minecarts or drops) are considered accessible.</p>@return true if this entity offers ways for unauthorized players to use restricted commands
-     */
-    @Override
-    public boolean onlyOpCanSetNbt() {
-        return true;
-    }
-
     public class MinecartCommandBase extends BaseCommandBlock {
         @Override
         public ServerLevel getLevel() {

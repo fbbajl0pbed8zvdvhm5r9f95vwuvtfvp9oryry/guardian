@@ -81,9 +81,6 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         return slot >= 0 && slot < 9 ? this.containerData.get(slot) == 1 : false;
     }
 
-    /**
-     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
-     */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (this.containerData.get(slot) == 1) {
@@ -148,9 +145,6 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         this.addTriggered(tag);
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     public int getContainerSize() {
         return 9;
@@ -181,9 +175,6 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         super.setItem(index, stack);
     }
 
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);

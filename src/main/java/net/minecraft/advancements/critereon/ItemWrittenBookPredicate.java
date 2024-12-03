@@ -37,17 +37,17 @@ public record ItemWrittenBookPredicate(
         return DataComponents.WRITTEN_BOOK_CONTENT;
     }
 
-    public boolean matches(ItemStack stack, WrittenBookContent value) {
-        if (this.author.isPresent() && !this.author.get().equals(value.author())) {
+    public boolean matches(ItemStack itemStack, WrittenBookContent writtenBookContent) {
+        if (this.author.isPresent() && !this.author.get().equals(writtenBookContent.author())) {
             return false;
-        } else if (this.title.isPresent() && !this.title.get().equals(value.title().raw())) {
+        } else if (this.title.isPresent() && !this.title.get().equals(writtenBookContent.title().raw())) {
             return false;
-        } else if (!this.generation.matches(value.generation())) {
+        } else if (!this.generation.matches(writtenBookContent.generation())) {
             return false;
         } else {
-            return this.resolved.isPresent() && this.resolved.get() != value.resolved()
+            return this.resolved.isPresent() && this.resolved.get() != writtenBookContent.resolved()
                 ? false
-                : !this.pages.isPresent() || this.pages.get().test(value.pages());
+                : !this.pages.isPresent() || this.pages.get().test(writtenBookContent.pages());
         }
     }
 

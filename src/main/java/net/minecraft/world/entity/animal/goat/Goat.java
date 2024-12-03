@@ -166,12 +166,12 @@ public class Goat extends Animal {
     }
 
     @Nullable
-    public Goat getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Goat goat = EntityType.GOAT.create(level, EntitySpawnReason.BREEDING);
+    public Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Goat goat = EntityType.GOAT.create(serverLevel, EntitySpawnReason.BREEDING);
         if (goat != null) {
-            GoatAi.initMemories(goat, level.getRandom());
-            boolean bl = (level.getRandom().nextBoolean() ? this : otherParent) instanceof Goat goat2 && goat2.isScreamingGoat()
-                || level.getRandom().nextDouble() < 0.02;
+            GoatAi.initMemories(goat, serverLevel.getRandom());
+            boolean bl = (serverLevel.getRandom().nextBoolean() ? this : ageableMob) instanceof Goat goat2 && goat2.isScreamingGoat()
+                || serverLevel.getRandom().nextDouble() < 0.02;
             goat.setScreamingGoat(bl);
         }
 
@@ -200,9 +200,6 @@ public class Goat extends Animal {
         return 15;
     }
 
-    /**
-     * Sets the head's yaw rotation of the entity.
-     */
     @Override
     public void setYHeadRot(float rotation) {
         int i = this.getMaxHeadYRot();
@@ -224,9 +221,6 @@ public class Goat extends Animal {
             );
     }
 
-    /**
-     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
-     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.GOAT_FOOD);
@@ -285,9 +279,6 @@ public class Goat extends Animal {
         compound.putBoolean("HasRightHorn", this.hasRightHorn());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
@@ -296,9 +287,6 @@ public class Goat extends Animal {
         this.entityData.set(DATA_HAS_RIGHT_HORN, compound.getBoolean("HasRightHorn"));
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 58) {
@@ -310,9 +298,6 @@ public class Goat extends Animal {
         }
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.isLoweringHead) {

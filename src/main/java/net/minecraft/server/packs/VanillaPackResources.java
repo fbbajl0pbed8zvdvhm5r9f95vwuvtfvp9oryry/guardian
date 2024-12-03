@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -122,11 +122,11 @@ public class VanillaPackResources implements PackResources {
 
     @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) {
+    public <T> T getMetadataSection(MetadataSectionType<T> type) {
         IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
         if (ioSupplier != null) {
             try (InputStream inputStream = ioSupplier.get()) {
-                T object = AbstractPackResources.getMetadataFromStream(deserializer, inputStream);
+                T object = AbstractPackResources.getMetadataFromStream(type, inputStream);
                 if (object != null) {
                     return object;
                 }
@@ -134,7 +134,7 @@ public class VanillaPackResources implements PackResources {
             }
         }
 
-        return this.metadata.get(deserializer);
+        return this.metadata.get(type);
     }
 
     @Override

@@ -85,17 +85,11 @@ public class BeehiveBlock extends BaseEntityBlock {
         return true;
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return blockState.getValue(HONEY_LEVEL);
     }
 
-    /**
-     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
-     */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(level, player, pos, state, te, stack);
@@ -204,9 +198,6 @@ public class BeehiveBlock extends BaseEntityBlock {
         level.setBlock(pos, state.setValue(HONEY_LEVEL, 0), 3);
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(HONEY_LEVEL) >= 5) {
@@ -270,14 +261,6 @@ public class BeehiveBlock extends BaseEntityBlock {
         builder.add(HONEY_LEVEL, FACING);
     }
 
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     */
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -329,6 +312,16 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        ItemStack itemStack = super.getCloneItemStack(level, pos, state, includeData);
+        if (includeData) {
+            itemStack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(HONEY_LEVEL, state.getValue(HONEY_LEVEL)));
+        }
+
+        return itemStack;
+    }
+
+    @Override
     protected BlockState updateShape(
         BlockState state,
         LevelReader level,
@@ -346,17 +339,11 @@ public class BeehiveBlock extends BaseEntityBlock {
         return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

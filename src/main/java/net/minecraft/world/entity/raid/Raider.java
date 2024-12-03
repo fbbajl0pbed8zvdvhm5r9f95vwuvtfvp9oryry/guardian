@@ -80,9 +80,6 @@ public abstract class Raider extends PatrollingMonster {
         this.canJoinRaid = canJoinRaid;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.level() instanceof ServerLevel && this.isAlive()) {
@@ -279,14 +276,14 @@ public abstract class Raider extends PatrollingMonster {
 
     public abstract SoundEvent getCelebrateSound();
 
-    protected class HoldGroundAttackGoal extends Goal {
+    protected static class HoldGroundAttackGoal extends Goal {
         private final Raider mob;
         private final float hostileRadiusSqr;
         public final TargetingConditions shoutTargeting = TargetingConditions.forNonCombat().range(8.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public HoldGroundAttackGoal(final AbstractIllager mob, final float hostileRadiusSquare) {
+        public HoldGroundAttackGoal(AbstractIllager mob, float radius) {
             this.mob = mob;
-            this.hostileRadiusSqr = hostileRadiusSquare * hostileRadiusSquare;
+            this.hostileRadiusSqr = radius * radius;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -408,9 +405,6 @@ public abstract class Raider extends PatrollingMonster {
             return false;
         }
 
-        /**
-         * @return whether the goal should continue executing
-         */
         @Override
         public boolean canContinueToUse() {
             if (this.pursuedBannerItemEntity == null || this.pathToBanner == null) {
@@ -445,17 +439,11 @@ public abstract class Raider extends PatrollingMonster {
             return raider != null && raider.isAlive();
         }
 
-        /**
-         * Called when the goal is about to start executing
-         */
         @Override
         public void start() {
             this.mob.getNavigation().moveTo(this.pathToBanner, 1.15F);
         }
 
-        /**
-         * Called when the goal stops executing, usually to reset the mob's state.
-         */
         @Override
         public void stop() {
             this.pathToBanner = null;
@@ -557,7 +545,7 @@ public abstract class Raider extends PatrollingMonster {
             ServerLevel serverLevel = (ServerLevel)this.raider.level();
             BlockPos blockPos = this.raider.blockPosition();
             Optional<BlockPos> optional = serverLevel.getPoiManager()
-                .getRandom(holder -> holder.is(PoiTypes.HOME), this::hasNotVisited, PoiManager.Occupancy.ANY, blockPos, 48, this.raider.random);
+                .getRandom(poi -> poi.is(PoiTypes.HOME), this::hasNotVisited, PoiManager.Occupancy.ANY, blockPos, 48, this.raider.random);
             if (optional.isEmpty()) {
                 return false;
             }

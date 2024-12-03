@@ -63,6 +63,7 @@ public class BlockInput implements Predicate<BlockInWorld> {
             blockState = this.state;
         }
 
+        blockState = this.overwriteWithDefinedProperties(blockState);
         if (!level.setBlock(pos, blockState, flags)) {
             return false;
         }
@@ -75,6 +76,22 @@ public class BlockInput implements Predicate<BlockInWorld> {
         }
 
         return true;
+    }
+
+    private BlockState overwriteWithDefinedProperties(BlockState state) {
+        if (state == this.state) {
+            return state;
+        }
+
+        for (Property<?> property : this.properties) {
+            state = copyProperty(state, this.state, property);
+        }
+
+        return state;
+    }
+
+    private static <T extends Comparable<T>> BlockState copyProperty(BlockState source, BlockState target, Property<T> property) {
+        return source.setValue(property, target.getValue(property));
     }
 }
 

@@ -141,9 +141,6 @@ public class WitherSkull extends AbstractHurtingProjectile {
         compound.putBoolean("dangerous", this.isDangerous());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);

@@ -249,8 +249,8 @@ public class LootTable {
             return this;
         }
 
-        public LootTable.Builder apply(LootItemFunction.Builder functionBuilder) {
-            this.functions.add(functionBuilder.build());
+        public LootTable.Builder apply(LootItemFunction.Builder builder) {
+            this.functions.add(builder.build());
             return this;
         }
 

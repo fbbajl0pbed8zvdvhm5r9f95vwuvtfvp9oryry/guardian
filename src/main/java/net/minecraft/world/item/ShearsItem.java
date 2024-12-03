@@ -62,9 +62,6 @@ public class ShearsItem extends Item {
             || state.is(BlockTags.WOOL);
     }
 
-    /**
-     * Called when this item is used when targeting a Block
-     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();

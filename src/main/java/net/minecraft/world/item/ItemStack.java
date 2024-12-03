@@ -96,12 +96,17 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
 public final class ItemStack implements DataComponentHolder {
+    private static final List<Component> OP_NBT_WARNING = List.of(
+        Component.translatable("item.op_warning.line1").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
+        Component.translatable("item.op_warning.line2").withStyle(ChatFormatting.RED),
+        Component.translatable("item.op_warning.line3").withStyle(ChatFormatting.RED)
+    );
     public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
             instance -> instance.group(
                     Item.CODEC.fieldOf("id").forGetter(ItemStack::getItemHolder),
                     ExtraCodecs.intRange(1, 99).fieldOf("count").orElse(1).forGetter(ItemStack::getCount),
-                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(itemStack -> itemStack.components.asPatch())
+                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(stack -> stack.components.asPatch())
                 )
                 .apply(instance, ItemStack::new)
         )
@@ -110,15 +115,15 @@ public final class ItemStack implements DataComponentHolder {
         () -> RecordCodecBuilder.create(
             instance -> instance.group(
                     Item.CODEC.fieldOf("id").forGetter(ItemStack::getItemHolder),
-                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(itemStack -> itemStack.components.asPatch())
+                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(stack -> stack.components.asPatch())
                 )
-                .apply(instance, (holder, dataComponentPatch) -> new ItemStack(holder, 1, dataComponentPatch))
+                .apply(instance, (item, components) -> new ItemStack(item, 1, components))
         )
     );
     public static final Codec<ItemStack> STRICT_CODEC = CODEC.validate(ItemStack::validateStrict);
     public static final Codec<ItemStack> STRICT_SINGLE_ITEM_CODEC = SINGLE_ITEM_CODEC.validate(ItemStack::validateStrict);
     public static final Codec<ItemStack> OPTIONAL_CODEC = ExtraCodecs.optionalEmptyMap(CODEC)
-        .xmap(optional -> optional.orElse(ItemStack.EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
+        .xmap(optional -> optional.orElse(ItemStack.EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
     public static final Codec<ItemStack> SIMPLE_ITEM_CODEC = Item.CODEC.xmap(ItemStack::new, ItemStack::getItemHolder);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
         private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Item>> ITEM_STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.ITEM);
@@ -218,16 +223,20 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.components : DataComponentMap.EMPTY;
     }
 
-    public void clearComponents() {
-        this.components.clearPatch();
-    }
-
     public DataComponentMap getPrototype() {
         return !this.isEmpty() ? this.getItem().components() : DataComponentMap.EMPTY;
     }
 
     public DataComponentPatch getComponentsPatch() {
         return !this.isEmpty() ? this.components.asPatch() : DataComponentPatch.EMPTY;
+    }
+
+    public DataComponentMap immutableComponents() {
+        return !this.isEmpty() ? this.components.toImmutableMap() : DataComponentMap.EMPTY;
+    }
+
+    public boolean hasNonDefault(DataComponentType<?> component) {
+        return !this.isEmpty() && this.components.hasNonDefault(component);
     }
 
     public ItemStack(ItemLike item) {
@@ -282,7 +291,7 @@ public final class ItemStack implements DataComponentHolder {
 
     public static Optional<ItemStack> parse(HolderLookup.Provider lookupProvider, Tag tag) {
         return CODEC.parse(lookupProvider.createSerializationContext(NbtOps.INSTANCE), tag)
-            .resultOrPartial(string -> LOGGER.error("Tried to load invalid item: '{}'", string));
+            .resultOrPartial(itemId -> LOGGER.error("Tried to load invalid item: '{}'", itemId));
     }
 
     public static ItemStack parseOptional(HolderLookup.Provider lookupProvider, CompoundTag tag) {
@@ -678,7 +687,7 @@ public final class ItemStack implements DataComponentHolder {
 
     public static MapCodec<ItemStack> lenientOptionalFieldOf(String fieldName) {
         return CODEC.lenientOptionalFieldOf(fieldName)
-            .xmap(optional -> optional.orElse(EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
+            .xmap(optional -> optional.orElse(EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
     }
 
     public static int hashItemAndComponents(@Nullable ItemStack stack) {
@@ -797,6 +806,12 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public Component getHoverName() {
+        Component component = this.getCustomName();
+        return component != null ? component : this.getItemName();
+    }
+
+    @Nullable
+    public Component getCustomName() {
         Component component = this.get(DataComponents.CUSTOM_NAME);
         if (component != null) {
             return component;
@@ -810,7 +825,7 @@ public final class ItemStack implements DataComponentHolder {
             }
         }
 
-        return this.getItemName();
+        return null;
     }
 
     public Component getItemName() {
@@ -836,8 +851,9 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public List<Component> getTooltipLines(Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
+        boolean bl = this.getItem().shouldPrintOpWarning(this, player);
         if (!tooltipFlag.isCreative() && this.has(DataComponents.HIDE_TOOLTIP)) {
-            return List.of();
+            return bl ? OP_NBT_WARNING : List.of();
         }
 
         List<Component> list = Lists.newArrayList();
@@ -894,6 +910,10 @@ public final class ItemStack implements DataComponentHolder {
             list.add(DISABLED_ITEM_TOOLTIP);
         }
 
+        if (bl) {
+            list.addAll(OP_NBT_WARNING);
+        }
+
         return list;
     }
 
@@ -902,14 +922,14 @@ public final class ItemStack implements DataComponentHolder {
         if (itemAttributeModifiers.showInTooltip()) {
             for (EquipmentSlotGroup equipmentSlotGroup : EquipmentSlotGroup.values()) {
                 MutableBoolean mutableBoolean = new MutableBoolean(true);
-                this.forEachModifier(equipmentSlotGroup, (holder, attributeModifier) -> {
+                this.forEachModifier(equipmentSlotGroup, (attribute, modifier) -> {
                     if (mutableBoolean.isTrue()) {
                         tooltipAdder.accept(CommonComponents.EMPTY);
                         tooltipAdder.accept(Component.translatable("item.modifiers." + equipmentSlotGroup.getSerializedName()).withStyle(ChatFormatting.GRAY));
                         mutableBoolean.setFalse();
                     }
 
-                    this.addModifierTooltip(tooltipAdder, player, holder, attributeModifier);
+                    this.addModifierTooltip(tooltipAdder, player, attribute, modifier);
                 });
             }
         }
@@ -1003,7 +1023,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public void enchant(Holder<Enchantment> enchantment, int level) {
-        EnchantmentHelper.updateEnchantments(this, mutable -> mutable.upgrade(enchantment, level));
+        EnchantmentHelper.updateEnchantments(this, enchantments -> enchantments.upgrade(enchantment, level));
     }
 
     /**

@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -297,9 +298,6 @@ public class CrossbowItem extends ProjectileWeaponItem {
         }
     }
 
-    /**
-     * If this stack's item is a crossbow
-     */
     @Override
     public boolean useOnRelease(ItemStack stack) {
         return stack.is(this);
@@ -308,6 +306,24 @@ public class CrossbowItem extends ProjectileWeaponItem {
     @Override
     public int getDefaultProjectileRange() {
         return 8;
+    }
+
+    public enum ChargeType implements StringRepresentable {
+        NONE("none"),
+        ARROW("arrow"),
+        ROCKET("rocket");
+
+        public static final Codec<CrossbowItem.ChargeType> CODEC = StringRepresentable.fromEnum(CrossbowItem.ChargeType::values);
+        private final String name;
+
+        ChargeType(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
     }
 
     public record ChargingSounds(Optional<Holder<SoundEvent>> start, Optional<Holder<SoundEvent>> mid, Optional<Holder<SoundEvent>> end) {

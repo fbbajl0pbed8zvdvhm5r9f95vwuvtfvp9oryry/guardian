@@ -1148,9 +1148,9 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public StairsDown(StructurePieceType type, CompoundTag tag) {
-            super(type, tag);
-            this.isSource = tag.getBoolean("Source");
+        public StairsDown(StructurePieceType structurePieceType, CompoundTag compoundTag) {
+            super(structurePieceType, compoundTag);
+            this.isSource = compoundTag.getBoolean("Source");
         }
 
         public StairsDown(CompoundTag tag) {
@@ -1224,8 +1224,8 @@ public class StrongholdPieces {
             super(StructurePieceType.STRONGHOLD_START, 0, x, z, getRandomHorizontalDirection(random));
         }
 
-        public StartPiece(CompoundTag tag) {
-            super(StructurePieceType.STRONGHOLD_START, tag);
+        public StartPiece(CompoundTag compoundTag) {
+            super(StructurePieceType.STRONGHOLD_START, compoundTag);
         }
 
         @Override
@@ -1372,13 +1372,13 @@ public class StrongholdPieces {
     abstract static class StrongholdPiece extends StructurePiece {
         protected StrongholdPieces.StrongholdPiece.SmallDoorType entryDoor = StrongholdPieces.StrongholdPiece.SmallDoorType.OPENING;
 
-        protected StrongholdPiece(StructurePieceType type, int genDepth, BoundingBox boundingBox) {
-            super(type, genDepth, boundingBox);
+        protected StrongholdPiece(StructurePieceType structurePieceType, int i, BoundingBox boundingBox) {
+            super(structurePieceType, i, boundingBox);
         }
 
-        public StrongholdPiece(StructurePieceType type, CompoundTag tag) {
-            super(type, tag);
-            this.entryDoor = StrongholdPieces.StrongholdPiece.SmallDoorType.valueOf(tag.getString("EntryDoor"));
+        public StrongholdPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
+            super(structurePieceType, compoundTag);
+            this.entryDoor = StrongholdPieces.StrongholdPiece.SmallDoorType.valueOf(compoundTag.getString("EntryDoor"));
         }
 
         @Override

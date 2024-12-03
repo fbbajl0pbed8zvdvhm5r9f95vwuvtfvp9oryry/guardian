@@ -190,7 +190,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
                     FT_Face fT_Face = TrueTypeGlyphProvider.this.validateFontOpen();
                     NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false);
                     if (nativeImage.copyFromFont(fT_Face, Glyph.this.index)) {
-                        nativeImage.upload(0, xOffset, yOffset, 0, 0, Glyph.this.width, Glyph.this.height, false, true);
+                        nativeImage.upload(0, xOffset, yOffset, 0, 0, Glyph.this.width, Glyph.this.height, true);
                     } else {
                         nativeImage.close();
                     }

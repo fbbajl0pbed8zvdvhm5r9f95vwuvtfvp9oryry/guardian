@@ -19,6 +19,7 @@ public class WaterBoundPathNavigation extends PathNavigation {
     protected PathFinder createPathFinder(int maxVisitedNodes) {
         this.allowBreaching = this.mob.getType() == EntityType.DOLPHIN;
         this.nodeEvaluator = new SwimNodeEvaluator(this.allowBreaching);
+        this.nodeEvaluator.setCanPassDoors(false);
         return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
@@ -40,9 +41,6 @@ public class WaterBoundPathNavigation extends PathNavigation {
         return vec.y;
     }
 
-    /**
-     * Checks if the specified entity can safely walk to the specified location.
-     */
     @Override
     protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
         return isClearForMovementBetween(this.mob, posVec31, posVec32, false);

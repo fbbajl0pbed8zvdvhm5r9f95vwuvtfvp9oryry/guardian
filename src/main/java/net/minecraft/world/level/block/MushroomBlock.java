@@ -45,9 +45,6 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
         return SHAPE;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(25) == 0) {

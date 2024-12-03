@@ -51,9 +51,6 @@ public class SetFireworkExplosionFunction extends LootItemConditionalFunction {
         this.twinkle = twinkle;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         stack.update(DataComponents.FIREWORK_EXPLOSION, DEFAULT_VALUE, this::apply);

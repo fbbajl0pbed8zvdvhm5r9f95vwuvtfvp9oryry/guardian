@@ -29,28 +29,30 @@ public class CocoaDecorator extends TreeDecorator {
         RandomSource randomSource = context.random();
         if (!(randomSource.nextFloat() >= this.probability)) {
             List<BlockPos> list = context.logs();
-            int i = list.get(0).getY();
-            list.stream()
-                .filter(pos -> pos.getY() - i <= 2)
-                .forEach(
-                    blockPos -> {
-                        for (Direction direction : Direction.Plane.HORIZONTAL) {
-                            if (randomSource.nextFloat() <= 0.25F) {
-                                Direction direction2 = direction.getOpposite();
-                                BlockPos blockPos2 = blockPos.offset(direction2.getStepX(), 0, direction2.getStepZ());
-                                if (context.isAir(blockPos2)) {
-                                    context.setBlock(
-                                        blockPos2,
-                                        Blocks.COCOA
-                                            .defaultBlockState()
-                                            .setValue(CocoaBlock.AGE, randomSource.nextInt(3))
-                                            .setValue(CocoaBlock.FACING, direction)
-                                    );
+            if (!list.isEmpty()) {
+                int i = list.getFirst().getY();
+                list.stream()
+                    .filter(pos -> pos.getY() - i <= 2)
+                    .forEach(
+                        blockPos -> {
+                            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                                if (randomSource.nextFloat() <= 0.25F) {
+                                    Direction direction2 = direction.getOpposite();
+                                    BlockPos blockPos2 = blockPos.offset(direction2.getStepX(), 0, direction2.getStepZ());
+                                    if (context.isAir(blockPos2)) {
+                                        context.setBlock(
+                                            blockPos2,
+                                            Blocks.COCOA
+                                                .defaultBlockState()
+                                                .setValue(CocoaBlock.AGE, randomSource.nextInt(3))
+                                                .setValue(CocoaBlock.FACING, direction)
+                                        );
+                                    }
                                 }
                             }
                         }
-                    }
-                );
+                    );
+            }
         }
     }
 }

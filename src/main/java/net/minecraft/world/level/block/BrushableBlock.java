@@ -59,14 +59,6 @@ public class BrushableBlock extends BaseEntityBlock implements Fallable {
         builder.add(DUSTED);
     }
 
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     */
-    @Override
-    public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
-    }
-
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         level.scheduleTick(pos, this, 2);
@@ -106,9 +98,6 @@ public class BrushableBlock extends BaseEntityBlock implements Fallable {
         level.gameEvent(fallingBlock, GameEvent.BLOCK_DESTROY, vec3);
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(16) == 0) {

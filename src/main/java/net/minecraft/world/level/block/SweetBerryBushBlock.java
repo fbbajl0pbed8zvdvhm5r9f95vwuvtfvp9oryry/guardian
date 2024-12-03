@@ -47,7 +47,7 @@ public class SweetBerryBushBlock extends BushBlock implements BonemealableBlock 
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(Items.SWEET_BERRIES);
     }
 
@@ -65,9 +65,6 @@ public class SweetBerryBushBlock extends BushBlock implements BonemealableBlock 
         return state.getValue(AGE) < 3;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int i = state.getValue(AGE);

@@ -62,6 +62,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
@@ -100,6 +101,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
     private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
     private static final double MINOR_COLLISION_ANGLE_THRESHOLD_RADIAN = 0.13962634F;
+    public static final float USING_ITEM_SPEED_FACTOR = 0.2F;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
@@ -228,27 +230,30 @@ public class LocalPlayer extends AbstractClientPlayer {
      */
     @Override
     public void tick() {
-        this.dropSpamThrottler.tick();
-        super.tick();
-        this.sendShiftKeyState();
-        if (!this.lastSentInput.equals(this.input.keyPresses)) {
-            this.connection.send(new ServerboundPlayerInputPacket(this.input.keyPresses));
-            this.lastSentInput = this.input.keyPresses;
-        }
-
-        if (this.isPassenger()) {
-            this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
-            Entity entity = this.getRootVehicle();
-            if (entity != this && entity.isControlledByLocalInstance()) {
-                this.connection.send(new ServerboundMoveVehiclePacket(entity));
-                this.sendIsSprintingIfNeeded();
+        this.tickClientLoadTimeout();
+        if (this.hasClientLoaded()) {
+            this.dropSpamThrottler.tick();
+            super.tick();
+            this.sendShiftKeyState();
+            if (!this.lastSentInput.equals(this.input.keyPresses)) {
+                this.connection.send(new ServerboundPlayerInputPacket(this.input.keyPresses));
+                this.lastSentInput = this.input.keyPresses;
             }
-        } else {
-            this.sendPosition();
-        }
 
-        for (AmbientSoundHandler ambientSoundHandler : this.ambientSoundHandlers) {
-            ambientSoundHandler.tick();
+            if (this.isPassenger()) {
+                this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
+                Entity entity = this.getRootVehicle();
+                if (entity != this && entity.isControlledByLocalInstance()) {
+                    this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
+                    this.sendIsSprintingIfNeeded();
+                }
+            } else {
+                this.sendPosition();
+            }
+
+            for (AmbientSoundHandler ambientSoundHandler : this.ambientSoundHandlers) {
+                ambientSoundHandler.tick();
+            }
         }
     }
 
@@ -443,7 +448,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return this.permissionLevel;
     }
 
@@ -500,9 +505,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.experienceLevel = level;
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id >= 24 && id <= 28) {
@@ -651,9 +653,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.minecraft.particleEngine.createTrackingEmitter(entityHit, ParticleTypes.CRIT);
     }
 
-    /**
-     * Called when the entity hit is dealt extra melee damage due to an enchantment.
-     */
     @Override
     public void magicCrit(Entity entityHit) {
         this.minecraft.particleEngine.createTrackingEmitter(entityHit, ParticleTypes.ENCHANTED_HIT);
@@ -709,9 +708,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.deathTime = 0;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.sprintTriggerTime > 0) {
@@ -732,13 +728,22 @@ public class LocalPlayer extends AbstractClientPlayer {
             && !this.isPassenger()
             && this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.CROUCHING)
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
-        float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
-        this.input.tick(this.isMovingSlowly(), f);
+        this.input.tick();
         this.minecraft.getTutorial().onInput(this.input);
+        if (this.shouldStopSprinting()) {
+            this.setSprinting(false);
+        }
+
         if (this.isUsingItem() && !this.isPassenger()) {
             this.input.leftImpulse *= 0.2F;
             this.input.forwardImpulse *= 0.2F;
             this.sprintTriggerTime = 0;
+        }
+
+        if (this.isMovingSlowly()) {
+            float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
+            this.input.leftImpulse *= f;
+            this.input.forwardImpulse *= f;
         }
 
         boolean bl4 = false;
@@ -877,13 +882,26 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
+    private boolean shouldStopSprinting() {
+        return this.isFallFlying()
+            || this.hasBlindness()
+            || this.isMovingSlowly()
+            || this.isPassenger() && !this.isRidingCamel()
+            || this.isUsingItem() && !this.isPassenger() && !this.isUnderWater();
+    }
+
+    private boolean isRidingCamel() {
+        return this.getVehicle() != null && this.getVehicle().getType() == EntityType.CAMEL;
+    }
+
+    private boolean hasBlindness() {
+        return this.hasEffect(MobEffects.BLINDNESS);
+    }
+
     public Portal.Transition getActivePortalLocalTransition() {
         return this.portalProcess == null ? Portal.Transition.NONE : this.portalProcess.getPortalLocalTransition();
     }
 
-    /**
-     * Handles entity death timer, experience orb, and particle creation.
-     */
     @Override
     protected void tickDeath() {
         this.deathTime++;
@@ -1113,9 +1131,10 @@ public class LocalPlayer extends AbstractClientPlayer {
             && this.hasEnoughImpulseToStartSprinting()
             && this.hasEnoughFoodToStartSprinting()
             && !this.isUsingItem()
-            && !this.hasEffect(MobEffects.BLINDNESS)
+            && !this.hasBlindness()
             && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
-            && !this.isFallFlying();
+            && !this.isFallFlying()
+            && (!this.isMovingSlowly() || this.isUnderWater());
     }
 
     private boolean vehicleCanSprint(Entity vehicle) {

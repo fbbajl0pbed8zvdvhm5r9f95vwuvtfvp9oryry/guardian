@@ -1,7 +1,6 @@
 package net.minecraft.world.item;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
@@ -22,11 +21,6 @@ public class CompassItem extends Item {
 
     public CompassItem(Item.Properties properties) {
         super(properties);
-    }
-
-    @Nullable
-    public static GlobalPos getSpawnPosition(Level level) {
-        return level.dimensionType().natural() ? GlobalPos.of(level.dimension(), level.getSharedSpawnPos()) : null;
     }
 
     /**

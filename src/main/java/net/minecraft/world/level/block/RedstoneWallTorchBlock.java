@@ -67,9 +67,6 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
         return blockState == null ? null : this.defaultBlockState().setValue(FACING, blockState.getValue(FACING));
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {
@@ -88,29 +85,16 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
         return level.hasSignal(pos.relative(direction), direction);
     }
 
-    /**
-     * Returns the signal this block emits in the given direction.
-     * 
-     * <p>
-     * NOTE: directions in redstone signal related methods are backwards, so this method
-     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
-     */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return blockState.getValue(LIT) && blockState.getValue(FACING) != side ? 15 : 0;
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

@@ -1,6 +1,5 @@
 package net.minecraft.world.inventory;
 
-import com.mojang.datafixers.util.Pair;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
@@ -30,25 +29,16 @@ class ArmorSlot extends Slot {
         super.setByPlayer(newStack, oldStack);
     }
 
-    /**
-     * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
-     */
     @Override
     public int getMaxStackSize() {
         return 1;
     }
 
-    /**
-     * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-     */
     @Override
     public boolean mayPlace(ItemStack stack) {
         return this.slot == this.owner.getEquipmentSlotForItem(stack);
     }
 
-    /**
-     * Return whether this slot's stack can be taken from this slot.
-     */
     @Override
     public boolean mayPickup(Player player) {
         ItemStack itemStack = this.getItem();
@@ -57,9 +47,10 @@ class ArmorSlot extends Slot {
             : super.mayPickup(player);
     }
 
+    @Nullable
     @Override
-    public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-        return this.emptyIcon != null ? Pair.of(InventoryMenu.BLOCK_ATLAS, this.emptyIcon) : super.getNoItemIcon();
+    public ResourceLocation getNoItemIcon() {
+        return this.emptyIcon;
     }
 }
 

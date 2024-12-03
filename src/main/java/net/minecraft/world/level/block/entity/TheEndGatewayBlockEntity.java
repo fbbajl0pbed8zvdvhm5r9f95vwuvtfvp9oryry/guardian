@@ -38,8 +38,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private BlockPos exitPortal;
     private boolean exactTeleport;
 
-    public TheEndGatewayBlockEntity(BlockPos pos, BlockState blockState) {
-        super(BlockEntityType.END_GATEWAY, pos, blockState);
+    public TheEndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.END_GATEWAY, blockPos, blockState);
     }
 
     @Override

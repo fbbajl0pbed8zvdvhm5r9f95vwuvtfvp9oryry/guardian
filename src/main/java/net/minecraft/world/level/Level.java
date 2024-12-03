@@ -3,6 +3,7 @@ package net.minecraft.world.level;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
@@ -452,22 +453,24 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addParticle(ParticleOptions particleData, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
     }
 
-    public void addParticle(ParticleOptions particleData, boolean forceAlwaysRender, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+    public void addParticle(
+        ParticleOptions particle, boolean overrideLimiter, boolean alwaysShow, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
     }
 
-    public void addAlwaysVisibleParticle(ParticleOptions particleData, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+    public void addAlwaysVisibleParticle(ParticleOptions particle, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
     }
 
     public void addAlwaysVisibleParticle(
-        ParticleOptions particleData, boolean ignoreRange, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+        ParticleOptions particle, boolean ignoreRange, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
     ) {
     }
 
     /**
      * Return getCelestialAngle()*2*PI
      */
-    public float getSunAngle(float partialTicks) {
-        float f = this.getTimeOfDay(partialTicks);
+    public float getSunAngle(float partialTick) {
+        float f = this.getTimeOfDay(partialTick);
         return f * (float) (Math.PI * 2);
     }
 
@@ -736,15 +739,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             if (entity2 != entity && predicate.test(entity2)) {
                 list.add(entity2);
             }
-
-            if (entity2 instanceof EnderDragon) {
-                for (EnderDragonPart enderDragonPart : ((EnderDragon)entity2).getSubEntities()) {
-                    if (entity2 != entity && predicate.test(enderDragonPart)) {
-                        list.add(enderDragonPart);
-                    }
-                }
-            }
         });
+
+        for (EnderDragonPart enderDragonPart : this.dragonParts()) {
+            if (enderDragonPart != entity
+                && enderDragonPart.parentMob != entity
+                && predicate.test(enderDragonPart)
+                && boundingBox.intersects(enderDragonPart.getBoundingBox())) {
+                list.add(enderDragonPart);
+            }
+        }
+
         return list;
     }
 
@@ -792,6 +797,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
      */
     @Nullable
     public abstract Entity getEntity(int id);
+
+    public abstract Collection<EnderDragonPart> dragonParts();
 
     public void blockEntityChanged(BlockPos pos) {
         if (this.hasChunkAt(pos)) {

@@ -740,9 +740,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         );
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 12) {
@@ -782,19 +779,19 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Nullable
-    public Villager getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+    public Villager getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         double d = this.random.nextDouble();
         VillagerType villagerType;
         if (d < 0.5) {
-            villagerType = VillagerType.byBiome(level.getBiome(this.blockPosition()));
+            villagerType = VillagerType.byBiome(serverLevel.getBiome(this.blockPosition()));
         } else if (d < 0.75) {
             villagerType = this.getVillagerData().getType();
         } else {
-            villagerType = ((Villager)otherParent).getVillagerData().getType();
+            villagerType = ((Villager)ageableMob).getVillagerData().getType();
         }
 
-        Villager villager = new Villager(EntityType.VILLAGER, level, villagerType);
-        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.BREEDING, null);
+        Villager villager = new Villager(EntityType.VILLAGER, serverLevel, villagerType);
+        villager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.BREEDING, null);
         return villager;
     }
 
@@ -907,7 +904,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                         10,
                         8,
                         6,
-                        SpawnUtil.Strategy.LEGACY_IRON_GOLEM
+                        SpawnUtil.Strategy.LEGACY_IRON_GOLEM,
+                        false
                     )
                     .isEmpty()) {
                     list.forEach(GolemSensor::golemDetected);

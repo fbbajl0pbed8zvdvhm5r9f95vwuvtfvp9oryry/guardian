@@ -162,9 +162,6 @@ public class Creeper extends Monster {
         super.tick();
     }
 
-    /**
-     * Sets the active target the Goal system uses for tracking
-     */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (!(target instanceof Goat)) {

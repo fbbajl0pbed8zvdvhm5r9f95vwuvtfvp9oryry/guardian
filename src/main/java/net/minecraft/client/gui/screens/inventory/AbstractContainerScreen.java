@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +17,6 @@ import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -136,14 +134,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.itemSlotMouseActions.add(itemSlotMouseAction);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.leftPos;
@@ -304,10 +294,9 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
         if (itemStack.isEmpty() && slot.isActive()) {
-            Pair<ResourceLocation, ResourceLocation> pair = slot.getNoItemIcon();
-            if (pair != null) {
-                TextureAtlasSprite textureAtlasSprite = this.minecraft.getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
-                guiGraphics.blitSprite(RenderType::guiTextured, textureAtlasSprite, i, j, 16, 16);
+            ResourceLocation resourceLocation = slot.getNoItemIcon();
+            if (resourceLocation != null) {
+                guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i, j, 16, 16);
                 bl2 = true;
             }
         }
@@ -360,15 +349,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return null;
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) {
@@ -472,17 +452,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.imageWidth || mouseY >= guiTop + this.imageHeight;
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         Slot slot = this.getHoveredSlot(mouseX, mouseY);
@@ -523,15 +492,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return true;
     }
 
-    /**
-     * Called when a mouse button is released within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was released.
-     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         Slot slot = this.getHoveredSlot(mouseX, mouseY);
@@ -696,15 +656,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.minecraft.gameMode.handleSlotStateChanged(slotId, containerId, newState);
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {

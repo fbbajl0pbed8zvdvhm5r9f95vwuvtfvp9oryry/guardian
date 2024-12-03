@@ -156,9 +156,6 @@ public class Armadillo extends Animal {
         return this.random.nextInt(20 * TimeUtil.SECONDS_PER_MINUTE * 5) + 20 * TimeUtil.SECONDS_PER_MINUTE * 5;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         super.tick();
@@ -212,9 +209,6 @@ public class Armadillo extends Animal {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 64 && this.level().isClientSide) {
@@ -225,9 +219,6 @@ public class Armadillo extends Animal {
         }
     }
 
-    /**
-     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
-     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.ARMADILLO_FOOD);
@@ -260,9 +251,6 @@ public class Armadillo extends Animal {
         compound.putInt("scute_time", this.scuteTime);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);

@@ -19,6 +19,7 @@ import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -80,7 +81,7 @@ public class ChatComponent {
                 guiGraphics.pose().translate(4.0F, 0.0F, 0.0F);
                 int m = Mth.floor((l - 40) / f);
                 int n = this.getMessageEndIndexAt(this.screenToChatX(mouseX), this.screenToChatY(mouseY));
-                double d = this.minecraft.options.chatOpacity().get() * 0.9F + 0.1F;
+                double d = this.minecraft.options.chatOpacity().get() * 0.9 + 0.1;
                 double e = this.minecraft.options.textBackgroundOpacity().get();
                 double g = this.minecraft.options.chatLineSpacing().get();
                 int o = this.getLineHeight();
@@ -115,7 +116,7 @@ public class ChatComponent {
 
                                 guiGraphics.pose().pushPose();
                                 guiGraphics.pose().translate(0.0F, 0.0F, 50.0F);
-                                guiGraphics.drawString(this.minecraft.font, line.content(), 0, y, 16777215 + (u << 24));
+                                guiGraphics.drawString(this.minecraft.font, line.content(), 0, y, ARGB.color(u, -1));
                                 guiGraphics.pose().popPose();
                             }
                         }

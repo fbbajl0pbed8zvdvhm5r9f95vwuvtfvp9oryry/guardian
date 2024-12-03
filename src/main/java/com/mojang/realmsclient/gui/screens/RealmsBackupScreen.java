@@ -74,14 +74,6 @@ public class RealmsBackupScreen extends RealmsScreen {
         this.fetchRealmsBackups();
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -91,8 +83,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                 NO_BACKUPS_LABEL,
                 this.width / 2 - this.font.width(NO_BACKUPS_LABEL) / 2,
                 this.backupList.getY() + this.backupList.getHeight() / 2 - 9 / 2,
-                -1,
-                false
+                -1
             );
         }
     }
@@ -275,9 +266,6 @@ public class RealmsBackupScreen extends RealmsScreen {
                 );
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;
@@ -301,10 +289,9 @@ public class RealmsBackupScreen extends RealmsScreen {
                 Component.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentationFromInstant(this.backup.lastModifiedDate)),
                 left,
                 j,
-                l,
-                false
+                l
             );
-            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), left, k, 5000268, false);
+            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), left, k, 5000268);
             int m = 0;
             int n = top + height / 2 - 10;
             if (this.restoreButton != null) {

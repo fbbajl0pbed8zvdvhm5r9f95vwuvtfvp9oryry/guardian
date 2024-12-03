@@ -22,8 +22,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class OceanMonumentStructure extends Structure {
     public static final MapCodec<OceanMonumentStructure> CODEC = simpleCodec(OceanMonumentStructure::new);
 
-    public OceanMonumentStructure(Structure.StructureSettings settings) {
-        super(settings);
+    public OceanMonumentStructure(Structure.StructureSettings structureSettings) {
+        super(structureSettings);
     }
 
     @Override

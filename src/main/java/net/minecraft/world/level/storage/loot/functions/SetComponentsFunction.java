@@ -27,9 +27,6 @@ public class SetComponentsFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_COMPONENTS;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         stack.applyComponentsAndValidate(this.components);

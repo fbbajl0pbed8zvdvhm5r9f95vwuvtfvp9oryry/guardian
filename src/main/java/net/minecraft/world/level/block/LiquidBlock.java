@@ -91,9 +91,6 @@ public class LiquidBlock extends Block implements BucketPickup {
         return state.getFluidState().isRandomlyTicking();
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         state.getFluidState().randomTick(level, pos, random);
@@ -120,9 +117,6 @@ public class LiquidBlock extends Block implements BucketPickup {
         return adjacentBlockState.getFluidState().getType().isSame(this.fluid);
     }
 
-    /**
-     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;

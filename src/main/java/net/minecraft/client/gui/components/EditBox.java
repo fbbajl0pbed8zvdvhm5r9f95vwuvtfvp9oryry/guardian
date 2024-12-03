@@ -300,15 +300,6 @@ public class EditBox extends AbstractWidget {
         this.moveCursorTo(this.value.length(), select);
     }
 
-    /**
-     * Called when a keyboard key is pressed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param keyCode the key code of the pressed key.
-     * @param scanCode the scan code of the pressed key.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.isActive() && this.isFocused()) {
@@ -388,14 +379,6 @@ public class EditBox extends AbstractWidget {
         return this.isActive() && this.isFocused() && this.isEditable();
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         if (!this.canConsumeInput()) {
@@ -563,11 +546,6 @@ public class EditBox extends AbstractWidget {
         this.textColorUneditable = color;
     }
 
-    /**
-     * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
-     */
     @Override
     public void setFocused(boolean focused) {
         if (this.canLoseFocus || focused) {

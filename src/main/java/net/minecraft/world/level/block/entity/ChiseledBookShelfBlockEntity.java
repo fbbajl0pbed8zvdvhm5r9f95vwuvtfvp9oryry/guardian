@@ -73,9 +73,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         this.items.clear();
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     public int getContainerSize() {
         return 6;
@@ -86,17 +83,11 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         return this.items.stream().allMatch(ItemStack::isEmpty);
     }
 
-    /**
-     * Returns the stack in the given slot.
-     */
     @Override
     public ItemStack getItem(int slot) {
         return this.items.get(slot);
     }
 
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
     @Override
     public ItemStack removeItem(int slot, int amount) {
         ItemStack itemStack = Objects.requireNonNullElse(this.items.get(slot), ItemStack.EMPTY);
@@ -108,17 +99,11 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         return itemStack;
     }
 
-    /**
-     * Removes a stack from the given slot and returns it.
-     */
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         return this.removeItem(slot, 1);
     }
 
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (stack.is(ItemTags.BOOKSHELF_BOOKS)) {
@@ -129,13 +114,6 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         }
     }
 
-    /**
-     * {@return {@code true} if the given stack can be extracted into the target inventory}
-     * 
-     * @param target the container into which the item should be extracted
-     * @param slot the slot from which to extract the item
-     * @param stack the item to extract
-     */
     @Override
     public boolean canTakeItem(Container target, int slot, ItemStack stack) {
         return target.hasAnyMatching(
@@ -145,25 +123,16 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         );
     }
 
-    /**
-     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
-     */
     @Override
     public int getMaxStackSize() {
         return 1;
     }
 
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
-    /**
-     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
-     */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return stack.is(ItemTags.BOOKSHELF_BOOKS) && this.getItem(slot).isEmpty() && stack.getCount() == this.getMaxStackSize();

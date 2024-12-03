@@ -140,28 +140,20 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = this.width / 2 - 100;
         guiGraphics.drawCenteredString(this.font, SUBSCRIPTION_TITLE, this.width / 2, 17, -1);
-        guiGraphics.drawString(this.font, SUBSCRIPTION_START_LABEL, i, row(0), -6250336, false);
-        guiGraphics.drawString(this.font, this.startDate, i, row(1), -1, false);
+        guiGraphics.drawString(this.font, SUBSCRIPTION_START_LABEL, i, row(0), -6250336);
+        guiGraphics.drawString(this.font, this.startDate, i, row(1), -1);
         if (this.type == Subscription.SubscriptionType.NORMAL) {
-            guiGraphics.drawString(this.font, TIME_LEFT_LABEL, i, row(3), -6250336, false);
+            guiGraphics.drawString(this.font, TIME_LEFT_LABEL, i, row(3), -6250336);
         } else if (this.type == Subscription.SubscriptionType.RECURRING) {
-            guiGraphics.drawString(this.font, DAYS_LEFT_LABEL, i, row(3), -6250336, false);
+            guiGraphics.drawString(this.font, DAYS_LEFT_LABEL, i, row(3), -6250336);
         }
 
-        guiGraphics.drawString(this.font, this.daysLeft, i, row(4), -1, false);
+        guiGraphics.drawString(this.font, this.daysLeft, i, row(4), -1);
     }
 
     private Component daysLeftPresentation(int daysLeft) {

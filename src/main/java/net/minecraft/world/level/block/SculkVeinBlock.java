@@ -10,23 +10,16 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
-public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, SimpleWaterloggedBlock {
+public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBehaviour {
     public static final MapCodec<SculkVeinBlock> CODEC = simpleCodec(SculkVeinBlock::new);
-    private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private final MultifaceSpreader veinSpreader = new MultifaceSpreader(new SculkVeinBlock.SculkVeinSpreaderConfig(MultifaceSpreader.DEFAULT_SPREAD_ORDER));
     private final MultifaceSpreader sameSpaceSpreader = new MultifaceSpreader(
         new SculkVeinBlock.SculkVeinSpreaderConfig(MultifaceSpreader.SpreadType.SAME_POSITION)
@@ -39,7 +32,6 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
 
     public SculkVeinBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false));
     }
 
     @Override
@@ -56,8 +48,7 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         BlockState blockState = Blocks.SCULK_VEIN.defaultBlockState();
 
         for (Direction direction : directions) {
-            BlockPos blockPos = pos.relative(direction);
-            if (canAttachTo(level, direction, blockPos, level.getBlockState(blockPos))) {
+            if (canAttachTo(level, pos, direction)) {
                 blockState = blockState.setValue(getFaceProperty(direction), true);
                 bl = true;
             }
@@ -68,7 +59,7 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         }
 
         if (!state.getFluidState().isEmpty()) {
-            blockState = blockState.setValue(WATERLOGGED, true);
+            blockState = blockState.setValue(MultifaceBlock.WATERLOGGED, true);
         }
 
         level.setBlock(pos, blockState, 3);
@@ -152,40 +143,6 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         }
 
         return false;
-    }
-
-    @Override
-    protected BlockState updateShape(
-        BlockState state,
-        LevelReader level,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos pos,
-        Direction direction,
-        BlockPos neighborPos,
-        BlockState neighborState,
-        RandomSource random
-    ) {
-        if (state.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
-        }
-
-        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
-        builder.add(WATERLOGGED);
-    }
-
-    @Override
-    protected boolean canBeReplaced(BlockState state, BlockPlaceContext useContext) {
-        return !useContext.getItemInHand().is(Items.SCULK_VEIN) || super.canBeReplaced(state, useContext);
-    }
-
-    @Override
-    protected FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     class SculkVeinSpreaderConfig extends MultifaceSpreader.DefaultSpreaderConfig {

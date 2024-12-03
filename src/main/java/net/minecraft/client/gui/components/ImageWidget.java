@@ -34,21 +34,11 @@ public abstract class ImageWidget extends AbstractWidget {
     public void playDownSound(SoundManager handler) {
     }
 
-    /**
-     * {@return {@code true} if the element is active, {@code false} otherwise}
-     */
     @Override
     public boolean isActive() {
         return false;
     }
 
-    /**
-     * Retrieves the next focus path based on the given focus navigation event.
-     * <p>
-     * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
-     */
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {

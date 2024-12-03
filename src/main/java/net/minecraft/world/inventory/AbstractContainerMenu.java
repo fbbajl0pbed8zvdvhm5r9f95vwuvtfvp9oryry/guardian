@@ -305,7 +305,7 @@ public abstract class AbstractContainerMenu {
     }
 
     /**
-     * Handles the given Button-click on the server, currently only used by enchanting. Name is for legacy.
+     * Handles the given Button-click on the server, currently used by enchanting table, loom, lectern and stonecutter. Name is for legacy.
      */
     public boolean clickMenuButton(Player player, int id) {
         return false;

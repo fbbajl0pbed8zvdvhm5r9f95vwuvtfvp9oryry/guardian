@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -36,26 +35,14 @@ public class BundleItem extends Item {
     private static final int TICKS_AFTER_FIRST_THROW = 10;
     private static final int TICKS_BETWEEN_THROWS = 2;
     private static final int TICKS_MAX_THROW_DURATION = 200;
-    private final ResourceLocation openFrontModel;
-    private final ResourceLocation openBackModel;
 
-    public BundleItem(ResourceLocation openFrontModel, ResourceLocation openBackModel, Item.Properties properties) {
+    public BundleItem(Item.Properties properties) {
         super(properties);
-        this.openFrontModel = openFrontModel;
-        this.openBackModel = openBackModel;
     }
 
     public static float getFullnessDisplay(ItemStack stack) {
         BundleContents bundleContents = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
         return bundleContents.weight().floatValue();
-    }
-
-    public ResourceLocation openFrontModel() {
-        return this.openFrontModel;
-    }
-
-    public ResourceLocation openBackModel() {
-        return this.openBackModel;
     }
 
     @Override
@@ -139,12 +126,8 @@ public class BundleItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide) {
-            return InteractionResult.CONSUME;
-        }
-
         player.startUsingItem(hand);
-        return InteractionResult.SUCCESS_SERVER;
+        return InteractionResult.SUCCESS;
     }
 
     private void dropContent(Level level, Player player, ItemStack stack) {
@@ -182,8 +165,8 @@ public class BundleItem extends Item {
     }
 
     public static boolean hasSelectedItem(ItemStack bundle) {
-        BundleContents bundleContents = bundle.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        return bundleContents.getSelectedItem() != -1;
+        BundleContents bundleContents = bundle.get(DataComponents.BUNDLE_CONTENTS);
+        return bundleContents != null && bundleContents.getSelectedItem() != -1;
     }
 
     public static int getSelectedItem(ItemStack bundle) {
@@ -192,8 +175,10 @@ public class BundleItem extends Item {
     }
 
     public static ItemStack getSelectedItemStack(ItemStack bundle) {
-        BundleContents bundleContents = bundle.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        return bundleContents.getItemUnsafe(bundleContents.getSelectedItem());
+        BundleContents bundleContents = bundle.get(DataComponents.BUNDLE_CONTENTS);
+        return bundleContents != null && bundleContents.getSelectedItem() != -1
+            ? bundleContents.getItemUnsafe(bundleContents.getSelectedItem())
+            : ItemStack.EMPTY;
     }
 
     public static int getNumberOfItemsToShow(ItemStack bundle) {
@@ -228,12 +213,9 @@ public class BundleItem extends Item {
         }
     }
 
-    /**
-     * Called as the item is being used by an entity.
-     */
     @Override
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
-        if (!level.isClientSide && livingEntity instanceof Player player) {
+        if (livingEntity instanceof Player player) {
             int i = this.getUseDuration(stack, livingEntity);
             boolean bl = remainingUseDuration == i;
             if (bl || remainingUseDuration < i - 10 && remainingUseDuration % 2 == 0) {
@@ -245,6 +227,11 @@ public class BundleItem extends Item {
     @Override
     public int getUseDuration(ItemStack stack, LivingEntity entity) {
         return 200;
+    }
+
+    @Override
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.BUNDLE;
     }
 
     @Override

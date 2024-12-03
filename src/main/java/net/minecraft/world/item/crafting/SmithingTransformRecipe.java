@@ -29,8 +29,8 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         this.result = result;
     }
 
-    public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
-        ItemStack itemStack = input.base().transmuteCopy(this.result.getItem(), this.result.getCount());
+    public ItemStack assemble(SmithingRecipeInput smithingRecipeInput, HolderLookup.Provider provider) {
+        ItemStack itemStack = smithingRecipeInput.base().transmuteCopy(this.result.getItem(), this.result.getCount());
         itemStack.applyComponents(this.result.getComponentsPatch());
         return itemStack;
     }

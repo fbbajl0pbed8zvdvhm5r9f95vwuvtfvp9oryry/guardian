@@ -156,6 +156,7 @@ public abstract class Player extends LivingEntity {
     protected static final EntityDataAccessor<Byte> DATA_PLAYER_MAIN_HAND = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BYTE);
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_LEFT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_RIGHT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
+    public static final int CLIENT_LOADED_TIMEOUT_TIME = 60;
     private long timeEntitySatOnShoulder;
     final Inventory inventory = new Inventory(this);
     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer();
@@ -163,6 +164,8 @@ public abstract class Player extends LivingEntity {
     public AbstractContainerMenu containerMenu;
     protected FoodData foodData = new FoodData();
     protected int jumpTriggerTime;
+    private boolean clientLoaded = false;
+    protected int clientLoadedTimeoutTimer = 60;
     public float oBob;
     public float bob;
     public int takeXpDelay;
@@ -258,7 +261,7 @@ public abstract class Player extends LivingEntity {
     @Override
     public void tick() {
         this.noPhysics = this.isSpectator();
-        if (this.isSpectator()) {
+        if (this.isSpectator() || this.isPassenger()) {
             this.setOnGround(false);
         }
 
@@ -509,9 +512,6 @@ public abstract class Player extends LivingEntity {
         return 20;
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 9) {
@@ -557,9 +557,6 @@ public abstract class Player extends LivingEntity {
         this.yHeadRot = this.getYRot();
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.jumpTriggerTime > 0) {
@@ -2093,7 +2090,7 @@ public abstract class Player extends LivingEntity {
         return this.abilities.instabuild && this.getPermissionLevel() >= 2;
     }
 
-    protected int getPermissionLevel() {
+    public int getPermissionLevel() {
         return 0;
     }
 
@@ -2111,9 +2108,6 @@ public abstract class Player extends LivingEntity {
         return ImmutableList.of(Pose.STANDING, Pose.CROUCHING, Pose.SWIMMING);
     }
 
-    /**
-     * Gets an item stack available to this entity to be loaded into the provided weapon, or an empty item stack if no such item stack is available.
-     */
     @Override
     public ItemStack getProjectile(ItemStack shootable) {
         if (!(shootable.getItem() instanceof ProjectileWeaponItem)) {
@@ -2216,6 +2210,23 @@ public abstract class Player extends LivingEntity {
         }
     }
 
+    public boolean hasClientLoaded() {
+        return this.clientLoaded || this.clientLoadedTimeoutTimer <= 0;
+    }
+
+    public void tickClientLoadTimeout() {
+        if (!this.clientLoaded) {
+            this.clientLoadedTimeoutTimer--;
+        }
+    }
+
+    public void setClientLoaded(boolean clientLoaded) {
+        this.clientLoaded = clientLoaded;
+        if (!this.clientLoaded) {
+            this.clientLoadedTimeoutTimer = 60;
+        }
+    }
+
     public double blockInteractionRange() {
         return this.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE);
     }
@@ -2271,6 +2282,11 @@ public abstract class Player extends LivingEntity {
     @Override
     public boolean isControlledByClient() {
         return true;
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return this.abilities.flying ? false : super.onClimbable();
     }
 
     public enum BedSleepingProblem {

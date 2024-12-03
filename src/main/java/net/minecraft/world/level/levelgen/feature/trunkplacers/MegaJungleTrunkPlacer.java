@@ -18,8 +18,8 @@ public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
         instance -> trunkPlacerParts(instance).apply(instance, MegaJungleTrunkPlacer::new)
     );
 
-    public MegaJungleTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
-        super(baseHeight, heightRandA, heightRandB);
+    public MegaJungleTrunkPlacer(int i, int j, int k) {
+        super(i, j, k);
     }
 
     @Override

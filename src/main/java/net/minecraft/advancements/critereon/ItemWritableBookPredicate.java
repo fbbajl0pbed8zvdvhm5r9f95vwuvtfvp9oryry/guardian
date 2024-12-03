@@ -26,8 +26,8 @@ public record ItemWritableBookPredicate(Optional<CollectionPredicate<Filterable<
         return DataComponents.WRITABLE_BOOK_CONTENT;
     }
 
-    public boolean matches(ItemStack stack, WritableBookContent value) {
-        return !this.pages.isPresent() || this.pages.get().test(value.pages());
+    public boolean matches(ItemStack itemStack, WritableBookContent writableBookContent) {
+        return !this.pages.isPresent() || this.pages.get().test(writableBookContent.pages());
     }
 
     public record PagePredicate(String contents) implements Predicate<Filterable<String>> {

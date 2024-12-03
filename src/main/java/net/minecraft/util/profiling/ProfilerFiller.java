@@ -88,9 +88,6 @@ public interface ProfilerFiller {
             this.second.endTick();
         }
 
-        /**
-         * Start section
-         */
         @Override
         public void push(String name) {
             this.first.push(name);
@@ -109,9 +106,6 @@ public interface ProfilerFiller {
             this.second.markForCharting(category);
         }
 
-        /**
-         * End section
-         */
         @Override
         public void pop() {
             this.first.pop();

@@ -13,7 +13,7 @@ public class ResourceFilterSection {
             )
             .apply(instance, ResourceFilterSection::new)
     );
-    public static final MetadataSectionType<ResourceFilterSection> TYPE = MetadataSectionType.fromCodec("filter", CODEC);
+    public static final MetadataSectionType<ResourceFilterSection> TYPE = new MetadataSectionType<>("filter", CODEC);
     private final List<ResourceLocationPattern> blockList;
 
     public ResourceFilterSection(List<ResourceLocationPattern> blockList) {

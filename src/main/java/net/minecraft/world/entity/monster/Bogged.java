@@ -53,9 +53,6 @@ public class Bogged extends AbstractSkeleton implements Shearable {
         compound.putBoolean("sheared", this.isSheared());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);

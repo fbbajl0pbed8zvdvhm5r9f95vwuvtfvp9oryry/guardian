@@ -2,6 +2,7 @@ package net.minecraft.data.metadata;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -27,7 +28,7 @@ public class PackMetadataGenerator implements DataProvider {
     }
 
     public <T> PackMetadataGenerator add(MetadataSectionType<T> type, T value) {
-        this.elements.put(type.getMetadataSectionName(), () -> type.toJson(value));
+        this.elements.put(type.name(), () -> type.codec().encodeStart(JsonOps.INSTANCE, value).getOrThrow(IllegalArgumentException::new).getAsJsonObject());
         return this;
     }
 
@@ -38,9 +39,6 @@ public class PackMetadataGenerator implements DataProvider {
         return DataProvider.saveStable(output, jsonObject, this.output.getOutputFolder().resolve("pack.mcmeta"));
     }
 
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
     @Override
     public final String getName() {
         return "Pack Metadata";

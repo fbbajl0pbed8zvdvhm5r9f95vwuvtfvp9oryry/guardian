@@ -62,9 +62,6 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
         return state.getValue(AGE) < 2;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.random.nextInt(5) == 0) {

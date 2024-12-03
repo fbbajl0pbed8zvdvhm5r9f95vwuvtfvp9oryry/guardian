@@ -24,9 +24,9 @@ public class FrameLayout extends AbstractLayout {
         this(0, 0, width, height);
     }
 
-    public FrameLayout(int x, int y, int width, int height) {
-        super(x, y, width, height);
-        this.setMinDimensions(width, height);
+    public FrameLayout(int i, int j, int k, int l) {
+        super(i, j, k, l);
+        this.setMinDimensions(k, l);
     }
 
     public FrameLayout setMinDimensions(int minWidth, int minHeight) {

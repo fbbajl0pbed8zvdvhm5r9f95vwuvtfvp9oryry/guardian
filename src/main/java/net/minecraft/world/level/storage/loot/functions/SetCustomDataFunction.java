@@ -29,9 +29,6 @@ public class SetCustomDataFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_CUSTOM_DATA;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, compoundTag -> compoundTag.merge(this.tag));

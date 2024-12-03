@@ -119,7 +119,7 @@ public class MapItem extends Item {
                                             mutableBlockPos.set(r + v, 0, s + w);
                                             int x = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, mutableBlockPos.getX(), mutableBlockPos.getZ()) + 1;
                                             BlockState blockState3;
-                                            if (x <= level.getMinY() + 1) {
+                                            if (x <= level.getMinY()) {
                                                 blockState3 = Blocks.BEDROCK.defaultBlockState();
                                             } else {
                                                 do {

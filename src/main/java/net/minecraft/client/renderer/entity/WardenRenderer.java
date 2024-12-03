@@ -33,7 +33,8 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 BIOLUMINESCENT_LAYER_TEXTURE,
                 (wardenRenderState, f) -> 1.0F,
                 WardenModel::getBioluminescentLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
@@ -42,7 +43,8 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 PULSATING_SPOTS_TEXTURE_1,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F) * 0.25F),
                 WardenModel::getPulsatingSpotsLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
@@ -51,12 +53,18 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 PULSATING_SPOTS_TEXTURE_2,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F + (float) Math.PI) * 0.25F),
                 WardenModel::getPulsatingSpotsLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
-                this, TEXTURE, (renderState, f) -> renderState.tendrilAnimation, WardenModel::getTendrilsLayerModelParts, RenderType::entityTranslucentEmissive
+                this,
+                TEXTURE,
+                (renderState, f) -> renderState.tendrilAnimation,
+                WardenModel::getTendrilsLayerModelParts,
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
         this.addLayer(
@@ -65,12 +73,13 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
                 HEART_TEXTURE,
                 (renderState, f) -> renderState.heartAnimation,
                 WardenModel::getHeartLayerModelParts,
-                RenderType::entityTranslucentEmissive
+                RenderType::entityTranslucentEmissive,
+                false
             )
         );
     }
 
-    public ResourceLocation getTextureLocation(WardenRenderState renderState) {
+    public ResourceLocation getTextureLocation(WardenRenderState wardenRenderState) {
         return TEXTURE;
     }
 
@@ -78,16 +87,16 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         return new WardenRenderState();
     }
 
-    public void extractRenderState(Warden entity, WardenRenderState reusedState, float partialTick) {
-        super.extractRenderState(entity, reusedState, partialTick);
-        reusedState.tendrilAnimation = entity.getTendrilAnimation(partialTick);
-        reusedState.heartAnimation = entity.getHeartAnimation(partialTick);
-        reusedState.roarAnimationState.copyFrom(entity.roarAnimationState);
-        reusedState.sniffAnimationState.copyFrom(entity.sniffAnimationState);
-        reusedState.emergeAnimationState.copyFrom(entity.emergeAnimationState);
-        reusedState.diggingAnimationState.copyFrom(entity.diggingAnimationState);
-        reusedState.attackAnimationState.copyFrom(entity.attackAnimationState);
-        reusedState.sonicBoomAnimationState.copyFrom(entity.sonicBoomAnimationState);
+    public void extractRenderState(Warden warden, WardenRenderState wardenRenderState, float f) {
+        super.extractRenderState(warden, wardenRenderState, f);
+        wardenRenderState.tendrilAnimation = warden.getTendrilAnimation(f);
+        wardenRenderState.heartAnimation = warden.getHeartAnimation(f);
+        wardenRenderState.roarAnimationState.copyFrom(warden.roarAnimationState);
+        wardenRenderState.sniffAnimationState.copyFrom(warden.sniffAnimationState);
+        wardenRenderState.emergeAnimationState.copyFrom(warden.emergeAnimationState);
+        wardenRenderState.diggingAnimationState.copyFrom(warden.diggingAnimationState);
+        wardenRenderState.attackAnimationState.copyFrom(warden.attackAnimationState);
+        wardenRenderState.sonicBoomAnimationState.copyFrom(warden.sonicBoomAnimationState);
     }
 }
 

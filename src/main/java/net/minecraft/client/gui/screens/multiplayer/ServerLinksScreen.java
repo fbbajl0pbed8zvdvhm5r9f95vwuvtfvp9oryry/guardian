@@ -95,9 +95,6 @@ public class ServerLinksScreen extends Screen {
             this.button.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return List.of(this.button);

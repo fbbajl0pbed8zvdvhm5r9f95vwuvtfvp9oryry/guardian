@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -18,8 +19,8 @@ public class NoiseThresholdProvider extends NoiseBasedStateProvider {
                     Codec.floatRange(-1.0F, 1.0F).fieldOf("threshold").forGetter(provider -> provider.threshold),
                     Codec.floatRange(0.0F, 1.0F).fieldOf("high_chance").forGetter(provider -> provider.highChance),
                     BlockState.CODEC.fieldOf("default_state").forGetter(provider -> provider.defaultState),
-                    Codec.list(BlockState.CODEC).fieldOf("low_states").forGetter(provider -> provider.lowStates),
-                    Codec.list(BlockState.CODEC).fieldOf("high_states").forGetter(provider -> provider.highStates)
+                    ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("low_states").forGetter(provider -> provider.lowStates),
+                    ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("high_states").forGetter(provider -> provider.highStates)
                 )
             )
             .apply(instance, NoiseThresholdProvider::new)

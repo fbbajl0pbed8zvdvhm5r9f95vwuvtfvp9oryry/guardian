@@ -8,25 +8,25 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class StringArgumentSerializer implements ArgumentTypeInfo<StringArgumentType, StringArgumentSerializer.Template> {
-    public void serializeToNetwork(StringArgumentSerializer.Template template, FriendlyByteBuf buffer) {
-        buffer.writeEnum(template.type);
+    public void serializeToNetwork(StringArgumentSerializer.Template template, FriendlyByteBuf friendlyByteBuf) {
+        friendlyByteBuf.writeEnum(template.type);
     }
 
-    public StringArgumentSerializer.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
-        StringType stringType = buffer.readEnum(StringType.class);
+    public StringArgumentSerializer.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
+        StringType stringType = friendlyByteBuf.readEnum(StringType.class);
         return new StringArgumentSerializer.Template(stringType);
     }
 
-    public void serializeToJson(StringArgumentSerializer.Template template, JsonObject json) {
-        json.addProperty("type", switch (template.type) {
+    public void serializeToJson(StringArgumentSerializer.Template template, JsonObject jsonObject) {
+        jsonObject.addProperty("type", switch (template.type) {
             case SINGLE_WORD -> "word";
             case QUOTABLE_PHRASE -> "phrase";
             case GREEDY_PHRASE -> "greedy";
         });
     }
 
-    public StringArgumentSerializer.Template unpack(StringArgumentType argument) {
-        return new StringArgumentSerializer.Template(argument.getType());
+    public StringArgumentSerializer.Template unpack(StringArgumentType stringArgumentType) {
+        return new StringArgumentSerializer.Template(stringArgumentType.getType());
     }
 
     public final class Template implements ArgumentTypeInfo.Template<StringArgumentType> {
@@ -36,7 +36,7 @@ public class StringArgumentSerializer implements ArgumentTypeInfo<StringArgument
             this.type = type;
         }
 
-        public StringArgumentType instantiate(CommandBuildContext context) {
+        public StringArgumentType instantiate(CommandBuildContext commandBuildContext) {
             return switch (this.type) {
                 case SINGLE_WORD -> StringArgumentType.word();
                 case QUOTABLE_PHRASE -> StringArgumentType.string();

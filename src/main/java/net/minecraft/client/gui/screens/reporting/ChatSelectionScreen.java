@@ -76,7 +76,7 @@ public class ChatSelectionScreen extends Screen {
         }).bounds(this.width / 2 - 155 + 160, this.height - 32, 150, 20).build());
         this.updateConfirmSelectedButton();
         this.extendLog();
-        this.chatSelectionList.setScrollAmount(this.chatSelectionList.getMaxScroll());
+        this.chatSelectionList.setScrollAmount(this.chatSelectionList.maxScrollAmount());
     }
 
     private boolean canReport(LoggedChatMessage message) {
@@ -96,23 +96,15 @@ public class ChatSelectionScreen extends Screen {
         this.confirmSelectedButton.active = !this.report.reportedMessages().isEmpty();
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, -1);
         AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
         int i = this.report.reportedMessages().size();
         int j = abuseReportLimits.maxReportedMessageCount();
         Component component = Component.translatable("gui.chatSelection.selected", i, j);
-        guiGraphics.drawCenteredString(this.font, component, this.width / 2, 16 + 9 * 3 / 2, -1);
+        guiGraphics.drawCenteredString(this.font, component, this.width / 2, 26, -1);
         this.contextInfoLabel.renderCentered(guiGraphics, this.width / 2, this.chatSelectionList.getFooterTop());
     }
 
@@ -136,10 +128,10 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Override
-        public void setScrollAmount(double scroll) {
-            double d = this.getScrollAmount();
-            super.setScrollAmount(scroll);
-            if (this.getMaxScroll() > 1.0E-5F && scroll <= 1.0E-5F && !Mth.equal(scroll, d)) {
+        public void setScrollAmount(double scrollAmount) {
+            double d = this.scrollAmount();
+            super.setScrollAmount(scrollAmount);
+            if (this.maxScrollAmount() > 1.0E-5F && scrollAmount <= 1.0E-5F && !Mth.equal(scrollAmount, d)) {
                 ChatSelectionScreen.this.onReachedScrollTop();
             }
         }
@@ -212,27 +204,18 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Nullable
-        protected ChatSelectionScreen.ChatSelectionList.Entry nextEntry(ScreenDirection direction) {
-            return this.nextEntry(direction, ChatSelectionScreen.ChatSelectionList.Entry::canSelect);
+        protected ChatSelectionScreen.ChatSelectionList.Entry nextEntry(ScreenDirection screenDirection) {
+            return this.nextEntry(screenDirection, ChatSelectionScreen.ChatSelectionList.Entry::canSelect);
         }
 
-        public void setSelected(@Nullable ChatSelectionScreen.ChatSelectionList.Entry selected) {
-            super.setSelected(selected);
-            ChatSelectionScreen.ChatSelectionList.Entry entry = this.nextEntry(ScreenDirection.UP);
-            if (entry == null) {
+        public void setSelected(@Nullable ChatSelectionScreen.ChatSelectionList.Entry entry) {
+            super.setSelected(entry);
+            ChatSelectionScreen.ChatSelectionList.Entry entry2 = this.nextEntry(ScreenDirection.UP);
+            if (entry2 == null) {
                 ChatSelectionScreen.this.onReachedScrollTop();
             }
         }
 
-        /**
-         * Called when a keyboard key is pressed within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param keyCode the key code of the pressed key.
-         * @param scanCode the scan code of the pressed key.
-         * @param modifiers the keyboard modifiers.
-         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getSelected();
@@ -270,7 +253,7 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public abstract class Entry extends ObjectSelectionList.Entry<ChatSelectionScreen.ChatSelectionList.Entry> {
+        public abstract static class Entry extends ObjectSelectionList.Entry<ChatSelectionScreen.ChatSelectionList.Entry> {
             @Override
             public Component getNarration() {
                 return CommonComponents.EMPTY;
@@ -285,6 +268,11 @@ public class ChatSelectionScreen extends Screen {
             }
 
             public boolean canReport() {
+                return this.canSelect();
+            }
+
+            @Override
+            public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 return this.canSelect();
             }
         }
@@ -391,30 +379,12 @@ public class ChatSelectionScreen extends Screen {
                 return this.isSelected() ? Component.translatable("narrator.select", this.narration) : this.narration;
             }
 
-            /**
-             * Called when a mouse button is clicked within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param mouseX the X coordinate of the mouse.
-             * @param mouseY the Y coordinate of the mouse.
-             * @param button the button that was clicked.
-             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 ChatSelectionList.this.setSelected((ChatSelectionScreen.ChatSelectionList.Entry)null);
                 return this.toggleReport();
             }
 
-            /**
-             * Called when a keyboard key is pressed within the GUI element.
-             * <p>
-             * @return {@code true} if the event is consumed, {@code false} otherwise.
-             * 
-             * @param keyCode the key code of the pressed key.
-             * @param scanCode the scan code of the pressed key.
-             * @param modifiers the keyboard modifiers.
-             */
             @Override
             public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
                 return CommonInputs.selected(keyCode) ? this.toggleReport() : false;
@@ -473,7 +443,7 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        public class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
+        public static class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
             @Override
             public void render(
                 GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick

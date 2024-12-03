@@ -29,9 +29,6 @@ public class SetOminousBottleAmplifierFunction extends LootItemConditionalFuncti
         this.amplifierGenerator = amplifierGenerator;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.amplifierGenerator.getReferencedContextParams();
@@ -42,9 +39,6 @@ public class SetOminousBottleAmplifierFunction extends LootItemConditionalFuncti
         return LootItemFunctions.SET_OMINOUS_BOTTLE_AMPLIFIER;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         int i = Mth.clamp(this.amplifierGenerator.getInt(context), 0, 4);

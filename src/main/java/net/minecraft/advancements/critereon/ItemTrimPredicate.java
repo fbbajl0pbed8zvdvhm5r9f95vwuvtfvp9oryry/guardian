@@ -28,10 +28,10 @@ public record ItemTrimPredicate(Optional<HolderSet<TrimMaterial>> material, Opti
         return DataComponents.TRIM;
     }
 
-    public boolean matches(ItemStack stack, ArmorTrim value) {
-        return this.material.isPresent() && !this.material.get().contains(value.material())
+    public boolean matches(ItemStack itemStack, ArmorTrim armorTrim) {
+        return this.material.isPresent() && !this.material.get().contains(armorTrim.material())
             ? false
-            : !this.pattern.isPresent() || this.pattern.get().contains(value.pattern());
+            : !this.pattern.isPresent() || this.pattern.get().contains(armorTrim.pattern());
     }
 }
 

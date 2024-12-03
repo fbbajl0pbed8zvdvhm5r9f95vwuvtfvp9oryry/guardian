@@ -25,14 +25,6 @@ public class InBedChatScreen extends ChatScreen {
         this.addRenderableWidget(this.leaveBedButton);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
@@ -47,14 +39,6 @@ public class InBedChatScreen extends ChatScreen {
         this.sendWakeUp();
     }
 
-    /**
-     * Called when a character is typed within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param codePoint the code point of the typed character.
-     * @param modifiers the keyboard modifiers.
-     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(codePoint, modifiers);

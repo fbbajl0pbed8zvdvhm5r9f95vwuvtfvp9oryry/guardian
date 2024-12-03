@@ -42,9 +42,6 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         return state.getValue(AGE) < 25;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(AGE) < 25 && random.nextDouble() < this.growPerTickProbability) {

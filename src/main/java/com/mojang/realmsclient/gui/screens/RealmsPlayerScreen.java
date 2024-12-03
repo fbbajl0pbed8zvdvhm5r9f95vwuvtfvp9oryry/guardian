@@ -215,9 +215,6 @@ public class RealmsPlayerScreen extends RealmsScreen {
             return this.makeOpButton.visible ? this.makeOpButton : this.removeOpButton;
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.activeOpButton(), this.removeButton);
@@ -244,7 +241,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             int l = top + height / 2 - 16;
             RealmsUtil.renderPlayerFace(guiGraphics, left, l, 32, this.playerInfo.getUuid());
             int m = top + height / 2 - 9 / 2;
-            guiGraphics.drawString(RealmsPlayerScreen.this.font, this.playerInfo.getName(), left + 8 + 32, m, i, false);
+            guiGraphics.drawString(RealmsPlayerScreen.this.font, this.playerInfo.getName(), left + 8 + 32, m, i);
             int n = top + height / 2 - 10;
             int o = left + width - this.removeButton.getWidth();
             this.removeButton.setPosition(o, n);
@@ -267,9 +264,9 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 RealmsPlayerScreen.this.width,
                 RealmsPlayerScreen.this.layout.getContentHeight(),
                 RealmsPlayerScreen.this.layout.getHeaderHeight(),
-                36
+                36,
+                (int)(9.0F * 1.5F)
             );
-            this.setRenderHeader(true, (int)(9.0F * 1.5F));
         }
 
         @Override
@@ -277,7 +274,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             String string = RealmsPlayerScreen.this.serverData.players != null ? Integer.toString(RealmsPlayerScreen.this.serverData.players.size()) : "0";
             Component component = Component.translatable("mco.configure.world.invited.number", string).withStyle(ChatFormatting.UNDERLINE);
             guiGraphics.drawString(
-                RealmsPlayerScreen.this.font, component, x + this.getRowWidth() / 2 - RealmsPlayerScreen.this.font.width(component) / 2, y, -1, false
+                RealmsPlayerScreen.this.font, component, x + this.getRowWidth() / 2 - RealmsPlayerScreen.this.font.width(component) / 2, y, -1
             );
         }
 

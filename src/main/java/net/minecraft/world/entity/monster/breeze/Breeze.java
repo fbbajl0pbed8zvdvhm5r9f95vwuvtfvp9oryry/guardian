@@ -114,9 +114,6 @@ public class Breeze extends Monster {
         this.longJump.stop();
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         Pose pose = this.getPose();
@@ -134,13 +131,10 @@ public class Breeze extends Monster {
                 this.emitJumpTrailParticles();
         }
 
+        this.idle.startIfStopped(this.tickCount);
         if (pose != Pose.SLIDING && this.slide.isStarted()) {
             this.slideBack.start(this.tickCount);
             this.slide.stop();
-        }
-
-        if (pose == Pose.STANDING) {
-            this.idle.startIfStopped(this.tickCount);
         }
 
         this.soundTick = this.soundTick == 0 ? this.random.nextIntBetweenInclusive(1, 80) : this.soundTick - 1;
@@ -181,9 +175,6 @@ public class Breeze extends Monster {
         }
     }
 
-    /**
-     * Plays living's sound at its position
-     */
     @Override
     public void playAmbientSound() {
         if (this.getTarget() == null || !this.onGround()) {
@@ -300,9 +291,6 @@ public class Breeze extends Monster {
         return Entity.MovementEmission.EVENTS;
     }
 
-    /**
-     * Gets the active target the Goal system uses for tracking
-     */
     @Nullable
     @Override
     public LivingEntity getTarget() {

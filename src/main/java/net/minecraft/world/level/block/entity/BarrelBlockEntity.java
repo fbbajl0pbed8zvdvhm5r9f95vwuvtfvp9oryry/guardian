@@ -71,9 +71,6 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         }
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     public int getContainerSize() {
         return 27;

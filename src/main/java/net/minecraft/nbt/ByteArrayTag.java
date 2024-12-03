@@ -10,8 +10,8 @@ import org.apache.commons.lang3.ArrayUtils;
 public class ByteArrayTag extends CollectionTag<ByteTag> {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<ByteArrayTag> TYPE = new TagType.VariableSize<ByteArrayTag>() {
-        public ByteArrayTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            return new ByteArrayTag(readAccounted(input, accounter));
+        public ByteArrayTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            return new ByteArrayTag(readAccounted(dataInput, nbtAccounter));
         }
 
         @Override
@@ -90,9 +90,6 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         return this.getAsString();
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     @Override
     public Tag copy() {
         byte[] bs = new byte[this.data.length];
@@ -128,14 +125,14 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         return ByteTag.valueOf(this.data[index]);
     }
 
-    public ByteTag set(int index, ByteTag tag) {
-        byte b = this.data[index];
-        this.data[index] = tag.getAsByte();
+    public ByteTag set(int i, ByteTag byteTag) {
+        byte b = this.data[i];
+        this.data[i] = byteTag.getAsByte();
         return ByteTag.valueOf(b);
     }
 
-    public void add(int index, ByteTag tag) {
-        this.data = ArrayUtils.add(this.data, index, tag.getAsByte());
+    public void add(int i, ByteTag byteTag) {
+        this.data = ArrayUtils.add(this.data, i, byteTag.getAsByte());
     }
 
     @Override
@@ -158,9 +155,9 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
         }
     }
 
-    public ByteTag remove(int index) {
-        byte b = this.data[index];
-        this.data = ArrayUtils.remove(this.data, index);
+    public ByteTag remove(int i) {
+        byte b = this.data[i];
+        this.data = ArrayUtils.remove(this.data, i);
         return ByteTag.valueOf(b);
     }
 

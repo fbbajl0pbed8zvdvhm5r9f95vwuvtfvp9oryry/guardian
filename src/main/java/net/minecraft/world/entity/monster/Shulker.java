@@ -205,11 +205,10 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
     }
 
     @Override
-    protected AABB makeBoundingBox() {
+    protected AABB makeBoundingBox(Vec3 position) {
         float f = getPhysicalPeek(this.currentPeekAmount);
         Direction direction = this.getAttachFace().getOpposite();
-        float g = this.getBbWidth() / 2.0F;
-        return getProgressAabb(this.getScale(), direction, f).move(this.getX() - g, this.getY(), this.getZ() - g);
+        return getProgressAabb(this.getScale(), direction, f, position);
     }
 
     private static float getPhysicalPeek(float peek) {
@@ -242,7 +241,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
             for (Entity entity : this.level()
                 .getEntities(
                     this,
-                    getProgressDeltaAabb(this.getScale(), direction, g, f).move(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
+                    getProgressDeltaAabb(this.getScale(), direction, g, f, this.position()),
                     EntitySelector.NO_SPECTATORS.and(entityx -> !entityx.isPassengerOfSameVehicle(this))
                 )) {
                 if (!(entity instanceof Shulker) && !entity.noPhysics) {
@@ -252,15 +251,15 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         }
     }
 
-    public static AABB getProgressAabb(float scale, Direction expansionDirection, float peek) {
-        return getProgressDeltaAabb(scale, expansionDirection, -1.0F, peek);
+    public static AABB getProgressAabb(float scale, Direction expansionDirection, float peek, Vec3 position) {
+        return getProgressDeltaAabb(scale, expansionDirection, -1.0F, peek, position);
     }
 
-    public static AABB getProgressDeltaAabb(float scale, Direction expansionDirection, float currentPeek, float oldPeek) {
-        AABB aABB = new AABB(0.0, 0.0, 0.0, scale, scale, scale);
+    public static AABB getProgressDeltaAabb(float scale, Direction expansionDirection, float currentPeek, float oldPeek, Vec3 position) {
+        AABB aABB = new AABB(-scale * 0.5, 0.0, -scale * 0.5, scale * 0.5, scale, scale * 0.5);
         double d = Math.max(currentPeek, oldPeek);
         double e = Math.min(currentPeek, oldPeek);
-        return aABB.expandTowards(
+        AABB aABB2 = aABB.expandTowards(
                 expansionDirection.getStepX() * d * scale, expansionDirection.getStepY() * d * scale, expansionDirection.getStepZ() * d * scale
             )
             .contract(
@@ -268,6 +267,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
                 -expansionDirection.getStepY() * (1.0 + e) * scale,
                 -expansionDirection.getStepZ() * (1.0 + e) * scale
             );
+        return aABB2.move(position.x, position.y, position.z);
     }
 
     @Override
@@ -281,9 +281,6 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         return super.startRiding(entity, force);
     }
 
-    /**
-     * Dismounts this entity from the entity it is riding.
-     */
     @Override
     public void stopRiding() {
         super.stopRiding();
@@ -373,7 +370,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
             return false;
         }
 
-        AABB aABB = getProgressAabb(this.getScale(), direction, 1.0F).move(pos).deflate(1.0E-6);
+        AABB aABB = getProgressAabb(this.getScale(), direction, 1.0F, pos.getBottomCenter()).deflate(1.0E-6);
         return this.level().noCollision(this, aABB);
     }
 
@@ -571,8 +568,8 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
         return Math.min(scale, 3.0F);
     }
 
-    public void setVariant(Optional<DyeColor> variant) {
-        this.entityData.set(DATA_COLOR_ID, variant.<Byte>map(color -> (byte)color.getId()).orElse((byte)16));
+    public void setVariant(Optional<DyeColor> optional) {
+        this.entityData.set(DATA_COLOR_ID, optional.<Byte>map(color -> (byte)color.getId()).orElse((byte)16));
     }
 
     public Optional<DyeColor> getVariant() {
@@ -668,7 +665,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
 
     static class ShulkerDefenseAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
         public ShulkerDefenseAttackGoal(Shulker shulker) {
-            super(shulker, LivingEntity.class, 10, true, false, (livingEntity, serverLevel) -> livingEntity instanceof Enemy);
+            super(shulker, LivingEntity.class, 10, true, false, (entity, level) -> entity instanceof Enemy);
         }
 
         /**

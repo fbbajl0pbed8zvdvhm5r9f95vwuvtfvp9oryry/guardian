@@ -74,6 +74,10 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         if (tag.contains("RecordItem", 10)) {
             this.item = ItemStack.parse(registries, tag.getCompound("RecordItem")).orElse(ItemStack.EMPTY);
         } else {
+            if (!this.item.isEmpty()) {
+                this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
+            }
+
             this.item = ItemStack.EMPTY;
         }
 
@@ -120,9 +124,6 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         }
     }
 
-    /**
-     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
-     */
     @Override
     public int getMaxStackSize() {
         return 1;
@@ -133,21 +134,11 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         return this;
     }
 
-    /**
-     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
-     */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return stack.has(DataComponents.JUKEBOX_PLAYABLE) && this.getItem(slot).isEmpty();
     }
 
-    /**
-     * {@return {@code true} if the given stack can be extracted into the target inventory}
-     * 
-     * @param target the container into which the item should be extracted
-     * @param slot the slot from which to extract the item
-     * @param stack the item to extract
-     */
     @Override
     public boolean canTakeItem(Container target, int slot, ItemStack stack) {
         return target.hasAnyMatching(ItemStack::isEmpty);

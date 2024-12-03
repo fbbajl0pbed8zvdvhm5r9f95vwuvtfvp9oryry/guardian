@@ -35,9 +35,6 @@ public class MutableComponent implements Component {
         return this.contents;
     }
 
-    /**
-     * Gets the sibling components of this one.
-     */
     @Override
     public List<Component> getSiblings() {
         return this.siblings;
@@ -51,9 +48,6 @@ public class MutableComponent implements Component {
         return this;
     }
 
-    /**
-     * Gets the style of this component.
-     */
     @Override
     public Style getStyle() {
         return this.style;

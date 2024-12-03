@@ -101,20 +101,20 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceOrTagArgument<T>, ResourceOrTagArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceOrTagArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
-            buffer.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(ResourceOrTagArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
+            friendlyByteBuf.writeResourceKey(template.registryKey);
         }
 
-        public ResourceOrTagArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
-            return new ResourceOrTagArgument.Info.Template(buffer.readRegistryKey());
+        public ResourceOrTagArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
+            return new ResourceOrTagArgument.Info.Template(friendlyByteBuf.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceOrTagArgument.Info<T>.Template template, JsonObject json) {
-            json.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(ResourceOrTagArgument.Info<T>.Template template, JsonObject jsonObject) {
+            jsonObject.addProperty("registry", template.registryKey.location().toString());
         }
 
-        public ResourceOrTagArgument.Info<T>.Template unpack(ResourceOrTagArgument<T> argument) {
-            return new ResourceOrTagArgument.Info.Template(argument.registryKey);
+        public ResourceOrTagArgument.Info<T>.Template unpack(ResourceOrTagArgument<T> resourceOrTagArgument) {
+            return new ResourceOrTagArgument.Info.Template(resourceOrTagArgument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceOrTagArgument<T>> {
@@ -124,8 +124,8 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
                 this.registryKey = registryKey;
             }
 
-            public ResourceOrTagArgument<T> instantiate(CommandBuildContext context) {
-                return new ResourceOrTagArgument<>(context, this.registryKey);
+            public ResourceOrTagArgument<T> instantiate(CommandBuildContext commandBuildContext) {
+                return new ResourceOrTagArgument<>(commandBuildContext, this.registryKey);
             }
 
             @Override

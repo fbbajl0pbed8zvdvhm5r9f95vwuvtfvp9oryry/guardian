@@ -27,8 +27,8 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     @Nullable
     private Component name;
 
-    protected BaseContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
-        super(type, pos, blockState);
+    protected BaseContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
+        super(blockEntityType, blockPos, blockState);
     }
 
     @Override
@@ -96,17 +96,11 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         return true;
     }
 
-    /**
-     * Returns the stack in the given slot.
-     */
     @Override
     public ItemStack getItem(int slot) {
         return this.getItems().get(slot);
     }
 
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
     @Override
     public ItemStack removeItem(int slot, int amount) {
         ItemStack itemStack = ContainerHelper.removeItem(this.getItems(), slot, amount);
@@ -117,17 +111,11 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         return itemStack;
     }
 
-    /**
-     * Removes a stack from the given slot and returns it.
-     */
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         return ContainerHelper.takeItem(this.getItems(), slot);
     }
 
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
     @Override
     public void setItem(int slot, ItemStack stack) {
         this.getItems().set(slot, stack);
@@ -135,9 +123,6 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         this.setChanged();
     }
 
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);

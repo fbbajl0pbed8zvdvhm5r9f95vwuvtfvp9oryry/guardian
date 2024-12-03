@@ -159,7 +159,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(true);
-        flyingPathNavigation.setCanPassDoors(true);
         flyingPathNavigation.setRequiredPathLength(48.0F);
         return flyingPathNavigation;
     }
@@ -192,14 +191,21 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
-        if (damageSource.getEntity() instanceof Player player) {
-            Optional<UUID> optional = this.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
-            if (optional.isPresent() && player.getUUID().equals(optional.get())) {
-                return false;
-            }
-        }
+        return this.isLikedPlayer(damageSource.getEntity()) ? false : super.hurtServer(level, damageSource, amount);
+    }
 
-        return super.hurtServer(level, damageSource, amount);
+    @Override
+    protected boolean considersEntityAsAlly(Entity entity) {
+        return this.isLikedPlayer(entity) || super.considersEntityAsAlly(entity);
+    }
+
+    private boolean isLikedPlayer(@Nullable Entity entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        } else {
+            Optional<UUID> optional = this.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
+            return optional.isPresent() && player.getUUID().equals(optional.get());
+        }
     }
 
     @Override
@@ -225,9 +231,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return SoundEvents.ALLAY_DEATH;
     }
 
-    /**
-     * Returns the volume for the sounds this mob makes.
-     */
     @Override
     protected float getSoundVolume() {
         return 0.4F;
@@ -245,9 +248,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.customServerAiStep(level);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -263,9 +263,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         this.updateDuplicationCooldown();
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         super.tick();
@@ -458,7 +455,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     @Override
     protected void dropEquipment(ServerLevel level) {
         super.dropEquipment(level);
-        this.inventory.removeAllItems().forEach(itemStackx -> this.spawnAtLocation(level, itemStackx));
+        this.inventory.removeAllItems().forEach(stack -> this.spawnAtLocation(level, stack));
         ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
         if (!itemStack.isEmpty() && !EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
             this.spawnAtLocation(level, itemStack);
@@ -484,9 +481,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         compound.putBoolean("CanDuplicate", this.canDuplicate());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
@@ -547,9 +541,6 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return new Vec3(0.0, this.getEyeHeight() * 0.6, this.getBbWidth() * 0.1);
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 18) {
@@ -587,17 +578,11 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
             this.listenerRadius = listenerRadius;
         }
 
-        /**
-         * Gets the position of the listener itself.
-         */
         @Override
         public PositionSource getListenerSource() {
             return this.listenerSource;
         }
 
-        /**
-         * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
-         */
         @Override
         public int getListenerRadius() {
             return this.listenerRadius;

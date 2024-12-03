@@ -497,6 +497,30 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
+    protected LootTable.Builder createMultifaceBlockDrops(Block block) {
+        return LootTable.lootTable()
+            .withPool(
+                LootPool.lootPool()
+                    .add(
+                        (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
+                            block,
+                            LootItem.lootTableItem(block)
+                                .apply(
+                                    Direction.values(),
+                                    direction -> SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                        .when(
+                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                                .setProperties(
+                                                    StatePropertiesPredicate.Builder.properties().hasProperty(MultifaceBlock.getFaceProperty(direction), true)
+                                                )
+                                        )
+                                )
+                                .apply(SetItemCountFunction.setCount(ConstantValue.exactly(-1.0F), true))
+                        )
+                    )
+            );
+    }
+
     protected LootTable.Builder createMossyCarpetBlockDrops(Block block) {
         return LootTable.lootTable()
             .withPool(
@@ -662,11 +686,11 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                             LootItem.lootTableItem(candleBlock)
                                 .apply(
                                     List.of(2, 3, 4),
-                                    integer -> SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue()))
+                                    candles -> SetItemCountFunction.setCount(ConstantValue.exactly(candles.intValue()))
                                         .when(
                                             LootItemBlockStatePropertyCondition.hasBlockStateProperties(candleBlock)
                                                 .setProperties(
-                                                    StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, integer.intValue())
+                                                    StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, candles.intValue())
                                                 )
                                         )
                                 )
@@ -686,11 +710,11 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                             LootItem.lootTableItem(petalBlock)
                                 .apply(
                                     IntStream.rangeClosed(1, 4).boxed().toList(),
-                                    integer -> SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue()))
+                                    amount -> SetItemCountFunction.setCount(ConstantValue.exactly(amount.intValue()))
                                         .when(
                                             LootItemBlockStatePropertyCondition.hasBlockStateProperties(petalBlock)
                                                 .setProperties(
-                                                    StatePropertiesPredicate.Builder.properties().hasProperty(PinkPetalsBlock.AMOUNT, integer.intValue())
+                                                    StatePropertiesPredicate.Builder.properties().hasProperty(PinkPetalsBlock.AMOUNT, amount.intValue())
                                                 )
                                         )
                                 )
@@ -718,18 +742,18 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             if (block.isEnabled(this.enabledFeatures)) {
                 block.getLootTable()
                     .ifPresent(
-                        lootTable -> {
-                            if (set.add((ResourceKey<LootTable>)lootTable)) {
-                                LootTable.Builder builder = this.map.remove(lootTable);
+                        resourceKey -> {
+                            if (set.add((ResourceKey<LootTable>)resourceKey)) {
+                                LootTable.Builder builder = this.map.remove(resourceKey);
                                 if (builder == null) {
                                     throw new IllegalStateException(
                                         String.format(
-                                            Locale.ROOT, "Missing loottable '%s' for '%s'", lootTable.location(), BuiltInRegistries.BLOCK.getKey(block)
+                                            Locale.ROOT, "Missing loottable '%s' for '%s'", resourceKey.location(), BuiltInRegistries.BLOCK.getKey(block)
                                         )
                                     );
                                 }
 
-                                output.accept((ResourceKey<LootTable>)lootTable, builder);
+                                output.accept((ResourceKey<LootTable>)resourceKey, builder);
                             }
                         }
                     );

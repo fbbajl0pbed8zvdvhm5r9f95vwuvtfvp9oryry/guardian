@@ -19,13 +19,13 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
@@ -65,7 +65,8 @@ public class SpawnArmorTrimsCommand {
         TrimMaterials.EMERALD,
         TrimMaterials.DIAMOND,
         TrimMaterials.LAPIS,
-        TrimMaterials.AMETHYST
+        TrimMaterials.AMETHYST,
+        TrimMaterials.RESIN
     );
     private static final ToIntFunction<ResourceKey<TrimPattern>> TRIM_PATTERN_ORDER = Util.createIndexLookup(VANILLA_TRIM_PATTERNS);
     private static final ToIntFunction<ResourceKey<TrimMaterial>> TRIM_MATERIAL_ORDER = Util.createIndexLookup(VANILLA_TRIM_MATERIALS);
@@ -84,10 +85,10 @@ public class SpawnArmorTrimsCommand {
         Registry<TrimPattern> registry = level.registryAccess().lookupOrThrow(Registries.TRIM_PATTERN);
         Registry<TrimMaterial> registry2 = level.registryAccess().lookupOrThrow(Registries.TRIM_MATERIAL);
         HolderLookup<Item> holderLookup = level.holderLookup(Registries.ITEM);
-        Map<ResourceLocation, List<Item>> map = holderLookup.listElements().map(Holder.Reference::value).filter(itemx -> {
+        Map<ResourceKey<EquipmentAsset>, List<Item>> map = holderLookup.listElements().map(Holder.Reference::value).filter(itemx -> {
             Equippable equippablex = itemx.components().get(DataComponents.EQUIPPABLE);
-            return equippablex != null && equippablex.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR && equippablex.model().isPresent();
-        }).collect(Collectors.groupingBy(itemx -> itemx.components().get(DataComponents.EQUIPPABLE).model().get()));
+            return equippablex != null && equippablex.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR && equippablex.assetId().isPresent();
+        }).collect(Collectors.groupingBy(itemx -> itemx.components().get(DataComponents.EQUIPPABLE).assetId().get()));
         registry.stream()
             .sorted(Comparator.comparing(trimPattern -> TRIM_PATTERN_ORDER.applyAsInt(registry.getResourceKey(trimPattern).orElse(null))))
             .forEachOrdered(

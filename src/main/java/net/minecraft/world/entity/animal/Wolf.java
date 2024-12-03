@@ -152,8 +152,8 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    public void setVariant(Holder<WolfVariant> variant) {
-        this.entityData.set(DATA_VARIANT_ID, variant);
+    public void setVariant(Holder<WolfVariant> holder) {
+        this.entityData.set(DATA_VARIANT_ID, holder);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -248,9 +248,6 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
         return 0.4F;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -504,9 +501,6 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 8) {
@@ -583,9 +577,9 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
     }
 
     @Nullable
-    public Wolf getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Wolf wolf = EntityType.WOLF.create(level, EntitySpawnReason.BREEDING);
-        if (wolf != null && otherParent instanceof Wolf wolf2) {
+    public Wolf getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Wolf wolf = EntityType.WOLF.create(serverLevel, EntitySpawnReason.BREEDING);
+        if (wolf != null && ageableMob instanceof Wolf wolf2) {
             if (this.random.nextBoolean()) {
                 wolf.setVariant(this.getVariant());
             } else {
@@ -595,11 +589,9 @@ public class Wolf extends TamableAnimal implements NeutralMob, VariantHolder<Hol
             if (this.isTame()) {
                 wolf.setOwnerUUID(this.getOwnerUUID());
                 wolf.setTame(true, true);
-                if (this.random.nextBoolean()) {
-                    wolf.setCollarColor(this.getCollarColor());
-                } else {
-                    wolf.setCollarColor(wolf2.getCollarColor());
-                }
+                DyeColor dyeColor = this.getCollarColor();
+                DyeColor dyeColor2 = wolf2.getCollarColor();
+                wolf.setCollarColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
             }
         }
 

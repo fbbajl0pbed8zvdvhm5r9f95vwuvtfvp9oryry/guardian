@@ -57,8 +57,8 @@ public class WallHangingSignBlock extends SignBlock {
         return CODEC;
     }
 
-    public WallHangingSignBlock(WoodType type, BlockBehaviour.Properties properties) {
-        super(type, properties.sound(type.hangingSignSoundType()));
+    public WallHangingSignBlock(WoodType woodType, BlockBehaviour.Properties properties) {
+        super(woodType, properties.sound(woodType.hangingSignSoundType()));
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
@@ -158,17 +158,11 @@ public class WallHangingSignBlock extends SignBlock {
         return state.getValue(FACING).toYRot();
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

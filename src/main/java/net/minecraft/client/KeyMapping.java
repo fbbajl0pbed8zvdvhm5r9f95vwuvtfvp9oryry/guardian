@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -199,6 +200,11 @@ public class KeyMapping implements Comparable<KeyMapping> {
 
     public void setDown(boolean value) {
         this.isDown = value;
+    }
+
+    @Nullable
+    public static KeyMapping get(String name) {
+        return ALL.get(name);
     }
 }
 

@@ -128,9 +128,6 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
             }
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;

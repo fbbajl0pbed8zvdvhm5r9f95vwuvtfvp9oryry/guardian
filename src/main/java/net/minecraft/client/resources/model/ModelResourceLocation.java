@@ -7,14 +7,8 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public record ModelResourceLocation(ResourceLocation id, String variant) {
-    public static final String INVENTORY_VARIANT = "inventory";
-
     public ModelResourceLocation {
         variant = lowercaseVariant(variant);
-    }
-
-    public static ModelResourceLocation inventory(ResourceLocation id) {
-        return new ModelResourceLocation(id, "inventory");
     }
 
     private static String lowercaseVariant(String variant) {

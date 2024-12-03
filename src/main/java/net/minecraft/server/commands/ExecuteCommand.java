@@ -1183,15 +1183,15 @@ public class ExecuteCommand {
         }
 
         public void apply(
-            CommandSourceStack originalSource,
-            List<CommandSourceStack> soruces,
+            CommandSourceStack commandSourceStack,
+            List<CommandSourceStack> list,
             ContextChain<CommandSourceStack> contextChain,
             ChainModifiers chainModifiers,
             ExecutionControl<CommandSourceStack> executionControl
         ) {
             ExecuteCommand.scheduleFunctionConditionsAndTest(
-                originalSource,
-                soruces,
+                commandSourceStack,
+                list,
                 FunctionCommand::modifySenderForExecution,
                 this.check,
                 contextChain,

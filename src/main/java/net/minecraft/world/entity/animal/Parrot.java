@@ -77,6 +77,7 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
         map.put(EntityType.BOGGED, SoundEvents.PARROT_IMITATE_BOGGED);
         map.put(EntityType.BREEZE, SoundEvents.PARROT_IMITATE_BREEZE);
         map.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+        map.put(EntityType.CREAKING, SoundEvents.PARROT_IMITATE_CREAKING);
         map.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
         map.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
         map.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
@@ -107,8 +108,6 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
         map.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
         map.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
         map.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
-        map.put(EntityType.CREAKING, SoundEvents.PARROT_IMITATE_CREAKING);
-        map.put(EntityType.CREAKING_TRANSIENT, SoundEvents.PARROT_IMITATE_CREAKING);
         map.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
         map.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
     });
@@ -176,13 +175,9 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(true);
-        flyingPathNavigation.setCanPassDoors(true);
         return flyingPathNavigation;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.jukebox == null || !this.jukebox.closerToCenterThan(this.position(), 3.46) || !this.level().getBlockState(this.jukebox).is(Blocks.JUKEBOX)) {

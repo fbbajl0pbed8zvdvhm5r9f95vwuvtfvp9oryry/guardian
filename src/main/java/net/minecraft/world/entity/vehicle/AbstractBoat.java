@@ -123,9 +123,6 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         return true;
     }
 
-    /**
-     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
-     */
     @Override
     public boolean isPushable() {
         return true;
@@ -178,9 +175,6 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         }
     }
 
-    /**
-     * Applies a velocity to the entities, to push them away from each other.
-     */
     @Override
     public void push(Entity entity) {
         if (entity instanceof AbstractBoat) {
@@ -199,9 +193,6 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         this.setDamage(this.getDamage() * 11.0F);
     }
 
-    /**
-     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
-     */
     @Override
     public boolean isPickable() {
         return !this.isRemoved();
@@ -247,17 +238,11 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         return this.lerpSteps > 0 ? (float)this.lerpYRot : this.getYRot();
     }
 
-    /**
-     * Gets the horizontal facing direction of this Entity, adjusted to take specially-treated entity types into account.
-     */
     @Override
     public Direction getMotionDirection() {
         return this.getDirection().getClockWise();
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         this.oldStatus = this.status;
@@ -742,9 +727,6 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         entity.setYHeadRot(entity.getYRot());
     }
 
-    /**
-     * Applies this entity's orientation to another entity. Used to update passenger orientation.
-     */
     @Override
     public void onPassengerTurned(Entity entityToUpdate) {
         this.clampRotation(entityToUpdate);
@@ -755,12 +737,9 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         this.writeLeashData(tag, this.leashData);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
-        this.leashData = this.readLeashData(tag);
+        this.readLeashData(tag);
     }
 
     @Override
@@ -778,7 +757,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     @Override
     public void remove(Entity.RemovalReason reason) {
         if (!this.level().isClientSide && reason.shouldDestroy() && this.isLeashed()) {
-            this.dropLeash(true, true);
+            this.dropLeash();
         }
 
         super.remove(reason);

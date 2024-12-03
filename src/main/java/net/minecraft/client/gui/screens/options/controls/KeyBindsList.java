@@ -82,25 +82,15 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, KeyBindsList.this.width / 2 - this.width / 2, top + height - 9 - 1, -1, false);
+            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, KeyBindsList.this.width / 2 - this.width / 2, top + height - 9 - 1, -1);
         }
 
-        /**
-         * Retrieves the next focus path based on the given focus navigation event.
-         * <p>
-         * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-         * 
-         * @param event the focus navigation event.
-         */
         @Nullable
         @Override
         public ComponentPath nextFocusPath(FocusNavigationEvent event) {
             return null;
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return Collections.emptyList();
@@ -166,7 +156,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         public void render(
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
-            int i = KeyBindsList.this.getScrollbarPosition() - this.resetButton.getWidth() - 10;
+            int i = KeyBindsList.this.scrollBarX() - this.resetButton.getWidth() - 10;
             int j = top - 2;
             this.resetButton.setPosition(i, j);
             this.resetButton.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -181,9 +171,6 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             }
         }
 
-        /**
-         * {@return a List containing all GUI element children of this GUI element}
-         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.changeButton, this.resetButton);

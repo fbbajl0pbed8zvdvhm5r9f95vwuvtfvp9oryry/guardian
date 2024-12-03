@@ -138,9 +138,6 @@ public class CakeBlock extends Block {
         builder.add(BITES);
     }
 
-    /**
-     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
-     */
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return getOutputSignal(blockState.getValue(BITES));

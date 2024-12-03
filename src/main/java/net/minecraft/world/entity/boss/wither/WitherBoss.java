@@ -90,7 +90,6 @@ public class WitherBoss extends Monster implements RangedAttackMob {
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanOpenDoors(false);
         flyingPathNavigation.setCanFloat(true);
-        flyingPathNavigation.setCanPassDoors(true);
         return flyingPathNavigation;
     }
 
@@ -153,9 +152,6 @@ public class WitherBoss extends Monster implements RangedAttackMob {
         return SoundEvents.WITHER_DEATH;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         Vec3 vec3 = this.getDeltaMovement().multiply(1.0, 0.6, 1.0);

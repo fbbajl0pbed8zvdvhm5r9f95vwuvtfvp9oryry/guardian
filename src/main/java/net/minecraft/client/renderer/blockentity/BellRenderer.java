@@ -24,10 +24,10 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity> {
         this.model = new BellModel(context.bakeLayer(ModelLayers.BELL));
     }
 
-    public void render(BellBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        VertexConsumer vertexConsumer = BELL_RESOURCE_LOCATION.buffer(bufferSource, RenderType::entitySolid);
-        this.model.setupAnim(blockEntity, partialTick);
-        this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+    public void render(BellBlockEntity bellBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        VertexConsumer vertexConsumer = BELL_RESOURCE_LOCATION.buffer(multiBufferSource, RenderType::entitySolid);
+        this.model.setupAnim(bellBlockEntity, f);
+        this.model.renderToBuffer(poseStack, vertexConsumer, i, j);
     }
 }
 

@@ -52,9 +52,6 @@ public class NetherWartBlock extends BushBlock {
         return state.getValue(AGE) < 3;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int i = state.getValue(AGE);
@@ -65,7 +62,7 @@ public class NetherWartBlock extends BushBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(Items.NETHER_WART);
     }
 

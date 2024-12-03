@@ -40,31 +40,33 @@ public class BeehiveDecorator extends TreeDecorator {
 
     @Override
     public void place(TreeDecorator.Context context) {
-        RandomSource randomSource = context.random();
-        if (!(randomSource.nextFloat() >= this.probability)) {
-            List<BlockPos> list = context.leaves();
-            List<BlockPos> list2 = context.logs();
-            int i = !list.isEmpty()
-                ? Math.max(list.get(0).getY() - 1, list2.get(0).getY() + 1)
-                : Math.min(list2.get(0).getY() + 1 + randomSource.nextInt(3), list2.get(list2.size() - 1).getY());
-            List<BlockPos> list3 = list2.stream()
-                .filter(blockPos -> blockPos.getY() == i)
-                .flatMap(blockPos -> Stream.of(SPAWN_DIRECTIONS).map(blockPos::relative))
-                .collect(Collectors.toList());
-            if (!list3.isEmpty()) {
-                Util.shuffle(list3, randomSource);
-                Optional<BlockPos> optional = list3.stream()
-                    .filter(blockPos -> context.isAir(blockPos) && context.isAir(blockPos.relative(WORLDGEN_FACING)))
-                    .findFirst();
-                if (!optional.isEmpty()) {
-                    context.setBlock(optional.get(), Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, WORLDGEN_FACING));
-                    context.level().getBlockEntity(optional.get(), BlockEntityType.BEEHIVE).ifPresent(beehiveBlockEntity -> {
-                        int ix = 2 + randomSource.nextInt(2);
+        List<BlockPos> list = context.leaves();
+        List<BlockPos> list2 = context.logs();
+        if (!list2.isEmpty()) {
+            RandomSource randomSource = context.random();
+            if (!(randomSource.nextFloat() >= this.probability)) {
+                int i = !list.isEmpty()
+                    ? Math.max(list.getFirst().getY() - 1, list2.getFirst().getY() + 1)
+                    : Math.min(list2.getFirst().getY() + 1 + randomSource.nextInt(3), list2.getLast().getY());
+                List<BlockPos> list3 = list2.stream()
+                    .filter(blockPos -> blockPos.getY() == i)
+                    .flatMap(blockPos -> Stream.of(SPAWN_DIRECTIONS).map(blockPos::relative))
+                    .collect(Collectors.toList());
+                if (!list3.isEmpty()) {
+                    Util.shuffle(list3, randomSource);
+                    Optional<BlockPos> optional = list3.stream()
+                        .filter(blockPos -> context.isAir(blockPos) && context.isAir(blockPos.relative(WORLDGEN_FACING)))
+                        .findFirst();
+                    if (!optional.isEmpty()) {
+                        context.setBlock(optional.get(), Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, WORLDGEN_FACING));
+                        context.level().getBlockEntity(optional.get(), BlockEntityType.BEEHIVE).ifPresent(beehiveBlockEntity -> {
+                            int ix = 2 + randomSource.nextInt(2);
 
-                        for (int j = 0; j < ix; j++) {
-                            beehiveBlockEntity.storeBee(BeehiveBlockEntity.Occupant.create(randomSource.nextInt(599)));
-                        }
-                    });
+                            for (int j = 0; j < ix; j++) {
+                                beehiveBlockEntity.storeBee(BeehiveBlockEntity.Occupant.create(randomSource.nextInt(599)));
+                            }
+                        });
+                    }
                 }
             }
         }

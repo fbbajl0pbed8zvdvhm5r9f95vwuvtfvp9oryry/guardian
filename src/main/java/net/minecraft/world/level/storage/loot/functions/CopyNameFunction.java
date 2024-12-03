@@ -35,17 +35,11 @@ public class CopyNameFunction extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_NAME;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(this.source.param);
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (context.getOptionalParameter(this.source.param) instanceof Nameable nameable) {

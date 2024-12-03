@@ -36,6 +36,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.client.server.IntegratedServer;
@@ -120,6 +121,7 @@ public class Main {
             logger = LogUtils.getLogger();
             string2 = "Bootstrap";
             Bootstrap.bootStrap();
+            ClientBootstrap.bootstrap();
             GameLoadTimesEvent.INSTANCE.setBootstrapTime(Bootstrap.bootstrapDuration.get());
             Bootstrap.validate();
             string2 = "Argument parsing";

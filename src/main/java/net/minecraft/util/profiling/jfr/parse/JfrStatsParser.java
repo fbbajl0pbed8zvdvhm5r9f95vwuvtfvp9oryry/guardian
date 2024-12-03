@@ -25,6 +25,7 @@ import net.minecraft.util.profiling.jfr.stats.FileIOStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
 import net.minecraft.util.profiling.jfr.stats.IoSummary;
 import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
+import net.minecraft.util.profiling.jfr.stats.StructureGenStat;
 import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
 import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 
@@ -32,6 +33,7 @@ public class JfrStatsParser {
     private Instant recordingStarted = Instant.EPOCH;
     private Instant recordingEnded = Instant.EPOCH;
     private final List<ChunkGenStat> chunkGenStats = Lists.newArrayList();
+    private final List<StructureGenStat> structureGenStats = Lists.newArrayList();
     private final List<CpuLoadStat> cpuLoadStat = Lists.newArrayList();
     private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> receivedPackets = Maps.newHashMap();
     private final Map<PacketIdentification, JfrStatsParser.MutableCountAndSize> sentPackets = Maps.newHashMap();
@@ -95,7 +97,8 @@ public class JfrStatsParser {
             collectIoStats(duration, this.readChunks),
             FileIOStat.summary(duration, this.fileWrites),
             FileIOStat.summary(duration, this.fileReads),
-            this.chunkGenStats
+            this.chunkGenStats,
+            this.structureGenStats
         );
     }
 
@@ -112,6 +115,9 @@ public class JfrStatsParser {
             switch (recordedEvent.getEventType().getName()) {
                 case "minecraft.ChunkGeneration":
                     this.chunkGenStats.add(ChunkGenStat.from(recordedEvent));
+                    break;
+                case "minecraft.StructureGeneration":
+                    this.structureGenStats.add(StructureGenStat.from(recordedEvent));
                     break;
                 case "minecraft.LoadWorld":
                     this.worldCreationDuration = recordedEvent.getDuration();

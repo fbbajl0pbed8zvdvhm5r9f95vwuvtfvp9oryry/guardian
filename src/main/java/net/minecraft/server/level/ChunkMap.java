@@ -1116,9 +1116,6 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
     }
 
-    /**
-     * Returns the players tracking the given chunk.
-     */
     @Override
     public List<ServerPlayer> getPlayers(ChunkPos pos, boolean boundaryOnly) {
         Set<ServerPlayer> set = this.playerMap.getAllPlayers();

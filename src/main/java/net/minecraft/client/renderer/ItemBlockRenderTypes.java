@@ -74,6 +74,8 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.SEAGRASS, renderType3);
         renderTypeByBlock.put(Blocks.TALL_SEAGRASS, renderType3);
         renderTypeByBlock.put(Blocks.DANDELION, renderType3);
+        renderTypeByBlock.put(Blocks.OPEN_EYEBLOSSOM, renderType3);
+        renderTypeByBlock.put(Blocks.CLOSED_EYEBLOSSOM, renderType3);
         renderTypeByBlock.put(Blocks.POPPY, renderType3);
         renderTypeByBlock.put(Blocks.BLUE_ORCHID, renderType3);
         renderTypeByBlock.put(Blocks.ALLIUM, renderType3);
@@ -136,6 +138,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.PALE_MOSS_CARPET, renderType3);
         renderTypeByBlock.put(Blocks.PALE_HANGING_MOSS, renderType3);
         renderTypeByBlock.put(Blocks.GLOW_LICHEN, renderType3);
+        renderTypeByBlock.put(Blocks.RESIN_CLUMP, renderType3);
         renderTypeByBlock.put(Blocks.LILY_PAD, renderType3);
         renderTypeByBlock.put(Blocks.NETHER_WART, renderType3);
         renderTypeByBlock.put(Blocks.BREWING_STAND, renderType3);
@@ -154,6 +157,8 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.POTTED_FERN, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_DANDELION, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_POPPY, renderType3);
+        renderTypeByBlock.put(Blocks.POTTED_OPEN_EYEBLOSSOM, renderType3);
+        renderTypeByBlock.put(Blocks.POTTED_CLOSED_EYEBLOSSOM, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_BLUE_ORCHID, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_ALLIUM, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_AZURE_BLUET, renderType3);

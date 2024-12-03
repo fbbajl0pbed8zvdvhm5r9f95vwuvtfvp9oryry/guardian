@@ -37,9 +37,6 @@ public class SetFireworksFunction extends LootItemConditionalFunction {
         this.flightDuration = flightDuration;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         stack.update(DataComponents.FIREWORKS, DEFAULT_VALUE, this::apply);

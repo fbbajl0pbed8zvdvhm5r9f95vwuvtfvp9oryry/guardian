@@ -33,9 +33,6 @@ public class WetSpongeBlock extends Block {
         }
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         Direction direction = Direction.getRandom(random);

@@ -42,7 +42,8 @@ public class ChunkStatusTasks {
                     serverLevel.getChunkSource().getGeneratorState(),
                     serverLevel.structureManager(),
                     chunk,
-                    worldGenContext.structureManager()
+                    worldGenContext.structureManager(),
+                    serverLevel.dimension()
                 );
         }
 

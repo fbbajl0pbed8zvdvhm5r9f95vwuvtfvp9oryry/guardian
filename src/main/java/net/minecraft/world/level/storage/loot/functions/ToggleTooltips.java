@@ -60,9 +60,6 @@ public class ToggleTooltips extends LootItemConditionalFunction {
         this.values = values;
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         this.values.forEach((componentToggle, boolean_) -> componentToggle.applyIfPresent(stack, boolean_));

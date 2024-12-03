@@ -3,6 +3,7 @@ package net.minecraft.world.entity;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -16,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -59,20 +59,16 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -343,9 +339,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 20) {
@@ -438,9 +431,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         compound.putBoolean("LeftHanded", this.isLeftHanded());
         if (this.lootTable.isPresent()) {
             compound.putString("DeathLootTable", this.lootTable.get().location().toString());
-            if (this.lootTableSeed != 0L) {
-                compound.putLong("DeathLootTableSeed", this.lootTableSeed);
-            }
+        }
+
+        if (this.lootTableSeed != 0L) {
+            compound.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
 
         if (this.isNoAi()) {
@@ -454,10 +448,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("CanPickUpLoot", 99)) {
-            this.setCanPickUpLoot(compound.getBoolean("CanPickUpLoot"));
-        }
-
+        this.setCanPickUpLoot(compound.getBoolean("CanPickUpLoot"));
         this.persistenceRequired = compound.getBoolean("PersistenceRequired");
         if (compound.contains("ArmorItems", 9)) {
             ListTag listTag = compound.getList("ArmorItems", 10);
@@ -466,6 +457,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 CompoundTag compoundTag = listTag.getCompound(i);
                 this.armorItems.set(i, ItemStack.parseOptional(this.registryAccess(), compoundTag));
             }
+        } else {
+            this.armorItems.replaceAll(itemStack -> ItemStack.EMPTY);
         }
 
         if (compound.contains("ArmorDropChances", 9)) {
@@ -474,6 +467,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             for (int j = 0; j < listTag2.size(); j++) {
                 this.armorDropChances[j] = listTag2.getFloat(j);
             }
+        } else {
+            Arrays.fill(this.armorDropChances, 0.0F);
         }
 
         if (compound.contains("HandItems", 9)) {
@@ -483,6 +478,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 CompoundTag compoundTag2 = listTag3.getCompound(k);
                 this.handItems.set(k, ItemStack.parseOptional(this.registryAccess(), compoundTag2));
             }
+        } else {
+            this.handItems.replaceAll(itemStack -> ItemStack.EMPTY);
         }
 
         if (compound.contains("HandDropChances", 9)) {
@@ -491,6 +488,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             for (int l = 0; l < listTag4.size(); l++) {
                 this.handDropChances[l] = listTag4.getFloat(l);
             }
+        } else {
+            Arrays.fill(this.handDropChances, 0.0F);
         }
 
         if (compound.contains("body_armor_item", 10)) {
@@ -500,13 +499,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             this.bodyArmorItem = ItemStack.EMPTY;
         }
 
-        this.leashData = this.readLeashData(compound);
+        this.readLeashData(compound);
         this.setLeftHanded(compound.getBoolean("LeftHanded"));
         if (compound.contains("DeathLootTable", 8)) {
             this.lootTable = Optional.of(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(compound.getString("DeathLootTable"))));
-            this.lootTableSeed = compound.getLong("DeathLootTableSeed");
+        } else {
+            this.lootTable = Optional.empty();
         }
 
+        this.lootTableSeed = compound.getLong("DeathLootTableSeed");
         this.setNoAi(compound.getBoolean("NoAI"));
     }
 
@@ -554,9 +555,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.setSpeed(0.0F);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -646,61 +644,44 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     protected boolean canReplaceCurrentItem(ItemStack newItem, ItemStack currentItem, EquipmentSlot slot) {
         if (currentItem.isEmpty()) {
             return true;
-        }
-
-        if (newItem.getItem() instanceof SwordItem) {
-            if (!(currentItem.getItem() instanceof SwordItem)) {
-                return true;
-            }
-
-            double d = this.getApproximateAttributeWith(newItem, Attributes.ATTACK_DAMAGE, slot);
-            double e = this.getApproximateAttributeWith(currentItem, Attributes.ATTACK_DAMAGE, slot);
-            return d != e ? d > e : this.canReplaceEqualItem(newItem, currentItem);
+        } else if (slot.isArmor()) {
+            return this.compareArmor(newItem, currentItem, slot);
         } else {
-            if (newItem.getItem() instanceof BowItem && currentItem.getItem() instanceof BowItem) {
-                return this.canReplaceEqualItem(newItem, currentItem);
-            }
+            return slot == EquipmentSlot.MAINHAND ? this.compareWeapons(newItem, currentItem, slot) : false;
+        }
+    }
 
-            if (newItem.getItem() instanceof CrossbowItem && currentItem.getItem() instanceof CrossbowItem) {
-                return this.canReplaceEqualItem(newItem, currentItem);
-            }
-
-            if (newItem.getItem() instanceof ArmorItem) {
-                if (EnchantmentHelper.has(currentItem, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
-                    return false;
-                } else if (!(currentItem.getItem() instanceof ArmorItem)) {
-                    return true;
-                } else {
-                    double f = this.getApproximateAttributeWith(newItem, Attributes.ARMOR, slot);
-                    double g = this.getApproximateAttributeWith(currentItem, Attributes.ARMOR, slot);
-                    double h = this.getApproximateAttributeWith(newItem, Attributes.ARMOR_TOUGHNESS, slot);
-                    double i = this.getApproximateAttributeWith(currentItem, Attributes.ARMOR_TOUGHNESS, slot);
-                    if (f != g) {
-                        return f > g;
-                    } else {
-                        return h != i ? h > i : this.canReplaceEqualItem(newItem, currentItem);
-                    }
-                }
+    private boolean compareArmor(ItemStack newItem, ItemStack currentItem, EquipmentSlot slot) {
+        if (EnchantmentHelper.has(currentItem, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
+            return false;
+        } else {
+            double d = this.getApproximateAttributeWith(newItem, Attributes.ARMOR, slot);
+            double e = this.getApproximateAttributeWith(currentItem, Attributes.ARMOR, slot);
+            double f = this.getApproximateAttributeWith(newItem, Attributes.ARMOR_TOUGHNESS, slot);
+            double g = this.getApproximateAttributeWith(currentItem, Attributes.ARMOR_TOUGHNESS, slot);
+            if (d != e) {
+                return d > e;
             } else {
-                if (newItem.getItem() instanceof DiggerItem) {
-                    if (currentItem.getItem() instanceof BlockItem) {
-                        return true;
-                    }
+                return f != g ? f > g : this.canReplaceEqualItem(newItem, currentItem);
+            }
+        }
+    }
 
-                    if (currentItem.getItem() instanceof DiggerItem) {
-                        double j = this.getApproximateAttributeWith(newItem, Attributes.ATTACK_DAMAGE, slot);
-                        double k = this.getApproximateAttributeWith(currentItem, Attributes.ATTACK_DAMAGE, slot);
-                        if (j != k) {
-                            return j > k;
-                        }
-
-                        return this.canReplaceEqualItem(newItem, currentItem);
-                    }
-                }
-
+    private boolean compareWeapons(ItemStack newItem, ItemStack currentItem, EquipmentSlot slot) {
+        TagKey<Item> tagKey = this.getPreferredWeaponType();
+        if (tagKey != null) {
+            if (currentItem.is(tagKey) && !newItem.is(tagKey)) {
                 return false;
             }
+
+            if (!currentItem.is(tagKey) && newItem.is(tagKey)) {
+                return true;
+            }
         }
+
+        double d = this.getApproximateAttributeWith(newItem, Attributes.ATTACK_DAMAGE, slot);
+        double e = this.getApproximateAttributeWith(currentItem, Attributes.ATTACK_DAMAGE, slot);
+        return d != e ? d > e : this.canReplaceEqualItem(newItem, currentItem);
     }
 
     private double getApproximateAttributeWith(ItemStack item, Holder<Attribute> attribute, EquipmentSlot slot) {
@@ -710,13 +691,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     public boolean canReplaceEqualItem(ItemStack candidate, ItemStack existing) {
-        return candidate.getDamageValue() < existing.getDamageValue() ? true : hasAnyComponentExceptDamage(candidate) && !hasAnyComponentExceptDamage(existing);
-    }
+        Set<Entry<Holder<Enchantment>>> set = existing.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet();
+        Set<Entry<Holder<Enchantment>>> set2 = candidate.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet();
+        if (set2.size() != set.size()) {
+            return set2.size() > set.size();
+        }
 
-    private static boolean hasAnyComponentExceptDamage(ItemStack stack) {
-        DataComponentMap dataComponentMap = stack.getComponents();
-        int i = dataComponentMap.size();
-        return i > 1 || i == 1 && !dataComponentMap.has(DataComponents.DAMAGE);
+        int i = candidate.getDamageValue();
+        int j = existing.getDamageValue();
+        return i != j ? i < j : candidate.has(DataComponents.CUSTOM_NAME) && !existing.has(DataComponents.CUSTOM_NAME);
     }
 
     public boolean canHoldItem(ItemStack stack) {
@@ -725,6 +708,11 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
     public boolean wantsToPickUp(ServerLevel level, ItemStack stack) {
         return this.canHoldItem(stack);
+    }
+
+    @Nullable
+    public TagKey<Item> getPreferredWeaponType() {
+        return null;
     }
 
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
@@ -1019,7 +1007,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     public void dropPreservedEquipment(ServerLevel level) {
-        this.dropPreservedEquipment(level, stack -> true);
+        this.dropPreservedEquipment(level, itemStack -> true);
     }
 
     public Set<EquipmentSlot> dropPreservedEquipment(ServerLevel level, Predicate<ItemStack> filter) {
@@ -1366,12 +1354,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.leashData = leashData;
     }
 
-    /**
-     * Removes the leash from this entity
-     */
     @Override
-    public void dropLeash(boolean broadcastPacket, boolean dropLeash) {
-        Leashable.super.dropLeash(broadcastPacket, dropLeash);
+    public void onLeashRemoved() {
         if (this.getLeashData() == null) {
             this.clearRestriction();
         }
@@ -1392,7 +1376,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     public boolean startRiding(Entity entity, boolean force) {
         boolean bl = super.startRiding(entity, force);
         if (bl && this.isLeashed()) {
-            this.dropLeash(true, true);
+            this.dropLeash();
         }
 
         return bl;
@@ -1540,9 +1524,9 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     protected void removeAfterChangingDimensions() {
         super.removeAfterChangingDimensions();
-        this.getAllSlots().forEach(stack -> {
-            if (!stack.isEmpty()) {
-                stack.setCount(0);
+        this.getAllSlots().forEach(itemStack -> {
+            if (!itemStack.isEmpty()) {
+                itemStack.setCount(0);
             }
         });
     }

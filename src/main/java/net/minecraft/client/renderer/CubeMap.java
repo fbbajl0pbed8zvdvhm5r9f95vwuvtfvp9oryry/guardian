@@ -7,8 +7,8 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
+import java.util.List;
+import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,12 +20,10 @@ import org.joml.Matrix4fStack;
 @Environment(EnvType.CLIENT)
 public class CubeMap {
     private static final int SIDES = 6;
-    private final ResourceLocation[] images = new ResourceLocation[6];
+    private final List<ResourceLocation> sides;
 
     public CubeMap(ResourceLocation baseImageLocation) {
-        for (int i = 0; i < 6; i++) {
-            this.images[i] = baseImageLocation.withPath(baseImageLocation.getPath() + "_" + i + ".png");
-        }
+        this.sides = IntStream.range(0, 6).mapToObj(side -> baseImageLocation.withPath(baseImageLocation.getPath() + "_" + side + ".png")).toList();
     }
 
     public void render(Minecraft mc, float pitch, float yaw, float alpha) {
@@ -52,7 +50,7 @@ public class CubeMap {
             matrix4fStack.rotateY(yaw * (float) (Math.PI / 180.0));
 
             for (int k = 0; k < 6; k++) {
-                RenderSystem.setShaderTexture(0, this.images[k]);
+                RenderSystem.setShaderTexture(0, this.sides.get(k));
                 BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                 int l = Math.round(255.0F * alpha) / (j + 1);
                 if (k == 0) {
@@ -112,14 +110,10 @@ public class CubeMap {
         RenderSystem.enableDepthTest();
     }
 
-    public CompletableFuture<Void> preload(TextureManager texMngr, Executor backgroundExecutor) {
-        CompletableFuture<?>[] completableFutures = new CompletableFuture[6];
-
-        for (int i = 0; i < completableFutures.length; i++) {
-            completableFutures[i] = texMngr.preload(this.images[i], backgroundExecutor);
+    public void registerTextures(TextureManager textureManager) {
+        for (ResourceLocation resourceLocation : this.sides) {
+            textureManager.registerForNextReload(resourceLocation);
         }
-
-        return CompletableFuture.allOf(completableFutures);
     }
 }
 

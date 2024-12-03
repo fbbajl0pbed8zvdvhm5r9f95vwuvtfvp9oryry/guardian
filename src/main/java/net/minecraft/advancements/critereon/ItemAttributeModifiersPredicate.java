@@ -35,8 +35,8 @@ public record ItemAttributeModifiersPredicate(
         return DataComponents.ATTRIBUTE_MODIFIERS;
     }
 
-    public boolean matches(ItemStack stack, ItemAttributeModifiers value) {
-        return !this.modifiers.isPresent() || this.modifiers.get().test(value.modifiers());
+    public boolean matches(ItemStack itemStack, ItemAttributeModifiers itemAttributeModifiers) {
+        return !this.modifiers.isPresent() || this.modifiers.get().test(itemAttributeModifiers.modifiers());
     }
 
     public record EntryPredicate(

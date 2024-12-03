@@ -153,12 +153,7 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
     }
 
     private static boolean canSupportAtFace(BlockGetter level, BlockPos pos, Direction direction) {
-        if (direction == Direction.UP) {
-            return false;
-        }
-
-        BlockPos blockPos = pos.relative(direction);
-        return MultifaceBlock.canAttachTo(level, direction, blockPos, level.getBlockState(blockPos));
+        return direction == Direction.UP ? false : MultifaceBlock.canAttachTo(level, pos, direction);
     }
 
     private static BlockState getUpdatedState(BlockState state, BlockGetter level, BlockPos pos, boolean tip) {
@@ -211,9 +206,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         }
     }
 
-    /**
-     * Called by BlockItem after this block has been placed.
-     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (!level.isClientSide) {
@@ -270,9 +262,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         builder.add(BASE, NORTH, EAST, SOUTH, WEST);
     }
 
-    /**
-     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return switch (rotation) {
@@ -292,9 +281,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         };
     }
 
-    /**
-     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return switch (mirror) {
@@ -311,12 +297,12 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return state.getValue(BASE);
+        return state.getValue(BASE) && !createTopperWithSideChance(level, pos, () -> true).isAir();
     }
 
     @Override
     public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
-        return !createTopperWithSideChance(level, pos, () -> true).isAir();
+        return true;
     }
 
     @Override

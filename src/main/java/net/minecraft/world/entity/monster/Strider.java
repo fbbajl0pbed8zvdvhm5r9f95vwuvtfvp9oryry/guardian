@@ -395,8 +395,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Nullable
-    public Strider getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.STRIDER.create(level, EntitySpawnReason.BREEDING);
+    public Strider getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.STRIDER.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     /**
@@ -542,7 +542,6 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         @Override
         protected PathFinder createPathFinder(int maxVisitedNodes) {
             this.nodeEvaluator = new WalkNodeEvaluator();
-            this.nodeEvaluator.setCanPassDoors(true);
             return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
 

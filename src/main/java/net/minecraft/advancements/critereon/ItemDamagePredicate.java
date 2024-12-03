@@ -20,8 +20,8 @@ public record ItemDamagePredicate(MinMaxBounds.Ints durability, MinMaxBounds.Int
         return DataComponents.DAMAGE;
     }
 
-    public boolean matches(ItemStack stack, Integer value) {
-        return !this.durability.matches(stack.getMaxDamage() - value) ? false : this.damage.matches(value);
+    public boolean matches(ItemStack itemStack, Integer integer) {
+        return !this.durability.matches(itemStack.getMaxDamage() - integer) ? false : this.damage.matches(integer);
     }
 
     public static ItemDamagePredicate durability(MinMaxBounds.Ints damage) {

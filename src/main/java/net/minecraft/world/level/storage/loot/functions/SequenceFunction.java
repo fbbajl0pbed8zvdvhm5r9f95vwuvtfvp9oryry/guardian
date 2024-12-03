@@ -33,9 +33,6 @@ public class SequenceFunction implements LootItemFunction {
         return this.compositeFunction.apply(stack, context);
     }
 
-    /**
-     * Validate that this object is used correctly according to the given ValidationContext.
-     */
     @Override
     public void validate(ValidationContext context) {
         LootItemFunction.super.validate(context);

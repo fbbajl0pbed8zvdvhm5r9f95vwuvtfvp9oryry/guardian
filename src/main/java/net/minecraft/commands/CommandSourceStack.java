@@ -209,8 +209,8 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withCallback(CommandResultCallback callback) {
-        return Objects.equals(this.resultCallback, callback)
+    public CommandSourceStack withCallback(CommandResultCallback commandResultCallback) {
+        return Objects.equals(this.resultCallback, commandResultCallback)
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -223,7 +223,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.server,
                 this.entity,
                 this.silent,
-                callback,
+                commandResultCallback,
                 this.anchor,
                 this.signingContext,
                 this.chatMessageChainer

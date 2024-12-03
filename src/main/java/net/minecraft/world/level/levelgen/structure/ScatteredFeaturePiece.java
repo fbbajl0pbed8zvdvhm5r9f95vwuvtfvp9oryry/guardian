@@ -22,12 +22,12 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
         this.setOrientation(orientation);
     }
 
-    protected ScatteredFeaturePiece(StructurePieceType type, CompoundTag tag) {
-        super(type, tag);
-        this.width = tag.getInt("Width");
-        this.height = tag.getInt("Height");
-        this.depth = tag.getInt("Depth");
-        this.heightPosition = tag.getInt("HPos");
+    protected ScatteredFeaturePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
+        super(structurePieceType, compoundTag);
+        this.width = compoundTag.getInt("Width");
+        this.height = compoundTag.getInt("Height");
+        this.depth = compoundTag.getInt("Depth");
+        this.heightPosition = compoundTag.getInt("HPos");
     }
 
     @Override

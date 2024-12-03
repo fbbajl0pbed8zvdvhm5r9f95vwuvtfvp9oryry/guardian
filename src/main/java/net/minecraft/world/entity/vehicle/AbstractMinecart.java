@@ -311,9 +311,6 @@ public abstract class AbstractMinecart extends VehicleEntity {
         super.applyGravity();
     }
 
-    /**
-     * Recomputes this entity's bounding box so that it is positioned at this entity's X/Y/Z.
-     */
     @Override
     public void reapplyPosition() {
         super.reapplyPosition();

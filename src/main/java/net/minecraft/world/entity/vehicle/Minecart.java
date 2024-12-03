@@ -68,9 +68,6 @@ public class Minecart extends AbstractMinecart {
         return true;
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         double d = this.getYRot();

@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -53,6 +54,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         RecipePropertySet.CAMPFIRE_INPUT,
         forSingleInput(RecipeType.CAMPFIRE_COOKING)
     );
+    private static final FileToIdConverter RECIPE_LISTER = FileToIdConverter.registry(Registries.RECIPE);
     private final HolderLookup.Provider registries;
     private RecipeMap recipes = RecipeMap.EMPTY;
     private Map<ResourceKey<RecipePropertySet>, RecipePropertySet> propertySets = Map.of();
@@ -64,17 +66,10 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         this.registries = registries;
     }
 
-    /**
-     * Performs any reloading that can be done off-thread, such as file IO
-     */
-    protected RecipeMap prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected RecipeMap prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         SortedMap<ResourceLocation, Recipe<?>> sortedMap = new TreeMap<>();
         SimpleJsonResourceReloadListener.scanDirectory(
-            resourceManager,
-            Registries.elementsDirPath(Registries.RECIPE),
-            this.registries.createSerializationContext(JsonOps.INSTANCE),
-            Recipe.CODEC,
-            sortedMap
+            resourceManager, RECIPE_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Recipe.CODEC, sortedMap
         );
         List<RecipeHolder<?>> list = new ArrayList<>(sortedMap.size());
         sortedMap.forEach((location, recipe) -> {
@@ -85,9 +80,9 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         return RecipeMap.create(list);
     }
 
-    protected void apply(RecipeMap object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        this.recipes = object;
-        LOGGER.info("Loaded {} recipes", object.values().size());
+    protected void apply(RecipeMap recipeMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        this.recipes = recipeMap;
+        LOGGER.info("Loaded {} recipes", recipeMap.values().size());
     }
 
     public void finalizeRecipeLoading(FeatureFlagSet enabledFeatures) {
@@ -135,7 +130,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
     }
 
     private static boolean isIngredientEnabled(FeatureFlagSet enabledFeatures, Ingredient ingredient) {
-        return ingredient.items().stream().allMatch(item -> item.value().isEnabled(enabledFeatures));
+        return ingredient.items().allMatch(item -> item.value().isEnabled(enabledFeatures));
     }
 
     public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(

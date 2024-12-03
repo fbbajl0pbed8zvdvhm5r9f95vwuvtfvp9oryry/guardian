@@ -51,17 +51,11 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         return LootItemFunctions.ENCHANT_WITH_LEVELS;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.levels.getReferencedContextParams();
     }
 
-    /**
-     * Called to perform the actual action of this function, after conditions have been checked.
-     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         RandomSource randomSource = context.getRandom();

@@ -93,7 +93,7 @@ public class SectionOcclusionGraph {
         return this.needsFrustumUpdate.compareAndSet(true, false);
     }
 
-    public void onChunkLoaded(ChunkPos chunkPos) {
+    public void onChunkReadyToRender(ChunkPos chunkPos) {
         SectionOcclusionGraph.GraphEvents graphEvents = this.nextGraphEvents.get();
         if (graphEvents != null) {
             this.addNeighbors(graphEvents, chunkPos);
@@ -194,6 +194,10 @@ public class SectionOcclusionGraph {
         graphEvents.chunksWhichReceivedNeighbors.add(ChunkPos.asLong(chunkPos.x, chunkPos.z - 1));
         graphEvents.chunksWhichReceivedNeighbors.add(ChunkPos.asLong(chunkPos.x + 1, chunkPos.z));
         graphEvents.chunksWhichReceivedNeighbors.add(ChunkPos.asLong(chunkPos.x, chunkPos.z + 1));
+        graphEvents.chunksWhichReceivedNeighbors.add(ChunkPos.asLong(chunkPos.x - 1, chunkPos.z - 1));
+        graphEvents.chunksWhichReceivedNeighbors.add(ChunkPos.asLong(chunkPos.x - 1, chunkPos.z + 1));
+        graphEvents.chunksWhichReceivedNeighbors.add(ChunkPos.asLong(chunkPos.x + 1, chunkPos.z - 1));
+        graphEvents.chunksWhichReceivedNeighbors.add(ChunkPos.asLong(chunkPos.x + 1, chunkPos.z + 1));
     }
 
     private void initializeQueueForFullUpdate(Camera camera, Queue<SectionOcclusionGraph.Node> nodeQueue) {

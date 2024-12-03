@@ -167,17 +167,11 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             return this.listenerSource.getPosition(level);
         }
 
-        /**
-         * Gets the position of the listener itself.
-         */
         @Override
         public PositionSource getListenerSource() {
             return this.listenerSource;
         }
 
-        /**
-         * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
-         */
         @Override
         public int getListenerRadius() {
             return this.listenerRange;

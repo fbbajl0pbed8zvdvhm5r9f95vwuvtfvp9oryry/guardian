@@ -41,10 +41,6 @@ public class TagEntry extends LootPoolSingletonContainer {
         return LootPoolEntries.TAG;
     }
 
-    /**
-     * Generate the loot stacks of this entry.
-     * Contrary to the method name this method does not always generate one stack, it can also generate zero or multiple stacks.
-     */
     @Override
     public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
         BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).forEach(item -> stackConsumer.accept(new ItemStack((Holder<Item>)item)));
@@ -67,11 +63,6 @@ public class TagEntry extends LootPoolSingletonContainer {
         return true;
     }
 
-    /**
-     * Expand this loot pool entry container by calling {@code entryConsumer} with any applicable entries
-     * 
-     * @return whether this loot pool entry container successfully expanded or not
-     */
     @Override
     public boolean expand(LootContext lootContext, Consumer<LootPoolEntry> entryConsumer) {
         return this.expand ? this.expandTag(lootContext, entryConsumer) : super.expand(lootContext, entryConsumer);

@@ -18,9 +18,6 @@ public interface ContainerSingleItem extends Container {
         return this.splitTheItem(this.getMaxStackSize());
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     default int getContainerSize() {
         return 1;
@@ -36,33 +33,21 @@ public interface ContainerSingleItem extends Container {
         this.removeTheItem();
     }
 
-    /**
-     * Removes a stack from the given slot and returns it.
-     */
     @Override
     default ItemStack removeItemNoUpdate(int slot) {
         return this.removeItem(slot, this.getMaxStackSize());
     }
 
-    /**
-     * Returns the stack in the given slot.
-     */
     @Override
     default ItemStack getItem(int slot) {
         return slot == 0 ? this.getTheItem() : ItemStack.EMPTY;
     }
 
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
     @Override
     default ItemStack removeItem(int slot, int amount) {
         return slot != 0 ? ItemStack.EMPTY : this.splitTheItem(amount);
     }
 
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
     @Override
     default void setItem(int slot, ItemStack stack) {
         if (slot == 0) {

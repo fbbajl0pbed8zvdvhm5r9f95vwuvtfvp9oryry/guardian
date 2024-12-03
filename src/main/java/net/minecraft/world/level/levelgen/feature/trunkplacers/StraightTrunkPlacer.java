@@ -17,8 +17,8 @@ public class StraightTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance).apply(instance, StraightTrunkPlacer::new)
     );
 
-    public StraightTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
-        super(baseHeight, heightRandA, heightRandB);
+    public StraightTrunkPlacer(int i, int j, int k) {
+        super(i, j, k);
     }
 
     @Override

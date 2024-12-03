@@ -48,9 +48,6 @@ public record LocationCheck(Optional<LocationPredicate> predicate, BlockPos offs
             );
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ORIGIN);

@@ -84,9 +84,6 @@ public class TraderLlama extends Llama {
         }
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -99,7 +96,7 @@ public class TraderLlama extends Llama {
         if (this.canDespawn()) {
             this.despawnDelay = this.isLeashedToWanderingTrader() ? ((WanderingTrader)this.getLeashHolder()).getDespawnDelay() - 1 : this.despawnDelay - 1;
             if (this.despawnDelay <= 0) {
-                this.dropLeash(true, false);
+                this.removeLeash();
                 this.discard();
             }
         }

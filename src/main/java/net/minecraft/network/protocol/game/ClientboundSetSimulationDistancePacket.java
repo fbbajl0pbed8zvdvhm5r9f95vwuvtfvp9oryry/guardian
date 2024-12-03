@@ -23,11 +23,8 @@ public record ClientboundSetSimulationDistancePacket(int simulationDistance) imp
         return GamePacketTypes.CLIENTBOUND_SET_SIMULATION_DISTANCE;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ClientGamePacketListener handler) {
-        handler.handleSetSimulationDistance(this);
+    public void handle(ClientGamePacketListener clientGamePacketListener) {
+        clientGamePacketListener.handleSetSimulationDistance(this);
     }
 }
 

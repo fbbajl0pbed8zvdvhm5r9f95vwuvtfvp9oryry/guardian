@@ -22,10 +22,10 @@ public class BlockPlaceContext extends UseOnContext {
         this(context.getLevel(), context.getPlayer(), context.getHand(), context.getItemInHand(), context.getHitResult());
     }
 
-    protected BlockPlaceContext(Level level, @Nullable Player player, InteractionHand hand, ItemStack itemStack, BlockHitResult hitResult) {
-        super(level, player, hand, itemStack, hitResult);
-        this.relativePos = hitResult.getBlockPos().relative(hitResult.getDirection());
-        this.replaceClicked = level.getBlockState(hitResult.getBlockPos()).canBeReplaced(this);
+    protected BlockPlaceContext(Level level, @Nullable Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
+        super(level, player, interactionHand, itemStack, blockHitResult);
+        this.relativePos = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
+        this.replaceClicked = level.getBlockState(blockHitResult.getBlockPos()).canBeReplaced(this);
     }
 
     public static BlockPlaceContext at(BlockPlaceContext context, BlockPos pos, Direction direction) {

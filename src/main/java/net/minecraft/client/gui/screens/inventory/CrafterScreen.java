@@ -35,9 +35,6 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
         this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
     }
 
-    /**
-     * Called when the mouse is clicked over a slot or outside the gui.
-     */
     @Override
     protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
         if (slot instanceof CrafterSlot && !slot.hasItem() && !this.player.isSpectator()) {
@@ -88,14 +85,6 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
         guiGraphics.blitSprite(RenderType::guiTextured, DISABLED_SLOT_LOCATION_SPRITE, slot.x - 1, slot.y - 1, 18, 18);
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);

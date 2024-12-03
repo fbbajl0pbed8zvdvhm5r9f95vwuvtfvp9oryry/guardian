@@ -32,9 +32,9 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
-    private static final ResourceLocation BANNER_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/banner_slot");
-    private static final ResourceLocation DYE_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/dye_slot");
-    private static final ResourceLocation PATTERN_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern_slot");
+    private static final ResourceLocation BANNER_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/banner");
+    private static final ResourceLocation DYE_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/dye");
+    private static final ResourceLocation PATTERN_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/banner_pattern");
     private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/scroller");
     private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/scroller_disabled");
     private static final ResourceLocation PATTERN_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern_selected");
@@ -71,17 +71,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     @Override
     protected void init() {
         super.init();
-        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.BANNER).getChild("flag");
+        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG).getChild("flag");
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -122,11 +114,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             guiGraphics.pose().pushPose();
             guiGraphics.pose().translate(i + 139, j + 52, 0.0F);
             guiGraphics.pose().scale(24.0F, 24.0F, 1.0F);
-            guiGraphics.pose().translate(0.5F, -0.5F, 0.5F);
+            guiGraphics.pose().translate(0.5F, 0.0F, 0.5F);
             float f = 0.6666667F;
             guiGraphics.pose().scale(0.6666667F, 0.6666667F, -0.6666667F);
-            this.flag.xRot = 0.0F;
-            this.flag.y = -32.0F;
             DyeColor dyeColor = ((BannerItem)slot4.getItem().getItem()).getColor();
             guiGraphics.drawSpecial(
                 multiBufferSource -> BannerRenderer.renderPatterns(
@@ -187,12 +177,10 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         poseStack.pushPose();
         poseStack.translate(x + 0.5F, y + 16, 0.0F);
         poseStack.scale(6.0F, -6.0F, 1.0F);
-        poseStack.translate(0.5F, 0.5F, 0.0F);
+        poseStack.translate(0.5F, 0.0F, 0.0F);
         poseStack.translate(0.5F, 0.5F, 0.5F);
         float f = 0.6666667F;
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        this.flag.xRot = 0.0F;
-        this.flag.y = -32.0F;
         BannerPatternLayers bannerPatternLayers = new BannerPatternLayers.Builder().add(patern, DyeColor.WHITE).build();
         guiGraphics.drawSpecial(
             multiBufferSource -> BannerRenderer.renderPatterns(
@@ -203,15 +191,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         guiGraphics.flush();
     }
 
-    /**
-     * Called when a mouse button is clicked within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that was clicked.
-     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         this.scrolling = false;
@@ -243,17 +222,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    /**
-     * Called when the mouse is dragged within the GUI element.
-     * <p>
-     * @return {@code true} if the event is consumed, {@code false} otherwise.
-     * 
-     * @param mouseX the X coordinate of the mouse.
-     * @param mouseY the Y coordinate of the mouse.
-     * @param button the button that is being dragged.
-     * @param dragX the X distance of the drag.
-     * @param dragY the Y distance of the drag.
-     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         int i = this.totalRowCount() - 4;

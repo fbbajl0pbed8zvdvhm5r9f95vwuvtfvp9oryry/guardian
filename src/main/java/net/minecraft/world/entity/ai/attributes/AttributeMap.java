@@ -77,11 +77,11 @@ public class AttributeMap {
     }
 
     public void addTransientAttributeModifiers(Multimap<Holder<Attribute>, AttributeModifier> modifiers) {
-        modifiers.forEach((holder, attributeModifier) -> {
-            AttributeInstance attributeInstance = this.getInstance((Holder<Attribute>)holder);
+        modifiers.forEach((attribute, modifier) -> {
+            AttributeInstance attributeInstance = this.getInstance((Holder<Attribute>)attribute);
             if (attributeInstance != null) {
-                attributeInstance.removeModifier(attributeModifier.id());
-                attributeInstance.addTransientModifier(attributeModifier);
+                attributeInstance.removeModifier(modifier.id());
+                attributeInstance.addTransientModifier(modifier);
             }
         });
     }
@@ -96,30 +96,43 @@ public class AttributeMap {
     }
 
     public void assignAllValues(AttributeMap map) {
-        map.attributes.values().forEach(attributeInstance -> {
-            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
-            if (attributeInstance2 != null) {
-                attributeInstance2.replaceFrom(attributeInstance);
+        map.attributes.values().forEach(attribute -> {
+            AttributeInstance attributeInstance = this.getInstance(attribute.getAttribute());
+            if (attributeInstance != null) {
+                attributeInstance.replaceFrom(attribute);
             }
         });
     }
 
     public void assignBaseValues(AttributeMap map) {
-        map.attributes.values().forEach(attributeInstance -> {
-            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
-            if (attributeInstance2 != null) {
-                attributeInstance2.setBaseValue(attributeInstance.getBaseValue());
+        map.attributes.values().forEach(attribute -> {
+            AttributeInstance attributeInstance = this.getInstance(attribute.getAttribute());
+            if (attributeInstance != null) {
+                attributeInstance.setBaseValue(attribute.getBaseValue());
             }
         });
     }
 
     public void assignPermanentModifiers(AttributeMap map) {
-        map.attributes.values().forEach(attributeInstance -> {
-            AttributeInstance attributeInstance2 = this.getInstance(attributeInstance.getAttribute());
-            if (attributeInstance2 != null) {
-                attributeInstance2.addPermanentModifiers(attributeInstance.getPermanentModifiers());
+        map.attributes.values().forEach(attribute -> {
+            AttributeInstance attributeInstance = this.getInstance(attribute.getAttribute());
+            if (attributeInstance != null) {
+                attributeInstance.addPermanentModifiers(attribute.getPermanentModifiers());
             }
         });
+    }
+
+    public boolean resetBaseValue(Holder<Attribute> attribute) {
+        if (!this.supplier.hasAttribute(attribute)) {
+            return false;
+        }
+
+        AttributeInstance attributeInstance = this.attributes.get(attribute);
+        if (attributeInstance != null) {
+            attributeInstance.setBaseValue(this.supplier.getBaseValue(attribute));
+        }
+
+        return true;
     }
 
     public ListTag save() {

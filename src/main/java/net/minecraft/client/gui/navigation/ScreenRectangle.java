@@ -1,8 +1,12 @@
 package net.minecraft.client.gui.navigation;
 
+import com.mojang.math.MatrixUtil;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public record ScreenRectangle(ScreenPosition position, int width, int height) {
@@ -90,6 +94,16 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
 
     public boolean containsPoint(int x, int y) {
         return x >= this.left() && x < this.right() && y >= this.top() && y < this.bottom();
+    }
+
+    public ScreenRectangle transformAxisAligned(Matrix4f pose) {
+        if (MatrixUtil.isIdentity(pose)) {
+            return this;
+        }
+
+        Vector3f vector3f = pose.transformPosition(this.left(), this.top(), 0.0F, new Vector3f());
+        Vector3f vector3f2 = pose.transformPosition(this.right(), this.bottom(), 0.0F, new Vector3f());
+        return new ScreenRectangle(Mth.floor(vector3f.x), Mth.floor(vector3f.y), Mth.floor(vector3f2.x - vector3f.x), Mth.floor(vector3f2.y - vector3f.y));
     }
 }
 

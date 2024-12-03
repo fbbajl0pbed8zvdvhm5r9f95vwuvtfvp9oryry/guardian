@@ -19,6 +19,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -989,21 +990,21 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     @Override
     public void globalLevelEvent(int id, BlockPos pos, int data) {
         if (this.getGameRules().getBoolean(GameRules.RULE_GLOBAL_SOUND_EVENTS)) {
-            this.server.getPlayerList().getPlayers().forEach(serverPlayer -> {
+            this.server.getPlayerList().getPlayers().forEach(player -> {
                 Vec3 vec32;
-                if (serverPlayer.level() == this) {
+                if (player.level() == this) {
                     Vec3 vec3 = Vec3.atCenterOf(pos);
-                    if (serverPlayer.distanceToSqr(vec3) < Mth.square(32)) {
+                    if (player.distanceToSqr(vec3) < Mth.square(32)) {
                         vec32 = vec3;
                     } else {
-                        Vec3 vec33 = vec3.subtract(serverPlayer.position()).normalize();
-                        vec32 = serverPlayer.position().add(vec33.scale(32.0));
+                        Vec3 vec33 = vec3.subtract(player.position()).normalize();
+                        vec32 = player.position().add(vec33.scale(32.0));
                     }
                 } else {
-                    vec32 = serverPlayer.position();
+                    vec32 = player.position();
                 }
 
-                serverPlayer.connection.send(new ClientboundLevelEventPacket(id, BlockPos.containing(vec32), data, true));
+                player.connection.send(new ClientboundLevelEventPacket(id, BlockPos.containing(vec32), data, true));
             });
         } else {
             this.levelEvent(null, id, pos, data);
@@ -1210,25 +1211,13 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     public <T extends ParticleOptions> int sendParticles(
         T type, double posX, double posY, double posZ, int particleCount, double xOffset, double yOffset, double zOffset, double speed
     ) {
-        ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = new ClientboundLevelParticlesPacket(
-            type, false, posX, posY, posZ, (float)xOffset, (float)yOffset, (float)zOffset, (float)speed, particleCount
-        );
-        int i = 0;
-
-        for (int j = 0; j < this.players.size(); j++) {
-            ServerPlayer serverPlayer = this.players.get(j);
-            if (this.sendParticles(serverPlayer, false, posX, posY, posZ, clientboundLevelParticlesPacket)) {
-                i++;
-            }
-        }
-
-        return i;
+        return this.sendParticles(type, false, false, posX, posY, posZ, particleCount, xOffset, yOffset, zOffset, speed);
     }
 
-    public <T extends ParticleOptions> boolean sendParticles(
-        ServerPlayer player,
+    public <T extends ParticleOptions> int sendParticles(
         T type,
-        boolean longDistance,
+        boolean overrideLimiter,
+        boolean alwaysShow,
         double posX,
         double posY,
         double posZ,
@@ -1238,10 +1227,39 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         double zOffset,
         double speed
     ) {
-        Packet<?> packet = new ClientboundLevelParticlesPacket(
-            type, longDistance, posX, posY, posZ, (float)xOffset, (float)yOffset, (float)zOffset, (float)speed, particleCount
+        ClientboundLevelParticlesPacket clientboundLevelParticlesPacket = new ClientboundLevelParticlesPacket(
+            type, overrideLimiter, alwaysShow, posX, posY, posZ, (float)xOffset, (float)yOffset, (float)zOffset, (float)speed, particleCount
         );
-        return this.sendParticles(player, longDistance, posX, posY, posZ, packet);
+        int i = 0;
+
+        for (int j = 0; j < this.players.size(); j++) {
+            ServerPlayer serverPlayer = this.players.get(j);
+            if (this.sendParticles(serverPlayer, overrideLimiter, posX, posY, posZ, clientboundLevelParticlesPacket)) {
+                i++;
+            }
+        }
+
+        return i;
+    }
+
+    public <T extends ParticleOptions> boolean sendParticles(
+        ServerPlayer player,
+        T particle,
+        boolean overrideLimiter,
+        boolean alwaysShow,
+        double posX,
+        double posY,
+        double posZ,
+        int count,
+        double xDist,
+        double yDist,
+        double zDist,
+        double maxSpeed
+    ) {
+        Packet<?> packet = new ClientboundLevelParticlesPacket(
+            particle, overrideLimiter, alwaysShow, posX, posY, posZ, (float)xDist, (float)yDist, (float)zDist, (float)maxSpeed, count
+        );
+        return this.sendParticles(player, overrideLimiter, posX, posY, posZ, packet);
     }
 
     private boolean sendParticles(ServerPlayer player, boolean longDistance, double posX, double posY, double posZ, Packet<?> packet) {
@@ -1267,6 +1285,11 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.getEntities().get(id);
     }
 
+    @Nullable
+    public Entity getEntity(UUID uniqueId) {
+        return this.getEntities().get(uniqueId);
+    }
+
     @Deprecated
     @Nullable
     public Entity getEntityOrPart(int id) {
@@ -1274,9 +1297,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return entity != null ? entity : this.dragonParts.get(id);
     }
 
-    @Nullable
-    public Entity getEntity(UUID uniqueId) {
-        return this.getEntities().get(uniqueId);
+    @Override
+    public Collection<EnderDragonPart> dragonParts() {
+        return this.dragonParts.values();
     }
 
     @Nullable
@@ -1398,12 +1421,12 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         Optional<Holder<PoiType>> optional2 = PoiTypes.forState(newState);
         if (!Objects.equals(optional, optional2)) {
             BlockPos blockPos = pos.immutable();
-            optional.ifPresent(holder -> this.getServer().execute(() -> {
+            optional.ifPresent(poiType -> this.getServer().execute(() -> {
                 this.getPoiManager().remove(blockPos);
                 DebugPackets.sendPoiRemovedPacket(this, blockPos);
             }));
-            optional2.ifPresent(holder -> this.getServer().execute(() -> {
-                this.getPoiManager().add(blockPos, (Holder<PoiType>)holder);
+            optional2.ifPresent(poiType -> this.getServer().execute(() -> {
+                this.getPoiManager().add(blockPos, (Holder<PoiType>)poiType);
                 DebugPackets.sendPoiAddedPacket(this, blockPos);
             }));
         }
@@ -1653,9 +1676,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.entityManager.close();
     }
 
-    /**
-     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
-     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[S] W: " + this.chunkSource.gatherStats() + " E: " + this.entityManager.gatherStats();
@@ -1708,9 +1728,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.serverLevelData.getGameRules();
     }
 
-    /**
-     * Adds some basic stats of the world to the given crash report.
-     */
     @Override
     public CrashReportCategory fillReportDetails(CrashReport report) {
         CrashReportCategory crashReportCategory = super.fillReportDetails(report);

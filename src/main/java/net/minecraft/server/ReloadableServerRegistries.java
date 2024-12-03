@@ -62,8 +62,7 @@ public class ReloadableServerRegistries {
             () -> {
                 WritableRegistry<T> writableRegistry = new MappedRegistry<>(lootDataType.registryKey(), Lifecycle.experimental());
                 Map<ResourceLocation, T> map = new HashMap<>();
-                String string = Registries.elementsDirPath(lootDataType.registryKey());
-                SimpleJsonResourceReloadListener.scanDirectory(resourceManager, string, ops, lootDataType.codec(), map);
+                SimpleJsonResourceReloadListener.scanDirectory(resourceManager, lootDataType.registryKey(), ops, lootDataType.codec(), map);
                 map.forEach(
                     (resourceLocation, object) -> writableRegistry.register(
                         ResourceKey.create(lootDataType.registryKey(), resourceLocation), (T)object, DEFAULT_REGISTRATION_INFO

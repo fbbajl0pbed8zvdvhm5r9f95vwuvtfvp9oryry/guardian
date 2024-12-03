@@ -62,10 +62,16 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         this.width = width;
     }
 
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        return mouseX >= this.layout.getX()
+            && mouseY >= this.layout.getY()
+            && mouseX < this.layout.getX() + this.layout.getWidth()
+            && mouseY < this.layout.getY() + this.layout.getHeight();
+    }
+
     /**
      * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
      */
     @Override
     public void setFocused(boolean focused) {
@@ -77,8 +83,6 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     /**
      * Sets the focus state of the GUI element.
-     * 
-     * @param listener the focused GUI element.
      */
     @Override
     public void setFocused(@Nullable GuiEventListener listener) {
@@ -92,8 +96,6 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
      * Retrieves the next focus path based on the given focus navigation event.
      * <p>
      * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
      */
     @Nullable
     @Override
@@ -126,8 +128,6 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     /**
      * Updates the narration output with the current narration information.
-     * 
-     * @param narrationElementOutput the output to update with narration information.
      */
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
@@ -162,11 +162,6 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     /**
      * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {

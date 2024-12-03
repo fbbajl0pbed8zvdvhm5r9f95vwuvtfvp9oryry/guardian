@@ -51,7 +51,7 @@ public interface SculkBehaviour {
     default boolean attemptSpreadVein(
         LevelAccessor level, BlockPos pos, BlockState state, @Nullable Collection<Direction> directions, boolean markForPostprocessing
     ) {
-        return ((MultifaceBlock)Blocks.SCULK_VEIN).getSpreader().spreadAll(state, level, pos, markForPostprocessing) > 0L;
+        return ((MultifaceSpreadeableBlock)Blocks.SCULK_VEIN).getSpreader().spreadAll(state, level, pos, markForPostprocessing) > 0L;
     }
 
     default boolean canChangeBlockStateOnSpread() {

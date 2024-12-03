@@ -34,9 +34,6 @@ public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Flo
         return LootItemConditions.TABLE_BONUS;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.TOOL);

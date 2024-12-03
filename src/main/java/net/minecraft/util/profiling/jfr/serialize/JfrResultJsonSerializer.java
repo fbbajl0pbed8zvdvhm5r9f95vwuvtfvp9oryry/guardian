@@ -16,6 +16,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
 import java.util.stream.DoubleStream;
 import net.minecraft.Util;
 import net.minecraft.util.profiling.jfr.Percentiles;
@@ -27,6 +28,7 @@ import net.minecraft.util.profiling.jfr.stats.FileIOStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
 import net.minecraft.util.profiling.jfr.stats.IoSummary;
 import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
+import net.minecraft.util.profiling.jfr.stats.StructureGenStat;
 import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
 import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 import net.minecraft.util.profiling.jfr.stats.TimedStatSummary;
@@ -69,6 +71,7 @@ public class JfrResultJsonSerializer {
         jsonObject.add("serverTick", this.serverTicks(result.tickTimes()));
         jsonObject.add("threadAllocation", this.threadAllocations(result.threadAllocationSummary()));
         jsonObject.add("chunkGen", this.chunkGen(result.chunkGenSummary()));
+        jsonObject.add("structureGen", this.structureGen(result.structureGenStats()));
         return this.gson.toJson(jsonObject);
     }
 
@@ -78,6 +81,38 @@ public class JfrResultJsonSerializer {
         jsonObject.addProperty("gcCount", summary.totalGCs());
         jsonObject.addProperty("gcOverHeadPercent", summary.gcOverHead());
         jsonObject.addProperty("gcTotalDurationMs", summary.gcTotalDuration().toMillis());
+        return jsonObject;
+    }
+
+    private JsonElement structureGen(List<StructureGenStat> stats) {
+        JsonObject jsonObject = new JsonObject();
+        TimedStatSummary<StructureGenStat> timedStatSummary = TimedStatSummary.summary(stats);
+        JsonArray jsonArray = new JsonArray();
+        jsonObject.add("structure", jsonArray);
+        stats.stream().collect(Collectors.groupingBy(StructureGenStat::structureName)).forEach((string, list) -> {
+            JsonObject jsonObject2 = new JsonObject();
+            jsonArray.add(jsonObject2);
+            jsonObject2.addProperty("name", string);
+            TimedStatSummary<StructureGenStat> timedStatSummary2 = TimedStatSummary.summary((List<StructureGenStat>)list);
+            jsonObject2.addProperty("count", timedStatSummary2.count());
+            jsonObject2.addProperty("durationNanosTotal", timedStatSummary2.totalDuration().toNanos());
+            jsonObject2.addProperty("durationNanosAvg", timedStatSummary2.totalDuration().toNanos() / timedStatSummary2.count());
+            JsonObject jsonObject3 = Util.make(new JsonObject(), jsonObject2x -> jsonObject2.add("durationNanosPercentiles", jsonObject2x));
+            timedStatSummary2.percentilesNanos().forEach((integer, double_) -> jsonObject3.addProperty("p" + integer, double_));
+            Function<StructureGenStat, JsonElement> function = structureGenStat -> {
+                JsonObject jsonObjectxx = new JsonObject();
+                jsonObjectxx.addProperty("durationNanos", structureGenStat.duration().toNanos());
+                jsonObjectxx.addProperty("chunkPosX", structureGenStat.chunkPos().x);
+                jsonObjectxx.addProperty("chunkPosZ", structureGenStat.chunkPos().z);
+                jsonObjectxx.addProperty("structureName", structureGenStat.structureName());
+                jsonObjectxx.addProperty("level", structureGenStat.level());
+                jsonObjectxx.addProperty("success", structureGenStat.success());
+                return jsonObjectxx;
+            };
+            jsonObject.add("fastest", function.apply(timedStatSummary.fastest()));
+            jsonObject.add("slowest", function.apply(timedStatSummary.slowest()));
+            jsonObject.add("secondSlowest", timedStatSummary.secondSlowest() != null ? function.apply(timedStatSummary.secondSlowest()) : JsonNull.INSTANCE);
+        });
         return jsonObject;
     }
 

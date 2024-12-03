@@ -22,26 +22,23 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
         this.itemRenderer = context.getItemRenderer();
     }
 
-    public void render(
-        CampfireBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
-    ) {
-        Direction direction = blockEntity.getBlockState().getValue(CampfireBlock.FACING);
-        NonNullList<ItemStack> nonNullList = blockEntity.getItems();
-        int i = (int)blockEntity.getBlockPos().asLong();
+    public void render(CampfireBlockEntity campfireBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        Direction direction = campfireBlockEntity.getBlockState().getValue(CampfireBlock.FACING);
+        NonNullList<ItemStack> nonNullList = campfireBlockEntity.getItems();
+        int k = (int)campfireBlockEntity.getBlockPos().asLong();
 
-        for (int j = 0; j < nonNullList.size(); j++) {
-            ItemStack itemStack = nonNullList.get(j);
+        for (int l = 0; l < nonNullList.size(); l++) {
+            ItemStack itemStack = nonNullList.get(l);
             if (itemStack != ItemStack.EMPTY) {
                 poseStack.pushPose();
                 poseStack.translate(0.5F, 0.44921875F, 0.5F);
-                Direction direction2 = Direction.from2DDataValue((j + direction.get2DDataValue()) % 4);
-                float f = -direction2.toYRot();
-                poseStack.mulPose(Axis.YP.rotationDegrees(f));
+                Direction direction2 = Direction.from2DDataValue((l + direction.get2DDataValue()) % 4);
+                float g = -direction2.toYRot();
+                poseStack.mulPose(Axis.YP.rotationDegrees(g));
                 poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                 poseStack.translate(-0.3125F, -0.3125F, 0.0F);
                 poseStack.scale(0.375F, 0.375F, 0.375F);
-                this.itemRenderer
-                    .renderStatic(itemStack, ItemDisplayContext.FIXED, packedLight, packedOverlay, poseStack, bufferSource, blockEntity.getLevel(), i + j);
+                this.itemRenderer.renderStatic(itemStack, ItemDisplayContext.FIXED, i, j, poseStack, multiBufferSource, campfireBlockEntity.getLevel(), k + l);
                 poseStack.popPose();
             }
         }

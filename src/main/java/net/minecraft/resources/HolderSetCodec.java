@@ -24,13 +24,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
 
     private static <E> Codec<List<Holder<E>>> homogenousList(Codec<Holder<E>> holderCodec, boolean disallowInline) {
         Codec<List<Holder<E>>> codec = holderCodec.listOf().validate(ExtraCodecs.ensureHomogenous(Holder::kind));
-        return disallowInline
-            ? codec
-            : Codec.either(codec, holderCodec)
-                .xmap(
-                    either -> either.map(homogenousList -> homogenousList, List::of),
-                    holderCodecx -> holderCodecx.size() == 1 ? Either.right((Holder<E>)holderCodecx.get(0)) : Either.left(holderCodecx)
-                );
+        return disallowInline ? codec : ExtraCodecs.compactListCodec(holderCodec, codec);
     }
 
     public static <E> Codec<HolderSet<E>> create(ResourceKey<? extends Registry<E>> registryKey, Codec<Holder<E>> holderCodec, boolean disallowInline) {

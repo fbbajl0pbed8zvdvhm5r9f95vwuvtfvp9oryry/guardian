@@ -142,9 +142,6 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    /**
-     * Check the output signal of this diode and schedule a new block tick if it should change.
-     */
     @Override
     protected void checkTickOnNeighbor(Level level, BlockPos pos, BlockState state) {
         if (!level.getBlockTicks().willTickThisTick(pos, this)) {
@@ -185,9 +182,6 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
         this.refreshOutputState(level, pos, state);
     }
 
-    /**
-     * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing block entities or effects such as sounds or particles
-     */
     @Override
     protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
         super.triggerEvent(state, level, pos, id, param);

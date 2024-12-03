@@ -213,14 +213,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return this.width / 2 - (column * 105 - 5) / 2 + row * 105;
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -240,9 +232,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             if (this.isMinigame()) {
                 String string2 = this.serverData.getMinigameName();
                 if (string2 != null) {
-                    guiGraphics.drawString(
-                        this.font, Component.translatable("mco.configure.world.minigame", string2), this.leftX + 80 + 20 + 10, row(13), -1, false
-                    );
+                    guiGraphics.drawString(this.font, Component.translatable("mco.configure.world.minigame", string2), this.leftX + 80 + 20 + 10, row(13), -1);
                 }
             }
         }

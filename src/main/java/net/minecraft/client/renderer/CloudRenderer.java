@@ -49,10 +49,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     private final VertexBuffer vertexBuffer = new VertexBuffer(BufferUsage.STATIC_WRITE);
     private boolean vertexBufferEmpty;
 
-    /**
-     * Performs any reloading that can be done off-thread, such as file IO
-     */
-    protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         try (
             InputStream inputStream = resourceManager.open(TEXTURE_LOCATION);
             NativeImage nativeImage = NativeImage.read(inputStream);
@@ -83,8 +80,8 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
         }
     }
 
-    protected void apply(Optional<CloudRenderer.TextureData> object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        this.texture = object.orElse(null);
+    protected void apply(Optional<CloudRenderer.TextureData> optional, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+        this.texture = optional.orElse(null);
         this.needsRebuild = true;
     }
 
@@ -161,9 +158,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             }
 
             if (!this.vertexBufferEmpty) {
-                RenderSystem.setShaderColor(
-                    ARGB.from8BitChannel(ARGB.red(height)), ARGB.from8BitChannel(ARGB.green(height)), ARGB.from8BitChannel(ARGB.blue(height)), 1.0F
-                );
+                RenderSystem.setShaderColor(ARGB.redFloat(height), ARGB.greenFloat(height), ARGB.blueFloat(height), 1.0F);
                 if (cloudStatus == CloudStatus.FANCY) {
                     this.drawWithRenderType(RenderType.cloudsDepthOnly(), frustumMatrix, projectionMatrix, l, f, m);
                 }

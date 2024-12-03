@@ -41,9 +41,6 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
         return SAPLING_SHAPE.move(vec3.x, vec3.y, vec3.z);
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.above()) && level.getRawBrightness(pos.above(), 0) >= 9) {
@@ -77,7 +74,7 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(Items.BAMBOO);
     }
 
@@ -96,9 +93,6 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
         this.growBamboo(level, pos);
     }
 
-    /**
-     * Get the hardness of this Block relative to the ability of the given player
-     */
     @Override
     protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         return player.getMainHandItem().getItem() instanceof SwordItem ? 1.0F : super.getDestroyProgress(state, player, level, pos);

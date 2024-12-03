@@ -228,13 +228,22 @@ public class SoundEngine {
         }
     }
 
+    public void setVolume(SoundInstance soundInstance, float volume) {
+        if (this.loaded) {
+            ChannelAccess.ChannelHandle channelHandle = this.instanceToChannel.get(soundInstance);
+            if (channelHandle != null) {
+                channelHandle.execute(channel -> channel.setVolume(volume * this.calculateVolume(soundInstance)));
+            }
+        }
+    }
+
     /**
      * Stops all currently playing sounds
      */
     public void stopAll() {
         if (this.loaded) {
             this.executor.flush();
-            this.instanceToChannel.values().forEach(channelHandle -> channelHandle.execute(Channel::stop));
+            this.instanceToChannel.values().forEach(handle -> handle.execute(Channel::stop));
             this.instanceToChannel.clear();
             this.channelAccess.clear();
             this.queuedSounds.clear();
@@ -540,8 +549,8 @@ public class SoundEngine {
                                             channel.setRelative(bl);
                                         });
                                         if (!bl3) {
-                                            this.soundBuffers.getCompleteBuffer(sound2.getPath()).thenAccept(soundBuffer -> channelHandle.execute(channel -> {
-                                                channel.attachStaticBuffer(soundBuffer);
+                                            this.soundBuffers.getCompleteBuffer(sound2.getPath()).thenAccept(buffer -> channelHandle.execute(channel -> {
+                                                channel.attachStaticBuffer(buffer);
                                                 channel.play();
                                             }));
                                         } else {
@@ -614,7 +623,7 @@ public class SoundEngine {
      */
     public void pause() {
         if (this.loaded) {
-            this.channelAccess.executeOnChannels(stream -> stream.forEach(Channel::pause));
+            this.channelAccess.executeOnChannels(channels -> channels.forEach(Channel::pause));
         }
     }
 
@@ -623,7 +632,7 @@ public class SoundEngine {
      */
     public void resume() {
         if (this.loaded) {
-            this.channelAccess.executeOnChannels(stream -> stream.forEach(Channel::unpause));
+            this.channelAccess.executeOnChannels(channels -> channels.forEach(Channel::unpause));
         }
     }
 

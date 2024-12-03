@@ -43,11 +43,6 @@ public class TrialSpawnerBlock extends BaseEntityBlock {
         builder.add(STATE, OMINOUS);
     }
 
-    @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
-    }
-
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {

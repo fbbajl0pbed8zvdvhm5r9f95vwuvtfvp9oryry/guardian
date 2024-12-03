@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
@@ -127,6 +128,9 @@ public class LevelChunk extends ChunkAccess {
             postLoad,
             chunk.getBlendingData()
         );
+        if (!Collections.disjoint(chunk.pendingBlockEntities.keySet(), chunk.blockEntities.keySet())) {
+            LOGGER.error("Chunk at {} contains duplicated block entities", chunk.getPos());
+        }
 
         for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
             this.setBlockEntity(blockEntity);
@@ -513,10 +517,10 @@ public class LevelChunk extends ChunkAccess {
         }
 
         this.initializeLightSources();
-        outputTagConsumer.accept((blockPos, blockEntityType, compoundTag) -> {
-            BlockEntity blockEntity = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
-            if (blockEntity != null && compoundTag != null && blockEntity.getType() == blockEntityType) {
-                blockEntity.loadWithComponents(compoundTag, this.level.registryAccess());
+        outputTagConsumer.accept((pos, blockEntityType, blockEntityTag) -> {
+            BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
+            if (blockEntity != null && blockEntityTag != null && blockEntity.getType() == blockEntityType) {
+                blockEntity.loadWithComponents(blockEntityTag, this.level.registryAccess());
             }
         });
     }
@@ -760,10 +764,10 @@ public class LevelChunk extends ChunkAccess {
         void run(LevelChunk chunk);
     }
 
-    class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
+    static class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
         private TickingBlockEntity ticker;
 
-        RebindableTickingBlockEntityWrapper(final TickingBlockEntity ticker) {
+        RebindableTickingBlockEntityWrapper(TickingBlockEntity ticker) {
             this.ticker = ticker;
         }
 

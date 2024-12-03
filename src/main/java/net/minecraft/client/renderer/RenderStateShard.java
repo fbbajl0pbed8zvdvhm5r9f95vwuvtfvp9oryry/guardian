@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -16,7 +17,6 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.TriState;
-import org.apache.commons.lang3.tuple.Triple;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
@@ -66,6 +66,19 @@ public abstract class RenderStateShard {
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(
                 GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+            );
+        },
+        () -> {
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+        }
+    );
+    protected static final RenderStateShard.TransparencyStateShard OVERLAY_TRANSPARENCY = new RenderStateShard.TransparencyStateShard(
+        "overlay_transparency",
+        () -> {
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
             );
         },
         () -> {
@@ -149,6 +162,7 @@ public abstract class RenderStateShard {
     protected static final RenderStateShard.ShaderStateShard POSITION_TEXTURE_COLOR_SHADER = new RenderStateShard.ShaderStateShard(
         CoreShaders.POSITION_TEX_COLOR
     );
+    protected static final RenderStateShard.ShaderStateShard PARTICLE_SHADER = new RenderStateShard.ShaderStateShard(CoreShaders.PARTICLE);
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_SOLID_SHADER = new RenderStateShard.ShaderStateShard(CoreShaders.RENDERTYPE_SOLID);
     protected static final RenderStateShard.ShaderStateShard RENDERTYPE_CUTOUT_MIPPED_SHADER = new RenderStateShard.ShaderStateShard(
         CoreShaders.RENDERTYPE_CUTOUT_MIPPED
@@ -327,6 +341,13 @@ public abstract class RenderStateShard {
             matrix4fStack.popMatrix();
         }
     );
+    protected static final RenderStateShard.LayeringStateShard WORLD_BORDER_LAYERING = new RenderStateShard.LayeringStateShard("world_border_layering", () -> {
+        RenderSystem.polygonOffset(-3.0F, -3.0F);
+        RenderSystem.enablePolygonOffset();
+    }, () -> {
+        RenderSystem.polygonOffset(0.0F, 0.0F);
+        RenderSystem.disablePolygonOffset();
+    });
     protected static final RenderStateShard.OutputStateShard MAIN_TARGET = new RenderStateShard.OutputStateShard(
         "main_target", () -> Minecraft.getInstance().getMainRenderTarget().bindWrite(false), () -> {}
     );
@@ -545,17 +566,17 @@ public abstract class RenderStateShard {
     protected static class MultiTextureStateShard extends RenderStateShard.EmptyTextureStateShard {
         private final Optional<ResourceLocation> cutoutTexture;
 
-        MultiTextureStateShard(ImmutableList<Triple<ResourceLocation, Boolean, Boolean>> textures) {
+        MultiTextureStateShard(List<RenderStateShard.MultiTextureStateShard.Entry> entries) {
             super(() -> {
-                int i = 0;
-
-                for (Triple<ResourceLocation, Boolean, Boolean> triple : textures) {
+                for (int i = 0; i < entries.size(); i++) {
+                    RenderStateShard.MultiTextureStateShard.Entry entry = entries.get(i);
                     TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                    textureManager.getTexture(triple.getLeft()).setFilter(triple.getMiddle(), triple.getRight());
-                    RenderSystem.setShaderTexture(i++, triple.getLeft());
+                    AbstractTexture abstractTexture = textureManager.getTexture(entry.id);
+                    abstractTexture.setFilter(entry.blur, entry.mipmap);
+                    RenderSystem.setShaderTexture(i, abstractTexture.getId());
                 }
             }, () -> {});
-            this.cutoutTexture = textures.stream().findFirst().map(Triple::getLeft);
+            this.cutoutTexture = entries.isEmpty() ? Optional.empty() : Optional.of(entries.getFirst().id);
         }
 
         @Override
@@ -569,16 +590,20 @@ public abstract class RenderStateShard {
 
         @Environment(EnvType.CLIENT)
         public static final class Builder {
-            private final ImmutableList.Builder<Triple<ResourceLocation, Boolean, Boolean>> builder = new ImmutableList.Builder<>();
+            private final ImmutableList.Builder<RenderStateShard.MultiTextureStateShard.Entry> builder = new ImmutableList.Builder<>();
 
             public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation texture, boolean blur, boolean mipmap) {
-                this.builder.add(Triple.of(texture, blur, mipmap));
+                this.builder.add(new RenderStateShard.MultiTextureStateShard.Entry(texture, blur, mipmap));
                 return this;
             }
 
             public RenderStateShard.MultiTextureStateShard build() {
                 return new RenderStateShard.MultiTextureStateShard(this.builder.build());
             }
+        }
+
+        @Environment(EnvType.CLIENT)
+        record Entry(ResourceLocation id, boolean blur, boolean mipmap) {
         }
     }
 
@@ -641,8 +666,8 @@ public abstract class RenderStateShard {
             super(() -> {
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(texture);
-                abstractTexture.setFilter(blur.toBoolean(abstractTexture.getDefaultBlur()), mipmap);
-                RenderSystem.setShaderTexture(0, texture);
+                abstractTexture.setFilter(blur, mipmap);
+                RenderSystem.setShaderTexture(0, abstractTexture.getId());
             }, () -> {});
             this.texture = Optional.of(texture);
             this.blur = blur;

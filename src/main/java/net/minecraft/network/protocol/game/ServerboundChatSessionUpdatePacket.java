@@ -24,11 +24,8 @@ public record ServerboundChatSessionUpdatePacket(RemoteChatSession.Data chatSess
         return GamePacketTypes.SERVERBOUND_CHAT_SESSION_UPDATE;
     }
 
-    /**
-     * Passes this Packet on to the PacketListener for processing.
-     */
-    public void handle(ServerGamePacketListener handler) {
-        handler.handleChatSessionUpdate(this);
+    public void handle(ServerGamePacketListener serverGamePacketListener) {
+        serverGamePacketListener.handleChatSessionUpdate(this);
     }
 }
 

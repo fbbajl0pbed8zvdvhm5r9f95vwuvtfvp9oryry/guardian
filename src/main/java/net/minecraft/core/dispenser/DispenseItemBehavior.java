@@ -81,7 +81,7 @@ public interface DispenseItemBehavior {
             @Override
             public ItemStack execute(BlockSource blockSource, ItemStack item) {
                 Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-                EntityType<?> entityType = ((SpawnEggItem)item.getItem()).getType(item);
+                EntityType<?> entityType = ((SpawnEggItem)item.getItem()).getType(blockSource.level().registryAccess(), item);
 
                 try {
                     entityType.spawn(

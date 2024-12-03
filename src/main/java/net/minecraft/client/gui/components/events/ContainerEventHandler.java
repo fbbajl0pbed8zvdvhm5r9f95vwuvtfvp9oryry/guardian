@@ -51,18 +51,20 @@ public interface ContainerEventHandler extends GuiEventListener {
      */
     @Override
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
-        for (GuiEventListener guiEventListener : this.children()) {
-            if (guiEventListener.mouseClicked(mouseX, mouseY, button)) {
-                this.setFocused(guiEventListener);
-                if (button == 0) {
-                    this.setDragging(true);
-                }
+        Optional<GuiEventListener> optional = this.getChildAt(mouseX, mouseY);
+        if (optional.isEmpty()) {
+            return false;
+        }
 
-                return true;
+        GuiEventListener guiEventListener = optional.get();
+        if (guiEventListener.mouseClicked(mouseX, mouseY, button)) {
+            this.setFocused(guiEventListener);
+            if (button == 0) {
+                this.setDragging(true);
             }
         }
 
-        return false;
+        return true;
     }
 
     /**
@@ -175,8 +177,6 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     /**
      * Sets the focus state of the GUI element.
-     * 
-     * @param focused {@code true} to apply focus, {@code false} to remove focus
      */
     @Override
     default void setFocused(boolean focused) {
@@ -204,8 +204,6 @@ public interface ContainerEventHandler extends GuiEventListener {
      * Retrieves the next focus path based on the given focus navigation event.
      * <p>
      * @return The next focus path as a ComponentPath, or {@code null} if there is no next focus path.
-     * 
-     * @param event the focus navigation event.
      */
     @Nullable
     @Override
@@ -275,7 +273,7 @@ public interface ContainerEventHandler extends GuiEventListener {
         GuiEventListener guiEventListener = this.getFocused();
         if (guiEventListener == null) {
             ScreenDirection screenDirection = arrowNavigation.direction();
-            ScreenRectangle screenRectangle = this.getRectangle().getBorder(screenDirection.getOpposite());
+            ScreenRectangle screenRectangle = this.getBorderForArrowNavigation(screenDirection.getOpposite());
             return ComponentPath.path(this, this.nextFocusPathInDirection(screenRectangle, screenDirection, null, arrowNavigation));
         } else {
             ScreenRectangle screenRectangle2 = guiEventListener.getRectangle();

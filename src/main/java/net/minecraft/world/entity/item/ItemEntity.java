@@ -93,9 +93,6 @@ public class ItemEntity extends Entity implements TraceableEntity {
         }
     }
 
-    /**
-     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
-     */
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);

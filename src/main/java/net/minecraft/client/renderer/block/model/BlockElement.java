@@ -27,6 +27,7 @@ public class BlockElement {
     public final Vector3f from;
     public final Vector3f to;
     public final Map<Direction, BlockElementFace> faces;
+    @Nullable
     public final BlockElementRotation rotation;
     public final boolean shade;
     public final int lightEmission;
@@ -55,21 +56,14 @@ public class BlockElement {
     }
 
     private float[] uvsByFace(Direction face) {
-        switch (face) {
-            case DOWN:
-                return new float[]{this.from.x(), 16.0F - this.to.z(), this.to.x(), 16.0F - this.from.z()};
-            case UP:
-                return new float[]{this.from.x(), this.from.z(), this.to.x(), this.to.z()};
-            case NORTH:
-            default:
-                return new float[]{16.0F - this.to.x(), 16.0F - this.to.y(), 16.0F - this.from.x(), 16.0F - this.from.y()};
-            case SOUTH:
-                return new float[]{this.from.x(), 16.0F - this.to.y(), this.to.x(), 16.0F - this.from.y()};
-            case WEST:
-                return new float[]{this.from.z(), 16.0F - this.to.y(), this.to.z(), 16.0F - this.from.y()};
-            case EAST:
-                return new float[]{16.0F - this.to.z(), 16.0F - this.to.y(), 16.0F - this.from.z(), 16.0F - this.from.y()};
-        }
+        return switch (face) {
+            case DOWN -> new float[]{this.from.x(), 16.0F - this.to.z(), this.to.x(), 16.0F - this.from.z()};
+            case UP -> new float[]{this.from.x(), this.from.z(), this.to.x(), this.to.z()};
+            case NORTH -> new float[]{16.0F - this.to.x(), 16.0F - this.to.y(), 16.0F - this.from.x(), 16.0F - this.from.y()};
+            case SOUTH -> new float[]{this.from.x(), 16.0F - this.to.y(), this.to.x(), 16.0F - this.from.y()};
+            case WEST -> new float[]{this.from.z(), 16.0F - this.to.y(), this.to.z(), 16.0F - this.from.y()};
+            case EAST -> new float[]{16.0F - this.to.z(), 16.0F - this.to.y(), 16.0F - this.from.z(), 16.0F - this.from.y()};
+        };
     }
 
     @Environment(EnvType.CLIENT)

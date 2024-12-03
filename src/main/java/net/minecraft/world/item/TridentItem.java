@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 public class TridentItem extends Item implements ProjectileItem {
     public static final int THROW_THRESHOLD_TIME = 10;
     public static final float BASE_DAMAGE = 8.0F;
-    public static final float SHOOT_POWER = 2.5F;
+    public static final float PROJECTILE_SHOOT_POWER = 2.5F;
 
     public TridentItem(Item.Properties properties) {
         super(properties);
@@ -88,6 +88,7 @@ public class TridentItem extends Item implements ProjectileItem {
             }
 
             Holder<SoundEvent> holder = EnchantmentHelper.pickHighestLevel(stack, EnchantmentEffectComponents.TRIDENT_SOUND).orElse(SoundEvents.TRIDENT_THROW);
+            player.awardStat(Stats.ITEM_USED.get(this));
             if (level instanceof ServerLevel serverLevel) {
                 stack.hurtWithoutBreaking(1, player);
                 if (f == 0.0F) {
@@ -103,7 +104,6 @@ public class TridentItem extends Item implements ProjectileItem {
                 }
             }
 
-            player.awardStat(Stats.ITEM_USED.get(this));
             if (f > 0.0F) {
                 float g = player.getYRot();
                 float h = player.getXRot();

@@ -38,9 +38,6 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return SoundSource.HOSTILE;
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         this.updateSwingTime();
@@ -134,9 +131,6 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return true;
     }
 
-    /**
-     * Entity won't drop items if this returns false
-     */
     @Override
     protected boolean shouldDropLoot() {
         return true;
@@ -146,9 +140,6 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return true;
     }
 
-    /**
-     * Gets an item stack available to this entity to be loaded into the provided weapon, or an empty item stack if no such item stack is available.
-     */
     @Override
     public ItemStack getProjectile(ItemStack shootable) {
         if (shootable.getItem() instanceof ProjectileWeaponItem) {

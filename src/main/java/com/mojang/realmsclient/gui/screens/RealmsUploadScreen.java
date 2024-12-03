@@ -147,14 +147,6 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         }
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -165,7 +157,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
 
         guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, 50, -1);
         if (this.showDots) {
-            guiGraphics.drawString(this.font, DOTS[this.tickCount / 10 % DOTS.length], this.width / 2 + this.font.width(this.status) / 2 + 5, 50, -1, false);
+            guiGraphics.drawString(this.font, DOTS[this.tickCount / 10 % DOTS.length], this.width / 2 + this.font.width(this.status) / 2 + 5, 50, -1);
         }
 
         if (this.uploadStatus.uploadStarted() && !this.cancelled) {
@@ -200,7 +192,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         if (bytesPerSecond > 0L && string != null) {
             int i = this.font.width(string);
             String string2 = "(" + Unit.humanReadable(bytesPerSecond) + "/s)";
-            guiGraphics.drawString(this.font, string2, this.width / 2 + i / 2 + 15, 84, -1, false);
+            guiGraphics.drawString(this.font, string2, this.width / 2 + i / 2 + 15, 84, -1);
         }
     }
 

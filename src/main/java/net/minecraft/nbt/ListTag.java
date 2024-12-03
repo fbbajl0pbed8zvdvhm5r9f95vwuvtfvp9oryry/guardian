@@ -12,13 +12,13 @@ import java.util.Objects;
 public class ListTag extends CollectionTag<Tag> {
     private static final int SELF_SIZE_IN_BYTES = 37;
     public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
-        public ListTag load(DataInput input, NbtAccounter accounter) throws IOException {
-            accounter.pushDepth();
+        public ListTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.pushDepth();
 
             try {
-                return loadList(input, accounter);
+                return loadList(dataInput, nbtAccounter);
             } finally {
-                accounter.popDepth();
+                nbtAccounter.popDepth();
             }
         }
 
@@ -353,9 +353,6 @@ public class ListTag extends CollectionTag<Tag> {
         }
     }
 
-    /**
-     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
-     */
     public ListTag copy() {
         Iterable<Tag> iterable = TagTypes.getType(this.type).isValue() ? this.list : Iterables.transform(this.list, Tag::copy);
         List<Tag> list = Lists.newArrayList(iterable);

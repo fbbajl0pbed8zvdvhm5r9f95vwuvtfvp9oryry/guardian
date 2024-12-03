@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -13,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -27,9 +29,19 @@ public class AcquirePoi {
     public static final int SCAN_RANGE = 48;
 
     public static BehaviorControl<PathfinderMob> create(
+        Predicate<Holder<PoiType>> acquirablePois,
+        MemoryModuleType<GlobalPos> acquiringMemory,
+        boolean onlyIfAdult,
+        Optional<Byte> entityEventId,
+        BiPredicate<ServerLevel, BlockPos> predicate
+    ) {
+        return create(acquirablePois, acquiringMemory, acquiringMemory, onlyIfAdult, entityEventId, predicate);
+    }
+
+    public static BehaviorControl<PathfinderMob> create(
         Predicate<Holder<PoiType>> acquirablePois, MemoryModuleType<GlobalPos> acquiringMemory, boolean onlyIfAdult, Optional<Byte> entityEventId
     ) {
-        return create(acquirablePois, acquiringMemory, acquiringMemory, onlyIfAdult, entityEventId);
+        return create(acquirablePois, acquiringMemory, acquiringMemory, onlyIfAdult, entityEventId, (serverLevel, blockPos) -> true);
     }
 
     public static BehaviorControl<PathfinderMob> create(
@@ -37,7 +49,8 @@ public class AcquirePoi {
         MemoryModuleType<GlobalPos> existingAbsentMemory,
         MemoryModuleType<GlobalPos> acquiringMemory,
         boolean onlyIfAdult,
-        Optional<Byte> entityEventId
+        Optional<Byte> entityEventId,
+        BiPredicate<ServerLevel, BlockPos> predicate
     ) {
         int i = 5;
         int j = 20;
@@ -47,7 +60,7 @@ public class AcquirePoi {
             instance -> instance.group(instance.absent(acquiringMemory))
                 .apply(
                     instance,
-                    memory -> (level, mob, gameTime) -> {
+                    memoryAccessor -> (level, mob, time) -> {
                         if (onlyIfAdult && mob.isBaby()) {
                             return false;
                         }
@@ -61,40 +74,41 @@ public class AcquirePoi {
                             return false;
                         }
 
-                        mutableLong.setValue(gameTime + 20L + level.getRandom().nextInt(20));
+                        mutableLong.setValue(time + 20L + level.getRandom().nextInt(20));
                         PoiManager poiManager = level.getPoiManager();
-                        long2ObjectMap.long2ObjectEntrySet().removeIf(entry -> !entry.getValue().isStillValid(gameTime));
+                        long2ObjectMap.long2ObjectEntrySet().removeIf(entry -> !entry.getValue().isStillValid(time));
                         Predicate<BlockPos> predicate2 = pos -> {
                             AcquirePoi.JitteredLinearRetry jitteredLinearRetry = long2ObjectMap.get(pos.asLong());
                             if (jitteredLinearRetry == null) {
                                 return true;
                             }
 
-                            if (!jitteredLinearRetry.shouldRetry(gameTime)) {
+                            if (!jitteredLinearRetry.shouldRetry(time)) {
                                 return false;
                             }
 
-                            jitteredLinearRetry.markAttempt(gameTime);
+                            jitteredLinearRetry.markAttempt(time);
                             return true;
                         };
                         Set<Pair<Holder<PoiType>, BlockPos>> set = poiManager.findAllClosestFirstWithType(
                                 acquirablePois, predicate2, mob.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE
                             )
                             .limit(5L)
+                            .filter(pairx -> predicate.test(level, (BlockPos)pairx.getSecond()))
                             .collect(Collectors.toSet());
                         Path path = findPathToPois(mob, set);
                         if (path != null && path.canReach()) {
                             BlockPos blockPos = path.getTarget();
-                            poiManager.getType(blockPos).ifPresent(poiType -> {
-                                poiManager.take(acquirablePois, (testPoi, testPos) -> testPos.equals(blockPos), blockPos, 1);
-                                memory.set(GlobalPos.of(level.dimension(), blockPos));
-                                entityEventId.ifPresent(eventId -> level.broadcastEntityEvent(mob, eventId));
+                            poiManager.getType(blockPos).ifPresent(holder -> {
+                                poiManager.take(acquirablePois, (holderx, blockPos2) -> blockPos2.equals(blockPos), blockPos, 1);
+                                memoryAccessor.set(GlobalPos.of(level.dimension(), blockPos));
+                                entityEventId.ifPresent(id -> level.broadcastEntityEvent(mob, id));
                                 long2ObjectMap.clear();
                                 DebugPackets.sendPoiTicketCountPacket(level, blockPos);
                             });
                         } else {
                             for (Pair<Holder<PoiType>, BlockPos> pair : set) {
-                                long2ObjectMap.computeIfAbsent(pair.getSecond().asLong(), pos -> new AcquirePoi.JitteredLinearRetry(level.random, gameTime));
+                                long2ObjectMap.computeIfAbsent(pair.getSecond().asLong(), m -> new AcquirePoi.JitteredLinearRetry(level.random, time));
                             }
                         }
 
@@ -104,7 +118,7 @@ public class AcquirePoi {
         );
         return acquiringMemory == existingAbsentMemory
             ? oneShot
-            : BehaviorBuilder.create(instance -> instance.group(instance.absent(existingAbsentMemory)).apply(instance, memory -> oneShot));
+            : BehaviorBuilder.create(instance -> instance.group(instance.absent(existingAbsentMemory)).apply(instance, memoryAccessor -> oneShot));
     }
 
     @Nullable

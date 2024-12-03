@@ -605,9 +605,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.random.nextInt(200) == 0) {
@@ -1028,9 +1025,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 7) {

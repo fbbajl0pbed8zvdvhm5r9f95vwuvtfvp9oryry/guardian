@@ -54,9 +54,6 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
         return state.getValue(DISTANCE) == 7 && !state.getValue(PERSISTENT);
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (this.decaying(state)) {
@@ -134,9 +131,6 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
-     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (level.isRainingAt(pos.above())) {

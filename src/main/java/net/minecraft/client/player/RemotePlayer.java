@@ -48,9 +48,6 @@ public class RemotePlayer extends AbstractClientPlayer {
         this.calculateEntityAnimation(false);
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (this.lerpSteps > 0) {
@@ -90,9 +87,6 @@ public class RemotePlayer extends AbstractClientPlayer {
         }
     }
 
-    /**
-     * Updates the entity motion clientside, called by packets from the server
-     */
     @Override
     public void lerpMotion(double x, double y, double z) {
         this.lerpDeltaMovement = new Vec3(x, y, z);

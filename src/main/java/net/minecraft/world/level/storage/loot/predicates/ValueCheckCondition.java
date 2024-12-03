@@ -27,9 +27,6 @@ public record ValueCheckCondition(NumberProvider provider, IntRange range) imple
         return LootItemConditions.VALUE_CHECK;
     }
 
-    /**
-     * Get the parameters used by this object.
-     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Sets.union(this.provider.getReferencedContextParams(), this.range.getReferencedContextParams());

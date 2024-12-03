@@ -21,9 +21,6 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
         this.placeSound = placeSound;
     }
 
-    /**
-     * Called when this item is used when targeting a Block
-     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         InteractionResult interactionResult = super.useOn(context);

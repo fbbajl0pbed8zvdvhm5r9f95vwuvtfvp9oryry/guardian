@@ -184,9 +184,6 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
             );
     }
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
-     */
     @Override
     public void aiStep() {
         if (!this.level().isClientSide && this.isAlive() && this.isEffectiveAi()) {
@@ -260,9 +257,6 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 45) {
@@ -299,10 +293,10 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
     }
 
     @Nullable
-    public Fox getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Fox fox = EntityType.FOX.create(level, EntitySpawnReason.BREEDING);
+    public Fox getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        Fox fox = EntityType.FOX.create(serverLevel, EntitySpawnReason.BREEDING);
         if (fox != null) {
-            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)otherParent).getVariant());
+            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)ageableMob).getVariant());
         }
 
         return fox;
@@ -1047,10 +1041,10 @@ public class Fox extends Animal implements VariantHolder<Fox.Variant> {
         }
     }
 
-    class FoxFollowParentGoal extends FollowParentGoal {
+    static class FoxFollowParentGoal extends FollowParentGoal {
         private final Fox fox;
 
-        public FoxFollowParentGoal(final Fox fox, final double speedModifier) {
+        public FoxFollowParentGoal(Fox fox, double speedModifier) {
             super(fox, speedModifier);
             this.fox = fox;
         }

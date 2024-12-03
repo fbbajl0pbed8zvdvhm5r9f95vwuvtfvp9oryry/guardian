@@ -158,22 +158,23 @@ public class BeehiveBlockEntity extends BlockEntity {
         return CampfireBlock.isSmokeyPos(this.level, this.getBlockPos());
     }
 
-    public void addOccupant(Entity occupant) {
+    public void addOccupant(Bee bee) {
         if (this.stored.size() < 3) {
-            occupant.stopRiding();
-            occupant.ejectPassengers();
-            this.storeBee(BeehiveBlockEntity.Occupant.of(occupant));
+            bee.stopRiding();
+            bee.ejectPassengers();
+            bee.dropLeash();
+            this.storeBee(BeehiveBlockEntity.Occupant.of(bee));
             if (this.level != null) {
-                if (occupant instanceof Bee bee && bee.hasSavedFlowerPos() && (!this.hasSavedFlowerPos() || this.level.random.nextBoolean())) {
+                if (bee.hasSavedFlowerPos() && (!this.hasSavedFlowerPos() || this.level.random.nextBoolean())) {
                     this.savedFlowerPos = bee.getSavedFlowerPos();
                 }
 
                 BlockPos blockPos = this.getBlockPos();
                 this.level.playSound(null, blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1.0F, 1.0F);
-                this.level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(occupant, this.getBlockState()));
+                this.level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(bee, this.getBlockState()));
             }
 
-            occupant.discard();
+            bee.discard();
             super.setChanged();
         }
     }
@@ -290,7 +291,7 @@ public class BeehiveBlockEntity extends BlockEntity {
             BeehiveBlockEntity.Occupant.LIST_CODEC
                 .parse(NbtOps.INSTANCE, tag.get("bees"))
                 .resultOrPartial(string -> LOGGER.error("Failed to parse bees: '{}'", string))
-                .ifPresent(list -> list.forEach(this::storeBee));
+                .ifPresent(bees -> bees.forEach(this::storeBee));
         }
 
         this.savedFlowerPos = NbtUtils.readBlockPos(tag, "flower_pos").orElse(null);

@@ -36,9 +36,6 @@ public class NyliumBlock extends Block implements BonemealableBlock {
         return i < 15;
     }
 
-    /**
-     * Performs a random tick on a block.
-     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!canBeNylium(state, level, pos)) {

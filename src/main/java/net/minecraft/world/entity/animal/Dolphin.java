@@ -91,8 +91,8 @@ public class Dolphin extends AgeableWaterCreature {
     }
 
     @Nullable
-    public Dolphin getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        return EntityType.DOLPHIN.create(level, EntitySpawnReason.BREEDING);
+    public Dolphin getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return EntityType.DOLPHIN.create(serverLevel, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -286,9 +286,6 @@ public class Dolphin extends AgeableWaterCreature {
         }
     }
 
-    /**
-     * Handler for {@link World#setEntityState}
-     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 38) {

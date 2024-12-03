@@ -724,6 +724,143 @@ public abstract class RenderType extends RenderStateShard {
             .setCullState(CULL)
             .createCompositeState(false)
     );
+    private static final RenderType WORLD_BORDER_NO_DEPTH_WRITE = createWorldBorder(false);
+    private static final RenderType WORLD_BORDER_DEPTH_WRITE = createWorldBorder(true);
+    private static final Function<ResourceLocation, RenderType> OPAQUE_PARTICLE = Util.memoize(
+        texture -> create(
+            "opaque_particle",
+            DefaultVertexFormat.PARTICLE,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                .setShaderState(PARTICLE_SHADER)
+                .setTextureState(new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false))
+                .setLightmapState(LIGHTMAP)
+                .setWriteMaskState(COLOR_DEPTH_WRITE)
+                .createCompositeState(false)
+        )
+    );
+    private static final Function<ResourceLocation, RenderType> TRANSLUCENT_PARTICLE = Util.memoize(
+        texture -> create(
+            "translucent_particle",
+            DefaultVertexFormat.PARTICLE,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                .setShaderState(PARTICLE_SHADER)
+                .setTextureState(new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false))
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setOutputState(PARTICLES_TARGET)
+                .setLightmapState(LIGHTMAP)
+                .setWriteMaskState(COLOR_DEPTH_WRITE)
+                .createCompositeState(false)
+        )
+    );
+    private static final Function<ResourceLocation, RenderType> WEATHER_DEPTH_WRITE = createWeather(true);
+    private static final Function<ResourceLocation, RenderType> WEATHER_NO_DEPTH_WRITE = createWeather(false);
+    private static final RenderType SKY = create(
+        "sky",
+        DefaultVertexFormat.POSITION,
+        VertexFormat.Mode.QUADS,
+        1536,
+        false,
+        false,
+        RenderType.CompositeState.builder().setShaderState(POSITION_SHADER).setWriteMaskState(COLOR_WRITE).createCompositeState(false)
+    );
+    private static final RenderType END_SKY = create(
+        "end_sky",
+        DefaultVertexFormat.POSITION_TEX_COLOR,
+        VertexFormat.Mode.QUADS,
+        1536,
+        false,
+        false,
+        RenderType.CompositeState.builder()
+            .setShaderState(POSITION_TEXTURE_COLOR_SHADER)
+            .setTextureState(new RenderStateShard.TextureStateShard(SkyRenderer.END_SKY_LOCATION, TriState.FALSE, false))
+            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+            .setWriteMaskState(COLOR_WRITE)
+            .createCompositeState(false)
+    );
+    private static final RenderType SUNRISE_SUNSET = create(
+        "sunrise_sunset",
+        DefaultVertexFormat.POSITION_COLOR,
+        VertexFormat.Mode.TRIANGLE_FAN,
+        1536,
+        false,
+        false,
+        RenderType.CompositeState.builder()
+            .setShaderState(POSITION_COLOR_SHADER)
+            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+            .setWriteMaskState(COLOR_WRITE)
+            .createCompositeState(false)
+    );
+    private static final RenderType STARS = create(
+        "stars",
+        DefaultVertexFormat.POSITION,
+        VertexFormat.Mode.QUADS,
+        1536,
+        false,
+        false,
+        RenderType.CompositeState.builder()
+            .setShaderState(POSITION_SHADER)
+            .setTransparencyState(OVERLAY_TRANSPARENCY)
+            .setWriteMaskState(COLOR_WRITE)
+            .createCompositeState(false)
+    );
+    private static final Function<ResourceLocation, RenderType> CELESTIAL = Util.memoize(
+        texture -> create(
+            "celestial",
+            DefaultVertexFormat.POSITION_TEX_COLOR,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                .setShaderState(POSITION_TEXTURE_COLOR_SHADER)
+                .setTextureState(new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false))
+                .setTransparencyState(OVERLAY_TRANSPARENCY)
+                .setWriteMaskState(COLOR_WRITE)
+                .createCompositeState(false)
+        )
+    );
+    private static final Function<ResourceLocation, RenderType> BLOCK_SCREEN_EFFECT = Util.memoize(
+        texture -> create(
+            "block_screen_effect",
+            DefaultVertexFormat.POSITION_TEX_COLOR,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                .setShaderState(POSITION_TEXTURE_COLOR_SHADER)
+                .setTextureState(new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false))
+                .setDepthTestState(NO_DEPTH_TEST)
+                .setWriteMaskState(COLOR_WRITE)
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .createCompositeState(false)
+        )
+    );
+    private static final Function<ResourceLocation, RenderType> FIRE_SCREEN_EFFECT = Util.memoize(
+        texture -> create(
+            "fire_screen_effect",
+            DefaultVertexFormat.POSITION_TEX_COLOR,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                .setShaderState(POSITION_TEXTURE_COLOR_SHADER)
+                .setTextureState(new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false))
+                .setDepthTestState(NO_DEPTH_TEST)
+                .setWriteMaskState(COLOR_WRITE)
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .createCompositeState(false)
+        )
+    );
     private static final RenderType.CompositeRenderType GUI = create(
         "gui",
         DefaultVertexFormat.POSITION_COLOR,
@@ -1223,6 +1360,93 @@ public abstract class RenderType extends RenderStateShard {
 
     public static RenderType debugSectionQuads() {
         return DEBUG_SECTION_QUADS;
+    }
+
+    private static RenderType createWorldBorder(boolean depthWrite) {
+        return create(
+            "world_border",
+            DefaultVertexFormat.POSITION_TEX,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            false,
+            RenderType.CompositeState.builder()
+                .setShaderState(POSITION_TEX_SHADER)
+                .setTextureState(new RenderStateShard.TextureStateShard(WorldBorderRenderer.FORCEFIELD_LOCATION, TriState.FALSE, false))
+                .setTransparencyState(OVERLAY_TRANSPARENCY)
+                .setLightmapState(LIGHTMAP)
+                .setOutputState(WEATHER_TARGET)
+                .setWriteMaskState(depthWrite ? COLOR_DEPTH_WRITE : COLOR_WRITE)
+                .setLayeringState(WORLD_BORDER_LAYERING)
+                .setCullState(NO_CULL)
+                .createCompositeState(false)
+        );
+    }
+
+    public static RenderType worldBorder(boolean depthWrite) {
+        return depthWrite ? WORLD_BORDER_DEPTH_WRITE : WORLD_BORDER_NO_DEPTH_WRITE;
+    }
+
+    public static RenderType opaqueParticle(ResourceLocation texture) {
+        return OPAQUE_PARTICLE.apply(texture);
+    }
+
+    public static RenderType translucentParticle(ResourceLocation texture) {
+        return TRANSLUCENT_PARTICLE.apply(texture);
+    }
+
+    private static Function<ResourceLocation, RenderType> createWeather(boolean depthWrite) {
+        return Util.memoize(
+            texture -> create(
+                "weather",
+                DefaultVertexFormat.PARTICLE,
+                VertexFormat.Mode.QUADS,
+                1536,
+                false,
+                false,
+                RenderType.CompositeState.builder()
+                    .setShaderState(PARTICLE_SHADER)
+                    .setTextureState(new RenderStateShard.TextureStateShard(texture, TriState.FALSE, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setOutputState(WEATHER_TARGET)
+                    .setLightmapState(LIGHTMAP)
+                    .setWriteMaskState(depthWrite ? COLOR_DEPTH_WRITE : COLOR_WRITE)
+                    .setCullState(NO_CULL)
+                    .createCompositeState(false)
+            )
+        );
+    }
+
+    public static RenderType weather(ResourceLocation texture, boolean depthWrite) {
+        return (depthWrite ? WEATHER_DEPTH_WRITE : WEATHER_NO_DEPTH_WRITE).apply(texture);
+    }
+
+    public static RenderType sky() {
+        return SKY;
+    }
+
+    public static RenderType endSky() {
+        return END_SKY;
+    }
+
+    public static RenderType sunriseSunset() {
+        return SUNRISE_SUNSET;
+    }
+
+    public static RenderType stars() {
+        return STARS;
+    }
+
+    public static RenderType celestial(ResourceLocation texture) {
+        return CELESTIAL.apply(texture);
+    }
+
+    public static RenderType blockScreenEffect(ResourceLocation texture) {
+        return BLOCK_SCREEN_EFFECT.apply(texture);
+    }
+
+    public static RenderType fireScreenEffect(ResourceLocation texture) {
+        return FIRE_SCREEN_EFFECT.apply(texture);
     }
 
     public static RenderType gui() {

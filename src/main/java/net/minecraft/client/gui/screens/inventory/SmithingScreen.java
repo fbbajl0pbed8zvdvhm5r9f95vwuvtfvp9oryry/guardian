@@ -25,10 +25,10 @@ import org.joml.Vector3f;
 public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     private static final ResourceLocation ERROR_SPRITE = ResourceLocation.withDefaultNamespace("container/smithing/error");
     private static final ResourceLocation EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM = ResourceLocation.withDefaultNamespace(
-        "item/empty_slot_smithing_template_armor_trim"
+        "container/slot/smithing_template_armor_trim"
     );
     private static final ResourceLocation EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE = ResourceLocation.withDefaultNamespace(
-        "item/empty_slot_smithing_template_netherite_upgrade"
+        "container/slot/smithing_template_netherite_upgrade"
     );
     private static final Component MISSING_TEMPLATE_TOOLTIP = Component.translatable("container.upgrade.missing_template_tooltip");
     private static final Component ERROR_TOOLTIP = Component.translatable("container.upgrade.error_tooltip");
@@ -89,14 +89,6 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
             : Optional.empty();
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -114,9 +106,6 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         );
     }
 
-    /**
-     * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
-     */
     @Override
     public void slotChanged(AbstractContainerMenu containerToSend, int slotInd, ItemStack stack) {
         if (slotInd == 3) {

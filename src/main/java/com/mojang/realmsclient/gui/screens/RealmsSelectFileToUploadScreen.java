@@ -106,14 +106,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
     }
 
-    /**
-     * Renders the graphical user interface (GUI) element.
-     * 
-     * @param guiGraphics the GuiGraphics object used for rendering.
-     * @param mouseX the x-coordinate of the mouse cursor.
-     * @param mouseY the y-coordinate of the mouse cursor.
-     * @param partialTick the partial tick time.
-     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -159,15 +151,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             this.renderItem(guiGraphics, index, left, top);
         }
 
-        /**
-         * Called when a mouse button is clicked within the GUI element.
-         * <p>
-         * @return {@code true} if the event is consumed, {@code false} otherwise.
-         * 
-         * @param mouseX the X coordinate of the mouse.
-         * @param mouseY the Y coordinate of the mouse.
-         * @param button the button that was clicked.
-         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RealmsSelectFileToUploadScreen.this.worldSelectionList.setSelectedIndex(RealmsSelectFileToUploadScreen.this.levelList.indexOf(this.levelSummary));
@@ -182,9 +165,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 string = this.name;
             }
 
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, string, x + 2, y + 1, 16777215, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, x + 2, y + 12, -8355712, false);
-            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, x + 2, y + 12 + 10, -8355712, false);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, string, x + 2, y + 1, -1);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.id, x + 2, y + 12, -8355712);
+            guiGraphics.drawString(RealmsSelectFileToUploadScreen.this.font, this.info, x + 2, y + 12 + 10, -8355712);
         }
 
         @Override
@@ -214,9 +197,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             this.addEntry(RealmsSelectFileToUploadScreen.this.new Entry(levelSummary));
         }
 
-        public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry selected) {
-            super.setSelected(selected);
-            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(selected);
+        public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry entry) {
+            super.setSelected(entry);
+            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(entry);
             RealmsSelectFileToUploadScreen.this.uploadButton.active = RealmsSelectFileToUploadScreen.this.selectedWorld >= 0
                 && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getItemCount()
                 && !RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld).isHardcore();

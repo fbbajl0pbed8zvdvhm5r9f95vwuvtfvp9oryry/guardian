@@ -455,18 +455,18 @@ public class WorldUpgrader implements AutoCloseable {
                 : new SimpleRegionStorage(regionStorageInfo, path, WorldUpgrader.this.dataFixer, true, this.dataFixType);
         }
 
-        protected boolean tryProcessOnePosition(SimpleRegionStorage chunkStorage, ChunkPos chunkPos, ResourceKey<Level> dimension) {
-            CompoundTag compoundTag = chunkStorage.read(chunkPos).join().orElse(null);
+        protected boolean tryProcessOnePosition(SimpleRegionStorage simpleRegionStorage, ChunkPos chunkPos, ResourceKey<Level> resourceKey) {
+            CompoundTag compoundTag = simpleRegionStorage.read(chunkPos).join().orElse(null);
             if (compoundTag != null) {
                 int i = ChunkStorage.getVersion(compoundTag);
-                CompoundTag compoundTag2 = this.upgradeTag(chunkStorage, compoundTag);
+                CompoundTag compoundTag2 = this.upgradeTag(simpleRegionStorage, compoundTag);
                 boolean bl = i < SharedConstants.getCurrentVersion().getDataVersion().getVersion();
                 if (bl || WorldUpgrader.this.recreateRegionFiles) {
                     if (this.previousWriteFuture != null) {
                         this.previousWriteFuture.join();
                     }
 
-                    this.previousWriteFuture = chunkStorage.write(chunkPos, compoundTag2);
+                    this.previousWriteFuture = simpleRegionStorage.write(chunkPos, compoundTag2);
                     return true;
                 }
             }

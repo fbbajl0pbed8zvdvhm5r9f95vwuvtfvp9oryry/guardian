@@ -25,10 +25,10 @@ public class ModelGroupCollector {
     public static Object2IntMap<BlockState> build(BlockColors blockColors, BlockStateModelLoader.LoadedModels loadedModels) {
         Map<Block, List<Property<?>>> map = new HashMap<>();
         Map<ModelGroupCollector.GroupKey, Set<BlockState>> map2 = new HashMap<>();
-        loadedModels.models().forEach((modelResourceLocation, loadedModel) -> {
-            List<Property<?>> list = map.computeIfAbsent(loadedModel.state().getBlock(), block -> List.copyOf(blockColors.getColoringProperties(block)));
-            ModelGroupCollector.GroupKey groupKey = ModelGroupCollector.GroupKey.create(loadedModel.state(), loadedModel.model(), list);
-            map2.computeIfAbsent(groupKey, groupKeyx -> Sets.newIdentityHashSet()).add(loadedModel.state());
+        loadedModels.models().forEach((name, model) -> {
+            List<Property<?>> list = map.computeIfAbsent(model.state().getBlock(), block -> List.copyOf(blockColors.getColoringProperties(block)));
+            ModelGroupCollector.GroupKey groupKey = ModelGroupCollector.GroupKey.create(model.state(), model.model(), list);
+            map2.computeIfAbsent(groupKey, key -> Sets.newIdentityHashSet()).add(model.state());
         });
         int i = 1;
         Object2IntMap<BlockState> object2IntMap = new Object2IntOpenHashMap<>();
@@ -47,7 +47,7 @@ public class ModelGroupCollector {
 
             if (set.size() > 1) {
                 int j = i++;
-                set.forEach(blockState -> object2IntMap.put(blockState, j));
+                set.forEach(state -> object2IntMap.put(state, j));
             }
         }
 
@@ -56,9 +56,9 @@ public class ModelGroupCollector {
 
     @Environment(EnvType.CLIENT)
     record GroupKey(Object equalityGroup, List<Object> coloringValues) {
-        public static ModelGroupCollector.GroupKey create(BlockState state, UnbakedModel model, List<Property<?>> properties) {
+        public static ModelGroupCollector.GroupKey create(BlockState state, UnbakedBlockStateModel model, List<Property<?>> properties) {
             List<Object> list = getColoringValues(state, properties);
-            Object object = model instanceof UnbakedBlockStateModel unbakedBlockStateModel ? unbakedBlockStateModel.visualEqualityGroup(state) : model;
+            Object object = model.visualEqualityGroup(state);
             return new ModelGroupCollector.GroupKey(object, list);
         }
 

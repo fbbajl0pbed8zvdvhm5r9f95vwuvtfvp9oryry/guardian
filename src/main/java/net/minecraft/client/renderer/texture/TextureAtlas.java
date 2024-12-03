@@ -19,15 +19,13 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.world.inventory.InventoryMenu;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable {
     private static final Logger LOGGER = LogUtils.getLogger();
     @Deprecated
-    public static final ResourceLocation LOCATION_BLOCKS = InventoryMenu.BLOCK_ATLAS;
+    public static final ResourceLocation LOCATION_BLOCKS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
     @Deprecated
     public static final ResourceLocation LOCATION_PARTICLES = ResourceLocation.withDefaultNamespace("textures/atlas/particles.png");
     private List<SpriteContents> sprites = List.of();
@@ -46,10 +44,6 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         this.maxSupportedTextureSize = RenderSystem.maxSupportedTextureSize();
     }
 
-    @Override
-    public void load(ResourceManager resourceManager) {
-    }
-
     public void upload(SpriteLoader.Preparations preparations) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", preparations.width(), preparations.height(), preparations.mipLevel(), this.location);
         TextureUtil.prepareImage(this.getId(), preparations.mipLevel(), preparations.width(), preparations.height());
@@ -57,6 +51,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         this.height = preparations.height();
         this.mipLevel = preparations.mipLevel();
         this.clearTextureData();
+        this.setFilter(false, this.mipLevel > 1);
         this.texturesByName = Map.copyOf(preparations.regions());
         this.missingSprite = this.texturesByName.get(MissingTextureAtlasSprite.getLocation());
         if (this.missingSprite == null) {
@@ -164,10 +159,6 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
 
     int getHeight() {
         return this.height;
-    }
-
-    public void updateFilter(SpriteLoader.Preparations preparations) {
-        this.setFilter(false, preparations.mipLevel() > 0);
     }
 }
 

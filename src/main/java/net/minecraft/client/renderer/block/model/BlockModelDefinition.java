@@ -25,7 +25,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.multipart.MultiPart;
 import net.minecraft.client.renderer.block.model.multipart.Selector;
-import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -111,19 +110,32 @@ public class BlockModelDefinition {
             multiPart = null;
         }
 
-        this.variants.forEach((string2, multiVariant) -> {
-            try {
-                list.stream().filter(VariantSelector.predicate(stateDefinition, string2)).forEach(blockState -> {
-                    UnbakedModel unbakedModel = map.put(blockState, multiVariant);
-                    if (unbakedModel != null && unbakedModel != multiPart) {
-                        String string = this.variants.entrySet().stream().filter(entry -> entry.getValue() == unbakedModel).findFirst().get().getKey();
-                        throw new RuntimeException("Overlapping definition with: " + string);
+        this.variants
+            .forEach(
+                (string2, multiVariant) -> {
+                    try {
+                        list.stream()
+                            .filter(VariantSelector.predicate(stateDefinition, string2))
+                            .forEach(
+                                blockState -> {
+                                    UnbakedBlockStateModel unbakedBlockStateModel = map.put(blockState, multiVariant);
+                                    if (unbakedBlockStateModel != null && unbakedBlockStateModel != multiPart) {
+                                        String string = this.variants
+                                            .entrySet()
+                                            .stream()
+                                            .filter(entry -> entry.getValue() == unbakedBlockStateModel)
+                                            .findFirst()
+                                            .get()
+                                            .getKey();
+                                        throw new RuntimeException("Overlapping definition with: " + string);
+                                    }
+                                }
+                            );
+                    } catch (Exception exception) {
+                        LOGGER.warn("Exception loading blockstate definition: '{}' for variant: '{}': {}", name, string2, exception.getMessage());
                     }
-                });
-            } catch (Exception exception) {
-                LOGGER.warn("Exception loading blockstate definition: '{}' for variant: '{}': {}", name, string2, exception.getMessage());
-            }
-        });
+                }
+            );
         return map;
     }
 

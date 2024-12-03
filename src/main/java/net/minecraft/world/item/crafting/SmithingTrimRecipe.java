@@ -34,8 +34,8 @@ public class SmithingTrimRecipe implements SmithingRecipe {
         this.addition = addition;
     }
 
-    public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
-        return applyTrim(registries, input.base(), input.addition(), input.template());
+    public ItemStack assemble(SmithingRecipeInput smithingRecipeInput, HolderLookup.Provider provider) {
+        return applyTrim(provider, smithingRecipeInput.base(), smithingRecipeInput.addition(), smithingRecipeInput.template());
     }
 
     public static ItemStack applyTrim(HolderLookup.Provider registries, ItemStack base, ItemStack addition, ItemStack template) {

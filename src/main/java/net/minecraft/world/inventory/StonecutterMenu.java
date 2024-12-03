@@ -68,9 +68,6 @@ public class StonecutterMenu extends AbstractContainerMenu {
         this.level = playerInventory.player.level();
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
         this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -135,6 +132,10 @@ public class StonecutterMenu extends AbstractContainerMenu {
      */
     @Override
     public boolean clickMenuButton(Player player, int id) {
+        if (this.selectedRecipeIndex.get() == id) {
+            return false;
+        }
+
         if (this.isValidRecipeIndex(id)) {
             this.selectedRecipeIndex.set(id);
             this.setupResultSlot(id);

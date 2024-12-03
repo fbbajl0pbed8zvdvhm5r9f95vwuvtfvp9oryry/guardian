@@ -163,8 +163,8 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    public void setVariant(Holder<FrogVariant> variant) {
-        this.entityData.set(DATA_VARIANT_ID, variant);
+    public void setVariant(Holder<FrogVariant> holder) {
+        this.entityData.set(DATA_VARIANT_ID, holder);
     }
 
     @Override
@@ -173,9 +173,6 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         compound.putString("variant", this.getVariant().unwrapKey().orElse(DEFAULT_VARIANT).location().toString());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
@@ -197,9 +194,6 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         super.customServerAiStep(level);
     }
 
-    /**
-     * Called to update the entity's position/logic.
-     */
     @Override
     public void tick() {
         if (this.level().isClientSide()) {
@@ -263,17 +257,11 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         return frog;
     }
 
-    /**
-     * If Animal, checks if the age timer is negative
-     */
     @Override
     public boolean isBaby() {
         return false;
     }
 
-    /**
-     * Set whether this mob is a child.
-     */
     @Override
     public void setBaby(boolean baby) {
     }
@@ -368,18 +356,12 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         return new Frog.FrogPathNavigation(this, level);
     }
 
-    /**
-     * Gets the active target the Goal system uses for tracking
-     */
     @Nullable
     @Override
     public LivingEntity getTarget() {
         return this.getTargetFromBrain();
     }
 
-    /**
-     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
-     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.FROG_FOOD);
@@ -441,7 +423,6 @@ public class Frog extends Animal implements VariantHolder<Holder<FrogVariant>> {
         @Override
         protected PathFinder createPathFinder(int maxVisitedNodes) {
             this.nodeEvaluator = new Frog.FrogNodeEvaluator(true);
-            this.nodeEvaluator.setCanPassDoors(true);
             return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
     }

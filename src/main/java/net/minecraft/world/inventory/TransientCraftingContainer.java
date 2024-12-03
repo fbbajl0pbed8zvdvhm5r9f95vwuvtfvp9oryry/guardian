@@ -24,9 +24,6 @@ public class TransientCraftingContainer implements CraftingContainer {
         this.height = height;
     }
 
-    /**
-     * Returns the number of slots in the inventory.
-     */
     @Override
     public int getContainerSize() {
         return this.items.size();
@@ -43,25 +40,16 @@ public class TransientCraftingContainer implements CraftingContainer {
         return true;
     }
 
-    /**
-     * Returns the stack in the given slot.
-     */
     @Override
     public ItemStack getItem(int slot) {
         return slot >= this.getContainerSize() ? ItemStack.EMPTY : this.items.get(slot);
     }
 
-    /**
-     * Removes a stack from the given slot and returns it.
-     */
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         return ContainerHelper.takeItem(this.items, slot);
     }
 
-    /**
-     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-     */
     @Override
     public ItemStack removeItem(int slot, int amount) {
         ItemStack itemStack = ContainerHelper.removeItem(this.items, slot, amount);
@@ -72,25 +60,16 @@ public class TransientCraftingContainer implements CraftingContainer {
         return itemStack;
     }
 
-    /**
-     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-     */
     @Override
     public void setItem(int slot, ItemStack stack) {
         this.items.set(slot, stack);
         this.menu.slotsChanged(this);
     }
 
-    /**
-     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
-     */
     @Override
     public void setChanged() {
     }
 
-    /**
-     * Don't rename this method to canInteractWith due to conflicts with Container
-     */
     @Override
     public boolean stillValid(Player player) {
         return true;
