@@ -73,7 +73,7 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPaket;
+import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.ProfilelessChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.ProjectilePowerS2CPacket;
@@ -206,7 +206,7 @@ public interface ClientPlayPacketListener extends ClientPingResultPacketListener
 
     void onPlayerPositionLook(PlayerPositionLookS2CPacket packet);
 
-    void onPlayerRotation(PlayerRotationS2CPaket packet);
+    void onPlayerRotation(PlayerRotationS2CPacket packet);
 
     void onParticle(ParticleS2CPacket packet);
 

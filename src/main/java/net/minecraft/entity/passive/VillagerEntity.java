@@ -682,12 +682,12 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         return this.foodLevel + this.getAvailableFood() >= 12 && !this.isSleeping() && this.getBreedingAge() == 0;
     }
 
-    private boolean lacksFood() {
+    private boolean canEatFood() {
         return this.foodLevel < 12;
     }
 
     private void consumeAvailableFood() {
-        if (this.lacksFood() && this.getAvailableFood() != 0) {
+        if (this.canEatFood() && this.getAvailableFood() != 0) {
             for (int i = 0; i < this.getInventory().size(); i++) {
                 ItemStack itemStack = this.getInventory().getStack(i);
                 if (!itemStack.isEmpty()) {
@@ -698,7 +698,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
                         for (int k = j; k > 0; k--) {
                             this.foodLevel = this.foodLevel + integer;
                             this.getInventory().removeStack(i, 1);
-                            if (!this.lacksFood()) {
+                            if (!this.canEatFood()) {
                                 return;
                             }
                         }
@@ -824,11 +824,11 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             && this.getInventory().canInsert(stack);
     }
 
-    public boolean wantsToStartBreeding() {
+    public boolean canShareFoodForBreeding() {
         return this.getAvailableFood() >= 24;
     }
 
-    public boolean canBreed() {
+    public boolean needsFoodForBreeding() {
         return this.getAvailableFood() < 12;
     }
 

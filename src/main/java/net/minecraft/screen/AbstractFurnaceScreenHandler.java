@@ -46,9 +46,9 @@ public abstract class AbstractFurnaceScreenHandler extends AbstractRecipeScreenH
         RegistryKey<RecipePropertySet> recipePropertySetKey,
         RecipeBookType category,
         int syncId,
-        PlayerInventory platerInventory
+        PlayerInventory playerInventory
     ) {
-        this(type, recipeType, recipePropertySetKey, category, syncId, platerInventory, new SimpleInventory(3), new ArrayPropertyDelegate(4));
+        this(type, recipeType, recipePropertySetKey, category, syncId, playerInventory, new SimpleInventory(3), new ArrayPropertyDelegate(4));
     }
 
     protected AbstractFurnaceScreenHandler(
@@ -57,7 +57,7 @@ public abstract class AbstractFurnaceScreenHandler extends AbstractRecipeScreenH
         RegistryKey<RecipePropertySet> recipePropertySetKey,
         RecipeBookType category,
         int syncId,
-        PlayerInventory platerInventory,
+        PlayerInventory playerInventory,
         Inventory inventory,
         PropertyDelegate propertyDelegate
     ) {
@@ -68,12 +68,12 @@ public abstract class AbstractFurnaceScreenHandler extends AbstractRecipeScreenH
         checkDataCount(propertyDelegate, 4);
         this.inventory = inventory;
         this.propertyDelegate = propertyDelegate;
-        this.world = platerInventory.player.getWorld();
+        this.world = playerInventory.player.getWorld();
         this.recipePropertySet = this.world.getRecipeManager().getPropertySet(recipePropertySetKey);
         this.addSlot(new Slot(inventory, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(this, inventory, 1, 56, 53));
-        this.addSlot(new FurnaceOutputSlot(platerInventory.player, inventory, 2, 116, 35));
-        this.addPlayerSlots(platerInventory, 8, 84);
+        this.addSlot(new FurnaceOutputSlot(playerInventory.player, inventory, 2, 116, 35));
+        this.addPlayerSlots(playerInventory, 8, 84);
         this.addProperties(propertyDelegate);
     }
 

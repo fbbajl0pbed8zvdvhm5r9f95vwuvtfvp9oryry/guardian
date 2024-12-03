@@ -14,7 +14,7 @@ public record EnchantmentLevelLootNumberProvider(EnchantmentLevelBasedValue amou
 
     @Override
     public float nextFloat(LootContext context) {
-        int i = context.requireParameter(LootContextParameters.ENCHANTMENT_LEVEL);
+        int i = context.getOrThrow(LootContextParameters.ENCHANTMENT_LEVEL);
         return this.amount.getValue(i);
     }
 

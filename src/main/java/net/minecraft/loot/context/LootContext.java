@@ -35,7 +35,7 @@ public class LootContext {
         return this.worldContext.getParameters().contains(parameter);
     }
 
-    public <T> T requireParameter(ContextParameter<T> parameter) {
+    public <T> T getOrThrow(ContextParameter<T> parameter) {
         return this.worldContext.getParameters().getOrThrow(parameter);
     }
 

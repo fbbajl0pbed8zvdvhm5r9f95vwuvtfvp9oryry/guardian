@@ -9,7 +9,7 @@ import net.minecraft.client.MinecraftClient;
 @Environment(EnvType.CLIENT)
 public final class PerformanceMetricsEvent extends SampleEvent {
     private static final long MAX_MEMORY_KB = toKilos(Runtime.getRuntime().maxMemory());
-    private final LongList frameRateSamples = new LongArrayList();
+    private final LongList fpsSamples = new LongArrayList();
     private final LongList renderTimeSamples = new LongArrayList();
     private final LongList usedMemorySamples = new LongArrayList();
 
@@ -21,14 +21,14 @@ public final class PerformanceMetricsEvent extends SampleEvent {
     }
 
     private void clearSamples() {
-        this.frameRateSamples.clear();
+        this.fpsSamples.clear();
         this.renderTimeSamples.clear();
         this.usedMemorySamples.clear();
     }
 
     @Override
     public void sample() {
-        this.frameRateSamples.add(MinecraftClient.getInstance().getCurrentFps());
+        this.fpsSamples.add(MinecraftClient.getInstance().getCurrentFps());
         this.sampleUsedMemory();
         this.renderTimeSamples.add(MinecraftClient.getInstance().getRenderTime());
     }
@@ -43,7 +43,7 @@ public final class PerformanceMetricsEvent extends SampleEvent {
     @Override
     public void send(TelemetrySender sender) {
         sender.send(TelemetryEventType.PERFORMANCE_METRICS, map -> {
-            map.put(TelemetryEventProperty.FRAME_RATE_SAMPLES, new LongArrayList(this.frameRateSamples));
+            map.put(TelemetryEventProperty.FRAME_RATE_SAMPLES, new LongArrayList(this.fpsSamples));
             map.put(TelemetryEventProperty.RENDER_TIME_SAMPLES, new LongArrayList(this.renderTimeSamples));
             map.put(TelemetryEventProperty.USED_MEMORY_SAMPLES, new LongArrayList(this.usedMemorySamples));
             map.put(TelemetryEventProperty.NUMBER_OF_SAMPLES, this.getSampleCount());

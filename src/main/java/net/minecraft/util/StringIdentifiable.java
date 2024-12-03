@@ -33,8 +33,7 @@ public interface StringIdentifiable {
 
     /**
      * Creates a codec that serializes an enum implementing this interface either
-     * using its ordinals (when compressed) or using its {@link #asString()} method
-     * and a given decode function.
+     * using its ordinals (when compressed) or using its {@link #asString()} method.
      */
     static <E extends Enum<E> & StringIdentifiable> StringIdentifiable.EnumCodec<E> createCodec(Supplier<E[]> enumValues) {
         return createCodec(enumValues, id -> id);

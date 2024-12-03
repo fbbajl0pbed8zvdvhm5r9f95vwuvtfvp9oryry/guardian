@@ -375,7 +375,7 @@ public class Properties {
      * A property that specifies how many layers of snow are in a snow block.
      */
     public static final IntProperty LAYERS = IntProperty.of("layers", 1, 8);
-    public static final int LEVEL_3_MIN = 0;
+    public static final int LEVEL_8_MIN = 0;
     public static final int LEVEL_1_8_MIN = 1;
     public static final int LEVEL_3_MAX = 3;
     public static final int LEVEL_1_8_MAX = 8;

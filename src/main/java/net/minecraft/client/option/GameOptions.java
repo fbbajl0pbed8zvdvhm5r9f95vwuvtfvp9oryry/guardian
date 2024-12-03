@@ -122,7 +122,7 @@ public class GameOptions {
         1.0,
         value -> {}
     );
-    public static final int MAX_FRAMERATE = 260;
+    public static final int MAX_FPS_LIMIT = 260;
     private final SimpleOption<Integer> maxFps = new SimpleOption<>(
         "options.framerateLimit",
         SimpleOption.emptyTooltip(),

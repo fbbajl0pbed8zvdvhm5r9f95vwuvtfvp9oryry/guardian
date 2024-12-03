@@ -154,7 +154,7 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPaket;
+import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.ProfilelessChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.ProjectilePowerS2CPacket;
@@ -335,7 +335,7 @@ public class PlayStateFactories {
             .add(PlayPackets.PLAYER_INFO_UPDATE, PlayerListS2CPacket.CODEC)
             .add(PlayPackets.PLAYER_LOOK_AT, LookAtS2CPacket.CODEC)
             .add(PlayPackets.PLAYER_POSITION, PlayerPositionLookS2CPacket.CODEC)
-            .add(PlayPackets.PLAYER_ROTATION, PlayerRotationS2CPaket.CODEC)
+            .add(PlayPackets.PLAYER_ROTATION, PlayerRotationS2CPacket.CODEC)
             .add(PlayPackets.RECIPE_BOOK_ADD, RecipeBookAddS2CPacket.CODEC)
             .add(PlayPackets.RECIPE_BOOK_REMOVE, RecipeBookRemoveS2CPacket.CODEC)
             .add(PlayPackets.RECIPE_BOOK_SETTINGS, RecipeBookSettingsS2CPacket.CODEC)

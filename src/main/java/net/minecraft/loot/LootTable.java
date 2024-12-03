@@ -147,7 +147,7 @@ public class LootTable {
         ObjectArrayList<ItemStack> objectArrayList = this.generateLoot(lootContext);
         Random random = lootContext.getRandom();
         List<Integer> list = this.getFreeSlots(inventory, random);
-        this.shuffle(objectArrayList, list.size(), random);
+        this.spreadStacks(objectArrayList, list.size(), random);
 
         for (ItemStack itemStack : objectArrayList) {
             if (list.isEmpty()) {
@@ -163,9 +163,9 @@ public class LootTable {
         }
     }
 
-    private void shuffle(ObjectArrayList<ItemStack> drops, int freeSlots, Random random) {
+    private void spreadStacks(ObjectArrayList<ItemStack> stacks, int freeSlots, Random random) {
         List<ItemStack> list = Lists.newArrayList();
-        Iterator<ItemStack> iterator = drops.iterator();
+        Iterator<ItemStack> iterator = stacks.iterator();
 
         while (iterator.hasNext()) {
             ItemStack itemStack = iterator.next();
@@ -177,25 +177,25 @@ public class LootTable {
             }
         }
 
-        while (freeSlots - drops.size() - list.size() > 0 && !list.isEmpty()) {
+        while (freeSlots - stacks.size() - list.size() > 0 && !list.isEmpty()) {
             ItemStack itemStack2 = list.remove(MathHelper.nextInt(random, 0, list.size() - 1));
             int i = MathHelper.nextInt(random, 1, itemStack2.getCount() / 2);
             ItemStack itemStack3 = itemStack2.split(i);
             if (itemStack2.getCount() > 1 && random.nextBoolean()) {
                 list.add(itemStack2);
             } else {
-                drops.add(itemStack2);
+                stacks.add(itemStack2);
             }
 
             if (itemStack3.getCount() > 1 && random.nextBoolean()) {
                 list.add(itemStack3);
             } else {
-                drops.add(itemStack3);
+                stacks.add(itemStack3);
             }
         }
 
-        drops.addAll(list);
-        Util.shuffle(drops, random);
+        stacks.addAll(list);
+        Util.shuffle(stacks, random);
     }
 
     private List<Integer> getFreeSlots(Inventory inventory, Random random) {

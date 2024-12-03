@@ -61,7 +61,7 @@ public class CreakingEntity extends HostileEntity {
     );
     private static final int field_54573 = 15;
     private static final int field_54574 = 1;
-    private static final float field_54575 = 3.0F;
+    private static final float ATTACK_DAMAGE = 3.0F;
     private static final float field_54576 = 32.0F;
     private static final float field_54577 = 144.0F;
     public static final int field_54566 = 40;

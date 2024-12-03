@@ -46,8 +46,8 @@ public class GatherItemsVillagerTask extends MultiTickTask<VillagerEntity> {
         if (!(villagerEntity.squaredDistanceTo(villagerEntity2) > 5.0)) {
             TargetUtil.lookAtAndWalkTowardsEachOther(villagerEntity, villagerEntity2, 0.5F, 2);
             villagerEntity.talkWithVillager(serverWorld, villagerEntity2, l);
-            if (villagerEntity.wantsToStartBreeding()
-                && (villagerEntity.getVillagerData().getProfession() == VillagerProfession.FARMER || villagerEntity2.canBreed())) {
+            if (villagerEntity.canShareFoodForBreeding()
+                && (villagerEntity.getVillagerData().getProfession() == VillagerProfession.FARMER || villagerEntity2.needsFoodForBreeding())) {
                 giveHalfOfStack(villagerEntity, VillagerEntity.ITEM_FOOD_VALUES.keySet(), villagerEntity2);
             }
 

@@ -10,13 +10,13 @@ import net.minecraft.util.math.ChunkPos;
 
 public class SharedConstants {
     @Deprecated
-    public static final boolean IS_DEVELOPMENT_VERSION = true;
+    public static final boolean IS_DEVELOPMENT_VERSION = false;
     @Deprecated
-    public static final int WORLD_VERSION = 4188;
+    public static final int WORLD_VERSION = 4189;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
-    public static final String VERSION_NAME = "1.21.4-rc3";
+    public static final String VERSION_NAME = "1.21.4";
     @Deprecated
     public static final int RELEASE_TARGET_PROTOCOL_VERSION = 769;
     @Deprecated
@@ -163,7 +163,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742052;
+        return 769;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {

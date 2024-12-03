@@ -48,10 +48,10 @@ public class CommandTreeS2CPacket implements Packet<ClientPlayPacketListener> {
     private final int rootSize;
     private final List<CommandTreeS2CPacket.CommandNodeData> nodes;
 
-    public CommandTreeS2CPacket(RootCommandNode<CommandSource> rootNode) {
-        Object2IntMap<CommandNode<CommandSource>> object2IntMap = traverse(rootNode);
+    public CommandTreeS2CPacket(RootCommandNode<CommandSource> rootIndex) {
+        Object2IntMap<CommandNode<CommandSource>> object2IntMap = traverse(rootIndex);
         this.nodes = collectNodes(object2IntMap);
-        this.rootSize = object2IntMap.getInt(rootNode);
+        this.rootSize = object2IntMap.getInt(rootIndex);
     }
 
     private CommandTreeS2CPacket(PacketByteBuf buf) {

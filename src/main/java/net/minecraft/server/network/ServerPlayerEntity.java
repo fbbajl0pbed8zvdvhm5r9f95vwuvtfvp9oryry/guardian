@@ -100,7 +100,7 @@ import net.minecraft.network.packet.s2c.play.OpenWrittenBookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPaket;
+import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPacket;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.network.packet.s2c.play.RemoveEntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerPropertyUpdateS2CPacket;
@@ -1094,7 +1094,7 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public void rotate(float yaw, float pitch) {
-        this.networkHandler.sendPacket(new PlayerRotationS2CPaket(yaw, pitch));
+        this.networkHandler.sendPacket(new PlayerRotationS2CPacket(yaw, pitch));
     }
 
     private void worldChanged(ServerWorld origin) {

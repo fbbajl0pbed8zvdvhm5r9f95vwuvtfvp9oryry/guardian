@@ -229,7 +229,7 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPaket;
+import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.PositionFlag;
 import net.minecraft.network.packet.s2c.play.ProfilelessChatMessageS2CPacket;
@@ -765,7 +765,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     @Override
-    public void onPlayerRotation(PlayerRotationS2CPaket packet) {
+    public void onPlayerRotation(PlayerRotationS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         PlayerEntity playerEntity = this.client.player;
         playerEntity.setYaw(packet.yRot());

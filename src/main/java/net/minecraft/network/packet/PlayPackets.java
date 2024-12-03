@@ -128,7 +128,7 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPaket;
+import net.minecraft.network.packet.s2c.play.PlayerRotationS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.ProfilelessChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.ProjectilePowerS2CPacket;
@@ -236,7 +236,7 @@ public class PlayPackets {
     public static final PacketType<PlayerListS2CPacket> PLAYER_INFO_UPDATE = s2c("player_info_update");
     public static final PacketType<LookAtS2CPacket> PLAYER_LOOK_AT = s2c("player_look_at");
     public static final PacketType<PlayerPositionLookS2CPacket> PLAYER_POSITION = s2c("player_position");
-    public static final PacketType<PlayerRotationS2CPaket> PLAYER_ROTATION = s2c("player_rotation");
+    public static final PacketType<PlayerRotationS2CPacket> PLAYER_ROTATION = s2c("player_rotation");
     public static final PacketType<RecipeBookAddS2CPacket> RECIPE_BOOK_ADD = s2c("recipe_book_add");
     public static final PacketType<RecipeBookRemoveS2CPacket> RECIPE_BOOK_REMOVE = s2c("recipe_book_remove");
     public static final PacketType<RecipeBookSettingsS2CPacket> RECIPE_BOOK_SETTINGS = s2c("recipe_book_settings");
